@@ -1,34 +1,38 @@
-/* components/InfiniteCarousel.module.css */
-
 .wrapper {
   overflow: hidden;
   width: 100%;
   position: relative;
-  border: 1px solid black;
 }
 
 .track {
   display: flex;
   width: max-content;
-  animation: scroll 4s linear infinite; /* ⬅️ velocidad aquí */
+  gap: 16px; /* Cambiamos margin por gap */
+  animation: scroll 30s linear infinite reverse;
 }
 
+/* Quitamos el margin-right de aquí */
 .slide {
   flex: 0 0 auto;
-  margin-right: 16px;
 }
 
 .image {
   border-radius: 12px;
   object-fit: cover;
+  display: block; /* Evita espacios extra debajo de las imágenes */
 }
 
-/* animación continua */
 @keyframes scroll {
-  0% {
+  from {
     transform: translateX(0);
   }
-  100% {
+  to {
+    /* Ahora es exactamente -50%, sin sumas o restas raras */
     transform: translateX(-50%);
   }
+}
+
+/* EXTRA RECOMENDADO: Pausar la animación si el usuario pasa el ratón por encima */
+.wrapper:hover .track {
+  animation-play-state: paused;
 }
