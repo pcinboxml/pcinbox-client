@@ -86,7 +86,7 @@ const WriteReview = () => {
             size="large"
             sx={{ color: "#bb3d4b" }}
             value={dataAddReview.rating}
-            onChange={(e, value) => {
+            onChange={(e: any, value: number | null) => {
               if (value) {
                 setDataAddReview((prev) => ({ ...prev, rating: value }));
               }

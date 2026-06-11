@@ -128,28 +128,30 @@ const Reviews = () => {
           <div>
             <div className={styles.ratingHeader}>
               <Rating
-                value={5}
+                value={dataProduct?.averageRating || 0}
                 readOnly
                 size="medium"
                 precision={0.5}
                 sx={{ color: "#BB3D4B" }}
               />
               <span className={styles.ratingHeaderCount}>
-                {dataProduct?.reviews.length.toLocaleString()} Opiniones
+                {(dataProduct?.reviewsCount || dataProduct?.reviews?.length || 0).toLocaleString()} Opiniones
               </span>
             </div>
 
             <div>
-              <span className={styles.ratingStarsLabel}>4.90 estrellas</span>
+              <span className={styles.ratingStarsLabel}>
+                {(dataProduct?.averageRating || 0).toFixed(2)} estrellas
+              </span>
             </div>
 
-            {ReviewsRating &&
-              ReviewsRating.map((rr) => (
+            {dataProduct?.starPercentages &&
+              dataProduct.starPercentages.map((rr) => (
                 <div className={styles.ratingBarRow} key={rr.id}>
                   <div className={styles.ratingBarBg}>
                     <div
                       style={{
-                        width: `${calcPorcentaje(dataProduct!, rr.rating).percentage}%`,
+                        width: `${rr.percentage}%`,
                         height: "15px",
                         background: "#BB3D4B",
                         borderRadius: "5px",
@@ -159,7 +161,7 @@ const Reviews = () => {
                   <span className={styles.ratingBarNumber}>{rr.rating}</span>
                   <MdStar color="#ccc" size={20} />
                   <span className={styles.ratingBarCount}>
-                    {calcPorcentaje(dataProduct!, rr.rating).ratingCount}
+                    {rr.count}
                   </span>
                 </div>
               ))}

@@ -206,6 +206,16 @@ const useCard = () => {
     product: ProductI,
     progressRating: { rating: number },
   ) => {
+    if (product.starPercentages) {
+      const match = product.starPercentages.find(sp => sp.rating === progressRating.rating);
+      if (match) {
+        return {
+          percentage: match.percentage,
+          rating: progressRating.rating,
+        };
+      }
+    }
+
     const totalReviews = product.reviews.length; // total de reviews del producto
     const ratingCount = product.reviews.filter(
       (r) => r.rating === progressRating.rating,

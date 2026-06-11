@@ -837,3 +837,39 @@
   background: #e55;
   box-shadow: 0 0 6px rgba(238, 85, 85, 0.4);
 }
+
+/* Highlighted Selected Product Card */
+.selectedProductWrapper {
+  border: 2px solid #bb3d4b;
+  border-radius: 12px;
+  background-color: rgba(187, 61, 75, 0.03);
+  padding: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 6px 20px rgba(187, 61, 75, 0.1);
+}
+
+:global(.dark) .selectedProductWrapper {
+  background-color: rgba(187, 61, 75, 0.08);
+  border-color: #d32f2f;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.selectedProductHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(187, 61, 75, 0.15);
+  padding-bottom: 8px;
+}
+
+.selectedProductBadge {
+  background-color: #bb3d4b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}

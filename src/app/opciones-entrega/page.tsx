@@ -125,7 +125,7 @@ const OpcionesEntrega = () => {
         }
 
         if (envio === "estafeta") {
-          nuevosCostos[storeId] = Number(17.4);
+          nuevosCostos[storeId] = Number(178.0);
         }
       }
 

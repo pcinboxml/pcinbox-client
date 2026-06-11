@@ -58,7 +58,20 @@ const EstatusPayContent = () => {
     fetchData();
   }, [id]);
 
-  if (loading) return null; // El fallback de Suspense mostrará el loader
+  if (loading) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          height: "60vh",
+        }}
+      >
+        <GridLoader color="#bb3d4b" size={20} aria-label="Cargando..." />
+      </div>
+    );
+  }
 
   if (error || !dataPayOpenPay)
     return (

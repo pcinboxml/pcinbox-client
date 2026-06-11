@@ -42,6 +42,7 @@ const Card = ({ product }: { product: ProductI }) => {
   } = useCard();
 
   const ratingTotal = useMemo(() => {
+    if (product.averageRating !== undefined) return product.averageRating;
     const promedio =
       product.reviews.length > 0
         ? product.reviews.reduce((sum, review) => sum + review.rating, 0) /
@@ -183,12 +184,14 @@ const Card = ({ product }: { product: ProductI }) => {
                             <div>
                               <span className="text-[#ccc] text-[13px] mx-1">
                                 (
-                                {product.reviews.reduce((acc, item) => {
-                                  if (item.rating === progressRating.rating) {
-                                    return acc + 1;
-                                  }
-                                  return acc;
-                                }, 0)}
+                                 {product.starCounts !== undefined
+                                   ? product.starCounts[String(progressRating.rating)] ?? 0
+                                   : product.reviews.reduce((acc, item) => {
+                                       if (item.rating === progressRating.rating) {
+                                         return acc + 1;
+                                       }
+                                       return acc;
+                                     }, 0)}
                                 )
                               </span>
                             </div>

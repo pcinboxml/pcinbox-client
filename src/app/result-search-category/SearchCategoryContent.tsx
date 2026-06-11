@@ -101,6 +101,14 @@ const SearchCategoryContent = () => {
   const name = get("name");
   const categoryId = get("categoryId");
 
+  const selectedProduct = idProduct
+    ? data.find((item) => Number(item.idProduct) === Number(idProduct))
+    : null;
+
+  const displayProducts = selectedProduct
+    ? data.filter((item) => Number(item.idProduct) !== Number(idProduct))
+    : data;
+
   const prevFiltersRef = useRef({
     marca,
     processorBrand,
@@ -464,7 +472,7 @@ const SearchCategoryContent = () => {
   useEffect(() => {
     const pageParam = Number(get("page")) || 1;
     const marcaParam = get("marca");
-    const searchParam = get("search") || "";
+    const searchParam = get("search") || (!get("idProduct") ? get("name") : "") || "";
     const orderParam = get("order") || "";
     setPage(pageParam);
     setMarca(marcaParam ? Number(marcaParam) : "");
@@ -846,8 +854,415 @@ const SearchCategoryContent = () => {
 
           <div className={styles.mainContent}>
             <h3 className={styles.categoryTitle} ref={titleRef}>
-              {data && data.length > 0 ? (data[0] as any).nameCategoria : ""}
+              {categoryId
+                ? (data && data.length > 0 ? (data[0] as any).nameCategoria : "")
+                : `Resultados para: "${name || searchText}"`}
             </h3>
+
+            {/* Selected Product Card if idProduct is set */}
+            {selectedProduct && page === 1 && (
+              <div className={styles.selectedProductWrapper}>
+                <div className={styles.selectedProductHeader}>
+                  <span className={styles.selectedProductBadge}>🔒 Producto Seleccionado</span>
+                </div>
+                
+                <div className={styles.productCard} style={{ margin: 0, border: "none", boxShadow: "none", backgroundColor: "transparent" }}>
+                  <div
+                    className="flex justify-end"
+                    style={{ marginLeft: "auto" }}
+                  >
+                    {/* Favorito */}
+                    <div>
+                      <button
+                        disabled={
+                          loadingToogleFavorite[Number(selectedProduct?.idProduct)]
+                        }
+                        onClick={async () => {
+                          let isFavorite = (selectedProduct as any)?.isFavorite;
+                          setLoadingToogleFavorite((prev) => ({
+                            ...prev,
+                            [selectedProduct?.idProduct]: true,
+                          }));
+                          await handleToggleFavorites(
+                            isFavorite,
+                            Number(selectedProduct?.idProduct),
+                            setData,
+                            setDataCopy,
+                          );
+                          setLoadingToogleFavorite((prev) => ({
+                            ...prev,
+                            [selectedProduct?.idProduct]: false,
+                          }));
+                        }}
+                        aria-label={
+                          (selectedProduct as any)?.isFavorite
+                            ? "Quitar de favoritos"
+                            : "Agregar a favoritos"
+                        }
+                        className={`
+                          group relative flex h-10 w-10 items-center justify-center
+                          rounded-[10px] border-none backdrop-blur-sm
+                          transition-all duration-200 active:scale-95
+                          ${(selectedProduct as any)?.isFavorite
+                            ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)] hover:bg-red-700/85 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.6),0_4px_14px_rgba(185,28,28,0.4)]"
+                            : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)] hover:bg-red-800/75 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5),0_4px_14px_rgba(185,28,28,0.35)]"
+                          }
+                        `}
+                      >
+                        <Heart
+                          size={18}
+                          className="transition-transform duration-150 group-active:scale-90"
+                          fill={
+                            (selectedProduct as any)?.isFavorite
+                              ? "currentColor"
+                              : "none"
+                          }
+                          strokeWidth={(selectedProduct as any)?.isFavorite ? 0 : 1.75}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Compartir */}
+                    <button
+                      title="Compartir"
+                      onClick={async () => {
+                        await handleShare(
+                          "Producto",
+                          selectedProduct?.name || selectedProduct?.description,
+                          `${process.env.NEXT_PUBLIC_NODE_ENV === "local"
+                            ? `http://localhost:3000/detailsProduct/${selectedProduct?.idProduct}`
+                            : `https://www.pcinbox.com.mx/detailsProduct/${selectedProduct?.idProduct}`
+                          }`,
+                        );
+                      }}
+                      aria-label="Compartir"
+                      className="
+                        group relative flex h-10 w-10 items-center justify-center
+                        rounded-[10px] border-none backdrop-blur-sm
+                        bg-slate-900/55 text-yellow-400
+                        shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
+                        transition-all duration-200
+                        hover:bg-blue-800/75 hover:text-white
+                        hover:shadow-[inset_0_0_0_1px_rgba(96,165,250,0.5),0_4px_14px_rgba(29,78,216,0.35)]
+                        active:scale-95
+                      "
+                    >
+                      <Share2
+                        size={18}
+                        className="transition-transform duration-150 group-active:scale-90"
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  </div>
+
+                  <div className={styles.productRow}>
+                    <div className={styles.productInfo}>
+                      <div className={styles.itemComponent}>
+                        <a
+                          role="button"
+                          onClick={() =>
+                            onRouterLink(
+                              `/detailsProduct/${selectedProduct.idProduct}`,
+                            )
+                          }
+                          className={styles.productName}
+                          style={{ fontSize: "1.2rem" }}
+                        >
+                          {selectedProduct.name}
+                        </a>
+
+                        <div className={styles.skuRatingGrid}>
+                          <div>
+                            {selectedProduct?.upc && (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: 4,
+                                }}
+                              >
+                                <span style={{ color: "#808080" }}>
+                                  SKU: {selectedProduct.sku}
+                                </span>
+                                <span style={{ fontWeight: "bold" }}>
+                                  UPC:
+                                  <span
+                                    style={{
+                                      fontWeight: "normal",
+                                      marginLeft: 4,
+                                    }}
+                                  >
+                                    {selectedProduct.upc}
+                                  </span>
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {(() => {
+                            const promedioRating =
+                              selectedProduct.reviews.length > 0
+                                ? selectedProduct.reviews.reduce(
+                                    (sum: any, review: any) =>
+                                      sum + review.rating,
+                                    0,
+                                  ) / selectedProduct.reviews.length
+                                : 0;
+                            return (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                <Rating
+                                  name="simple-controlled-selected"
+                                  max={5}
+                                  readOnly
+                                  value={promedioRating}
+                                  size="medium"
+                                  sx={{ color: "#BB3D4B" }}
+                                />
+                                <a style={{ marginLeft: 5, whiteSpace: "nowrap" }}>
+                                  {selectedProduct.reviews.length.toLocaleString()} opiniones
+                                </a>
+                              </div>
+                            );
+                          })()}
+                        </div>
+
+                        <div className={styles.detailGrid}>
+                          <div>
+                            {selectedProduct?.caracteristicas &&
+                              (typeof selectedProduct?.caracteristicas === "object" ||
+                                typeof selectedProduct?.caracteristicas === "string") ? (
+                              (() => {
+                                try {
+                                  const caracs =
+                                    typeof selectedProduct?.caracteristicas ===
+                                      "string"
+                                      ? JSON.parse(selectedProduct.caracteristicas)
+                                      : selectedProduct?.caracteristicas;
+                                  if (
+                                    Array.isArray(caracs) &&
+                                    caracs.length > 0
+                                  ) {
+                                    return (
+                                      <ul
+                                        style={{
+                                          listStyle: "none",
+                                          padding: 0,
+                                          margin: 0,
+                                        }}
+                                      >
+                                        {caracs
+                                          .slice(0, 6)
+                                          .map(
+                                            (carac: any, index: number) => (
+                                              <li
+                                                key={index}
+                                                style={{
+                                                  fontSize: 13,
+                                                  marginTop: 4,
+                                                }}
+                                              >
+                                                <span
+                                                  style={{
+                                                    fontWeight: "bold",
+                                                  }}
+                                                >
+                                                  {carac.prop}:{" "}
+                                                </span>
+                                                <span
+                                                  style={{
+                                                    fontStyle: "italic",
+                                                    wordBreak: "break-word",
+                                                  }}
+                                                >
+                                                  {carac.value &&
+                                                    carac.value.length > 70
+                                                    ? `${carac.value.slice(0, 70)}...`
+                                                    : carac.value || "—"}
+                                                </span>
+                                              </li>
+                                            ),
+                                          )}
+                                      </ul>
+                                    );
+                                  }
+                                  return (
+                                    <span>
+                                      Sin características disponibles
+                                    </span>
+                                  );
+                                } catch (e) {
+                                  return (
+                                    <span>
+                                      Sin características disponibles
+                                    </span>
+                                  );
+                                }
+                              })()
+                            ) : (
+                              <span>Sin características disponibles</span>
+                            )}
+                          </div>
+
+                          <div style={{ padding: "0 12px" }}>
+                            <span
+                              style={{ fontSize: 24, fontWeight: "bold", color: "#BB3D4B" }}
+                            >
+                              {formatCurrency(Number(selectedProduct.price))}
+                            </span>
+                            <div className={styles.stockRow}>
+                              <span
+                                className={`${styles.stockDot} ${selectedProduct?.stock === undefined
+                                  ? styles.stockDotOut
+                                  : selectedProduct.stock > 10
+                                    ? styles.stockDotHigh
+                                    : selectedProduct.stock > 0
+                                      ? styles.stockDotLow
+                                      : styles.stockDotOut
+                                  }`}
+                              />
+
+                              <span className={styles.stockText}>
+                                {selectedProduct.stock === 0
+                                  ? "Sin stock"
+                                  : selectedProduct.stock < 10
+                                    ? `¡Solo quedan ${selectedProduct?.stock} pzas!`
+                                    : `Disponibles: ${selectedProduct?.stock} pzas.`}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className={styles.addToCartWrapper}>
+                            <button
+                              disabled={
+                                loadingAddProductCar[selectedProduct.idProduct] ||
+                                selectedProduct.stock == 0
+                              }
+                              className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                              onClick={() => {
+                                if (
+                                  (selectedProduct?.isPC == 0 || selectedProduct?.isPc == 0) &&
+                                  selectedProduct?.product_stock!.length > 0 &&
+                                  Number(selectedProduct?.providerId) != 1
+                                ) {
+                                  setDataModal({
+                                    isOpen: true,
+                                    message: (
+                                      <div className="border">
+                                        <BranchSelector
+                                          productSelected={selectedProduct}
+                                        />
+                                      </div>
+                                    ),
+                                    title: "",
+                                    type: "success",
+                                    showActions: false,
+                                    onClose: () =>
+                                      setDataModal((prev) => ({
+                                        ...prev,
+                                        isOpen: false,
+                                      })),
+                                    onConfirm: () =>
+                                      setDataModal((prev) => ({
+                                        ...prev,
+                                        isOpen: false,
+                                      })),
+                                  });
+                                } else {
+                                  handleAddProductCart(selectedProduct);
+                                }
+                              }}
+                            >
+                              {selectedProduct?.isPC == 0 &&
+                                loadingAddProductCar[selectedProduct.idProduct] &&
+                                Number(selectedProduct?.providerId) != 1 ? (
+                                <MdAutorenew
+                                  size={20}
+                                  className="m-auto the-spinner"
+                                />
+                              ) : selectedProduct.stock == 0 ? (
+                                "No disponible"
+                              ) : (
+                                <>
+                                  Agregar al carrito
+                                  <MdShoppingCart size={20} color="white" />
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              className={`w-full bg-[#BB3D4B] text-white px-4 py-1 rounded flex items-center justify-center mt-2`}
+                              disabled={selectedProduct?.stock === 0}
+                              onClick={() => handleComprarAhora(selectedProduct)}
+                            >
+                              {selectedProduct?.stock !== 0
+                                ? "Comprar Ahora"
+                                : "No disponible"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={styles.carouselWrapper} style={{ width: "180px" }}>
+                      <Carousel
+                        showIndicators={true}
+                        showThumbs={false}
+                        showStatus={false}
+                        showArrows={true}
+                        onClickItem={() =>
+                          onRouterLink(`/detailsProduct/${selectedProduct.idProduct}`)
+                        }
+                      >
+                        {(selectedProduct as any).image_url &&
+                          (selectedProduct as any).image_url.length > 0
+                          ? (selectedProduct as any).image_url.map(
+                            (img: string, i: number) => (
+                              <div
+                                key={i}
+                                className={styles.carouselSlide}
+                              >
+                                <Image
+                                  src={`${img}?tr=w-600,q-70,f-auto`}
+                                  alt="producto"
+                                  width={170}
+                                  height={170}
+                                  style={{
+                                    objectFit: "contain",
+                                    height: "170px",
+                                    width: "170px",
+                                    marginTop: "12px",
+                                  }}
+                                  sizes="(max-width: 768px) 100vw, 50vw"
+                                  priority={i === 0}
+                                />
+                              </div>
+                            ),
+                          )
+                          : [
+                            <div key="no-img" style={{ padding: 8 }}>
+                              Sin imágenes
+                            </div>,
+                          ]}
+                      </Carousel>
+                    </div>
+                  </div>
+                </div>
+                {displayProducts.length > 0 && (
+                  <div style={{ marginTop: 24, marginBottom: 12 }}>
+                    <h4 style={{ fontWeight: "bold", color: "#bb3d4b", fontSize: "1.1rem" }}>
+                      Productos relacionados de la misma categoría:
+                    </h4>
+                  </div>
+                )}
+              </div>
+            )}
 
             {dataCopy && dataCopy.length > 0 && (
               <>
@@ -929,10 +1344,10 @@ const SearchCategoryContent = () => {
             <hr />
 
             <div>
-              {data && data.length > 0 ? (
+              {displayProducts && displayProducts.length > 0 ? (
                 viewMode === "square" ? (
                   <div className={styles.productsGrid}>
-                    {data
+                    {displayProducts
                       .slice(startIndex, endIndex)
                       .sort((a: any, b: any) => {
                         if (a.stock > 0 && b.stock === 0) return -1;
@@ -1205,7 +1620,7 @@ const SearchCategoryContent = () => {
                       ))}
                   </div>
                 ) : (
-                  data
+                  displayProducts
                     .slice(startIndex, endIndex)
                     .sort((a: any, b: any) => {
                       if (a.stock > 0 && b.stock === 0) return -1;
@@ -1795,12 +2210,12 @@ const SearchCategoryContent = () => {
         <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
       )}
 
-      {data && data?.length > 0 && (
+      {displayProducts && displayProducts.length > 0 && (
         <div className={styles.paginationWrapper}>
           <PaginationComponent
             onChange={handleChangePage}
             page={page}
-            count={Math.ceil(data.length / itemsPerPage)}
+            count={Math.ceil(displayProducts.length / itemsPerPage)}
           />
         </div>
       )}

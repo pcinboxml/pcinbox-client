@@ -65,7 +65,7 @@ const useReview = () => {
           price: data?.data?.data?.price,
           product_stock: data?.data?.data?.product_stock,
           providerId: data?.data?.data?.providerId,
-          rating: 0,
+          rating: data?.data?.data?.averageRating || 0,
           reviews: data.data.data.reviews.sort(
             (a: any, b: any) =>
               new Date(a.date).getTime() - new Date(b.date).getTime(),
@@ -75,6 +75,10 @@ const useReview = () => {
           upc: data?.data?.data?.upc,
           width: data?.data?.data?.width,
           quantity: 0,
+          reviewsCount: data?.data?.data?.reviewsCount,
+          averageRating: data?.data?.data?.averageRating,
+          starCounts: data?.data?.data?.starCounts,
+          starPercentages: data?.data?.data?.starPercentages,
           // isPC: data?.data?.data?.isPC,
           // isPc: data?.data?.data?.isPc,
           // caracteristicas: data?.data?.data?.caracteristicas,

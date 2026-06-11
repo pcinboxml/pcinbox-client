@@ -41,4 +41,13 @@ export default interface ProductI {
     reviewerName: string;
   }[];
   storeId?: number;
+  reviewsCount?: number;
+  averageRating?: number;
+  starCounts?: Record<string, number>;
+  starPercentages?: {
+    id: number;
+    rating: number;
+    count: number;
+    percentage: number;
+  }[];
 }

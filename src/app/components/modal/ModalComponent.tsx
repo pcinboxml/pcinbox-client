@@ -130,7 +130,7 @@ const ModalComponent = ({
       />
 
       <div
-        className={`relative bg-[#E6E6E6] rounded shadow-2xl mx-4 p-2 sm:p-4 md:p-8 transform transition-all duration-300 w-full max-w-[95vw] md:max-w-[700px] lg:max-w-[900px] ${
+        className={`relative bg-[#E6E6E6] rounded shadow-2xl mx-4 p-2 sm:p-4 md:p-8 transform transition-all duration-300 w-fit min-w-[280px] sm:min-w-[420px] max-w-[95vw] md:max-w-[700px] lg:max-w-[900px] ${
           isVisible
             ? "scale-100 opacity-100"
             : "scale-95 opacity-0 pointer-events-none"
