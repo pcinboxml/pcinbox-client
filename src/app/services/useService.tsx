@@ -8,6 +8,7 @@ import ProductI from "../interfaces/products/product.interface";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import useStorage from "./useStorage";
 import { isTokenExpired as checkTokenExpired } from "../utils/authToken";
+import { markNavigationLoaderStart, consumeNavigationLoaderBump } from "../components/UI/GlobalLoader/navigationLoader";
 
 const useService = () => {
   const pathName = usePathname();
@@ -311,7 +312,7 @@ const useService = () => {
 
   const onRouterLink = (route: string): void => {
     try {
-      // Activar barra de progreso inmediatamente al navegar
+      markNavigationLoaderStart();
       setHttpLoadingCount((prev) => prev + 1);
 
       router.prefetch(route);
@@ -320,7 +321,7 @@ const useService = () => {
         { scroll: false }, // true -> scroll top, false -> mantener
       );
     } catch (error) {
-      // Si falla, decrementar para no dejar la barra colgada
+      consumeNavigationLoaderBump();
       setHttpLoadingCount((prev) => Math.max(0, prev - 1));
       setDataModal({
         isOpen: true,

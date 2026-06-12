@@ -1,11 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTheContext } from "@/app/services/globalContext";
+import {
+  consumeNavigationLoaderBump,
+  resetNavigationLoaderBumps,
+} from "./navigationLoader";
 import "./GlobalLoader.css";
 
-// ─── Lógica interna (necesita Suspense por useSearchParams) ──────────────────
+const STUCK_TIMEOUT_MS = 12000;
+
 function GlobalLoaderInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -17,33 +22,19 @@ function GlobalLoaderInner() {
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Distingue si la barra fue iniciada por navegación o por HTTP
-  const navPendingRef = useRef(false);
+  const stuckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevRouteRef = useRef<string | null>(null);
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (intervalRef.current) clearInterval(intervalRef.current);
-  };
+    if (stuckTimeoutRef.current) clearTimeout(stuckTimeoutRef.current);
+    timerRef.current = null;
+    intervalRef.current = null;
+    stuckTimeoutRef.current = null;
+  }, []);
 
-  const startProgress = () => {
-    clearTimers();
-    setCompleting(false);
-    setProgress(0);
-    setVisible(true);
-
-    let current = 0;
-    intervalRef.current = setInterval(() => {
-      current += Math.random() * 12 + 3;
-      if (current >= 85) {
-        current = 85;
-        clearInterval(intervalRef.current!);
-      }
-      setProgress(current);
-    }, 150);
-  };
-
-  const finishProgress = () => {
+  const finishProgress = useCallback(() => {
     clearTimers();
     setProgress(100);
     setCompleting(true);
@@ -52,51 +43,62 @@ function GlobalLoaderInner() {
       setVisible(false);
       setProgress(0);
       setCompleting(false);
-    }, 400);
-  };
+    }, 350);
+  }, [clearTimers]);
 
-  // ── Detector de cambio de ruta (después del cambio real) ───────────────────
-  const prevRoute = useRef<string | null>(null);
+  const startProgress = useCallback(() => {
+    clearTimers();
+    setCompleting(false);
+    setProgress((prev) => (prev > 0 && prev < 85 ? prev : 0));
+    setVisible(true);
+
+    let current = 0;
+    intervalRef.current = setInterval(() => {
+      current += Math.random() * 10 + 4;
+      if (current >= 85) {
+        current = 85;
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      setProgress(current);
+    }, 120);
+
+    stuckTimeoutRef.current = setTimeout(() => {
+      resetNavigationLoaderBumps();
+      setHttpLoadingCount(0);
+      finishProgress();
+    }, STUCK_TIMEOUT_MS);
+  }, [clearTimers, finishProgress, setHttpLoadingCount]);
 
   useEffect(() => {
-    const currentRoute = pathname + searchParams.toString();
+    const currentRoute = `${pathname}?${searchParams.toString()}`;
 
-    if (prevRoute.current === null) {
-      prevRoute.current = currentRoute;
+    if (prevRouteRef.current === null) {
+      prevRouteRef.current = currentRoute;
       return;
     }
 
-    if (prevRoute.current !== currentRoute) {
-      prevRoute.current = currentRoute;
+    if (prevRouteRef.current !== currentRoute) {
+      prevRouteRef.current = currentRoute;
 
-      // Si había una navegación pendiente → limpiar contador y cerrar barra
-      if (navPendingRef.current) {
-        navPendingRef.current = false;
-        // Decrementar el contador que onRouterLink incrementó
+      if (consumeNavigationLoaderBump()) {
         setHttpLoadingCount((prev) => Math.max(0, prev - 1));
       }
-
-      finishProgress();
     }
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, setHttpLoadingCount]);
 
-  // ── Reaccionar al contador global (HTTP + navegación programática) ──────────
   useEffect(() => {
     if (httpLoadingCount > 0) {
-      // Marcar si viene de navegación (onRouterLink lo incrementa)
-      // Usamos una heurística: si pathname no cambió todavía, es navegación
-      navPendingRef.current = true;
-      startProgress();
-    } else {
-      // Solo cerrar si la barra está activa y NO hay navegación pendiente
-      if (visible && !navPendingRef.current) {
-        finishProgress();
-      }
+      if (!visible) startProgress();
+      return;
     }
-  }, [httpLoadingCount]);
 
-  // Limpiar timers al desmontar
-  useEffect(() => () => clearTimers(), []);
+    if (visible) {
+      finishProgress();
+    }
+  }, [httpLoadingCount, visible, startProgress, finishProgress]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
 
   if (!visible) return null;
 
@@ -111,7 +113,6 @@ function GlobalLoaderInner() {
   );
 }
 
-// ─── Export público — ya incluye Suspense para Next.js App Router ─────────────
 export default function GlobalLoader() {
   return (
     <Suspense fallback={null}>
