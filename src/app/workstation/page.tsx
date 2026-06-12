@@ -3,22 +3,41 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Card from "../components/card/Card";
-import PaginationComponent from "../components/pagination/PaginationComponent";
+import PaginationSection from "../components/pagination/PaginationSection";
+import {
+  readListViewSession,
+  writeListViewSession,
+} from "../components/pagination/listViewSession";
+import { useListViewRestore } from "../components/pagination/useListViewRestore";
+import { scrollToPaginationAnchor } from "../components/pagination/paginationUtils";
 import useProducts from "../hooks/products";
 import "../principal/principal.css";
+
+const WORKSTATION_SESSION_KEY = "workstation-pages";
 
 const WorkstationPage = () => {
   const router = useRouter();
   const { products } = useProducts();
-  const [pages, setPages] = useState<Record<string, number>>({});
+  const [pages, setPages] = useState<Record<string, number>>(() => {
+    const session = readListViewSession<{ filters: Record<string, number> }>(
+      WORKSTATION_SESSION_KEY,
+    );
+    return session?.filters ?? {};
+  });
   const itemsPerPage = 8;
+
+  useListViewRestore(WORKSTATION_SESSION_KEY, products.length > 0);
 
   const handlePageChange =
     (tipo: string) => (_: React.ChangeEvent<unknown>, value: number) => {
-      setPages((prev) => ({
-        ...prev,
-        [tipo]: value,
-      }));
+      setPages((prev) => {
+        const next = { ...prev, [tipo]: value };
+        writeListViewSession(WORKSTATION_SESSION_KEY, { filters: next });
+        return next;
+      });
+      requestAnimationFrame(() =>
+        scrollToPaginationAnchor(`workstation-${tipo}`),
+      );
     };
 
   const tipos = [
@@ -85,21 +104,18 @@ const WorkstationPage = () => {
                   <span>{label}</span>
                 </div>
 
-                <div className="container-destacado">
-                  {currentPageProducts.map((product) => (
-                    <Card key={product.idProduct} product={product} />
-                  ))}
-                </div>
-
-                {totalPages > 1 && (
-                  <div className="flex justify-center mt-4">
-                    <PaginationComponent
-                      page={page}
-                      count={totalPages}
-                      onChange={handlePageChange(tipo)}
-                    />
+                <PaginationSection
+                  count={totalPages}
+                  page={page}
+                  onChange={handlePageChange(tipo)}
+                  anchorId={`workstation-${tipo}`}
+                >
+                  <div className="container-destacado">
+                    {currentPageProducts.map((product) => (
+                      <Card key={product.idProduct} product={product} />
+                    ))}
                   </div>
-                )}
+                </PaginationSection>
               </div>
             )
         )}

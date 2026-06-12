@@ -4,6 +4,7 @@ export interface HistoryComprasI {
   createdAt: string;
   updatedAt: string;
   payment_method: string;
+  orderStatus?: string;
   products: {
     idShipment: number;
     description: string;

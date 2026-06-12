@@ -9,6 +9,12 @@ import { MdAutorenew, MdCopyAll } from "react-icons/md";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import styles from "./pay-end.module.css";
+import { runPostPaymentCleanup } from "../utils/postPaymentCleanup";
+import { useTheContext } from "../services/globalContext";
+import {
+  isPaymentConfirmedForCleanup,
+  isValidOrderForPayEnd,
+} from "../utils/paymentHelpers";
 
 function DetailRow({
   label,
@@ -45,16 +51,18 @@ const PayEnd = () => {
 
   const {
     dataOrderCash,
+    loadingOrder,
+    orderFetchSuccess,
     loadingDownloadBar,
     handleGetOrderCash,
-    formatDate,
     handleDownloadBar,
-    // initDownloadBar, <-- CAMBIO 3: Ya no necesitas esta función aquí
     handleCopy,
   } = usePayEnd();
 
-  const { formatCurrency } = useService();
-  const { progressPay } = useStorage();
+  const { formatCurrency, requestPost } = useService();
+  const { clearCheckoutState } = useStorage();
+  const { dataCart } = useTheContext();
+  const [checkoutCleared, setCheckoutCleared] = useState(false);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -69,14 +77,58 @@ const PayEnd = () => {
     }
 
     if (methodPayParam) {
-      handleGetOrderCash(idParam, idOrderParam);
       setMethodPay(methodPayParam);
+      handleGetOrderCash(idParam, idOrderParam, methodPayParam);
+    } else if (idOrderParam) {
+      setMethodPay("openpay");
+      handleGetOrderCash(idParam, idOrderParam, "openpay");
     }
 
     if (expiredParam) {
       setExpired(expiredParam);
     }
-  }, []); // Este efecto solo se ejecuta una vez para leer los parámetros de la URL
+  }, []);
+
+  useEffect(() => {
+    if (
+      !dataOrderCash ||
+      !orderFetchSuccess ||
+      checkoutCleared ||
+      loadingOrder
+    ) {
+      return;
+    }
+
+    if (!isValidOrderForPayEnd(dataOrderCash)) return;
+
+    const provider =
+      dataOrderCash._provider === "mercadopago" ? "mercadopago" : "openpay";
+    const isOxxoPending =
+      methodPay === "oxxo" || dataOrderCash?.payment_method?.type === "oxxo";
+
+    if (
+      !isPaymentConfirmedForCleanup(provider, dataOrderCash.status) &&
+      !isOxxoPending
+    ) {
+      return;
+    }
+
+    setCheckoutCleared(true);
+    runPostPaymentCleanup({
+      dataCart: dataCart || [],
+      requestPost,
+      clearCheckoutState,
+    }).catch(console.error);
+  }, [
+    dataOrderCash,
+    orderFetchSuccess,
+    checkoutCleared,
+    loadingOrder,
+    methodPay,
+    dataCart,
+    requestPost,
+    clearCheckoutState,
+  ]);
 
   // <-- CAMBIO 4: Actualiza el useEffect para la descarga automática
   useEffect(() => {
@@ -91,8 +143,15 @@ const PayEnd = () => {
 
   return (
     <section className={styles.section}>
-      {idOrder == "" || dataOrderCash == null ? (
-        <Alert severity="info">Contenido no disponible</Alert>
+      {loadingOrder ? (
+        <div className="flex justify-center items-center py-20">
+          <MdAutorenew size={48} className="the-spinner text-[#bb3d4b]" />
+        </div>
+      ) : idOrder === "" || dataOrderCash == null ? (
+        <Alert severity="info">
+          No pudimos cargar el detalle del pedido. Revisa tu historial de compras
+          o el correo de confirmación.
+        </Alert>
       ) : (
         <div className="w-full">
           <span
@@ -193,6 +252,11 @@ const PayEnd = () => {
               </div>
             ) : (
               <div className="w-full mt-2 mb-5">
+                {methodPay === "mercadopago" && (
+                  <p className="text-center text-[#009ee3] font-semibold mb-3">
+                    Pago confirmado con Mercado Pago
+                  </p>
+                )}
                 <p className={styles.orderTitle}>
                   Guarda el siguiente número de pedido de la sucursal{" "}
                   <b className="text-[black] font-black">PCINBOX </b>

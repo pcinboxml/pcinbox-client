@@ -216,8 +216,9 @@ const useCard = () => {
       }
     }
 
-    const totalReviews = product.reviews.length; // total de reviews del producto
-    const ratingCount = product.reviews.filter(
+    const productReviews = product.reviews ?? [];
+    const totalReviews = productReviews.length;
+    const ratingCount = productReviews.filter(
       (r) => r.rating === progressRating.rating,
     ).length;
 

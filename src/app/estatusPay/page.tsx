@@ -13,8 +13,7 @@ import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos
 import { ChargesOpenPay } from "../interfaces/openpay/charges.interface";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 import useStorage from "../services/useStorage";
-import useService from "../services/useService";
-import { useTheContext } from "../services/globalContext";
+import { isPaymentConfirmedForCleanup } from "../utils/paymentHelpers";
 
 // Creamos el componente que maneja la lógica de OpenPay
 const EstatusPayContent = () => {
@@ -22,9 +21,8 @@ const EstatusPayContent = () => {
   const id = get("id");
 
   const { requestPostPagos } = usePasarelaDePagos();
-  const { handleRemoveStorageDataCart } = useStorage();
-  const { requestPost } = useService();
-  const { dataCart } = useTheContext();
+  const { resetCheckoutProgress } = useStorage();
+  const [checkoutCleared, setCheckoutCleared] = useState(false);
 
   const [dataPayOpenPay, setDataPayOpenPay] = useState<ChargesOpenPay | null>(
     null,
@@ -65,18 +63,15 @@ const EstatusPayContent = () => {
   }, [id]);
 
   useEffect(() => {
-    if (
-      dataPayOpenPay &&
-      (dataPayOpenPay.status === "completed" ||
-        dataPayOpenPay.status === "in_progress" ||
-        dataPayOpenPay.status === "charge_pending")
-    ) {
-      if (dataCart && dataCart.length > 0) {
-        requestPost({ dataCart }, "/cart/removeAllCart").catch(console.error);
-      }
-      handleRemoveStorageDataCart();
+    if (!dataPayOpenPay || checkoutCleared) return;
+
+    if (!isPaymentConfirmedForCleanup("openpay", dataPayOpenPay.status)) {
+      return;
     }
-  }, [dataPayOpenPay, dataCart]);
+
+    setCheckoutCleared(true);
+    resetCheckoutProgress();
+  }, [dataPayOpenPay, checkoutCleared, resetCheckoutProgress]);
 
   if (loading) {
     return (

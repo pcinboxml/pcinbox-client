@@ -8,10 +8,11 @@ import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useResumen from "./useResumen";
 import { Alert, Checkbox, FormControlLabel } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./resumen.module.css";
+import useCheckoutQuote from "../hooks/useCheckoutQuote";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -36,8 +37,10 @@ const Resumen = () => {
   } = useResumen();
 
   const { progressPay2 } = useStorage();
+  const { quote, loadingQuote, quoteError, fetchQuote } = useCheckoutQuote();
 
-  const [costoTotalEnvio, setCostoTotalEnvio] = useState<number>(0);
+  const costoTotalEnvio = quote.shippingTotal + quote.insuranceTotal;
+  const totalConEnvio = quote.grandTotal || totalPagar + costoTotalEnvio;
   // const productsToShow =
   //   checkoutMode === "buy_now" && buyNowProduct != null
   //     ? [buyNowProduct]
@@ -97,28 +100,13 @@ const Resumen = () => {
   // }, [dataCart]);
 
   useEffect(() => {
-    if (productsToShow) {
-      //antes dataCart
-      let costoEnvioPurchase = Object.entries(progressPay2?.dataPurchase!)
-        .map((d: any) => {
-          let key = d[0].toString().split("-");
-          let objData = d[1];
-
-          return {
-            storeId: key[0],
-            provider: key[1],
-            data: objData,
-          };
-        })
-        .reduce((acc, item) => {
-          const envio = item.data.costoEnvioProductByZone ?? 0;
-          const seguro = item.data.costoSeguroEnvio ?? 0;
-          return acc + envio + seguro;
-        }, 0);
-
-      setCostoTotalEnvio(Number(costoEnvioPurchase));
+    if (productsToShow?.length && progressPay2?.dataPurchase) {
+      fetchQuote(
+        productsToShow,
+        progressPay2.dataPurchase as Record<string, unknown>,
+      );
     }
-  }, [progressPay2, dataCart, buyNowProduct]);
+  }, [productsToShow, progressPay2?.dataPurchase, fetchQuote]);
 
   return (
     <section>
@@ -147,6 +135,12 @@ const Resumen = () => {
             <div className="grid grid-cols-[1fr]">
               <Table rowsDataGrid={rows} columnsDataGrid={columns} />
             </div>
+
+            {quoteError ? (
+              <Alert severity="warning" className="mt-2">
+                {quoteError} El total mostrado puede ser estimado.
+              </Alert>
+            ) : null}
 
             <div className="w-full mt-2 grid grid-cols-[4fr_1fr]">
               <div className="flex flex-col justify-center items-end pr-2 gap-2">
@@ -191,8 +185,10 @@ const Resumen = () => {
 
               <div className="flex flex-col justify-center items-center pr-2 gap-2">
                 <span className="text-[#666666]" style={{ fontWeight: "bold" }}>
-                  {productsToShow //antes dataCart
-                    ? formatCurrency(totalPagar + costoTotalEnvio)
+                  {productsToShow
+                    ? loadingQuote
+                      ? "Calculando..."
+                      : formatCurrency(totalConEnvio)
                     : null}
                 </span>
               </div>
@@ -218,7 +214,7 @@ const Resumen = () => {
                     Atrás
                   </button>
                   <button
-                    disabled={loadingCreateOrder}
+                    disabled={loadingCreateOrder || loadingQuote}
                     className="bg-[#B92B3D] py-2 px-5 text-white rounded"
                     onClick={() => {
                       if (!hasToken) {
@@ -245,7 +241,7 @@ const Resumen = () => {
                           type: "info",
                         });
                       } else {
-                        handleCreateOrder(costoTotalEnvio);
+                        handleCreateOrder();
                       }
                     }}
                   >

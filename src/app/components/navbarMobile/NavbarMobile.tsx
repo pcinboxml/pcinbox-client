@@ -21,6 +21,7 @@ import {
 import useNavbar from "./../navbar/useNavbar";
 import useService from "@/app/services/useService";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
 import { FcGoogle } from "react-icons/fc";
@@ -80,6 +81,7 @@ const NavbarResponsive = () => {
   const { data: session, status } = useSession();
   const { getPhotoUser } = usePerfil();
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
+  const pathname = usePathname();
 
   // Mobile state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -103,9 +105,6 @@ const NavbarResponsive = () => {
       const token = (session as any)?.token;
       const idUser = (session as any)?.idUser;
       const isValidToken = (session as any)?.isValidToken;
-      const totalFavoritesSession = (session as any)?.totalFavorites;
-      console.log(totalFavoritesSession);
-
       if (token && token !== "undefined" && token !== "null" && token != null) {
         localStorage.setItem("token", token);
         localStorage.setItem("email", session.user?.email!);
@@ -137,6 +136,11 @@ const NavbarResponsive = () => {
       .reduce((acc, item) => acc + Number(item.quantity), 0);
     setTotalItems(total);
   }, [dataCart, dataCartStorege]);
+
+  useEffect(() => {
+    setSearchOpen(false);
+    setIsFocusedSearch(false);
+  }, [pathname]);
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
@@ -175,7 +179,10 @@ const NavbarResponsive = () => {
               zIndex={20}
               variant="blur"
             />
-            <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
+            <SearchProduct
+              setIsFocusedSearch={setIsFocusedSearch}
+              onNavigate={() => setIsFocusedSearch(false)}
+            />
           </div>
           <div className="container-car container-car-first">
             <div className="icon-car relative cursor-pointer">
@@ -646,10 +653,23 @@ const NavbarResponsive = () => {
           </div>
         </div>
 
+        <Backdrop
+          isOpen={searchOpen && isFocusedSearch}
+          onClick={() => setIsFocusedSearch(false)}
+          zIndex={9998}
+          variant="blur"
+        />
+
         {/* Search bar (expandable) */}
         {searchOpen && (
           <div className="mobile-search-bar">
-            <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
+            <SearchProduct
+              setIsFocusedSearch={setIsFocusedSearch}
+              onNavigate={() => {
+                setIsFocusedSearch(false);
+                setSearchOpen(false);
+              }}
+            />
             <button
               className="mobile-search-close"
               onClick={() => setSearchOpen(false)}

@@ -1,11 +1,13 @@
 "use client";
 
-import styles from "./detallesPedido.module.css";
 import useService from "../../services/useService";
 import useDetallesPedido from "./useDetallesPedido";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Alert } from "@mui/material";
+import useAuthGuard from "../../hooks/useAuthGuard";
+import AccountLoading from "../../components/authGuard/AccountLoading";
+import { formatPaymentMethod } from "../../utils/paymentMethodLabels";
 import {
   Calendar,
   CreditCard,
@@ -18,21 +20,60 @@ import { MdAccountBalance, MdMoney } from "react-icons/md";
 
 const DetallesPedido = () => {
   const { formatCurrency, onRouterLink } = useService();
-  const { dataSalesByUser, handleGetSalesByUser } = useDetallesPedido();
+  const { dataSalesByUser, loading, errorMsg, handleGetSalesByUser } =
+    useDetallesPedido();
+  const { isAuthenticated } = useAuthGuard();
+  const [isWide, setIsWide] = useState(false);
 
   const router = useParams();
   const { idDetallePedido } = router;
 
   useEffect(() => {
-    if (idDetallePedido) {
+    const update = () => setIsWide(window.innerWidth >= 1024);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  useEffect(() => {
+    if (idDetallePedido && isAuthenticated) {
       handleGetSalesByUser(idDetallePedido);
     }
-  }, [idDetallePedido]);
+  }, [idDetallePedido, isAuthenticated]);
 
-  return dataSalesByUser &&
-    dataSalesByUser?.status == "paid" &&
-    dataSalesByUser?.shipments?.length &&
-    dataSalesByUser?.shipments?.[0].status == "entregado" ? (
+  if (isAuthenticated === null || loading) {
+    return <AccountLoading label="Cargando detalle del pedido..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  const shipmentStatus =
+    dataSalesByUser?.shipments?.[0]?.status?.toLowerCase() || "procesando";
+  const isDelivered =
+    shipmentStatus === "entregado" || shipmentStatus === "disponible";
+
+  if (!dataSalesByUser || errorMsg) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "#f9fafb",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "1rem",
+        }}
+      >
+        <Alert severity="info" style={{ maxWidth: "448px" }}>
+          {errorMsg || "Sin contenido disponible"}
+        </Alert>
+      </div>
+    );
+  }
+
+  return (
     <div
       style={{
         minHeight: "100vh",
@@ -111,7 +152,7 @@ const DetallesPedido = () => {
                     fontWeight: "500",
                   }}
                 >
-                  Pedido Completado
+                  {isDelivered ? "Pedido completado" : "Detalle del pedido"}
                 </p>
                 <h1
                   style={{
@@ -140,7 +181,9 @@ const DetallesPedido = () => {
               <span
                 style={{ color: "rgba(255, 255, 255, 0.9)", fontWeight: "500" }}
               >
-                Entregado exitosamente
+                {isDelivered
+                  ? "Entregado exitosamente"
+                  : `Estatus: ${shipmentStatus}`}
               </span>
             </div>
           </div>
@@ -150,7 +193,7 @@ const DetallesPedido = () => {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: window.innerWidth >= 1024 ? "2fr 1fr" : "1fr",
+            gridTemplateColumns: isWide ? "2fr 1fr" : "1fr",
             gap: "2rem",
           }}
         >
@@ -173,7 +216,7 @@ const DetallesPedido = () => {
                 style={{
                   display: "grid",
                   gridTemplateColumns:
-                    window.innerWidth >= 768 ? "1fr 1fr" : "1fr",
+                    isWide ? "1fr 1fr" : "1fr",
                   gap: "1.5rem",
                 }}
               >
@@ -787,7 +830,11 @@ const DetallesPedido = () => {
                         gap: "0.75rem",
                       }}
                     >
-                      {dataSalesByUser.pay_method === "tarjeta_de_debito" ||
+                      {dataSalesByUser.pay_method === "mercadopago" ? (
+                        <span style={{ fontWeight: "500", color: "#111827" }}>
+                          {formatPaymentMethod(dataSalesByUser.pay_method)}
+                        </span>
+                      ) : dataSalesByUser.pay_method === "tarjeta_de_debito" ||
                       dataSalesByUser.pay_method === "tarjeta_de_credito" ? (
                         <>
                           <div
@@ -911,21 +958,6 @@ const DetallesPedido = () => {
           </div>
         </div>
       </div>
-    </div>
-  ) : (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#f9fafb",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "1rem",
-      }}
-    >
-      <Alert severity="info" style={{ maxWidth: "448px" }}>
-        Sin contenido disponible
-      </Alert>
     </div>
   );
 };

@@ -6,13 +6,28 @@ import Table from "../components/table/Table";
 import styles from "./mis-pedidos.module.css";
 import useMisPedidos from "./useMisPedidos";
 import { Alert } from "@mui/material";
+import useAuthGuard from "../hooks/useAuthGuard";
+import AccountLoading from "../components/authGuard/AccountLoading";
 
 const MisPedidos = () => {
-  const { rows, columns, handleGetPedidosByUser } = useMisPedidos();
+  const { isAuthenticated } = useAuthGuard();
+  const { rows, columns, loading, errorMsg, handleGetPedidosByUser } =
+    useMisPedidos();
 
   useEffect(() => {
-    handleGetPedidosByUser();
-  }, []);
+    if (isAuthenticated) {
+      handleGetPedidosByUser();
+    }
+  }, [isAuthenticated]);
+
+  if (isAuthenticated === null) {
+    return <AccountLoading label="Verificando sesión..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
   return (
     <section className={styles.section}>
       <div className="w-[280px] border">
@@ -20,26 +35,34 @@ const MisPedidos = () => {
       </div>
 
       <div className="w-[80%] border p-3">
-        <Alert severity="info">Sin contenido disponible</Alert>
-        {/* {rows && rows.length > 0 ? (
-          <div>
-            <span
-              className="text-[#bb3d4b]"
-              style={{
-                fontWeight: "bold",
-                fontSize: "20px",
-                marginBottom: "10px",
-                marginTop: "10px",
-                display: "block",
-              }}
-            >
-              Mis pedidos
-            </span>
-            <Table rowsDataGrid={rows} columnsDataGrid={columns} />
-          </div>
+        <span
+          className="text-[#bb3d4b]"
+          style={{
+            fontWeight: "bold",
+            fontSize: "20px",
+            marginBottom: "10px",
+            marginTop: "10px",
+            display: "block",
+          }}
+        >
+          Mis pedidos
+        </span>
+
+        {errorMsg ? (
+          <Alert severity="error" className="mb-3">
+            {errorMsg}
+          </Alert>
+        ) : null}
+
+        {loading ? (
+          <AccountLoading label="Cargando pedidos..." />
+        ) : rows && rows.length > 0 ? (
+          <Table rowsDataGrid={rows} columnsDataGrid={columns} />
         ) : (
-          <Alert severity="info">Sin contenido disponible</Alert>
-        )} */}
+          <Alert severity="info">
+            No tienes pedidos pagados por el momento.
+          </Alert>
+        )}
       </div>
     </section>
   );

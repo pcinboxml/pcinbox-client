@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import CartI from "../interfaces/cart/cart.interface";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
+import {
+  CHECKOUT_STORAGE_KEYS,
+  clearCheckoutStorageLocal,
+  resetCheckoutProgressLocal,
+  DEFAULT_PROGRESS_PAY,
+  DEFAULT_PROGRESS_PAY2,
+  type ClearCheckoutOptions,
+} from "../utils/checkoutStorage";
 
 interface progressPayI {
   optionSend: {
@@ -20,19 +27,14 @@ interface progressPayI {
 }
 
 interface progressPayI2 {
-  dataPurchase?: {};
+  dataPurchase?: Record<string, unknown>;
   pay?: {
     id?: any;
     name?: any;
   };
-  // optionEnvio?: any;
-  // addressByStore?: any;
-  // costoEnvioProductByZone?: any;
-  // seguroEnvio?: any;
-  // pay?: {
-  //   id?: any;
-  //   name?: any;
-  // };
+  meta?: {
+    storeIdDico?: number;
+  };
 }
 
 type CheckoutMode = "cart" | "buy_now";
@@ -42,85 +44,61 @@ const useStorage = () => {
   const [dataCartStorege, setDataCartStorege] = useState<ProductI[]>([]);
   const [checkoutMode, setCheckoutMode] = useState<CheckoutMode>("cart");
 
-  const [progressPay, setProgressPay] = useState<progressPayI>({
-    optionSend: {
-      name: "",
-      address: 0,
-      costo: 0,
-    },
-    methodPay: {
-      name: "",
-      typeMethod: "",
-      idCard: "",
-    },
-  });
-
-  const [progressPay2, setProgressPay2] = useState<progressPayI2>({
-    dataPurchase: {},
-    pay: {},
-  });
+  const [progressPay, setProgressPay] = useState<progressPayI>(DEFAULT_PROGRESS_PAY);
+  const [progressPay2, setProgressPay2] =
+    useState<progressPayI2>(DEFAULT_PROGRESS_PAY2);
 
   useEffect(() => {
-    // Cargar datos de progressPay
     try {
-      const stored = localStorage.getItem("progressPay");
+      const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY);
       if (stored) {
         const parsed = JSON.parse(stored);
         setProgressPay((prev) => ({
           ...prev,
           ...parsed,
-          optionSend: {
-            ...prev.optionSend,
-            ...parsed.optionSend,
-          },
-          methodPay: {
-            ...prev.methodPay,
-            ...parsed.methodPay,
-          },
+          optionSend: { ...prev.optionSend, ...parsed.optionSend },
+          methodPay: { ...prev.methodPay, ...parsed.methodPay },
         }));
       }
     } catch (error) {
       console.error("Error parsing progressPay from localStorage:", error);
     }
 
-    // Cargar datos de progressPay2
     try {
-      const stored2 = localStorage.getItem("progressPay2");
+      const stored2 = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2);
       if (stored2) {
         const parsed2 = JSON.parse(stored2);
         setProgressPay2((prev2) => ({
           ...prev2,
           ...parsed2,
-          dataPurchase: {
-            ...prev2.dataPurchase,
-            ...parsed2?.dataPurchase,
-          },
-          pay: {
-            ...prev2?.pay,
-            ...parsed2?.pay,
-          },
+          dataPurchase: { ...prev2.dataPurchase, ...parsed2?.dataPurchase },
+          pay: { ...prev2?.pay, ...parsed2?.pay },
         }));
       }
     } catch (error) {
       console.error("Error parsing progressPay2 from localStorage:", error);
     }
 
-    // Cargar datos del carrito - ESTA ES LA PARTE CORREGIDA
     try {
-      const stored3 = localStorage.getItem("dataCartStorage");
+      const stored3 = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
       if (stored3) {
         const parsed3 = JSON.parse(stored3);
-        // Reemplaza completamente el estado en lugar de concatenar
-        setDataCartStorege(parsed3);
-        setDataCart(parsed3);
+        if (Array.isArray(parsed3)) {
+          setDataCartStorege(parsed3);
+          setDataCart(parsed3);
+        }
       }
     } catch (error) {
       console.error("Error parsing dataCartStorage from localStorage:", error);
     }
 
     try {
-      const storageBuyNowProduct = localStorage.getItem("buyNowProduct");
-      const mode = localStorage.getItem("checkout_mode") as "cart" | "buy_now";
+      const storageBuyNowProduct = localStorage.getItem(
+        CHECKOUT_STORAGE_KEYS.BUY_NOW,
+      );
+      const mode = localStorage.getItem(
+        CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE,
+      ) as CheckoutMode;
 
       setCheckoutMode(mode || "cart");
 
@@ -131,61 +109,82 @@ const useStorage = () => {
     } catch (error) {
       console.log("Error parsing buyNow", error);
     }
-  }, []);
+  }, [setDataCart, setBuyNowProduct]);
 
   const handleWriteStorageProgressPay = (obj: Partial<progressPayI>) => {
-    const stored = localStorage.getItem("progressPay");
+    const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY);
     const prevStorage = stored ? JSON.parse(stored) : progressPay;
 
     const updated: progressPayI = {
-      optionSend: {
-        ...prevStorage.optionSend,
-        ...obj.optionSend,
-      },
-      methodPay: {
-        ...prevStorage.methodPay,
-        ...obj.methodPay,
-      },
+      optionSend: { ...prevStorage.optionSend, ...obj.optionSend },
+      methodPay: { ...prevStorage.methodPay, ...obj.methodPay },
     };
 
     setProgressPay(updated);
-    localStorage.setItem("progressPay", JSON.stringify(updated));
+    localStorage.setItem(
+      CHECKOUT_STORAGE_KEYS.PROGRESS_PAY,
+      JSON.stringify(updated),
+    );
   };
 
   const handleWriteStorageProgressPay2 = (obj: Partial<progressPayI2>) => {
-    const stored = localStorage.getItem("progressPay2");
+    const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2);
     const prevStorage = stored ? JSON.parse(stored) : progressPay2;
 
     const updated: progressPayI2 = {
-      dataPurchase: {
-        ...prevStorage.dataPurchase,
-        ...obj?.dataPurchase,
-      },
-      pay: {
-        ...prevStorage?.pay,
-        ...obj?.pay,
-      },
+      dataPurchase: { ...prevStorage.dataPurchase, ...obj?.dataPurchase },
+      pay: { ...prevStorage?.pay, ...obj?.pay },
+      meta: { ...prevStorage?.meta, ...obj?.meta },
     };
 
     setProgressPay2(updated);
-    localStorage.setItem("progressPay2", JSON.stringify(updated));
+    localStorage.setItem(
+      CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2,
+      JSON.stringify(updated),
+    );
   };
 
   const handleWriteStorageDataCart = (updatedCart: ProductI[]) => {
-    setDataCartStorege(updatedCart); // actualiza el estado
-    localStorage.setItem("dataCartStorage", JSON.stringify(updatedCart)); // actualiza storage
+    setDataCartStorege(updatedCart);
+    localStorage.setItem(
+      CHECKOUT_STORAGE_KEYS.DATA_CART,
+      JSON.stringify(updatedCart),
+    );
+    setDataCart(updatedCart);
   };
 
   const handleRemoveStorageDataCart = () => {
     setDataCartStorege([]);
     setDataCart([]);
-    localStorage.removeItem("dataCartStorage");
+    localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
+    localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
   };
 
-  // const syncStorageWithGlobalCart = (globalCart: ProductI[]) => {
-  //   setDataCartStorege(globalCart);
-  //   localStorage.setItem("dataCartStorage", JSON.stringify(globalCart));
-  // };
+  /**
+   * Limpieza completa post-pago o al abandonar checkout.
+   * Sincroniza localStorage + estado React.
+   */
+  const clearCheckoutState = (options?: ClearCheckoutOptions) => {
+    clearCheckoutStorageLocal(options);
+    setProgressPay(DEFAULT_PROGRESS_PAY);
+    setProgressPay2(DEFAULT_PROGRESS_PAY2);
+    setCheckoutMode("cart");
+    setBuyNowProduct(null);
+
+    if (options?.clearCart !== false) {
+      setDataCartStorege([]);
+      setDataCart([]);
+    }
+  };
+
+  /** Limpia envío/pago/pasos sin vaciar el carrito (nueva compra). */
+  const resetCheckoutProgress = () => {
+    resetCheckoutProgressLocal();
+    setProgressPay(DEFAULT_PROGRESS_PAY);
+    setProgressPay2(DEFAULT_PROGRESS_PAY2);
+    localStorage.removeItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP);
+    localStorage.removeItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT);
+  };
 
   return {
     progressPay,
@@ -194,8 +193,9 @@ const useStorage = () => {
     handleWriteStorageProgressPay,
     handleWriteStorageProgressPay2,
     handleWriteStorageDataCart,
-    // syncStorageWithGlobalCart,
     handleRemoveStorageDataCart,
+    clearCheckoutState,
+    resetCheckoutProgress,
     checkoutMode,
     setCheckoutMode,
   };

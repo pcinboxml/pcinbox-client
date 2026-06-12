@@ -64,31 +64,26 @@ const useOpcionesEntrega = () => {
   const [addressByStore, setAddressByStore] = useState<Record<string, number>>(
     () => {
       if (typeof window !== "undefined") {
-        const stored = localStorage.getItem("progressPay");
+        const stored = localStorage.getItem("progressPay2");
         if (stored) {
           const store = JSON.parse(stored);
-          return store.addressByStore || {};
+          const fromPurchase: Record<string, number> = {};
+          if (store.dataPurchase && typeof store.dataPurchase === "object") {
+            Object.entries(store.dataPurchase).forEach(([key, item]: [string, any]) => {
+              if (item?.idAddress) {
+                fromPurchase[key] = Number(item.idAddress);
+              }
+            });
+          }
+          return fromPurchase;
         }
       }
       return {};
     },
   );
-
-  const [costoEnvioProductByZone, setCostoEnvioProductByZone] = useState<
-    Record<string, number>
-  >(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("progressPay");
-      if (stored) {
-        const store = JSON.parse(stored);
-        return store.costoEnvioProductByZone || {};
-      }
-    }
-    return {};
-  });
   // --- FIN DE ESTADOS CORREGIDOS ---
 
-  const { requestGet, requestPost, productsToShow } = useService();
+  const { requestGet } = useService();
   const { setDataModal } = useTheContext();
 
   const handleOnChangeSeguroEnvio = (
@@ -97,34 +92,12 @@ const useOpcionesEntrega = () => {
   ) => {
     const { value } = event.target;
 
-    let newEnvioKey = envioKey?.split("-")[0];
-
-    if (productsToShow && productsToShow.length > 0) {
-      let findDataProductsStoreId = productsToShow.filter(
-        (d) => Number(d.storeId) === Number(newEnvioKey),
-      );
-
-      if (findDataProductsStoreId.length > 0) {
-        const totalPriceStoreProvider3 = Math.round(
-          findDataProductsStoreId
-            .filter(
-              (itemF) => itemF.stock !== 0 && Number(itemF.providerId) === 3,
-            )
-            .map((item) => Number(item.price) * Number(item.quantity))
-            .reduce((sum, current) => sum + current, 0) +
-            Number.EPSILON * 100,
-        );
-
-        setSeguroEnvio((prev) => ({
-          ...prev,
-          [envioKey]: {
-            required: value,
-            costo:
-              value === "no" ? 0 : calcPriceEnvio(totalPriceStoreProvider3),
-          },
-        }));
-      }
-    }
+    setSeguroEnvio((prev) => ({
+      ...prev,
+      [envioKey]: {
+        required: value,
+      },
+    }));
   };
 
   // En tu hook useOpcionesEntrega
@@ -144,8 +117,7 @@ const useOpcionesEntrega = () => {
       setSeguroEnvio((prev) => ({
         ...prev,
         [envioKey]: {
-          required: value,
-          costo: 0,
+          required: "no",
         },
       }));
 
@@ -228,35 +200,36 @@ const useOpcionesEntrega = () => {
       const stored = localStorage.getItem("progressPay2");
       if (stored) {
         const store = JSON.parse(stored);
+        const dataPurchase = store.dataPurchase;
 
-        delete store.dataPurchase.dataPurchase;
-
-        // "store" tiene algo como { "null-1": {...}, "4-3": {...} }
+        if (!dataPurchase || typeof dataPurchase !== "object") return;
 
         const newOptionEnvio: Record<string, string> = {};
-        const newSeguroEnvio: Record<string, any> = {};
+        const newSeguroEnvio: Record<string, { required: string }> = {};
         const newAddressByStore: Record<string, number> = {};
-        const newCostoEnvioProductByZone: Record<string, number> = {};
 
-        Object.keys(store.dataPurchase).forEach((key) => {
-          const item = store.dataPurchase[key];
+        Object.keys(dataPurchase).forEach((key) => {
+          const item = dataPurchase[key];
+          if (!item || typeof item !== "object") return;
 
           newOptionEnvio[key] = item.shipping_method || "";
 
+          const wantsInsurance =
+            item.seguroEnvio === true ||
+            Number(item.costoSeguroEnvio) > 0;
+
           newSeguroEnvio[key] = {
-            required: item.costoSeguroEnvio ? "si" : "no",
-            costo: item.costoSeguroEnvio ?? 0,
+            required: wantsInsurance ? "si" : "no",
           };
 
-          newAddressByStore[key] = item.idAddress || 0;
-
-          newCostoEnvioProductByZone[key] = item.costoEnvioProductByZone || 0;
+          if (item.idAddress) {
+            newAddressByStore[key] = Number(item.idAddress);
+          }
         });
 
         setOptionEnvio(newOptionEnvio);
         setSeguroEnvio(newSeguroEnvio);
         setAddressByStore(newAddressByStore);
-        setCostoEnvioProductByZone(newCostoEnvioProductByZone);
       }
     }
   };
@@ -329,16 +302,6 @@ const useOpcionesEntrega = () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       },
     });
-  };
-
-  const generateCostoByZone = async (destino: any) => {
-    try {
-      const resp = await requestPost({ destino }, "/geonames/ShippingByZone");
-      if (resp!.status === 200) {
-        return resp!.data.data?.costo || 0;
-      }
-    } catch (error) {}
-    return 0;
   };
 
   const showUbicationStore = (storeId: string): void => {
@@ -488,13 +451,6 @@ const useOpcionesEntrega = () => {
     });
   };
 
-  function calcPriceEnvio(cantidad: number) {
-    if (cantidad < 1) return 0;
-
-    const bloque = Math.ceil(cantidad / 1000);
-    return bloque * 17.4;
-  }
-
   return {
     showUbicationStore,
     handleOnChangeOptionEnvio,
@@ -510,13 +466,9 @@ const useOpcionesEntrega = () => {
     addressByStore,
     setAddressByStore,
     dataUserAddress,
-    generateCostoByZone,
-    costoEnvioProductByZone,
-    setCostoEnvioProductByZone,
     CIUDADES_ENVIO_PERSONALIZADO,
     handleOnChangeSeguroEnvio,
     seguroEnvio,
-    calcPriceEnvio,
   };
 };
 

@@ -27,13 +27,18 @@
   align-items: center;
 }
 
-.mi-card .container-rating .comments a {
+.mi-card .container-rating .comments a,
+.mi-card .container-rating .comments .reviews-count-btn {
   font-size: 10px;
   color: #9b9b9b;
   cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
 }
 
-.mi-card .container-rating .comments a:hover {
+.mi-card .container-rating .comments a:hover,
+.mi-card .container-rating .comments .reviews-count-btn:hover {
   color: #bb3d4b;
 }
 

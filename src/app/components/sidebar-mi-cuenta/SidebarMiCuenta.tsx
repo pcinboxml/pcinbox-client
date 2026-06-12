@@ -56,16 +56,6 @@ const SidebarMiCuenta = () => {
             Cambiar contraseña
           </a>
         </li>
-        {/* <li className={`${styles.li} ${isRouteActive("/mis-pedidos")[1]}`}>
-          <a
-            role="button"
-            onClick={() => onRouterLink("/mis-pedidos")}
-            className={`${styles.tagA} ${isRouteActive("/mis-pedidos")[0]}`}
-          >
-            Mis pedidos
-          </a>
-        </li> */}
-
         {/* <li
           className={`${styles.tagA} ${
             isRouteActive("/historial-de-compras")[1]
@@ -106,6 +96,18 @@ const SidebarMiCuenta = () => {
             }`}
           >
             Mis compras
+          </a>
+        </li>
+
+        <li
+          onClick={() => onRouterLink("/favorites")}
+          className={`${styles.li} ${isRouteActive("/favorites")[1]}`}
+        >
+          <a
+            role="button"
+            className={`${styles.tagA} ${isRouteActive("/favorites")[0]}`}
+          >
+            Mis favoritos
           </a>
         </li>
 

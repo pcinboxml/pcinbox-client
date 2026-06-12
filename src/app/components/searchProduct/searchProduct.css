@@ -5,3 +5,17 @@
 #_R_3adb_ {
   border: none;
 }
+
+/* Asegurar que el dropdown de sugerencias quede sobre el navbar móvil */
+.MuiAutocomplete-popper {
+  z-index: 10001 !important;
+}
+
+.mobile-search-bar .MuiAutocomplete-root {
+  width: 100%;
+}
+
+.mobile-search-bar form {
+  width: 100%;
+  min-width: 0;
+}

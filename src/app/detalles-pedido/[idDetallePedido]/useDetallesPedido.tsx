@@ -11,8 +11,10 @@ const useDetallesPedido = () => {
   const [isSmallScreen, setIsSmallScreen] = useState(false);
 
   const [dataSalesByUser, setDataSalesByUser] = useState<SalesByUserI | null>(
-    null
+    null,
   );
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     const match = window.matchMedia("(max-width: 1550px)");
@@ -167,14 +169,22 @@ const useDetallesPedido = () => {
   // ];
 
   const handleGetSalesByUser = async (idOrder: any) => {
+    setLoading(true);
+    setErrorMsg("");
+
     try {
       const resp = await requestPost(
         { idOrder: idOrder },
-        "/sales/getSalesByUser"
+        "/sales/getSalesByUser",
       );
       if (resp.status == 200) {
-        const data = resp.data;
-        setDataSalesByUser(data.data.data);
+        const order = resp?.data?.data?.data;
+        if (order && order.idOrder) {
+          setDataSalesByUser(order);
+        } else {
+          setDataSalesByUser(null);
+          setErrorMsg("Pedido no encontrado.");
+        }
 
         // let dataRow = data.data.data.map((item: any) => {
         //   return {
@@ -210,13 +220,21 @@ const useDetallesPedido = () => {
         // );
 
         // setRows(grouped);
+      } else {
+        setDataSalesByUser(null);
+        setErrorMsg("No se pudo cargar el pedido.");
       }
-    } catch (error) {
+    } catch {
       setDataSalesByUser(null);
+      setErrorMsg("Error al cargar el detalle del pedido.");
+    } finally {
+      setLoading(false);
     }
   };
   return {
     dataSalesByUser,
+    loading,
+    errorMsg,
     handleGetSalesByUser,
   };
 };

@@ -20,11 +20,24 @@ import "./searchProduct.css";
 
 interface SearchProductProps {
   setIsFocusedSearch: (focused: boolean) => void;
+  onNavigate?: () => void;
 }
 
 const AutocompleteAny = Autocomplete as any;
 
-const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
+const buildSearchRoute = (params: {
+  idProduct?: string | number;
+  name?: string;
+  categoryId?: string | number;
+}) => {
+  const query = new URLSearchParams();
+  query.set("idProduct", params.idProduct != null ? String(params.idProduct) : "");
+  if (params.name) query.set("name", params.name);
+  if (params.categoryId != null) query.set("categoryId", String(params.categoryId));
+  return `/result-search-category?${query.toString()}`;
+};
+
+const SearchProduct = ({ setIsFocusedSearch, onNavigate }: SearchProductProps) => {
   const { onRouterLink } = useService();
   const pathname = usePathname();
   const [inputValue, setInputValue] = useState<string>("");
@@ -71,8 +84,13 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
     });
   };
 
-  const { data: searchResults = [], isLoading } =
+  const { data: searchResults = [], isSearching } =
     useEnterpriseSearch(inputValue);
+
+  const navigateToSearch = (route: string) => {
+    onNavigate?.();
+    onRouterLink(route);
+  };
 
   // Mapear historial a opciones compatibles
   const historyOptions = searchHistory.map((query) => ({
@@ -115,8 +133,12 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
     setSelectedValue(null);
     setInputValue("");
 
-    onRouterLink(
-      `/result-search-category?idProduct=${value.idProduct}&name=${value.name}`,
+    navigateToSearch(
+      buildSearchRoute({
+        idProduct: value.idProduct,
+        name: value.name,
+        categoryId: value.categoryId,
+      }),
     );
   };
 
@@ -148,13 +170,15 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
         setInputValue("");
 
         if (found) {
-          onRouterLink(
-            `/result-search-category?idProduct=${found.idProduct}&name=${encodeURIComponent(found.name)}&categoryId=${found.categoryId}`
+          navigateToSearch(
+            buildSearchRoute({
+              idProduct: found.idProduct,
+              name: found.name,
+              categoryId: found.categoryId,
+            }),
           );
         } else {
-          onRouterLink(
-            `/result-search-category?idProduct=&name=${encodeURIComponent(query)}`
-          );
+          navigateToSearch(buildSearchRoute({ name: query }));
         }
       }}
     >
@@ -176,7 +200,9 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
         groupBy={(option: any) =>
           option.isHistory ? "Búsquedas recientes" : "Productos sugeridos"
         }
-        filterOptions={filterOptions}
+        filterOptions={
+          inputValue.length >= 3 ? (options: any[]) => options : filterOptions
+        }
         value={selectedValue}
         onChange={(_: SyntheticEvent, value: any) => {
           if (!value) return;
@@ -186,9 +212,7 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
             setIsFocusedSearch(false);
             setInputValue("");
             saveSearchToHistory(value.query);
-            onRouterLink(
-              `/result-search-category?idProduct=&name=${encodeURIComponent(value.query)}`
-            );
+            navigateToSearch(buildSearchRoute({ name: value.query }));
           } else {
             setSelectedValue(value);
             handleSelect(_, value);
@@ -198,7 +222,12 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
         onInputChange={(_: SyntheticEvent, value: string, reason: any) => {
           if (reason === "input") setInputValue(value);
         }}
-        loading={isLoading}
+        loading={isSearching}
+        slotProps={{
+          popper: {
+            sx: { zIndex: 10001 },
+          },
+        }}
         noOptionsText="Sin resultados disponibles"
         sx={{ width: "100%" }}
         PaperComponent={(props: any) => (
@@ -261,17 +290,8 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
                     display: "flex",
                     alignItems: "center",
                     gap: 1.5,
-                    cursor: "pointer",
                     flexGrow: 1,
                     minWidth: 0,
-                  }}
-                  onClick={() => {
-                    setInputValue(option.query);
-                    setIsFocusedSearch(false);
-                    saveSearchToHistory(option.query);
-                    onRouterLink(
-                      `/result-search-category?idProduct=&name=${encodeURIComponent(option.query)}`
-                    );
                   }}
                 >
                   <span style={{ fontSize: "16px", color: "#6b7280" }}>🕒</span>
@@ -431,6 +451,7 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
               ...params.InputProps,
               endAdornment: (
                 <>
+                  {params.InputProps.endAdornment}
                   {inputValue && (
                     <InputAdornment position="end">
                       <span
@@ -441,6 +462,7 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
                           padding: "10px",
                           borderRadius: "10px",
                         }}
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={() => {
                           setInputValue("");
                           setIsFocusedSearch(false);

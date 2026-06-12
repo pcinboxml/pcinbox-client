@@ -9,6 +9,7 @@ import useStorage from "../services/useStorage";
 import { Alert } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
+import { isAllSucursalDelivery } from "../utils/checkoutPurchase";
 import style from "./forma-de-pago.module.css";
 
 const FormaDePago = () => {
@@ -40,11 +41,11 @@ const FormaDePago = () => {
   //     ? [buyNowProduct]
   //     : dataCart;
 
-  const {
-    progressPay,
-    handleWriteStorageProgressPay,
-    handleWriteStorageProgressPay2,
-  } = useStorage();
+  const { progressPay2, handleWriteStorageProgressPay2 } = useStorage();
+
+  const allSucursalPickup = isAllSucursalDelivery(
+    progressPay2?.dataPurchase as Record<string, unknown> | undefined,
+  );
 
   useEffect(() => {
     getValuesStorage2();
@@ -96,7 +97,7 @@ const FormaDePago = () => {
                   {optionsPago &&
                     optionsPago
                       .filter((f) => {
-                        if (progressPay?.optionSend?.name != "sucursal") {
+                        if (!allSucursalPickup) {
                           return (
                             f.value != "efectivo_al_recoger" &&
                             f.value != "tarjeta_al_recoger"
@@ -316,29 +317,6 @@ const FormaDePago = () => {
                       });
                       return;
                     }
-
-                    handleWriteStorageProgressPay({
-                      methodPay: {
-                        name: idMethodPay.toString(),
-                        typeMethod:
-                          idMethodPay == 1
-                            ? "tarjeta_debito_credito"
-                            : idMethodPay == 2
-                              ? "transferencia"
-                              : idMethodPay == 3
-                                ? "efectivo_al_recoger"
-                                : idMethodPay == 4
-                                  ? "tarjeta_al_recoger"
-                                  : idMethodPay == 6
-                                    ? "mercadopago"
-                                    : idMethodPay == 5
-                                      ? "efectivo"
-                                      : idMethodPay == 7
-                                        ? "openpay"
-                                        : "",
-                        idCard: selectedCard,
-                      },
-                    });
 
                     handleWriteStorageProgressPay2({
                       pay: {

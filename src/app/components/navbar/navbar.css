@@ -1,8 +1,6 @@
-.MuiAutocomplete-endAdornment.css-1uhhrmm-MuiAutocomplete-endAdornment {
-  display: none;
-}
-.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator.css-amwtx2 {
-  display: none;
+/* Ocultar solo el indicador de dropdown, no el spinner de carga */
+.MuiAutocomplete-popupIndicator {
+  display: none !important;
 }
 .main-header {
   background: white;

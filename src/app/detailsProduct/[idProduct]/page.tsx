@@ -24,7 +24,19 @@ import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { Share2 } from "lucide-react";
-import PaginationComponent from "../../components/pagination/PaginationComponent";
+import PaginationSection from "../../components/pagination/PaginationSection";
+import {
+  readListViewSession,
+  writeListViewSession,
+} from "../../components/pagination/listViewSession";
+import { useListViewRestore } from "../../components/pagination/useListViewRestore";
+import { usePaginationScroll } from "../../components/pagination/usePaginationScroll";
+import useStorage from "@/app/services/useStorage";
+import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
+
+const DETAILS_REVIEWS_ANCHOR = "details-product-reviews-items";
+const detailsReviewsSessionKey = (id: string) =>
+  `details-product-reviews:${id}`;
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
@@ -58,6 +70,7 @@ const DetailsProduct = () => {
   const { formatCurrency, onRouterLink, handleShare } = useService();
   const { requestGetProveedor } = useProveedores();
   const { setDataModal, hasToken, setBuyNowProduct } = useTheContext();
+  const { resetCheckoutProgress } = useStorage();
   const router = useParams();
   const { idProduct } = router;
   const { handleAddFavorites, loadingFavorite } = useFavorites();
@@ -67,6 +80,26 @@ const DetailsProduct = () => {
   dateSend.setDate(dateCurrent.getDate() + 8);
   const fechaActualFormateada = dateCurrent.toLocaleDateString();
   const fechaFuturaFormateada = dateSend.toLocaleDateString();
+
+  useEffect(() => {
+    if (!idProduct) return;
+    const session = readListViewSession<{
+      page: number;
+      sort: string;
+    }>(detailsReviewsSessionKey(String(idProduct)));
+    if (session?.page) setReviewsPage(session.page);
+    if (session?.sort) setReviewsOrder(session.sort);
+  }, [idProduct]);
+
+  useListViewRestore(
+    idProduct ? detailsReviewsSessionKey(String(idProduct)) : "details-reviews",
+    dataProduct != null,
+  );
+  usePaginationScroll(
+    DETAILS_REVIEWS_ANCHOR,
+    reviewsPage,
+    dataProduct != null,
+  );
 
   useEffect(() => {
     if (idProduct) {
@@ -189,7 +222,12 @@ const DetailsProduct = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } else {
+      resetCheckoutProgress();
       localStorage.setItem("checkout_mode", "buy_now");
+      localStorage.setItem(
+        "checkout_step",
+        String(CheckoutStep.CONFIRMAR_PRODUCTOS),
+      );
 
       setBuyNowProduct({
         ...dataProduct,
@@ -709,8 +747,13 @@ const DetailsProduct = () => {
                     value={reviewsOrder}
                     className="dp-sort-select"
                     onChange={(e) => {
-                      setReviewsOrder(e.target.value);
-                      setReviewsPage(1); // Reset page to 1 on sort change
+                      const sort = e.target.value;
+                      setReviewsOrder(sort);
+                      setReviewsPage(1);
+                      writeListViewSession(
+                        detailsReviewsSessionKey(String(idProduct)),
+                        { page: 1, sort },
+                      );
                     }}
                   >
                     <option value="1">Más recientes</option>
@@ -722,6 +765,18 @@ const DetailsProduct = () => {
 
               <hr className="dp-divider" />
 
+              <PaginationSection
+                count={totalReviewsPages}
+                page={reviewsPage}
+                onChange={(_, value) => {
+                  setReviewsPage(value);
+                  writeListViewSession(
+                    detailsReviewsSessionKey(String(idProduct)),
+                    { page: value, sort: reviewsOrder },
+                  );
+                }}
+                anchorId={DETAILS_REVIEWS_ANCHOR}
+              >
               {currentReviews.length > 0 ? (
                 <div className="dp-comments-container">
                   {currentReviews.map((review: any) => (
@@ -761,18 +816,8 @@ const DetailsProduct = () => {
                   </Alert>
                 </div>
               )}
+              </PaginationSection>
             </div>
-
-            {/* Paginación */}
-            {totalReviewsPages > 1 && (
-              <div className="dp-reviews-pagination-wrapper">
-                <PaginationComponent
-                  onChange={(_, value) => setReviewsPage(value)}
-                  page={reviewsPage}
-                  count={totalReviewsPages}
-                />
-              </div>
-            )}
           </div>
         </div>
       )}

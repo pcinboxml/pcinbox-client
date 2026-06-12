@@ -1,62 +1,114 @@
-/* ============================================================
-   reviews.module.css
-   Mobile-first responsive
-   Breakpoints: <640 | 640px | 768px | 1024px
-   ============================================================ */
-
-/* ─── Sección raíz ──────────────────────────────────────────── */
 .section {
   width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+  min-height: calc(100vh - 120px);
   overflow-x: hidden;
 }
 
-/* ─── Título de página ──────────────────────────────────────── */
-.pageTitle {
-  color: #bb3d4b;
-  font-size: 17px;
-  font-weight: bold;
-  display: block;
-  margin: 20px 0;
+.pageHeader {
   text-align: center;
+  margin-bottom: 24px;
 }
 
-/* ─── Layout superior: tarjeta + opiniones ──────────────────── */
-/* Móvil: columna única apilada */
+.pageEyebrow {
+  display: inline-block;
+  color: #bb3d4b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.pageTitle {
+  color: #333;
+  font-size: clamp(1.1rem, 4vw, 1.75rem);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.4;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  padding: 0 4px;
+}
+
+.pageTitleAccent {
+  color: #bb3d4b;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Móvil: 1 columna · Tablet+: 2 cards por fila (estilo marketplace) */
 .topLayout {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
-  width: 100%;
+  margin-bottom: 24px;
 }
 
-/* ─── Tarjeta del producto ──────────────────────────────────── */
-.productCard {
+.productCard,
+.opinionesPanel {
+  min-width: 0;
   width: 100%;
-  border: 1px solid #e0e0e0;
-  padding: 12px;
   box-sizing: border-box;
 }
 
+.productCard {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.productCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #bb3d4b, #d45664);
+  border-radius: 16px 16px 0 0;
+}
+
 .productCardName {
-  font-weight: bold;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 3vw, 1.05rem);
+  color: #333;
   display: block;
-  margin-bottom: 12px;
+  line-height: 1.4;
   word-break: break-word;
+  overflow-wrap: break-word;
+  padding-top: 4px;
 }
 
 .productCardBody {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 14px;
+  width: 100%;
 }
 
 .productCardImg {
   object-fit: contain;
-  width: 160px;
-  height: 160px;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #fafafa;
+  padding: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
 }
 
 .productCardPrice {
@@ -65,41 +117,55 @@
   align-items: center;
   gap: 6px;
   text-align: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .priceText {
   color: #bb3d4b;
-  font-size: 19px;
-  font-weight: bold;
+  font-size: clamp(1.15rem, 4.5vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .stockText {
-  color: #606060;
-  font-size: 13px;
-  font-weight: bold;
+  color: #808080;
+  font-size: clamp(0.8rem, 2.5vw, 0.875rem);
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
 .addToCartCenter {
   width: 100%;
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
+  margin-top: 4px;
 }
 
 .addToCartBtn {
-  background-color: #bb3d4b;
+  background: linear-gradient(135deg, #bb3d4b 0%, #a33441 100%);
   color: #fff;
-  font-weight: bold;
+  font-weight: 700;
   border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
+  border-radius: 12px;
+  padding: 12px 16px;
   cursor: pointer;
   width: 100%;
-  max-width: 280px;
+  box-shadow: 0 4px 14px rgba(187, 61, 75, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+}
+
+.addToCartBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(187, 61, 75, 0.4);
 }
 
 .addToCartBtn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -108,226 +174,350 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* ─── BranchSelector modal ──────────────────────────────────── */
 .branchSelectorWrapper {
   width: 95vw;
   max-width: 95vw;
   border: 1px solid #e0e0e0;
+  border-radius: 12px;
 }
 
-/* ─── Panel de opiniones (rating bars + experiencia) ────────── */
 .opinionesPanel {
-  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  gap: 16px;
+  gap: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-/* Cabecera del rating */
+.ratingSummary {
+  width: 100%;
+  min-width: 0;
+}
+
 .ratingHeader {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.ratingHeaderCount {
-  color: #606060;
-  font-weight: bold;
-  font-size: 15px;
-  margin-left: 8px;
-}
-
-.ratingStarsLabel {
-  color: #000;
-  font-size: 13px;
-}
-
-/* Fila de cada barra de rating */
-.ratingBarRow {
-  display: flex;
-  align-items: center;
+  gap: 10px;
   margin-bottom: 8px;
-  gap: 6px;
 }
 
-.ratingBarBg {
-  width: 160px;
-  height: 15px;
-  border-radius: 5px;
-  background: #e7e7e7;
-  position: relative;
-  overflow: hidden;
+.ratingScoreBig {
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  font-weight: 800;
+  color: #333;
+  line-height: 1;
   flex-shrink: 0;
 }
 
+.ratingHeaderMeta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ratingHeaderCount {
+  color: #808080;
+  font-weight: 600;
+  font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+  display: block;
+  word-break: break-word;
+}
+
+.ratingStarsLabel {
+  color: #666666;
+  font-size: 0.8rem;
+  display: block;
+  margin-bottom: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.ratingBarRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px 18px 32px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+
+.ratingBarBg {
+  height: 10px;
+  border-radius: 6px;
+  background: #ececec;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ratingBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #bb3d4b, #d45664);
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+
 .ratingBarNumber {
-  font-size: 15px;
-  color: #606060;
-  font-weight: bold;
-  min-width: 14px;
+  font-size: 0.8rem;
+  color: #666666;
+  font-weight: 700;
   text-align: center;
 }
 
 .ratingBarCount {
-  color: #ccc;
-  font-size: 13px;
-  margin-left: 2px;
+  color: #808080;
+  font-size: 0.75rem;
+  text-align: right;
 }
 
-/* Caja "escribe tu opinión" */
 .experienciaBox {
-  border: 1px solid #e0e0e0;
-  padding: 12px;
+  background: linear-gradient(
+    135deg,
+    rgba(187, 61, 75, 0.06) 0%,
+    rgba(187, 61, 75, 0.02) 100%
+  );
+  border: 1px solid rgba(187, 61, 75, 0.15);
+  border-radius: 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-height: 120px;
   justify-content: center;
+  gap: 10px;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .experienciaTitle {
   color: #bb3d4b;
-  font-size: 15px;
-  font-weight: bold;
-  text-align: center;
-  display: block;
+  font-size: clamp(0.9rem, 2.8vw, 1rem);
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.experienciaDesc {
+  color: #808080;
+  font-size: clamp(0.8rem, 2.5vw, 0.85rem);
+  margin: 0;
+  line-height: 1.45;
+  word-break: break-word;
 }
 
 .writeReviewBtn {
-  padding: 8px 16px;
-  background-color: #bb3d4b;
+  padding: 10px 18px;
+  background: #bb3d4b;
   color: #fff;
   border: none;
-  border-radius: 4px;
-  font-weight: bold;
+  border-radius: 10px;
+  font-weight: 700;
   cursor: pointer;
+  font-size: clamp(0.8rem, 2.5vw, 0.875rem);
+  box-shadow: 0 2px 10px rgba(187, 61, 75, 0.3);
+  transition: background 0.2s, transform 0.15s;
+  width: 100%;
+  max-width: 260px;
 }
 
-/* ─── Lista de opiniones ────────────────────────────────────── */
+.writeReviewBtn:hover {
+  background: #a33441;
+  transform: translateY(-1px);
+}
+
 .listOpiniones {
-  width: 100%;
-  margin-top: 16px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  min-width: 0;
 }
 
 .listOpinionesHeader {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eee;
 }
 
 .opinionesCount {
-  color: #808080;
-  display: block;
-  margin-top: 16px;
+  color: #333;
+  font-weight: 700;
+  font-size: clamp(1rem, 3vw, 1.1rem);
+  word-break: break-word;
 }
 
 .ordenarWrapper {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
 }
 
 .ordenarLabel {
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: #666666;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-/* ─── Fila de cada reseña ───────────────────────────────────── */
-/* Móvil: columna única */
+.sortSelect {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: #333;
+  background: #fafafa;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sortSelect:focus {
+  outline: none;
+  border-color: #bb3d4b;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+}
+
 .reviewRow {
-  width: 100%;
-  padding: 8px;
+  padding: 16px 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   border-bottom: 1px solid #f0f0f0;
+}
+
+.reviewRow:last-child {
+  border-bottom: none;
 }
 
 .reviewerInfo {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
-  width: 100%;
+  min-width: 0;
+}
+
+.reviewerAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #bb3d4b, #d45664);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.reviewerRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .reviewerName {
-  color: #606060;
-  font-weight: bold;
-  font-size: 15px;
+  color: #333;
+  font-weight: 700;
+  font-size: 0.9rem;
+  word-break: break-word;
 }
 
 .reviewDate {
-  font-size: 12px;
-  color: #999;
+  font-size: 0.75rem;
+  color: #808080;
 }
 
 .reviewContent {
+  flex: 1;
+  min-width: 0;
   width: 100%;
 }
 
 .reviewTitle {
-  color: #606060;
-  font-weight: bold;
-  font-size: 16px;
+  color: #333;
+  font-weight: 700;
+  font-size: 0.95rem;
   display: block;
   margin-bottom: 6px;
+  word-break: break-word;
 }
 
 .reviewDescription {
-  font-size: 13px;
-  color: #808080;
+  font-size: 0.875rem;
+  color: #666666;
   margin: 0;
+  line-height: 1.55;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
-/* ─── Paginación ────────────────────────────────────────────── */
-.paginationWrapper {
-  margin-top: 8px;
+.noReviews {
+  text-align: center;
+  padding: 32px 16px;
+  color: #808080;
+}
+
+.noReviewsTitle {
+  font-weight: 600;
+  color: #666666;
+  margin-bottom: 6px;
+}
+
+.loadingReviews {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+  padding: 32px;
 }
 
-/* ============================================================
-   640px — pantallas medianas
-   ============================================================ */
+@media (min-width: 480px) {
+  .section {
+    padding: 24px 20px 44px;
+  }
+}
+
+/* ≥576px: 2 cards por fila (móvil grande / tablet pequeña) */
+@media (min-width: 576px) {
+  .topLayout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .productCard,
+  .opinionesPanel {
+    padding: 18px;
+  }
+}
+
+/* ≥640px: más espacio, imagen y precio en fila dentro de la card */
 @media (min-width: 640px) {
   .productCardBody {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .productCardImg {
+    max-width: 130px;
+    width: 130px;
   }
 
   .productCardPrice {
     align-items: flex-start;
     text-align: left;
-  }
-
-  .addToCartBtn {
-    width: auto;
-  }
-
-  .reviewRow {
-    flex-direction: row;
-    gap: 12px;
-  }
-
-  .reviewerInfo {
-    width: 150px;
-    flex-shrink: 0;
-    align-items: center;
-  }
-
-  .reviewContent {
-    padding-left: 8px;
+    flex: 1;
+    min-width: 0;
   }
 
   .listOpinionesHeader {
@@ -336,86 +526,109 @@
     align-items: center;
   }
 
-  .ratingBarBg {
-    width: 200px;
+  .ordenarWrapper {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+
+  .sortSelect {
+    flex: none;
+    min-width: 180px;
   }
 }
 
-/* ============================================================
-   768px — tablet
-   El topLayout pasa a fila (tarjeta | panel),
-   pero el opinionesPanel se mantiene en columna para evitar
-   que la caja "experiencia" quede cortada en ~967px
-   ============================================================ */
+/* ≥768px: panel de opiniones en 2 columnas internas (solo si hay espacio) */
 @media (min-width: 768px) {
   .topLayout {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
   }
 
-  .productCard {
-    width: 340px;
-    flex-shrink: 0;
-  }
-
-  /* Panel en columna: rating bars arriba, experiencia abajo */
   .opinionesPanel {
-    flex: 1;
-    min-width: 0; /* evita overflow en flex */
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .opinionesPanel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+    align-items: start;
     gap: 16px;
   }
 
   .experienciaBox {
-    width: 100%; /* ocupa todo el ancho disponible */
-    min-height: 120px;
-    height: auto;
-    box-sizing: border-box;
+    height: 100%;
+    min-height: 160px;
   }
 
-  .branchSelectorWrapper {
-    width: 560px;
-    max-width: 95vw;
+  .reviewerRow {
+    align-items: center;
   }
 
-  .ratingBarBg {
-    width: 180px;
+  .reviewRow {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .reviewerRow {
+    width: 160px;
+    flex-shrink: 0;
   }
 }
 
-/* ============================================================
-   1024px — desktop
-   Aquí sí hay espacio suficiente para poner el panel en fila
-   ============================================================ */
+/* ≥1024px: layout desktop amplio */
 @media (min-width: 1024px) {
+  .section {
+    padding: 36px 28px 52px;
+  }
+
+  .topLayout {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
   .productCard {
-    width: 400px;
+    padding: 24px;
   }
 
-  /* Ahora sí en fila: rating bars a la izquierda, experiencia a la derecha */
+  .productCardImg {
+    max-width: 160px;
+    width: 160px;
+  }
+
   .opinionesPanel {
-    width: 500px;
-    flex-shrink: 0;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 20px;
+    padding: 28px;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
   }
 
-  .experienciaBox {
-    width: auto;
-    min-width: 200px;
-    height: 150px;
+  .listOpiniones {
+    padding: 28px;
   }
 
   .branchSelectorWrapper {
     width: 800px;
     max-width: 800px;
   }
+}
 
-  .ratingBarBg {
-    width: 200px;
+/* Pantallas muy pequeñas: 1 columna, texto siempre visible */
+@media (max-width: 575px) {
+  .topLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .productCardImg {
+    max-width: 160px;
+  }
+
+  .ratingBarRow {
+    grid-template-columns: minmax(0, 1fr) 14px 16px 28px;
+    gap: 4px;
+  }
+
+  .opinionesPanel {
+    display: flex;
+    flex-direction: column;
   }
 }

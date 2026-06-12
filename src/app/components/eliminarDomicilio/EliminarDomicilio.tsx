@@ -3,7 +3,6 @@
 import { AddressI } from "@/app/interfaces/address/address.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import useStorage from "@/app/services/useStorage";
 import { CheckCircle } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
@@ -19,8 +18,6 @@ const EliminarDomicilio = ({
   const { setDataUserAddress, setDataModal } = useTheContext();
   const [loadingRemoveAddress, setLoadingRemoveAddress] =
     useState<boolean>(false);
-
-  const { handleWriteStorageProgressPay } = useStorage();
 
   return (
     <div className="flex flex-col p-1 items-center justify-center w-full">
@@ -69,12 +66,12 @@ const EliminarDomicilio = ({
               if (resp!.status == 200) {
                 const data = await resp!.data;
                 setDataUserAddress(data.data.data);
-                //   setOptionEnvio(address?.);
-                handleWriteStorageProgressPay({
-                  optionSend: {
-                    name: "",
-                    address: 0,
-                  },
+                setOptionEnvio((prev) => {
+                  const next = { ...prev };
+                  Object.keys(next).forEach((key) => {
+                    next[key] = "";
+                  });
+                  return next;
                 });
 
                 setDataModal({

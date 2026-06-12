@@ -29,6 +29,8 @@ export const ModalCart = ({
   const {
     dataCartStorege,
     handleRemoveStorageDataCart,
+    clearCheckoutState,
+    resetCheckoutProgress,
     handleWriteStorageDataCart,
   } = useStorage();
   const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
@@ -113,10 +115,8 @@ export const ModalCart = ({
               className="border flex justify-center items-center p-2"
               disabled={loadingRmAllCart}
               onClick={() => {
-                handleRemoveStorageDataCart();
-                localStorage.removeItem("progressPay2");
+                clearCheckoutState();
                 handleRemoveAllCart(dataCart, onMouseLeaveCart);
-                localStorage.removeItem("checkout_step");
                 setRunCheckoutSync(true);
               }}
             >
@@ -411,13 +411,12 @@ export const ModalCart = ({
               </Link> */}
               <button
                 onClick={() => {
+                  resetCheckoutProgress();
                   localStorage.setItem(
                     "checkout_step",
                     String(CheckoutStep.CONFIRMAR_PRODUCTOS),
                   );
-
                   localStorage.setItem("checkout_mode", "cart");
-
                   onRouterLink("/confirma-productos");
                   onMouseLeaveCart();
                 }}

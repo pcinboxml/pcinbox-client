@@ -113,28 +113,6 @@ const usePasarelaDePagos = () => {
 
           type: "info",
         });
-      } else {
-        setDataModal({
-          isOpen: true,
-          message: "Error interno del servidor",
-          title: "Error",
-
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
-        });
       }
       throw error;
     }
@@ -154,28 +132,6 @@ const usePasarelaDePagos = () => {
           isOpen: true,
           message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
           title: "Sesión expirada",
-
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
-        });
-      } else {
-        setDataModal({
-          isOpen: true,
-          message: "Error interno del servidor",
-          title: "Error",
 
           onClose: () => {
             setDataModal((prev) => ({

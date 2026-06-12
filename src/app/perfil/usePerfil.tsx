@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, FormEvent, SyntheticEvent, useState } from "react";
+import { ChangeEvent, FormEvent, SyntheticEvent, useCallback, useState } from "react";
+import { AddressI } from "../interfaces/address/address.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import {
@@ -121,7 +122,7 @@ const usePerfil = () => {
           isOpen: true,
           type: "error",
           title: `Error`,
-          message: error.response.data.message || error.message,
+          message: error?.response?.data?.message || error?.message || "Error al subir la foto",
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onConfirm: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -145,17 +146,20 @@ const usePerfil = () => {
     const { name, value } = event.target;
 
     if (name == "codePostal" && value.length == 5) {
-      const resp = await requestPost(
-        {
-          postalCode: value,
-        },
-        "/geonames/getAddressWithPostalCode"
-      );
+      try {
+        const resp = await requestPost(
+          { postalCode: value },
+          "/geonames/getAddressWithPostalCode",
+        );
 
-      if (resp.status == 200) {
-        const dataResp = await resp.data.data;
-
-        setPostalCodes(dataResp.postalcodes);
+        if (resp.status == 200) {
+          const postalcodes = resp?.data?.data?.postalcodes;
+          setPostalCodes(Array.isArray(postalcodes) ? postalcodes : []);
+        } else {
+          setPostalCodes([]);
+        }
+      } catch {
+        setPostalCodes([]);
       }
     } else if (name == "codePostal" && value.length < 5) {
       setPostalCodes([]);
@@ -173,22 +177,28 @@ const usePerfil = () => {
     const { name, value } = event.target;
 
     if (name == "codePostal" && value.length == 5) {
-      const resp = await requestPost(
-        {
-          postalCode: value,
-        },
-        "/geonames/getAddressWithPostalCode"
-      );
+      try {
+        const resp = await requestPost(
+          { postalCode: value },
+          "/geonames/getAddressWithPostalCode",
+        );
 
-      if (resp.status == 200) {
-        const dataResp = await resp.data.data;
-
-        setPostalCodes2(dataResp.postalcodes);
-        setDataFacturacion((prev) => ({
-          ...prev,
-          state: dataResp.postalcodes[0].adminName1,
-          city: dataResp.postalcodes[0].adminName3,
-        }));
+        if (resp.status == 200) {
+          const postalcodes = resp?.data?.data?.postalcodes;
+          const list = Array.isArray(postalcodes) ? postalcodes : [];
+          setPostalCodes2(list);
+          if (list.length > 0) {
+            setDataFacturacion((prev) => ({
+              ...prev,
+              state: list[0].adminName1 || "",
+              city: list[0].adminName3 || list[0].adminName2 || "",
+            }));
+          }
+        } else {
+          setPostalCodes2([]);
+        }
+      } catch {
+        setPostalCodes2([]);
       }
     } else if (name == "codePostal" && value.length < 5) {
       setPostalCodes2([]);
@@ -248,7 +258,7 @@ const usePerfil = () => {
 
       setDataModal({
         isOpen: true,
-        message: error.response.data.message,
+        message: error?.response?.data?.message || "No se pudo guardar la dirección",
         title: "Error",
         type: "error",
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -329,7 +339,7 @@ const usePerfil = () => {
         isOpen: true,
         type: "error",
         title: "Error",
-        message: error.response.data.message,
+        message: error?.response?.data?.message || "No se pudo guardar la facturación",
         onClose: () => {
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
@@ -346,11 +356,12 @@ const usePerfil = () => {
   ) => {
     const { name, value } = event.currentTarget;
 
+    const first = postalCodes?.[0];
     setDataAddress((prev) => ({
       ...prev,
-      cologne: name == "cologne" ? value : "",
-      state: postalCodes[0].adminName1,
-      city: postalCodes[0].adminName3,
+      cologne: name == "cologne" ? value : prev.cologne,
+      state: first?.adminName1 || prev.state,
+      city: first?.adminName3 || first?.adminName2 || prev.city,
     }));
   };
 
@@ -365,24 +376,83 @@ const usePerfil = () => {
         [name]: value,
       }));
     } else {
+      const first = postalCodes2?.[0];
       setDataFacturacion((prev) => ({
         ...prev,
-        cologne: name == "cologne" ? value : "",
-        state: postalCodes2[0].adminName1,
-        city: postalCodes2[0].adminName3,
+        state: first?.adminName1 || prev.state,
+        city: first?.adminName3 || first?.adminName2 || prev.city,
       }));
     }
   };
 
   const getCatalagoCfdi = async () => {
-    const resp = await fetch("/json/catalagoCfdi.json");
-    if (resp.status == 200) {
-      const data: CatalagosCFDI = await resp.json();
-      setCatalagoCFDI(data);
-    } else {
+    try {
+      const resp = await fetch("/json/catalagoCfdi.json");
+      if (resp.status == 200) {
+        const data: CatalagosCFDI = await resp.json();
+        setCatalagoCFDI(data);
+      } else {
+        setCatalagoCFDI(null);
+      }
+    } catch {
       setCatalagoCFDI(null);
     }
   };
+
+  const loadProfileFromStorage = () => {
+    const email = localStorage.getItem("email") || "";
+    const name = localStorage.getItem("name") || "";
+    const lastname = localStorage.getItem("lastname") || "";
+
+    setDataPerfil({ email, name, lastname });
+    return Boolean(email || name || lastname);
+  };
+
+  const loadSavedAddressAndBilling = useCallback(async () => {
+    try {
+      const addressResp = await requestGet("/address/hasAddressUser");
+      if (addressResp?.status === 200) {
+        const addresses: AddressI[] = addressResp.data?.data?.data || [];
+        const primary = addresses[0];
+        if (primary) {
+          setDataAddress({
+            street: primary.street || "",
+            noExt: primary.noExt || "",
+            noInt: primary.noInt || "",
+            codePostal: Number(primary.postalCode || 0),
+            cologne: primary.cologne || "",
+            state: primary.state || "",
+            city: primary.city || "",
+            phone1: primary.phone1 || "",
+            phone2: primary.phone2 || "",
+            country: primary.country || "México",
+          });
+        }
+      }
+    } catch {
+      /* sin dirección guardada */
+    }
+
+    try {
+      const billingResp = await requestGet("/billing/getBillingByUser");
+      if (billingResp?.status === 200 && billingResp.data?.data?.data) {
+        const billing = billingResp.data.data.data;
+        setDataFacturacion({
+          codePostal: Number(billing.codePostal || 0),
+          state: billing.state || "",
+          city: billing.city || "",
+          CFDI: billing.cfdi || "",
+          companyName: billing.companyName || "",
+          methodPay: billing.methodPay || "",
+          rfc: billing.rfc || "",
+          taxRegimen: billing.taxRegimen || "",
+          country: billing.country || "México",
+        });
+      }
+    } catch {
+      /* sin facturación guardada */
+    }
+  }, [requestGet]);
 
   const onRemoveAccount = async () => {
     setDataModal({
@@ -442,7 +512,8 @@ const usePerfil = () => {
     handleOnSelect,
     handleOnSelect2,
     getCatalagoCfdi,
-    //  getAddressAuth,
+    loadProfileFromStorage,
+    loadSavedAddressAndBilling,
   };
 };
 

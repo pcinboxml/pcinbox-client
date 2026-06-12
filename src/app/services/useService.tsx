@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import ProductI from "../interfaces/products/product.interface";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import useStorage from "./useStorage";
+import { isTokenExpired as checkTokenExpired } from "../utils/authToken";
 
 const useService = () => {
   const pathName = usePathname();
@@ -376,6 +377,10 @@ const useService = () => {
         localStorage.removeItem("lastname");
         localStorage.removeItem("authGoogle");
         localStorage.removeItem("idUser");
+        const { clearCheckoutStorageLocal } = await import(
+          "../utils/checkoutStorage"
+        );
+        clearCheckoutStorageLocal();
         window.location.href = "/principal";
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       },
@@ -383,24 +388,7 @@ const useService = () => {
     });
   };
 
-  const isTokenExpired = (token: string): boolean => {
-    try {
-      const payloadBase64 = token.split(".")[1];
-      const decodedPayload = JSON.parse(atob(payloadBase64)) as {
-        email: string;
-        idUser: string;
-        rol: string;
-        iat: number;
-        exp: number;
-      };
-
-      const currentTime = Math.floor(Date.now() / 1000);
-      return decodedPayload.exp < currentTime;
-    } catch (error) {
-      console.log("error al detectar expiracion del token");
-      return true;
-    }
-  };
+  const isTokenExpired = (token: string): boolean => checkTokenExpired(token);
 
   const groupById = (items: any[]): any[] => {
     const map = new Map<number, any>();
@@ -475,35 +463,20 @@ const useService = () => {
       return calcularTodos(products, FACTOR, storeId);
     }
 
-    // Si no existe optionEnvio → calcula todo
-    if (!jsonParsed?.optionEnvio) {
+    const dataPurchase = jsonParsed?.dataPurchase;
+    if (!dataPurchase || typeof dataPurchase !== "object") {
       return calcularTodos(products, FACTOR, storeId);
     }
 
-    const valores = Object.entries(jsonParsed.optionEnvio).flatMap(
-      ([key, value]) => {
-        if (value !== "paqueteexpress") return [];
-
-        const [idProduct] = key.split("-");
-
-        return products
-          .filter((product) => Number(product.idProduct) === Number(idProduct))
-          .map((product) => {
-            const pesoVolumetrico =
-              (product.largo * product.width * product.height) / FACTOR;
-
-            return {
-              idProduct: product.idProduct,
-              pesoVolumetrico:
-                Number(pesoVolumetrico.toFixed(2)) *
-                Number(product.quantity ?? 1),
-            };
-          });
-      },
+    const hasPaqueteExpress = Object.values(dataPurchase).some(
+      (entry: any) => entry?.shipping_method === "paqueteexpress",
     );
 
-    // Si optionEnvio existe pero no tiene paqueteexpress → fallback
-    return valores.length ? valores : calcularTodos(products, FACTOR, storeId);
+    if (!hasPaqueteExpress) {
+      return calcularTodos(products, FACTOR, storeId);
+    }
+
+    return calcularTodos(products, FACTOR, storeId);
   }
 
   function calcularTodos(products: ProductI[], factor: number, storeId: any) {

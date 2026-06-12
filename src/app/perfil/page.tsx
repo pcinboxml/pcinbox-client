@@ -5,10 +5,12 @@ import SidebarMiCuenta from "./../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import styles from "./perfil.module.css";
 import usePerfil from "./usePerfil";
 import { MdAutorenew } from "react-icons/md";
-import Skeleton from "../components/skeleton/Skeleton";
 import LinearProgressComponent from "../components/linearProgress/LinearProgressComponent";
 import { useTheContext } from "../services/globalContext";
 import { FcGoogle } from "react-icons/fc";
+import useAuthGuard from "../hooks/useAuthGuard";
+import AccountLoading from "../components/authGuard/AccountLoading";
+import { Alert } from "@mui/material";
 
 const MiCuenta = () => {
   const {
@@ -23,7 +25,6 @@ const MiCuenta = () => {
     loadingDataFacturacion,
 
     onRemoveAccount,
-    setDataPerfil,
     handleOnChange,
     handleOnSelect,
     handleOnSelect2,
@@ -34,11 +35,14 @@ const MiCuenta = () => {
     getPhotoUser,
     handleOnChange2,
     getCatalagoCfdi,
-    // getAddressAuth,
+    loadProfileFromStorage,
+    loadSavedAddressAndBilling,
   } = usePerfil();
 
+  const { isAuthenticated } = useAuthGuard();
   const { rutaImgPerfil } = useTheContext();
   const [authGoogle, setAuthGoogle] = useState<boolean | null>(null);
+  const [profileLoaded, setProfileLoaded] = useState(false);
 
   useEffect(() => {
     if (
@@ -55,22 +59,16 @@ const MiCuenta = () => {
   }, []);
 
   useEffect(() => {
-    // getAddressAuth();
-    getCatalagoCfdi();
+    if (!isAuthenticated) return;
 
-    if (
-      localStorage.getItem("email") ||
-      localStorage.getItem("name") ||
-      localStorage.getItem("lastname")
-    ) {
-      setDataPerfil({
-        email: localStorage.getItem("email") || "",
-        name: localStorage.getItem("name") || "",
-        lastname: localStorage.getItem("lastname") || "",
-      });
+    getCatalagoCfdi();
+    const hasProfile = loadProfileFromStorage();
+    if (hasProfile) {
       getPhotoUser();
     }
-  }, []);
+    loadSavedAddressAndBilling();
+    setProfileLoaded(true);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (postalCodes.length > 0) {
@@ -82,6 +80,14 @@ const MiCuenta = () => {
     }
   }, [postalCodes]);
 
+  if (isAuthenticated === null || !profileLoaded) {
+    return <AccountLoading label="Cargando perfil..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
   return (
     <section className={styles.section}>
       <div className="w-[280px] border ">
@@ -89,8 +95,11 @@ const MiCuenta = () => {
       </div>
 
       <div className="w-[80%] border p-3">
-        {dataPerfil.email == "" ? (
-          <Skeleton />
+        {!dataPerfil.email && !dataPerfil.name ? (
+          <Alert severity="info" className="mb-3">
+            No se encontraron datos de perfil en tu sesión. Cierra sesión e
+            ingresa de nuevo si el problema persiste.
+          </Alert>
         ) : (
           <div
             className={`${styles.containerCar} border flex p-2  min-h-[150px]`}

@@ -12,6 +12,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import ProductI from "./interfaces/products/product.interface";
 import { jwtDecode } from "jwt-decode";
 import useStorage from "./services/useStorage";
+import { CHECKOUT_STORAGE_KEYS } from "./utils/checkoutStorage";
 import useProtectedRoute from "./middleware/protectedRoute";
 import NavbarResponsive from "./components/navbarMobile/NavbarMobile";
 import { useScrollRestoration } from "./services/useScrollRestauration";
@@ -41,6 +42,7 @@ export default function AppWrapper({
     hasToken,
     dataCart,
     setDataCart,
+    setBuyNowProduct,
     //setDataProducts,
     setDataFavorites,
     socketServer,
@@ -48,14 +50,17 @@ export default function AppWrapper({
     // socketCron,
   } = useTheContext();
 
-  const { dataCartStorege } = useStorage();
+  const { clearCheckoutState } = useStorage();
 
+  // Espejo del carrito autenticado en localStorage (solo escritura, sin re-hidratar).
   useEffect(() => {
-    if (dataCart && hasToken) {
-      localStorage.setItem("dataCartStorage", JSON.stringify(dataCart));
-      setDataCart(dataCart);
+    if (hasToken && Array.isArray(dataCart)) {
+      localStorage.setItem(
+        CHECKOUT_STORAGE_KEYS.DATA_CART,
+        JSON.stringify(dataCart),
+      );
     }
-  }, [dataCart, hasToken, dataCartStorege]);
+  }, [dataCart, hasToken]);
 
   useEffect(() => {
     if (!socketPagos.current) return;
@@ -272,16 +277,14 @@ export default function AppWrapper({
     socketPagos?.current?.on("updatedStock", handleUpdatedStock);
 
     const handleRemoveStorageProgressPay2 = () => {
-      localStorage.removeItem("progressPay2");
-      localStorage.setItem("dataCartStorage", JSON.stringify([]));
-      localStorage.removeItem("buyNowProduct");
-      localStorage.removeItem("checkout_mode");
-      localStorage.removeItem("checkout_products_snapshot");
-      localStorage.removeItem("checkout_step");
-      setDataCart([]);
+      clearCheckoutState();
+      setBuyNowProduct(null);
     };
 
-    socketPagos?.current?.on("removeStorageProgressPay2", handleRemoveStorageProgressPay2);
+    socketPagos?.current?.on(
+      "removeStorageProgressPay2",
+      handleRemoveStorageProgressPay2,
+    );
 
     return () => {
       // socket.off("newProduct", handlerNewProduct);

@@ -1,5 +1,6 @@
 import useService from "@/app/services/useService";
-import React, { useState, useEffect, JSX } from "react";
+import { getMpOrderId } from "@/app/utils/paymentHelpers";
+import React, { useEffect, JSX } from "react";
 
 const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
   const { onRouterLink } = useService();
@@ -37,9 +38,7 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
     }).format(value);
   };
 
-  const handleContinue = () => {
-    console.log("Continuar clickeado");
-  };
+  const orderId = getMpOrderId(dataMpPay);
 
   return (
     <div
@@ -281,7 +280,7 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
               //   setLoadingRoute(true);
 
               onRouterLink(
-                `/pay-end?id=${dataMpPay?.id}&idOrder=${dataMpPay?.metadata?.id_order}&method_pay=mercadopago&provider=mp`
+                `/pay-end?id=${dataMpPay?.id}&idOrder=${orderId}&method_pay=mercadopago`,
               );
               //  setLoadingRoute(false);
             }}

@@ -15,7 +15,7 @@ const BranchSelector = ({
   productSelected: ProductI;
   comprarAhora?: boolean;
 }) => {
-  const { handleWriteStorageProgressPay } = useStorage();
+  const { handleWriteStorageProgressPay2 } = useStorage();
   const {
     handleAddProductCart,
     loadingByBranch,
@@ -107,8 +107,8 @@ const BranchSelector = ({
       sucursal,
     );
 
-    handleWriteStorageProgressPay({
-      optionSend: {
+    handleWriteStorageProgressPay2({
+      meta: {
         storeIdDico:
           sucursal?.branches?.providerId === 3
             ? branchesDico?.find((br) => br?.name == sucursal?.name!)?.idStore

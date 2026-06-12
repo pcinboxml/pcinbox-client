@@ -98,13 +98,19 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
       snapshotMap.set(createKey(p), p);
     });
 
-    const hasChanges = currentProducts.some((cp) => {
-      const snap = snapshotMap.get(createKey(cp));
+    const currentKeys = new Set(currentProducts.map((p) => createKey(p)));
 
-      if (!snap) return true; // producto nuevo/eliminado
+    const hasRemovals = snapshotProducts.some(
+      (sp) => !currentKeys.has(createKey(sp)),
+    );
 
-      return snap.quantity !== cp.quantity;
-    });
+    const hasChanges =
+      hasRemovals ||
+      currentProducts.some((cp) => {
+        const snap = snapshotMap.get(createKey(cp));
+        if (!snap) return true;
+        return snap.quantity !== cp.quantity;
+      });
 
     if (hasChanges) {
       localStorage.setItem(

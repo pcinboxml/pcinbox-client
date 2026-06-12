@@ -6,13 +6,18 @@ import useService from "@/app/services/useService";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useCard from "./useCard";
 import { Carousel } from "react-responsive-carousel";
-import { Box, Tooltip, styled, useMediaQuery } from "@mui/material";
+import { Box, Tooltip, styled } from "@mui/material";
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { getTopFeatures } from "./featureIcons";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
-  <Tooltip {...props} arrow classes={{ popper: className }} />
+  <Tooltip
+    {...props}
+    arrow
+    disableInteractive={false}
+    classes={{ popper: className }}
+  />
 ))(() => ({
   [`& .MuiTooltip-tooltip`]: {
     backgroundColor: "#fff",
@@ -29,7 +34,6 @@ const StyledTooltip = styled(({ className, ...props }: any) => (
 }));
 
 const Card = ({ product }: { product: ProductI }) => {
-  const isMobile = useMediaQuery("(max-width:768px)");
   const [openTooltip, setOpenTooltip] = useState<boolean>(false);
   const { onRouterLink, formatCurrency } = useService();
   const {
@@ -41,15 +45,24 @@ const Card = ({ product }: { product: ProductI }) => {
     ratingProgress,
   } = useCard();
 
+  const reviews = product.reviews ?? [];
+  const reviewsCount = product.reviewsCount ?? reviews.length;
+
+  const goToReviews = () => {
+    if (!product.idProduct) return;
+    setOpenTooltip(false);
+    onRouterLink(`/review?idProduct=${product.idProduct}`);
+  };
+
   const ratingTotal = useMemo(() => {
     if (product.averageRating !== undefined) return product.averageRating;
     const promedio =
-      product.reviews.length > 0
-        ? product.reviews.reduce((sum, review) => sum + review.rating, 0) /
-          product.reviews.length
+      reviews.length > 0
+        ? reviews.reduce((sum, review) => sum + review.rating, 0) /
+          reviews.length
         : 0;
     return promedio;
-  }, [product]);
+  }, [product, reviews]);
 
   return (
     <div className="mi-card border">
@@ -113,11 +126,22 @@ const Card = ({ product }: { product: ProductI }) => {
           <StyledTooltip
             open={openTooltip}
             onClose={() => setOpenTooltip(false)}
-            disableHoverListener={isMobile}
-            disableFocusListener={isMobile}
-            disableTouchListener={isMobile}
+            disableHoverListener
+            disableFocusListener
+            disableTouchListener
+            slotProps={{
+              popper: {
+                sx: { pointerEvents: "auto", zIndex: 1300 },
+              },
+              tooltip: {
+                sx: { pointerEvents: "auto" },
+              },
+            }}
             title={
-              <div className="w-full  flex justify-center">
+              <div
+                className="w-full flex justify-center"
+                onMouseDown={(e) => e.stopPropagation()}
+              >
                 <Box>
                   <div className="w-full flex items-center">
                     <Rating
@@ -131,7 +155,7 @@ const Card = ({ product }: { product: ProductI }) => {
                     />
 
                     <span className="text-[#666666] font-bold text-[18px] block mx-2">
-                      {product.reviews.length.toLocaleString()} Opiniones
+                      {reviewsCount.toLocaleString()} Opiniones
                     </span>
                   </div>
                   <div className="mt-2">
@@ -186,7 +210,7 @@ const Card = ({ product }: { product: ProductI }) => {
                                 (
                                  {product.starCounts !== undefined
                                    ? product.starCounts[String(progressRating.rating)] ?? 0
-                                   : product.reviews.reduce((acc, item) => {
+                                   : reviews.reduce((acc, item) => {
                                        if (item.rating === progressRating.rating) {
                                          return acc + 1;
                                        }
@@ -199,22 +223,33 @@ const Card = ({ product }: { product: ProductI }) => {
                         );
                       })}
 
-                    <a
-                      role="button"
-                      onClick={() =>
-                        onRouterLink(`/review?idProduct=${product.idProduct}`)
-                      }
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        goToReviews();
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
                       style={{
                         display: "block",
+                        width: "100%",
+                        border: "none",
+                        background: "transparent",
                         color: "#BB3D4B",
                         textAlign: "center",
                         fontSize: "17px",
                         textDecoration: "none",
+                        cursor: "pointer",
+                        padding: "8px 0 0",
                       }}
                     >
-                      Ver todas las ({product.reviews.length.toLocaleString()})
+                      Ver todas las ({reviewsCount.toLocaleString()})
                       opiniones
-                    </a>
+                    </button>
                   </div>
                 </Box>
               </div>
@@ -222,11 +257,8 @@ const Card = ({ product }: { product: ProductI }) => {
           >
             <div className="flex">
               <button
-                onClick={() => {
-                  //if (isMobile) {
-                  setOpenTooltip((prev) => !prev);
-                  //}
-                }}
+                type="button"
+                onClick={() => setOpenTooltip((prev) => !prev)}
                 className="flex justify-center items-center border"
                 style={{ marginLeft: "5px", borderRadius: "2px" }}
               >
@@ -234,12 +266,14 @@ const Card = ({ product }: { product: ProductI }) => {
               </button>
             </div>
           </StyledTooltip>
-          <a style={{ marginLeft: "5px" }}>
-            {product.reviews
-              .filter((item) => item.productId == product.idProduct)
-              .length.toLocaleString()}{" "}
-            opiniones
-          </a>
+          <button
+            type="button"
+            className="reviews-count-btn"
+            style={{ marginLeft: "5px", cursor: "pointer" }}
+            onClick={goToReviews}
+          >
+            {reviewsCount.toLocaleString()} opiniones
+          </button>
         </div>
         {/* )} */}
       </div>

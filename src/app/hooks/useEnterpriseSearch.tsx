@@ -18,12 +18,18 @@ const fetchEnterpriseProducts = async (search: string) => {
 const useEnterpriseSearch = (search: string) => {
   const debouncedSearch = useDebounced(search, 500); // espera 500ms tras la última tecla
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["enterprise-search", debouncedSearch],
     queryFn: () => fetchEnterpriseProducts(debouncedSearch),
     enabled: debouncedSearch.length >= 3, // solo busca a partir de 3 caracteres
     staleTime: 1000 * 60 * 2, // cache 2 minutos
   });
+
+  const isSearching =
+    search.length >= 3 &&
+    (search !== debouncedSearch || query.isFetching || query.isLoading);
+
+  return { ...query, isSearching };
 };
 
 export default useEnterpriseSearch;

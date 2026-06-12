@@ -20,7 +20,7 @@ const useConfirmaProductos = () => {
     setBuyNowProduct,
   } = useTheContext();
   const { requestPost, formatCurrency } = useService();
-  const { handleRemoveStorageDataCart } = useStorage();
+  const { clearCheckoutState } = useStorage();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
 
   const [loadingClearCar, setLoadingClearCar] = useState<boolean>(false);
@@ -132,9 +132,7 @@ const useConfirmaProductos = () => {
           const resp = await requestPost({ dataCart }, "/cart/removeAllCart");
 
           if (resp?.status === 200) {
-            handleRemoveStorageDataCart();
-            localStorage.removeItem("progressPay2");
-            localStorage.removeItem("checkout_step");
+            clearCheckoutState();
             setDataCart([]);
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           }

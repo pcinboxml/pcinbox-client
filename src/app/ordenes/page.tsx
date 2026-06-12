@@ -23,6 +23,7 @@ const Ordenes = () => {
   const {
     dataCartStorege,
     handleRemoveStorageDataCart,
+    clearCheckoutState,
     handleWriteStorageDataCart,
   } = useStorage();
   const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
@@ -83,8 +84,7 @@ const Ordenes = () => {
               className="border flex justify-center items-center p-2"
               disabled={loadingRmAllCart}
               onClick={() => {
-                handleRemoveStorageDataCart();
-                localStorage.removeItem("progressPay2");
+                clearCheckoutState();
                 handleRemoveAllCart(dataCart, () => {});
                 setRunCheckoutSync(false);
               }}

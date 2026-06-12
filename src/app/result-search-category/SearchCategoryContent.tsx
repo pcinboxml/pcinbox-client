@@ -17,7 +17,11 @@ import {
 
 import useResultSearchCategory from "./useResultSearchCategory";
 import { useSearchParams } from "next/navigation";
-import PaginationComponent from "../components/pagination/PaginationComponent";
+import PaginationSection from "../components/pagination/PaginationSection";
+import { useListViewRestore } from "../components/pagination/useListViewRestore";
+import { usePaginationScroll } from "../components/pagination/usePaginationScroll";
+
+const SEARCH_RESULTS_ANCHOR = "search-category-results";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import BranchSelector from "../components/branchSelector/BranchSelector";
@@ -34,6 +38,7 @@ const SearchCategoryContent = () => {
     setDataFavorites,
     dataCategories,
     socketCron,
+    setHttpLoadingCount,
   } = useTheContext();
 
   const [loadingData, setLoadingData] = useState<boolean>(false);
@@ -109,6 +114,17 @@ const SearchCategoryContent = () => {
     ? data.filter((item) => Number(item.idProduct) !== Number(idProduct))
     : data;
 
+  const searchSessionKey = `search-category:${categoryId || "all"}:${get("search") || ""}:${get("marca") || ""}`;
+  useListViewRestore(
+    searchSessionKey,
+    !loadingData && (displayProducts?.length ?? 0) > 0,
+  );
+  usePaginationScroll(
+    SEARCH_RESULTS_ANCHOR,
+    page,
+    !loadingData && (displayProducts?.length ?? 0) > 0,
+  );
+
   const prevFiltersRef = useRef({
     marca,
     processorBrand,
@@ -143,21 +159,30 @@ const SearchCategoryContent = () => {
   const handleGetData = async () => {
     try {
       setLoadingData(true);
+      setData([]);
+      setDataCopy([]);
+      setHttpLoadingCount((prev) => prev + 1);
+
       const resp = await requestPostProveedor(
         { idProduct: idProduct, name: name?.trim(), categoryId },
         "/getProductByCategoryIdAndIdProduct",
       );
-      setLoadingData(false);
+
       if (resp.status == 200) {
         const data = resp.data;
-        setData(data.data.data.filter((product: any) => product?.stock !== 0));
-        setDataCopy(
-          data.data.data.filter((product: any) => product?.stock !== 0),
+        const products = data.data.data.filter(
+          (product: any) => product?.stock !== 0,
         );
+        setData(products);
+        setDataCopy(products);
         setMarcas(data.data.marcas);
       }
     } catch (error) {
+      setData([]);
+      setDataCopy([]);
+    } finally {
       setLoadingData(false);
+      setHttpLoadingCount((prev) => Math.max(0, prev - 1));
     }
   };
 
@@ -490,6 +515,7 @@ const SearchCategoryContent = () => {
     <Tooltip
       {...props}
       arrow
+      disableInteractive={false}
       classes={{ popper: className }}
       placement="bottom-start"
     />
@@ -1343,6 +1369,12 @@ const SearchCategoryContent = () => {
 
             <hr />
 
+            <PaginationSection
+              count={Math.ceil(displayProducts.length / itemsPerPage)}
+              page={page}
+              onChange={handleChangePage}
+              anchorId={SEARCH_RESULTS_ANCHOR}
+            >
             <div>
               {displayProducts && displayProducts.length > 0 ? (
                 viewMode === "square" ? (
@@ -1912,11 +1944,16 @@ const SearchCategoryContent = () => {
                                                   )}
                                                   <a
                                                     role="button"
-                                                    onClick={() =>
+                                                    onMouseDown={(e) =>
+                                                      e.stopPropagation()
+                                                    }
+                                                    onClick={(e) => {
+                                                      e.preventDefault();
+                                                      e.stopPropagation();
                                                       onRouterLink(
                                                         `/review?idProduct=${item.idProduct}`,
-                                                      )
-                                                    }
+                                                      );
+                                                    }}
                                                     style={{
                                                       display: "block",
                                                       color: "#BB3D4B",
@@ -2204,20 +2241,11 @@ const SearchCategoryContent = () => {
                 <Alert severity="info">Sin contenido disponible</Alert>
               )}
             </div>
+            </PaginationSection>
           </div>
         </div>
       ) : (
         <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
-      )}
-
-      {displayProducts && displayProducts.length > 0 && (
-        <div className={styles.paginationWrapper}>
-          <PaginationComponent
-            onChange={handleChangePage}
-            page={page}
-            count={Math.ceil(displayProducts.length / itemsPerPage)}
-          />
-        </div>
       )}
     </section>
   );

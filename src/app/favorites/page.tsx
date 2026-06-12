@@ -13,8 +13,11 @@ import { Carousel } from "react-responsive-carousel";
 import ProductI from "../interfaces/products/product.interface";
 import BranchSelector from "../components/branchSelector/BranchSelector";
 import styles from "./favorites.module.css";
+import useAuthGuard from "../hooks/useAuthGuard";
+import AccountLoading from "../components/authGuard/AccountLoading";
 
 const Favorites = () => {
+  const { isAuthenticated } = useAuthGuard();
   const {
     handleAddFavoriteCart,
     handleSelectOrden,
@@ -26,7 +29,12 @@ const Favorites = () => {
   const { formatCurrency, onRouterLink } = useService();
 
   const StyledTooltip = styled(({ className, ...props }: any) => (
-    <Tooltip {...props} arrow classes={{ popper: className }} />
+    <Tooltip
+      {...props}
+      arrow
+      disableInteractive={false}
+      classes={{ popper: className }}
+    />
   ))(() => ({
     [`& .MuiTooltip-tooltip`]: {
       backgroundColor: "#fff",
@@ -94,6 +102,14 @@ const Favorites = () => {
       rating: progressRating.rating,
     };
   };
+
+  if (isAuthenticated === null) {
+    return <AccountLoading label="Verificando sesión..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <section>
@@ -171,13 +187,14 @@ const Favorites = () => {
                         </div>
 
                         {(() => {
+                          const reviews = favorite?.products?.reviews || [];
                           const promedioRating =
-                            favorite?.products?.reviews?.length! > 0
-                              ? favorite?.products?.reviews.reduce(
-                                  (sum: any, review: any) =>
-                                    sum + review.rating,
+                            reviews.length > 0
+                              ? reviews.reduce(
+                                  (sum: number, review: any) =>
+                                    sum + (review?.rating || 0),
                                   0,
-                                ) / favorite?.products?.reviews?.length!
+                                ) / reviews.length
                               : 0;
                           return (
                             <div className="container-rating flex gap-2">
@@ -205,7 +222,7 @@ const Favorites = () => {
                                             sx={{ color: "#BB3D4B" }}
                                           />
                                           <span className="text-[#666666] font-bold text-[18px] block mx-2">
-                                            {favorite?.products?.reviews?.length.toLocaleString()}{" "}
+                                            {reviews.length.toLocaleString()}{" "}
                                             Opiniones
                                           </span>
                                         </div>
@@ -236,9 +253,8 @@ const Favorites = () => {
                                                     >
                                                       <div
                                                         style={{
-                                                          width: calcPorcentaje(
-                                                            favorite.products
-                                                              ?.reviews!,
+                                                          width:                                                           calcPorcentaje(
+                                                            reviews,
                                                             dataProducts,
                                                             progressRating,
                                                             favorite.productId,
@@ -255,8 +271,7 @@ const Favorites = () => {
                                                     <div className="text-[15px] text-[#606060] font-bold mx-2">
                                                       {
                                                         calcPorcentaje(
-                                                          favorite.products
-                                                            ?.reviews!,
+                                                          reviews,
                                                           dataProducts,
                                                           progressRating,
                                                           favorite.productId,
@@ -272,19 +287,12 @@ const Favorites = () => {
                                                     <div>
                                                       <span className="text-[#ccc] text-[13px] mx-1">
                                                         (
-                                                        {favorite?.products?.reviews.reduce(
-                                                          (
-                                                            acc: any,
-                                                            item: any,
-                                                          ) => {
-                                                            if (
-                                                              item.rating ===
-                                                              progressRating.rating
-                                                            ) {
-                                                              return acc + 1;
-                                                            }
-                                                            return acc;
-                                                          },
+                                                        {reviews.reduce(
+                                                          (acc: number, item: any) =>
+                                                            item?.rating ===
+                                                            progressRating.rating
+                                                              ? acc + 1
+                                                              : acc,
                                                           0,
                                                         )}
                                                         )
@@ -296,22 +304,28 @@ const Favorites = () => {
                                             )}
                                           <a
                                             role="button"
-                                            onClick={() =>
+                                            onMouseDown={(e) =>
+                                              e.stopPropagation()
+                                            }
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
                                               onRouterLink(
                                                 `/review?idProduct=${favorite?.products?.idProduct}`,
-                                              )
-                                            }
+                                              );
+                                            }}
                                             style={{
                                               display: "block",
                                               color: "#BB3D4B",
                                               textAlign: "center",
                                               fontSize: "17px",
                                               textDecoration: "none",
+                                              cursor: "pointer",
                                             }}
                                           >
                                             Ver todas las (
-                                            {favorite?.products?.reviews.length.toLocaleString()}
-                                            ) opiniones
+                                            {reviews.length.toLocaleString()})
+                                            opiniones
                                           </a>
                                         </div>
                                       </Box>
@@ -333,10 +347,10 @@ const Favorites = () => {
                                   </div>
                                 </StyledTooltip>
                                 <a style={{ marginLeft: "5px" }}>
-                                  {favorite?.products?.reviews
+                                  {reviews
                                     .filter(
                                       (itemF: any) =>
-                                        itemF.productId ==
+                                        itemF?.productId ==
                                         favorite?.products?.idProduct,
                                     )
                                     .length.toLocaleString()}{" "}

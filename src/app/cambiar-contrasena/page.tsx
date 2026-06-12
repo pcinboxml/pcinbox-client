@@ -6,8 +6,11 @@ import styles from "./cambiar-contrasena.module.css";
 import useCambiarContrasena from "./useCambiarContrasena";
 import { MdAutorenew } from "react-icons/md";
 import PasswordStrengthBar from "../components/password-strength-bar/PasswordStrengthBar";
+import useAuthGuard from "../hooks/useAuthGuard";
+import AccountLoading from "../components/authGuard/AccountLoading";
 
 const CambiarContrasena = () => {
+  const { isAuthenticated } = useAuthGuard();
   const {
     handleInputChange,
     handleShowPassword,
@@ -16,6 +19,14 @@ const CambiarContrasena = () => {
     loadingChangePassword,
     typeStrength,
   } = useCambiarContrasena();
+
+  if (isAuthenticated === null) {
+    return <AccountLoading label="Cargando..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <section className={styles.section}>

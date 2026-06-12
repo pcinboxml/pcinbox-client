@@ -171,7 +171,7 @@ const useRegister = () => {
       redirect: true,
       callbackUrl: "/principal",
     });
-    setLoadingRegisterGoogle(true);
+    setLoadingRegisterGoogle(false);
 
     localStorage.setItem("authGoogle", "true");
   };
