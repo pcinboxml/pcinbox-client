@@ -15,6 +15,7 @@ import { SyntheticEvent, useEffect, useState } from "react";
 import useEnterpriseSearch from "@/app/hooks/useEnterpriseSearch";
 import useService from "@/app/services/useService";
 import ProductI from "@/app/interfaces/products/product.interface";
+import { usePathname } from "next/navigation";
 import "./searchProduct.css";
 
 interface SearchProductProps {
@@ -25,9 +26,17 @@ const AutocompleteAny = Autocomplete as any;
 
 const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
   const { onRouterLink } = useService();
+  const pathname = usePathname();
   const [inputValue, setInputValue] = useState<string>("");
   const [selectedValue, setSelectedValue] = useState<ProductI | null>(null);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
+
+  // ── Cerrar backdrop cuando la ruta cambia (navegación completada) ─────────
+  useEffect(() => {
+    setIsFocusedSearch(false);
+    setInputValue("");
+    setSelectedValue(null);
+  }, [pathname]);
 
   // Cargar historial de búsqueda de localStorage al montar
   useEffect(() => {
@@ -101,49 +110,52 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
       saveSearchToHistory(inputValue);
     }
 
-    setSelectedValue(null); // 🔥 esto es clave
-    setInputValue("");
+    // Cerrar backdrop PRIMERO, antes de navegar
     setIsFocusedSearch(false);
+    setSelectedValue(null);
+    setInputValue("");
 
     onRouterLink(
       `/result-search-category?idProduct=${value.idProduct}&name=${value.name}`,
     );
   };
 
+  // ── Abrir/cerrar backdrop según longitud del input ────────────────────────
+  // FIX: bidireccional — también cierra cuando el input se vacía o es corto
   useEffect(() => {
-    if (inputValue.length >= 3) {
-      setIsFocusedSearch(true);
-    }
+    setIsFocusedSearch(inputValue.length >= 3);
   }, [inputValue]);
 
   return (
     <form
-      style={{ zIndex: "21" }}
-      className="flex w-full relative"
+      style={{ zIndex: "25", position: "relative" }}
+      className="flex w-full"
       onSubmit={async (event) => {
         event.preventDefault();
 
-        if (!inputValue) return;
+        // Capturar ANTES de limpiar el estado
+        const query = inputValue.trim();
+        if (!query) return;
 
-        // Guardar en historial
-        saveSearchToHistory(inputValue);
+        saveSearchToHistory(query);
 
-        // 🔥 buscar en resultados actuales
         const found = searchResults.find(
-          (item: any) => (item.upc === inputValue || item?.sku === inputValue)
+          (item: any) => (item.upc === query || item?.sku === query)
         );
+
+        // Cerrar backdrop y limpiar ANTES de navegar
+        setIsFocusedSearch(false);
+        setInputValue("");
 
         if (found) {
           onRouterLink(
-            `/result-search-category?idProduct=${found.idProduct}&name=${found.name}&categoryId=${found.categoryId}`
+            `/result-search-category?idProduct=${found.idProduct}&name=${encodeURIComponent(found.name)}&categoryId=${found.categoryId}`
           );
         } else {
           onRouterLink(
-            `/result-search-category?idProduct=&name=${inputValue}&categoryId=${found?.categoryId}`
+            `/result-search-category?idProduct=&name=${encodeURIComponent(query)}`
           );
         }
-
-        setIsFocusedSearch(false);
       }}
     >
       <AutocompleteAny
@@ -169,8 +181,10 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
         onChange={(_: SyntheticEvent, value: any) => {
           if (!value) return;
           if (value.isHistory) {
-            setInputValue(value.query);
+            // FIX: cerrar ANTES de setInputValue para que el useEffect
+            // bidireccional no reabra el backdrop con query.length >= 3
             setIsFocusedSearch(false);
+            setInputValue("");
             saveSearchToHistory(value.query);
             onRouterLink(
               `/result-search-category?idProduct=&name=${encodeURIComponent(value.query)}`
@@ -200,7 +214,7 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
           />
         )}
         renderGroup={(params: any) => (
-          <Box key={params.key}>
+          <li key={params.key} style={{ listStyle: "none" }}>
             <Typography
               variant="subtitle2"
               sx={{
@@ -216,16 +230,20 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
             >
               {params.group}
             </Typography>
-            {params.children}
-          </Box>
+            <ul style={{ padding: 0, margin: 0, listStyle: "none" }}>
+              {params.children}
+            </ul>
+          </li>
         )}
         renderOption={(props: any, option: any) => {
+          // Extraer key de props — requerido por React/MUI para evitar warning
+          const { key, ...restProps } = props;
           if (option.isHistory) {
             return (
               <Box
                 component="li"
-                {...props}
-                key={option.idProduct}
+                key={key}
+                {...restProps}
                 sx={{
                   display: "flex",
                   alignItems: "center",
@@ -304,8 +322,8 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
           return (
             <Box
               component="li"
-              {...props}
-              key={option.idProduct}
+              key={key}
+              {...restProps}
               sx={{
                 display: "flex",
                 alignItems: "center",

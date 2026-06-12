@@ -26,6 +26,7 @@ import SearchProduct from "../searchProduct/SearchProduct";
 import { usePathname } from "next/navigation";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
+import Backdrop from "../UI/Backdrop/Backdrop";
 
 const Navbar = () => {
   const {
@@ -163,12 +164,12 @@ const Navbar = () => {
           <img src="/logo.png" loading="lazy" />
         </div>
         <div className="search">
-          {isFocusedSearch && (
-            <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-19"
-              onClick={() => setIsFocusedSearch(false)}
-            />
-          )}
+          <Backdrop
+            isOpen={isFocusedSearch}
+            onClick={() => setIsFocusedSearch(false)}
+            zIndex={20}
+            variant="blur"
+          />
 
           <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
         </div>

@@ -1,95 +1,448 @@
 /* ============================================================
-   write-review.module.css
-   Mobile-first responsive
-   Breakpoints: <640 | 640px | 768px
+   write-review.module.css  — Premium / Multi-breakpoint
+   Mobile → Tablet → Desktop (two-column)
    ============================================================ */
 
-/* ─── Sección raíz ──────────────────────────────────────────── */
-.section {
+/* ─── Página raíz ───────────────────────────────────────────── */
+.page {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: linear-gradient(135deg, #fff5f6 0%, #fafafa 60%, #fff 100%);
+  padding: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MÓVIL  (default — < 768px)
+   Card simple centrada con header rojo
+───────────────────────────────────────────────────────────── */
+.card {
+  background: #fff;
   width: 100%;
-  overflow-x: hidden;
-}
-
-/* ─── Título de página ──────────────────────────────────────── */
-.pageTitle {
-  color: #bb3d4b;
-  font-size: 17px;
-  font-weight: bold;
-  display: block;
-  text-align: start;
-  margin-bottom: 8px;
-}
-
-/* ─── Preview imagen + descripción ─────────────────────────── */
-/* Móvil: columna, imagen centrada */
-.productPreview {
+  max-width: 600px;
+  margin: 24px 16px 48px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.05),
+    0 16px 48px rgba(187, 61, 75, 0.1);
+  animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
 }
 
-.productImg {
-  object-fit: contain;
-  width: 160px;
-  height: 160px;
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+.cardHeader {
+  background: linear-gradient(135deg, #bb3d4b 0%, #8f2634 100%);
+  padding: 28px 28px 24px;
+  position: relative;
+  overflow: hidden;
   flex-shrink: 0;
 }
 
-.productDescription {
-  font-size: 18px;
-  color: #606060;
-  font-weight: bold;
+.cardHeader::before,
+.cardHeader::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.cardHeader::before {
+  width: 180px; height: 180px;
+  top: -60px; right: -50px;
+  background: rgba(255,255,255,0.07);
+}
+.cardHeader::after {
+  width: 120px; height: 120px;
+  bottom: -50px; left: -20px;
+  background: rgba(255,255,255,0.05);
+}
+
+.headerEyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin: 0 0 6px;
+}
+
+.headerTitle {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
   margin: 0;
-  word-break: break-word;
-  text-align: center;
+  line-height: 1.2;
 }
 
-/* ─── Grid título de opinión + Rating ───────────────────────── */
-/* Móvil: columna única */
-.titleRatingGrid {
+.headerSubtitle {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  margin: 6px 0 0;
+}
+
+/* ─── Cuerpo del formulario ─────────────────────────────────── */
+.cardBody {
+  padding: 24px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+}
+
+/* ─── Preview del producto (móvil: horizontal compacto) ─────── */
+.productPreview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fafafa;
+  border: 1px solid #efefef;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.productImgWrap {
+  flex-shrink: 0;
+  width: 70px;
+  height: 70px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.productImg {
   width: 100%;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 16px;
+  height: 100%;
+  object-fit: contain;
 }
 
-/* ─── Bloque del rating ─────────────────────────────────────── */
+.productDescription {
+  font-size: 12.5px;
+  color: #444;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─── Campo genérico ────────────────────────────────────────── */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fieldLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #999;
+}
+
+.fieldInput {
+  width: 100%;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: #222;
+  background: #fafafa;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+}
+
+.fieldInput:focus {
+  border-color: #bb3d4b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(187,61,75,0.1);
+}
+
+.fieldTextarea {
+  composes: fieldInput;
+  resize: none;
+  height: 130px;
+  line-height: 1.6;
+}
+
+/* ─── Rating ────────────────────────────────────────────────── */
 .ratingBlock {
   display: flex;
   flex-direction: column;
-  padding: 4px;
-  gap: 4px;
+  gap: 6px;
 }
 
-/* ============================================================
-   640px — imagen a la izquierda, descripción a la derecha
-   ============================================================ */
-@media (min-width: 640px) {
-  .productPreview {
-    flex-direction: row;
-    align-items: center;
+.ratingHint {
+  font-size: 12px;
+  color: #bb3d4b;
+  font-weight: 600;
+}
+
+/* ─── Divisor ───────────────────────────────────────────────── */
+.divider {
+  height: 1px;
+  background: #f0f0f0;
+  border: none;
+  margin: 0;
+}
+
+/* ─── Fila de autor ─────────────────────────────────────────── */
+.authorRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #fff5f6;
+  border-radius: 10px;
+  border: 1px solid rgba(187,61,75,0.12);
+}
+
+.authorAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #bb3d4b, #8f2634);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.authorText {
+  font-size: 12.5px;
+  color: #666;
+  margin: 0;
+}
+
+.authorName {
+  font-weight: 700;
+  color: #bb3d4b;
+}
+
+/* ─── Botón ─────────────────────────────────────────────────── */
+.submitBtn {
+  width: 100%;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #bb3d4b 0%, #8f2634 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  box-shadow: 0 4px 16px rgba(187,61,75,0.35);
+  letter-spacing: 0.3px;
+}
+
+.submitBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(187,61,75,0.45);
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(187,61,75,0.3);
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ─── Spinner ───────────────────────────────────────────────── */
+.spinner {
+  width: 17px;
+  height: 17px;
+  border: 2.5px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Estado sin producto ───────────────────────────────────── */
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 24px;
+  width: 100%;
+}
+
+
+/* =============================================================
+   TABLET  ≥ 768px — card más ancha, preview horizontal
+   ============================================================= */
+@media (min-width: 768px) {
+  .page {
+    padding: 40px 24px 60px;
+    align-items: flex-start;
+  }
+
+  .card {
+    margin: 0 auto;
+    max-width: 680px;
+  }
+
+  .cardHeader {
+    padding: 32px 36px 28px;
+  }
+
+  .headerTitle {
+    font-size: 26px;
+  }
+
+  .cardBody {
+    padding: 28px 36px 36px;
+    gap: 22px;
+  }
+
+  .productImgWrap {
+    width: 90px;
+    height: 90px;
   }
 
   .productDescription {
-    text-align: left;
-    margin-left: 12px;
+    font-size: 13.5px;
+    -webkit-line-clamp: 4;
   }
 
-  /* Título + Rating en 2 columnas */
-  .titleRatingGrid {
-    grid-template-columns: 1fr auto;
+  .fieldTextarea {
+    height: 150px;
   }
 }
 
-/* ============================================================
-   768px — tablet y mayor
-   ============================================================ */
-@media (min-width: 768px) {
-  .productImg {
-    width: 200px;
+
+/* =============================================================
+   DESKTOP  ≥ 1100px — layout TWO-COLUMN
+   Left: panel de producto fijo | Right: formulario scrollable
+   ============================================================= */
+@media (min-width: 1100px) {
+  .page {
+    padding: 0;
+    align-items: stretch;
+    background: #fafafa;
+  }
+
+  /* El "card" se convierte en el contenedor flex de dos columnas */
+  .card {
+    max-width: 1200px;
+    width: 100%;
+    margin: 40px auto 60px;
+    border-radius: 24px;
+    flex-direction: row;
+    align-items: stretch;
+    box-shadow:
+      0 4px 6px rgba(0,0,0,0.04),
+      0 24px 80px rgba(187,61,75,0.1);
+  }
+
+  /* ── Panel izquierdo (producto) ── */
+  .cardHeader {
+    width: 340px;
+    flex-shrink: 0;
+    padding: 48px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 32px;
+    border-radius: 24px 0 0 24px;
+  }
+
+  .cardHeader::before {
+    width: 260px; height: 260px;
+    top: -80px; right: -80px;
+  }
+
+  .cardHeader::after {
+    width: 180px; height: 180px;
+    bottom: -60px; left: -40px;
+  }
+
+  .headerEyebrow { font-size: 11px; }
+  .headerTitle   { font-size: 30px; }
+
+  /* Preview del producto dentro del panel izq en desktop */
+  .productPreview {
+    flex-direction: column;
+    align-items: flex-start;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .productImgWrap {
+    width: 100%;
     height: 200px;
+    border-radius: 12px;
+  }
+
+  .productDescription {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    -webkit-line-clamp: 6;
+    font-weight: 500;
+  }
+
+  /* ── Panel derecho (formulario) ── */
+  .cardBody {
+    flex: 1;
+    padding: 48px 44px 48px;
+    gap: 24px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 0 24px 24px 0;
+  }
+}
+
+
+/* =============================================================
+   XL  ≥ 1440px — más espacio respirable
+   ============================================================= */
+@media (min-width: 1440px) {
+  .card {
+    max-width: 1300px;
+  }
+
+  .cardHeader {
+    width: 400px;
+    padding: 56px 44px;
+  }
+
+  .headerTitle { font-size: 34px; }
+
+  .productImgWrap {
+    height: 240px;
+  }
+
+  .cardBody {
+    padding: 56px 56px 56px;
   }
 }

@@ -33,6 +33,7 @@ import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
+import Backdrop from "../UI/Backdrop/Backdrop";
 
 const NavbarResponsive = () => {
   const {
@@ -168,12 +169,12 @@ const NavbarResponsive = () => {
             <img src="/logo.png" loading="lazy" />
           </div>
           <div className="search">
-            {isFocusedSearch && (
-              <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-19"
-                onClick={() => setIsFocusedSearch(false)}
-              />
-            )}
+            <Backdrop
+              isOpen={isFocusedSearch}
+              onClick={() => setIsFocusedSearch(false)}
+              zIndex={20}
+              variant="blur"
+            />
             <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
           </div>
           <div className="container-car container-car-first">
@@ -660,6 +661,12 @@ const NavbarResponsive = () => {
       </header>
 
       {/* ======================== MOBILE SIDE DRAWER ======================== */}
+      <Backdrop
+        isOpen={mobileMenuOpen}
+        onClick={closeMobileMenu}
+        zIndex={39}
+        variant="dark"
+      />
       {mobileMenuOpen && (
         <div className="mobile-drawer-overlay" onClick={closeMobileMenu}>
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>

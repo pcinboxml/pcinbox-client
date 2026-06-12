@@ -1,0 +1,40 @@
+/* ─── Backdrop Premium ────────────────────────────────────────────────────── */
+
+.pcinbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 5, 15, 0);
+  transition:
+    background 0.25s ease,
+    backdrop-filter 0.25s ease;
+  cursor: pointer;
+  will-change: background, backdrop-filter;
+  /* No bloquear clics cuando está invisible (durante fade-out o no abierto) */
+  pointer-events: none;
+}
+
+/* Solo intercepta clics cuando está visible */
+.pcinbox-backdrop--visible {
+  pointer-events: auto;
+}
+
+/* ── Variante blur ─────────────────────────────────────────────── */
+.pcinbox-backdrop--blur {
+  backdrop-filter: blur(0px) saturate(100%);
+  -webkit-backdrop-filter: blur(0px) saturate(100%);
+}
+
+.pcinbox-backdrop--blur.pcinbox-backdrop--visible {
+  background: rgba(10, 5, 15, 0.45);
+  backdrop-filter: blur(6px) saturate(140%);
+  -webkit-backdrop-filter: blur(6px) saturate(140%);
+}
+
+/* ── Variante dark (sin blur — más ligero) ─────────────────────── */
+.pcinbox-backdrop--dark {
+  backdrop-filter: none;
+}
+
+.pcinbox-backdrop--dark.pcinbox-backdrop--visible {
+  background: rgba(10, 5, 15, 0.55);
+}
