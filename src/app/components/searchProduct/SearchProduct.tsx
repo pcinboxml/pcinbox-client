@@ -95,7 +95,9 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
   ) => {
     if (!value) return;
 
-    if (inputValue.trim()) {
+    if (value.name) {
+      saveSearchToHistory(value.name);
+    } else if (inputValue.trim()) {
       saveSearchToHistory(inputValue);
     }
 

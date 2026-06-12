@@ -52,8 +52,7 @@ const useWriteReview = () => {
           {
             review: dataAddReview.message.trim(),
             productId: dataAddReview.idProduct,
-            reviewerName:
-              localStorage.getItem("name")! + localStorage.getItem("lastname")!,
+            reviewerName: `${localStorage.getItem("name") ?? ""} ${localStorage.getItem("lastname") ?? ""}`.trim() || "Usuario anónimo",
             rating: dataAddReview.rating,
             title: dataAddReview.title,
           },

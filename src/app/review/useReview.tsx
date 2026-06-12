@@ -34,7 +34,7 @@ const useReview = () => {
   const { requestGetProveedor } = useProveedores();
   const { requestPost } = useService();
 
-  const [dataProduct, setDataProduct] = useState<ProductI | null>(null);
+  const [dataProduct, setDataProduct] = useState<ProductI | null | undefined>(undefined);
   const [loadingAddProductCar, setLoadingAddProductCar] =
     useState<boolean>(false);
 
@@ -79,34 +79,13 @@ const useReview = () => {
           averageRating: data?.data?.data?.averageRating,
           starCounts: data?.data?.data?.starCounts,
           starPercentages: data?.data?.data?.starPercentages,
-          // isPC: data?.data?.data?.isPC,
-          // isPc: data?.data?.data?.isPc,
-          // caracteristicas: data?.data?.data?.caracteristicas,
-          // height: data?.data?.data?.height,
-          // idProductExt: data?.data?.data?.idProductExt,
-          // largo: data?.data?.data?.largo,
-          // product_stock: data?.data?.data?.product_stock,
-          // storeId: data?.data?.data?.storeId,
-          // upc: data?.data?.data?.upc,
-          // width: data?.data?.data?.width,
-          // createdAt: data.data.data.createdAt,
-          // description: data.data.data.description,
-          // idProduct: data.data.data.idProduct,
-          // imageUrl: data.data.data.imageUrl,
-          // name: data.data.data.name,
-          // price: data.data.data.price,
-          // rating: data.data.data.rating,
-          // sku: data.data.data.sku,
-          // stock: data.data.data.stock,
-          // reviews: data.data.data.reviews.sort(
-          //   (a: any, b: any) =>
-          //     new Date(a.date).getTime() - new Date(b.date).getTime(),
-          // ),
-
-          // quantity: 0,
         });
+      } else {
+        setDataProduct(null);
       }
-    } catch (error) {}
+    } catch (error) {
+      setDataProduct(null);
+    }
   };
 
   const handleAddProductCart = async (productProp: ProductI) => {

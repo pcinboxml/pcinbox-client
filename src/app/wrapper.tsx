@@ -18,6 +18,7 @@ import { useScrollRestoration } from "./services/useScrollRestauration";
 import BtnFloat from "./components/UI/BtnFloat/BtnFloat";
 import useService from "./services/useService";
 import BtnAndroide from "./components/UI/BtnAndroide/BtnAndroide";
+import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
 
 export default function AppWrapper({
   children,
@@ -270,14 +271,17 @@ export default function AppWrapper({
 
     socketPagos?.current?.on("updatedStock", handleUpdatedStock);
 
-    socketPagos?.current?.on("removeStorageProgressPay2", () => {
+    const handleRemoveStorageProgressPay2 = () => {
       localStorage.removeItem("progressPay2");
       localStorage.setItem("dataCartStorage", JSON.stringify([]));
       localStorage.removeItem("buyNowProduct");
       localStorage.removeItem("checkout_mode");
       localStorage.removeItem("checkout_products_snapshot");
       localStorage.removeItem("checkout_step");
-    });
+      setDataCart([]);
+    };
+
+    socketPagos?.current?.on("removeStorageProgressPay2", handleRemoveStorageProgressPay2);
 
     return () => {
       // socket.off("newProduct", handlerNewProduct);
@@ -285,14 +289,7 @@ export default function AppWrapper({
       socket.off("updateCart", handleUpdateCart);
       socket.off("updateProductComponent", handlerUpdateProductComponent);
       socketPagos?.current?.off("updatedStock", handleUpdatedStock);
-      socketPagos?.current?.off("removeStorageProgressPay2", () => {
-        localStorage.removeItem("progressPay2");
-        localStorage.setItem("dataCartStorage", JSON.stringify([]));
-        localStorage.removeItem("buyNowProduct");
-        localStorage.removeItem("checkout_mode");
-        localStorage.removeItem("checkout_products_snapshot");
-        localStorage.removeItem("checkout_step");
-      });
+      socketPagos?.current?.off("removeStorageProgressPay2", handleRemoveStorageProgressPay2);
     };
   }, [socketServer.current, socketPagos?.current]);
 
@@ -368,6 +365,8 @@ export default function AppWrapper({
 
   return (
     <SessionProvider>
+      {/* Barra de progreso global — navegación y HTTP */}
+      <GlobalLoader />
       <div
         {...props}
         ref={scrollRef}

@@ -17,6 +17,7 @@ const useService = () => {
     buyNowProduct,
     setDataFavorites,
     setTotalFavorites,
+    setHttpLoadingCount,
   } = useTheContext();
   const { dataCartStorege, checkoutMode, setCheckoutMode } = useStorage();
   const [productsToShow, setProductsToShow] = useState<ProductI[] | null>(null);
@@ -26,26 +27,32 @@ const useService = () => {
       baseURL: process.env.NEXT_PUBLIC_API_URL,
     });
 
-    // // ✅ AGREGA TOKEN AUTOMATICAMENTE
-    // instance.interceptors.request.use(
-    //   (config) => {
-    //     if (typeof window !== "undefined") {
-    //       const token = localStorage.getItem("token");
-
-    //       if (token) {
-    //         config.headers.Authorization = `Bearer ${token}`;
-    //       }
-    //     }
-
-    //     return config;
-    //   },
-    //   (error) => Promise.reject(error),
-    // );
+    // ✅ INTERCEPTOR DE PETICIONES — activa el loader
+    instance.interceptors.request.use(
+      (config) => {
+        setHttpLoadingCount((prev) => prev + 1);
+        if (typeof window !== "undefined") {
+          const token = localStorage.getItem("token");
+          if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+          }
+        }
+        return config;
+      },
+      (error) => {
+        setHttpLoadingCount((prev) => Math.max(0, prev - 1));
+        return Promise.reject(error);
+      },
+    );
 
     // ✅ MANEJO DE ERRORES
     instance.interceptors.response.use(
-      (response) => response,
+      (response) => {
+        setHttpLoadingCount((prev) => Math.max(0, prev - 1));
+        return response;
+      },
       (er) => {
+        setHttpLoadingCount((prev) => Math.max(0, prev - 1));
         // if (
         //   pathName != "/" &&
         //   pathName != "/principal" &&
@@ -303,7 +310,8 @@ const useService = () => {
 
   const onRouterLink = (route: string): void => {
     try {
-      // const isDetails = route.startsWith("/detailsProduct/");
+      // Activar barra de progreso inmediatamente al navegar
+      setHttpLoadingCount((prev) => prev + 1);
 
       router.prefetch(route);
       router.push(
@@ -311,6 +319,8 @@ const useService = () => {
         { scroll: false }, // true -> scroll top, false -> mantener
       );
     } catch (error) {
+      // Si falla, decrementar para no dejar la barra colgada
+      setHttpLoadingCount((prev) => Math.max(0, prev - 1));
       setDataModal({
         isOpen: true,
         title: "Error",

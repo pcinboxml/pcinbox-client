@@ -1,6 +1,6 @@
 "use client";
 
-import { Rating } from "@mui/material";
+import { Alert, Rating } from "@mui/material";
 import { useEffect } from "react";
 import { MdAutorenew, MdShoppingCart, MdStar } from "react-icons/md";
 import useReview from "./useReview";
@@ -32,6 +32,24 @@ const Reviews = () => {
     const urlParams = new URLSearchParams(window.location.search);
     handleGetProduct(Number(urlParams.get("idProduct")));
   }, []);
+
+  if (dataProduct === undefined) {
+    return (
+      <div className={styles.section} style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh" }}>
+        <MdAutorenew size={50} className="the-spinner text-[#bb3d4b]" />
+      </div>
+    );
+  }
+
+  if (dataProduct === null) {
+    return (
+      <section className={styles.section}>
+        <div style={{ padding: "40px 20px" }}>
+          <Alert severity="info" sx={{ borderRadius: "8px" }}>Sin contenido disponible</Alert>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.section}>

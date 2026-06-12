@@ -12,6 +12,9 @@ import Failed from "../components/openpay/failed/Failed";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import { ChargesOpenPay } from "../interfaces/openpay/charges.interface";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
+import useStorage from "../services/useStorage";
+import useService from "../services/useService";
+import { useTheContext } from "../services/globalContext";
 
 // Creamos el componente que maneja la lógica de OpenPay
 const EstatusPayContent = () => {
@@ -19,6 +22,9 @@ const EstatusPayContent = () => {
   const id = get("id");
 
   const { requestPostPagos } = usePasarelaDePagos();
+  const { handleRemoveStorageDataCart } = useStorage();
+  const { requestPost } = useService();
+  const { dataCart } = useTheContext();
 
   const [dataPayOpenPay, setDataPayOpenPay] = useState<ChargesOpenPay | null>(
     null,
@@ -57,6 +63,20 @@ const EstatusPayContent = () => {
 
     fetchData();
   }, [id]);
+
+  useEffect(() => {
+    if (
+      dataPayOpenPay &&
+      (dataPayOpenPay.status === "completed" ||
+        dataPayOpenPay.status === "in_progress" ||
+        dataPayOpenPay.status === "charge_pending")
+    ) {
+      if (dataCart && dataCart.length > 0) {
+        requestPost({ dataCart }, "/cart/removeAllCart").catch(console.error);
+      }
+      handleRemoveStorageDataCart();
+    }
+  }, [dataPayOpenPay, dataCart]);
 
   if (loading) {
     return (

@@ -1,0 +1,44 @@
+/* ─── Global Progress Bar ─────────────────────────────────────────────────── */
+
+.global-loader-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #e63946 0%,
+    #f4a261 40%,
+    #e63946 70%,
+    #c1121f 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 0 2px 2px 0;
+  box-shadow:
+    0 0 8px rgba(230, 57, 70, 0.7),
+    0 0 20px rgba(230, 57, 70, 0.3);
+
+  /* Transición suave del ancho */
+  transition: width 0.15s ease-out;
+
+  /* Shimmer animado */
+  animation: loader-shimmer 1.2s linear infinite;
+}
+
+/* Al completar (100 %) → fade-out rápido */
+.global-loader-bar--done {
+  opacity: 0;
+  transition:
+    width 0.1s ease-out,
+    opacity 0.35s ease-in 0.05s;
+}
+
+@keyframes loader-shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}

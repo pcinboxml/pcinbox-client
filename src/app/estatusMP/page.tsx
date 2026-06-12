@@ -15,6 +15,9 @@ import SuccessMP from "../components/mercadopago/success/SuccessMP";
 import FailedMP from "../components/mercadopago/failed/FailedMP";
 import PendingMP from "../components/mercadopago/pending/PendingMP";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
+import useStorage from "../services/useStorage";
+import useService from "../services/useService";
+import { useTheContext } from "../services/globalContext";
 
 // Creamos el componente que maneja la lógica de OpenPay
 const EstatusMPContent = () => {
@@ -24,6 +27,9 @@ const EstatusMPContent = () => {
   const merchantOrderId = get("merchant_order_id");
 
   const { requestPostPagos } = usePasarelaDePagos();
+  const { handleRemoveStorageDataCart } = useStorage();
+  const { requestPost } = useService();
+  const { dataCart } = useTheContext();
 
   const [dataMpPay, setDataMpPay] = useState<any>({});
   const [loading, setLoading] = useState(true);
@@ -65,6 +71,21 @@ const EstatusMPContent = () => {
 
     fetchData();
   }, [paymentId, preferenceId, merchantOrderId]);
+
+  useEffect(() => {
+    if (
+      dataMpPay &&
+      (dataMpPay.status === "approved" ||
+        dataMpPay.status === "pending" ||
+        dataMpPay.status === "in_progress" ||
+        dataMpPay.status === "charge_pending")
+    ) {
+      if (dataCart && dataCart.length > 0) {
+        requestPost({ dataCart }, "/cart/removeAllCart").catch(console.error);
+      }
+      handleRemoveStorageDataCart();
+    }
+  }, [dataMpPay, dataCart]);
 
   if (loading) {
     return (

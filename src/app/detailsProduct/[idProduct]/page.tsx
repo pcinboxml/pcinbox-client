@@ -16,7 +16,7 @@ import {
   MdChevronRight,
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
-import { Alert, Box, Modal } from "@mui/material";
+import { Alert, Box, Modal, Rating } from "@mui/material";
 import { useParams } from "next/navigation";
 import ReactPlayer from "react-player";
 import { useTheContext } from "@/app/services/globalContext";
@@ -24,11 +24,14 @@ import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { Share2 } from "lucide-react";
+import PaginationComponent from "../../components/pagination/PaginationComponent";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [addedAnimation, setAddedAnimation] = useState(false);
+  const [reviewsPage, setReviewsPage] = useState(1);
+  const [reviewsOrder, setReviewsOrder] = useState("1"); // 1: Recientes, 2: Alta, 3: Baja
 
   // ── Magnifier lens ──
   const [lensVisible, setLensVisible] = useState(false);
@@ -87,6 +90,15 @@ const DetailsProduct = () => {
       setActiveImgIndex(0);
     }
   }, [dataProduct?.imageUrl]);
+
+  if (dataProduct === undefined) {
+    return (
+      <div className="dp-root" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh", flexDirection: "column", gap: "12px" }}>
+        <MdAutorenew size={50} className="the-spinner" style={{ color: "#bb3d4b" }} />
+        <p style={{ color: "#808080", fontWeight: "600" }}>Cargando producto...</p>
+      </div>
+    );
+  }
 
   const handlePrevImg = () => {
     if (!dataProduct?.imageUrl) return;
@@ -263,9 +275,22 @@ const DetailsProduct = () => {
           ? "low"
           : "out";
 
-  // useEffect(() => {
-  //   fnGetServerSession(idProduct);
-  // }, [idProduct]);
+  const REVIEWS_PER_PAGE = 4;
+  const totalReviews = dataProduct?.reviews?.length || 0;
+  const totalReviewsPages = Math.ceil(totalReviews / REVIEWS_PER_PAGE);
+
+  const sortedReviews = dataProduct?.reviews
+    ? [...dataProduct.reviews].sort((a: any, b: any) => {
+        if (reviewsOrder === "2") return b.rating - a.rating;
+        if (reviewsOrder === "3") return a.rating - b.rating;
+        return new Date(b.date).getTime() - new Date(a.date).getTime();
+      })
+    : [];
+
+  const currentReviews = sortedReviews.slice(
+    (reviewsPage - 1) * REVIEWS_PER_PAGE,
+    reviewsPage * REVIEWS_PER_PAGE
+  );
 
   return (
     <div className="dp-root">
@@ -603,6 +628,149 @@ const DetailsProduct = () => {
                     autoPlay
                   />
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* ── REVIEWS SECTION ── */}
+          <div className="dp-reviews-section">
+            <h3 className="dp-reviews-title">Opiniones de los clientes</h3>
+            
+            {/* Resumen de opiniones */}
+            <div className="dp-reviews-summary">
+              {/* Columna Izquierda: Métricas */}
+              <div className="dp-summary-left">
+                <div className="dp-rating-average-box">
+                  <span className="dp-rating-num">{(dataProduct?.averageRating || 0).toFixed(1)}</span>
+                  <Rating
+                    value={dataProduct?.averageRating || 0}
+                    readOnly
+                    size="large"
+                    precision={0.5}
+                    sx={{ color: "#BB3D4B", my: 1 }}
+                  />
+                  <span className="dp-total-reviews-text">
+                    {(dataProduct?.reviewsCount || dataProduct?.reviews?.length || 0).toLocaleString()} opiniones de clientes
+                  </span>
+                </div>
+
+                <div className="dp-star-bars">
+                  {dataProduct?.starPercentages &&
+                    dataProduct.starPercentages.map((rr) => (
+                      <div className="dp-star-bar-row" key={rr.id}>
+                        <span className="dp-star-num-label">{rr.rating} ★</span>
+                        <div className="dp-bar-bg">
+                          <div
+                            className="dp-bar-fill"
+                            style={{ width: `${rr.percentage}%` }}
+                          />
+                        </div>
+                        <span className="dp-bar-percent">{rr.percentage}%</span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+
+              {/* Columna Derecha: Llamado a escribir opinión */}
+              <div className="dp-summary-right">
+                <div className="dp-write-review-box">
+                  <h4 className="dp-write-title">¿Deseas compartir tu experiencia?</h4>
+                  <p className="dp-write-text">Cuéntanos qué te pareció este producto para ayudar a otros clientes a tomar mejores decisiones.</p>
+                  <button
+                    className="dp-btn-write-opinion"
+                    onClick={() =>
+                      onRouterLink(
+                        `/write-review?idProduct=${dataProduct?.idProduct}&image_url=${
+                          dataProduct?.imageUrl &&
+                          Array.isArray(dataProduct?.imageUrl) &&
+                          dataProduct?.imageUrl.length > 0
+                            ? dataProduct?.imageUrl[0]
+                            : dataProduct?.imageUrl
+                        }&description=${encodeURIComponent(dataProduct?.description || dataProduct?.name || "")}`
+                      )
+                    }
+                  >
+                    Escribir mi opinión
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Listado de comentarios */}
+            <div className="dp-reviews-list">
+              <div className="dp-reviews-list-header">
+                <span className="dp-comments-count">
+                  {totalReviews.toLocaleString()} comentarios
+                </span>
+                
+                <div className="dp-reviews-sorter">
+                  <label className="dp-sort-label">Ordenar por:</label>
+                  <select
+                    value={reviewsOrder}
+                    className="dp-sort-select"
+                    onChange={(e) => {
+                      setReviewsOrder(e.target.value);
+                      setReviewsPage(1); // Reset page to 1 on sort change
+                    }}
+                  >
+                    <option value="1">Más recientes</option>
+                    <option value="2">Calificación alta</option>
+                    <option value="3">Calificación baja</option>
+                  </select>
+                </div>
+              </div>
+
+              <hr className="dp-divider" />
+
+              {currentReviews.length > 0 ? (
+                <div className="dp-comments-container">
+                  {currentReviews.map((review: any) => (
+                    <div className="dp-review-item-row" key={Number(review.idReview)}>
+                      <div className="dp-reviewer-meta">
+                        <div className="dp-reviewer-avatar">
+                          {review.reviewerName ? review.reviewerName.charAt(0).toUpperCase() : "U"}
+                        </div>
+                        <div className="dp-reviewer-details">
+                          <span className="dp-reviewer-name">{review.reviewerName || "Usuario anónimo"}</span>
+                          <div className="dp-reviewer-stars-row">
+                            <Rating
+                              value={review.rating}
+                              readOnly
+                              size="small"
+                              precision={0.5}
+                              sx={{ color: "#BB3D4B" }}
+                            />
+                            <span className="dp-review-date-str">
+                              {new Date(review.date).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="dp-review-body">
+                        <span className="dp-review-item-title">{review.title}</span>
+                        <p className="dp-review-item-desc">{review.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="dp-no-reviews-box">
+                  <Alert severity="info" sx={{ borderRadius: "8px" }}>
+                    Este producto aún no tiene opiniones. ¡Sé el primero en calificarlo!
+                  </Alert>
+                </div>
+              )}
+            </div>
+
+            {/* Paginación */}
+            {totalReviewsPages > 1 && (
+              <div className="dp-reviews-pagination-wrapper">
+                <PaginationComponent
+                  onChange={(_, value) => setReviewsPage(value)}
+                  page={reviewsPage}
+                  count={totalReviewsPages}
+                />
               </div>
             )}
           </div>

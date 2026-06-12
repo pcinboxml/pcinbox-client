@@ -110,6 +110,9 @@ interface ContextProps {
   >;
   addressByStore: any;
   setAddressByStore: Dispatch<SetStateAction<Record<any, any>>>;
+  /** Contador de peticiones HTTP en vuelo. > 0 === cargando */
+  httpLoadingCount: number;
+  setHttpLoadingCount: Dispatch<SetStateAction<number>>;
 }
 
 const CreateContext = createContext<ContextProps>({
@@ -183,6 +186,8 @@ const CreateContext = createContext<ContextProps>({
   setAddressByStore: () => {},
   totalFavorites: 0,
   setTotalFavorites: () => {},
+  httpLoadingCount: 0,
+  setHttpLoadingCount: () => {},
 
   // idAddressEnvio: 0,
   // setIdAddressEnvio: () => {},
@@ -262,6 +267,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
 
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [totalFavorites, setTotalFavorites] = useState<number>(0);
+  const [httpLoadingCount, setHttpLoadingCount] = useState<number>(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -398,6 +404,8 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         setAddressByStore,
         totalFavorites,
         setTotalFavorites,
+        httpLoadingCount,
+        setHttpLoadingCount,
       }}
     >
       {children}
