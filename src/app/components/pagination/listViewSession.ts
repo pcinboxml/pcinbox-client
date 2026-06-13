@@ -37,13 +37,31 @@ export function writeListViewSession<T extends ListViewSession>(
   }
 }
 
+function getScrollContainer(): HTMLElement | null {
+  return document.getElementById("scroll-container");
+}
+
+function getScrollTop(): number {
+  const container = getScrollContainer();
+  return container?.scrollTop ?? window.scrollY;
+}
+
+function scrollToTop(value: number): void {
+  const container = getScrollContainer();
+  if (container) {
+    container.scrollTo({ top: value, behavior: "auto" });
+    return;
+  }
+  window.scrollTo({ top: value, behavior: "auto" });
+}
+
 export function saveListViewScroll(key: string): void {
-  writeListViewSession(key, { scrollY: window.scrollY });
+  writeListViewSession(key, { scrollY: getScrollTop() });
 }
 
 export function restoreListViewScroll(key: string): void {
   const session = readListViewSession(key);
   if (session?.scrollY != null && session.scrollY > 0) {
-    window.scrollTo({ top: session.scrollY, behavior: "auto" });
+    scrollToTop(session.scrollY);
   }
 }

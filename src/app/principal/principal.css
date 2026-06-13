@@ -65,10 +65,27 @@
 .container-destacado {
   width: 100%;
   padding: 10px 0px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  justify-content: stretch;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .container-destacado {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .content-main .content-index {
+    padding-right: 12px;
+    padding-left: 8px;
+  }
 }
 
 @media (max-width: 992px) {
@@ -77,9 +94,7 @@
   }
 }
 
-@media (max-width: 768px) {
-  .container-destacado {
-    display: flex;
-    justify-content: center;
-  }
+/* Reserva espacio bajo navbar al hacer scroll nativo a anclas de sección */
+.product-section-anchor {
+  scroll-margin-top: clamp(72px, 12vw, 120px);
 }

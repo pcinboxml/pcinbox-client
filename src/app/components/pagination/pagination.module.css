@@ -1,7 +1,8 @@
 .paginationBar {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   padding: 12px 0;
+  width: 100%;
 }
 
 .paginationBarTop {

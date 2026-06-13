@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scrollToPaginationAnchor } from "./paginationUtils";
+import {
+  scrollToPaginationAnchor,
+  DEFAULT_SCROLL_OFFSET,
+  type ScrollOffsetOption,
+} from "./paginationUtils";
 
 /**
  * Scroll abrupto al ancla cuando cambia la página y el contenido ya está listo.
@@ -11,6 +15,7 @@ export function usePaginationScroll(
   anchorId: string,
   page: number,
   ready: boolean,
+  scrollOffset: ScrollOffsetOption = DEFAULT_SCROLL_OFFSET,
 ) {
   const prevPageRef = useRef<number | null>(null);
 
@@ -18,9 +23,20 @@ export function usePaginationScroll(
     if (!ready) return;
 
     if (prevPageRef.current !== null && prevPageRef.current !== page) {
-      requestAnimationFrame(() => scrollToPaginationAnchor(anchorId));
+      scrollToPaginationAnchor(anchorId, scrollOffset);
     }
 
     prevPageRef.current = page;
-  }, [anchorId, page, ready]);
+  }, [anchorId, page, ready, scrollOffset]);
+}
+
+/**
+ * PC Gamer / Workstation: offset dinámico según navbar en cada viewport.
+ */
+export function useProductSectionPaginationScroll(
+  anchorId: string,
+  page: number,
+  ready: boolean,
+) {
+  usePaginationScroll(anchorId, page, ready, "auto");
 }

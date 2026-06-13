@@ -42,6 +42,9 @@ const Table = ({
             display: "block",
             margin: "auto",
           },
+          "& .MuiDataGrid-footerContainer": {
+            justifyContent: "flex-end",
+          },
         }}
         getRowHeight={() => "auto"}
         getRowId={(row) =>

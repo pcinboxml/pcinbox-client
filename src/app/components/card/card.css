@@ -191,3 +191,75 @@
   box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
   cursor: pointer;
 }
+
+@media (max-width: 767px) {
+  .mi-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .mi-card .container-img {
+    height: 110px;
+    padding: 4px;
+  }
+
+  .mi-card .container-description {
+    margin-top: 10px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .container-description .name-product {
+    font-size: 12px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .container-description .code {
+    font-size: 9px;
+  }
+
+  .mi-card .container-rating {
+    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .mi-card .container-rating .comments a,
+  .mi-card .container-rating .comments .reviews-count-btn {
+    font-size: 9px;
+  }
+
+  .mi-card .feat-block {
+    padding: 2px 8px 4px;
+  }
+
+  .mi-card .feat-text {
+    font-size: 10px;
+  }
+
+  .mi-card .actions-product {
+    padding: 6px 4px;
+    flex-wrap: wrap;
+  }
+
+  .mi-card .actions-product .cantidad-product {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .mi-card .actions-product .cantidad-product .costoProducto {
+    font-size: 13px;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .mi-card .actions-product .cantidad-product .stock {
+    font-size: 9px;
+    white-space: normal;
+  }
+}

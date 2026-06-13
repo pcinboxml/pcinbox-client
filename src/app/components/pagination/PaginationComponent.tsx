@@ -16,7 +16,18 @@ const PaginationComponent = ({
     onChange(event, value);
   };
 
-  return <Pagination count={count} page={page} onChange={handleChange} />;
+  return (
+    <Pagination
+      count={count}
+      page={page}
+      onChange={handleChange}
+      sx={{
+        display: "flex",
+        justifyContent: "flex-end",
+        width: "100%",
+      }}
+    />
+  );
 };
 
 export default PaginationComponent;

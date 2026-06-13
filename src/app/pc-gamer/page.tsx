@@ -1,14 +1,12 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Card from "../components/card/Card";
-import PaginationSection from "../components/pagination/PaginationSection";
+import PaginatedProductTypeSection from "../components/pagination/PaginatedProductTypeSection";
 import {
   readListViewSession,
   writeListViewSession,
 } from "../components/pagination/listViewSession";
 import { useListViewRestore } from "../components/pagination/useListViewRestore";
-import { scrollToPaginationAnchor } from "../components/pagination/paginationUtils";
 import useProducts from "../hooks/products";
 import "../principal/principal.css";
 
@@ -33,9 +31,6 @@ const PcGamerPage = () => {
         writeListViewSession(PC_GAMER_SESSION_KEY, { filters: next });
         return next;
       });
-      requestAnimationFrame(() =>
-        scrollToPaginationAnchor(`pc-gamer-${tipo}`),
-      );
     };
 
   const tipos = [
@@ -87,7 +82,6 @@ const PcGamerPage = () => {
   return (
     <div className="container mx-auto px-4 pt-8 pb-20">
       <div className="w-full mb-6">
-
         <h1 className="text-3xl font-extrabold text-zinc-950 mt-4 border-b pb-2">
           Computadoras PC Gamer
         </h1>
@@ -95,29 +89,19 @@ const PcGamerPage = () => {
 
       <div className="w-full">
         {productosPorTipo.map(
-          ({ tipo, label, currentPageProducts, page, totalPages }) =>
-            currentPageProducts.length > 0 && (
-              <div key={tipo} className="mb-10" style={{
-                marginBottom: "50px"
-              }}>
-                <div className="head-container">
-                  <span>{label}</span>
-                </div>
-
-                <PaginationSection
-                  count={totalPages}
-                  page={page}
-                  onChange={handlePageChange(tipo)}
-                  anchorId={`pc-gamer-${tipo}`}
-                >
-                  <div className="container-destacado">
-                    {currentPageProducts.map((product) => (
-                      <Card key={product.idProduct} product={product} />
-                    ))}
-                  </div>
-                </PaginationSection>
-              </div>
-            )
+          ({ tipo, label, currentPageProducts, page, totalPages }) => (
+            <PaginatedProductTypeSection
+              key={tipo}
+              tipo={tipo}
+              label={label}
+              anchorPrefix="pc-gamer"
+              products={currentPageProducts}
+              page={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange(tipo)}
+              sectionMarginBottom={50}
+            />
+          ),
         )}
 
         {!hasAnyProducts && (

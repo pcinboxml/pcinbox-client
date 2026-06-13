@@ -371,7 +371,7 @@
 
 .paginationWrap {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   margin-top: 32px;
   padding-top: 8px;
 }

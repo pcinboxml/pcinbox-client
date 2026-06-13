@@ -801,7 +801,7 @@ export default function BookingHistoryPage() {
           <div
             style={{
               display: "flex",
-              justifyContent: "center",
+              justifyContent: "flex-end",
               alignItems: "center",
               gap: "8px",
               marginTop: "32px",
