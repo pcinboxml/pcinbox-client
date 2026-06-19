@@ -528,12 +528,12 @@ const useService = () => {
     const total = cartItems
       ? cartItems
           .filter((itemF) => itemF.stock != 0)
-          .map((item) => Number(item.price) * item.quantity)
+          .map((item) => Number(item.price) * Number(item.quantity))
           .reduce((sum, current) => sum + current, 0)
       : 0;
 
     return Math.round((total + Number.EPSILON) * 100) / 100;
-  }, [dataCart, dataCartStorege]);
+  }, [cartItems]);
 
   const updateURL = (routeProp: string, params: any) => {
     const query = new URLSearchParams({
@@ -552,36 +552,32 @@ const useService = () => {
   };
 
   useEffect(() => {
-    const hasBuyNow = buyNowProduct != null;
+    const mode =
+      typeof window !== "undefined"
+        ? localStorage.getItem("checkout_mode")
+        : null;
+
+    const hasBuyNow = buyNowProduct != null && mode === "buy_now";
     const hasCart = dataCart && dataCart.length > 0;
 
     if (hasBuyNow) {
       setProductsToShow([buyNowProduct]);
-      // Si estamos en buy_now pero buyNowProduct existe, todo bien
       if (checkoutMode !== "buy_now") {
         setCheckoutMode("buy_now");
-        localStorage.setItem("checkout_mode", "buy_now");
       }
       return;
     }
 
-    // Si no hay buyNowProduct, fallback a carrito
     if (hasCart) {
       setProductsToShow(dataCart);
       if (checkoutMode !== "cart") {
         setCheckoutMode("cart");
-        localStorage.setItem("checkout_mode", "cart");
       }
       return;
     }
 
-    // Si no hay nada
     setProductsToShow([]);
-    if (checkoutMode !== "cart") {
-      setCheckoutMode("cart");
-      localStorage.setItem("checkout_mode", "cart");
-    }
-  }, [buyNowProduct, dataCart]);
+  }, [buyNowProduct, dataCart, checkoutMode, setCheckoutMode]);
 
   // const returnUrl = useMemo((): string => {
   //   const queryString = searchParams.toString();

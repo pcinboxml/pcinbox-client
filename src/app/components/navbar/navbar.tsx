@@ -17,7 +17,7 @@ import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
 import { FcGoogle } from "react-icons/fc";
-import { Cart, ModalCart } from "../cart/Cart";
+import { Cart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
 import usePerfil from "@/app/perfil/usePerfil";
@@ -70,7 +70,7 @@ const Navbar = () => {
     dataCategories,
   } = useTheContext();
   const [totalItems, setTotalItems] = useState<number>(0);
-  const { onMouseEnterCart, onMouseLeaveCart, showDivCart } = useCart();
+  const { onMouseEnterCart, onMouseLeaveCart, openCart } = useCart();
   const { totalPrice } = useService();
   const { data: session, status } = useSession();
   const { getPhotoUser } = usePerfil();
@@ -174,15 +174,13 @@ const Navbar = () => {
           <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
         </div>
         <div className="container-car container-car-first">
-          <div className="icon-car relative cursor-pointer">
-            <div onMouseEnter={onMouseEnterCart}>
-              <Cart />
-            </div>
-
-            <ModalCart
-              showDivCart={showDivCart}
-              onMouseLeaveCart={onMouseLeaveCart}
-            />
+          <div
+            className="icon-car cart-icon-anchor relative cursor-pointer"
+            onMouseEnter={onMouseEnterCart}
+            onMouseLeave={onMouseLeaveCart}
+            onClick={openCart}
+          >
+            <Cart />
 
             {totalItems > 0 && (
               <span

@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import useService from "@/app/services/useService";
 import { MdAutorenew, MdShoppingCart } from "react-icons/md";
 import useStorage from "@/app/services/useStorage";
+import { useTheContext } from "@/app/services/globalContext";
 
 const BranchSelector = ({
   productSelected,
@@ -25,6 +26,7 @@ const BranchSelector = ({
     handleBuyNowProduct,
   } = GridBranchSelector();
   const { formatCurrency } = useService();
+  const { dicotechBranches } = useTheContext();
 
   const branches = useMemo(() => {
     return productSelected.product_stock
@@ -58,41 +60,39 @@ const BranchSelector = ({
           return "PCinBOX-AG2D";
         case "Arboledas":
           return "PCinBOX-AGD";
+        case "gdl":
+          return "PCinBOX-GDL";
         default:
-          return sucursal?.branches.name; // Bueno tener un default
+          return sucursal?.branches.name;
       }
     } else if (sucursal?.branches?.providerId === 2) {
-      return `PC-${sucursal?.name}`;
+      const branchName = sucursal?.branches?.name || sucursal?.name || "";
+      if (branchName.toUpperCase() === "GDL") return "PC-GDL";
+      if (branchName.toUpperCase() === "CDMX") return "PC-CDMX";
+      return `PC-${branchName}`;
     }
     return sucursal?.name ?? "";
   };
 
   const filteredBranches = useMemo(() => {
+    const allowedNames = new Set(
+      dicotechBranches.map((branch) => branch.name).filter(Boolean),
+    );
+
     return (branches ?? []).filter((branch) => {
-      if (Number(productSelected?.providerId) == 3) {
-        const name = branch?.branches?.name;
-        if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
-          return (
-            branch?.branches?.providerId === 3 &&
-            ["Arboledas", "dicoags2", "gdl"].includes(name!)
-          );
-        } else {
-          return (
-            branch?.branches?.providerId === 3 &&
-            ["santafe", "leon2"]?.includes(name!)
-          );
-        }
+      if (Number(productSelected?.providerId) === 3) {
+        return allowedNames.has(branch?.branches?.name || "");
       }
       return true;
     });
-  }, [branches, productSelected]);
+  }, [branches, productSelected, dicotechBranches]);
 
   const handleAddToCart = (sucursal: any) => {
     if (comprarAhora && comprarAhora === true) {
       handleBuyNowProduct(
         productSelected,
         Number(quantities[sucursal.id] ?? 1),
-        null,
+        sucursal,
       );
       return;
     }
@@ -111,7 +111,9 @@ const BranchSelector = ({
       meta: {
         storeIdDico:
           sucursal?.branches?.providerId === 3
-            ? branchesDico?.find((br) => br?.name == sucursal?.name!)?.idStore
+            ? branchesDico?.find(
+                (br) => br?.name === sucursal?.branches?.name,
+              )?.idStore
             : 0,
       },
     });

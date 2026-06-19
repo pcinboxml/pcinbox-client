@@ -33,6 +33,10 @@ import { useListViewRestore } from "../../components/pagination/useListViewResto
 import { usePaginationScroll } from "../../components/pagination/usePaginationScroll";
 import useStorage from "@/app/services/useStorage";
 import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
+import {
+  CHECKOUT_STORAGE_KEYS,
+  syncCheckoutProductsSnapshot,
+} from "@/app/utils/checkoutStorage";
 
 const DETAILS_REVIEWS_ANCHOR = "details-product-reviews-items";
 const detailsReviewsSessionKey = (id: string) =>
@@ -69,8 +73,8 @@ const DetailsProduct = () => {
 
   const { formatCurrency, onRouterLink, handleShare } = useService();
   const { requestGetProveedor } = useProveedores();
-  const { setDataModal, hasToken, setBuyNowProduct } = useTheContext();
-  const { resetCheckoutProgress } = useStorage();
+  const { setDataModal, hasToken } = useTheContext();
+  const { resetCheckoutProgress, activateBuyNow } = useStorage();
   const router = useParams();
   const { idProduct } = router;
   const { handleAddFavorites, loadingFavorite } = useFavorites();
@@ -222,14 +226,7 @@ const DetailsProduct = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } else {
-      resetCheckoutProgress();
-      localStorage.setItem("checkout_mode", "buy_now");
-      localStorage.setItem(
-        "checkout_step",
-        String(CheckoutStep.CONFIRMAR_PRODUCTOS),
-      );
-
-      setBuyNowProduct({
+      const buyNowPayload: ProductI = {
         ...dataProduct,
         categoryId: dataProduct!.categoryId,
         createdAt: dataProduct!.createdAt,
@@ -254,36 +251,20 @@ const DetailsProduct = () => {
         upc: dataProduct?.upc,
         width: dataProduct?.width,
         product_stock: dataProduct?.product_stock,
-      });
+      };
+
+      activateBuyNow(buyNowPayload);
       localStorage.setItem(
-        "buyNowProduct",
-        JSON.stringify({
-          ...dataProduct,
-          categoryId: dataProduct!.categoryId,
-          createdAt: dataProduct!.createdAt,
-          description: dataProduct!.description,
-          idProduct: dataProduct!.idProduct,
-          imageUrl: dataProduct!.imageUrl,
-          name: dataProduct!.name,
-          price: dataProduct!.price,
-          providerId: dataProduct!.providerId,
-          stock: dataProduct!.stock,
-          rating: dataProduct!.rating,
-          reviews: dataProduct!.reviews,
-          quantity: Number(quantity),
-          sku: dataProduct!.sku,
-          isPC: dataProduct?.isPC,
-          isPc: dataProduct?.isPc,
-          caracteristicas: dataProduct?.caracteristicas,
-          height: dataProduct?.height,
-          idProductExt: dataProduct?.idProductExt,
-          largo: dataProduct?.largo,
-          storeId: dataProduct?.storeId,
-          upc: dataProduct?.upc,
-          width: dataProduct?.width,
-          product_stock: dataProduct?.product_stock,
-        }),
+        CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
+        String(CheckoutStep.CONFIRMAR_PRODUCTOS),
       );
+      syncCheckoutProductsSnapshot([
+        {
+          idProduct: buyNowPayload.idProduct,
+          quantity: Number(quantity),
+          storeId: buyNowPayload.storeId,
+        },
+      ]);
       onRouterLink("/confirma-productos");
 
       return;

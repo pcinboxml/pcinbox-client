@@ -9,10 +9,11 @@ import useStorage from "../services/useStorage";
 import useResumen from "./useResumen";
 import { Alert, Checkbox, FormControlLabel } from "@mui/material";
 import { useEffect } from "react";
-import { CheckoutStep } from "../components/timeline/checkoutSteps";
+import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./resumen.module.css";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
+import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -38,9 +39,19 @@ const Resumen = () => {
 
   const { progressPay2 } = useStorage();
   const { quote, loadingQuote, quoteError, fetchQuote } = useCheckoutQuote();
+  const {
+    valid: deliveryValid,
+    issues: deliveryIssues,
+    needsReconfigureDelivery,
+    groups: deliveryGroups,
+  } = useCheckoutDeliveryValidation();
 
   const costoTotalEnvio = quote.shippingTotal + quote.insuranceTotal;
-  const totalConEnvio = quote.grandTotal || totalPagar + costoTotalEnvio;
+  const hasValidQuote =
+    !quoteError && !loadingQuote && quote.grandTotal > 0;
+  const canConfirmPayment =
+    hasValidQuote && deliveryValid && !needsReconfigureDelivery;
+  const totalConEnvio = hasValidQuote ? quote.grandTotal : 0;
   // const productsToShow =
   //   checkoutMode === "buy_now" && buyNowProduct != null
   //     ? [buyNowProduct]
@@ -137,8 +148,64 @@ const Resumen = () => {
             </div>
 
             {quoteError ? (
+              <Alert severity="error" className="mt-2">
+                {quoteError} No puedes confirmar la compra hasta obtener una
+                cotización válida del servidor.
+              </Alert>
+            ) : null}
+
+            {needsReconfigureDelivery ? (
               <Alert severity="warning" className="mt-2">
-                {quoteError} El total mostrado puede ser estimado.
+                Tu carrito cambió (otro proveedor, sucursal, producto o
+                cantidad). Debes volver a{" "}
+                <button
+                  type="button"
+                  className="underline font-semibold"
+                  onClick={() => {
+                    localStorage.setItem(
+                      "checkout_step",
+                      String(CheckoutStep.OPCIONES_ENTREGA),
+                    );
+                    onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
+                  }}
+                >
+                  opciones de entrega
+                </button>{" "}
+                antes de pagar.
+              </Alert>
+            ) : null}
+
+            {!deliveryValid && deliveryIssues.length > 0 ? (
+              <Alert severity="warning" className="mt-2">
+                <strong>Falta configurar entrega por grupo:</strong>
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  {deliveryIssues.map((issue) => (
+                    <li key={`${issue.code}-${issue.groupKey}`}>
+                      {issue.message}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  className="mt-3 underline font-semibold block"
+                  onClick={() => {
+                    localStorage.setItem(
+                      "checkout_step",
+                      String(CheckoutStep.OPCIONES_ENTREGA),
+                    );
+                    onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
+                  }}
+                >
+                  Configurar opciones de entrega
+                </button>
+              </Alert>
+            ) : null}
+
+            {deliveryGroups.length > 1 && deliveryValid ? (
+              <Alert severity="info" className="mt-2">
+                Tu pedido incluye {deliveryGroups.length} grupos de entrega
+                (distintos proveedores o sucursales). Cada uno tiene su método
+                configurado correctamente.
               </Alert>
             ) : null}
 
@@ -188,7 +255,9 @@ const Resumen = () => {
                   {productsToShow
                     ? loadingQuote
                       ? "Calculando..."
-                      : formatCurrency(totalConEnvio)
+                      : hasValidQuote
+                        ? formatCurrency(totalConEnvio)
+                        : "—"
                     : null}
                 </span>
               </div>
@@ -214,8 +283,8 @@ const Resumen = () => {
                     Atrás
                   </button>
                   <button
-                    disabled={loadingCreateOrder || loadingQuote}
-                    className="bg-[#B92B3D] py-2 px-5 text-white rounded"
+                    disabled={loadingCreateOrder || !canConfirmPayment}
+                    className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
                     onClick={() => {
                       if (!hasToken) {
                         setDataModal({

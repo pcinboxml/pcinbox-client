@@ -47,9 +47,7 @@ const Table = ({
           },
         }}
         getRowHeight={() => "auto"}
-        getRowId={(row) =>
-          `${row.id}-${row.storeId}-${new Date().getTime()}` || row.id
-        }
+        getRowId={(row) => `${row.id}-${row.storeId ?? "null"}`}
       />
     )
   );

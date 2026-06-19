@@ -9,7 +9,7 @@
   top: 0;
   width: 100%;
   max-width: none;
-  z-index: 9999;
+  z-index: var(--z-navbar);
   height: auto;
 }
 .container-header {

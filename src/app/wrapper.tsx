@@ -20,6 +20,9 @@ import BtnFloat from "./components/UI/BtnFloat/BtnFloat";
 import useService from "./services/useService";
 import BtnAndroide from "./components/UI/BtnAndroide/BtnAndroide";
 import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
+import { CartUIProvider } from "./components/cart/useCart";
+import { ModalCart } from "./components/cart/Cart";
+import ClientPortal from "./components/UI/ClientPortal/ClientPortal";
 
 export default function AppWrapper({
   children,
@@ -368,6 +371,7 @@ export default function AppWrapper({
 
   return (
     <SessionProvider>
+      <CartUIProvider>
       {/* Barra de progreso global — navegación y HTTP */}
       <GlobalLoader />
       <div
@@ -385,16 +389,10 @@ export default function AppWrapper({
           pathName != "/estatusPay" &&
           pathName != "/terminos_y_condiciones" &&
           pathName != "/aviso_privacidad" && <NavbarResponsive />}
-        <main
-          style={{ marginTop }}
-          className={
-            pathName !== "/estatusMP" && pathName !== "/estatusPay"
-              ? "container main-content"
-              : ""
-          }
-        >
-          {children}
 
+        <ModalCart />
+
+        <ClientPortal>
           <ModalComponent
             isOpen={dataModal.isOpen}
             title={dataModal.title}
@@ -404,7 +402,20 @@ export default function AppWrapper({
             type={dataModal.type}
             children={dataModal.children}
             showActions={dataModal.showActions}
+            confirmLabel={dataModal.confirmLabel}
+            cancelLabel={dataModal.cancelLabel}
           />
+        </ClientPortal>
+
+        <main
+          style={{ marginTop }}
+          className={
+            pathName !== "/estatusMP" && pathName !== "/estatusPay"
+              ? "container main-content"
+              : ""
+          }
+        >
+          {children}
 
           {/* <Notification dataNotification={dataNotification} /> */}
 
@@ -442,6 +453,7 @@ export default function AppWrapper({
           <FaWhatsapp className="fab-icon" />
         </a> */}
       </div>
+      </CartUIProvider>
     </SessionProvider>
   );
 }

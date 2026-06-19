@@ -33,6 +33,19 @@ body {
   overflow-x: hidden;
 }
 
+:root {
+  --z-dropdown: 9100;
+  --z-mobile-drawer: 9500;
+  --z-mobile-search: 9600;
+  --z-navbar: 9800;
+  --z-cart-overlay: 10050;
+  --z-cart-panel: 10051;
+  --z-modal: 10100;
+  --z-global-loader: 99999;
+  --app-header-height: 8.75rem;
+  --app-mobile-header-height: 4.25rem;
+}
+
 section {
   margin-bottom: 60px;
 }

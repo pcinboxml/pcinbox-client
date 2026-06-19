@@ -23,7 +23,7 @@
     top: 0;
     left: 0;
     width: 100%;
-    z-index: 9999;
+    z-index: var(--z-navbar);
     background: #fff;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
   }
@@ -135,7 +135,7 @@
   border-top: 1px solid #eee;
   animation: slideDown 0.18s ease-out;
   position: relative;
-  z-index: 10000;
+  z-index: var(--z-mobile-search);
 }
 
 .mobile-search-bar > *:first-child {
@@ -165,7 +165,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 10000;
+  z-index: var(--z-mobile-drawer);
   animation: fadeIn 0.2s ease-out;
 }
 

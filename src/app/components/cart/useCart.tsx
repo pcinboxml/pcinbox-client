@@ -1,31 +1,132 @@
 "use client";
+
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useStorage from "@/app/services/useStorage";
-import { useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-const useCart = () => {
+const CART_LEAVE_DELAY_MS = 220;
+
+export type CartInteractionMode = "hover" | "click";
+
+type CartUIContextValue = {
+  handleRemoveItemCart: (
+    dataCartProp: ProductI[],
+    productProp: ProductI,
+    onCloseCart?: () => void,
+  ) => Promise<void>;
+  handleRemoveAllCart: (
+    dataCartProp: ProductI[],
+    onCloseCart?: () => void,
+  ) => Promise<void>;
+  handleConfirmEmptyCart: (
+    dataCartProp: ProductI[],
+    onCloseCart?: () => void,
+  ) => void;
+  loadingRmAllCart: boolean;
+  showDivCart: boolean;
+  cartInteractionMode: CartInteractionMode;
+  onMouseEnterCart: () => void;
+  onMouseLeaveCart: () => void;
+  openCart: () => void;
+  toggleCart: () => void;
+  closeCart: () => void;
+  addProductFromStorage: () => Promise<void>;
+};
+
+const CartUIContext = createContext<CartUIContextValue | null>(null);
+
+function useCartState(): CartUIContextValue {
   const { setDataCart, setDataModal, hasToken } = useTheContext();
   const { requestPost } = useService();
-  const { handleWriteStorageDataCart } = useStorage();
+  const {
+    handleWriteStorageDataCart,
+    handleRemoveStorageDataCart,
+    clearCheckoutState,
+  } = useStorage();
 
   const [showDivCart, setShowDivCart] = useState<boolean>(false);
   const [loadingRmAllCart, setLoadingRmAllCart] = useState<boolean>(false);
+  const [cartInteractionMode, setCartInteractionMode] =
+    useState<CartInteractionMode>("hover");
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const onMouseEnterCart = () => {
+  useEffect(() => {
+    const updateMode = () => {
+      const prefersTouch =
+        typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 996px)").matches;
+      setCartInteractionMode(prefersTouch ? "click" : "hover");
+    };
+
+    updateMode();
+    window.addEventListener("resize", updateMode);
+    return () => window.removeEventListener("resize", updateMode);
+  }, []);
+
+  const cancelLeaveTimer = useCallback(() => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  }, []);
+
+  const openCart = useCallback(() => {
+    cancelLeaveTimer();
     setShowDivCart(true);
-  };
+  }, [cancelLeaveTimer]);
 
-  const onMouseLeaveCart = () => {
+  const toggleCart = useCallback(() => {
+    cancelLeaveTimer();
+    setShowDivCart((prev) => !prev);
+  }, [cancelLeaveTimer]);
+
+  const closeCart = useCallback(() => {
+    cancelLeaveTimer();
     setShowDivCart(false);
+  }, [cancelLeaveTimer]);
+
+  const onMouseEnterCart = useCallback(() => {
+    if (cartInteractionMode !== "hover") return;
+    cancelLeaveTimer();
+    setShowDivCart(true);
+  }, [cancelLeaveTimer, cartInteractionMode]);
+
+  const onMouseLeaveCart = useCallback(() => {
+    if (cartInteractionMode !== "hover") return;
+    cancelLeaveTimer();
+    leaveTimerRef.current = setTimeout(() => {
+      setShowDivCart(false);
+    }, CART_LEAVE_DELAY_MS);
+  }, [cancelLeaveTimer, cartInteractionMode]);
+
+  const syncCartAfterRemove = (remaining: ProductI[]) => {
+    setDataCart(remaining);
+    if (remaining.length === 0) {
+      handleRemoveStorageDataCart();
+    } else {
+      handleWriteStorageDataCart(remaining);
+    }
   };
 
   const handleRemoveItemCart = async (
     dataCartProp: ProductI[],
     productProp: ProductI,
-    handleRemoveItemCartProp: any,
+    onCloseCart?: () => void,
   ) => {
+    const matchesItem = (item: ProductI) =>
+      String(item.idProduct) === String(productProp.idProduct) &&
+      String(item.storeId ?? "") === String(productProp.storeId ?? "");
+
     if (hasToken) {
       try {
         const resp = await requestPost(
@@ -33,16 +134,12 @@ const useCart = () => {
           "/cart/removeProduct",
         );
 
-        if (resp && resp.status == 200) {
-          const removeProduct = dataCartProp.filter(
-            (item: ProductI) => item.idProduct != productProp.idProduct,
-          );
-
+        if (resp && resp.status === 200) {
+          const removeProduct = dataCartProp.filter((item) => !matchesItem(item));
+          syncCartAfterRemove(removeProduct);
           if (removeProduct.length === 0) {
-            handleRemoveItemCartProp();
+            onCloseCart?.();
           }
-
-          setDataCart(removeProduct);
         }
       } catch (error: any) {
         setDataModal({
@@ -55,96 +152,126 @@ const useCart = () => {
         });
       }
       return;
-    } else {
-      if (localStorage.getItem("dataCart")) {
-        const storage = JSON.parse(localStorage.getItem("dataCart") || "");
-        let removeProductStorage = storage.filter(
-          (item: ProductI) => item.idProduct != productProp.idProduct,
-        );
+    }
 
-        setDataCart(removeProductStorage);
-        localStorage.setItem("dataCart", JSON.stringify(removeProductStorage));
-
-        // 🔥 Cierra el modal si ya no hay productos
-        if (removeProductStorage.length === 0) {
-          setShowDivCart(false);
-        }
-      }
+    const removeProductStorage = dataCartProp.filter((item) => !matchesItem(item));
+    syncCartAfterRemove(removeProductStorage);
+    if (removeProductStorage.length === 0) {
+      onCloseCart?.();
     }
   };
 
   const addProductFromStorage = async () => {
-    if (localStorage.getItem("dataCart")) {
-      const storage = JSON.parse(localStorage.getItem("dataCart") || "");
+    const { CHECKOUT_STORAGE_KEYS } = await import("../../utils/checkoutStorage");
+    const legacy = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+    const storage =
+      legacy || localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
 
-      try {
-        const getStatus = await requestPost(
-          {
-            dataCart: storage,
-          },
-          "/cart/addProductFromStorage",
-        );
+    if (!storage) return;
 
-        if (getStatus!.status == 200) {
-          localStorage.removeItem("dataCart");
-        }
-      } catch (error: any) {}
+    try {
+      const parsed = JSON.parse(storage);
+      if (!Array.isArray(parsed) || parsed.length === 0) return;
+
+      const getStatus = await requestPost(
+        { dataCart: parsed },
+        "/cart/addProductFromStorage",
+      );
+
+      if (getStatus?.status === 200) {
+        localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+        handleWriteStorageDataCart(parsed);
+      }
+    } catch {
+      // Sin sesión o error de red: el carrito local se conserva
     }
   };
 
-  const handleRemoveAllCart = async (
+  const executeEmptyCart = async (
     dataCartProp: ProductI[],
-    onMouseLeaveCartProp: any,
+    onCloseCart?: () => void,
   ) => {
     if (hasToken) {
       try {
         setLoadingRmAllCart(true);
         const resp = await requestPost(
-          {
-            dataCart: dataCartProp,
-          },
+          { dataCart: dataCartProp },
           "/cart/removeAllCart",
         );
 
-        setLoadingRmAllCart(false);
-
-        const status = await resp!.status;
-        if (status == 200) {
-          // setDataCart([]);
-          onMouseLeaveCartProp();
+        if (resp?.status === 200) {
+          clearCheckoutState();
+          onCloseCart?.();
         }
-      } catch (error) {
-        setLoadingRmAllCart(false);
+      } catch {
         setDataModal({
           isOpen: true,
-          message: "Ocurrio un error al borrar el carrito",
+          message: "Ocurrió un error al vaciar el carrito",
           title: "Error",
           type: "error",
-          onClose: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-          onConfirm: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         });
+      } finally {
+        setLoadingRmAllCart(false);
       }
-    } else {
-      if (localStorage.getItem("dataCart")) {
-        // setDataCart([]);
-        localStorage.setItem("dataCart", JSON.stringify([]));
-      }
+      return;
     }
+
+    clearCheckoutState();
+    onCloseCart?.();
+  };
+
+  const handleConfirmEmptyCart = (
+    dataCartProp: ProductI[],
+    onCloseCart?: () => void,
+  ) => {
+    setDataModal({
+      isOpen: true,
+      message:
+        "¿Estás seguro de que deseas eliminar todos los productos del carrito?",
+      title: "Vaciar carrito",
+      type: "warning",
+      showActions: true,
+      confirmLabel: "Sí, eliminar todo",
+      cancelLabel: "No, conservar",
+      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      onConfirm: () => {
+        setDataModal((prev) => ({ ...prev, isOpen: false }));
+        void executeEmptyCart(dataCartProp, onCloseCart);
+      },
+    });
   };
 
   return {
     handleRemoveItemCart,
+    handleRemoveAllCart: executeEmptyCart,
+    handleConfirmEmptyCart,
     loadingRmAllCart,
     showDivCart,
+    cartInteractionMode,
     onMouseEnterCart,
     onMouseLeaveCart,
+    openCart,
+    toggleCart,
+    closeCart,
     addProductFromStorage,
-    handleRemoveAllCart,
   };
+}
+
+export function CartUIProvider({ children }: { children: ReactNode }) {
+  const value = useCartState();
+  return (
+    <CartUIContext.Provider value={value}>{children}</CartUIContext.Provider>
+  );
+}
+
+const useCart = () => {
+  const ctx = useContext(CartUIContext);
+  if (!ctx) {
+    throw new Error("useCart debe usarse dentro de CartUIProvider");
+  }
+  return ctx;
 };
 
 export default useCart;

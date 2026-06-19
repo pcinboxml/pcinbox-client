@@ -113,10 +113,9 @@ const GridConfirmaProductos = ({
                         );
                       }
                     } else if (branch?.branches?.providerId === 2) {
-                      return branch;
-                    } else {
-                      return [];
+                      return true;
                     }
+                    return false;
                   });
                 }
 

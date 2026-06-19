@@ -4,37 +4,83 @@ import { useCallback, useState } from "react";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import ProductI from "../interfaces/products/product.interface";
 
-export type GroupQuote = {
+export type ShippingMethodEligibility = {
+  available: boolean;
+  estimatedCost?: number | null;
+  exceeded?: boolean;
+  volumetricKg?: number;
+  minOrder?: number;
+  reason?: string;
+};
+
+export type GroupShippingEligibility = {
+  providerId: number;
+  storeId: string;
   subtotal: number;
-  shipping: number;
-  insurance: number;
-  configured: boolean;
+  volumetricKg: number;
+  methods: {
+    sucursal: ShippingMethodEligibility;
+    envioLeon: ShippingMethodEligibility;
+    paqueteexpress: ShippingMethodEligibility;
+    estafeta: ShippingMethodEligibility;
+  };
+  insuranceAvailable: boolean;
 };
 
-export type CheckoutQuote = {
-  productSubtotal: number;
-  shippingTotal: number;
-  insuranceTotal: number;
-  grandTotal: number;
-  groups: Record<string, GroupQuote>;
-};
+export function buildCheckoutGroupKey(group: {
+  storeId?: string | number | null;
+  providerId?: string | number | null;
+}) {
+  return `${group.storeId ?? "null"}-${group.providerId}`;
+}
 
-const EMPTY_QUOTE: CheckoutQuote = {
-  productSubtotal: 0,
-  shippingTotal: 0,
-  insuranceTotal: 0,
-  grandTotal: 0,
-  groups: {},
-};
-
-/**
- * Obtiene totales calculados en el servidor (misma lógica que al crear el pago).
- */
 export function useCheckoutQuote() {
   const { requestPostPagos } = usePasarelaDePagos();
-  const [quote, setQuote] = useState<CheckoutQuote>(EMPTY_QUOTE);
+  const [quote, setQuote] = useState({
+    productSubtotal: 0,
+    shippingTotal: 0,
+    insuranceTotal: 0,
+    grandTotal: 0,
+    groups: {} as Record<string, unknown>,
+  });
+  const [eligibility, setEligibility] = useState<
+    Record<string, GroupShippingEligibility>
+  >({});
   const [loadingQuote, setLoadingQuote] = useState(false);
+  const [loadingEligibility, setLoadingEligibility] = useState(false);
   const [quoteError, setQuoteError] = useState("");
+
+  const fetchEligibility = useCallback(
+    async (dataProduct: ProductI[] | null | undefined) => {
+      if (!dataProduct?.length) {
+        setEligibility({});
+        return {};
+      }
+
+      setLoadingEligibility(true);
+      try {
+        const resp = await requestPostPagos(
+          { dataProduct },
+          "/checkout/eligibility",
+        );
+        if (resp.status === 200 && resp.data?.data?.eligibility) {
+          setEligibility(resp.data.data.eligibility);
+          return resp.data.data.eligibility as Record<
+            string,
+            GroupShippingEligibility
+          >;
+        }
+        setEligibility({});
+        return {};
+      } catch {
+        setEligibility({});
+        return {};
+      } finally {
+        setLoadingEligibility(false);
+      }
+    },
+    [requestPostPagos],
+  );
 
   const fetchQuote = useCallback(
     async (
@@ -43,8 +89,20 @@ export function useCheckoutQuote() {
       options?: { partial?: boolean },
     ) => {
       if (!dataProduct?.length || !dataPurchase) {
-        setQuote(EMPTY_QUOTE);
-        return EMPTY_QUOTE;
+        setQuote({
+          productSubtotal: 0,
+          shippingTotal: 0,
+          insuranceTotal: 0,
+          grandTotal: 0,
+          groups: {},
+        });
+        return {
+          productSubtotal: 0,
+          shippingTotal: 0,
+          insuranceTotal: 0,
+          grandTotal: 0,
+          groups: {},
+        };
       }
 
       setLoadingQuote(true);
@@ -62,7 +120,7 @@ export function useCheckoutQuote() {
 
         if (resp.status === 200 && resp.data?.data) {
           const data = resp.data.data;
-          const next: CheckoutQuote = {
+          const next = {
             productSubtotal: Number(data.productSubtotal) || 0,
             shippingTotal: Number(data.shippingTotal) || 0,
             insuranceTotal: Number(data.insuranceTotal) || 0,
@@ -70,19 +128,32 @@ export function useCheckoutQuote() {
             groups: data.groups || {},
           };
           setQuote(next);
+          if (data.eligibility) {
+            setEligibility(data.eligibility);
+          }
           return next;
         }
 
-        setQuote(EMPTY_QUOTE);
         setQuoteError("No se pudo obtener la cotización.");
-        return EMPTY_QUOTE;
+        return {
+          productSubtotal: 0,
+          shippingTotal: 0,
+          insuranceTotal: 0,
+          grandTotal: 0,
+          groups: {},
+        };
       } catch (error: any) {
-        setQuote(EMPTY_QUOTE);
         setQuoteError(
           error?.response?.data?.message ||
             "Error al calcular envío y totales.",
         );
-        return EMPTY_QUOTE;
+        return {
+          productSubtotal: 0,
+          shippingTotal: 0,
+          insuranceTotal: 0,
+          grandTotal: 0,
+          groups: {},
+        };
       } finally {
         setLoadingQuote(false);
       }
@@ -91,24 +162,45 @@ export function useCheckoutQuote() {
   );
 
   const getGroupShippingCost = useCallback(
-    (groupKey: string) => quote.groups[groupKey]?.shipping ?? 0,
+    (groupKey: string) =>
+      Number(
+        (quote.groups as Record<string, { shipping?: number }>)?.[groupKey]
+          ?.shipping ?? 0,
+      ),
     [quote.groups],
   );
 
   const getGroupInsuranceCost = useCallback(
-    (groupKey: string) => quote.groups[groupKey]?.insurance ?? 0,
+    (groupKey: string) =>
+      Number(
+        (quote.groups as Record<string, { insurance?: number }>)?.[groupKey]
+          ?.insurance ?? 0,
+      ),
     [quote.groups],
   );
 
   return {
     quote,
+    eligibility,
     loadingQuote,
+    loadingEligibility,
     quoteError,
     fetchQuote,
+    fetchEligibility,
     setQuote,
     getGroupShippingCost,
     getGroupInsuranceCost,
   };
 }
+
+export type CheckoutQuote = ReturnType<typeof useCheckoutQuote>["quote"];
+
+export const EMPTY_QUOTE: CheckoutQuote = {
+  productSubtotal: 0,
+  shippingTotal: 0,
+  insuranceTotal: 0,
+  grandTotal: 0,
+  groups: {},
+};
 
 export default useCheckoutQuote;

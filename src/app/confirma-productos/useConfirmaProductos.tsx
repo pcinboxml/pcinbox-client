@@ -17,10 +17,10 @@ const useConfirmaProductos = () => {
     setDataCart,
     setDataModal,
     buyNowProduct,
-    setBuyNowProduct,
   } = useTheContext();
   const { requestPost, formatCurrency } = useService();
-  const { clearCheckoutState } = useStorage();
+  const { clearCheckoutState, clearBuyNow, handleWriteStorageDataCart } =
+    useStorage();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
 
   const [loadingClearCar, setLoadingClearCar] = useState<boolean>(false);
@@ -71,8 +71,8 @@ const useConfirmaProductos = () => {
           const updatedCart = dataCart.filter(
             (item) => item.idProduct !== idProduct,
           );
-
           setDataCart(updatedCart);
+          handleWriteStorageDataCart(updatedCart);
         }
       } catch (error) {
         setDataModal({
@@ -92,29 +92,8 @@ const useConfirmaProductos = () => {
         setLoadingRemoveProduct(false);
       }
     } else {
-      // Si es buyNowProduct, solo limpiar
-      localStorage.removeItem("buyNowProduct");
-      localStorage.removeItem("checkout_step");
-      localStorage.setItem("checkout_mode", "cart");
-      localStorage.removeItem("checkout_products_snapshot");
-      setRowsConfirmProducts(
-        dataCart && dataCart.length > 0
-          ? dataCart.map((itemCart) => ({
-              id: itemCart.idProduct,
-              products: `${itemCart.name} ${itemCart.description}`,
-              quantity: Number(itemCart.quantity),
-              sucursal: itemCart.product_stock,
-              storeId: itemCart?.storeId,
-              totalConIva: Number(itemCart.price),
-              total: Number(itemCart.price) * Number(itemCart.quantity),
-              action: 1,
-            }))
-          : [],
-      );
-      setBuyNowProduct(null);
-
+      clearBuyNow();
       setLoadingRemoveProduct(false);
-      // El useEffect se encargará de actualizar rowsConfirmProducts automáticamente
     }
   };
 
@@ -122,9 +101,12 @@ const useConfirmaProductos = () => {
   const handleShowModalVaciarCarrito = () => {
     setDataModal({
       isOpen: true,
-      message: "¿Seguro que deseas vaciar el carrito de compras?",
+      message: "¿Estás seguro de eliminar todo lo del carrito de compras?",
       title: "Vaciar carrito",
-      type: "info",
+      type: "warning",
+      showActions: true,
+      confirmLabel: "Sí",
+      cancelLabel: "No",
       onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       onConfirm: async () => {
         try {

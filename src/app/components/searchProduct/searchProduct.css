@@ -8,7 +8,7 @@
 
 /* Asegurar que el dropdown de sugerencias quede sobre el navbar móvil */
 .MuiAutocomplete-popper {
-  z-index: 10001 !important;
+  z-index: var(--z-mobile-search) !important;
 }
 
 .mobile-search-bar .MuiAutocomplete-root {

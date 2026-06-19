@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   CheckoutStep,
@@ -8,143 +8,133 @@ import {
 } from "./../components/timeline/checkoutSteps";
 import useService from "./../services/useService";
 import { useTheContext } from "../services/globalContext";
-
-type ProductSnapshot = {
-  id: number;
-  quantity: number;
-  storeId: number | null;
-};
+import useStorage from "../services/useStorage";
+import {
+  CHECKOUT_STORAGE_KEYS,
+  safeParseJson,
+} from "../utils/checkoutStorage";
+import {
+  detectCartSnapshotChanges,
+  invalidateDeliveryAfterCartChange,
+  normalizeProductsSnapshot,
+  validateDeliveryConfiguration,
+  type ProductSnapshot,
+} from "../utils/checkoutValidation";
 
 export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
   const router = useRouter();
   const pathname = usePathname();
   const { productsToShow, onRouterLink } = useService();
   const { setDataModal } = useTheContext();
-
-  const normalizeStoreId = (id: any): number | null => {
-    if (id === null || id === undefined || id === "null") return null;
-    const num = Number(id);
-    return isNaN(num) ? null : num;
-  };
-
-  const normalizeProducts = (products: any[]): ProductSnapshot[] => {
-    return (products || []).map((p) => ({
-      id: Number(p.idProduct),
-      quantity: Number(p.quantity),
-      storeId: normalizeStoreId(p.storeId),
-    }));
-  };
-
-  const createKey = (p: ProductSnapshot) => `${p.id}-${p.storeId ?? "null"}`;
+  const { progressPay2, resetCheckoutProgress } = useStorage();
+  const warnedRef = useRef<string>("");
 
   useEffect(() => {
-    const step = Number(localStorage.getItem("checkout_step")) as CheckoutStep;
+    const step = Number(
+      localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP),
+    ) as CheckoutStep;
 
-    // 🚫 No puede acceder a un paso mayor al permitido
     if (step < requiredStep) {
       router.replace(checkoutRoutes[step]);
       return;
     }
 
-    // 🚫 URL inválida
     if (pathname !== checkoutRoutes[requiredStep]) {
       router.replace(checkoutRoutes[requiredStep]);
       return;
     }
 
-    // 🚨 SOLO aplica a carrito y después de entrega
-    if (
-      step <= CheckoutStep.OPCIONES_ENTREGA ||
-      !productsToShow?.length ||
-      localStorage.getItem("checkout_mode") !== "cart"
-    ) {
-      return;
-    }
+    if (!productsToShow?.length) return;
 
-    const snapshotStr = localStorage.getItem("checkout_products_snapshot");
-
-    const currentProducts = normalizeProducts(productsToShow);
-
-    // 🟢 CASO 1: no existe snapshot → lo creamos y salimos
-    if (!snapshotStr) {
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(currentProducts),
-      );
-      return;
-    }
-
-    let snapshotProducts: ProductSnapshot[];
-
-    try {
-      snapshotProducts = JSON.parse(snapshotStr);
-    } catch {
-      snapshotProducts = [];
-    }
-
-    // 🟡 CASO 2: snapshot inválido o vacío → lo re-creamos
-    if (!snapshotProducts.length) {
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(currentProducts),
-      );
-      return;
-    }
-
-    // 🔥 MAPA para comparación estable (sin .find)
-    const snapshotMap = new Map<string, ProductSnapshot>();
-
-    snapshotProducts.forEach((p) => {
-      snapshotMap.set(createKey(p), p);
-    });
-
-    const currentKeys = new Set(currentProducts.map((p) => createKey(p)));
-
-    const hasRemovals = snapshotProducts.some(
-      (sp) => !currentKeys.has(createKey(sp)),
+    const checkoutMode = localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE);
+    const currentProducts = normalizeProductsSnapshot(productsToShow);
+    const snapshotStr = localStorage.getItem(
+      CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT,
     );
+    let snapshotProducts = safeParseJson<ProductSnapshot[]>(snapshotStr, []);
 
-    const hasChanges =
-      hasRemovals ||
-      currentProducts.some((cp) => {
-        const snap = snapshotMap.get(createKey(cp));
-        if (!snap) return true;
-        return snap.quantity !== cp.quantity;
-      });
-
-    if (hasChanges) {
+    if (!snapshotProducts.length && checkoutMode === "cart") {
       localStorage.setItem(
-        "checkout_step",
-        String(CheckoutStep.OPCIONES_ENTREGA),
-      );
-
-      localStorage.setItem(
-        "checkout_products_snapshot",
+        CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT,
         JSON.stringify(currentProducts),
       );
+      snapshotProducts = currentProducts;
+    }
+
+    const cartChanged =
+      checkoutMode === "cart" &&
+      step > CheckoutStep.OPCIONES_ENTREGA &&
+      detectCartSnapshotChanges(snapshotProducts, currentProducts);
+
+    if (cartChanged) {
+      const warnKey = `cart-${JSON.stringify(currentProducts)}`;
+      if (warnedRef.current === warnKey) return;
+      warnedRef.current = warnKey;
+
+      invalidateDeliveryAfterCartChange(productsToShow);
+      resetCheckoutProgress();
 
       setDataModal({
         isOpen: true,
-        type: "info",
-        title: "Información",
+        type: "warning",
+        title: "Carrito modificado",
         message:
-          "Se detectaron cambios en tu carrito. Debes configurar nuevamente la opción de entrega.",
+          "Agregaste o quitaste productos (o cambiaron de proveedor/sucursal). Debes configurar de nuevo las opciones de entrega antes de pagar.",
         showActions: true,
+        confirmLabel: "Configurar entrega",
+        cancelLabel: "Cerrar",
         onConfirm: () => {
           setDataModal((prev) => ({ ...prev, isOpen: false }));
           onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
         },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
-        },
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
-    } else {
-      // 🟢 opcional: mantener snapshot sincronizado
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(currentProducts),
+      return;
+    }
+
+    if (
+      step >= CheckoutStep.FORMA_DE_PAGO &&
+      requiredStep >= CheckoutStep.FORMA_DE_PAGO
+    ) {
+      const dataPurchase =
+        (progressPay2?.dataPurchase as Record<string, unknown>) ||
+        safeParseJson<{ dataPurchase?: Record<string, unknown> }>(
+          localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2),
+          {},
+        ).dataPurchase;
+
+      const deliveryCheck = validateDeliveryConfiguration(
+        productsToShow,
+        dataPurchase,
       );
+
+      if (!deliveryCheck.valid) {
+        const warnKey = `delivery-${deliveryCheck.issues.map((i) => i.code + i.groupKey).join("|")}`;
+        if (warnedRef.current === warnKey) return;
+        warnedRef.current = warnKey;
+
+        setDataModal({
+          isOpen: true,
+          type: "warning",
+          title: "Entrega incompleta",
+          message: [
+            "Cada grupo de productos (proveedor y sucursal) necesita su propia opción de entrega:",
+            ...deliveryCheck.issues.map((issue) => `• ${issue.message}`),
+          ].join("\n"),
+          showActions: true,
+          confirmLabel: "Ir a opciones de entrega",
+          cancelLabel: "Cerrar",
+          onConfirm: () => {
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+            localStorage.setItem(
+              CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
+              String(CheckoutStep.OPCIONES_ENTREGA),
+            );
+            onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
+          },
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+      }
     }
   }, [
     requiredStep,
@@ -153,5 +143,7 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
     productsToShow,
     onRouterLink,
     setDataModal,
+    progressPay2?.dataPurchase,
+    resetCheckoutProgress,
   ]);
 };

@@ -3,11 +3,18 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { SetStateAction, useState } from "react";
+import {
+  CHECKOUT_STORAGE_KEYS,
+  syncCheckoutProductsSnapshot,
+} from "@/app/utils/checkoutStorage";
+import useStorage from "@/app/services/useStorage";
+import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
+import { SetStateAction, useMemo, useState } from "react";
 
 const GridBranchSelector = () => {
   const { requestPost, onRouterLink } = useService();
-  const { setDataCart, setDataModal, setBuyNowProduct } = useTheContext();
+  const { setDataCart, setDataModal, dicotechBranches } = useTheContext();
+  const { activateBuyNow, handleWriteStorageDataCart } = useStorage();
   const [quantities, setQuantities] = useState<Record<number, number | "">>({});
 
   const [loadingByBranch, setLoadingByBranch] = useState<
@@ -20,9 +27,7 @@ const GridBranchSelector = () => {
     sucursal: any,
   ) => {
     try {
-      localStorage.setItem("checkout_mode", "buy_now");
-
-      setBuyNowProduct({
+      const buyNowPayload: ProductI = {
         ...productSelected,
         categoryId: productSelected!.categoryId,
         createdAt: productSelected!.createdAt,
@@ -43,40 +48,24 @@ const GridBranchSelector = () => {
         height: productSelected?.height,
         idProductExt: productSelected?.idProductExt,
         largo: productSelected?.largo,
-        storeId: productSelected?.storeId,
+        storeId: sucursal?.idBranche ?? productSelected?.storeId,
         upc: productSelected?.upc,
         width: productSelected?.width,
         product_stock: productSelected?.product_stock,
-      });
+      };
+
+      activateBuyNow(buyNowPayload);
       localStorage.setItem(
-        "buyNowProduct",
-        JSON.stringify({
-          ...productSelected,
-          categoryId: productSelected!.categoryId,
-          createdAt: productSelected!.createdAt,
-          description: productSelected!.description,
-          idProduct: productSelected!.idProduct,
-          imageUrl: productSelected!.imageUrl,
-          name: productSelected!.name,
-          price: productSelected!.price,
-          providerId: productSelected!.providerId,
-          stock: productSelected!.stock,
-          rating: productSelected!.rating,
-          reviews: productSelected!.reviews,
-          quantity: Number(quantity),
-          sku: productSelected!.sku,
-          isPC: productSelected?.isPC,
-          isPc: productSelected?.isPc,
-          caracteristicas: productSelected?.caracteristicas,
-          height: productSelected?.height,
-          idProductExt: productSelected?.idProductExt,
-          largo: productSelected?.largo,
-          storeId: productSelected?.storeId,
-          upc: productSelected?.upc,
-          width: productSelected?.width,
-          product_stock: productSelected?.product_stock,
-        }),
+        CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
+        String(CheckoutStep.CONFIRMAR_PRODUCTOS),
       );
+      syncCheckoutProductsSnapshot([
+        {
+          idProduct: buyNowPayload.idProduct,
+          quantity: Number(quantity),
+          storeId: buyNowPayload.storeId,
+        },
+      ]);
       setDataModal((prev) => ({ ...prev, isOpen: false }));
       onRouterLink("/confirma-productos");
     } catch (error) {
@@ -136,30 +125,34 @@ const GridBranchSelector = () => {
               (b) => b.branchId === sucursal.idBranche,
             )?.stock ?? 0;
 
+          let nextCart: ProductI[];
+
           if (existingProduct) {
             const newQuantity = Math.min(
               Number(existingProduct.quantity) + Number(quantity),
               stock,
             );
 
-            return prev.map((item) =>
+            nextCart = prev.map((item) =>
               Number(item.idProduct) === Number(product.idProduct) &&
               Number(item.storeId) === Number(sucursal.idBranche)
                 ? { ...item, quantity: newQuantity }
                 : item,
             );
+          } else {
+            const newQuantity = Math.min(quantity, stock);
+            nextCart = [
+              ...prev,
+              {
+                ...product,
+                quantity: newQuantity,
+                storeId: sucursal.idBranche,
+              },
+            ];
           }
 
-          const newQuantity = Math.min(quantity, stock);
-
-          return [
-            ...prev,
-            {
-              ...product,
-              quantity: newQuantity,
-              storeId: sucursal.idBranche,
-            },
-          ];
+          handleWriteStorageDataCart(nextCart);
+          return nextCart;
         });
 
         setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -194,32 +187,16 @@ const GridBranchSelector = () => {
     }));
   };
 
-  const branchesDico: { idStore: number; name: string }[] =
-    process.env.NEXT_PUBLIC_NODE_ENV === "local"
-      ? [
-          {
-            idStore: 4,
-            name: "Arboledas",
-          },
-          {
-            idStore: 26,
-            name: "dicoags2",
-          },
-          {
-            idStore: 16,
-            name: "gdl",
-          },
-        ]
-      : [
-          {
-            idStore: 34,
-            name: "santafe",
-          },
-          {
-            idStore: 30,
-            name: "leon2",
-          },
-        ];
+  const branchesDico = useMemo(
+    () =>
+      dicotechBranches
+        .filter((branch) => branch.externalStoreId != null)
+        .map((branch) => ({
+          idStore: Number(branch.externalStoreId),
+          name: branch.name,
+        })),
+    [dicotechBranches],
+  );
 
   return {
     quantities,

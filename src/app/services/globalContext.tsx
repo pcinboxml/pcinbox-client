@@ -21,6 +21,7 @@ import { DataSendI } from "../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
 import useService from "./useService";
 import useProveedores from "./proveedores/useProveedores";
+import { ProviderBranchI } from "../interfaces/branches/branch.interface";
 import { usePathname } from "next/navigation";
 
 type ModalType = "success" | "error" | "warning" | "info";
@@ -38,6 +39,8 @@ interface ModalData {
   onConfirm: () => void;
   children?: any;
   showActions?: boolean;
+  confirmLabel?: string;
+  cancelLabel?: string;
 }
 
 interface NotificationData {
@@ -113,6 +116,7 @@ interface ContextProps {
   /** Contador de peticiones HTTP en vuelo. > 0 === cargando */
   httpLoadingCount: number;
   setHttpLoadingCount: Dispatch<SetStateAction<number>>;
+  dicotechBranches: ProviderBranchI[];
 }
 
 const CreateContext = createContext<ContextProps>({
@@ -188,8 +192,7 @@ const CreateContext = createContext<ContextProps>({
   setTotalFavorites: () => {},
   httpLoadingCount: 0,
   setHttpLoadingCount: () => {},
-
-  // idAddressEnvio: 0,
+  dicotechBranches: [],
   // setIdAddressEnvio: () => {},
 });
 
@@ -268,6 +271,9 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [totalFavorites, setTotalFavorites] = useState<number>(0);
   const [httpLoadingCount, setHttpLoadingCount] = useState<number>(0);
+  const [dicotechBranches, setDicotechBranches] = useState<ProviderBranchI[]>(
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -327,6 +333,22 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     };
 
     getDataCategories();
+
+    const loadDicotechBranches = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL_PROVEEDOR}/getBranchesByProvider/3`,
+        );
+        const json = await res.json();
+        if (json?.data) {
+          setDicotechBranches(json.data);
+        }
+      } catch {
+        setDicotechBranches([]);
+      }
+    };
+
+    loadDicotechBranches();
   }, []);
 
   useEffect(() => {
@@ -406,6 +428,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         setTotalFavorites,
         httpLoadingCount,
         setHttpLoadingCount,
+        dicotechBranches,
       }}
     >
       {children}

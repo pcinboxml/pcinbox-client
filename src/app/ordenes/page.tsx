@@ -13,59 +13,21 @@ import useStorage from "../services/useStorage";
 import useCart from "../components/cart/useCart";
 import ProductI from "../interfaces/products/product.interface";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
-import { useEffect, useState } from "react";
+import {
+  CHECKOUT_STORAGE_KEYS,
+  syncCheckoutProductsSnapshot,
+} from "../utils/checkoutStorage";
 
 const Ordenes = () => {
-  // const { rows, columns, subTotal } = useOrdenes();
-  const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
-
-  const { dataCart, setDataCart, buyNowProduct } = useTheContext();
+  const { dataCart, setDataCart } = useTheContext();
   const {
-    dataCartStorege,
-    handleRemoveStorageDataCart,
-    clearCheckoutState,
     handleWriteStorageDataCart,
+    activateCartCheckout,
+    resetCheckoutProgress,
   } = useStorage();
-  const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
-    useService();
-  const { handleRemoveItemCart, handleRemoveAllCart, loadingRmAllCart } =
+  const { formatCurrency, onRouterLink, totalPrice } = useService();
+  const { handleRemoveItemCart, handleConfirmEmptyCart, loadingRmAllCart } =
     useCart();
-
-  useEffect(() => {
-    if (!runCheckoutSync) return;
-
-    if (buyNowProduct != null && dataCart?.length === 0) {
-      localStorage.setItem("checkout_mode", "buy_now");
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(
-          productsToShow!.map((p) => ({
-            id: p.idProduct,
-            quantity: p.quantity,
-            storeId: p.storeId,
-          })),
-        ),
-      );
-    } else if (dataCart?.length > 0 && buyNowProduct === null) {
-      localStorage.setItem("checkout_mode", "cart");
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(
-          productsToShow!.map((p) => ({
-            id: p.idProduct,
-            quantity: p.quantity,
-            storeId: p.storeId,
-          })),
-        ),
-      );
-    } else if (buyNowProduct === null && dataCart.length === 0) {
-      localStorage.removeItem("checkout_mode");
-      localStorage.removeItem("checkout_products_snapshot");
-    }
-
-    // reset del trigger
-    setRunCheckoutSync(false);
-  }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
 
   return (
     <section className={styles.section}>
@@ -83,11 +45,7 @@ const Ordenes = () => {
             <button
               className="border flex justify-center items-center p-2"
               disabled={loadingRmAllCart}
-              onClick={() => {
-                clearCheckoutState();
-                handleRemoveAllCart(dataCart, () => {});
-                setRunCheckoutSync(false);
-              }}
+              onClick={() => handleConfirmEmptyCart(dataCart)}
             >
               {loadingRmAllCart ? (
                 <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -211,27 +169,13 @@ const Ordenes = () => {
                               </button>
                               <input
                                 readOnly
-                                value={(() => {
-                                  // Buscamos primero en storage
-
-                                  const itemStorage = dataCartStorege?.find(
+                                value={
+                                  dataCart?.find(
                                     (item) =>
                                       item.idProduct === product.idProduct &&
                                       item.storeId === product.storeId,
-                                  );
-                                  if (itemStorage) return itemStorage.quantity;
-
-                                  // Si no está en storage, buscamos en dataCart
-                                  const itemCart = dataCart?.find(
-                                    (item) =>
-                                      item.idProduct === product.idProduct &&
-                                      item.storeId === product.storeId,
-                                  );
-                                  if (itemCart) return itemCart.quantity;
-
-                                  // Si no está en ninguno, devolvemos 1
-                                  return 1;
-                                })()}
+                                  )?.quantity ?? 1
+                                }
                                 style={{ minWidth: "45px", maxWidth: "55px" }}
                                 className="px-3 py-1 text-sm font-semibold min-w-[40px] text-center"
                               />
@@ -294,18 +238,15 @@ const Ordenes = () => {
                             <div className="flex items-center gap-2">
                               <p className="text-sm font-bold text-gray-800">
                                 {formatCurrency(
-                                  Number(
-                                    Number(product.price) *
-                                      Number(
-                                        // primero busco en storage, si no está uso dataCart
-                                        dataCartStorege.find(
-                                          (item) =>
-                                            item.idProduct ===
-                                              product.idProduct &&
-                                            item.storeId === product.storeId,
-                                        )?.quantity ?? product.quantity,
-                                      ),
-                                  ),
+                                  Number(product.price) *
+                                    Number(
+                                      dataCart.find(
+                                        (item) =>
+                                          item.idProduct ===
+                                            product.idProduct &&
+                                          item.storeId === product.storeId,
+                                      )?.quantity ?? product.quantity,
+                                    ),
                                 )}
                               </p>
 
@@ -361,13 +302,19 @@ const Ordenes = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => {
+                  activateCartCheckout();
+                  resetCheckoutProgress();
                   localStorage.setItem(
-                    "checkout_step",
+                    CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
                     String(CheckoutStep.CONFIRMAR_PRODUCTOS),
                   );
-
-                  localStorage.setItem("checkout_mode", "cart");
-
+                  syncCheckoutProductsSnapshot(
+                    dataCart.map((p) => ({
+                      idProduct: p.idProduct,
+                      quantity: Number(p.quantity),
+                      storeId: p.storeId,
+                    })),
+                  );
                   onRouterLink("/confirma-productos");
                 }}
                 className="flex-1 py-3 px-4 bg-[#bb3d4b] text-white rounded-lg font-semibold transition-colors"

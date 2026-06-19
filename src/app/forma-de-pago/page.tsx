@@ -7,8 +7,9 @@ import useService from "../services/useService";
 import { useEffect } from "react";
 import useStorage from "../services/useStorage";
 import { Alert } from "@mui/material";
-import { CheckoutStep } from "../components/timeline/checkoutSteps";
+import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
+import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
 import { isAllSucursalDelivery } from "../utils/checkoutPurchase";
 import style from "./forma-de-pago.module.css";
 
@@ -42,6 +43,11 @@ const FormaDePago = () => {
   //     : dataCart;
 
   const { progressPay2, handleWriteStorageProgressPay2 } = useStorage();
+  const {
+    valid: deliveryValid,
+    issues: deliveryIssues,
+    needsReconfigureDelivery,
+  } = useCheckoutDeliveryValidation();
 
   const allSucursalPickup = isAllSucursalDelivery(
     progressPay2?.dataPurchase as Record<string, unknown> | undefined,
@@ -72,6 +78,23 @@ const FormaDePago = () => {
                 loading="lazy"
               />
             </div>
+
+            {needsReconfigureDelivery ? (
+              <Alert severity="warning" className="mt-2 mx-2">
+                Tu carrito cambió. Debes reconfigurar las opciones de entrega
+                antes de continuar al resumen.
+              </Alert>
+            ) : null}
+
+            {!deliveryValid && deliveryIssues.length > 0 ? (
+              <Alert severity="warning" className="mt-2 mx-2">
+                {deliveryIssues.map((issue) => (
+                  <div key={`${issue.code}-${issue.groupKey}`}>
+                    • {issue.message}
+                  </div>
+                ))}
+              </Alert>
+            ) : null}
 
             <div
               className={`grid ${
@@ -242,7 +265,8 @@ const FormaDePago = () => {
                   Atrás
                 </button>
                 <button
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded"
+                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
+                  disabled={needsReconfigureDelivery || !deliveryValid}
                   onClick={() => {
                     if (!hasToken) {
                       setDataModal({
@@ -313,6 +337,31 @@ const FormaDePago = () => {
                             ...prev,
                             isOpen: false,
                           }));
+                        },
+                      });
+                      return;
+                    }
+
+                    if (needsReconfigureDelivery || !deliveryValid) {
+                      setDataModal({
+                        isOpen: true,
+                        type: "warning",
+                        title: "Entrega incompleta",
+                        message:
+                          "Configura las opciones de entrega para todos los grupos de productos (proveedor/sucursal) antes de continuar.",
+                        confirmLabel: "Ir a entrega",
+                        cancelLabel: "Cerrar",
+                        onClose: () =>
+                          setDataModal((prev) => ({ ...prev, isOpen: false })),
+                        onConfirm: () => {
+                          setDataModal((prev) => ({ ...prev, isOpen: false }));
+                          localStorage.setItem(
+                            "checkout_step",
+                            String(CheckoutStep.OPCIONES_ENTREGA),
+                          );
+                          onRouterLink(
+                            checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA],
+                          );
                         },
                       });
                       return;

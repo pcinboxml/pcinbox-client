@@ -17,21 +17,18 @@ import { CheckCircle } from "lucide-react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
+import useCheckoutValidate from "../hooks/useCheckoutValidate";
 import { buildDataPurchase } from "../utils/checkoutPurchase";
 import style from "./opciones-entrega.module.css";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
 
-  const [pesoPaqueteExpress, setPesoPaqueteExpress] = useState<any[]>([]);
   const [showContent, setShowContent] = useState<boolean>(false);
 
   const {
     onRouterLink,
     formatCurrency,
-    totalPrice,
-    calcPesoPaquete,
-    calcularPrecioPorVolumen,
     productsToShow,
   } = useService();
   const {
@@ -54,10 +51,15 @@ const OpcionesEntrega = () => {
 
   const {
     fetchQuote,
+    fetchEligibility,
     loadingQuote,
+    loadingEligibility,
+    eligibility,
     getGroupShippingCost,
     getGroupInsuranceCost,
   } = useCheckoutQuote();
+
+  const { validateCheckout, validating, validateError } = useCheckoutValidate();
 
   const { handleWriteStorageProgressPay2, checkoutMode } = useStorage();
 
@@ -150,29 +152,14 @@ const OpcionesEntrega = () => {
       return;
     }
     loadingAddressUser();
-    // getValuesStorage();
     getValuesStorage2();
   }, [hasToken]);
 
   useEffect(() => {
-    async function fetchCalcPesoPaqueteExpress() {
-      if (groupedProducts && groupedProducts.length > 0) {
-        const allPesos: any[] = [];
-
-        for (let group of groupedProducts) {
-          // if (group?.storeId != null) {
-          const result = await calcPesoPaquete(group.products, group.storeId);
-          // result es un array de {idProduct, pesoVolumetrico}
-          allPesos.push(...result);
-          // }
-        }
-
-        setPesoPaqueteExpress(allPesos); // Guardar TODOS los pesos por producto
-      }
+    if (productsToShow?.length) {
+      fetchEligibility(productsToShow);
     }
-
-    fetchCalcPesoPaqueteExpress();
-  }, [groupedProducts]);
+  }, [productsToShow, fetchEligibility]);
 
   useEffect(() => {
     if (productsToShow && productsToShow.length > 0) {
@@ -189,8 +176,12 @@ const OpcionesEntrega = () => {
           ) : null}
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             groupedProducts.map((group: any) => {
-              // Crear una clave única para el grupo
               const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+              const groupEligibility = eligibility[groupKey];
+              const peMethod = groupEligibility?.methods.paqueteexpress;
+              const estMethod = groupEligibility?.methods.estafeta;
+              const volumeExceeded = Boolean(peMethod?.exceeded);
+              const volumetricKg = groupEligibility?.volumetricKg ?? 0;
 
               return (
                 <div
@@ -290,7 +281,7 @@ const OpcionesEntrega = () => {
                         </div>
 
                         {Number(group?.providerId) === 1 &&
-                        totalPrice > 1000 &&
+                        groupEligibility?.methods.envioLeon?.available &&
                         dataUserAddress ? (
                           <>
                             <img
@@ -304,8 +295,9 @@ const OpcionesEntrega = () => {
                             />
                           </>
                         ) : null}
-                        {totalPrice < 1000 &&
-                        Number(group?.providerId) === 1 ? (
+                        {Number(group?.providerId) === 1 &&
+                        !loadingEligibility &&
+                        !groupEligibility?.methods.envioLeon?.available ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
                             <span
@@ -324,11 +316,7 @@ const OpcionesEntrega = () => {
                             específicas.
                           </Alert>
                         ) : null}
-                        {totalPrice >= 1000 &&
-                          // dataUserAddress &&
-                          // dataUserAddress.some((d) =>
-                          //   CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),
-                          // ) &&
+                        {groupEligibility?.methods.envioLeon?.available &&
                           Number(group.providerId) === 1 && (
                             <div className="flex items-center relative my-4">
                               <input
@@ -378,26 +366,12 @@ const OpcionesEntrega = () => {
                           //   ) &&
                           Number(group.providerId) === 3 && (
                             <>
-                              {(() => {
-                                const findVolement = group.products.reduce(
-                                  (total: any, item: any) => {
-                                    const volume =
-                                      item.width * item.height * item.largo;
-                                    return (
-                                      total + volume * Number(item.quantity)
-                                    );
-                                  },
-                                  0,
-                                );
-
-                                const { tarifa, pesoVolumetrico, excede } =
-                                  calcularPrecioPorVolumen(
-                                    Number(findVolement),
-                                  );
-
-                                return (
-                                  <>
-                                    {!excede && tarifa && tarifa.max < 21 && (
+                              {loadingEligibility ? (
+                                <Alert severity="info" className="mb-2">
+                                  Calculando opciones de envío…
+                                </Alert>
+                              ) : null}
+                                    {peMethod?.available && (
                                       <div className="flex items-center relative">
                                         <input
                                           type="radio"
@@ -458,17 +432,15 @@ const OpcionesEntrega = () => {
                                         </label>
                                       </div>
                                     )}
-                                    {excede && (
+                                    {volumeExceeded && (
                                       <Alert severity="warning">
-                                        El volumen ({pesoVolumetrico} kg) excede
-                                        el límite de Paquete Express
+                                        {peMethod?.reason ||
+                                          `El volumen (${volumetricKg} kg) excede el límite de Paquete Express`}
                                       </Alert>
                                     )}
                                     {optionEnvio[groupKey] ===
                                       "paqueteexpress" &&
-                                      !excede &&
-                                      tarifa &&
-                                      tarifa.max < 20 && (
+                                      groupEligibility?.insuranceAvailable && (
                                         <Alert
                                           severity="info"
                                           className="flex justify-center relative"
@@ -567,7 +539,7 @@ const OpcionesEntrega = () => {
                                           </div>
                                         </Alert>
                                       )}
-                                    {!excede && tarifa && tarifa.max < 6 && (
+                                    {estMethod?.available ? (
                                       <>
                                         <div className="flex items-center relative ">
                                           <input
@@ -725,10 +697,7 @@ const OpcionesEntrega = () => {
                                           </Alert>
                                         )}
                                       </>
-                                    )}
-                                  </>
-                                );
-                              })()}
+                                    ) : null}
                             </>
                           )
                         }
@@ -876,8 +845,9 @@ const OpcionesEntrega = () => {
                 Atrás
               </button>
               <button
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded"
-                onClick={() => {
+                disabled={validating || loadingQuote}
+                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
+                onClick={async () => {
                   if (!hasToken) {
                     setDataModal({
                       isOpen: true,
@@ -1009,6 +979,27 @@ const OpcionesEntrega = () => {
                     addressByStore,
                     seguroEnvio,
                   );
+
+                  const validation = await validateCheckout(
+                    productsToShow,
+                    dataPurchase,
+                  );
+
+                  if (!validation.valid) {
+                    setDataModal({
+                      isOpen: true,
+                      type: "error",
+                      message:
+                        validateError ||
+                        "No se pudo validar stock y opciones de envío.",
+                      title: "Validación de checkout",
+                      onClose: () =>
+                        setDataModal((prev) => ({ ...prev, isOpen: false })),
+                      onConfirm: () =>
+                        setDataModal((prev) => ({ ...prev, isOpen: false })),
+                    });
+                    return;
+                  }
 
                   handleWriteStorageProgressPay2({
                     dataPurchase,
@@ -1156,7 +1147,7 @@ const OpcionesEntrega = () => {
                 //   onRouterLink("/forma-de-pago");
                 // }}
               >
-                Continuar
+                {validating ? "Validando…" : "Continuar"}
               </button>
             </div>
           ) : (

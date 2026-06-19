@@ -9,8 +9,20 @@ import {
   resetCheckoutProgressLocal,
   DEFAULT_PROGRESS_PAY,
   DEFAULT_PROGRESS_PAY2,
+  safeParseJson,
+  safeSetJson,
+  startBuyNowFlow,
+  startCartCheckoutFlow,
+  persistCartProducts,
+  type CheckoutMode,
   type ClearCheckoutOptions,
 } from "../utils/checkoutStorage";
+import {
+  invalidateDeliveryAfterCartChange,
+  isActiveCheckoutBeyondDelivery,
+  hasDeliveryRelevantCartChange,
+  normalizeProductsSnapshot,
+} from "../utils/checkoutValidation";
 
 interface progressPayI {
   optionSend: {
@@ -37,12 +49,12 @@ interface progressPayI2 {
   };
 }
 
-type CheckoutMode = "cart" | "buy_now";
+type CheckoutModeLocal = CheckoutMode;
 
 const useStorage = () => {
   const { setDataCart, setBuyNowProduct } = useTheContext();
   const [dataCartStorege, setDataCartStorege] = useState<ProductI[]>([]);
-  const [checkoutMode, setCheckoutMode] = useState<CheckoutMode>("cart");
+  const [checkoutMode, setCheckoutMode] = useState<CheckoutModeLocal>("cart");
 
   const [progressPay, setProgressPay] = useState<progressPayI>(DEFAULT_PROGRESS_PAY);
   const [progressPay2, setProgressPay2] =
@@ -79,11 +91,14 @@ const useStorage = () => {
       console.error("Error parsing progressPay2 from localStorage:", error);
     }
 
+    let cartFromStorage: ProductI[] = [];
+
     try {
       const stored3 = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
       if (stored3) {
         const parsed3 = JSON.parse(stored3);
         if (Array.isArray(parsed3)) {
+          cartFromStorage = parsed3;
           setDataCartStorege(parsed3);
           setDataCart(parsed3);
         }
@@ -92,19 +107,49 @@ const useStorage = () => {
       console.error("Error parsing dataCartStorage from localStorage:", error);
     }
 
+    // Migrar legacy dataCart → dataCartStorage (una sola vez)
+    try {
+      const legacy = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+      if (legacy && cartFromStorage.length === 0) {
+        const parsedLegacy = JSON.parse(legacy);
+        if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
+          cartFromStorage = parsedLegacy;
+          setDataCartStorege(parsedLegacy);
+          setDataCart(parsedLegacy);
+          persistCartProducts(parsedLegacy);
+          localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+        }
+      }
+    } catch {
+      localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+    }
+
     try {
       const storageBuyNowProduct = localStorage.getItem(
         CHECKOUT_STORAGE_KEYS.BUY_NOW,
       );
       const mode = localStorage.getItem(
         CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE,
-      ) as CheckoutMode;
+      ) as CheckoutModeLocal;
 
-      setCheckoutMode(mode || "cart");
+      const resolvedMode = mode === "buy_now" ? "buy_now" : "cart";
 
-      if (storageBuyNowProduct) {
+      if (storageBuyNowProduct && resolvedMode === "buy_now") {
         const parsed4 = JSON.parse(storageBuyNowProduct);
         setBuyNowProduct(parsed4);
+        setCheckoutMode("buy_now");
+      } else if (storageBuyNowProduct && cartFromStorage.length > 0) {
+        localStorage.removeItem(CHECKOUT_STORAGE_KEYS.BUY_NOW);
+        setBuyNowProduct(null);
+        setCheckoutMode("cart");
+        localStorage.setItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE, "cart");
+      } else if (storageBuyNowProduct) {
+        const parsed4 = JSON.parse(storageBuyNowProduct);
+        setBuyNowProduct(parsed4);
+        setCheckoutMode("buy_now");
+        localStorage.setItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE, "buy_now");
+      } else {
+        setCheckoutMode(resolvedMode);
       }
     } catch (error) {
       console.log("Error parsing buyNow", error);
@@ -112,8 +157,10 @@ const useStorage = () => {
   }, [setDataCart, setBuyNowProduct]);
 
   const handleWriteStorageProgressPay = (obj: Partial<progressPayI>) => {
-    const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY);
-    const prevStorage = stored ? JSON.parse(stored) : progressPay;
+    const prevStorage = safeParseJson<progressPayI>(
+      localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY),
+      progressPay,
+    );
 
     const updated: progressPayI = {
       optionSend: { ...prevStorage.optionSend, ...obj.optionSend },
@@ -121,15 +168,14 @@ const useStorage = () => {
     };
 
     setProgressPay(updated);
-    localStorage.setItem(
-      CHECKOUT_STORAGE_KEYS.PROGRESS_PAY,
-      JSON.stringify(updated),
-    );
+    safeSetJson(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY, updated);
   };
 
   const handleWriteStorageProgressPay2 = (obj: Partial<progressPayI2>) => {
-    const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2);
-    const prevStorage = stored ? JSON.parse(stored) : progressPay2;
+    const prevStorage = safeParseJson<progressPayI2>(
+      localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2),
+      progressPay2,
+    );
 
     const updated: progressPayI2 = {
       dataPurchase: { ...prevStorage.dataPurchase, ...obj?.dataPurchase },
@@ -138,19 +184,26 @@ const useStorage = () => {
     };
 
     setProgressPay2(updated);
-    localStorage.setItem(
-      CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2,
-      JSON.stringify(updated),
-    );
+    safeSetJson(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2, updated);
   };
 
   const handleWriteStorageDataCart = (updatedCart: ProductI[]) => {
+    const previousSnapshot = normalizeProductsSnapshot(dataCartStorege);
+    const nextSnapshot = normalizeProductsSnapshot(updatedCart);
+
     setDataCartStorege(updatedCart);
-    localStorage.setItem(
-      CHECKOUT_STORAGE_KEYS.DATA_CART,
-      JSON.stringify(updatedCart),
-    );
+    safeSetJson(CHECKOUT_STORAGE_KEYS.DATA_CART, updatedCart);
     setDataCart(updatedCart);
+
+    if (
+      isActiveCheckoutBeyondDelivery() &&
+      localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE) === "cart" &&
+      hasDeliveryRelevantCartChange(previousSnapshot, nextSnapshot)
+    ) {
+      invalidateDeliveryAfterCartChange(updatedCart);
+      setProgressPay2(DEFAULT_PROGRESS_PAY2);
+      setProgressPay(DEFAULT_PROGRESS_PAY);
+    }
   };
 
   const handleRemoveStorageDataCart = () => {
@@ -158,6 +211,27 @@ const useStorage = () => {
     setDataCart([]);
     localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
     localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+  };
+
+  const activateBuyNow = (product: ProductI) => {
+    startBuyNowFlow(product);
+    setBuyNowProduct(product);
+    setCheckoutMode("buy_now");
+  };
+
+  const activateCartCheckout = () => {
+    startCartCheckoutFlow();
+    setBuyNowProduct(null);
+    setCheckoutMode("cart");
+  };
+
+  const clearBuyNow = () => {
+    localStorage.removeItem(CHECKOUT_STORAGE_KEYS.BUY_NOW);
+    setBuyNowProduct(null);
+    if (checkoutMode === "buy_now") {
+      setCheckoutMode("cart");
+      localStorage.setItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE, "cart");
+    }
   };
 
   /**
@@ -196,6 +270,9 @@ const useStorage = () => {
     handleRemoveStorageDataCart,
     clearCheckoutState,
     resetCheckoutProgress,
+    activateBuyNow,
+    activateCartCheckout,
+    clearBuyNow,
     checkoutMode,
     setCheckoutMode,
   };

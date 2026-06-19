@@ -3,431 +3,498 @@
 import "./cart.css";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import ProductI from "@/app/interfaces/products/product.interface";
-import { useEffect, useMemo, useState } from "react";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useCart from "./useCart";
-import { MdAutorenew, MdClose } from "react-icons/md";
+import { MdAutorenew } from "react-icons/md";
 import useStorage from "@/app/services/useStorage";
 import { CheckoutStep } from "../timeline/checkoutSteps";
-// import Link from "next/link";
+import {
+  CHECKOUT_STORAGE_KEYS,
+  syncCheckoutProductsSnapshot,
+} from "@/app/utils/checkoutStorage";
+import ClientPortal from "../UI/ClientPortal/ClientPortal";
 import Image from "next/image";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { cartStyles as s } from "./cartStyles";
 
-export const Cart = () => {
-  return <img src="/carrito.png" loading="lazy" className="cart-icon-img" />;
+const DESKTOP_BREAKPOINT = 997;
+const MOBILE_BREAKPOINT = 640;
+const CART_ANCHOR_GAP_PX = 8;
+const CART_PANEL_WIDTH_PX = 520;
+
+type CartAnchorPosition = {
+  top: number;
+  right: number;
+  width: number;
 };
 
-export const ModalCart = ({
-  onMouseLeaveCart,
-  showDivCart,
-}: {
-  onMouseLeaveCart: any;
-  showDivCart: boolean;
-}) => {
-  const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
-  const { dataCart, setDataCart, buyNowProduct } = useTheContext();
-  const {
-    dataCartStorege,
-    handleRemoveStorageDataCart,
-    clearCheckoutState,
-    resetCheckoutProgress,
-    handleWriteStorageDataCart,
-  } = useStorage();
-  const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
-    useService();
-  const { handleRemoveItemCart, handleRemoveAllCart, loadingRmAllCart } =
-    useCart();
+export const Cart = () => {
+  return (
+    <img src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />
+  );
+};
+
+function useViewport() {
+  const [width, setWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 1200,
+  );
 
   useEffect(() => {
-    if (!runCheckoutSync) return;
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
-    if (buyNowProduct != null && dataCart?.length === 0) {
-      localStorage.setItem("checkout_mode", "buy_now");
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(
-          productsToShow!.map((p) => ({
-            id: p.idProduct,
-            quantity: p.quantity,
-            storeId: p.storeId,
-          })),
-        ),
-      );
-    } else if (dataCart?.length > 0 && buyNowProduct === null) {
-      localStorage.setItem("checkout_mode", "cart");
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(
-          productsToShow!.map((p) => ({
-            id: p.idProduct,
-            quantity: p.quantity,
-            storeId: p.storeId,
-          })),
-        ),
-      );
-    } else if (buyNowProduct === null && dataCart.length === 0) {
-      localStorage.removeItem("checkout_mode");
-      localStorage.removeItem("checkout_products_snapshot");
+  return {
+    width,
+    isDesktop: width >= DESKTOP_BREAKPOINT,
+    isMobile: width <= MOBILE_BREAKPOINT,
+  };
+}
+
+function useCartAnchorPosition(isOpen: boolean, panelWidth: number) {
+  const [anchor, setAnchor] = useState<CartAnchorPosition | null>(null);
+
+  const updateAnchor = useCallback(() => {
+    if (typeof window === "undefined" || window.innerWidth < DESKTOP_BREAKPOINT) {
+      setAnchor(null);
+      return;
     }
 
-    // reset del trigger
-    setRunCheckoutSync(false);
-  }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
+    const anchorEl = document.querySelector<HTMLElement>(".cart-icon-anchor");
+    if (!anchorEl) {
+      setAnchor(null);
+      return;
+    }
+
+    const width = Math.min(panelWidth, window.innerWidth - 24);
+    const rect = anchorEl.getBoundingClientRect();
+    let right = Math.round(window.innerWidth - rect.right);
+    right = Math.max(12, Math.min(right, window.innerWidth - width - 12));
+
+    setAnchor({
+      top: Math.round(rect.bottom + CART_ANCHOR_GAP_PX),
+      right,
+      width,
+    });
+  }, [panelWidth]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      setAnchor(null);
+      return;
+    }
+
+    updateAnchor();
+    window.addEventListener("resize", updateAnchor);
+    window.addEventListener("scroll", updateAnchor, true);
+
+    return () => {
+      window.removeEventListener("resize", updateAnchor);
+      window.removeEventListener("scroll", updateAnchor, true);
+    };
+  }, [isOpen, updateAnchor]);
+
+  return anchor;
+}
+
+export const ModalCart = () => {
+  const { dataCart, setDataCart } = useTheContext();
+  const {
+    resetCheckoutProgress,
+    handleWriteStorageDataCart,
+    activateCartCheckout,
+  } = useStorage();
+  const { formatCurrency, onRouterLink, totalPrice } = useService();
+  const {
+    handleRemoveItemCart,
+    handleConfirmEmptyCart,
+    loadingRmAllCart,
+    closeCart,
+    showDivCart,
+    cartInteractionMode,
+    onMouseEnterCart,
+    onMouseLeaveCart,
+  } = useCart();
+
+  const { isDesktop, isMobile } = useViewport();
+  const anchorPosition = useCartAnchorPosition(showDivCart, CART_PANEL_WIDTH_PX);
+
+  const itemCount =
+    dataCart?.filter((item) => Number(item.stock) !== 0).length ?? 0;
+
+  useEffect(() => {
+    if (!showDivCart || typeof document === "undefined") return;
+
+    const previousOverflow = document.body.style.overflow;
+    if (cartInteractionMode === "click") {
+      document.body.style.overflow = "hidden";
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeCart();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showDivCart, cartInteractionMode, closeCart]);
+
+  const getItemQuantity = (product: ProductI) => {
+    const item = dataCart?.find(
+      (entry) =>
+        String(entry.idProduct) === String(product.idProduct) &&
+        String(entry.storeId ?? "") === String(product.storeId ?? ""),
+    );
+    return item?.quantity ?? 1;
+  };
+
+  const updateQuantity = (product: ProductI, delta: number) => {
+    const stockByStore =
+      product?.product_stock?.find(
+        (branch) => branch?.branchId === product?.storeId,
+      )?.stock ?? Number(product?.stock ?? 0);
+
+    const updateItems = dataCart.map((item) => {
+      const isSame =
+        String(item.idProduct) === String(product.idProduct) &&
+        String(item.storeId ?? "") === String(product.storeId ?? "");
+
+      if (!isSame) return item;
+
+      const maxStock =
+        Number(item.providerId) !== 1 ? stockByStore : Number(item.stock);
+      const nextQty = Math.max(
+        1,
+        Math.min(maxStock, Number(item.quantity) + delta),
+      );
+
+      return { ...item, quantity: nextQty };
+    });
+
+    setDataCart(updateItems);
+    handleWriteStorageDataCart(updateItems);
+  };
+
+  const proceedToCheckout = () => {
+    activateCartCheckout();
+    resetCheckoutProgress();
+    localStorage.setItem(
+      CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
+      String(CheckoutStep.CONFIRMAR_PRODUCTOS),
+    );
+    syncCheckoutProductsSnapshot(
+      dataCart.map((p) => ({
+        idProduct: p.idProduct,
+        quantity: Number(p.quantity),
+        storeId: p.storeId,
+      })),
+    );
+    onRouterLink("/confirma-productos");
+    closeCart();
+  };
+
+  const handleBackdropClick = () => {
+    if (cartInteractionMode === "click") closeCart();
+  };
+
+  const panelStyle: React.CSSProperties = {
+    ...s.panel,
+    ...(anchorPosition
+      ? {
+          position: "fixed",
+          top: anchorPosition.top,
+          right: anchorPosition.right,
+          width: anchorPosition.width,
+          borderRadius: "12px",
+        }
+      : isMobile
+        ? {
+            position: "fixed",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            width: "100%",
+            borderRadius: "16px 16px 0 0",
+            maxHeight: "92vh",
+          }
+        : {
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "min(520px, calc(100vw - 32px))",
+            borderRadius: "14px",
+            maxHeight: "85vh",
+          }),
+  };
+
+  if (!showDivCart) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-90  bg-black bg-opacity-50"
-      style={{
-        display: showDivCart ? "block" : "none",
-      }}
-    >
+    <ClientPortal>
       <div
-        className="bg-white flex flex-col rounded-lg shadow-xl cursor-default"
-        style={{
-          position: "absolute",
-          top: "50px",
-          right: "120px",
-          minWidth: "500px",
-          maxWidth: "600px",
-        }}
-        onMouseLeave={() => {
-          onMouseLeaveCart();
-        }}
+        className="cart-modal-backdrop"
+        role="presentation"
+        onClick={handleBackdropClick}
+        onMouseEnter={
+          cartInteractionMode === "hover" ? onMouseEnterCart : undefined
+        }
+        onMouseLeave={
+          cartInteractionMode === "hover" ? onMouseLeaveCart : undefined
+        }
       >
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <div className="flex items-center gap-2 relative  w-full">
-            <h5 className="text-xl font-bold text-gray-800">
-              {/* Mi Carrito ({itemCount} {itemCount === 1 ? 'artículo' : 'artículos'}) */}
-              Mi carrito
-            </h5>
-            <button
-              style={{ position: "absolute", right: "5px", top: "5px" }}
-              onClick={() => onMouseLeaveCart()}
-            >
-              <MdClose size={20} />
-            </button>
-          </div>
-        </div>
-
-        {dataCart && dataCart.length > 0 ? (
-          <div className="w-full flex justify-end py-2 px-2">
-            <button
-              className="border flex justify-center items-center p-2"
-              disabled={loadingRmAllCart}
-              onClick={() => {
-                clearCheckoutState();
-                handleRemoveAllCart(dataCart, onMouseLeaveCart);
-                setRunCheckoutSync(true);
-              }}
-            >
-              {loadingRmAllCart ? (
-                <MdAutorenew size={20} className="m-auto the-spinner" />
-              ) : (
-                <>
-                  <span className="mx-2">Vaciar carrito</span>
-                  <Trash2 size={20} />
-                </>
-              )}
-            </button>
-          </div>
-        ) : null}
-
-        {/* Content */}
         <div
-          className="flex-1 overflow-y-auto p-4 contentCart"
-          style={{
-            height: "45vh",
-            maxHeight: "60vh",
-          }}
+          className="cart-modal-panel"
+          style={panelStyle}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mi carrito"
+          onClick={(e) => e.stopPropagation()}
+          onMouseEnter={
+            cartInteractionMode === "hover" ? onMouseEnterCart : undefined
+          }
+          onMouseLeave={
+            cartInteractionMode === "hover" ? onMouseLeaveCart : undefined
+          }
         >
-          {dataCart && dataCart.length == 0 ? (
-            <div className="text-center py-12">
-              <ShoppingCart className="mx-auto text-gray-300 mb-4" size={64} />
-              <p className="text-gray-500 text-lg">Tu carrito está vacío</p>
+          {/* Header */}
+          <header style={s.header}>
+            <div style={s.headerTitleWrap}>
+              <ShoppingCart size={24} color="#bb3d4b" />
+              <div>
+                <h5 style={s.headerTitle}>Mi carrito</h5>
+                {itemCount > 0 ? (
+                  <p style={s.headerSubtitle}>
+                    {itemCount} producto{itemCount !== 1 ? "s" : ""}
+                  </p>
+                ) : null}
+              </div>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {dataCart &&
-                dataCart.map((product: ProductI) => {
-                  if (product.stock != 0) {
-                    return (
-                      <div
-                        key={`${product.idProduct}-${product.storeId}`}
-                        className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg bg-gray-50 mt-3"
-                      >
-                        {(product as any).image_url ? (
-                          <Image
-                            src={(product as any).image_url[0]}
-                            loading="lazy"
-                            alt={"Imagen"}
-                            width={80}
-                            height={80}
-                            className="w-20 h-20 object-cover rounded-md cursor-pointer"
-                            onClick={() => {
-                              localStorage.setItem(
-                                "product",
-                                JSON.stringify(product),
-                              );
-                              onRouterLink(
-                                `/detailsProduct/${product.idProduct}`,
-                              );
-                            }}
-                          />
-                        ) : (
-                          <Image
-                            src={(product as any).imageUrl[0]}
-                            alt={"Imagen"}
-                            loading="lazy"
-                            width={80}
-                            height={80}
-                            className="w-20 h-20 object-cover rounded-md cursor-pointer"
-                            onClick={() => {
-                              localStorage.setItem(
-                                "product",
-                                JSON.stringify(product),
-                              );
-                              onRouterLink(
-                                `/detailsProduct/${product.idProduct}`,
-                              );
-                            }}
-                          />
-                        )}
 
-                        <div className="flex-1">
-                          <h3
-                            className="font-semibold text-gray-800 text-sm line-clamp-2"
-                            title={product.name}
-                          >
-                            {product.name}
-                          </h3>
-                          <p className="text-xs text-gray-500 mt-1">
-                            Disponibles:{" "}
-                            {(() => {
-                              let findStockStore = product?.product_stock?.find(
-                                (branch) =>
-                                  branch?.branchId == product?.storeId,
-                              );
+            <div style={s.headerActions}>
+              {dataCart && dataCart.length > 0 ? (
+                <button
+                  type="button"
+                  style={{
+                    ...s.btnEmpty,
+                    opacity: loadingRmAllCart ? 0.6 : 1,
+                    cursor: loadingRmAllCart ? "not-allowed" : "pointer",
+                  }}
+                  disabled={loadingRmAllCart}
+                  onClick={() => handleConfirmEmptyCart(dataCart, closeCart)}
+                  aria-label="Vaciar carrito"
+                >
+                  {loadingRmAllCart ? (
+                    <MdAutorenew size={18} className="the-spinner" />
+                  ) : (
+                    <Trash2 size={16} />
+                  )}
+                  {!isMobile ? <span>Vaciar todo</span> : null}
+                </button>
+              ) : null}
 
-                              return (
-                                findStockStore?.stock || product?.stock || 0
-                              );
-                            })()}{" "}
-                            piezas.
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            SKU: {product.sku}
-                          </p>
-                        </div>
+              <button
+                type="button"
+                className="cart-modal-close-btn"
+                style={s.btnClose}
+                onClick={closeCart}
+                aria-label="Cerrar carrito"
+              >
+                <X size={20} />
+              </button>
+            </div>
+          </header>
 
-                        <div className="flex flex-col items-end gap-2">
-                          <div className="flex items-center border border-gray-300 rounded">
-                            {/*Boton de menos quantity*/}
+          {/* Body */}
+          <div
+            style={{
+              ...s.body,
+              maxHeight: isMobile ? "50vh" : isDesktop ? "380px" : "420px",
+            }}
+          >
+            {!dataCart?.length ? (
+              <div style={s.emptyState}>
+                <ShoppingCart
+                  size={64}
+                  color="#d1d5db"
+                  style={{ margin: "0 auto", display: "block" }}
+                />
+                <p style={s.emptyText}>Tu carrito está vacío</p>
+              </div>
+            ) : (
+              <div style={s.itemsList}>
+                {dataCart.map((product: ProductI) => {
+                  if (product.stock == 0) return null;
+
+                  const qty = getItemQuantity(product);
+                  const stockByStore =
+                    product?.product_stock?.find(
+                      (branch) => branch?.branchId == product?.storeId,
+                    )?.stock ?? product?.stock ?? 0;
+
+                  const imageSrc =
+                    (product as any).image_url?.[0] ||
+                    (product as any).imageUrl?.[0];
+
+                  return (
+                    <article
+                      key={`${product.idProduct}-${product.storeId}`}
+                      style={{
+                        ...s.itemCard,
+                        ...(isMobile
+                          ? { flexDirection: "column" as const }
+                          : {}),
+                      }}
+                    >
+                      {imageSrc ? (
+                        <Image
+                          src={imageSrc}
+                          loading="lazy"
+                          alt={product.name || "Producto"}
+                          width={88}
+                          height={88}
+                          style={{
+                            ...s.itemImage,
+                            ...(isMobile
+                              ? { width: "100%", height: "140px" }
+                              : {}),
+                          }}
+                          onClick={() => {
+                            onRouterLink(
+                              `/detailsProduct/${product.idProduct}`,
+                            );
+                            closeCart();
+                          }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            ...s.itemImagePlaceholder,
+                            ...(isMobile
+                              ? { width: "100%", height: "140px" }
+                              : {}),
+                          }}
+                        />
+                      )}
+
+                      <div style={s.itemInfo}>
+                        <h3 style={s.itemName}>{product.name}</h3>
+                        <p style={s.itemMeta}>
+                          Disponibles: {stockByStore} piezas
+                        </p>
+                        <p style={s.itemMeta}>SKU: {product.sku}</p>
+
+                        <div style={s.itemControlsRow}>
+                          <div style={s.qtyControl}>
                             <button
-                              onClick={() => {
-                                const updateItems = dataCart.map((item) => {
-                                  if (
-                                    item.idProduct === product.idProduct &&
-                                    item.storeId === product?.storeId
-                                  ) {
-                                    const newQuantity =
-                                      Number(item.quantity) > 1
-                                        ? Number(item.quantity) - Number(1)
-                                        : 1;
-
-                                    return { ...item, quantity: newQuantity };
-                                  }
-                                  return { ...item };
-                                });
-
-                                setDataCart(updateItems);
-                                handleWriteStorageDataCart(updateItems);
-                              }}
-                              className="p-1 hover:bg-gray-100 text-gray-600"
+                              type="button"
+                              style={s.qtyBtn}
+                              onClick={() => updateQuantity(product, -1)}
+                              aria-label="Disminuir cantidad"
                             >
                               <Minus size={16} />
                             </button>
-                            <input
-                              readOnly
-                              value={(() => {
-                                // Buscamos primero en storage
-
-                                const itemStorage = dataCartStorege?.find(
-                                  (item) =>
-                                    item.idProduct === product.idProduct &&
-                                    item.storeId === product.storeId,
-                                );
-                                if (itemStorage) return itemStorage.quantity;
-
-                                // Si no está en storage, buscamos en dataCart
-                                const itemCart = dataCart?.find(
-                                  (item) =>
-                                    item.idProduct === product.idProduct &&
-                                    item.storeId === product.storeId,
-                                );
-                                if (itemCart) return itemCart.quantity;
-
-                                // Si no está en ninguno, devolvemos 1
-                                return 1;
-                              })()}
-                              style={{ minWidth: "45px", maxWidth: "55px" }}
-                              className="px-3 py-1 text-sm font-semibold min-w-[40px] text-center"
-                            />
-
-                            {/*Boton de mas quantity*/}
+                            <span style={s.qtyValue}>{qty}</span>
                             <button
+                              type="button"
+                              style={{
+                                ...s.qtyBtn,
+                                opacity:
+                                  Number(product?.providerId) !== 1
+                                    ? qty >= Number(stockByStore)
+                                      ? 0.4
+                                      : 1
+                                    : qty >= Number(product?.stock)
+                                      ? 0.4
+                                      : 1,
+                                cursor:
+                                  Number(product?.providerId) !== 1
+                                    ? qty >= Number(stockByStore)
+                                      ? "not-allowed"
+                                      : "pointer"
+                                    : qty >= Number(product?.stock)
+                                      ? "not-allowed"
+                                      : "pointer",
+                              }}
                               disabled={
                                 Number(product?.providerId) !== 1
-                                  ? product.quantity >=
-                                  (product?.product_stock?.find(
-                                    (branch) =>
-                                      branch?.branchId === product?.storeId,
-                                  )?.stock || 0)
-                                  : Number(product?.stock) === 0
+                                  ? qty >= Number(stockByStore)
+                                  : qty >= Number(product?.stock)
                               }
-                              onClick={() => {
-                                const stockByStore =
-                                  product?.product_stock?.find(
-                                    (branch) =>
-                                      branch?.branchId === product?.storeId,
-                                  )?.stock || 0;
-
-                                const updateItems = dataCart.map((item) => {
-                                  if (
-                                    Number(item?.providerId) !== 1 &&
-                                    item.idProduct === product.idProduct &&
-                                    item.storeId === product.storeId
-                                  ) {
-                                    const newQuantity =
-                                      Number(item.quantity) + 1 <= stockByStore
-                                        ? Number(item.quantity) + 1
-                                        : item.quantity;
-
-                                    return { ...item, quantity: newQuantity };
-                                  }
-
-                                  if (
-                                    Number(item?.providerId) === 1 &&
-                                    item.idProduct === product.idProduct
-                                  ) {
-                                    const newQuantity =
-                                      Number(item.quantity) + 1 <= item.stock
-                                        ? Number(item.quantity) + 1
-                                        : item.quantity;
-
-                                    return { ...item, quantity: newQuantity };
-                                  }
-
-                                  return item;
-                                });
-
-                                setDataCart(updateItems);
-                                handleWriteStorageDataCart(updateItems);
-                              }}
-                              className="p-1 hover:bg-gray-100 text-gray-600"
+                              onClick={() => updateQuantity(product, 1)}
+                              aria-label="Aumentar cantidad"
                             >
                               <Plus size={16} />
                             </button>
                           </div>
 
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-bold text-gray-800">
+                          <div style={s.priceRow}>
+                            <p style={s.itemPrice}>
                               {formatCurrency(
-                                Number(
-                                  Number(product.price) *
-                                  Number(
-                                    // primero busco en storage, si no está uso dataCart
-                                    dataCartStorege.find(
-                                      (item) =>
-                                        item.idProduct ===
-                                        product.idProduct &&
-                                        item.storeId === product.storeId,
-                                    )?.quantity ?? product.quantity,
-                                  ),
-                                ),
+                                Number(product.price) * Number(qty),
                               )}
                             </p>
-
                             <button
+                              type="button"
+                              style={s.btnRemoveItem}
                               onClick={() =>
                                 handleRemoveItemCart(
                                   dataCart,
                                   product,
-                                  onMouseLeaveCart,
+                                  closeCart,
                                 )
                               }
-                              className="text-red-500 hover:text-red-700 p-1 mt-2"
+                              aria-label="Eliminar producto"
                             >
                               <Trash2 size={16} />
                             </button>
                           </div>
                         </div>
                       </div>
-                    );
-                  }
+                    </article>
+                  );
                 })}
-            </div>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
 
-        {/* Footer with totals and actions */}
-        {dataCart && dataCart.length > 0 && (
-          <div className="border-t border-gray-200 p-4 bg-gray-50">
-            <div className="space-y-2 mb-4">
-              <div className="flex justify-between text-sm">
-                {/* <span className="text-gray-600">Subtotal:</span>
-                <span className="font-semibold">{formatCurrency(10)}</span> */}
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">
-                  {/* Envío: {shipping === 0 && <span className="text-green-600 font-semibold">¡GRATIS!</span>} */}
-                </span>
-                <span className="font-semibold">
-                  {/* {shipping === 0 ? 'GRATIS' : formatPrice(shipping)} */}
-                </span>
-              </div>
-              {/* {shipping > 0 && (
-                <p className="text-xs text-gray-500">
-                  Envío gratis en compras mayores a $1,500
-                </p>
-              )} */}
-              <div className="flex justify-between text-lg font-bold text-[#bb3d4b] border-t border-gray-300 pt-2">
+          {/* Footer */}
+          {dataCart && dataCart.length > 0 && (
+            <footer style={s.footer}>
+              <div style={s.subtotalRow}>
                 <span>Subtotal:</span>
-
                 <span>{formatCurrency(Number(totalPrice))}</span>
               </div>
-            </div>
 
-            <div className="flex gap-2">
-              <button
-                onClick={() => onMouseLeaveCart()}
-                className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-semibold transition-colors"
+              <div
+                style={{
+                  ...s.footerActions,
+                  flexDirection: isMobile ? "column" : "row",
+                }}
               >
-                Seguir comprando
-              </button>
-              {/* <Link href="/confirma-productos" onClick={onMouseLeaveCart}>
-                <button className="flex-1 py-3 px-4 bg-[#bb3d4b] text-white rounded-lg font-semibold transition-colors">
+                <button
+                  type="button"
+                  style={s.btnSecondary}
+                  onClick={closeCart}
+                >
+                  Seguir comprando
+                </button>
+                <button
+                  type="button"
+                  style={s.btnPrimary}
+                  onClick={proceedToCheckout}
+                >
                   Proceder al pago
                 </button>
-              </Link> */}
-              <button
-                onClick={() => {
-                  resetCheckoutProgress();
-                  localStorage.setItem(
-                    "checkout_step",
-                    String(CheckoutStep.CONFIRMAR_PRODUCTOS),
-                  );
-                  localStorage.setItem("checkout_mode", "cart");
-                  onRouterLink("/confirma-productos");
-                  onMouseLeaveCart();
-                }}
-                className="flex-1 py-3 px-4 bg-[#bb3d4b] text-white rounded-lg font-semibold transition-colors"
-              >
-                Proceder al pago
-              </button>
-            </div>
-          </div>
-        )}
+              </div>
+            </footer>
+          )}
+        </div>
       </div>
-    </div>
+    </ClientPortal>
   );
 };

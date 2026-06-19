@@ -3,15 +3,42 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
+import useStorage from "@/app/services/useStorage";
+import {
+  isActiveCheckoutBeyondDelivery,
+  invalidateDeliveryAfterCartChange,
+} from "@/app/utils/checkoutValidation";
+import { CheckoutStep, checkoutRoutes } from "@/app/components/timeline/checkoutSteps";
 import { useState } from "react";
 import { MdArrowBackIosNew, MdArrowForwardIos } from "react-icons/md";
 
 const useCard = () => {
-  const { setDataCart, setDataModal, setDataNotification, hasToken, dataCart } =
+  const { setDataCart, setDataModal, hasToken, dataCart } =
     useTheContext();
-  const { requestPost } = useService();
-
+  const { requestPost, onRouterLink } = useService();
+  const { handleWriteStorageDataCart } = useStorage();
   const [loadingAgregar, setLoadingAgregar] = useState<boolean>(false);
+
+  const warnCheckoutCartMutation = (nextCart: ProductI[]) => {
+    if (!isActiveCheckoutBeyondDelivery()) return false;
+
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: "Carrito modificado durante el checkout",
+      message:
+        "Al agregar productos ahora deberás configurar de nuevo las opciones de entrega (cada proveedor/sucursal tiene las suyas).",
+      confirmLabel: "Entendido",
+      cancelLabel: "Cancelar",
+      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      onConfirm: () => {
+        invalidateDeliveryAfterCartChange(nextCart);
+        setDataModal((prev) => ({ ...prev, isOpen: false }));
+        onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
+      },
+    });
+    return true;
+  };
 
   const ratingProgress = [
     {
@@ -86,49 +113,63 @@ const useCard = () => {
       // });
 
       // setDataCart(JSON.parse(localStorage.getItem("dataCart") || "") || []);
-      // return;
+      //       return;
+    }
+
+    if (Number(product.providerId) !== 1) {
+      setDataModal({
+        isOpen: true,
+        title: "Selecciona sucursal",
+        message:
+          "Para productos TechSmart o Dicotech debes elegir la sucursal desde la página del producto.",
+        type: "info",
+        showActions: true,
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          onRouterLink(`/detailsProduct/${product.idProduct}`);
+        },
+      });
+      return;
     }
 
     try {
-      const stored = localStorage.getItem("dataCartStorage");
-      const products: (typeof product)[] = stored ? JSON.parse(stored) : [];
+      const stored = dataCart.length
+        ? dataCart
+        : JSON.parse(
+            localStorage.getItem("dataCartStorage") || "[]",
+          );
+
+      const products: ProductI[] = Array.isArray(stored) ? [...stored] : [];
 
       const existingProductIndex = products.findIndex(
-        (p: any) =>
+        (p) =>
           Number(p.idProduct) === Number(product.idProduct) &&
-          Number(p.storeId) === Number(product.storeId),
+          String(p.storeId ?? "") === String(product.storeId ?? ""),
       );
 
       const stock = Number(product?.stock);
 
       if (existingProductIndex !== -1) {
-        const currentQuantity = products[existingProductIndex].quantity;
-
-        // Validar límite de stock
-        if (currentQuantity >= stock) {
-          return;
-        }
-
-        products[existingProductIndex].quantity += 1;
+        const currentQuantity = Number(products[existingProductIndex].quantity);
+        if (currentQuantity >= stock) return;
+        products[existingProductIndex].quantity = currentQuantity + 1;
       } else {
-        // Si el stock es 0 tampoco agregar
         if (stock <= 0) return;
-
-        products.push({
-          ...product,
-          quantity: 1,
-        });
+        products.push({ ...product, quantity: 1 });
       }
 
-      localStorage.setItem("dataCartStorage", JSON.stringify(products));
       setLoadingAgregar(true);
 
       const resp = await requestPost(
         {
           idProduct: Number(product?.idProduct),
-          quantity: 1,
-          price: product.price,
+          quantity:
+            existingProductIndex !== -1
+              ? Number(products[existingProductIndex].quantity)
+              : 1,
           isDetails: false,
+          storeId: product.storeId,
         },
         "/cart/addProduct",
       );
@@ -136,58 +177,10 @@ const useCard = () => {
       setLoadingAgregar(false);
 
       if (resp && resp.status == 200) {
-        // setDataNotification({
-        //   open: true,
-        //   handleClose: () =>
-        //     setDataNotification((prevNoti) => ({
-        //       ...prevNoti,
-        //       open: false,
-        //     })),
-        //   message: "Producto agregado al carrito correctamente",
-        //   type: "success",
-        // });
-
-        setDataCart((prev) => {
-          const existingProduct = prev.find(
-            (item) => Number(item.idProduct) === Number(product.idProduct),
-          );
-          if (existingProduct) {
-            return prev.map((item) =>
-              Number(item.idProduct) == Number(existingProduct.idProduct)
-                ? { ...item, quantity: Number(item.quantity) + Number(1) }
-                : item,
-            );
-          } else {
-            return [
-              ...prev,
-              {
-                categoryId: product.categoryId,
-                createdAt: product.createdAt,
-                description: product.description,
-                idProduct: product.idProduct,
-                imageUrl: product.imageUrl,
-                name: product.name,
-                price: product.price,
-                providerId: product.providerId,
-                stock: product.stock,
-                rating: product.rating,
-                reviews: product.reviews,
-                sku: product.sku,
-                quantity: 1,
-                isPC: product?.isPC,
-                isPc: product?.isPc,
-                caracteristicas: product?.caracteristicas,
-                height: product?.height,
-                idProductExt: product?.idProductExt,
-                product_stock: product?.product_stock,
-                largo: product?.largo,
-                storeId: product?.storeId,
-                upc: product?.upc,
-                width: product?.width,
-              },
-            ];
-          }
-        });
+        handleWriteStorageDataCart(products);
+        if (isActiveCheckoutBeyondDelivery()) {
+          warnCheckoutCartMutation(products);
+        }
       }
     } catch (error: any) {
       setLoadingAgregar(false);
@@ -206,27 +199,12 @@ const useCard = () => {
     product: ProductI,
     progressRating: { rating: number },
   ) => {
-    if (product.starPercentages) {
-      const match = product.starPercentages.find(sp => sp.rating === progressRating.rating);
-      if (match) {
-        return {
-          percentage: match.percentage,
-          rating: progressRating.rating,
-        };
-      }
-    }
-
-    const productReviews = product.reviews ?? [];
-    const totalReviews = productReviews.length;
-    const ratingCount = productReviews.filter(
-      (r) => r.rating === progressRating.rating,
-    ).length;
-
-    const percentage =
-      totalReviews > 0 ? (ratingCount / totalReviews) * 100 : 0;
+    const match = product.starPercentages?.find(
+      (sp) => sp.rating === progressRating.rating,
+    );
 
     return {
-      percentage,
+      percentage: match?.percentage ?? 0,
       rating: progressRating.rating,
     };
   };
