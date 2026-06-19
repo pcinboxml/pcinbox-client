@@ -4,6 +4,7 @@ import { ChangeEvent, SyntheticEvent, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
 import useService from "./useService";
+import useStorage from "./useStorage";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 
 const useFavorites = () => {
@@ -13,8 +14,10 @@ const useFavorites = () => {
     setDataNotification,
     setDataCart,
     setTotalFavorites,
+    dataCart,
   } = useTheContext();
   const { requestPost, requestGet } = useService();
+  const { handleWriteStorageDataCart } = useStorage();
 
   const [loadingFavorite, setLoadingFavorite] = useState<boolean>(false);
   const [loadingRemoveFavorite, setLoadingRemoveFavorite] =
@@ -76,11 +79,10 @@ const useFavorites = () => {
 
   const handleAddFavoriteCart = async (product: FavoritesI) => {
     try {
-      const stored = localStorage.getItem("dataCartStorage");
-      const products: (typeof product)[] = stored ? JSON.parse(stored) : [];
+      const products: ProductI[] = [...(dataCart || [])];
 
       const existingProductIndex = products.findIndex(
-        (p: any) =>
+        (p) =>
           Number(p.idProduct) === Number(product.productId) &&
           Number(p.storeId) === Number(product.products?.storeId),
       );
@@ -88,29 +90,24 @@ const useFavorites = () => {
       const stock = Number(product?.products?.stock);
 
       if (existingProductIndex !== -1) {
-        const currentQuantity =
-          products[existingProductIndex].products?.quantity;
+        const currentQuantity = Number(products[existingProductIndex].quantity);
 
-        // Validar límite de stock
-        if (currentQuantity! >= stock) {
+        if (currentQuantity >= stock) {
           return;
         }
 
-        const current = products[existingProductIndex]?.products?.quantity;
-        if (current != null) {
-          products[existingProductIndex].products!.quantity = current + 1;
-        }
+        products[existingProductIndex] = {
+          ...products[existingProductIndex],
+          quantity: currentQuantity + 1,
+        };
       } else {
-        // Si el stock es 0 tampoco agregar
         if (stock <= 0) return;
 
         products.push({
-          ...product.products,
+          ...(product.products as ProductI),
           quantity: 1,
-        } as FavoritesI & { quantity: number });
+        });
       }
-
-      localStorage.setItem("dataCartStorage", JSON.stringify(products));
 
       setLoadingAddId(String(product.productId) || null);
       setLoadingAddCartFavorite(true);
@@ -118,9 +115,7 @@ const useFavorites = () => {
       const resp = await requestPost(
         {
           idProduct: Number(product?.products?.idProduct),
-          //product: product.products,
           quantity: 1,
-          price: product.products?.price,
           isDetails: false,
         },
         "/cart/addProduct",
@@ -129,51 +124,8 @@ const useFavorites = () => {
       setLoadingAddCartFavorite(false);
 
       if (resp.status == 200) {
-        setDataCart((prev) => {
-          const existingProduct = prev.find(
-            (item) =>
-              Number(item.idProduct) === Number(product.products?.idProduct),
-          );
-          if (existingProduct) {
-            return prev.map((item) =>
-              Number(item.idProduct) == Number(existingProduct.idProduct)
-                ? { ...item, quantity: Number(item.quantity) + Number(1) }
-                : item,
-            );
-          } else {
-            return [
-              ...prev,
-              {
-                categoryId: product.products?.categoryId || "",
-                createdAt: product.products?.createdAt || "",
-                description: product.products?.description || "",
-                idProduct: product.products?.idProduct || "",
-                imageUrl:
-                  product.products?.imageUrl ||
-                  (product.products as any)?.image_url ||
-                  "",
-                name: product.products?.name || "",
-                price: product.products?.price || "0",
-                providerId: product.products?.providerId || "",
-                stock: product.products?.stock || 0,
-                rating: product.products?.rating || 0,
-                reviews: product.products?.reviews || [],
-                sku: product.products?.sku || "",
-                quantity: 1,
-                isPC: product?.products?.isPC,
-                isPc: product?.products?.isPc,
-                caracteristicas: product?.products?.caracteristicas,
-                height: product?.products?.height,
-                idProductExt: product?.products?.idProductExt,
-                largo: product?.products?.largo,
-                product_stock: product?.products?.product_stock,
-                storeId: product?.products?.storeId,
-                upc: product?.products?.upc,
-                width: product?.products?.width,
-              },
-            ];
-          }
-        });
+        setDataCart(products);
+        handleWriteStorageDataCart(products);
       }
     } catch (error) {
       setLoadingAddCartFavorite(false);

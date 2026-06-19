@@ -53,7 +53,7 @@ const useConfirmaProductos = () => {
         sucursal: itemCart.product_stock,
         storeId: itemCart?.storeId,
         totalConIva: Number(itemCart.price),
-        total: Number(itemCart.price) * Number(itemCart.quantity),
+        total: Number(itemCart.lineTotal ?? itemCart.price),
         action: 1,
       })),
     );

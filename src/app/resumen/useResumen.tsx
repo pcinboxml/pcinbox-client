@@ -9,16 +9,17 @@ import useService from "../services/useService";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import FormFactura from "../components/formFactura/FormFactura";
 import useCheckoutValidate from "../hooks/useCheckoutValidate";
+import useCheckoutDeliveryValidate from "../hooks/useCheckoutDeliveryValidate";
+import { getApiDataPurchase } from "../utils/checkoutPersistence";
 import { markCheckoutPendingPayment } from "../utils/checkoutStorage";
 import {
-  validateDeliveryConfiguration,
   detectCartSnapshotChanges,
   normalizeProductsSnapshot,
 } from "../utils/checkoutValidation";
 import { CHECKOUT_STORAGE_KEYS, safeParseJson } from "../utils/checkoutStorage";
 import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
 
-const useResumen = () => {
+const useResumen = (productSubtotal = 0) => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
   const { setDataModal } = useTheContext();
   const [selectedFactura, setSelectedFactura] = useState<boolean>(false);
@@ -34,11 +35,13 @@ const useResumen = () => {
 
   const { progressPay2 } = useStorage();
   const { requestPostPagos } = usePasarelaDePagos();
-  const { validateCheckout, validating } = useCheckoutValidate();
-
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
+    productSubtotal,
   });
+
+  const { validateCheckout, validating } = useCheckoutValidate();
+  const { validateDelivery } = useCheckoutDeliveryValidate();
 
   const loadBillingData = useCallback(async () => {
     try {
@@ -138,9 +141,13 @@ const useResumen = () => {
       return;
     }
 
-    const deliveryCheck = validateDeliveryConfiguration(
-      productsToShow,
+    const apiDataPurchase = getApiDataPurchase(
       progressPay2.dataPurchase as Record<string, unknown>,
+    );
+
+    const deliveryCheck = await validateDelivery(
+      productsToShow,
+      apiDataPurchase,
     );
 
     if (!deliveryCheck.valid) {
@@ -166,7 +173,7 @@ const useResumen = () => {
 
     const validation = await validateCheckout(
       productsToShow,
-      progressPay2.dataPurchase as Record<string, unknown>,
+      apiDataPurchase,
     );
 
     if (!validation.valid) {
@@ -192,7 +199,7 @@ const useResumen = () => {
         const resp = await requestPostPagos(
           {
             userId: Number(localStorage.getItem("idUser")),
-            dataPurchase: progressPay2?.dataPurchase,
+            dataPurchase: apiDataPurchase,
             dataProduct: productsToShow,
             requiredFactura: selectedFactura,
             storeId: progressPay2?.meta?.storeIdDico,
@@ -228,7 +235,7 @@ const useResumen = () => {
         const resp = await requestPostPagos(
           {
             userId: Number(localStorage.getItem("idUser")),
-            dataPurchase: progressPay2?.dataPurchase,
+            dataPurchase: apiDataPurchase,
             dataProduct: productsToShow,
             requiredFactura: selectedFactura,
             storeId: progressPay2?.meta?.storeIdDico,

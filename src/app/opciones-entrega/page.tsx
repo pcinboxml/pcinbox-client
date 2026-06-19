@@ -11,7 +11,7 @@ import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
 import { Alert } from "@mui/material";
 import useOpcionesEntrega from "./useOpcionesEntrega";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import useStorage from "../services/useStorage";
 import { CheckCircle } from "lucide-react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
@@ -19,6 +19,7 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
 import useCheckoutValidate from "../hooks/useCheckoutValidate";
 import { buildDataPurchase } from "../utils/checkoutPurchase";
+import { getApiDataPurchase } from "../utils/checkoutPersistence";
 import style from "./opciones-entrega.module.css";
 
 const OpcionesEntrega = () => {
@@ -55,6 +56,7 @@ const OpcionesEntrega = () => {
     loadingQuote,
     loadingEligibility,
     eligibility,
+    deliveryGroups,
     getGroupShippingCost,
     getGroupInsuranceCost,
   } = useCheckoutQuote();
@@ -77,50 +79,7 @@ const OpcionesEntrega = () => {
   //     ? [buyNowProduct]
   //     : dataCart;
 
-  // Agrupar productos por storeId y providerId
-  const groupedProducts: any = useMemo(() => {
-    const groups: any = {};
-
-    if (productsToShow && productsToShow?.length > 0) {
-      productsToShow.forEach((product) => {
-        // Crear una clave única basada en storeId y providerId
-        const groupKey = `${product.storeId || "null"}-${product.providerId}`;
-
-        if (!groups[groupKey]) {
-          groups[groupKey] = {
-            storeId: product.storeId,
-            providerId: product.providerId,
-            products: [],
-            total: 0,
-          };
-        }
-
-        groups[groupKey].products.push(product);
-        groups[groupKey].total += Number(product.price) * product.quantity;
-      });
-
-      return Object.values(groups);
-    }
-
-    // dataCart.forEach((product) => {
-    //   // Crear una clave única basada en storeId y providerId
-    //   const groupKey = `${product.storeId || "null"}-${product.providerId}`;
-
-    //   if (!groups[groupKey]) {
-    //     groups[groupKey] = {
-    //       storeId: product.storeId,
-    //       providerId: product.providerId,
-    //       products: [],
-    //       total: 0,
-    //     };
-    //   }
-
-    //   groups[groupKey].products.push(product);
-    //   groups[groupKey].total += Number(product.price) * product.quantity;
-    // });
-
-    // return Object.values(groups);
-  }, [productsToShow]);
+  const groupedProducts = deliveryGroups;
 
   useEffect(() => {
     if (!productsToShow?.length || !groupedProducts?.length) return;

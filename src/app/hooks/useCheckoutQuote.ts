@@ -27,6 +27,15 @@ export type GroupShippingEligibility = {
   insuranceAvailable: boolean;
 };
 
+export type DeliveryProductGroup = {
+  groupKey: string;
+  storeId: string;
+  providerId: number;
+  label: string;
+  subtotal: number;
+  products: ProductI[];
+};
+
 export function buildCheckoutGroupKey(group: {
   storeId?: string | number | null;
   providerId?: string | number | null;
@@ -46,6 +55,9 @@ export function useCheckoutQuote() {
   const [eligibility, setEligibility] = useState<
     Record<string, GroupShippingEligibility>
   >({});
+  const [deliveryGroups, setDeliveryGroups] = useState<DeliveryProductGroup[]>(
+    [],
+  );
   const [loadingQuote, setLoadingQuote] = useState(false);
   const [loadingEligibility, setLoadingEligibility] = useState(false);
   const [quoteError, setQuoteError] = useState("");
@@ -54,6 +66,7 @@ export function useCheckoutQuote() {
     async (dataProduct: ProductI[] | null | undefined) => {
       if (!dataProduct?.length) {
         setEligibility({});
+        setDeliveryGroups([]);
         return {};
       }
 
@@ -65,15 +78,18 @@ export function useCheckoutQuote() {
         );
         if (resp.status === 200 && resp.data?.data?.eligibility) {
           setEligibility(resp.data.data.eligibility);
+          setDeliveryGroups(resp.data.data.groups || []);
           return resp.data.data.eligibility as Record<
             string,
             GroupShippingEligibility
           >;
         }
         setEligibility({});
+        setDeliveryGroups([]);
         return {};
       } catch {
         setEligibility({});
+        setDeliveryGroups([]);
         return {};
       } finally {
         setLoadingEligibility(false);
@@ -131,6 +147,9 @@ export function useCheckoutQuote() {
           if (data.eligibility) {
             setEligibility(data.eligibility);
           }
+          if (data.groups) {
+            setDeliveryGroups(data.groups);
+          }
           return next;
         }
 
@@ -182,6 +201,7 @@ export function useCheckoutQuote() {
   return {
     quote,
     eligibility,
+    deliveryGroups,
     loadingQuote,
     loadingEligibility,
     quoteError,

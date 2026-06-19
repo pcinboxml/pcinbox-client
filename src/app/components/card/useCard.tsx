@@ -134,13 +134,7 @@ const useCard = () => {
     }
 
     try {
-      const stored = dataCart.length
-        ? dataCart
-        : JSON.parse(
-            localStorage.getItem("dataCartStorage") || "[]",
-          );
-
-      const products: ProductI[] = Array.isArray(stored) ? [...stored] : [];
+      const products: ProductI[] = [...dataCart];
 
       const existingProductIndex = products.findIndex(
         (p) =>

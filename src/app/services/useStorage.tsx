@@ -10,13 +10,22 @@ import {
   DEFAULT_PROGRESS_PAY,
   DEFAULT_PROGRESS_PAY2,
   safeParseJson,
-  safeSetJson,
   startBuyNowFlow,
   startCartCheckoutFlow,
   persistCartProducts,
   type CheckoutMode,
   type ClearCheckoutOptions,
 } from "../utils/checkoutStorage";
+import {
+  persistSanitizedProgressPay2,
+  persistCartLineRefs,
+  readBuyNowRefFromStorage,
+} from "../utils/checkoutPersistence";
+import {
+  sanitizeProgressPay2,
+  type StoredProgressPay2,
+} from "../utils/checkoutSanitize";
+import useProveedores from "./proveedores/useProveedores";
 import {
   invalidateDeliveryAfterCartChange,
   isActiveCheckoutBeyondDelivery,
@@ -38,23 +47,13 @@ interface progressPayI {
   };
 }
 
-interface progressPayI2 {
-  dataPurchase?: Record<string, unknown>;
-  pay?: {
-    id?: any;
-    name?: any;
-  };
-  meta?: {
-    storeIdDico?: number;
-  };
-}
-
-type CheckoutModeLocal = CheckoutMode;
+interface progressPayI2 extends StoredProgressPay2 {}
 
 const useStorage = () => {
   const { setDataCart, setBuyNowProduct } = useTheContext();
+  const { requestGetProveedor } = useProveedores();
   const [dataCartStorege, setDataCartStorege] = useState<ProductI[]>([]);
-  const [checkoutMode, setCheckoutMode] = useState<CheckoutModeLocal>("cart");
+  const [checkoutMode, setCheckoutMode] = useState<CheckoutMode>("cart");
 
   const [progressPay, setProgressPay] = useState<progressPayI>(DEFAULT_PROGRESS_PAY);
   const [progressPay2, setProgressPay2] =
@@ -79,82 +78,40 @@ const useStorage = () => {
     try {
       const stored2 = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2);
       if (stored2) {
-        const parsed2 = JSON.parse(stored2);
-        setProgressPay2((prev2) => ({
-          ...prev2,
-          ...parsed2,
-          dataPurchase: { ...prev2.dataPurchase, ...parsed2?.dataPurchase },
-          pay: { ...prev2?.pay, ...parsed2?.pay },
-        }));
+        setProgressPay2(sanitizeProgressPay2(JSON.parse(stored2)));
       }
     } catch (error) {
       console.error("Error parsing progressPay2 from localStorage:", error);
     }
 
-    let cartFromStorage: ProductI[] = [];
+    // Carrito autenticado: precios vienen del servidor (getCart), no de localStorage.
 
-    try {
-      const stored3 = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
-      if (stored3) {
-        const parsed3 = JSON.parse(stored3);
-        if (Array.isArray(parsed3)) {
-          cartFromStorage = parsed3;
-          setDataCartStorege(parsed3);
-          setDataCart(parsed3);
+    const mode = localStorage.getItem(
+      CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE,
+    ) as CheckoutMode;
+    setCheckoutMode(mode === "buy_now" ? "buy_now" : "cart");
+
+    const buyNowRef = readBuyNowRefFromStorage();
+    if (mode === "buy_now" && buyNowRef) {
+      (async () => {
+        try {
+          const resp = await requestGetProveedor(
+            `/getProduct/${buyNowRef.idProduct}`,
+          );
+          const product = resp?.data?.data;
+          if (product) {
+            setBuyNowProduct({
+              ...product,
+              quantity: buyNowRef.quantity,
+              storeId: buyNowRef.storeId ?? product.storeId,
+            });
+          }
+        } catch {
+          setBuyNowProduct(null);
         }
-      }
-    } catch (error) {
-      console.error("Error parsing dataCartStorage from localStorage:", error);
+      })();
     }
-
-    // Migrar legacy dataCart → dataCartStorage (una sola vez)
-    try {
-      const legacy = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
-      if (legacy && cartFromStorage.length === 0) {
-        const parsedLegacy = JSON.parse(legacy);
-        if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
-          cartFromStorage = parsedLegacy;
-          setDataCartStorege(parsedLegacy);
-          setDataCart(parsedLegacy);
-          persistCartProducts(parsedLegacy);
-          localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
-        }
-      }
-    } catch {
-      localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
-    }
-
-    try {
-      const storageBuyNowProduct = localStorage.getItem(
-        CHECKOUT_STORAGE_KEYS.BUY_NOW,
-      );
-      const mode = localStorage.getItem(
-        CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE,
-      ) as CheckoutModeLocal;
-
-      const resolvedMode = mode === "buy_now" ? "buy_now" : "cart";
-
-      if (storageBuyNowProduct && resolvedMode === "buy_now") {
-        const parsed4 = JSON.parse(storageBuyNowProduct);
-        setBuyNowProduct(parsed4);
-        setCheckoutMode("buy_now");
-      } else if (storageBuyNowProduct && cartFromStorage.length > 0) {
-        localStorage.removeItem(CHECKOUT_STORAGE_KEYS.BUY_NOW);
-        setBuyNowProduct(null);
-        setCheckoutMode("cart");
-        localStorage.setItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE, "cart");
-      } else if (storageBuyNowProduct) {
-        const parsed4 = JSON.parse(storageBuyNowProduct);
-        setBuyNowProduct(parsed4);
-        setCheckoutMode("buy_now");
-        localStorage.setItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE, "buy_now");
-      } else {
-        setCheckoutMode(resolvedMode);
-      }
-    } catch (error) {
-      console.log("Error parsing buyNow", error);
-    }
-  }, [setDataCart, setBuyNowProduct]);
+  }, [requestGetProveedor, setBuyNowProduct]);
 
   const handleWriteStorageProgressPay = (obj: Partial<progressPayI>) => {
     const prevStorage = safeParseJson<progressPayI>(
@@ -162,29 +119,28 @@ const useStorage = () => {
       progressPay,
     );
 
+    const mergedOptionSend = { ...prevStorage.optionSend, ...obj.optionSend };
+    delete (mergedOptionSend as { costo?: unknown }).costo;
+
     const updated: progressPayI = {
-      optionSend: { ...prevStorage.optionSend, ...obj.optionSend },
+      optionSend: mergedOptionSend,
       methodPay: { ...prevStorage.methodPay, ...obj.methodPay },
     };
 
     setProgressPay(updated);
-    safeSetJson(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY, updated);
+    localStorage.setItem(
+      CHECKOUT_STORAGE_KEYS.PROGRESS_PAY,
+      JSON.stringify(updated),
+    );
   };
 
   const handleWriteStorageProgressPay2 = (obj: Partial<progressPayI2>) => {
-    const prevStorage = safeParseJson<progressPayI2>(
-      localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2),
-      progressPay2,
-    );
-
-    const updated: progressPayI2 = {
-      dataPurchase: { ...prevStorage.dataPurchase, ...obj?.dataPurchase },
-      pay: { ...prevStorage?.pay, ...obj?.pay },
-      meta: { ...prevStorage?.meta, ...obj?.meta },
-    };
-
+    const updated = persistSanitizedProgressPay2({
+      dataPurchase: obj.dataPurchase as Record<string, unknown> | undefined,
+      pay: obj.pay,
+      meta: obj.meta,
+    });
     setProgressPay2(updated);
-    safeSetJson(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2, updated);
   };
 
   const handleWriteStorageDataCart = (updatedCart: ProductI[]) => {
@@ -192,7 +148,7 @@ const useStorage = () => {
     const nextSnapshot = normalizeProductsSnapshot(updatedCart);
 
     setDataCartStorege(updatedCart);
-    safeSetJson(CHECKOUT_STORAGE_KEYS.DATA_CART, updatedCart);
+    persistCartLineRefs(updatedCart);
     setDataCart(updatedCart);
 
     if (

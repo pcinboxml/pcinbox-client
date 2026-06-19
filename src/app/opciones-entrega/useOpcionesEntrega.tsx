@@ -9,11 +9,42 @@ import RegisterDomicilio from "../components/registerDomicilio/RegisterDomicilio
 import SelectDomicilio from "../components/selectDomicilio/SelectDomicilio";
 import EliminarDomicilio from "../components/eliminarDomicilio/EliminarDomicilio";
 import { Clock, ExternalLink, MapPin } from "lucide-react";
-import { MdLocationOn } from "react-icons/md";
+import { CHECKOUT_STORAGE_KEYS } from "../utils/checkoutStorage";
+import { sanitizeProgressPay2 } from "../utils/checkoutSanitize";
+
+const loadDeliveryUiFromStorage = () => {
+  if (typeof window === "undefined") {
+    return {
+      optionEnvio: {} as Record<string, string>,
+      seguroEnvio: {} as Record<string, { required: string }>,
+      addressByStore: {} as Record<string, number>,
+    };
+  }
+
+  const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2);
+  if (!stored) {
+    return {
+      optionEnvio: {},
+      seguroEnvio: {},
+      addressByStore: {},
+    };
+  }
+
+  const store = sanitizeProgressPay2(JSON.parse(stored));
+  const optionEnvio: Record<string, string> = {};
+  const seguroEnvio: Record<string, { required: string }> = {};
+  const addressByStore: Record<string, number> = {};
+
+  for (const [key, item] of Object.entries(store.dataPurchase || {})) {
+    optionEnvio[key] = item.shipping_method;
+    seguroEnvio[key] = { required: item.seguroEnvio ? "si" : "no" };
+    if (item.idAddress) addressByStore[key] = Number(item.idAddress);
+  }
+
+  return { optionEnvio, seguroEnvio, addressByStore };
+};
 
 const useOpcionesEntrega = () => {
-  const IVA = 0.16;
-
   const {
     dataUserAddress,
     setDataUserAddress,
@@ -37,51 +68,16 @@ const useOpcionesEntrega = () => {
     "Abasolo",
   ];
 
-  // --- ESTADOS CORREGIDOS ---
-  // Se inicializan con una función que lee desde localStorage.
-  // Esto garantiza que el estado tenga el valor correcto en el primer render.
-  const [optionEnvio, setOptionEnvio] = useState<Record<string, string>>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("progressPay2");
-      if (stored) {
-        const store = JSON.parse(stored);
-        return store.optionEnvio || {};
-      }
-    }
-    return {};
-  });
-
-  const [seguroEnvio, setSeguroEnvio] = useState<Record<any, any>>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("progressPay2");
-      if (stored) {
-        const store = JSON.parse(stored);
-        return store.seguroEnvio || {};
-      }
-    }
-    return {};
-  });
-  const [addressByStore, setAddressByStore] = useState<Record<string, number>>(
-    () => {
-      if (typeof window !== "undefined") {
-        const stored = localStorage.getItem("progressPay2");
-        if (stored) {
-          const store = JSON.parse(stored);
-          const fromPurchase: Record<string, number> = {};
-          if (store.dataPurchase && typeof store.dataPurchase === "object") {
-            Object.entries(store.dataPurchase).forEach(([key, item]: [string, any]) => {
-              if (item?.idAddress) {
-                fromPurchase[key] = Number(item.idAddress);
-              }
-            });
-          }
-          return fromPurchase;
-        }
-      }
-      return {};
-    },
+  const initialDelivery = loadDeliveryUiFromStorage();
+  const [optionEnvio, setOptionEnvio] = useState<Record<string, string>>(
+    () => initialDelivery.optionEnvio,
   );
-  // --- FIN DE ESTADOS CORREGIDOS ---
+  const [seguroEnvio, setSeguroEnvio] = useState<
+    Record<string, { required: string }>
+  >(() => initialDelivery.seguroEnvio);
+  const [addressByStore, setAddressByStore] = useState<Record<string, number>>(
+    () => initialDelivery.addressByStore,
+  );
 
   const { requestGet } = useService();
   const { setDataModal } = useTheContext();
@@ -196,42 +192,10 @@ const useOpcionesEntrega = () => {
   // };
 
   const getValuesStorage2 = () => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("progressPay2");
-      if (stored) {
-        const store = JSON.parse(stored);
-        const dataPurchase = store.dataPurchase;
-
-        if (!dataPurchase || typeof dataPurchase !== "object") return;
-
-        const newOptionEnvio: Record<string, string> = {};
-        const newSeguroEnvio: Record<string, { required: string }> = {};
-        const newAddressByStore: Record<string, number> = {};
-
-        Object.keys(dataPurchase).forEach((key) => {
-          const item = dataPurchase[key];
-          if (!item || typeof item !== "object") return;
-
-          newOptionEnvio[key] = item.shipping_method || "";
-
-          const wantsInsurance =
-            item.seguroEnvio === true ||
-            Number(item.costoSeguroEnvio) > 0;
-
-          newSeguroEnvio[key] = {
-            required: wantsInsurance ? "si" : "no",
-          };
-
-          if (item.idAddress) {
-            newAddressByStore[key] = Number(item.idAddress);
-          }
-        });
-
-        setOptionEnvio(newOptionEnvio);
-        setSeguroEnvio(newSeguroEnvio);
-        setAddressByStore(newAddressByStore);
-      }
-    }
+    const loaded = loadDeliveryUiFromStorage();
+    setOptionEnvio(loaded.optionEnvio);
+    setSeguroEnvio(loaded.seguroEnvio);
+    setAddressByStore(loaded.addressByStore);
   };
 
   // --- FIN DE FUNCIÓN CORREGIDA ---
@@ -435,7 +399,7 @@ const useOpcionesEntrega = () => {
             }}
             className="w-full mt-6 bg-slate-900 cursor-pointer text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform flex items-center justify-center gap-2 group"
           >
-            <MdLocationOn className="w-4 h-4" />
+            <MapPin className="w-4 h-4" />
             Ver en Google Maps
           </a>
         </div>

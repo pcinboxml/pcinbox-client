@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import ProductI from "../interfaces/products/product.interface";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import useStorage from "./useStorage";
+import usePasarelaDePagos from "./pasarela-de-pagos/usePasarelaDePagos";
 import { isTokenExpired as checkTokenExpired } from "../utils/authToken";
 import { markNavigationLoaderStart, consumeNavigationLoaderBump } from "../components/UI/GlobalLoader/navigationLoader";
 
@@ -20,9 +21,12 @@ const useService = () => {
     setDataFavorites,
     setTotalFavorites,
     setHttpLoadingCount,
+    cartSummary,
   } = useTheContext();
   const { dataCartStorege, checkoutMode, setCheckoutMode } = useStorage();
+  const { requestPostPagos } = usePasarelaDePagos();
   const [productsToShow, setProductsToShow] = useState<ProductI[] | null>(null);
+  const [buyNowSubtotal, setBuyNowSubtotal] = useState(0);
 
   const api = useMemo(() => {
     const instance = axios.create({
@@ -438,102 +442,39 @@ const useService = () => {
     return Array.from(map.values());
   };
 
-  function calcPesoPaquete(
-    products: ProductI[],
-    storeId: any,
-    tipoEnvio: "terrestre" | "aereo" = "terrestre",
-  ) {
-    const FACTOR = tipoEnvio === "aereo" ? 6000 : 5000;
-
-    if (typeof window === "undefined") {
-      return calcularTodos(products, FACTOR, storeId);
+  useEffect(() => {
+    if (checkoutMode !== "buy_now" || !buyNowProduct) {
+      setBuyNowSubtotal(0);
+      return;
     }
 
-    const stored = localStorage.getItem("progressPay2");
+    let cancelled = false;
 
-    // Si NO hay localStorage → calcula todo
-    if (!stored) {
-      return calcularTodos(products, FACTOR, storeId);
-    }
+    (async () => {
+      try {
+        const resp = await requestPostPagos(
+          { dataProduct: [buyNowProduct] },
+          "/checkout/eligibility",
+        );
+        if (!cancelled) {
+          setBuyNowSubtotal(Number(resp.data?.data?.productSubtotal ?? 0));
+        }
+      } catch {
+        if (!cancelled) setBuyNowSubtotal(0);
+      }
+    })();
 
-    let jsonParsed: any;
-
-    try {
-      jsonParsed = JSON.parse(stored);
-    } catch {
-      return calcularTodos(products, FACTOR, storeId);
-    }
-
-    const dataPurchase = jsonParsed?.dataPurchase;
-    if (!dataPurchase || typeof dataPurchase !== "object") {
-      return calcularTodos(products, FACTOR, storeId);
-    }
-
-    const hasPaqueteExpress = Object.values(dataPurchase).some(
-      (entry: any) => entry?.shipping_method === "paqueteexpress",
-    );
-
-    if (!hasPaqueteExpress) {
-      return calcularTodos(products, FACTOR, storeId);
-    }
-
-    return calcularTodos(products, FACTOR, storeId);
-  }
-
-  function calcularTodos(products: ProductI[], factor: number, storeId: any) {
-    return products && products.length > 0
-      ? products.map((product) => {
-          const pesoVolumetrico =
-            (product.largo * product.width * product.height) / factor;
-
-          return {
-            idProduct: product.idProduct,
-            storeId: storeId,
-            pesoVolumetrico:
-              Number(pesoVolumetrico.toFixed(2)) *
-              Number(product.quantity ?? 1),
-          };
-        })
-      : [];
-  }
-
-  const tarifasPaqueteExpress = [
-    { max: 5, price: 303 }, // 1 a 5 kg
-    { max: 10, price: 329 }, // 6 a 10 kg
-    { max: 15, price: 396 }, // 11 a 15 kg
-  ];
-
-  function calcularPrecioPorVolumen(volumenCm3: number) {
-    const factorConversion = 5000;
-    const pesoVolumetrico = Math.ceil(volumenCm3 / factorConversion);
-
-    const tarifa = tarifasPaqueteExpress.find((t) => pesoVolumetrico <= t.max);
-
-    return {
-      tarifa,
-      pesoVolumetrico,
-      excede: !tarifa,
+    return () => {
+      cancelled = true;
     };
-  }
-
-  // const cartItems = dataCartStorege?.length > 0 ? dataCartStorege : dataCart;
-  // const cartItems = dataCart;
-
-  const cartItems =
-    checkoutMode === "buy_now" && buyNowProduct != null
-      ? [buyNowProduct]
-      : dataCart;
+  }, [buyNowProduct, checkoutMode, requestPostPagos]);
 
   const totalPrice = useMemo(() => {
-    const total = cartItems
-      ? cartItems
-          .filter((itemF) => itemF.stock != 0)
-          .map((item) => Number(item.price) * Number(item.quantity))
-          .reduce((sum, current) => sum + current, 0)
-      : 0;
-
-    return Math.round((total + Number.EPSILON) * 100) / 100;
-  }, [cartItems]);
+    if (checkoutMode === "buy_now" && buyNowProduct != null) {
+      return buyNowSubtotal;
+    }
+    return cartSummary.subtotal;
+  }, [buyNowSubtotal, buyNowProduct, cartSummary.subtotal, checkoutMode]);
 
   const updateURL = (routeProp: string, params: any) => {
     const query = new URLSearchParams({
@@ -739,10 +680,7 @@ const useService = () => {
     Logout,
     handleGetAuth,
     isTokenExpired,
-    tarifasPaqueteExpress,
     totalPrice,
-    calcPesoPaquete,
-    calcularPrecioPorVolumen,
     updateURL,
     productsToShow,
     handleShare,

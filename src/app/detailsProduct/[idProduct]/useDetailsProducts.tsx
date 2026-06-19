@@ -4,13 +4,15 @@ import { ChangeEvent, useEffect, useState } from "react";
 import ProductI from "../../interfaces/products/product.interface";
 import useService from "../../services/useService";
 import { useTheContext } from "../../services/globalContext";
+import useStorage from "../../services/useStorage";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 
 const useDetailsProduct = () => {
   const [quantity, setQuantity] = useState<number | string>(1);
   const { requestPost } = useService();
   const { requestGetProveedor } = useProveedores();
-  const { setDataCart, setDataModal, setDataNotification } = useTheContext();
+  const { setDataCart, setDataModal, dataCart } = useTheContext();
+  const { handleWriteStorageDataCart } = useStorage();
   const [loadingAddProduct, setLoadingAddProduct] = useState<boolean>(false);
   const [openModal, setOpenModal] = useState<boolean>(false);
   const [changeImg, setChangeImg] = useState<string>("");
@@ -40,22 +42,11 @@ const useDetailsProduct = () => {
       return;
     }
     setQuantity(newQuantity);
-
-    updateLocalStorageQuantity(newQuantity);
   };
 
   const handleSubstract = () => {
     const newQuantity = Number(quantity) > 1 ? Number(quantity) - 1 : 1;
     setQuantity(newQuantity);
-    updateLocalStorageQuantity(newQuantity);
-  };
-  const updateLocalStorageQuantity = (newQuantity: number) => {
-    const productStorage = localStorage.getItem("product");
-    if (productStorage) {
-      const parsed = JSON.parse(productStorage);
-      const updatedProduct = { ...parsed, quantity: newQuantity };
-      localStorage.setItem("product", JSON.stringify(updatedProduct));
-    }
   };
 
   const handleAddProductCart = async (
@@ -63,11 +54,10 @@ const useDetailsProduct = () => {
     quantityProp: number,
   ) => {
     try {
-      const stored = localStorage.getItem("dataCartStorage");
-      const products: (typeof dataProduct)[] = stored ? JSON.parse(stored) : [];
+      const products: ProductI[] = [...(dataCart || [])];
 
       const existingProductIndex = products.findIndex(
-        (p: any) =>
+        (p) =>
           Number(p.idProduct) === Number(dataProduct.idProduct) &&
           Number(p.storeId) === Number(dataProduct.storeId),
       );
@@ -75,16 +65,17 @@ const useDetailsProduct = () => {
       const stock = Number(dataProduct?.stock);
 
       if (existingProductIndex !== -1) {
-        const currentQuantity = products[existingProductIndex].quantity;
+        const currentQuantity = Number(products[existingProductIndex].quantity);
 
-        // Validar límite de stock
         if (currentQuantity >= stock) {
           return;
         }
 
-        products[existingProductIndex].quantity += 1;
+        products[existingProductIndex] = {
+          ...products[existingProductIndex],
+          quantity: currentQuantity + 1,
+        };
       } else {
-        // Si el stock es 0 tampoco agregar
         if (stock <= 0) return;
 
         products.push({
@@ -93,14 +84,12 @@ const useDetailsProduct = () => {
         });
       }
 
-      localStorage.setItem("dataCartStorage", JSON.stringify(products));
       setLoadingAddProduct(true);
 
       const resp = await requestPost(
         {
           idProduct: Number(dataProduct?.idProduct),
           quantity: quantityProp,
-          price: dataProduct.price,
           isDetails: true,
         },
         "/cart/addProduct",
@@ -109,63 +98,8 @@ const useDetailsProduct = () => {
       setLoadingAddProduct(false);
 
       if (resp && resp.status == 200) {
-        // setDataNotification({
-        //   open: true,
-        //   handleClose: () =>
-        //     setDataNotification((prevNoti) => ({
-        //       ...prevNoti,
-        //       open: false,
-        //     })),
-        //   message: "Producto agregado al carrito correctamente",
-        //   type: "success",
-        // });
-
-        setDataCart((prev) => {
-          const existingProduct = prev.find(
-            (item) => Number(item.idProduct) === Number(dataProduct.idProduct),
-          );
-          if (existingProduct) {
-            return prev.map((item) =>
-              Number(item.idProduct) == Number(existingProduct.idProduct)
-                ? {
-                    ...item,
-                    quantity: quantityProp
-                      ? quantityProp + Number(item.quantity)
-                      : 1,
-                  }
-                : item,
-            );
-          } else {
-            return [
-              ...prev,
-              {
-                categoryId: dataProduct.categoryId,
-                createdAt: dataProduct.createdAt,
-                description: dataProduct.description,
-                idProduct: dataProduct.idProduct,
-                imageUrl: dataProduct.imageUrl,
-                name: dataProduct.name,
-                price: dataProduct.price,
-                providerId: dataProduct.providerId,
-                stock: dataProduct.stock,
-                rating: dataProduct.rating,
-                reviews: dataProduct.reviews,
-                quantity: quantityProp ? quantityProp : 1,
-                sku: dataProduct.sku,
-                isPC: dataProduct?.isPC,
-                isPc: dataProduct?.isPc,
-                caracteristicas: dataProduct?.caracteristicas,
-                height: dataProduct?.height,
-                idProductExt: dataProduct?.idProductExt,
-                largo: dataProduct?.largo,
-                storeId: dataProduct?.storeId,
-                upc: dataProduct?.upc,
-                width: dataProduct?.width,
-                product_stock: dataProduct?.product_stock,
-              },
-            ];
-          }
-        });
+        setDataCart(products);
+        handleWriteStorageDataCart(products);
       }
     } catch (error: any) {
       setLoadingAddProduct(false);

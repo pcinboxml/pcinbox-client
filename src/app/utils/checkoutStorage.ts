@@ -1,4 +1,5 @@
 import ProductI from "../interfaces/products/product.interface";
+import { persistBuyNowRef, persistCartLineRefs } from "./checkoutPersistence";
 
 /**
  * Claves de localStorage usadas en el flujo de checkout.
@@ -23,7 +24,7 @@ export const SESSION_STORAGE_KEYS = {
 export type CheckoutMode = "cart" | "buy_now";
 
 export const DEFAULT_PROGRESS_PAY = {
-  optionSend: { name: "", address: 0, costo: 0 },
+  optionSend: { name: "", address: 0 },
   methodPay: { name: "", typeMethod: "", idCard: "" },
 };
 
@@ -90,7 +91,7 @@ export function clearCheckoutStorageLocal(
 export function startBuyNowFlow(product: ProductI): void {
   if (typeof window === "undefined") return;
   resetCheckoutProgressLocal();
-  safeSetJson(CHECKOUT_STORAGE_KEYS.BUY_NOW, product);
+  persistBuyNowRef(product);
   localStorage.setItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE, "buy_now");
 }
 
@@ -103,7 +104,7 @@ export function startCartCheckoutFlow(): void {
 }
 
 export function persistCartProducts(products: ProductI[]): void {
-  safeSetJson(CHECKOUT_STORAGE_KEYS.DATA_CART, products);
+  persistCartLineRefs(products);
 }
 
 export function syncCheckoutProductsSnapshot(

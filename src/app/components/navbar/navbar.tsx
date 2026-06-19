@@ -68,8 +68,9 @@ const Navbar = () => {
     dataFavorites,
     socketPagos,
     dataCategories,
+    cartSummary,
   } = useTheContext();
-  const [totalItems, setTotalItems] = useState<number>(0);
+  const totalItems = cartSummary.itemCount;
   const { onMouseEnterCart, onMouseLeaveCart, openCart } = useCart();
   const { totalPrice } = useService();
   const { data: session, status } = useSession();
@@ -135,19 +136,7 @@ const Navbar = () => {
   //   }
   // }, []);
 
-  useEffect(() => {
-    // Siempre prioriza dataCart sobre dataCartStorege
-    const items = dataCart;
-
-    const total = items
-      .filter((item) => Number(item.stock) !== 0)
-      .reduce((acc, item) => acc + Number(item.quantity), 0);
-
-    setTotalItems(total);
-
-    // Sincroniza el storage con el estado global
-    // handleWriteStorageDataCart(dataCart);
-  }, [dataCart, dataCartStorege]);
+  // useEffect for totalItems removed — backend summary via cartSummary
 
   // En tu componente Navbar.tsx
 

@@ -9,14 +9,14 @@ import { Alert } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./confirma-productos.module.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 
 const ConfirmaProducts = () => {
   const [runCheckoutSync, setRunCheckoutSync] = useState(false);
 
   const { dataCart, buyNowProduct } = useTheContext();
-  const { formatCurrency, onRouterLink, productsToShow } = useService();
+  const { formatCurrency, onRouterLink, productsToShow, totalPrice } = useService();
 
   useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
 
@@ -109,19 +109,8 @@ const ConfirmaProducts = () => {
     );
   }, [productsToShow]);
 
-  // -------------------------------
-  // SUBTOTAL
-  // -------------------------------
-  const subTotal = useMemo(() => {
-    if (!productsToShow) return 0;
-
-    const total = productsToShow
-      .filter((item) => item.stock !== 0)
-      .map((item) => Number(item.price) * item.quantity)
-      .reduce((sum, current) => sum + current, 0);
-
-    return Math.round((total + Number.EPSILON) * 100) / 100;
-  }, [productsToShow]);
+  // Subtotal provisto por el backend (carrito o buy-now eligibility).
+  const subTotal = totalPrice;
 
   // -------------------------------
   // UI

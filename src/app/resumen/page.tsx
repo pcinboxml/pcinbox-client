@@ -14,6 +14,7 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./resumen.module.css";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
 import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
+import { getApiDataPurchase } from "../utils/checkoutPersistence";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -23,10 +24,10 @@ const Resumen = () => {
   const {
     onRouterLink,
     formatCurrency,
-    tarifasPaqueteExpress,
-    // calcPesoPaquetExpress,
     productsToShow,
   } = useService();
+  const { progressPay2 } = useStorage();
+  const { quote, loadingQuote, quoteError, fetchQuote } = useCheckoutQuote();
   const {
     rows,
     columns,
@@ -35,10 +36,7 @@ const Resumen = () => {
     selectedFactura,
     handleCreateOrder,
     handleSelectedFactura,
-  } = useResumen();
-
-  const { progressPay2 } = useStorage();
-  const { quote, loadingQuote, quoteError, fetchQuote } = useCheckoutQuote();
+  } = useResumen(quote.productSubtotal);
   const {
     valid: deliveryValid,
     issues: deliveryIssues,
@@ -114,7 +112,9 @@ const Resumen = () => {
     if (productsToShow?.length && progressPay2?.dataPurchase) {
       fetchQuote(
         productsToShow,
-        progressPay2.dataPurchase as Record<string, unknown>,
+        getApiDataPurchase(
+          progressPay2.dataPurchase as Record<string, unknown>,
+        ),
       );
     }
   }, [productsToShow, progressPay2?.dataPurchase, fetchQuote]);

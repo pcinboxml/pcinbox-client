@@ -23,6 +23,8 @@ import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
 import { CartUIProvider } from "./components/cart/useCart";
 import { ModalCart } from "./components/cart/Cart";
 import ClientPortal from "./components/UI/ClientPortal/ClientPortal";
+import { parseCartSummary } from "./utils/cartSummary";
+import { persistCartLineRefs } from "./utils/checkoutPersistence";
 
 export default function AppWrapper({
   children,
@@ -46,6 +48,7 @@ export default function AppWrapper({
     dataCart,
     setDataCart,
     setBuyNowProduct,
+    setCartSummary,
     //setDataProducts,
     setDataFavorites,
     socketServer,
@@ -55,15 +58,28 @@ export default function AppWrapper({
 
   const { clearCheckoutState } = useStorage();
 
-  // Espejo del carrito autenticado en localStorage (solo escritura, sin re-hidratar).
+  // Solo referencias de línea (sin precios) para recuperación de UI.
   useEffect(() => {
-    if (hasToken && Array.isArray(dataCart)) {
-      localStorage.setItem(
-        CHECKOUT_STORAGE_KEYS.DATA_CART,
-        JSON.stringify(dataCart),
-      );
+    if (hasToken && Array.isArray(dataCart) && dataCart.length > 0) {
+      persistCartLineRefs(dataCart);
     }
   }, [dataCart, hasToken]);
+
+  useEffect(() => {
+    if (!hasToken) return;
+
+    (async () => {
+      try {
+        const resp = await requestGet("/cart/getCart", true);
+        if (resp?.status === 200) {
+          setDataCart(resp.data.data);
+          setCartSummary(parseCartSummary(resp.data));
+        }
+      } catch {
+        // ignore
+      }
+    })();
+  }, [hasToken, requestGet, setCartSummary, setDataCart]);
 
   useEffect(() => {
     if (!socketPagos.current) return;
@@ -150,21 +166,20 @@ export default function AppWrapper({
       });
     };
 
-    const handleUpdateCart = (dataSocketCart: any) => {
-      setDataCart((prevCart) => {
-        return prevCart.map((item) => {
-          const match =
-            Number(item.idProduct) === Number(dataSocketCart?.idProduct);
+    const refreshCartFromServer = async () => {
+      try {
+        const resp = await requestGet("/cart/getCart", true);
+        if (resp?.status === 200) {
+          setDataCart(resp.data.data);
+          setCartSummary(parseCartSummary(resp.data));
+        }
+      } catch {
+        // ignore
+      }
+    };
 
-          return match
-            ? {
-                ...item,
-                stock: Number(dataSocketCart?.stock),
-                price: Number(dataSocketCart?.price).toString(),
-              }
-            : item;
-        });
-      });
+    const handleUpdateCart = (_dataSocketCart: any) => {
+      refreshCartFromServer();
     };
 
     const handlerUpdateProductComponent = (dataSocket: ProductI) => {

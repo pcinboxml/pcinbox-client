@@ -11,6 +11,12 @@ import useService from "../services/useService";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
 import { Carousel } from "react-responsive-carousel";
 import ProductI from "../interfaces/products/product.interface";
+import {
+  getAverageRating,
+  getReviewsCount,
+  getStarCount,
+  getStarPercentage,
+} from "../utils/productRating";
 import BranchSelector from "../components/branchSelector/BranchSelector";
 import styles from "./favorites.module.css";
 import useAuthGuard from "../hooks/useAuthGuard";
@@ -59,49 +65,12 @@ const Favorites = () => {
   ];
 
   const calcPorcentaje = (
-    reviews: {
-      idReview: string;
-      productId: string;
-      rating: number;
-      title: string;
-      description: string;
-      date: string;
-      reviewerName: string;
-    }[],
-    dataProducts: ProductI[],
-    progressRating: any,
-    idProduct: number,
-  ) => {
-    const ratingCount = reviews?.reduce((acc, item) => {
-      if (item.rating === progressRating.rating) {
-        return acc + 1;
-      }
-      return acc;
-    }, 0);
-
-    const totalRatingCount = dataProducts.reduce((acc, item) => {
-      if (item.reviews) {
-        return (
-          acc +
-          item.reviews.filter(
-            (r) =>
-              r.rating === progressRating.rating &&
-              item.idProduct == String(idProduct),
-          ).length
-        );
-      } else {
-        return 0;
-      }
-    }, 0);
-
-    const percentage =
-      totalRatingCount > 0 ? (ratingCount / totalRatingCount) * 100 : 0;
-
-    return {
-      percentage,
-      rating: progressRating.rating,
-    };
-  };
+    product: ProductI,
+    progressRating: { rating: number },
+  ) => ({
+    percentage: getStarPercentage(product, progressRating.rating),
+    rating: progressRating.rating,
+  });
 
   if (isAuthenticated === null) {
     return <AccountLoading label="Verificando sesión..." />;
@@ -187,15 +156,9 @@ const Favorites = () => {
                         </div>
 
                         {(() => {
-                          const reviews = favorite?.products?.reviews || [];
-                          const promedioRating =
-                            reviews.length > 0
-                              ? reviews.reduce(
-                                  (sum: number, review: any) =>
-                                    sum + (review?.rating || 0),
-                                  0,
-                                ) / reviews.length
-                              : 0;
+                          const product = favorite?.products;
+                          const promedioRating = getAverageRating(product);
+                          const reviewsCount = getReviewsCount(product);
                           return (
                             <div className="container-rating flex gap-2">
                               <div className="rating">
@@ -222,7 +185,7 @@ const Favorites = () => {
                                             sx={{ color: "#BB3D4B" }}
                                           />
                                           <span className="text-[#666666] font-bold text-[18px] block mx-2">
-                                            {reviews.length.toLocaleString()}{" "}
+                                            {reviewsCount.toLocaleString()}{" "}
                                             Opiniones
                                           </span>
                                         </div>
@@ -253,11 +216,9 @@ const Favorites = () => {
                                                     >
                                                       <div
                                                         style={{
-                                                          width:                                                           calcPorcentaje(
-                                                            reviews,
-                                                            dataProducts,
+                                                          width: calcPorcentaje(
+                                                            product!,
                                                             progressRating,
-                                                            favorite.productId,
                                                           ).percentage,
                                                           height: "15px",
                                                           top: "0",
@@ -271,10 +232,8 @@ const Favorites = () => {
                                                     <div className="text-[15px] text-[#606060] font-bold mx-2">
                                                       {
                                                         calcPorcentaje(
-                                                          reviews,
-                                                          dataProducts,
+                                                          product!,
                                                           progressRating,
-                                                          favorite.productId,
                                                         ).rating
                                                       }
                                                     </div>
@@ -287,13 +246,9 @@ const Favorites = () => {
                                                     <div>
                                                       <span className="text-[#ccc] text-[13px] mx-1">
                                                         (
-                                                        {reviews.reduce(
-                                                          (acc: number, item: any) =>
-                                                            item?.rating ===
-                                                            progressRating.rating
-                                                              ? acc + 1
-                                                              : acc,
-                                                          0,
+                                                        {getStarCount(
+                                                          product,
+                                                          progressRating.rating,
                                                         )}
                                                         )
                                                       </span>
@@ -324,7 +279,7 @@ const Favorites = () => {
                                             }}
                                           >
                                             Ver todas las (
-                                            {reviews.length.toLocaleString()})
+                                            {reviewsCount.toLocaleString()})
                                             opiniones
                                           </a>
                                         </div>
@@ -347,14 +302,7 @@ const Favorites = () => {
                                   </div>
                                 </StyledTooltip>
                                 <a style={{ marginLeft: "5px" }}>
-                                  {reviews
-                                    .filter(
-                                      (itemF: any) =>
-                                        itemF?.productId ==
-                                        favorite?.products?.idProduct,
-                                    )
-                                    .length.toLocaleString()}{" "}
-                                  opiniones
+                                  {reviewsCount.toLocaleString()} opiniones
                                 </a>
                               </div>
                             </div>

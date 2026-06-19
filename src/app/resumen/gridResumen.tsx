@@ -75,7 +75,13 @@ const getBranchDisplayName = (branch: any) => {
   return name; // Valor por defecto final
 };
 
-const GridResumen = ({ isSmallScreen }: { isSmallScreen: boolean }) => {
+const GridResumen = ({
+  isSmallScreen,
+  productSubtotal,
+}: {
+  isSmallScreen: boolean;
+  productSubtotal?: number;
+}) => {
   const { formatCurrency } = useService();
   // El hook useStorage no se usaba en la lógica final, se puede omitir si no es necesario.
   // const { checkoutMode } = useStorage();
@@ -95,7 +101,7 @@ const GridResumen = ({ isSmallScreen }: { isSmallScreen: boolean }) => {
         sucursal: itemCart.product_stock,
         storeId: Number(itemCart?.storeId),
         // 'price' ahora es el precio total por línea de producto (precio unitario * cantidad)
-        price: Number(itemCart.price) * Number(itemCart.quantity),
+        price: Number(itemCart.lineTotal ?? itemCart.price),
       }))
     : [];
 
@@ -177,13 +183,7 @@ const GridResumen = ({ isSmallScreen }: { isSmallScreen: boolean }) => {
   // --- Corrección de la lógica de cálculo ---
 
   // 1. Subtotal: Suma de los precios totales de cada línea (ya incluye cantidad)
-  const subtotal = rows.reduce((sum, row) => sum + row.price, 0);
-
-  // 2. IVA total (16% del subtotal)
-  //const totalIVA = subtotal * 0.16;
-
-  // 3. Total a pagar (subtotal + IVA)
-  //const totalPagar = subtotal + totalIVA;
+  const subtotal = productSubtotal ?? 0;
   const totalPagar = subtotal;
 
   return {

@@ -73,11 +73,12 @@ const NavbarResponsive = () => {
     dataFavorites,
     dataCategories,
     totalFavorites,
+    cartSummary,
   } = useTheContext();
 
-  const [totalItems, setTotalItems] = useState<number>(0);
+  const totalItems = cartSummary.itemCount;
   const { onMouseEnterCart, onMouseLeaveCart, openCart, toggleCart } = useCart();
-  // const { totalPrice } = useService();
+  const { totalPrice } = useService();
   const { data: session, status } = useSession();
   const { getPhotoUser } = usePerfil();
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
@@ -131,13 +132,6 @@ const NavbarResponsive = () => {
   }, [hasToken]);
 
   useEffect(() => {
-    const total = dataCart
-      .filter((item) => Number(item.stock) !== 0)
-      .reduce((acc, item) => acc + Number(item.quantity), 0);
-    setTotalItems(total);
-  }, [dataCart, dataCartStorege]);
-
-  useEffect(() => {
     setSearchOpen(false);
     setIsFocusedSearch(false);
   }, [pathname]);
@@ -146,17 +140,6 @@ const NavbarResponsive = () => {
     setMobileMenuOpen(false);
     setMobileView("main");
   };
-
-  const totalPrice = useMemo(() => {
-    const total = dataCart
-      ? dataCart
-        .filter((itemF) => itemF.stock != 0)
-        .map((item) => Number(item.price) * item.quantity)
-        .reduce((sum, current) => sum + current, 0)
-      : 0;
-
-    return Math.round((total + Number.EPSILON) * 100) / 100;
-  }, [dataCart, dataCartStorege]);
 
   return (
     <>

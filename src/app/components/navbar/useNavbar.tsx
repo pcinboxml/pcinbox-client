@@ -1,14 +1,15 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { useRef, useState } from "react";
+import { parseCartSummary } from "@/app/utils/cartSummary";
 
 const useNavbar = () => {
   const [navRefResponsive, setNavRefResponsive] = useState(false);
   const { requestGet } = useService();
   const navRef = useRef<HTMLDivElement>(null);
-  const { hasToken, showProductsMenu, setShowProductsMenu, setDataCart } =
+  const { hasToken, showProductsMenu, setShowProductsMenu, setDataCart, setCartSummary } =
     useTheContext();
 
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
@@ -48,6 +49,7 @@ const useNavbar = () => {
       if (resp && resp.status == 200) {
         const data = await resp.data;
         setDataCart(data.data);
+        setCartSummary(parseCartSummary(data));
       }
     } catch (error: any) {}
   };

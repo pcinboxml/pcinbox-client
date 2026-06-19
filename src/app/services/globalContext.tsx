@@ -23,6 +23,7 @@ import useService from "./useService";
 import useProveedores from "./proveedores/useProveedores";
 import { ProviderBranchI } from "../interfaces/branches/branch.interface";
 import { usePathname } from "next/navigation";
+import { CartSummary, EMPTY_CART_SUMMARY } from "../utils/cartSummary";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -59,6 +60,8 @@ interface ContextProps {
   setBuyNowProduct: Dispatch<SetStateAction<ProductI | null>>;
   priceCart: number;
   setPriceCart: Dispatch<SetStateAction<number>>;
+  cartSummary: CartSummary;
+  setCartSummary: Dispatch<SetStateAction<CartSummary>>;
   hasToken: boolean | null;
   setHasToken: Dispatch<SetStateAction<boolean | null>>;
   dataNotification: NotificationData;
@@ -137,6 +140,8 @@ const CreateContext = createContext<ContextProps>({
   setBuyNowProduct: () => {},
   priceCart: 0,
   setPriceCart: () => {},
+  cartSummary: EMPTY_CART_SUMMARY,
+  setCartSummary: () => {},
   hasToken: null,
   setHasToken: () => {},
   dataNotification: {
@@ -219,6 +224,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   const [buyNowProduct, setBuyNowProduct] = useState<ProductI | null>(null);
   const [dataFavorites, setDataFavorites] = useState<FavoritesI[]>([]);
   const [priceCart, setPriceCart] = useState<number>(0);
+  const [cartSummary, setCartSummary] = useState<CartSummary>(EMPTY_CART_SUMMARY);
   const [dataNotification, setDataNotification] = useState<NotificationData>({
     open: false,
     handleClose: () => {},
@@ -390,6 +396,8 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         setDataCart,
         priceCart,
         setPriceCart,
+        cartSummary,
+        setCartSummary,
         hasToken,
         setHasToken,
         dataNotification,

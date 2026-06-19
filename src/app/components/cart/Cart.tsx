@@ -100,7 +100,7 @@ function useCartAnchorPosition(isOpen: boolean, panelWidth: number) {
 }
 
 export const ModalCart = () => {
-  const { dataCart, setDataCart } = useTheContext();
+  const { dataCart, setDataCart, cartSummary } = useTheContext();
   const {
     resetCheckoutProgress,
     handleWriteStorageDataCart,
@@ -121,8 +121,7 @@ export const ModalCart = () => {
   const { isDesktop, isMobile } = useViewport();
   const anchorPosition = useCartAnchorPosition(showDivCart, CART_PANEL_WIDTH_PX);
 
-  const itemCount =
-    dataCart?.filter((item) => Number(item.stock) !== 0).length ?? 0;
+  const itemCount = cartSummary.itemCount;
 
   useEffect(() => {
     if (!showDivCart || typeof document === "undefined") return;

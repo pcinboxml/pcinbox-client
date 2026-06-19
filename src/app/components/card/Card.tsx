@@ -7,9 +7,14 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import useCard from "./useCard";
 import { Carousel } from "react-responsive-carousel";
 import { Box, Tooltip, styled } from "@mui/material";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { getTopFeatures } from "./featureIcons";
+import {
+  getAverageRating,
+  getReviewsCount,
+  getStarCount,
+} from "@/app/utils/productRating";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip
@@ -45,24 +50,14 @@ const Card = ({ product }: { product: ProductI }) => {
     ratingProgress,
   } = useCard();
 
-  const reviews = product.reviews ?? [];
-  const reviewsCount = product.reviewsCount ?? reviews.length;
+  const reviewsCount = getReviewsCount(product);
+  const ratingTotal = getAverageRating(product);
 
   const goToReviews = () => {
     if (!product.idProduct) return;
     setOpenTooltip(false);
     onRouterLink(`/review?idProduct=${product.idProduct}`);
   };
-
-  const ratingTotal = useMemo(() => {
-    if (product.averageRating !== undefined) return product.averageRating;
-    const promedio =
-      reviews.length > 0
-        ? reviews.reduce((sum, review) => sum + review.rating, 0) /
-          reviews.length
-        : 0;
-    return promedio;
-  }, [product, reviews]);
 
   return (
     <div className="mi-card border">
@@ -210,12 +205,7 @@ const Card = ({ product }: { product: ProductI }) => {
                                 (
                                  {product.starCounts !== undefined
                                    ? product.starCounts[String(progressRating.rating)] ?? 0
-                                   : reviews.reduce((acc, item) => {
-                                       if (item.rating === progressRating.rating) {
-                                         return acc + 1;
-                                       }
-                                       return acc;
-                                     }, 0)}
+                                   : getStarCount(product, progressRating.rating)}
                                 )
                               </span>
                             </div>

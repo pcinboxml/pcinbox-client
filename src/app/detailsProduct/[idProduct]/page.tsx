@@ -16,6 +16,7 @@ import {
   MdChevronRight,
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
+import { getAverageRating, getReviewsCount } from "../../utils/productRating";
 import { Alert, Box, Modal, Rating } from "@mui/material";
 import { useParams } from "next/navigation";
 import ReactPlayer from "react-player";
@@ -295,7 +296,7 @@ const DetailsProduct = () => {
           : "out";
 
   const REVIEWS_PER_PAGE = 4;
-  const totalReviews = dataProduct?.reviews?.length || 0;
+  const totalReviews = getReviewsCount(dataProduct);
   const totalReviewsPages = Math.ceil(totalReviews / REVIEWS_PER_PAGE);
 
   const sortedReviews = dataProduct?.reviews
@@ -669,7 +670,7 @@ const DetailsProduct = () => {
                     sx={{ color: "#BB3D4B", my: 1 }}
                   />
                   <span className="dp-total-reviews-text">
-                    {(dataProduct?.reviewsCount || dataProduct?.reviews?.length || 0).toLocaleString()} opiniones de clientes
+                    {getReviewsCount(dataProduct).toLocaleString()} opiniones de clientes
                   </span>
                 </div>
 

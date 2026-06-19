@@ -6,6 +6,8 @@ import { MdAutorenew, MdShoppingCart, MdStar } from "react-icons/md";
 import dynamic from "next/dynamic";
 import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import { useTheContext } from "@/app/services/globalContext";
+import { getReviewsCount } from "@/app/utils/productRating";
+import { getAverageRating } from "@/app/utils/productRating";
 import useService from "@/app/services/useService";
 import { Carousel } from "react-responsive-carousel";
 
@@ -118,11 +120,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   if (error) return <div>Error: {error}</div>;
   if (!product) return <div>Cargando producto...</div>;
 
-  const promedioRating =
-    product.reviews && product.reviews.length > 0
-      ? product.reviews.reduce((sum: number, r: any) => sum + r.rating, 0) /
-      product.reviews.length
-      : 0;
+  const promedioRating = getAverageRating(product);
 
   const Rating = ({ value }: { value: number }) => (
     <div className="flex">
@@ -386,7 +384,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             <span>SKU: {product.sku}</span> | <span>UPC: {product.upc}</span>
             <div className="flex items-center gap-2">
               <Rating value={promedioRating} />
-              <span>{product.reviews?.length || 0} opiniones</span>
+              <span>{getReviewsCount(product).toLocaleString()} opiniones</span>
             </div>
             <div className="my-2">
               <span className="text-xl font-bold">

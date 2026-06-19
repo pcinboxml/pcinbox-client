@@ -23,6 +23,12 @@ import { usePaginationScroll } from "../components/pagination/usePaginationScrol
 
 const SEARCH_RESULTS_ANCHOR = "search-category-results";
 import ProductI from "../interfaces/products/product.interface";
+import {
+  getAverageRating,
+  getReviewsCount,
+  getStarCount,
+  getStarPercentage,
+} from "../utils/productRating";
 import { useTheContext } from "../services/globalContext";
 import BranchSelector from "../components/branchSelector/BranchSelector";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
@@ -536,30 +542,12 @@ const SearchCategoryContent = () => {
 
   const calcPorcentaje = (
     product: ProductI,
-    dataProducts: ProductI[],
-    progressRating: any,
-  ) => {
-    const ratingCount = product.reviews.reduce((acc, item) => {
-      if (item.rating === progressRating.rating) return acc + 1;
-      return acc;
-    }, 0);
-    const totalRatingCount = dataProducts.reduce((acc, item) => {
-      if (item.reviews) {
-        return (
-          acc +
-          item.reviews.filter(
-            (r) =>
-              r.rating === progressRating.rating &&
-              item.idProduct == product.idProduct,
-          ).length
-        );
-      }
-      return 0;
-    }, 0);
-    const percentage =
-      totalRatingCount > 0 ? (ratingCount / totalRatingCount) * 100 : 0;
-    return { percentage, rating: progressRating.rating };
-  };
+    _dataProducts: ProductI[],
+    progressRating: { rating: number },
+  ) => ({
+    percentage: getStarPercentage(product, progressRating.rating),
+    rating: progressRating.rating,
+  });
 
   const hasSidebar =
     marcas && marcas?.length > 0 && (marcas as any)?.[0]?.idMarca != null;
@@ -1026,14 +1014,8 @@ const SearchCategoryContent = () => {
                           </div>
 
                           {(() => {
-                            const promedioRating =
-                              selectedProduct.reviews.length > 0
-                                ? selectedProduct.reviews.reduce(
-                                    (sum: any, review: any) =>
-                                      sum + review.rating,
-                                    0,
-                                  ) / selectedProduct.reviews.length
-                                : 0;
+                            const promedioRating = getAverageRating(selectedProduct);
+                            const reviewsCount = getReviewsCount(selectedProduct);
                             return (
                               <div
                                 style={{
@@ -1052,7 +1034,7 @@ const SearchCategoryContent = () => {
                                   sx={{ color: "#BB3D4B" }}
                                 />
                                 <a style={{ marginLeft: 5, whiteSpace: "nowrap" }}>
-                                  {selectedProduct.reviews.length.toLocaleString()} opiniones
+                                  {reviewsCount.toLocaleString()} opiniones
                                 </a>
                               </div>
                             );
@@ -1530,14 +1512,8 @@ const SearchCategoryContent = () => {
                             <div className={styles.squareSkuRating}>
                               <span className={styles.squareSku}>SKU: {item.sku}</span>
                               {(() => {
-                                const promedioRating =
-                                  item.reviews.length > 0
-                                    ? item.reviews.reduce(
-                                      (sum: any, review: any) =>
-                                        sum + review.rating,
-                                      0,
-                                    ) / item.reviews.length
-                                    : 0;
+                                const promedioRating = getAverageRating(item);
+                                const reviewsCount = getReviewsCount(item);
                                 return (
                                   <div className={styles.squareRatingRow}>
                                     <Rating
@@ -1549,7 +1525,7 @@ const SearchCategoryContent = () => {
                                       sx={{ color: "#BB3D4B" }}
                                     />
                                     <span className={styles.squareReviewCount}>
-                                      ({item.reviews.length})
+                                      ({reviewsCount.toLocaleString()})
                                     </span>
                                   </div>
                                 );
@@ -1793,14 +1769,8 @@ const SearchCategoryContent = () => {
                                 </div>
 
                                 {(() => {
-                                  const promedioRating =
-                                    item.reviews.length > 0
-                                      ? item.reviews.reduce(
-                                        (sum: any, review: any) =>
-                                          sum + review.rating,
-                                        0,
-                                      ) / item.reviews.length
-                                      : 0;
+                                  const promedioRating = getAverageRating(item);
+                                  const reviewsCount = getReviewsCount(item);
                                   return (
                                     <div
                                       style={{
@@ -1849,7 +1819,7 @@ const SearchCategoryContent = () => {
                                                       marginLeft: 8,
                                                     }}
                                                   >
-                                                    {item.reviews.length.toLocaleString()}{" "}
+                                                    {reviewsCount.toLocaleString()}{" "}
                                                     Opiniones
                                                   </span>
                                                 </div>
@@ -1923,19 +1893,9 @@ const SearchCategoryContent = () => {
                                                           }}
                                                         >
                                                           (
-                                                          {item.reviews.reduce(
-                                                            (
-                                                              acc: any,
-                                                              r: any,
-                                                            ) => {
-                                                              if (
-                                                                r.rating ===
-                                                                progressRating.rating
-                                                              )
-                                                                return acc + 1;
-                                                              return acc;
-                                                            },
-                                                            0,
+                                                          {getStarCount(
+                                                            item,
+                                                            progressRating.rating,
                                                           )}
                                                           )
                                                         </span>
@@ -1964,7 +1924,7 @@ const SearchCategoryContent = () => {
                                                     }}
                                                   >
                                                     Ver todas las (
-                                                    {item.reviews.length.toLocaleString()}
+                                                    {reviewsCount.toLocaleString()}
                                                     ) opiniones
                                                   </a>
                                                 </div>
@@ -1999,7 +1959,7 @@ const SearchCategoryContent = () => {
                                             whiteSpace: "nowrap",
                                           }}
                                         >
-                                          {item.reviews.length.toLocaleString()}{" "}
+                                          {reviewsCount.toLocaleString()}{" "}
                                           opiniones
                                         </a>
                                       </div>
