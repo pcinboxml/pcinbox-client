@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import useService from "../services/useService";
+import useStorage from "../services/useStorage";
+import useCartSync from "../hooks/useCartSync";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -16,7 +18,9 @@ const useResultSearchCategory = () => {
     Record<any, boolean>
   >({});
   const { requestPost } = useService();
-  const { setDataCart, dataCart, hasToken, setDataModal } = useTheContext();
+  const { handleWriteStorageDataCart } = useStorage();
+  const { refreshCartFromServer } = useCartSync();
+  const { dataCart, hasToken, setDataModal } = useTheContext();
 
   const [page, setPage] = useState<number>(1);
   const prevPageRef = useRef(page);
@@ -149,68 +153,24 @@ const useResultSearchCategory = () => {
       const resp = await requestPost(
         {
           idProduct: Number(productProp?.idProduct),
-          //  product: productProp,
-          quantity: 1,
-          price: productProp.price,
+          quantity: productInCart
+            ? Number(productInCart.quantity) + 1
+            : 1,
+          storeId: productProp.storeId ?? null,
           isDetails: false,
+          quantityMode: "set",
         },
         "/cart/addProduct",
       );
 
-      // Terminar loading
       setLoadingAddProductCar((prev) => ({
         ...prev,
         [productProp.idProduct]: false,
       }));
 
       if (resp.status === 200) {
-        setDataCart((prevCart) => {
-          if (productInCart) {
-            // Incrementar quantity pero sin superar el stock
-            return prevCart.map((item) =>
-              Number(item.idProduct) === Number(productProp.idProduct)
-                ? {
-                  ...item,
-                  quantity: Math.min(
-                    (Number(item.quantity) || 0) + 1,
-                    Number(productProp.stock) || 0,
-                  ),
-                }
-                : item,
-            );
-          } else {
-            // Agregar nuevo producto al carrito
-            return [
-              ...prevCart,
-              {
-                categoryId: productProp.categoryId,
-                createdAt: productProp.createdAt,
-                description: productProp.description,
-                idProduct: productProp.idProduct,
-                imageUrl:
-                  productProp.imageUrl || (productProp as any).image_url,
-                name: productProp.name,
-                price: productProp.price,
-                providerId: productProp.providerId,
-                stock: productProp.stock,
-                rating: productProp.rating,
-                reviews: productProp.reviews,
-                sku: productProp.sku,
-                quantity: 1, // cantidad inicial
-                isPC: productProp?.isPC,
-                isPc: productProp?.isPc,
-                caracteristicas: productProp?.caracteristicas,
-                height: productProp?.height,
-                idProductExt: productProp?.idProductExt,
-                largo: productProp?.largo,
-                storeId: productProp?.storeId,
-                upc: productProp?.upc,
-                width: productProp?.width,
-                product_stock: productProp?.product_stock,
-              },
-            ];
-          }
-        });
+        const items = await refreshCartFromServer();
+        if (items) handleWriteStorageDataCart(items);
       }
     } catch (error) {
       setLoadingAddProductCar((prev) => ({

@@ -44,6 +44,8 @@ interface ModalData {
   cancelLabel?: string;
 }
 
+export type { ModalData };
+
 interface NotificationData {
   open: boolean;
   handleClose: () => void;

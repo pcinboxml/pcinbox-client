@@ -1,4 +1,6 @@
 export type DeliveryGroup = {
+  /** Clave del grupo tal como la devuelve el backend (preferida). */
+  groupKey?: string;
   storeId?: string | number | null;
   providerId: number;
 };
@@ -8,8 +10,38 @@ export type DataPurchaseEntry = {
   idAddress: number | null;
   /** Flag: el servidor calcula el monto real del seguro */
   seguroEnvio: boolean;
-  costoSeguroEnvio: number;
 };
+
+const HOME_DELIVERY_METHODS = new Set([
+  "envioLeon",
+  "paqueteexpress",
+  "estafeta",
+]);
+
+/** Misma regla que buildGroupKey en server-pasarela-de-pagos/paymentValidation.ts */
+export function buildDeliveryGroupKey(
+  storeId?: string | number | null,
+  providerId?: string | number | null,
+): string {
+  const normalizedStoreId =
+    storeId == null || storeId === "" || String(storeId) === "null"
+      ? "null"
+      : String(storeId);
+
+  return `${normalizedStoreId}-${Number(providerId)}`;
+}
+
+export function resolvePurchaseAddressId(
+  value: unknown,
+): number | null {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export function shippingMethodNeedsAddress(method: string): boolean {
+  return HOME_DELIVERY_METHODS.has(method);
+}
 
 /**
  * Construye una entrada de dataPurchase sin montos de envío del cliente.
@@ -27,9 +59,8 @@ export function buildDataPurchaseEntry(
 
   return {
     shipping_method: shippingMethod,
-    idAddress: idAddress ? Number(idAddress) : null,
+    idAddress: resolvePurchaseAddressId(idAddress),
     seguroEnvio: wantsInsurance,
-    costoSeguroEnvio: wantsInsurance ? 1 : 0,
   };
 }
 
@@ -42,7 +73,9 @@ export function buildDataPurchase(
   const dataPurchase: Record<string, DataPurchaseEntry> = {};
 
   for (const group of groups) {
-    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+    const groupKey =
+      group.groupKey ??
+      buildDeliveryGroupKey(group.storeId, group.providerId);
     const shippingMethod = optionEnvio[groupKey];
 
     if (!shippingMethod) continue;
@@ -64,4 +97,22 @@ export function isAllSucursalDelivery(
   return Object.values(dataPurchase).every(
     (entry: any) => entry?.shipping_method === "sucursal",
   );
+}
+
+/** Mostrar línea de envío en resumen solo si hay método distinto a sucursal o costo > 0. */
+export function shouldShowShippingOnSummary(
+  dataPurchase: Record<string, DataPurchaseEntry | unknown> | undefined,
+  shippingTotal = 0,
+  insuranceTotal = 0,
+): boolean {
+  if (shippingTotal + insuranceTotal > 0) return true;
+  if (!dataPurchase || Object.keys(dataPurchase).length === 0) return false;
+
+  const methods = Object.values(dataPurchase)
+    .map((entry: any) => entry?.shipping_method)
+    .filter(Boolean);
+
+  if (methods.length === 0) return false;
+
+  return !methods.every((method) => method === "sucursal");
 }

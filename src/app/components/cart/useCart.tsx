@@ -4,6 +4,8 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useStorage from "@/app/services/useStorage";
+import useCartSync from "@/app/hooks/useCartSync";
+import { resetCartSummary } from "@/app/utils/cartSync";
 import {
   createContext,
   useCallback,
@@ -46,8 +48,9 @@ type CartUIContextValue = {
 const CartUIContext = createContext<CartUIContextValue | null>(null);
 
 function useCartState(): CartUIContextValue {
-  const { setDataCart, setDataModal, hasToken } = useTheContext();
+  const { setDataCart, setDataModal, hasToken, setCartSummary } = useTheContext();
   const { requestPost } = useService();
+  const { refreshCartFromServer } = useCartSync();
   const {
     handleWriteStorageDataCart,
     handleRemoveStorageDataCart,
@@ -109,12 +112,12 @@ function useCartState(): CartUIContextValue {
     }, CART_LEAVE_DELAY_MS);
   }, [cancelLeaveTimer, cartInteractionMode]);
 
-  const syncCartAfterRemove = (remaining: ProductI[]) => {
-    setDataCart(remaining);
+  const syncCartAfterRemove = async (remaining: ProductI[]) => {
     if (remaining.length === 0) {
       handleRemoveStorageDataCart();
+      resetCartSummary(setCartSummary);
     } else {
-      handleWriteStorageDataCart(remaining);
+      await refreshCartFromServer();
     }
   };
 
@@ -130,13 +133,16 @@ function useCartState(): CartUIContextValue {
     if (hasToken) {
       try {
         const resp = await requestPost(
-          { idProduct: productProp.idProduct },
+          {
+            idProduct: productProp.idProduct,
+            storeId: productProp.storeId ?? null,
+          },
           "/cart/removeProduct",
         );
 
         if (resp && resp.status === 200) {
           const removeProduct = dataCartProp.filter((item) => !matchesItem(item));
-          syncCartAfterRemove(removeProduct);
+          await syncCartAfterRemove(removeProduct);
           if (removeProduct.length === 0) {
             onCloseCart?.();
           }
@@ -155,35 +161,39 @@ function useCartState(): CartUIContextValue {
     }
 
     const removeProductStorage = dataCartProp.filter((item) => !matchesItem(item));
-    syncCartAfterRemove(removeProductStorage);
+    if (removeProductStorage.length === 0) {
+      handleRemoveStorageDataCart();
+      resetCartSummary(setCartSummary);
+    } else {
+      handleWriteStorageDataCart(removeProductStorage);
+    }
     if (removeProductStorage.length === 0) {
       onCloseCart?.();
     }
   };
 
   const addProductFromStorage = async () => {
-    const { CHECKOUT_STORAGE_KEYS } = await import("../../utils/checkoutStorage");
-    const legacy = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
-    const storage =
-      legacy || localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
+    const pending = (
+      await import("../../utils/cartSync")
+    ).readPendingLocalCartRefs();
 
-    if (!storage) return;
+    if (pending.length === 0) return;
 
     try {
-      const parsed = JSON.parse(storage);
-      if (!Array.isArray(parsed) || parsed.length === 0) return;
-
       const getStatus = await requestPost(
-        { dataCart: parsed },
+        { dataCart: pending },
         "/cart/addProductFromStorage",
+        { silent: true },
       );
 
       if (getStatus?.status === 200) {
-        localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
-        handleWriteStorageDataCart(parsed);
+        (
+          await import("../../utils/cartSync")
+        ).clearPendingLocalCartRefs();
+        await refreshCartFromServer({ silent: true });
       }
     } catch {
-      // Sin sesión o error de red: el carrito local se conserva
+      // Sin sesión o error de red
     }
   };
 
@@ -201,6 +211,8 @@ function useCartState(): CartUIContextValue {
 
         if (resp?.status === 200) {
           clearCheckoutState();
+          handleRemoveStorageDataCart();
+          resetCartSummary(setCartSummary);
           onCloseCart?.();
         }
       } catch {
@@ -219,6 +231,8 @@ function useCartState(): CartUIContextValue {
     }
 
     clearCheckoutState();
+    handleRemoveStorageDataCart();
+    resetCartSummary(setCartSummary);
     onCloseCart?.();
   };
 

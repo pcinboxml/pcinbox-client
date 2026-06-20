@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
 import {
@@ -12,26 +12,28 @@ import {
   safeParseJson,
   startBuyNowFlow,
   startCartCheckoutFlow,
-  persistCartProducts,
   type CheckoutMode,
   type ClearCheckoutOptions,
 } from "../utils/checkoutStorage";
 import {
   persistSanitizedProgressPay2,
-  persistCartLineRefs,
   readBuyNowRefFromStorage,
 } from "../utils/checkoutPersistence";
 import {
   sanitizeProgressPay2,
   type StoredProgressPay2,
 } from "../utils/checkoutSanitize";
+import { resetCartSummary } from "../utils/cartSync";
 import useProveedores from "./proveedores/useProveedores";
+import { normalizeProductFromApi } from "../utils/jsonSafe";
 import {
   invalidateDeliveryAfterCartChange,
   isActiveCheckoutBeyondDelivery,
   hasDeliveryRelevantCartChange,
+  detectCartSnapshotChanges,
   normalizeProductsSnapshot,
 } from "../utils/checkoutValidation";
+import { syncCheckoutProductsSnapshot } from "../utils/checkoutStorage";
 
 interface progressPayI {
   optionSend: {
@@ -50,7 +52,7 @@ interface progressPayI {
 interface progressPayI2 extends StoredProgressPay2 {}
 
 const useStorage = () => {
-  const { setDataCart, setBuyNowProduct } = useTheContext();
+  const { setDataCart, setBuyNowProduct, setCartSummary } = useTheContext();
   const { requestGetProveedor } = useProveedores();
   const [dataCartStorege, setDataCartStorege] = useState<ProductI[]>([]);
   const [checkoutMode, setCheckoutMode] = useState<CheckoutMode>("cart");
@@ -58,6 +60,14 @@ const useStorage = () => {
   const [progressPay, setProgressPay] = useState<progressPayI>(DEFAULT_PROGRESS_PAY);
   const [progressPay2, setProgressPay2] =
     useState<progressPayI2>(DEFAULT_PROGRESS_PAY2);
+
+  const requestGetProveedorRef = useRef(requestGetProveedor);
+  const setBuyNowProductRef = useRef(setBuyNowProduct);
+
+  useEffect(() => {
+    requestGetProveedorRef.current = requestGetProveedor;
+    setBuyNowProductRef.current = setBuyNowProduct;
+  });
 
   useEffect(() => {
     try {
@@ -95,23 +105,26 @@ const useStorage = () => {
     if (mode === "buy_now" && buyNowRef) {
       (async () => {
         try {
-          const resp = await requestGetProveedor(
+          const resp = await requestGetProveedorRef.current(
             `/getProduct/${buyNowRef.idProduct}`,
           );
           const product = resp?.data?.data;
           if (product) {
-            setBuyNowProduct({
-              ...product,
-              quantity: buyNowRef.quantity,
-              storeId: buyNowRef.storeId ?? product.storeId,
-            });
+            setBuyNowProductRef.current(
+              normalizeProductFromApi({
+                ...product,
+                quantity: buyNowRef.quantity,
+                storeId: buyNowRef.storeId ?? product.storeId,
+              }),
+            );
           }
         } catch {
-          setBuyNowProduct(null);
+          setBuyNowProductRef.current(null);
         }
       })();
     }
-  }, [requestGetProveedor, setBuyNowProduct]);
+    // Hidratación de localStorage: solo al montar (evita bucle con requestGetProveedor).
+  }, []);
 
   const handleWriteStorageProgressPay = (obj: Partial<progressPayI>) => {
     const prevStorage = safeParseJson<progressPayI>(
@@ -134,11 +147,15 @@ const useStorage = () => {
     );
   };
 
-  const handleWriteStorageProgressPay2 = (obj: Partial<progressPayI2>) => {
+  const handleWriteStorageProgressPay2 = (obj: Partial<progressPayI2> & {
+    replaceDataPurchase?: boolean;
+  }) => {
     const updated = persistSanitizedProgressPay2({
       dataPurchase: obj.dataPurchase as Record<string, unknown> | undefined,
       pay: obj.pay,
       meta: obj.meta,
+      replaceDataPurchase:
+        obj.replaceDataPurchase ?? obj.dataPurchase !== undefined,
     });
     setProgressPay2(updated);
   };
@@ -148,7 +165,6 @@ const useStorage = () => {
     const nextSnapshot = normalizeProductsSnapshot(updatedCart);
 
     setDataCartStorege(updatedCart);
-    persistCartLineRefs(updatedCart);
     setDataCart(updatedCart);
 
     if (
@@ -159,12 +175,26 @@ const useStorage = () => {
       invalidateDeliveryAfterCartChange(updatedCart);
       setProgressPay2(DEFAULT_PROGRESS_PAY2);
       setProgressPay(DEFAULT_PROGRESS_PAY);
+    } else if (
+      isActiveCheckoutBeyondDelivery() &&
+      localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_MODE) === "cart" &&
+      detectCartSnapshotChanges(previousSnapshot, nextSnapshot)
+    ) {
+      syncCheckoutProductsSnapshot(
+        updatedCart.map((p) => ({
+          idProduct: p.idProduct,
+          quantity: Number(p.quantity),
+          storeId: p.storeId ?? null,
+          providerId: p.providerId ?? null,
+        })),
+      );
     }
   };
 
   const handleRemoveStorageDataCart = () => {
     setDataCartStorege([]);
     setDataCart([]);
+    resetCartSummary(setCartSummary);
     localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
     localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
   };

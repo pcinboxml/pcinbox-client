@@ -8,13 +8,14 @@ import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useResumen from "./useResumen";
 import { Alert, Checkbox, FormControlLabel } from "@mui/material";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./resumen.module.css";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
 import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
-import { getApiDataPurchase } from "../utils/checkoutPersistence";
+import { shouldShowShippingOnSummary } from "../utils/checkoutPurchase";
+import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -41,10 +42,17 @@ const Resumen = () => {
     valid: deliveryValid,
     issues: deliveryIssues,
     needsReconfigureDelivery,
-    groups: deliveryGroups,
+    dataPurchase: filteredDataPurchase,
+    loadingDelivery,
+    quoteRequestKey,
   } = useCheckoutDeliveryValidation();
 
   const costoTotalEnvio = quote.shippingTotal + quote.insuranceTotal;
+  const showShippingLine = shouldShowShippingOnSummary(
+    filteredDataPurchase,
+    quote.shippingTotal,
+    quote.insuranceTotal,
+  );
   const hasValidQuote =
     !quoteError && !loadingQuote && quote.grandTotal > 0;
   const canConfirmPayment =
@@ -108,16 +116,32 @@ const Resumen = () => {
   //   console.log(precio);
   // }, [dataCart]);
 
+  const lastQuoteKeyRef = useRef("");
+
   useEffect(() => {
-    if (productsToShow?.length && progressPay2?.dataPurchase) {
-      fetchQuote(
-        productsToShow,
-        getApiDataPurchase(
-          progressPay2.dataPurchase as Record<string, unknown>,
-        ),
-      );
+    if (
+      !productsToShow?.length ||
+      loadingDelivery ||
+      !deliveryValid ||
+      Object.keys(filteredDataPurchase).length === 0
+    ) {
+      return;
     }
-  }, [productsToShow, progressPay2?.dataPurchase, fetchQuote]);
+
+    if (lastQuoteKeyRef.current === quoteRequestKey) {
+      return;
+    }
+
+    lastQuoteKeyRef.current = quoteRequestKey;
+    fetchQuote(productsToShow, filteredDataPurchase);
+  }, [
+    quoteRequestKey,
+    deliveryValid,
+    loadingDelivery,
+    productsToShow,
+    filteredDataPurchase,
+    fetchQuote,
+  ]);
 
   return (
     <section>
@@ -156,8 +180,7 @@ const Resumen = () => {
 
             {needsReconfigureDelivery ? (
               <Alert severity="warning" className="mt-2">
-                Tu carrito cambió (otro proveedor, sucursal, producto o
-                cantidad). Debes volver a{" "}
+                Agregaste productos de otro proveedor o sucursal. Debes volver a{" "}
                 <button
                   type="button"
                   className="underline font-semibold"
@@ -201,28 +224,25 @@ const Resumen = () => {
               </Alert>
             ) : null}
 
-            {deliveryGroups.length > 1 && deliveryValid ? (
-              <Alert severity="info" className="mt-2">
-                Tu pedido incluye {deliveryGroups.length} grupos de entrega
-                (distintos proveedores o sucursales). Cada uno tiene su método
-                configurado correctamente.
-              </Alert>
-            ) : null}
-
             <div className="w-full mt-2 grid grid-cols-[4fr_1fr]">
               <div className="flex flex-col justify-center items-end pr-2 gap-2">
-                <span className="text-[#808080] text-sm">Envío: </span>
+                {showShippingLine ? (
+                  <span className="text-[#808080] text-sm">Envío: </span>
+                ) : null}
 
                 <span className="text-[#808080] text-sm">Tipo de pago:</span>
               </div>
 
               <div className="flex flex-col justify-end items-center gap-2">
-                <span className="text-[#808080] text-sm">
-                  {/* {formatCurrency(envio)} */}
-                  {productsToShow //Antes dataCart
-                    ? formatCurrency(Number(costoTotalEnvio))
-                    : null}
-                </span>
+                {showShippingLine ? (
+                  <span className="text-[#808080] text-sm">
+                    {productsToShow
+                      ? loadingQuote
+                        ? "Calculando..."
+                        : formatCurrency(Number(costoTotalEnvio))
+                      : null}
+                  </span>
+                ) : null}
 
                 <span className="text-[#808080] text-sm">
                   {progressPay2.pay?.name == "tarjeta_debito_credito"
@@ -287,31 +307,10 @@ const Resumen = () => {
                     className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
                     onClick={() => {
                       if (!hasToken) {
-                        setDataModal({
-                          isOpen: true,
-                          message:
-                            "Tu sesión expiró, debes iniciar sesión nuevamente.",
-                          title: "Sesión expirada",
-
-                          onClose: () => {
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            }));
-                          },
-
-                          onConfirm: async () => {
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            }));
-                          },
-
-                          type: "info",
-                        });
-                      } else {
-                        handleCreateOrder();
+                        openSessionExpiredModal(setDataModal);
+                        return;
                       }
+                      handleCreateOrder();
                     }}
                   >
                     {loadingCreateOrder ? (

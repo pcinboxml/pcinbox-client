@@ -125,7 +125,6 @@ export function sanitizeProgressPay2(raw: unknown): StoredProgressPay2 {
   };
 }
 
-/** Convierte selección almacenada al payload esperado por la pasarela (sin montos de envío). */
 export function toApiDataPurchase(
   stored: Record<string, StoredDataPurchaseEntry>,
 ): Record<string, DataPurchaseEntry> {
@@ -136,7 +135,6 @@ export function toApiDataPurchase(
       shipping_method: entry.shipping_method,
       idAddress: entry.idAddress,
       seguroEnvio: entry.seguroEnvio,
-      costoSeguroEnvio: entry.seguroEnvio ? 1 : 0,
     };
   }
 
@@ -147,7 +145,10 @@ export function toCartLineRefs(products: ProductI[]): CartLineRef[] {
   return (products || []).map((product) => ({
     idProduct: String(product.idProduct),
     quantity: Number(product.quantity) || 1,
-    storeId: product.storeId ?? null,
+    storeId:
+      product.storeId == null || String(product.storeId) === "null"
+        ? null
+        : Number(product.storeId),
     providerId:
       product.providerId != null ? String(product.providerId) : null,
   }));

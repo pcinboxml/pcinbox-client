@@ -1,0 +1,62 @@
+"use client";
+
+import { Dispatch, SetStateAction } from "react";
+import SessionExpiredLoginPanel from "../components/modal/SessionExpiredLoginPanel";
+import type { ModalData } from "../services/globalContext";
+
+export function getCurrentReturnPath(): string {
+  if (typeof window === "undefined") return "/principal";
+  const path = `${window.location.pathname}${window.location.search}`;
+  return path && path !== "/" ? path : "/principal";
+}
+
+export function buildAbsoluteReturnUrl(path?: string): string {
+  if (typeof window === "undefined") {
+    return path?.startsWith("/") ? path : "/principal";
+  }
+
+  const target = path || getCurrentReturnPath();
+  if (target.startsWith("http://") || target.startsWith("https://")) {
+    return target;
+  }
+
+  return `${window.location.origin}${target.startsWith("/") ? target : `/${target}`}`;
+}
+
+export function openSessionExpiredModal(
+  setDataModal: Dispatch<SetStateAction<ModalData>>,
+  returnUrl?: string,
+) {
+  const redirectTo = returnUrl || getCurrentReturnPath();
+
+  const closeModal = () => {
+    setDataModal((prev) => ({
+      ...prev,
+      isOpen: false,
+      children: undefined,
+    }));
+  };
+
+  setDataModal((prev) => {
+    if (prev.isOpen && prev.title === "Sesión expirada") {
+      return prev;
+    }
+
+    return {
+      isOpen: true,
+      type: "info",
+      title: "Sesión expirada",
+      message:
+        "Tu sesión expiró. Inicia sesión para continuar en esta página.",
+      showActions: false,
+      children: (
+        <SessionExpiredLoginPanel
+          returnUrl={redirectTo}
+          onClose={closeModal}
+        />
+      ),
+      onClose: closeModal,
+      onConfirm: closeModal,
+    };
+  });
+}

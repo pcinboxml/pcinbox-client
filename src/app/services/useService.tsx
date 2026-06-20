@@ -5,11 +5,34 @@ import { useRouter, usePathname } from "next/navigation";
 import { useTheContext } from "./globalContext";
 import { signOut } from "next-auth/react";
 import ProductI from "../interfaces/products/product.interface";
-import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import useStorage from "./useStorage";
 import usePasarelaDePagos from "./pasarela-de-pagos/usePasarelaDePagos";
 import { isTokenExpired as checkTokenExpired } from "../utils/authToken";
 import { markNavigationLoaderStart, consumeNavigationLoaderBump } from "../components/UI/GlobalLoader/navigationLoader";
+import { normalizeProductFromApi, normalizeProductsFromApi } from "../utils/jsonSafe";
+import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
+
+const SILENT_ERROR_HEADER = "X-Silent-Error";
+
+type RequestOptions = {
+  silent?: boolean;
+};
+
+function resolveSilent(options?: RequestOptions | boolean): boolean {
+  return options === true || (typeof options === "object" && options.silent === true);
+}
+
+function isSilentAxiosConfig(config?: { headers?: Record<string, unknown> }) {
+  return config?.headers?.[SILENT_ERROR_HEADER] === "1";
+}
 
 const useService = () => {
   const pathName = usePathname();
@@ -88,7 +111,7 @@ const useService = () => {
         //   });
         // } else
 
-        if (er.response?.status != 401) {
+        if (!isSilentAxiosConfig(er.config) && er.response?.status != 401) {
           setDataModal({
             isOpen: true,
             message:
@@ -126,132 +149,105 @@ const useService = () => {
 
   const router = useRouter();
 
-  const requestPost = async (data: any, endPoint: string) => {
-    try {
-      const res = await api.post(endPoint, data, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      return res;
-    } catch (error: any) {
-      if (error?.response?.status === 401) {
-        setDataModal({
-          isOpen: true,
-          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-          title: "Sesión expirada",
+  const requestPost = useCallback(
+    async (
+      data: any,
+      endPoint: string,
+      options?: RequestOptions,
+    ) => {
+      const silent = resolveSilent(options);
 
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
+      try {
+        const res = await api.post(endPoint, data, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            ...(silent ? { [SILENT_ERROR_HEADER]: "1" } : {}),
           },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
         });
-      } else {
-        setDataModal({
-          isOpen: true,
-          message:
-            error?.response?.data?.message ||
-            error?.message ||
-            "Error interno del servidor",
-          title: "Error",
+        return res;
+      } catch (error: any) {
+        if (error?.response?.status === 401) {
+          openSessionExpiredModal(setDataModal);
+        } else if (!silent) {
+          setDataModal({
+            isOpen: true,
+            message:
+              error?.response?.data?.message ||
+              error?.message ||
+              "Error interno del servidor",
+            title: "Error",
 
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
+            onClose: () => {
+              setDataModal((prev) => ({
+                ...prev,
+                isOpen: false,
+              }));
+            },
 
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
+            onConfirm: async () => {
+              setDataModal((prev) => ({
+                ...prev,
+                isOpen: false,
+              }));
+            },
 
-          type: "info",
-        });
+            type: "info",
+          });
+        }
+
+        throw error;
       }
+    },
+    [api, setDataModal],
+  );
 
-      throw error;
-    }
-  };
+  const requestGet = useCallback(
+    async (endPoint: string, options?: RequestOptions | boolean) => {
+      const silent = resolveSilent(options);
 
-  const requestGet = async (
-    endPoint: string,
-    showErrorSesion: boolean = false,
-  ) => {
-    try {
-      const res = await api.get(endPoint, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-
-      return res;
-    } catch (error: any) {
-      if (error?.response?.status === 401) {
-        setDataModal({
-          isOpen: true,
-          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-          title: "Sesión expirada",
-
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
+      try {
+        const res = await api.get(endPoint, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            ...(silent ? { [SILENT_ERROR_HEADER]: "1" } : {}),
           },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
         });
-      } else {
-        setDataModal({
-          isOpen: true,
-          message:
-            error?.response?.data?.message ||
-            error?.message ||
-            "Error interno del servidor",
-          title: "Error",
 
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
+        return res;
+      } catch (error: any) {
+        if (error?.response?.status === 401) {
+          openSessionExpiredModal(setDataModal);
+        } else if (!silent) {
+          setDataModal({
+            isOpen: true,
+            message:
+              error?.response?.data?.message ||
+              error?.message ||
+              "Error interno del servidor",
+            title: "Error",
 
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
+            onClose: () => {
+              setDataModal((prev) => ({
+                ...prev,
+                isOpen: false,
+              }));
+            },
 
-          type: "info",
-        });
+            onConfirm: async () => {
+              setDataModal((prev) => ({
+                ...prev,
+                isOpen: false,
+              }));
+            },
+
+            type: "info",
+          });
+        }
+        throw error;
       }
-      throw error;
-    }
-  };
+    },
+    [api, setDataModal],
+  );
 
   const requestDelete = async (endPoint: string) => {
     try {
@@ -263,27 +259,7 @@ const useService = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        setDataModal({
-          isOpen: true,
-          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-          title: "Sesión expirada",
-
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
-        });
+        openSessionExpiredModal(setDataModal);
       } else {
         setDataModal({
           isOpen: true,
@@ -314,16 +290,19 @@ const useService = () => {
     }
   };
 
-  const onRouterLink = (route: string): void => {
+  const onRouterLink = useCallback((route: string): void => {
     try {
       markNavigationLoaderStart();
       setHttpLoadingCount((prev) => prev + 1);
 
-      router.prefetch(route);
-      router.push(
-        route,
-        { scroll: false }, // true -> scroll top, false -> mantener
-      );
+      const pathname = route.split("?")[0] || route;
+      try {
+        router.prefetch(pathname);
+      } catch {
+        // prefetch solo con pathname; query strings pueden fallar en algunas versiones
+      }
+
+      router.push(route, { scroll: false });
     } catch (error) {
       consumeNavigationLoaderBump();
       setHttpLoadingCount((prev) => Math.max(0, prev - 1));
@@ -341,7 +320,7 @@ const useService = () => {
       });
       console.error("Error navegando a la ruta:", error);
     }
-  };
+  }, [router, setDataModal, setHttpLoadingCount]);
 
   const onRouterHref = (route: string, blank: boolean): void => {
     if (blank) {
@@ -502,7 +481,7 @@ const useService = () => {
     const hasCart = dataCart && dataCart.length > 0;
 
     if (hasBuyNow) {
-      setProductsToShow([buyNowProduct]);
+      setProductsToShow([normalizeProductFromApi(buyNowProduct)]);
       if (checkoutMode !== "buy_now") {
         setCheckoutMode("buy_now");
       }
@@ -510,7 +489,7 @@ const useService = () => {
     }
 
     if (hasCart) {
-      setProductsToShow(dataCart);
+      setProductsToShow(normalizeProductsFromApi(dataCart));
       if (checkoutMode !== "cart") {
         setCheckoutMode("cart");
       }

@@ -11,11 +11,12 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./confirma-productos.module.css";
 import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
+import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
 
 const ConfirmaProducts = () => {
   const [runCheckoutSync, setRunCheckoutSync] = useState(false);
 
-  const { dataCart, buyNowProduct } = useTheContext();
+  const { dataCart, buyNowProduct, setDataModal } = useTheContext();
   const { formatCurrency, onRouterLink, productsToShow, totalPrice } = useService();
 
   useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
@@ -58,6 +59,7 @@ const ConfirmaProducts = () => {
       id: p.idProduct,
       quantity: p.quantity,
       storeId: p.storeId ?? null,
+      providerId: p.providerId ?? null,
     }));
 
     if (buyNowProduct != null && dataCart?.length === 0) {
@@ -101,6 +103,7 @@ const ConfirmaProducts = () => {
       id: p.idProduct,
       quantity: p.quantity,
       storeId: p.storeId ?? null,
+      providerId: p.providerId ?? null,
     }));
 
     localStorage.setItem(
@@ -196,6 +199,22 @@ const ConfirmaProducts = () => {
 
               <button
                 onClick={() => {
+                  const branchError = validateTechSmartCartBranches(productsToShow);
+                  if (branchError) {
+                    setDataModal({
+                      isOpen: true,
+                      title: "Sucursal no disponible",
+                      message: branchError,
+                      type: "warning",
+                      showActions: true,
+                      onClose: () =>
+                        setDataModal((prev) => ({ ...prev, isOpen: false })),
+                      onConfirm: () =>
+                        setDataModal((prev) => ({ ...prev, isOpen: false })),
+                    });
+                    return;
+                  }
+
                   localStorage.setItem(
                     "checkout_step",
                     String(CheckoutStep.OPCIONES_ENTREGA),

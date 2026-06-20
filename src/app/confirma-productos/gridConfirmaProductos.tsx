@@ -4,6 +4,10 @@ import { GridColDef } from "@mui/x-data-grid";
 import { Dispatch, SetStateAction, useState } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
 import useService from "../services/useService";
+import {
+  isTechSmartBranchDisabled,
+  TECHSMART_PROVIDER_ID,
+} from "../utils/checkoutProviders";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -60,6 +64,21 @@ const GridConfirmaProductos = ({
       minWidth: 150,
       renderCell: (params: any) => {
         const handleChangeSucursal = async (newStoreId: number) => {
+          const selectedBranch = Array.isArray(params.value)
+            ? params.value.find(
+                (branch: any) => Number(branch.branchId) === Number(newStoreId),
+              )
+            : null;
+
+          if (
+            selectedBranch &&
+            Number(selectedBranch?.branches?.providerId) ===
+              TECHSMART_PROVIDER_ID &&
+            isTechSmartBranchDisabled(selectedBranch?.branches?.name)
+          ) {
+            return;
+          }
+
           try {
             const resp = await requestPost(
               { idProduct: params.row.id, storeId: newStoreId },
@@ -119,18 +138,26 @@ const GridConfirmaProductos = ({
                   });
                 }
 
-                // 2️⃣ Verificar si el storeId actual existe en las opciones
-                const storeIdValido = sucursalesValidas.some(
+                // 2️⃣ Verificar si el storeId actual existe en las opciones habilitadas
+                const enabledSucursales = sucursalesValidas.filter(
+                  (sucursal: any) =>
+                    !(
+                      Number(sucursal?.branches?.providerId) ===
+                        TECHSMART_PROVIDER_ID &&
+                      isTechSmartBranchDisabled(sucursal?.branches?.name)
+                    ),
+                );
+
+                const storeIdValido = enabledSucursales.some(
                   (sucursal: any) => sucursal.branchId === params.row.storeId,
                 );
 
                 // 3️⃣ Definir el value seguro del select
                 const selectValue = storeIdValido
                   ? params.row.storeId.toString()
-                  : sucursalesValidas[0]?.branchId?.toString() || "";
+                  : enabledSucursales[0]?.branchId?.toString() || "";
 
                 // 4️⃣ Si no hay sucursales válidas, mostrar fallback
-                console.log(sucursalesValidas);
                 if (sucursalesValidas.length === 0) {
                   return (
                     <span
@@ -150,11 +177,17 @@ const GridConfirmaProductos = ({
                       handleChangeSucursal(Number(e.target.value))
                     }
                   >
-                    {sucursalesValidas.map((sucursal: any) => (
+                    {sucursalesValidas.map((sucursal: any) => {
+                      const branchDisabled =
+                        Number(sucursal?.branches?.providerId) ===
+                          TECHSMART_PROVIDER_ID &&
+                        isTechSmartBranchDisabled(sucursal?.branches?.name);
+
+                      return (
                       <option
                         key={sucursal.idProductStock}
                         value={sucursal.branchId}
-                        disabled={sucursal.stock === 0}
+                        disabled={sucursal.stock === 0 || branchDisabled}
                       >
                         {(() => {
                           if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
@@ -193,8 +226,10 @@ const GridConfirmaProductos = ({
                             }
                           }
                         })()}
+                        {branchDisabled ? " (No disponible)" : ""}
                       </option>
-                    ))}
+                      );
+                    })}
                   </select>
                 );
               })()}

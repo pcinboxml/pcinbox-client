@@ -7,6 +7,7 @@ import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useCart from "./useCart";
 import { MdAutorenew } from "react-icons/md";
+import useCartSync from "@/app/hooks/useCartSync";
 import useStorage from "@/app/services/useStorage";
 import { CheckoutStep } from "../timeline/checkoutSteps";
 import {
@@ -100,10 +101,11 @@ function useCartAnchorPosition(isOpen: boolean, panelWidth: number) {
 }
 
 export const ModalCart = () => {
-  const { dataCart, setDataCart, cartSummary } = useTheContext();
+  const { dataCart, cartSummary, hasToken } = useTheContext();
+  const { syncCartLineQuantity } = useCartSync();
+  const [updatingQtyKey, setUpdatingQtyKey] = useState<string | null>(null);
   const {
     resetCheckoutProgress,
-    handleWriteStorageDataCart,
     activateCartCheckout,
   } = useStorage();
   const { formatCurrency, onRouterLink, totalPrice } = useService();
@@ -151,31 +153,41 @@ export const ModalCart = () => {
     return item?.quantity ?? 1;
   };
 
-  const updateQuantity = (product: ProductI, delta: number) => {
+  const updateQuantity = async (product: ProductI, delta: number) => {
+    const lineKey = `${product.idProduct}-${product.storeId ?? ""}`;
+    if (updatingQtyKey === lineKey) return;
+
+    const currentItem = dataCart.find(
+      (entry) =>
+        String(entry.idProduct) === String(product.idProduct) &&
+        String(entry.storeId ?? "") === String(product.storeId ?? ""),
+    );
+    if (!currentItem) return;
+
     const stockByStore =
       product?.product_stock?.find(
         (branch) => branch?.branchId === product?.storeId,
       )?.stock ?? Number(product?.stock ?? 0);
 
-    const updateItems = dataCart.map((item) => {
-      const isSame =
-        String(item.idProduct) === String(product.idProduct) &&
-        String(item.storeId ?? "") === String(product.storeId ?? "");
+    const maxStock =
+      Number(currentItem.providerId) !== 1
+        ? stockByStore
+        : Number(currentItem.stock);
+    const nextQty = Math.max(
+      1,
+      Math.min(maxStock, Number(currentItem.quantity) + delta),
+    );
 
-      if (!isSame) return item;
+    if (nextQty === Number(currentItem.quantity)) return;
 
-      const maxStock =
-        Number(item.providerId) !== 1 ? stockByStore : Number(item.stock);
-      const nextQty = Math.max(
-        1,
-        Math.min(maxStock, Number(item.quantity) + delta),
-      );
+    if (!hasToken) return;
 
-      return { ...item, quantity: nextQty };
-    });
-
-    setDataCart(updateItems);
-    handleWriteStorageDataCart(updateItems);
+    setUpdatingQtyKey(lineKey);
+    try {
+      await syncCartLineQuantity(product, nextQty);
+    } finally {
+      setUpdatingQtyKey(null);
+    }
   };
 
   const proceedToCheckout = () => {
@@ -190,6 +202,7 @@ export const ModalCart = () => {
         idProduct: p.idProduct,
         quantity: Number(p.quantity),
         storeId: p.storeId,
+        providerId: p.providerId ?? null,
       })),
     );
     onRouterLink("/confirma-productos");

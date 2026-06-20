@@ -1,5 +1,6 @@
 import ProductI from "../interfaces/products/product.interface";
 import { persistBuyNowRef, persistCartLineRefs } from "./checkoutPersistence";
+import { jsonReplacer } from "./jsonSafe";
 
 /**
  * Claves de localStorage usadas en el flujo de checkout.
@@ -19,6 +20,8 @@ export const CHECKOUT_STORAGE_KEYS = {
 
 export const SESSION_STORAGE_KEYS = {
   CHECKOUT_PENDING_PAYMENT: "checkout_pending_payment",
+  MP_PENDING_PREFERENCE_ID: "mp_pending_preference_id",
+  MP_PENDING_ORDER_ID: "mp_pending_order_id",
 } as const;
 
 export type CheckoutMode = "cart" | "buy_now";
@@ -112,14 +115,24 @@ export function syncCheckoutProductsSnapshot(
     idProduct: string | number;
     quantity: number;
     storeId?: string | number | null;
+    providerId?: string | number | null;
   }>,
 ): void {
   safeSetJson(
     CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT,
     products.map((p) => ({
-      id: p.idProduct,
-      quantity: p.quantity,
-      storeId: p.storeId ?? null,
+      id: Number(p.idProduct),
+      quantity: Number(p.quantity),
+      storeId:
+        p.storeId == null ||
+        p.storeId === "" ||
+        String(p.storeId) === "null"
+          ? null
+          : Number(p.storeId),
+      providerId:
+        p.providerId == null || p.providerId === ""
+          ? null
+          : Number(p.providerId),
     })),
   );
 }
@@ -130,6 +143,43 @@ export function markCheckoutPendingPayment(): void {
     SESSION_STORAGE_KEYS.CHECKOUT_PENDING_PAYMENT,
     "1",
   );
+}
+
+export function storeMercadoPagoPendingCheckout(
+  preferenceId: string,
+  orderId: number | string,
+): void {
+  if (typeof window === "undefined") return;
+  sessionStorage.setItem(
+    SESSION_STORAGE_KEYS.MP_PENDING_PREFERENCE_ID,
+    preferenceId,
+  );
+  sessionStorage.setItem(
+    SESSION_STORAGE_KEYS.MP_PENDING_ORDER_ID,
+    String(orderId),
+  );
+}
+
+export function clearMercadoPagoPendingCheckout(): void {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(SESSION_STORAGE_KEYS.MP_PENDING_PREFERENCE_ID);
+  sessionStorage.removeItem(SESSION_STORAGE_KEYS.MP_PENDING_ORDER_ID);
+}
+
+export function readMercadoPagoPendingCheckout(): {
+  preferenceId: string | null;
+  orderId: string | null;
+} {
+  if (typeof window === "undefined") {
+    return { preferenceId: null, orderId: null };
+  }
+
+  return {
+    preferenceId: sessionStorage.getItem(
+      SESSION_STORAGE_KEYS.MP_PENDING_PREFERENCE_ID,
+    ),
+    orderId: sessionStorage.getItem(SESSION_STORAGE_KEYS.MP_PENDING_ORDER_ID),
+  };
 }
 
 export function safeParseJson<T>(raw: string | null, fallback: T): T {
@@ -144,7 +194,7 @@ export function safeParseJson<T>(raw: string | null, fallback: T): T {
 export function safeSetJson(key: string, value: unknown): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(value, jsonReplacer));
   } catch (error) {
     console.error(`Error writing ${key} to localStorage:`, error);
   }

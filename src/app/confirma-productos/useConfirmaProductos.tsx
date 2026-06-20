@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import GridConfirmaProductos from "./gridConfirmaProductos";
 import axios from "axios";
 import useStorage from "../services/useStorage";
+import useCartSync from "../hooks/useCartSync";
 import { pdf } from "@react-pdf/renderer";
 import CotizacionPDF from "../components/UI/Cotizacion/Cotizacion";
 import ProductI from "../interfaces/products/product.interface";
@@ -21,6 +22,7 @@ const useConfirmaProductos = () => {
   const { requestPost, formatCurrency } = useService();
   const { clearCheckoutState, clearBuyNow, handleWriteStorageDataCart } =
     useStorage();
+  const { refreshCartFromServer } = useCartSync();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
 
   const [loadingClearCar, setLoadingClearCar] = useState<boolean>(false);
@@ -65,14 +67,23 @@ const useConfirmaProductos = () => {
       try {
         setLoadingRemoveProduct(true);
 
-        const resp = await requestPost({ idProduct }, "/cart/removeProduct");
+        const item = dataCart.find((i) => i.idProduct === idProduct);
+        const resp = await requestPost(
+          {
+            idProduct,
+            storeId: item?.storeId ?? null,
+          },
+          "/cart/removeProduct",
+        );
 
         if (resp?.status === 200) {
           const updatedCart = dataCart.filter(
             (item) => item.idProduct !== idProduct,
           );
-          setDataCart(updatedCart);
-          handleWriteStorageDataCart(updatedCart);
+          await refreshCartFromServer();
+          if (updatedCart.length === 0) {
+            handleWriteStorageDataCart([]);
+          }
         }
       } catch (error) {
         setDataModal({

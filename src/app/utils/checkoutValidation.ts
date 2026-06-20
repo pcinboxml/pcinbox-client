@@ -99,13 +99,48 @@ export function normalizeProductsSnapshot(
 
 
 
-function snapshotKey(p: ProductSnapshot): string {
+/** Normaliza snapshot persistido (puede venir sin providerId de versiones anteriores). */
+export function parseStoredProductsSnapshot(
+  raw: ProductSnapshot[] | null | undefined,
+): ProductSnapshot[] {
+  if (!raw?.length) return [];
 
-  return `${p.id}-${p.storeId ?? "null"}`;
-
+  return raw.map((sp) => ({
+    id: Number(sp.id),
+    quantity: Number(sp.quantity),
+    storeId:
+      sp.storeId == null || sp.storeId === "" || String(sp.storeId) === "null"
+        ? null
+        : Number(sp.storeId),
+    providerId:
+      sp.providerId == null || sp.providerId === ""
+        ? null
+        : Number(sp.providerId),
+  }));
 }
 
+/** Completa providerId/storeId faltantes en snapshot viejo usando el carrito actual. */
+export function hydrateStoredProductsSnapshot(
+  stored: ProductSnapshot[],
+  current: ProductSnapshot[],
+): ProductSnapshot[] {
+  if (!stored.length) return stored;
 
+  const currentById = new Map(current.map((p) => [p.id, p]));
+
+  return stored.map((sp) => {
+    const match = currentById.get(sp.id);
+    return {
+      ...sp,
+      storeId: sp.storeId ?? match?.storeId ?? null,
+      providerId: sp.providerId ?? match?.providerId ?? null,
+    };
+  });
+}
+
+function snapshotKey(p: ProductSnapshot): string {
+  return `${p.id}-${p.storeId ?? "null"}`;
+}
 
 export function detectCartSnapshotChanges(
 
@@ -203,24 +238,15 @@ export function detectNewDeliveryGroups(
 
 
 
-/** Cualquier cambio que exija revisar entrega (proveedor/sucursal/producto/cantidad). */
-
+/**
+ * Cambio que exige reconfigurar entrega/pago: solo cuando aparece un grupo
+ * proveedor+sucursal distinto al ya configurado en checkout.
+ */
 export function hasDeliveryRelevantCartChange(
-
   snapshot: ProductSnapshot[] | null | undefined,
-
   current: ProductSnapshot[],
-
 ): boolean {
-
-  return (
-
-    detectCartSnapshotChanges(snapshot, current) ||
-
-    detectNewDeliveryGroups(snapshot, current)
-
-  );
-
+  return detectNewDeliveryGroups(snapshot, current);
 }
 
 
@@ -254,6 +280,8 @@ export function invalidateDeliveryAfterCartChange(
       quantity: Number(p.quantity),
 
       storeId: p.storeId,
+
+      providerId: p.providerId,
 
     })),
 

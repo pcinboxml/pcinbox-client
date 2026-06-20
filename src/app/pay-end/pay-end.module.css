@@ -18,6 +18,27 @@
   overflow-x: hidden;
 }
 
+.sectionLoading {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.loadingState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(420px, calc(100dvh - 180px));
+  overflow: hidden;
+  padding: 0;
+}
+
+.loaderIcon {
+  display: block;
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
 /* ─── Título del pedido (texto largo) ───────────────────────── */
 /*
   En móvil el texto de 24px se ve muy grande.

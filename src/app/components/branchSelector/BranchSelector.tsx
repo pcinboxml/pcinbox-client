@@ -8,6 +8,10 @@ import useService from "@/app/services/useService";
 import { MdAutorenew, MdShoppingCart } from "react-icons/md";
 import useStorage from "@/app/services/useStorage";
 import { useTheContext } from "@/app/services/globalContext";
+import {
+  isTechSmartBranchDisabled,
+  TECHSMART_PROVIDER_ID,
+} from "@/app/utils/checkoutProviders";
 
 const BranchSelector = ({
   productSelected,
@@ -87,7 +91,19 @@ const BranchSelector = ({
     });
   }, [branches, productSelected, dicotechBranches]);
 
+  const isBranchPurchaseDisabled = (sucursal: any) => {
+    if (Number(productSelected?.providerId) !== TECHSMART_PROVIDER_ID) {
+      return false;
+    }
+
+    const branchName = sucursal?.branches?.name || sucursal?.name || "";
+    return isTechSmartBranchDisabled(branchName);
+  };
+
   const handleAddToCart = (sucursal: any) => {
+    if (isBranchPurchaseDisabled(sucursal)) {
+      return;
+    }
     if (comprarAhora && comprarAhora === true) {
       handleBuyNowProduct(
         productSelected,
@@ -154,19 +170,38 @@ const BranchSelector = ({
                 </tr>
               </thead>
               <tbody>
-                {filteredBranches.map((sucursal, indexBranches) => (
+                {filteredBranches.map((sucursal, indexBranches) => {
+                  const branchDisabled = isBranchPurchaseDisabled(sucursal);
+
+                  return (
                   <tr
                     key={sucursal.id + indexBranches}
-                    style={{ borderBottom: "1px solid #e9ecef" }}
+                    style={{
+                      borderBottom: "1px solid #e9ecef",
+                      opacity: branchDisabled ? 0.55 : 1,
+                      backgroundColor: branchDisabled ? "#f8f9fa" : undefined,
+                    }}
                   >
                     <td
                       style={{
                         padding: "12px",
-                        color: "#495057",
+                        color: branchDisabled ? "#adb5bd" : "#495057",
                         textAlign: "center",
                       }}
                     >
                       {getBranchDisplayName(sucursal)}
+                      {branchDisabled && (
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: "12px",
+                            color: "#868e96",
+                            marginTop: "4px",
+                          }}
+                        >
+                          No disponible
+                        </span>
+                      )}
                     </td>
                     <td
                       style={{
@@ -195,23 +230,29 @@ const BranchSelector = ({
                         loadingByBranch={loadingByBranch}
                         handleChangeQuantity={handleChangeQuantity}
                         onAddToCart={handleAddToCart}
+                        branchDisabled={branchDisabled}
                       />
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
 
             {/* ── Mobile: tarjetas apiladas ── */}
             <div className="sm:hidden flex flex-col gap-3 mt-2">
-              {filteredBranches.map((sucursal, indexBranches) => (
+              {filteredBranches.map((sucursal, indexBranches) => {
+                const branchDisabled = isBranchPurchaseDisabled(sucursal);
+
+                return (
                 <div
                   key={sucursal.id + indexBranches}
                   style={{
                     border: "1px solid #dee2e6",
                     borderRadius: "8px",
                     padding: "14px",
-                    backgroundColor: "#fff",
+                    backgroundColor: branchDisabled ? "#f8f9fa" : "#fff",
+                    opacity: branchDisabled ? 0.55 : 1,
                   }}
                 >
                   {/* Nombre de sucursal */}
@@ -219,11 +260,24 @@ const BranchSelector = ({
                     style={{
                       fontWeight: 700,
                       fontSize: "15px",
-                      color: "#495057",
+                      color: branchDisabled ? "#adb5bd" : "#495057",
                       marginBottom: "8px",
                     }}
                   >
                     {getBranchDisplayName(sucursal)}
+                    {branchDisabled && (
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "12px",
+                          fontWeight: 500,
+                          color: "#868e96",
+                          marginTop: "4px",
+                        }}
+                      >
+                        No disponible
+                      </span>
+                    )}
                   </p>
 
                   {/* Stock y precio en fila */}
@@ -260,9 +314,11 @@ const BranchSelector = ({
                     handleChangeQuantity={handleChangeQuantity}
                     onAddToCart={handleAddToCart}
                     fullWidth
+                    branchDisabled={branchDisabled}
                   />
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -281,6 +337,7 @@ interface QuantityCartRowProps {
   handleChangeQuantity: (id: number, value: string) => void;
   onAddToCart: (sucursal: any) => void;
   fullWidth?: boolean;
+  branchDisabled?: boolean;
 }
 
 const QuantityCartRow = ({
@@ -290,9 +347,11 @@ const QuantityCartRow = ({
   handleChangeQuantity,
   onAddToCart,
   fullWidth,
+  branchDisabled = false,
 }: QuantityCartRowProps) => {
   const outOfStock = sucursal.stock === 0;
   const isLoading = loadingByBranch[sucursal.id];
+  const isDisabled = outOfStock || branchDisabled || isLoading;
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -302,29 +361,30 @@ const QuantityCartRow = ({
         max={sucursal.stock}
         value={quantities[sucursal.id] ?? 1}
         onChange={(e) => handleChangeQuantity(sucursal.id, e.target.value)}
-        disabled={outOfStock}
+        disabled={outOfStock || branchDisabled}
         style={{
           width: "64px",
           padding: "8px",
           border: "2px solid #dee2e6",
           borderRadius: "4px",
           textAlign: "center",
-          opacity: outOfStock ? 0.5 : 1,
+          opacity: outOfStock || branchDisabled ? 0.5 : 1,
           flexShrink: 0,
         }}
       />
       <button
         onClick={() => onAddToCart(sucursal)}
-        disabled={outOfStock || isLoading}
+        disabled={isDisabled}
         style={{
-          backgroundColor: outOfStock ? "#6c757d" : "#bb3d4b",
+          backgroundColor:
+            outOfStock || branchDisabled ? "#6c757d" : "#bb3d4b",
           color: "white",
           border: "none",
           padding: "10px 16px",
           borderRadius: "4px",
-          cursor: outOfStock ? "not-allowed" : "pointer",
+          cursor: isDisabled ? "not-allowed" : "pointer",
           fontWeight: 600,
-          opacity: outOfStock ? 0.6 : 1,
+          opacity: isDisabled ? 0.6 : 1,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -340,7 +400,11 @@ const QuantityCartRow = ({
             <MdShoppingCart size={20} color="white" />
             {fullWidth && (
               <span style={{ fontSize: "14px" }}>
-                {outOfStock ? "Sin stock" : "Agregar al carrito"}
+                {branchDisabled
+                  ? "No disponible"
+                  : outOfStock
+                    ? "Sin stock"
+                    : "Agregar al carrito"}
               </span>
             )}
           </>

@@ -37,6 +37,38 @@ const buildSearchRoute = (params: {
   return `/result-search-category?${query.toString()}`;
 };
 
+function getSearchOptionKey(option: {
+  isHistory?: boolean;
+  idProduct?: string | number;
+  providerId?: string | number;
+  sku?: string;
+  upc?: string;
+  query?: string;
+}): string {
+  if (option.isHistory) {
+    return String(option.idProduct ?? option.query ?? "history");
+  }
+
+  const parts = [option.idProduct, option.providerId, option.sku, option.upc].filter(
+    (value) => value != null && value !== "",
+  );
+
+  return parts.length > 0 ? parts.map(String).join("-") : `product-${option.sku ?? option.upc ?? "unknown"}`;
+}
+
+function dedupeSearchResults<T extends { idProduct?: string | number; sku?: string; upc?: string }>(
+  items: T[],
+): T[] {
+  const seen = new Set<string>();
+
+  return items.filter((item) => {
+    const key = getSearchOptionKey(item);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 const SearchProduct = ({ setIsFocusedSearch, onNavigate }: SearchProductProps) => {
   const { onRouterLink } = useService();
   const pathname = usePathname();
@@ -100,7 +132,8 @@ const SearchProduct = ({ setIsFocusedSearch, onNavigate }: SearchProductProps) =
     name: query,
   }));
 
-  const optionsToRender = inputValue.length >= 3 ? searchResults : historyOptions;
+  const optionsToRender =
+    inputValue.length >= 3 ? dedupeSearchResults(searchResults) : historyOptions;
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("es-MX", {
@@ -187,8 +220,9 @@ const SearchProduct = ({ setIsFocusedSearch, onNavigate }: SearchProductProps) =
         forcePopupIcon
         openOnFocus={true}
         isOptionEqualToValue={(option: any, value: any) =>
-          option.idProduct === value.idProduct
+          getSearchOptionKey(option) === getSearchOptionKey(value)
         }
+        getOptionKey={(option: any) => getSearchOptionKey(option)}
         options={optionsToRender}
         getOptionLabel={(option: any) => {
           if (option.isHistory) return option.query;
@@ -265,13 +299,14 @@ const SearchProduct = ({ setIsFocusedSearch, onNavigate }: SearchProductProps) =
           </li>
         )}
         renderOption={(props: any, option: any) => {
-          // Extraer key de props — requerido por React/MUI para evitar warning
-          const { key, ...restProps } = props;
+          const { key: _muiKey, ...restProps } = props;
+          const optionKey = getSearchOptionKey(option);
+
           if (option.isHistory) {
             return (
               <Box
                 component="li"
-                key={key}
+                key={optionKey}
                 {...restProps}
                 sx={{
                   display: "flex",
@@ -342,7 +377,7 @@ const SearchProduct = ({ setIsFocusedSearch, onNavigate }: SearchProductProps) =
           return (
             <Box
               component="li"
-              key={key}
+              key={optionKey}
               {...restProps}
               sx={{
                 display: "flex",

@@ -12,6 +12,7 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
 import { isAllSucursalDelivery } from "../utils/checkoutPurchase";
 import style from "./forma-de-pago.module.css";
+import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -47,6 +48,8 @@ const FormaDePago = () => {
     valid: deliveryValid,
     issues: deliveryIssues,
     needsReconfigureDelivery,
+    loadingDelivery,
+    deliveryPending,
   } = useCheckoutDeliveryValidation();
 
   const allSucursalPickup = isAllSucursalDelivery(
@@ -81,12 +84,13 @@ const FormaDePago = () => {
 
             {needsReconfigureDelivery ? (
               <Alert severity="warning" className="mt-2 mx-2">
-                Tu carrito cambió. Debes reconfigurar las opciones de entrega
-                antes de continuar al resumen.
+                Agregaste productos de otro proveedor o sucursal. Debes
+                configurar las opciones de entrega para ese grupo antes de
+                continuar.
               </Alert>
             ) : null}
 
-            {!deliveryValid && deliveryIssues.length > 0 ? (
+            {!loadingDelivery && !deliveryValid && deliveryIssues.length > 0 ? (
               <Alert severity="warning" className="mt-2 mx-2">
                 {deliveryIssues.map((issue) => (
                   <div key={`${issue.code}-${issue.groupKey}`}>
@@ -266,31 +270,12 @@ const FormaDePago = () => {
                 </button>
                 <button
                   className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
-                  disabled={needsReconfigureDelivery || !deliveryValid}
+                  disabled={
+                    needsReconfigureDelivery || deliveryPending || !deliveryValid
+                  }
                   onClick={() => {
                     if (!hasToken) {
-                      setDataModal({
-                        isOpen: true,
-                        message:
-                          "Tu sesión expiró, debes iniciar sesión nuevamente.",
-                        title: "Sesión expirada",
-
-                        onClose: () => {
-                          setDataModal((prev) => ({
-                            ...prev,
-                            isOpen: false,
-                          }));
-                        },
-
-                        onConfirm: async () => {
-                          setDataModal((prev) => ({
-                            ...prev,
-                            isOpen: false,
-                          }));
-                        },
-
-                        type: "info",
-                      });
+                      openSessionExpiredModal(setDataModal);
                       return;
                     }
                     if (!idMethodPay) {
@@ -342,7 +327,11 @@ const FormaDePago = () => {
                       return;
                     }
 
-                    if (needsReconfigureDelivery || !deliveryValid) {
+                    if (
+                      needsReconfigureDelivery ||
+                      deliveryPending ||
+                      !deliveryValid
+                    ) {
                       setDataModal({
                         isOpen: true,
                         type: "warning",

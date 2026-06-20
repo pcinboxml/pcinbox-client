@@ -6,7 +6,13 @@ import {
   getMpOrderId,
 } from "@/app/utils/paymentHelpers";
 
-const FailedMP = ({ dataMpPay }: { dataMpPay: any }) => {
+const FailedMP = ({
+  dataMpPay,
+  preferenceId: _preferenceId,
+}: {
+  dataMpPay: any;
+  preferenceId?: string | null;
+}) => {
   const { onRouterLink } = useService();
 
   const formatCurrency = (value: number) =>

@@ -1,12 +1,17 @@
 "use client";
 
 import { LoginI } from "@/app/interfaces/login.interface";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import useService from "@/app/services/useService";
 import { signIn } from "next-auth/react";
 import { useTheContext } from "./globalContext";
+import { buildAbsoluteReturnUrl } from "@/app/utils/sessionExpiredModal";
 
-const useLogin = () => {
+type UseLoginOptions = {
+  returnUrl?: string;
+};
+
+const useLogin = (options?: UseLoginOptions) => {
   const [formData, setFormData] = useState<LoginI>({
     email: "",
     password: "",
@@ -19,7 +24,10 @@ const useLogin = () => {
   const [messageError, setMessageError] = useState<string>("");
   const { setTotalFavorites } = useTheContext();
 
-  const onSubmit = async (e: any) => {
+  const resolveReturnUrl = () =>
+    buildAbsoluteReturnUrl(options?.returnUrl);
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -57,7 +65,7 @@ const useLogin = () => {
         localStorage.setItem("lastname", data?.data?.lastname || "");
         localStorage.setItem("idUser", data?.data?.idUser || data?.idUser);
         setTotalFavorites(data?.data?.totalFavorites);
-        window.location.href = "/principal";
+        window.location.href = resolveReturnUrl();
       }
     } catch (error: any) {
       console.log(error);
@@ -75,14 +83,13 @@ const useLogin = () => {
   const onLoginGoogle = async (callbackUrl?: string) => {
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
+    localStorage.setItem("authGoogle", "true");
 
     await signIn("google", {
       redirect: true,
-      callbackUrl: callbackUrl != null ? callbackUrl : undefined,
-      // callbackUrl: (callbackUrl as string) || "/principal",
+      callbackUrl: buildAbsoluteReturnUrl(callbackUrl || options?.returnUrl),
     });
     setLoadingLogingGoogle(false);
-    localStorage.setItem("authGoogle", "true");
   };
 
   const closeAlert = () => {

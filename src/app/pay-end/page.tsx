@@ -14,6 +14,7 @@ import { useTheContext } from "../services/globalContext";
 import {
   isPaymentConfirmedForCleanup,
   isValidOrderForPayEnd,
+  isValidMpReference,
 } from "../utils/paymentHelpers";
 
 function DetailRow({
@@ -48,6 +49,7 @@ const PayEnd = () => {
 
   // <-- CAMBIO 2: Crea la referencia al enlace de descarga
   const downloadLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const fetchStartedRef = useRef(false);
 
   const {
     dataOrderCash,
@@ -65,29 +67,58 @@ const PayEnd = () => {
   const [checkoutCleared, setCheckoutCleared] = useState(false);
 
   useEffect(() => {
+    if (fetchStartedRef.current) return;
+    fetchStartedRef.current = true;
+
     const urlParams = new URLSearchParams(window.location.search);
 
-    const idParam = urlParams.get("id");
-    const idOrderParam = urlParams.get("idOrder");
+    const idParam = urlParams.get("id") || urlParams.get("payment_id");
+    const idOrderParam =
+      urlParams.get("idOrder") ||
+      urlParams.get("external_reference");
+    const rawOrderParam = idOrderParam;
+    const idOrderParamSafe =
+      rawOrderParam &&
+      rawOrderParam !== "undefined" &&
+      rawOrderParam !== "null"
+        ? rawOrderParam
+        : null;
     const methodPayParam = urlParams.get("method_pay");
+    const preferenceIdParam = urlParams.get("preference_id");
+    const statusParam = urlParams.get("status") || urlParams.get("collection_status");
     const expiredParam = urlParams.get("expired");
 
-    if (idOrderParam) {
-      setIdOrder(idOrderParam);
+    if (idOrderParamSafe) {
+      setIdOrder(idOrderParamSafe);
     }
 
-    if (methodPayParam) {
-      setMethodPay(methodPayParam);
-      handleGetOrderCash(idParam, idOrderParam, methodPayParam);
-    } else if (idOrderParam) {
+    const resolvedMethodPay =
+      methodPayParam ||
+      (statusParam && (idParam || preferenceIdParam) ? "mercadopago" : undefined);
+
+    if (resolvedMethodPay) {
+      setMethodPay(resolvedMethodPay);
+      handleGetOrderCash(
+        idParam,
+        idOrderParamSafe,
+        resolvedMethodPay,
+        preferenceIdParam,
+      );
+    } else if (idOrderParamSafe) {
       setMethodPay("openpay");
-      handleGetOrderCash(idParam, idOrderParam, "openpay");
+      handleGetOrderCash(idParam, idOrderParamSafe, "openpay");
     }
 
     if (expiredParam) {
       setExpired(expiredParam);
     }
   }, []);
+
+  useEffect(() => {
+    if (dataOrderCash?.order_id && isValidOrderForPayEnd(dataOrderCash)) {
+      setIdOrder(String(dataOrderCash.order_id));
+    }
+  }, [dataOrderCash]);
 
   useEffect(() => {
     if (
@@ -142,12 +173,17 @@ const PayEnd = () => {
   }, [dataOrderCash]); // Se ejecuta cada vez que dataOrderCash se carga
 
   return (
-    <section className={styles.section}>
+    <section
+      className={`${styles.section} ${loadingOrder ? styles.sectionLoading : ""}`}
+    >
       {loadingOrder ? (
-        <div className="flex justify-center items-center py-20">
-          <MdAutorenew size={48} className="the-spinner text-[#bb3d4b]" />
+        <div className={styles.loadingState}>
+          <MdAutorenew
+            size={48}
+            className={`${styles.loaderIcon} the-spinner text-[#bb3d4b]`}
+          />
         </div>
-      ) : idOrder === "" || dataOrderCash == null ? (
+      ) : !isValidMpReference(idOrder) || dataOrderCash == null ? (
         <Alert severity="info">
           No pudimos cargar el detalle del pedido. Revisa tu historial de compras
           o el correo de confirmación.

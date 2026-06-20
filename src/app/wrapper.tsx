@@ -23,8 +23,8 @@ import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
 import { CartUIProvider } from "./components/cart/useCart";
 import { ModalCart } from "./components/cart/Cart";
 import ClientPortal from "./components/UI/ClientPortal/ClientPortal";
-import { parseCartSummary } from "./utils/cartSummary";
-import { persistCartLineRefs } from "./utils/checkoutPersistence";
+import useCartSync from "./hooks/useCartSync";
+import { applyServerCartPayload } from "./utils/cartSync";
 
 export default function AppWrapper({
   children,
@@ -37,7 +37,14 @@ export default function AppWrapper({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const pathName = usePathname();
+  const isFullBleedPage =
+    pathName === "/estatusMP" ||
+    pathName === "/estatusPay" ||
+    pathName === "/terminos_y_condiciones" ||
+    pathName === "/aviso_privacidad";
+  const mainMarginTop = isFullBleedPage ? "0" : marginTop;
   const { requestGet } = useService();
+  const { hydrateCartForSession } = useCartSync();
 
   const {
     totalFavorites,
@@ -58,28 +65,21 @@ export default function AppWrapper({
 
   const { clearCheckoutState } = useStorage();
 
-  // Solo referencias de línea (sin precios) para recuperación de UI.
+  const cartHydratedRef = useRef(false);
+
   useEffect(() => {
-    if (hasToken && Array.isArray(dataCart) && dataCart.length > 0) {
-      persistCartLineRefs(dataCart);
+    if (!hasToken) {
+      cartHydratedRef.current = false;
+      return;
     }
-  }, [dataCart, hasToken]);
 
-  useEffect(() => {
-    if (!hasToken) return;
+    if (cartHydratedRef.current) return;
+    cartHydratedRef.current = true;
 
-    (async () => {
-      try {
-        const resp = await requestGet("/cart/getCart", true);
-        if (resp?.status === 200) {
-          setDataCart(resp.data.data);
-          setCartSummary(parseCartSummary(resp.data));
-        }
-      } catch {
-        // ignore
-      }
-    })();
-  }, [hasToken, requestGet, setCartSummary, setDataCart]);
+    void hydrateCartForSession().catch(() => {
+      cartHydratedRef.current = false;
+    });
+  }, [hasToken, hydrateCartForSession]);
 
   useEffect(() => {
     if (!socketPagos.current) return;
@@ -170,8 +170,7 @@ export default function AppWrapper({
       try {
         const resp = await requestGet("/cart/getCart", true);
         if (resp?.status === 200) {
-          setDataCart(resp.data.data);
-          setCartSummary(parseCartSummary(resp.data));
+          applyServerCartPayload(resp.data, setDataCart, setCartSummary);
         }
       } catch {
         // ignore
@@ -179,7 +178,7 @@ export default function AppWrapper({
     };
 
     const handleUpdateCart = (_dataSocketCart: any) => {
-      refreshCartFromServer();
+      void refreshCartFromServer();
     };
 
     const handlerUpdateProductComponent = (dataSocket: ProductI) => {
@@ -219,70 +218,8 @@ export default function AppWrapper({
       });
     };
 
-    const handleUpdatedStock = (
-      dataSocket: { idProduct: number; stock: Number }[],
-    ) => {
-      // setDataProducts((prev) =>
-      //   prev.map((item) => {
-      //     let findIdProduct = dataSocket.find(
-      //       (dSocket) => Number(dSocket.idProduct) === Number(item.idProduct),
-      //     );
-
-      //     if (findIdProduct) {
-      //       return {
-      //         ...item,
-      //         stock:
-      //           item?.stock == 0
-      //             ? 0
-      //             : Number(item?.stock - Number(findIdProduct.stock)),
-      //       };
-      //     }
-
-      //     return item;
-      //   }),
-      // );
-      setDataFavorites((prevFavorites) => {
-        return prevFavorites.map((item: any) => {
-          let findIdProduct = dataSocket.find(
-            (dSocket) => Number(dSocket.idProduct) === Number(item.productId),
-          );
-
-          if (findIdProduct) {
-            return {
-              ...item,
-              products: {
-                ...item.products,
-                stock:
-                  item?.stock == 0
-                    ? 0
-                    : Number(item?.stock - Number(findIdProduct.stock)),
-              },
-            };
-          } else {
-            return item;
-          }
-        });
-      });
-
-      setDataCart((prevCart) => {
-        return prevCart.map((item) => {
-          let findIdProduct = dataSocket.find(
-            (dSocket) => Number(dSocket.idProduct) === Number(item.idProduct),
-          );
-
-          if (findIdProduct) {
-            return {
-              ...item,
-              stock:
-                item?.stock == 0
-                  ? 0
-                  : Number(item?.stock - Number(findIdProduct.stock)),
-            };
-          } else {
-            return item;
-          }
-        });
-      });
+    const handleUpdatedStock = () => {
+      void refreshCartFromServer();
     };
 
     socket.on("updateProductComponent", handlerUpdateProductComponent);
@@ -423,11 +360,14 @@ export default function AppWrapper({
         </ClientPortal>
 
         <main
-          style={{ marginTop }}
+          style={{
+            marginTop: mainMarginTop,
+            ...(isFullBleedPage
+              ? { flex: 1, display: "flex", flexDirection: "column" as const }
+              : {}),
+          }}
           className={
-            pathName !== "/estatusMP" && pathName !== "/estatusPay"
-              ? "container main-content"
-              : ""
+            !isFullBleedPage ? "container main-content" : ""
           }
         >
           {children}
@@ -452,8 +392,15 @@ export default function AppWrapper({
             )}
         </main>
 
-        <BtnAndroide />
-        <BtnFloat />
+        {pathName != "/estatusMP" &&
+          pathName != "/estatusPay" &&
+          pathName != "/terminos_y_condiciones" &&
+          pathName != "/aviso_privacidad" && (
+          <>
+            <BtnAndroide />
+            <BtnFloat />
+          </>
+        )}
         {/* <a
           href="https://wa.me/message/W345O6QEZDJEP1?src=qr"
           target="_blank"

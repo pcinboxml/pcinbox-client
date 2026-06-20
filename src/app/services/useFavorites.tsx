@@ -5,6 +5,7 @@ import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
 import useService from "./useService";
 import useStorage from "./useStorage";
+import useCartSync from "../hooks/useCartSync";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 
 const useFavorites = () => {
@@ -18,6 +19,7 @@ const useFavorites = () => {
   } = useTheContext();
   const { requestPost, requestGet } = useService();
   const { handleWriteStorageDataCart } = useStorage();
+  const { refreshCartFromServer } = useCartSync();
 
   const [loadingFavorite, setLoadingFavorite] = useState<boolean>(false);
   const [loadingRemoveFavorite, setLoadingRemoveFavorite] =
@@ -112,11 +114,18 @@ const useFavorites = () => {
       setLoadingAddId(String(product.productId) || null);
       setLoadingAddCartFavorite(true);
 
+      const nextQuantity =
+        existingProductIndex !== -1
+          ? Number(products[existingProductIndex].quantity)
+          : 1;
+
       const resp = await requestPost(
         {
           idProduct: Number(product?.products?.idProduct),
-          quantity: 1,
+          quantity: nextQuantity,
+          storeId: product.products?.storeId ?? null,
           isDetails: false,
+          quantityMode: "set",
         },
         "/cart/addProduct",
       );
@@ -124,8 +133,8 @@ const useFavorites = () => {
       setLoadingAddCartFavorite(false);
 
       if (resp.status == 200) {
-        setDataCart(products);
-        handleWriteStorageDataCart(products);
+        const items = await refreshCartFromServer();
+        if (items) handleWriteStorageDataCart(items);
       }
     } catch (error) {
       setLoadingAddCartFavorite(false);

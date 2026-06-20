@@ -10,11 +10,14 @@ import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos
 import FormFactura from "../components/formFactura/FormFactura";
 import useCheckoutValidate from "../hooks/useCheckoutValidate";
 import useCheckoutDeliveryValidate from "../hooks/useCheckoutDeliveryValidate";
-import { getApiDataPurchase } from "../utils/checkoutPersistence";
-import { markCheckoutPendingPayment } from "../utils/checkoutStorage";
+import { getApiDataPurchase, filterDataPurchaseByGroupKeys } from "../utils/checkoutPersistence";
+import { markCheckoutPendingPayment, storeMercadoPagoPendingCheckout } from "../utils/checkoutStorage";
+import { resolveMercadoPagoCheckoutUrl } from "../utils/mercadopagoCheckout";
 import {
-  detectCartSnapshotChanges,
+  detectNewDeliveryGroups,
+  hydrateStoredProductsSnapshot,
   normalizeProductsSnapshot,
+  parseStoredProductsSnapshot,
 } from "../utils/checkoutValidation";
 import { CHECKOUT_STORAGE_KEYS, safeParseJson } from "../utils/checkoutStorage";
 import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
@@ -110,22 +113,25 @@ const useResumen = (productSubtotal = 0) => {
       return;
     }
 
-    const snapshot = safeParseJson(
-      localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT),
-      [],
+    const currentProducts = normalizeProductsSnapshot(productsToShow);
+    const snapshot = hydrateStoredProductsSnapshot(
+      parseStoredProductsSnapshot(
+        safeParseJson(
+          localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT),
+          [],
+        ),
+      ),
+      currentProducts,
     );
-    const cartChanged = detectCartSnapshotChanges(
-      snapshot,
-      normalizeProductsSnapshot(productsToShow),
-    );
+    const cartChanged = detectNewDeliveryGroups(snapshot, currentProducts);
 
     if (cartChanged) {
       setDataModal({
         isOpen: true,
         type: "warning",
-        title: "Carrito modificado",
+        title: "Nuevo proveedor o sucursal",
         message:
-          "Agregaste o quitaste productos. Configura de nuevo las opciones de entrega antes de pagar.",
+          "Agregaste productos de otro proveedor o sucursal. Configura las opciones de entrega para ese grupo antes de pagar.",
         confirmLabel: "Ir a entrega",
         cancelLabel: "Cerrar",
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -171,9 +177,19 @@ const useResumen = (productSubtotal = 0) => {
       return;
     }
 
+    const requiredGroupKeys = deliveryCheck.groups.map((group) => group.groupKey);
+    const filteredDataPurchase = filterDataPurchaseByGroupKeys(
+      apiDataPurchase,
+      requiredGroupKeys,
+    );
+    const hasDicotechGroup = deliveryCheck.groups.some(
+      (group) => group.providerId === 3,
+    );
+
     const validation = await validateCheckout(
       productsToShow,
-      apiDataPurchase,
+      filteredDataPurchase,
+      { checkStock: true },
     );
 
     if (!validation.valid) {
@@ -182,12 +198,10 @@ const useResumen = (productSubtotal = 0) => {
         type: "error",
         title: "No se puede continuar",
         message:
+          validation.error ||
           "Algunos productos no tienen stock disponible o la cotización cambió. Revisa tu carrito e intenta de nuevo.",
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          onRouterLink("/confirma-productos");
-        },
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
       return;
     }
@@ -199,17 +213,60 @@ const useResumen = (productSubtotal = 0) => {
         const resp = await requestPostPagos(
           {
             userId: Number(localStorage.getItem("idUser")),
-            dataPurchase: apiDataPurchase,
+            dataPurchase: filteredDataPurchase,
             dataProduct: productsToShow,
             requiredFactura: selectedFactura,
-            storeId: progressPay2?.meta?.storeIdDico,
+            storeId: hasDicotechGroup ? progressPay2?.meta?.storeIdDico : undefined,
           },
           "/mercadopago/preferencePago",
         );
 
         if (resp.status == 200) {
           await clearCartAfterOrderPlaced();
-          window.location.href = resp.data.data.init_point;
+          const checkoutUrl = resolveMercadoPagoCheckoutUrl(resp.data?.data);
+          const preferenceId = resp.data?.data?.id;
+          const pendingOrderId =
+            resp.data?.data?.idOrder ??
+            resp.data?.data?.metadata?.idOrder ??
+            resp.data?.data?.metadata?.id_order;
+
+          if (!checkoutUrl) {
+            setDataModal({
+              isOpen: true,
+              type: "error",
+              title: "Mercado Pago",
+              message:
+                "No se pudo obtener el enlace de pago. Revisa la configuración de Mercado Pago.",
+              onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+              onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+            });
+            setLoadingCreateOrder(false);
+            return;
+          }
+
+          if (preferenceId && pendingOrderId != null && pendingOrderId !== "") {
+            storeMercadoPagoPendingCheckout(
+              String(preferenceId),
+              pendingOrderId,
+            );
+          }
+
+          setDataModal({
+            isOpen: true,
+            type: "info",
+            title: "Redirección a Mercado Pago",
+            message:
+              "En incógnito, inicia sesión con el comprador de prueba de Mercado Pago. En el checkout NO uses «Dinero en cuenta» (suele tener $0 y deja «Pagar» deshabilitado). Elige «Tarjeta de crédito» → «Otra tarjeta» y usa: Visa 4075 5597 1648 3764, CVV 123, venc. 11/30, titular APRO.",
+            confirmLabel: "Continuar al pago",
+            cancelLabel: "Cancelar",
+            onClose: () =>
+              setDataModal((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () => {
+              setDataModal((prev) => ({ ...prev, isOpen: false }));
+              window.location.href = checkoutUrl;
+            },
+          });
+          setLoadingCreateOrder(false);
           return;
         }
         setLoadingCreateOrder(false);
@@ -235,10 +292,10 @@ const useResumen = (productSubtotal = 0) => {
         const resp = await requestPostPagos(
           {
             userId: Number(localStorage.getItem("idUser")),
-            dataPurchase: apiDataPurchase,
+            dataPurchase: filteredDataPurchase,
             dataProduct: productsToShow,
             requiredFactura: selectedFactura,
-            storeId: progressPay2?.meta?.storeIdDico,
+            storeId: hasDicotechGroup ? progressPay2?.meta?.storeIdDico : undefined,
           },
           "/openpay/generateLinkOpenPay",
         );

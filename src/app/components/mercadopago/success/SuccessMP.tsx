@@ -1,12 +1,53 @@
-import useService from "@/app/services/useService";
-import { getMpOrderId } from "@/app/utils/paymentHelpers";
-import React, { useEffect, JSX } from "react";
+"use client";
 
-const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
-  const { onRouterLink } = useService();
+import {
+  buildMpPayEndPath,
+  formatMpDate,
+  getMpAmount,
+  getMpOrderId,
+  navigateToMpPayEnd,
+} from "@/app/utils/paymentHelpers";
+import React, { useEffect, useMemo, useRef, useState, JSX } from "react";
+
+const SuccessMP = ({
+  dataMpPay,
+  preferenceId,
+}: {
+  dataMpPay: any;
+  preferenceId?: string | null;
+}) => {
+  const [redirectSeconds, setRedirectSeconds] = useState(5);
+  const navigatedRef = useRef(false);
+  const orderId = getMpOrderId(dataMpPay);
+  const paidAmount = getMpAmount(dataMpPay);
+  const payEndPath = useMemo(
+    () => buildMpPayEndPath(dataMpPay, preferenceId),
+    [dataMpPay, preferenceId],
+  );
+
   useEffect(() => {
     createConfetti();
   }, []);
+
+  useEffect(() => {
+    if (!payEndPath || navigatedRef.current) return;
+
+    if (redirectSeconds <= 0) {
+      navigatedRef.current = navigateToMpPayEnd(payEndPath);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setRedirectSeconds((prev) => prev - 1);
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [redirectSeconds, payEndPath]);
+
+  const handleContinue = () => {
+    if (!payEndPath || navigatedRef.current) return;
+    navigatedRef.current = navigateToMpPayEnd(payEndPath);
+  };
 
   const createConfetti = () => {
     const colors = ["#009ee3", "#00a650", "#ffe600", "#ff5733", "#c70039"];
@@ -23,7 +64,7 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             animationDelay: `${Math.random() * 0.5}s`,
             animationDuration: `${Math.random() * 2 + 2}s`,
           }}
-        />
+        />,
       );
     }
 
@@ -37,8 +78,6 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
       minimumFractionDigits: 2,
     }).format(value);
   };
-
-  const orderId = getMpOrderId(dataMpPay);
 
   return (
     <div
@@ -91,12 +130,10 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
         }
       `}</style>
 
-      {/* Confetti Container */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {createConfetti()}
       </div>
 
-      {/* Background Circles */}
       <div
         className="absolute bg-white opacity-[0.08] rounded-full blur-[60px] w-64 h-64"
         style={{ top: "80px", left: "40px" }}
@@ -106,13 +143,11 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
         style={{ bottom: "80px", right: "40px" }}
       />
 
-      {/* Main Container */}
       <div className="max-w-[512px] w-full relative z-10">
         <div
           className="bg-white rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.3)] animate-slideUp"
           style={{ padding: "40px" }}
         >
-          {/* Icon Container */}
           <div className="flex justify-center" style={{ marginBottom: "32px" }}>
             <div className="relative w-28 h-28">
               <div className="absolute inset-0 bg-[#00a650] rounded-full opacity-20 animate-[pulse_2s_ease_infinite]" />
@@ -140,7 +175,6 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             </div>
           </div>
 
-          {/* Title */}
           <div className="text-center" style={{ marginBottom: "32px" }}>
             <h1
               className="text-[30px] font-bold text-[#009ee3]"
@@ -153,7 +187,6 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             </p>
           </div>
 
-          {/* Amount Box */}
           <div
             className="bg-gradient-to-br from-[#e6f7ff] to-[#cceeff] rounded-2xl text-center border-2 border-[#99d5f5]"
             style={{ padding: "24px", marginBottom: "24px" }}
@@ -165,11 +198,10 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
               Monto pagado
             </p>
             <p className="text-4xl font-bold text-[#009ee3]">
-              {formatCurrency(dataMpPay?.transaction_amount)}
+              {formatCurrency(paidAmount)}
             </p>
           </div>
 
-          {/* Details Box */}
           <div
             className="bg-gray-50 rounded-2xl"
             style={{ padding: "20px", marginBottom: "24px" }}
@@ -180,7 +212,7 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             >
               <span className="text-sm text-gray-600">Número de orden</span>
               <span className="text-sm font-semibold text-gray-900">
-                #{dataMpPay?.metadata?.id_order}
+                #{orderId ?? "—"}
               </span>
             </div>
 
@@ -200,7 +232,11 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             >
               <span className="text-sm text-gray-600">Fecha y hora</span>
               <span className="text-sm font-semibold text-gray-900">
-                {new Date(dataMpPay?.date_approved).toLocaleString()}
+                {formatMpDate(
+                  dataMpPay?.date_approved ||
+                    dataMpPay?.date_created ||
+                    dataMpPay?.date_last_updated,
+                )}
               </span>
             </div>
 
@@ -212,7 +248,7 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
                 >
                   <span className="text-sm text-gray-600">Metodo de pago</span>
                   <span className="text-sm font-semibold text-gray-900">
-                    {dataMpPay?.card?.tags[0] == "credit"
+                    {dataMpPay?.card?.tags?.[0] == "credit"
                       ? "Tarjeta de Crédito"
                       : "Tarjeta de Débito"}
                   </span>
@@ -229,17 +265,17 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
                 </div>
               </>
             ) : (
-              <>
-                <div
-                  className="flex justify-between items-center border-b border-gray-200"
-                  style={{ padding: "8px 0" }}
-                >
-                  <span className="text-sm text-gray-600">Metodo de pago</span>
-                  <span className="text-sm font-semibold text-gray-900">
-                    Pagado con saldo
-                  </span>
-                </div>
-              </>
+              <div
+                className="flex justify-between items-center border-b border-gray-200"
+                style={{ padding: "8px 0" }}
+              >
+                <span className="text-sm text-gray-600">Metodo de pago</span>
+                <span className="text-sm font-semibold text-gray-900">
+                  {dataMpPay?.payment_type_id === "account_money"
+                    ? "Pagado con saldo"
+                    : "Mercado Pago"}
+                </span>
+              </div>
             )}
 
             <div
@@ -253,7 +289,6 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             </div>
           </div>
 
-          {/* Security Badge */}
           <div
             className="flex items-center justify-center gap-2 bg-[#e6f7ff] rounded-xl border border-[#99d5f5]"
             style={{ padding: "12px", marginBottom: "24px" }}
@@ -274,20 +309,18 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
             </span>
           </div>
 
-          {/* Continue Button */}
           <button
-            onClick={() => {
-              //   setLoadingRoute(true);
-
-              onRouterLink(
-                `/pay-end?id=${dataMpPay?.id}&idOrder=${orderId}&method_pay=mercadopago`,
-              );
-              //  setLoadingRoute(false);
-            }}
+            type="button"
+            onClick={handleContinue}
+            disabled={!payEndPath}
             className="w-full bg-[#009ee3] text-white font-semibold rounded-lg border-none cursor-pointer text-base transition-all duration-300 hover:bg-[#0081c3] hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,158,227,0.3)] disabled:opacity-60 disabled:cursor-not-allowed"
             style={{ padding: "14px 16px" }}
           >
-            Continuar
+            {payEndPath
+              ? redirectSeconds > 0
+                ? `Continuar (${redirectSeconds}s)`
+                : "Continuar"
+              : "Esperando datos del pedido..."}
           </button>
         </div>
       </div>

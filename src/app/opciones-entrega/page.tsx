@@ -18,9 +18,21 @@ import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
 import useCheckoutValidate from "../hooks/useCheckoutValidate";
-import { buildDataPurchase } from "../utils/checkoutPurchase";
+import {
+  buildDataPurchase,
+  buildDeliveryGroupKey,
+  resolvePurchaseAddressId,
+  shippingMethodNeedsAddress,
+} from "../utils/checkoutPurchase";
 import { getApiDataPurchase } from "../utils/checkoutPersistence";
+import { syncCheckoutProductsSnapshot } from "../utils/checkoutStorage";
+import {
+  getSucursalPickupLabel,
+  isCarrierShippingProvider,
+  isPcinboxProvider,
+} from "../utils/checkoutProviders";
 import style from "./opciones-entrega.module.css";
+import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -61,7 +73,7 @@ const OpcionesEntrega = () => {
     getGroupInsuranceCost,
   } = useCheckoutQuote();
 
-  const { validateCheckout, validating, validateError } = useCheckoutValidate();
+  const { validateCheckout, validating } = useCheckoutValidate();
 
   const { handleWriteStorageProgressPay2, checkoutMode } = useStorage();
 
@@ -86,6 +98,7 @@ const OpcionesEntrega = () => {
 
     const dataPurchase = buildDataPurchase(
       groupedProducts.map((group: any) => ({
+        groupKey: group.groupKey,
         storeId: group.storeId,
         providerId: Number(group.providerId),
       })),
@@ -135,12 +148,17 @@ const OpcionesEntrega = () => {
           ) : null}
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             groupedProducts.map((group: any) => {
-              const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+              const groupKey =
+                group.groupKey ??
+                buildDeliveryGroupKey(group.storeId, group.providerId);
               const groupEligibility = eligibility[groupKey];
               const peMethod = groupEligibility?.methods.paqueteexpress;
               const estMethod = groupEligibility?.methods.estafeta;
               const volumeExceeded = Boolean(peMethod?.exceeded);
               const volumetricKg = groupEligibility?.volumetricKg ?? 0;
+              const providerId = Number(group.providerId);
+              const pcinboxGroup = isPcinboxProvider(providerId);
+              const carrierGroup = isCarrierShippingProvider(providerId);
 
               return (
                 <div
@@ -195,7 +213,8 @@ const OpcionesEntrega = () => {
                       </div>
 
                       <div className="opcion-de-envio p-3">
-                        {/* {!group.storeId && ( */}
+                        {groupEligibility?.methods.sucursal?.available !==
+                          false && (
                         <div className="flex">
                           <input
                             type="radio"
@@ -217,7 +236,7 @@ const OpcionesEntrega = () => {
                             htmlFor={`sucursal-${groupKey}`}
                           >
                             <span className="text-[#666666] text-sm mx-2">
-                              Recoger en sucursal (PCinBOX-LEÓN){" "}
+                              {getSucursalPickupLabel()}{" "}
                             </span>
                           </label>
                           <a
@@ -238,8 +257,9 @@ const OpcionesEntrega = () => {
                           </a>
                           <hr />
                         </div>
+                        )}
 
-                        {Number(group?.providerId) === 1 &&
+                        {pcinboxGroup &&
                         groupEligibility?.methods.envioLeon?.available &&
                         dataUserAddress ? (
                           <>
@@ -254,7 +274,7 @@ const OpcionesEntrega = () => {
                             />
                           </>
                         ) : null}
-                        {Number(group?.providerId) === 1 &&
+                        {pcinboxGroup &&
                         !loadingEligibility &&
                         !groupEligibility?.methods.envioLeon?.available ? (
                           <Alert severity="info" className="mt-3">
@@ -276,7 +296,7 @@ const OpcionesEntrega = () => {
                           </Alert>
                         ) : null}
                         {groupEligibility?.methods.envioLeon?.available &&
-                          Number(group.providerId) === 1 && (
+                          pcinboxGroup && (
                             <div className="flex items-center relative my-4">
                               <input
                                 type="radio"
@@ -323,7 +343,7 @@ const OpcionesEntrega = () => {
                           //       (df) => df !== d.city,
                           //     ),
                           //   ) &&
-                          Number(group.providerId) === 3 && (
+                          carrierGroup && (
                             <>
                               {loadingEligibility ? (
                                 <Alert severity="info" className="mb-2">
@@ -808,25 +828,7 @@ const OpcionesEntrega = () => {
                 className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
                 onClick={async () => {
                   if (!hasToken) {
-                    setDataModal({
-                      isOpen: true,
-                      message:
-                        "Tu sesión expiró, debes iniciar sesión nuevamente.",
-                      title: "Sesión expirada",
-                      onClose: () => {
-                        setDataModal((prev) => ({
-                          ...prev,
-                          isOpen: false,
-                        }));
-                      },
-                      onConfirm: async () => {
-                        setDataModal((prev) => ({
-                          ...prev,
-                          isOpen: false,
-                        }));
-                      },
-                      type: "info",
-                    });
+                    openSessionExpiredModal(setDataModal);
                     return;
                   }
 
@@ -836,7 +838,9 @@ const OpcionesEntrega = () => {
 
                   const allOptionsSelected = groupedProducts.every(
                     (group: any) => {
-                      const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                      const groupKey =
+                group.groupKey ??
+                buildDeliveryGroupKey(group.storeId, group.providerId);
                       const selectedOption = optionEnvio[groupKey];
 
                       if (!selectedOption || selectedOption === "") {
@@ -868,13 +872,15 @@ const OpcionesEntrega = () => {
 
                   // ✅ Dirección obligatoria para envío a domicilio
                   for (const group of groupedProducts) {
-                    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                    const groupKey =
+                      group.groupKey ??
+                      buildDeliveryGroupKey(group.storeId, group.providerId);
                     const shippingMethod = optionEnvio[groupKey];
 
                     if (
                       shippingMethod &&
-                      shippingMethod !== "sucursal" &&
-                      !addressByStore[groupKey]
+                      shippingMethodNeedsAddress(shippingMethod) &&
+                      !resolvePurchaseAddressId(addressByStore[groupKey])
                     ) {
                       const productName =
                         group.products[0]?.name || "Producto";
@@ -894,7 +900,9 @@ const OpcionesEntrega = () => {
 
                   // ✅ Verificar seguros para paqueteexpress y estafeta
                   for (const group of groupedProducts) {
-                    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                    const groupKey =
+                group.groupKey ??
+                buildDeliveryGroupKey(group.storeId, group.providerId);
                     const shippingMethod = optionEnvio[groupKey];
 
                     if (
@@ -942,6 +950,7 @@ const OpcionesEntrega = () => {
                   const validation = await validateCheckout(
                     productsToShow,
                     dataPurchase,
+                    { checkStock: false },
                   );
 
                   if (!validation.valid) {
@@ -949,9 +958,9 @@ const OpcionesEntrega = () => {
                       isOpen: true,
                       type: "error",
                       message:
-                        validateError ||
-                        "No se pudo validar stock y opciones de envío.",
-                      title: "Validación de checkout",
+                        validation.error ||
+                        "No se pudo validar las opciones de envío y la cotización.",
+                      title: "Validación de entrega",
                       onClose: () =>
                         setDataModal((prev) => ({ ...prev, isOpen: false })),
                       onConfirm: () =>
@@ -963,6 +972,15 @@ const OpcionesEntrega = () => {
                   handleWriteStorageProgressPay2({
                     dataPurchase,
                   });
+
+                  syncCheckoutProductsSnapshot(
+                    productsToShow.map((p) => ({
+                      idProduct: p.idProduct,
+                      quantity: Number(p.quantity),
+                      storeId: p.storeId ?? null,
+                      providerId: p.providerId ?? null,
+                    })),
+                  );
 
                   localStorage.setItem(
                     "checkout_step",

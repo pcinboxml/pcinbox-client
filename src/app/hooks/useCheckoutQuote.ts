@@ -3,6 +3,8 @@
 import { useCallback, useState } from "react";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import ProductI from "../interfaces/products/product.interface";
+import { buildDeliveryGroupKey } from "../utils/checkoutPurchase";
+import { normalizeProductsFromApi } from "../utils/jsonSafe";
 
 export type ShippingMethodEligibility = {
   available: boolean;
@@ -37,10 +39,14 @@ export type DeliveryProductGroup = {
 };
 
 export function buildCheckoutGroupKey(group: {
+  groupKey?: string;
   storeId?: string | number | null;
   providerId?: string | number | null;
 }) {
-  return `${group.storeId ?? "null"}-${group.providerId}`;
+  return (
+    group.groupKey ??
+    buildDeliveryGroupKey(group.storeId, group.providerId)
+  );
 }
 
 export function useCheckoutQuote() {
@@ -70,10 +76,12 @@ export function useCheckoutQuote() {
         return {};
       }
 
+      const safeProducts = normalizeProductsFromApi(dataProduct);
+
       setLoadingEligibility(true);
       try {
         const resp = await requestPostPagos(
-          { dataProduct },
+          { dataProduct: safeProducts },
           "/checkout/eligibility",
         );
         if (resp.status === 200 && resp.data?.data?.eligibility) {
@@ -121,13 +129,15 @@ export function useCheckoutQuote() {
         };
       }
 
+      const safeProducts = normalizeProductsFromApi(dataProduct);
+
       setLoadingQuote(true);
       setQuoteError("");
 
       try {
         const resp = await requestPostPagos(
           {
-            dataProduct,
+            dataProduct: safeProducts,
             dataPurchase,
             partial: options?.partial === true,
           },
@@ -146,9 +156,6 @@ export function useCheckoutQuote() {
           setQuote(next);
           if (data.eligibility) {
             setEligibility(data.eligibility);
-          }
-          if (data.groups) {
-            setDeliveryGroups(data.groups);
           }
           return next;
         }

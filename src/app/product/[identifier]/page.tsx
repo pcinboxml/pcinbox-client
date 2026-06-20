@@ -9,6 +9,8 @@ import { useTheContext } from "@/app/services/globalContext";
 import { getReviewsCount } from "@/app/utils/productRating";
 import { getAverageRating } from "@/app/utils/productRating";
 import useService from "@/app/services/useService";
+import useStorage from "@/app/services/useStorage";
+import useCartSync from "@/app/hooks/useCartSync";
 import { Carousel } from "react-responsive-carousel";
 
 interface ProductPageProps {
@@ -17,8 +19,10 @@ interface ProductPageProps {
 
 export default function ProductPage({ params }: ProductPageProps) {
   const { identifier } = React.use(params);
-  const { setDataModal, setDataCart, dataCart, hasToken } = useTheContext();
+  const { setDataModal, dataCart, hasToken } = useTheContext();
   const { requestPost } = useService();
+  const { handleWriteStorageDataCart } = useStorage();
+  const { refreshCartFromServer } = useCartSync();
 
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -83,9 +87,12 @@ export default function ProductPage({ params }: ProductPageProps) {
       const resp = await requestPost(
         {
           idProduct: Number(productProp.idProduct),
-          quantity: 1,
-          price: productProp.price,
+          quantity: productInCart
+            ? Number(productInCart.quantity) + 1
+            : 1,
+          storeId: productProp.storeId ?? null,
           isDetails: false,
+          quantityMode: "set",
         },
         "/cart/addProduct",
       );
@@ -93,23 +100,8 @@ export default function ProductPage({ params }: ProductPageProps) {
       setLoading(false);
 
       if (resp.status === 200) {
-        setDataCart((prev) => {
-          if (productInCart) {
-            return prev.map((item) =>
-              Number(item.idProduct) === Number(productProp.idProduct)
-                ? {
-                  ...item,
-                  quantity: Math.min(
-                    Number(item.quantity) + 1,
-                    Number(productProp.stock),
-                  ),
-                }
-                : item,
-            );
-          } else {
-            return [...prev, { ...productProp, quantity: 1 }];
-          }
-        });
+        const items = await refreshCartFromServer();
+        if (items) handleWriteStorageDataCart(items);
       }
     } catch (err) {
       console.error(err);

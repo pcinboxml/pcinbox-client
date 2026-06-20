@@ -2,13 +2,20 @@
 
 import useService from "@/app/services/useService";
 import {
+  buildMpPayEndPath,
   getMpAmount,
   getMpOrderId,
+  navigateToMpPayEnd,
 } from "@/app/utils/paymentHelpers";
 
-const PendingMP = ({ dataMpPay }: { dataMpPay: any }) => {
+const PendingMP = ({
+  dataMpPay,
+  preferenceId,
+}: {
+  dataMpPay: any;
+  preferenceId?: string | null;
+}) => {
   const { onRouterLink } = useService();
-
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("es-MX", {
       style: "currency",
@@ -18,6 +25,7 @@ const PendingMP = ({ dataMpPay }: { dataMpPay: any }) => {
 
   const orderId = getMpOrderId(dataMpPay);
   const amount = getMpAmount(dataMpPay);
+  const payEndPath = buildMpPayEndPath(dataMpPay, preferenceId);
 
   return (
     <div
@@ -93,14 +101,10 @@ const PendingMP = ({ dataMpPay }: { dataMpPay: any }) => {
             >
               Verificar estado
             </button>
-            {orderId != null && (
+            {payEndPath && (
               <button
                 type="button"
-                onClick={() =>
-                  onRouterLink(
-                    `/pay-end?id=${dataMpPay?.id}&idOrder=${orderId}&method_pay=mercadopago`,
-                  )
-                }
+                onClick={() => navigateToMpPayEnd(payEndPath)}
                 className="w-full bg-[#009ee3] text-white font-semibold rounded-lg cursor-pointer text-base"
                 style={{ padding: "14px 16px" }}
               >

@@ -5,6 +5,7 @@ import ProductI from "../../interfaces/products/product.interface";
 import useService from "../../services/useService";
 import { useTheContext } from "../../services/globalContext";
 import useStorage from "../../services/useStorage";
+import useCartSync from "../../hooks/useCartSync";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 
 const useDetailsProduct = () => {
@@ -13,6 +14,7 @@ const useDetailsProduct = () => {
   const { requestGetProveedor } = useProveedores();
   const { setDataCart, setDataModal, dataCart } = useTheContext();
   const { handleWriteStorageDataCart } = useStorage();
+  const { refreshCartFromServer } = useCartSync();
   const [loadingAddProduct, setLoadingAddProduct] = useState<boolean>(false);
   const [openModal, setOpenModal] = useState<boolean>(false);
   const [changeImg, setChangeImg] = useState<string>("");
@@ -90,7 +92,9 @@ const useDetailsProduct = () => {
         {
           idProduct: Number(dataProduct?.idProduct),
           quantity: quantityProp,
+          storeId: dataProduct.storeId ?? null,
           isDetails: true,
+          quantityMode: "add",
         },
         "/cart/addProduct",
       );
@@ -98,8 +102,8 @@ const useDetailsProduct = () => {
       setLoadingAddProduct(false);
 
       if (resp && resp.status == 200) {
-        setDataCart(products);
-        handleWriteStorageDataCart(products);
+        const items = await refreshCartFromServer();
+        if (items) handleWriteStorageDataCart(items);
       }
     } catch (error: any) {
       setLoadingAddProduct(false);

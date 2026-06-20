@@ -30,11 +30,15 @@ import {
 
 import {
 
-  detectCartSnapshotChanges,
+  detectNewDeliveryGroups,
+
+  hydrateStoredProductsSnapshot,
 
   invalidateDeliveryAfterCartChange,
 
   normalizeProductsSnapshot,
+
+  parseStoredProductsSnapshot,
 
   type ProductSnapshot,
 
@@ -117,7 +121,12 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
 
       );
 
-      let snapshotProducts = safeParseJson<ProductSnapshot[]>(snapshotStr, []);
+      let snapshotProducts = hydrateStoredProductsSnapshot(
+        parseStoredProductsSnapshot(
+          safeParseJson<ProductSnapshot[]>(snapshotStr, []),
+        ),
+        currentProducts,
+      );
 
 
 
@@ -138,12 +147,9 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
 
 
       const cartChanged =
-
         checkoutMode === "cart" &&
-
         step > CheckoutStep.OPCIONES_ENTREGA &&
-
-        detectCartSnapshotChanges(snapshotProducts, currentProducts);
+        detectNewDeliveryGroups(snapshotProducts, currentProducts);
 
 
 
@@ -173,7 +179,7 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
 
           message:
 
-            "Agregaste o quitaste productos (o cambiaron de proveedor/sucursal). Debes configurar de nuevo las opciones de entrega antes de pagar.",
+            "Agregaste productos de otro proveedor o sucursal. Debes configurar las opciones de entrega para ese grupo antes de pagar.",
 
           showActions: true,
 

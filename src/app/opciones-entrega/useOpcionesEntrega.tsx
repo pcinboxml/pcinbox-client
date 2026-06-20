@@ -11,6 +11,7 @@ import EliminarDomicilio from "../components/eliminarDomicilio/EliminarDomicilio
 import { Clock, ExternalLink, MapPin } from "lucide-react";
 import { CHECKOUT_STORAGE_KEYS } from "../utils/checkoutStorage";
 import { sanitizeProgressPay2 } from "../utils/checkoutSanitize";
+import { resolvePurchaseAddressId } from "../utils/checkoutPurchase";
 
 const loadDeliveryUiFromStorage = () => {
   if (typeof window === "undefined") {
@@ -38,7 +39,10 @@ const loadDeliveryUiFromStorage = () => {
   for (const [key, item] of Object.entries(store.dataPurchase || {})) {
     optionEnvio[key] = item.shipping_method;
     seguroEnvio[key] = { required: item.seguroEnvio ? "si" : "no" };
-    if (item.idAddress) addressByStore[key] = Number(item.idAddress);
+    if (item.idAddress) {
+      const addressId = resolvePurchaseAddressId(item.idAddress);
+      if (addressId) addressByStore[key] = addressId;
+    }
   }
 
   return { optionEnvio, seguroEnvio, addressByStore };
@@ -119,9 +123,17 @@ const useOpcionesEntrega = () => {
 
       setAddressByStore((prev) => ({
         ...prev,
-        [envioKey]: Number(0),
+        [envioKey]: 0,
       }));
-    } else if (value !== "sucursal") {
+    } else {
+      setAddressByStore((prev) => {
+        const next = { ...prev };
+        if (next[envioKey] === 0) {
+          delete next[envioKey];
+        }
+        return next;
+      });
+
       setDataModal({
         isOpen: true,
         title: "Selecciona el domicilio",

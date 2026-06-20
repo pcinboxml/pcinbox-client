@@ -1,24 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import ProductI from "../interfaces/products/product.interface";
+import { normalizeProductsFromApi } from "../utils/jsonSafe";
 import {
-  detectCartSnapshotChanges,
-  detectNewDeliveryGroups,
   getDataPurchaseFromStorage,
   hasDeliveryRelevantCartChange,
+  hydrateStoredProductsSnapshot,
   normalizeProductsSnapshot,
+  parseStoredProductsSnapshot,
   type DeliveryValidationIssue,
   type ProductSnapshot,
 } from "../utils/checkoutValidation";
-import { getApiDataPurchase } from "../utils/checkoutPersistence";
 import {
-  CHECKOUT_STORAGE_KEYS,
-  safeParseJson,
-} from "../utils/checkoutStorage";
+  getApiDataPurchase,
+  filterDataPurchaseByGroupKeys,
+} from "../utils/checkoutPersistence";
+import { CHECKOUT_STORAGE_KEYS, safeParseJson } from "../utils/checkoutStorage";
 
 export type CheckoutProductGroup = {
   groupKey: string;
@@ -41,74 +42,153 @@ export function useCheckoutDeliveryValidation() {
   const { requestPostPagos } = usePasarelaDePagos();
   const [delivery, setDelivery] = useState(EMPTY_DELIVERY);
   const [loadingDelivery, setLoadingDelivery] = useState(false);
+  const requestSeqRef = useRef(0);
+  const lastValidatedKeyRef = useRef("");
 
   const products = productsToShow || [];
-  const dataPurchase = getApiDataPurchase(
-    (progressPay2?.dataPurchase as Record<string, unknown> | undefined) ||
-      getDataPurchaseFromStorage(),
+
+  const dataPurchase = useMemo(
+    () =>
+      getApiDataPurchase(
+        (progressPay2?.dataPurchase as Record<string, unknown> | undefined) ||
+          getDataPurchaseFromStorage(),
+      ),
+    [progressPay2?.dataPurchase],
   );
 
-  const currentSnapshot = normalizeProductsSnapshot(products);
-  const storedSnapshot = safeParseJson<ProductSnapshot[]>(
-    typeof window !== "undefined"
-      ? localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT)
-      : null,
-    [],
+  const productsKey = useMemo(
+    () => JSON.stringify(normalizeProductsSnapshot(products)),
+    [products],
+  );
+
+  const dataPurchaseKey = useMemo(
+    () => JSON.stringify(dataPurchase),
+    [dataPurchase],
+  );
+
+  const validationInputKey = useMemo(
+    () => `${productsKey}::${dataPurchaseKey}`,
+    [productsKey, dataPurchaseKey],
+  );
+
+  const currentSnapshot = useMemo(
+    () => normalizeProductsSnapshot(products),
+    [productsKey, products],
+  );
+
+  const storedSnapshot = hydrateStoredProductsSnapshot(
+    parseStoredProductsSnapshot(
+      safeParseJson<ProductSnapshot[]>(
+        typeof window !== "undefined"
+          ? localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_SNAPSHOT)
+          : null,
+        [],
+      ),
+    ),
+    currentSnapshot,
   );
 
   const cartChanged = hasDeliveryRelevantCartChange(
     storedSnapshot,
     currentSnapshot,
   );
-  const newGroups = detectNewDeliveryGroups(storedSnapshot, currentSnapshot);
-  const needsReconfigureDelivery =
-    checkoutMode === "cart" && (cartChanged || newGroups || !delivery.valid);
 
-  const refreshDeliveryValidation = useCallback(async () => {
-    if (!products.length) {
-      setDelivery(EMPTY_DELIVERY);
-      return EMPTY_DELIVERY;
+  const needsReconfigureDelivery = checkoutMode === "cart" && cartChanged;
+
+  const filteredDataPurchase = useMemo(() => {
+    if (!delivery.groups.length) {
+      return dataPurchase;
     }
 
-    setLoadingDelivery(true);
-    try {
-      const resp = await requestPostPagos(
-        { dataProduct: products, dataPurchase },
-        "/checkout/delivery-validate",
-      );
+    return filterDataPurchaseByGroupKeys(
+      dataPurchase,
+      delivery.groups.map((group) => group.groupKey),
+    );
+  }, [dataPurchase, delivery.groups]);
 
-      if (resp.status === 200 && resp.data?.data) {
-        const next = {
-          valid: Boolean(resp.data.data.valid),
-          groups: (resp.data.data.groups || []) as CheckoutProductGroup[],
-          issues: (resp.data.data.issues || []) as DeliveryValidationIssue[],
-        };
-        setDelivery(next);
-        return next;
-      }
+  const groupKeysKey = useMemo(
+    () =>
+      delivery.groups
+        .map((group) => group.groupKey)
+        .sort()
+        .join("|"),
+    [delivery.groups],
+  );
 
-      setDelivery(EMPTY_DELIVERY);
-      return EMPTY_DELIVERY;
-    } catch {
-      setDelivery(EMPTY_DELIVERY);
-      return EMPTY_DELIVERY;
-    } finally {
-      setLoadingDelivery(false);
-    }
-  }, [dataPurchase, products, requestPostPagos]);
+  const quoteRequestKey = useMemo(
+    () => `${validationInputKey}::${groupKeysKey}`,
+    [validationInputKey, groupKeysKey],
+  );
 
   useEffect(() => {
-    refreshDeliveryValidation();
-  }, [refreshDeliveryValidation]);
+    if (!productsKey || productsKey === "[]") {
+      setDelivery(EMPTY_DELIVERY);
+      lastValidatedKeyRef.current = "";
+      return;
+    }
+
+    if (lastValidatedKeyRef.current === validationInputKey) {
+      return;
+    }
+
+    let cancelled = false;
+    const seq = ++requestSeqRef.current;
+
+    setLoadingDelivery(true);
+
+    (async () => {
+      try {
+        const resp = await requestPostPagos(
+          {
+            dataProduct: normalizeProductsFromApi(products),
+            dataPurchase,
+          },
+          "/checkout/delivery-validate",
+        );
+
+        if (cancelled || seq !== requestSeqRef.current) {
+          return;
+        }
+
+        if (resp.status === 200 && resp.data?.data) {
+          setDelivery({
+            valid: Boolean(resp.data.data.valid),
+            groups: (resp.data.data.groups || []) as CheckoutProductGroup[],
+            issues: (resp.data.data.issues || []) as DeliveryValidationIssue[],
+          });
+        } else {
+          setDelivery(EMPTY_DELIVERY);
+        }
+
+        lastValidatedKeyRef.current = validationInputKey;
+      } catch {
+        if (!cancelled && seq === requestSeqRef.current) {
+          setDelivery(EMPTY_DELIVERY);
+          lastValidatedKeyRef.current = validationInputKey;
+        }
+      } finally {
+        if (!cancelled && seq === requestSeqRef.current) {
+          setLoadingDelivery(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [validationInputKey, productsKey, dataPurchase, products, requestPostPagos]);
+
+  const deliveryPending =
+    loadingDelivery && !delivery.valid && delivery.groups.length === 0;
 
   return {
     ...delivery,
     cartChanged,
-    newGroups,
     needsReconfigureDelivery,
-    dataPurchase,
+    dataPurchase: filteredDataPurchase,
     loadingDelivery,
-    refreshDeliveryValidation,
+    deliveryPending,
+    quoteRequestKey,
   };
 }
 
