@@ -53,6 +53,22 @@ export type ProductSnapshot = {
 
 };
 
+type StoredProductSnapshotRaw = {
+  id: number | string;
+  quantity: number | string;
+  storeId?: number | string | null;
+  providerId?: number | string | null;
+};
+
+function normalizeOptionalId(value: unknown): number | null {
+  if (value == null || value === "" || String(value) === "null") {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 
 
 export function getDataPurchaseFromStorage(): Record<string, DataPurchaseEntry> {
@@ -101,21 +117,15 @@ export function normalizeProductsSnapshot(
 
 /** Normaliza snapshot persistido (puede venir sin providerId de versiones anteriores). */
 export function parseStoredProductsSnapshot(
-  raw: ProductSnapshot[] | null | undefined,
+  raw: StoredProductSnapshotRaw[] | ProductSnapshot[] | null | undefined,
 ): ProductSnapshot[] {
   if (!raw?.length) return [];
 
   return raw.map((sp) => ({
     id: Number(sp.id),
     quantity: Number(sp.quantity),
-    storeId:
-      sp.storeId == null || sp.storeId === "" || String(sp.storeId) === "null"
-        ? null
-        : Number(sp.storeId),
-    providerId:
-      sp.providerId == null || sp.providerId === ""
-        ? null
-        : Number(sp.providerId),
+    storeId: normalizeOptionalId(sp.storeId),
+    providerId: normalizeOptionalId(sp.providerId),
   }));
 }
 
