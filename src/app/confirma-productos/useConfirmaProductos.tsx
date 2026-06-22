@@ -77,12 +77,11 @@ const useConfirmaProductos = () => {
         );
 
         if (resp?.status === 200) {
-          const updatedCart = dataCart.filter(
-            (item) => item.idProduct !== idProduct,
-          );
-          await refreshCartFromServer();
-          if (updatedCart.length === 0) {
+          const items = await refreshCartFromServer();
+          if (!items?.length) {
             handleWriteStorageDataCart([]);
+          } else {
+            handleWriteStorageDataCart(items);
           }
         }
       } catch (error) {

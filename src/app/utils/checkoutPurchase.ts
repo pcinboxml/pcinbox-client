@@ -103,9 +103,8 @@ export function isAllSucursalDelivery(
 export function shouldShowShippingOnSummary(
   dataPurchase: Record<string, DataPurchaseEntry | unknown> | undefined,
   shippingTotal = 0,
-  insuranceTotal = 0,
 ): boolean {
-  if (shippingTotal + insuranceTotal > 0) return true;
+  if (shippingTotal > 0) return true;
   if (!dataPurchase || Object.keys(dataPurchase).length === 0) return false;
 
   const methods = Object.values(dataPurchase)
@@ -115,4 +114,22 @@ export function shouldShowShippingOnSummary(
   if (methods.length === 0) return false;
 
   return !methods.every((method) => method === "sucursal");
+}
+
+export function hasShippingInsuranceRequested(
+  dataPurchase: Record<string, DataPurchaseEntry | unknown> | undefined,
+): boolean {
+  if (!dataPurchase) return false;
+
+  return Object.values(dataPurchase).some(
+    (entry: any) => entry?.seguroEnvio === true,
+  );
+}
+
+/** Seguro: solo si el cliente lo solicitó o el backend devolvió un monto > 0. */
+export function shouldShowInsuranceOnSummary(
+  dataPurchase: Record<string, DataPurchaseEntry | unknown> | undefined,
+  insuranceTotal = 0,
+): boolean {
+  return insuranceTotal > 0 || hasShippingInsuranceRequested(dataPurchase);
 }

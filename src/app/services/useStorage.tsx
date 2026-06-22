@@ -18,6 +18,9 @@ import {
 import {
   persistSanitizedProgressPay2,
   readBuyNowRefFromStorage,
+  filterDataPurchaseByGroupKeys,
+  getApiDataPurchase,
+  getSanitizedProgressPay2FromStorage,
 } from "../utils/checkoutPersistence";
 import {
   sanitizeProgressPay2,
@@ -32,6 +35,7 @@ import {
   hasDeliveryRelevantCartChange,
   detectCartSnapshotChanges,
   normalizeProductsSnapshot,
+  getDeliveryGroupKeysFromProducts,
 } from "../utils/checkoutValidation";
 import { syncCheckoutProductsSnapshot } from "../utils/checkoutStorage";
 
@@ -188,6 +192,24 @@ const useStorage = () => {
           providerId: p.providerId ?? null,
         })),
       );
+
+      const activeGroupKeys = getDeliveryGroupKeysFromProducts(nextSnapshot);
+      const currentProgress = getSanitizedProgressPay2FromStorage();
+      const prunedDataPurchase = filterDataPurchaseByGroupKeys(
+        getApiDataPurchase(currentProgress.dataPurchase),
+        activeGroupKeys,
+      );
+
+      if (
+        Object.keys(prunedDataPurchase).length !==
+        Object.keys(currentProgress.dataPurchase).length
+      ) {
+        const updatedProgress = persistSanitizedProgressPay2({
+          dataPurchase: prunedDataPurchase,
+          replaceDataPurchase: true,
+        });
+        setProgressPay2(updatedProgress);
+      }
     }
   };
 

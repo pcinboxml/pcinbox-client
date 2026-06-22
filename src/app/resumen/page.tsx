@@ -14,7 +14,7 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./resumen.module.css";
 import useCheckoutQuote from "../hooks/useCheckoutQuote";
 import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
-import { shouldShowShippingOnSummary } from "../utils/checkoutPurchase";
+import { shouldShowInsuranceOnSummary, shouldShowShippingOnSummary } from "../utils/checkoutPurchase";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 
 const Resumen = () => {
@@ -47,10 +47,12 @@ const Resumen = () => {
     quoteRequestKey,
   } = useCheckoutDeliveryValidation();
 
-  const costoTotalEnvio = quote.shippingTotal + quote.insuranceTotal;
   const showShippingLine = shouldShowShippingOnSummary(
     filteredDataPurchase,
     quote.shippingTotal,
+  );
+  const showInsuranceLine = shouldShowInsuranceOnSummary(
+    filteredDataPurchase,
     quote.insuranceTotal,
   );
   const hasValidQuote =
@@ -227,7 +229,13 @@ const Resumen = () => {
             <div className="w-full mt-2 grid grid-cols-[4fr_1fr]">
               <div className="flex flex-col justify-center items-end pr-2 gap-2">
                 {showShippingLine ? (
-                  <span className="text-[#808080] text-sm">Envío: </span>
+                  <span className="text-[#808080] text-sm">Costo de envío:</span>
+                ) : null}
+
+                {showInsuranceLine ? (
+                  <span className="text-[#808080] text-sm">
+                    Costo de seguro de envío:
+                  </span>
                 ) : null}
 
                 <span className="text-[#808080] text-sm">Tipo de pago:</span>
@@ -239,7 +247,17 @@ const Resumen = () => {
                     {productsToShow
                       ? loadingQuote
                         ? "Calculando..."
-                        : formatCurrency(Number(costoTotalEnvio))
+                        : formatCurrency(Number(quote.shippingTotal))
+                      : null}
+                  </span>
+                ) : null}
+
+                {showInsuranceLine ? (
+                  <span className="text-[#808080] text-sm">
+                    {productsToShow
+                      ? loadingQuote
+                        ? "Calculando..."
+                        : formatCurrency(Number(quote.insuranceTotal))
                       : null}
                   </span>
                 ) : null}

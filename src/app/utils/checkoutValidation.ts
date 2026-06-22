@@ -222,21 +222,13 @@ export function detectNewDeliveryGroups(
 
 
 
-  if (snapGroups.size !== currentGroups.size) return true;
-
-
-
   for (const key of currentGroups) {
 
-    if (!snapGroups.has(key)) return true;
+    if (!snapGroups.has(key)) {
 
-  }
+      return true;
 
-
-
-  for (const key of snapGroups) {
-
-    if (!currentGroups.has(key)) return true;
+    }
 
   }
 
@@ -250,13 +242,26 @@ export function detectNewDeliveryGroups(
 
 /**
  * Cambio que exige reconfigurar entrega/pago: solo cuando aparece un grupo
- * proveedor+sucursal distinto al ya configurado en checkout.
+ * proveedor+sucursal que no existía al guardar el snapshot de checkout.
+ * Eliminar productos o grupos no dispara esta validación.
  */
 export function hasDeliveryRelevantCartChange(
   snapshot: ProductSnapshot[] | null | undefined,
   current: ProductSnapshot[],
 ): boolean {
   return detectNewDeliveryGroups(snapshot, current);
+}
+
+export function getDeliveryGroupKeysFromProducts(
+  products: ProductSnapshot[],
+): string[] {
+  return [
+    ...new Set(
+      products.map(
+        (p) => `${p.storeId ?? "null"}-${p.providerId ?? "null"}`,
+      ),
+    ),
+  ];
 }
 
 

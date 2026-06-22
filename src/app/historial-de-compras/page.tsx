@@ -113,15 +113,26 @@ const HistoryShop = () => {
         </header>
 
         <div className={style.filtersCard}>
-          <div className={style.filtersGrid}>
-            <div className={style.filterGroup}>
-              <label htmlFor="state" className={style.filterLabel}>
+          <div
+            className={style.filtersGrid}
+            style={{ gap: "20px 24px" }}
+          >
+            <div
+              className={style.filterGroup}
+              style={{ gap: "8px", padding: "0 4px 0 0" }}
+            >
+              <label
+                htmlFor="state"
+                className={style.filterLabel}
+                style={{ margin: 0, padding: 0 }}
+              >
                 Estado del pedido
               </label>
               <select
                 className={style.filterControl}
                 id="state"
                 value={dataFilter.status}
+                style={{ padding: "10px 12px", margin: 0 }}
                 onChange={(event) => {
                   updateFilter({ status: event.target.value });
                 }}
@@ -135,22 +146,40 @@ const HistoryShop = () => {
               </select>
             </div>
 
-            <div className={style.filterGroup}>
-              <span className={style.filterLabel}>Período</span>
-              <div className={style.dateRange}>
+            <div
+              className={style.filterGroup}
+              style={{ gap: "8px", padding: "0 8px" }}
+            >
+              <span
+                className={style.filterLabel}
+                style={{ margin: 0, padding: 0 }}
+              >
+                Período
+              </span>
+              <div
+                className={style.dateRange}
+                style={{ gap: "10px", margin: 0, padding: 0 }}
+              >
                 <input
                   type="date"
                   className={style.filterControl}
                   value={dataFilter.startDate || ""}
+                  style={{ padding: "10px 12px", margin: 0 }}
                   onChange={(e) =>
                     updateFilter({ startDate: e.target.value })
                   }
                 />
-                <span className={style.dateSeparator}>a</span>
+                <span
+                  className={style.dateSeparator}
+                  style={{ margin: "0 4px", padding: 0 }}
+                >
+                  a
+                </span>
                 <input
                   type="date"
                   className={style.filterControl}
                   value={dataFilter.endDate || ""}
+                  style={{ padding: "10px 12px", margin: 0 }}
                   onChange={(e) =>
                     updateFilter({ endDate: e.target.value })
                   }
@@ -158,8 +187,15 @@ const HistoryShop = () => {
               </div>
             </div>
 
-            <div className={style.filterGroup}>
-              <label htmlFor="searchProduct" className={style.filterLabel}>
+            <div
+              className={`${style.filterGroup} ${style.filterGroupSearch}`}
+              style={{ gap: "8px", padding: "0 0 0 4px" }}
+            >
+              <label
+                htmlFor="searchProduct"
+                className={style.filterLabel}
+                style={{ margin: 0, padding: 0 }}
+              >
                 Buscar producto
               </label>
               <input
@@ -168,6 +204,7 @@ const HistoryShop = () => {
                 className={style.filterControl}
                 placeholder="Nombre del producto..."
                 value={dataFilter.searchProduct}
+                style={{ padding: "10px 14px", margin: 0 }}
                 onChange={(e) =>
                   updateFilter({
                     searchProduct: e.target.value.trim(),

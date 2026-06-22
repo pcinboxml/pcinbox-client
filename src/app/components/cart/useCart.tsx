@@ -117,7 +117,10 @@ function useCartState(): CartUIContextValue {
       handleRemoveStorageDataCart();
       resetCartSummary(setCartSummary);
     } else {
-      await refreshCartFromServer();
+      const items = await refreshCartFromServer();
+      if (items?.length) {
+        handleWriteStorageDataCart(items);
+      }
     }
   };
 
