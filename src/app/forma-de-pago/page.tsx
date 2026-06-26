@@ -7,7 +7,10 @@ import useService from "../services/useService";
 import { useEffect } from "react";
 import useStorage from "../services/useStorage";
 import { Alert } from "@mui/material";
-import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
+import {
+  CheckoutStep,
+  checkoutRoutes,
+} from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
 import { isAllSucursalDelivery } from "../utils/checkoutPurchase";
@@ -25,23 +28,8 @@ const FormaDePago = () => {
     getValuesStorage2,
   } = useFormaDePago();
 
-  const {
-    selectedCard,
-    dataCart,
-    setDataModal,
-    dataCard,
-    buyNowProduct,
-    hasToken,
-  } = useTheContext();
+  const { setDataModal, hasToken } = useTheContext();
   const { onRouterLink, productsToShow } = useService();
-  const { checkoutMode } = useStorage();
-
-  // const { requestPostPagos } = usePasarelaDePagos();
-
-  // const productsToShow =
-  //   checkoutMode === "buy_now" && buyNowProduct != null
-  //     ? [buyNowProduct]
-  //     : dataCart;
 
   const { progressPay2, handleWriteStorageProgressPay2 } = useStorage();
   const {
@@ -60,12 +48,14 @@ const FormaDePago = () => {
     getValuesStorage2();
   }, []);
 
+  const selectedPayOption = optionsPago.find((option) => option.id === idMethodPay);
+
   return (
     <section>
-      {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
+      {productsToShow && productsToShow?.length > 0 ? (
         <>
           <TimelineComponent activeStep={2} />
-          <div className="container-tabla  w-[90%] mx-auto mt-2">
+          <div className="container-tabla checkout-panel mt-2">
             <div
               className="header-container-tabla w-[100%] p-2 bg-[#666666]"
               style={{
@@ -100,13 +90,7 @@ const FormaDePago = () => {
               </Alert>
             ) : null}
 
-            <div
-              className={`grid ${
-                idMethodPay == 1 || idMethodPay == 2
-                  ? "grid-cols-[2fr_1fr]"
-                  : "grid-cols-[1fr]"
-              }`}
-            >
+            <div className="grid grid-cols-[1fr]">
               <div className="flex items-center flex-col p-3">
                 <div>
                   <h5
@@ -120,148 +104,59 @@ const FormaDePago = () => {
                   </h5>
                 </div>
 
-                <div className="border rounded w-[60%]  mt-3">
-                  {optionsPago &&
-                    optionsPago
-                      .filter((f) => {
-                        if (!allSucursalPickup) {
-                          return (
-                            f.value != "efectivo_al_recoger" &&
-                            f.value != "tarjeta_al_recoger"
-                          );
-                        }
-                        return true;
-                      })
-                      .filter((pago) => {
-                        return pago.id;
-                        // if (totalPrice >= 10000) {
-                        //   return pago.id == 1 || pago.id == 7 || pago.id == 6;
-                        // } else {
-                        //   return pago.id == 1 || pago.id == 5 || pago.id == 7;
-                        // }
-                      })
-                      .map((pag_, index) => {
+                <div className="border rounded checkout-payment-options mt-3">
+                  {optionsPago
+                    .filter((option) => {
+                      if (!allSucursalPickup) {
                         return (
-                          <div
-                            className="flex items-center relative py-2 px-3"
-                            style={{ borderBottom: "1px solid #ccc" }}
-                            key={index}
-                            onClick={() => handleSelectOptionPayById(pag_.id)}
-                          >
-                            <input
-                              type="radio"
-                              value={pag_.id}
-                              name="pago"
-                              id={pag_.value}
-                              className="mx-2"
-                              checked={idMethodPay == pag_.id}
-                              onChange={handleSelectOptionPay}
-                              onClick={(e) => e.stopPropagation()}
-                            />
-
-                            <label
-                              className={`form-check-label ${style.labelPago}`}
-                              htmlFor={pag_.value}
-                            >
-                              <div className="w-full flex items-center">
-                                {pag_.icon}
-                                <span
-                                  className="text-[#666666] mx-2"
-                                  style={{ fontWeight: "100" }}
-                                >
-                                  {pag_.label}
-                                </span>
-                              </div>
-                            </label>
-                          </div>
+                          option.value != "efectivo_al_recoger" &&
+                          option.value != "tarjeta_al_recoger"
                         );
-                      })}
+                      }
+                      return true;
+                    })
+                    .map((pag_, index) => {
+                      return (
+                        <div
+                          className="flex items-center relative py-2 px-3"
+                          style={{ borderBottom: "1px solid #ccc" }}
+                          key={index}
+                          onClick={() => handleSelectOptionPayById(pag_.id)}
+                        >
+                          <input
+                            type="radio"
+                            value={pag_.id}
+                            name="pago"
+                            id={pag_.value}
+                            className="mx-2"
+                            checked={idMethodPay == pag_.id}
+                            onChange={handleSelectOptionPay}
+                            onClick={(e) => e.stopPropagation()}
+                          />
+
+                          <label
+                            className={`form-check-label ${style.labelPago}`}
+                            htmlFor={pag_.value}
+                          >
+                            <div className="w-full flex items-center">
+                              {pag_.icon}
+                              <span
+                                className="text-[#666666] mx-2"
+                                style={{ fontWeight: "100" }}
+                              >
+                                {pag_.label}
+                              </span>
+                            </div>
+                          </label>
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
-
-              {/* {idMethodPay != 0 && (
-                <div style={{ marginTop: "10px" }}>
-                  {idMethodPay == 1 ? (
-                    <>
-                      {dataCard && dataCard.length > 0 ? (
-                        <>
-                          <h5
-                            style={{
-                              fontWeight: "bold",
-                              fontSize: "17px",
-                              color: "#666666",
-                            }}
-                          >
-                            Selecciona el metodo de pago
-                          </h5>
-                          <div
-                            className="h-[auto] max-h-[250px] border py-2 px-3 rounded"
-                            style={{
-                              overflowY: "auto",
-                              overflowX: "hidden",
-                            }}
-                          >
-                            <ListCardsSave dataCard={dataCard} />
-                          </div>
-                          <div className="flex justify-start gap-2 mb-5">
-                            <button
-                              onClick={handleRegisterCard}
-                              className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#990000] text-white font-bold"
-                            >
-                              <MdAdd /> Agregar tarjeta
-                            </button>
-
-                            {selectedCard == "" ||
-                            selectedCard == null ||
-                            !selectedCard ? null : (
-                              <button
-                                onClick={handleRemoveCard}
-                                className="cursor-pointer text-white border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#808080]"
-                              >
-                                <MdDelete /> Eliminar tarjeta
-                              </button>
-                            )}
-                          </div>
-                        </>
-                      ) : (
-                        <button
-                          onClick={handleRegisterCard}
-                          className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#990000] text-white font-bold"
-                        >
-                          <MdAdd /> Agregar tarjeta
-                        </button>
-                      )}
-                    </>
-                  ) : null}
-
-                  {/* <div className="mt-3">
-                    <h5
-                      style={{
-                        fontWeight: "bold",
-                        fontSize: "17px",
-                        color: "#666666",
-                      }}
-                    >
-                      {idMethodPay == 1
-                        ? "Registro de tarjeta"
-                        : idMethodPay == 2
-                        ? "Transferencia bancaria"
-                        : ""}
-                    </h5>
-                  </div> 
-                   {idMethodPay == 1 ? (
-                    <StripeProviderClient>
-                      <CardForm
-                        userId={Number(localStorage.getItem("idUser"))}
-                      />
-                    </StripeProviderClient>
-                  ) : null} 
-                </div>
-              )} */}
             </div>
 
-            {productsToShow && ( //Antes de dataCart
-              <div className="w-full flex justify-end items-center gap-5">
+            {productsToShow && (
+              <div className="w-full flex justify-end items-center gap-5 checkout-summary-actions">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
                   className="border py-2 px-5 text-black rounded"
@@ -269,7 +164,7 @@ const FormaDePago = () => {
                   Atrás
                 </button>
                 <button
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
+                  className="checkout-btn checkout-btn--primary disabled:opacity-60"
                   disabled={
                     needsReconfigureDelivery || deliveryPending || !deliveryValid
                   }
@@ -282,33 +177,6 @@ const FormaDePago = () => {
                       setDataModal({
                         isOpen: true,
                         message: "Elige un metodo de pago",
-                        title: "Error",
-                        type: "error",
-                        onClose: () => {
-                          setDataModal((prev) => ({
-                            ...prev,
-                            isOpen: false,
-                          }));
-                        },
-                        onConfirm: () => {
-                          setDataModal((prev) => ({
-                            ...prev,
-                            isOpen: false,
-                          }));
-                        },
-                      });
-                      return;
-                    }
-                    if (
-                      idMethodPay == 1 &&
-                      (dataCard.length == 0 ||
-                        selectedCard == "" ||
-                        selectedCard == null ||
-                        !selectedCard)
-                    ) {
-                      setDataModal({
-                        isOpen: true,
-                        message: "Selecciona el metodo de pago",
                         title: "Error",
                         type: "error",
                         onClose: () => {
@@ -359,22 +227,7 @@ const FormaDePago = () => {
                     handleWriteStorageProgressPay2({
                       pay: {
                         id: idMethodPay,
-                        name:
-                          idMethodPay == 1
-                            ? "tarjeta_debito_credito"
-                            : idMethodPay == 2
-                              ? "transferencia"
-                              : idMethodPay == 3
-                                ? "efectivo_al_recoger"
-                                : idMethodPay == 4
-                                  ? "tarjeta_al_recoger"
-                                  : idMethodPay == 6
-                                    ? "mercadopago"
-                                    : idMethodPay == 5
-                                      ? "efectivo"
-                                      : idMethodPay == 7
-                                        ? "openpay"
-                                        : "",
+                        name: selectedPayOption?.value ?? "",
                       },
                     });
                     localStorage.setItem(
