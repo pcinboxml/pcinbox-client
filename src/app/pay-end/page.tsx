@@ -174,7 +174,7 @@ const PayEnd = () => {
 
   return (
     <section
-      className={`${styles.section} ${loadingOrder ? styles.sectionLoading : ""}`}
+      className={`checkout-panel ${styles.section} ${loadingOrder ? styles.sectionLoading : ""}`}
     >
       {loadingOrder ? (
         <div className={styles.loadingState}>
