@@ -33,6 +33,7 @@ import {
 } from "../utils/checkoutProviders";
 import style from "./opciones-entrega.module.css";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
+import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -163,7 +164,7 @@ const OpcionesEntrega = () => {
               return (
                 <div
                   key={groupKey}
-                  className="container-tabla  w-[90%] mx-auto my-3"
+                  className="container-tabla checkout-panel my-3"
                 >
                   <div
                     className="header-container-tabla w-[100%] p-2 bg-[#666666]"
@@ -346,9 +347,12 @@ const OpcionesEntrega = () => {
                           carrierGroup && (
                             <>
                               {loadingEligibility ? (
-                                <Alert severity="info" className="mb-2">
-                                  Calculando opciones de envío…
-                                </Alert>
+                                <>
+                                  <CheckoutSummarySkeleton compact />
+                                  <Alert severity="info" className="mb-2">
+                                    Calculando opciones de envío…
+                                  </Alert>
+                                </>
                               ) : null}
                                     {peMethod?.available && (
                                       <div className="flex items-center relative">
@@ -816,16 +820,16 @@ const OpcionesEntrega = () => {
             <Alert severity="info">No hay datos para mostrar</Alert>
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
-            <div className="w-full flex justify-end items-center  gap-5 mt-4">
+            <div className="w-full flex justify-end items-center gap-5 mt-4 checkout-summary-actions">
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border py-2 px-5 text-black rounded"
+                className="checkout-btn checkout-btn--ghost"
               >
                 Atrás
               </button>
               <button
                 disabled={validating || loadingQuote}
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
+                className="checkout-btn checkout-btn--primary disabled:opacity-60"
                 onClick={async () => {
                   if (!hasToken) {
                     openSessionExpiredModal(setDataModal);
