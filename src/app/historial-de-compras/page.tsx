@@ -284,28 +284,57 @@ const HistoryShop = () => {
                       ) : null}
 
                       {(() => {
-                        const estadosNoCancelables = new Set([
-                          "entregado",
-                          "cancelado",
-                          "disponible",
-                        ]);
+                        const isCancelled =
+                          historyCompra?.products?.some(
+                            (item) => item?.statusShip === "cancelado",
+                          ) ?? false;
 
-                        const tieneEstadoNoCancelable =
-                          historyCompra?.products?.some((item) =>
-                            estadosNoCancelables.has(item?.statusShip),
+                        if (isCancelled) {
+                          return null;
+                        }
+
+                        if (historyCompra?.canCancel === false) {
+                          return (
+                            <p className={style.refundNote}>
+                              {historyCompra.cancelReason ||
+                                "Esta compra ya no puede cancelarse."}
+                            </p>
+                          );
+                        }
+
+                        const canCancelOrder =
+                          historyCompra?.canCancel ??
+                          !historyCompra?.products?.some((item) =>
+                            ["entregado", "cancelado", "disponible", "enviado"].includes(
+                              item?.statusShip,
+                            ),
                           );
 
-                        if (!tieneEstadoNoCancelable) {
-                          return (
+                        if (!canCancelOrder) {
+                          return null;
+                        }
+
+                        return (
+                          <div className="flex flex-col items-end gap-2">
+                            {historyCompra.hasTechsmartProducts &&
+                            historyCompra.hoursRemaining != null ? (
+                              <p className={style.refundNote}>
+                                Productos TechSmart: puedes cancelar dentro de{" "}
+                                {historyCompra.hoursRemaining}{" "}
+                                {historyCompra.hoursRemaining === 1
+                                  ? "hora"
+                                  : "horas"}
+                                .
+                              </p>
+                            ) : null}
                             <button
                               onClick={() => showModal(historyCompra)}
                               className={style.cancelBtn}
                             >
                               Cancelar compra
                             </button>
-                          );
-                        }
-                        return null;
+                          </div>
+                        );
                       })()}
                     </div>
                   </div>
