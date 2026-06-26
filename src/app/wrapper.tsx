@@ -106,18 +106,15 @@ export default function AppWrapper({
 
       socketPagos.current?.on("connect", joinRoom);
 
-      // si ya está conectado
       if (socketPagos.current?.connected) {
         joinRoom();
       }
-    }
 
-    return () => {
-      socketPagos?.current?.off("connect", () => {
-        socketPagos?.current?.emit("idUser", `user-${payload.idUser}`);
-      });
-    };
-  }, [socketPagos?.current, hasToken]);
+      return () => {
+        socketPagos.current?.off("connect", joinRoom);
+      };
+    }
+  }, [socketPagos, hasToken]);
 
   useEffect(() => {
     if (!socketServer.current) return;
