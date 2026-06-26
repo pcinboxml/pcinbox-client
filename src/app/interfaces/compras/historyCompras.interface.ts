@@ -5,6 +5,18 @@ export interface HistoryComprasI {
   updatedAt: string;
   payment_method: string;
   orderStatus?: string;
+  canCancel?: boolean;
+  cancelReason?: string | null;
+  cancelDeadline?: string | null;
+  hoursRemaining?: number | null;
+  hasTechsmartProducts?: boolean;
+  techsmartOrder?: {
+    folioPedido?: string | null;
+    guiaPedido?: string | null;
+    folioFactura?: string | null;
+    status?: string | null;
+    wsError?: string | null;
+  } | null;
   products: {
     idShipment: number;
     description: string;
@@ -12,6 +24,7 @@ export interface HistoryComprasI {
     idProduct: number;
     name: string;
     quantity: number;
+    providerId?: number;
     statusShip: string;
     shipping_method: string;
     status: string;
