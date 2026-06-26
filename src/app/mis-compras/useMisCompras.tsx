@@ -26,8 +26,7 @@ const useMisCompras = () => {
       totalAmount: string;
       totalSales: number;
       userId: number;
-      stripePaymentIntentId: string;
-      status: any;
+      status: string;
     }[]
   >([]);
 
@@ -39,87 +38,53 @@ const useMisCompras = () => {
         const data = await resp.data;
         setDataHistoryCompras(data.data.data);
       }
-    } catch (error) {
+    } catch {
       setDataHistoryCompras([]);
     }
   };
 
-  const handleCancelledCompra = async (
-    idOrder: any,
-    stripePaymentIntentId: any
-  ) => {
+  const cancelOrder = async (idOrder: number) => {
+    const response = await requestPostPagos({ idOrder }, "/orders/cancelOrder");
+    return response.data;
+  };
+
+  const handleCancelledCompra = async (idOrder: number) => {
     try {
       setLoadingCancelledCompra(true);
+      await cancelOrder(idOrder);
 
-      const response = await requestPostPagos(
-        {
-          paymentIntentId: stripePaymentIntentId,
-          orderId: idOrder,
-        },
-        "/stripe/refundPayment"
-      );
-
-      if (response.status == 200) {
-        const data = response.data;
-
-        setLoadingCancelledCompra(false);
-        setDataHistoryCompras(data.data.data);
-
-        setDataModal({
-          isOpen: true,
-          message: "Reembolso procesado exitosamente.",
-          title: "Correcto",
-          type: "success",
-          onConfirm: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-            window.location.reload();
-          },
-          onClose: () => {
-            window.location.reload();
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-        });
-      }
-    } catch (error) {
       setLoadingCancelledCompra(false);
+      setDataModal({
+        isOpen: true,
+        message: "Compra cancelada correctamente.",
+        title: "Correcto",
+        type: "success",
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          window.location.reload();
+        },
+        onClose: () => {
+          window.location.reload();
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+    } catch (error: any) {
+      setLoadingCancelledCompra(false);
+      setDataModal({
+        isOpen: true,
+        message:
+          error?.response?.data?.message ||
+          "No se pudo cancelar la compra. Intenta desde Historial de compras.",
+        title: "Error",
+        type: "error",
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
     }
   };
 
-  const handleCancelledCompraInSucursal = async (idOrder: any) => {
-    try {
-      setLoadingCancelledCompra(true);
-
-      const response = await requestPostPagos(
-        {
-          idUser: localStorage.getItem("idUser"),
-          idOrder: idOrder,
-        },
-        "/stripe/cancelledCompraInSucursal"
-      );
-
-      if (response.status == 200) {
-        const data = response.data;
-        setDataHistoryCompras(data.data.data);
-        setLoadingCancelledCompra(false);
-
-        setDataModal({
-          isOpen: true,
-          message: "Pedido cancelado exitosamente.",
-          title: "Correcto",
-          type: "success",
-          onConfirm: () => {
-            window.location.reload();
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-          onClose: () => {
-            window.location.reload();
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-        });
-      }
-    } catch (error) {
-      setLoadingCancelledCompra(false);
-    }
+  const handleCancelledCompraInSucursal = async (idOrder: number) => {
+    await handleCancelledCompra(idOrder);
   };
 
   return {
