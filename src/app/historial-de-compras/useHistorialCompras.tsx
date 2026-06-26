@@ -635,6 +635,52 @@ const useHistorialDeCompras = () => {
 
 
 
+      if (historyCompra?.canCancel === false) {
+
+        setLoadingCancelledCompra((prev) => ({
+
+          ...prev,
+
+          [historyCompra?.idOrder]: false,
+
+        }));
+
+        setDataModal({
+
+          isOpen: true,
+
+          type: "error",
+
+          title: "No es posible cancelar",
+
+          message:
+
+            historyCompra?.cancelReason ||
+
+            "Esta compra ya no puede cancelarse.",
+
+          showActions: true,
+
+          onClose: () => {
+
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+
+          },
+
+          onConfirm: () => {
+
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+
+          },
+
+        });
+
+        return;
+
+      }
+
+
+
       const tieneEstadoNoCancelable = historyCompra?.products?.some((item) =>
 
         estadosNoCancelables.has(item?.statusShip),
@@ -686,17 +732,8 @@ const useHistorialDeCompras = () => {
 
 
       const resp = await requestPostPagos(
-
-        {
-
-          idOrder: historyCompra.idOrder,
-
-          userId: Number(localStorage.getItem("idUser")),
-
-        },
-
-        "/openpay/cancelledPaymantOpenPay",
-
+        { idOrder: historyCompra.idOrder },
+        "/orders/cancelOrder",
       );
 
       setLoadingCancelledCompra((prev) => ({
