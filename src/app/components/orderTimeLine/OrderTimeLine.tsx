@@ -30,7 +30,6 @@ interface OrderTimelineProps {
     totalSales: number;
     userId: number;
     status: any;
-    stripePaymentIntentId: string;
   }[];
 }
 
@@ -92,9 +91,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               ) : p.pay_method == "oxxo" && p.status == "paid" ? (
                 <button
                   disabled={loadingCancelledCompra}
-                  onClick={() =>
-                    handleCancelledCompra(p.idOrder, p.stripePaymentIntentId)
-                  }
+                  onClick={() => handleCancelledCompra(p.idOrder)}
                   className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
                 >
                   {loadingCancelledCompra ? (
@@ -137,9 +134,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 p.status == "paid" ? (
                 <button
                   disabled={loadingCancelledCompra}
-                  onClick={() =>
-                    handleCancelledCompra(p.idOrder, p.stripePaymentIntentId)
-                  }
+                  onClick={() => handleCancelledCompra(p.idOrder)}
                   className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
                 >
                   {loadingCancelledCompra ? (
