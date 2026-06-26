@@ -8,7 +8,7 @@ import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useResumen from "./useResumen";
 import { Alert, Checkbox, FormControlLabel } from "@mui/material";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import style from "./resumen.module.css";
@@ -16,6 +16,7 @@ import useCheckoutQuote from "../hooks/useCheckoutQuote";
 import useCheckoutDeliveryValidation from "../hooks/useCheckoutDeliveryValidation";
 import { shouldShowInsuranceOnSummary, shouldShowShippingOnSummary } from "../utils/checkoutPurchase";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
+import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -30,15 +31,6 @@ const Resumen = () => {
   const { progressPay2 } = useStorage();
   const { quote, loadingQuote, quoteError, fetchQuote } = useCheckoutQuote();
   const {
-    rows,
-    columns,
-    loadingCreateOrder,
-    totalPagar,
-    selectedFactura,
-    handleCreateOrder,
-    handleSelectedFactura,
-  } = useResumen(quote.productSubtotal);
-  const {
     valid: deliveryValid,
     issues: deliveryIssues,
     needsReconfigureDelivery,
@@ -46,6 +38,23 @@ const Resumen = () => {
     loadingDelivery,
     quoteRequestKey,
   } = useCheckoutDeliveryValidation();
+  const lastQuoteKeyRef = useRef("");
+  const refetchQuote = useCallback(async () => {
+    if (!productsToShow?.length || Object.keys(filteredDataPurchase).length === 0) {
+      return;
+    }
+    lastQuoteKeyRef.current = "";
+    return fetchQuote(productsToShow, filteredDataPurchase);
+  }, [fetchQuote, productsToShow, filteredDataPurchase]);
+  const {
+    rows,
+    columns,
+    loadingCreateOrder,
+    totalPagar,
+    selectedFactura,
+    handleCreateOrder,
+    handleSelectedFactura,
+  } = useResumen(quote.productSubtotal, { refetchQuote });
 
   const showShippingLine = shouldShowShippingOnSummary(
     filteredDataPurchase,
@@ -118,8 +127,6 @@ const Resumen = () => {
   //   console.log(precio);
   // }, [dataCart]);
 
-  const lastQuoteKeyRef = useRef("");
-
   useEffect(() => {
     if (
       !productsToShow?.length ||
@@ -150,7 +157,7 @@ const Resumen = () => {
       {productsToShow && productsToShow.length > 0 ? ( //Antes dataCart
         <>
           <TimelineComponent activeStep={3} />
-          <div className="container-tabla  w-[90%] mx-auto my-3">
+          <div className="container-tabla checkout-panel my-3">
             <div
               className="header-container-tabla w-[100%] p-2 bg-[#666666] flex items-center"
               style={{
@@ -174,11 +181,26 @@ const Resumen = () => {
             </div>
 
             {quoteError ? (
-              <Alert severity="error" className="mt-2">
+              <Alert
+                severity="error"
+                className="mt-2"
+                action={
+                  <button
+                    type="button"
+                    className="checkout-btn checkout-btn--ghost"
+                    onClick={() => void refetchQuote()}
+                    disabled={loadingQuote || loadingDelivery}
+                  >
+                    Recalcular
+                  </button>
+                }
+              >
                 {quoteError} No puedes confirmar la compra hasta obtener una
                 cotización válida del servidor.
               </Alert>
             ) : null}
+
+            {loadingQuote ? <CheckoutSummarySkeleton compact /> : null}
 
             {needsReconfigureDelivery ? (
               <Alert severity="warning" className="mt-2">
@@ -304,7 +326,7 @@ const Resumen = () => {
             {productsToShow &&
               productsToShow?.length > 0 && ( //Antes dataCart
                 <div
-                  className={`w-full flex justify-end items-center gap-5 mt-4 ${style.rowButtonsActions}`}
+                  className={`w-full flex justify-end items-center gap-5 mt-4 checkout-summary-actions ${style.rowButtonsActions}`}
                 >
                   <FormControlLabel
                     disabled={loadingCreateOrder}
@@ -322,7 +344,7 @@ const Resumen = () => {
                   </button>
                   <button
                     disabled={loadingCreateOrder || !canConfirmPayment}
-                    className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-60"
+                    className="checkout-btn checkout-btn--primary disabled:opacity-60"
                     onClick={() => {
                       if (!hasToken) {
                         openSessionExpiredModal(setDataModal);
