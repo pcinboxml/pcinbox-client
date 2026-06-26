@@ -1,8 +1,11 @@
-// hooks/useProtectedRoute.ts
 "use client";
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
+import {
+  getCurrentReturnPath,
+  openAuthRequiredModal,
+} from "../utils/sessionExpiredModal";
 
 const guestOnlyRoutes = ["/register", "/forgotpassword"];
 
@@ -27,6 +30,13 @@ const protectedRoutePrefixes = [
   "/reservas/",
 ];
 
+const checkoutRoutes = new Set([
+  "/confirma-productos",
+  "/opciones-entrega",
+  "/forma-de-pago",
+  "/resumen",
+]);
+
 function isProtectedPath(pathname: string): boolean {
   if (protectedExactRoutes.includes(pathname)) return true;
   return protectedRoutePrefixes.some((prefix) => pathname.startsWith(prefix));
@@ -35,7 +45,7 @@ function isProtectedPath(pathname: string): boolean {
 export default function useProtectedRoute() {
   const router = useRouter();
   const pathname = usePathname();
-  const { hasToken } = useTheContext();
+  const { hasToken, setDataModal } = useTheContext();
 
   useEffect(() => {
     const token = localStorage.getItem("token") || hasToken;
@@ -46,8 +56,19 @@ export default function useProtectedRoute() {
       if (isGuestOnlyRoute) {
         router.replace("/principal");
       }
-    } else if (needsAuth) {
-      router.replace("/principal");
+      return;
     }
-  }, [pathname, router, hasToken]);
+
+    if (!needsAuth) {
+      return;
+    }
+
+    if (checkoutRoutes.has(pathname)) {
+      openAuthRequiredModal(setDataModal, getCurrentReturnPath());
+      router.replace("/principal");
+      return;
+    }
+
+    router.replace("/principal");
+  }, [pathname, router, hasToken, setDataModal]);
 }
