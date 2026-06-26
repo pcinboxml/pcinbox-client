@@ -22,7 +22,12 @@ import {
 import { CHECKOUT_STORAGE_KEYS, safeParseJson } from "../utils/checkoutStorage";
 import { CheckoutStep, checkoutRoutes } from "../components/timeline/checkoutSteps";
 
-const useResumen = (productSubtotal = 0) => {
+const useResumen = (
+  productSubtotal = 0,
+  options?: {
+    refetchQuote?: () => Promise<unknown>;
+  },
+) => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
   const { setDataModal } = useTheContext();
   const [selectedFactura, setSelectedFactura] = useState<boolean>(false);
@@ -185,6 +190,10 @@ const useResumen = (productSubtotal = 0) => {
     const hasDicotechGroup = deliveryCheck.groups.some(
       (group) => group.providerId === 3,
     );
+
+    if (options?.refetchQuote) {
+      await options.refetchQuote();
+    }
 
     const validation = await validateCheckout(
       productsToShow,
