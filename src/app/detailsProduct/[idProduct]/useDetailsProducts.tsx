@@ -7,12 +7,13 @@ import { useTheContext } from "../../services/globalContext";
 import useStorage from "../../services/useStorage";
 import useCartSync from "../../hooks/useCartSync";
 import useProveedores from "@/app/services/proveedores/useProveedores";
+import { openSessionExpiredModal } from "@/app/utils/sessionExpiredModal";
 
 const useDetailsProduct = () => {
   const [quantity, setQuantity] = useState<number | string>(1);
   const { requestPost } = useService();
   const { requestGetProveedor } = useProveedores();
-  const { setDataCart, setDataModal, dataCart } = useTheContext();
+  const { setDataCart, setDataModal, dataCart, hasToken } = useTheContext();
   const { handleWriteStorageDataCart } = useStorage();
   const { refreshCartFromServer } = useCartSync();
   const [loadingAddProduct, setLoadingAddProduct] = useState<boolean>(false);
@@ -55,6 +56,11 @@ const useDetailsProduct = () => {
     dataProduct: ProductI,
     quantityProp: number,
   ) => {
+    if (!hasToken) {
+      openSessionExpiredModal(setDataModal);
+      return;
+    }
+
     try {
       const products: ProductI[] = [...(dataCart || [])];
 
