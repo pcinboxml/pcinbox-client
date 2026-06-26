@@ -23,6 +23,34 @@ export function buildAbsoluteReturnUrl(path?: string): string {
   return `${window.location.origin}${target.startsWith("/") ? target : `/${target}`}`;
 }
 
+export function openAuthRequiredModal(
+  setDataModal: Dispatch<SetStateAction<ModalData>>,
+  returnUrl?: string,
+) {
+  const redirectTo = returnUrl || getCurrentReturnPath();
+
+  const closeModal = () => {
+    setDataModal((prev) => ({
+      ...prev,
+      isOpen: false,
+      children: undefined,
+    }));
+  };
+
+  setDataModal({
+    isOpen: true,
+    type: "info",
+    title: "Inicia sesión",
+    message: "Necesitas una cuenta para continuar con esta acción.",
+    showActions: false,
+    children: (
+      <SessionExpiredLoginPanel returnUrl={redirectTo} onClose={closeModal} />
+    ),
+    onClose: closeModal,
+    onConfirm: closeModal,
+  });
+}
+
 export function openSessionExpiredModal(
   setDataModal: Dispatch<SetStateAction<ModalData>>,
   returnUrl?: string,
