@@ -12,6 +12,7 @@ import style from "./confirma-productos.module.css";
 import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
+import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 
 const ConfirmaProducts = () => {
   const [runCheckoutSync, setRunCheckoutSync] = useState(false);
@@ -124,7 +125,7 @@ const ConfirmaProducts = () => {
         <>
           <TimelineComponent activeStep={0} />
 
-          <div className="container-tabla w-[90%] mx-auto my-3">
+          <div className="container-tabla checkout-panel my-3">
             <div className="header-container-tabla w-full p-2 bg-[#666666] rounded-t-lg">
               <img
                 src="/logo_blanco_pcinbox.png"
@@ -158,9 +159,11 @@ const ConfirmaProducts = () => {
               </div>
             </div>
 
+            {loadingCotizacion ? <CheckoutSummarySkeleton compact /> : null}
+
             {/* BOTONES */}
             <div
-              className={`w-full flex justify-end items-center gap-5 mt-4 ${style.containerButtonsActions}`}
+              className={`w-full flex justify-end items-center gap-5 mt-4 checkout-summary-actions ${style.containerButtonsActions}`}
             >
               <button
                 className="border py-2 px-3 rounded"
@@ -222,7 +225,7 @@ const ConfirmaProducts = () => {
 
                   onRouterLink("/opciones-entrega");
                 }}
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded"
+                className="checkout-btn checkout-btn--primary"
               >
                 Siguiente paso
               </button>
