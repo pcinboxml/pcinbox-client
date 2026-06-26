@@ -70,36 +70,6 @@ const useCard = () => {
     if (!hasToken) {
       openSessionExpiredModal(setDataModal);
       return;
-      // const stored = localStorage.getItem("dataCart");
-      // const products: (typeof product)[] = stored ? JSON.parse(stored) : [];
-      // const existingProductIndex = products.findIndex(
-      //   (p: any) => p.idProduct == product.idProduct,
-      // );
-
-      // if (existingProductIndex != -1) {
-      //   products[existingProductIndex].quantity += 1;
-      // } else {
-      //   products.push({
-      //     ...product,
-      //     quantity: 1,
-      //   });
-      // }
-
-      // localStorage.setItem("dataCart", JSON.stringify(products));
-
-      // setDataNotification({
-      //   open: true,
-      //   handleClose: () =>
-      //     setDataNotification((prevNoti) => ({
-      //       ...prevNoti,
-      //       open: false,
-      //     })),
-      //   message: `${product.name} agregado al carrito correctamente`,
-      //   type: "success",
-      // });
-
-      // setDataCart(JSON.parse(localStorage.getItem("dataCart") || "") || []);
-      //       return;
     }
 
     if (Number(product.providerId) !== 1) {
