@@ -2,15 +2,9 @@
 
 import { useState, ChangeEvent } from "react";
 import GridFormaDePago from "./gridFormaDePago";
-import { useTheContext } from "../services/globalContext";
-import StripeProviderClient from "../components/stripeClient/StripeClientProvider";
-import CardForm from "../components/cardForm/CardForm";
-import CardFormRemove from "../components/cardFormRemove/CardFormRemove";
 
 const useFormaDePago = () => {
-  const { setDataModal } = useTheContext();
-
-  const { methodsPay, optionsPago } = GridFormaDePago();
+  const { optionsPago, methodsPay } = GridFormaDePago();
   const [idMethodPay, setIdMethodPay] = useState<number>(0);
 
   const handleSelectOptionPay = (event: ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +30,6 @@ const useFormaDePago = () => {
     idMethodPay,
     handleSelectOptionPay,
     handleSelectOptionPayById,
-
     getValuesStorage2,
   };
 };
