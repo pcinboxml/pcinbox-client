@@ -322,7 +322,7 @@ const DetallesPedido = () => {
                         {new Date(
                           isCancelled
                             ? dataSalesByUser?.updatedAt
-                            : dataSalesByUser?.shipments?.[0]?.updatedAt ||
+                            : dataSalesByUser?.shipments?.[0]?.lastUpdated ||
                               dataSalesByUser?.shipments?.[0]?.createdAt,
                         ).toLocaleString("es-MX", {
                           dateStyle: "medium",
