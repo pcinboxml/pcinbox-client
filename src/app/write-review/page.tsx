@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Rating } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import useWriteReview from "./useWriteReview";
 import { MdAutorenew } from "react-icons/md";
 import styles from "./write-review.module.css";
@@ -86,7 +86,7 @@ const WriteReview = () => {
             size="large"
             sx={{ color: "#bb3d4b" }}
             value={dataAddReview.rating}
-            onChange={(e, value) => {
+            onChange={(_e: SyntheticEvent, value: number | null) => {
               if (value) {
                 setDataAddReview((prev) => ({ ...prev, rating: value }));
               }

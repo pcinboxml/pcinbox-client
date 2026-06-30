@@ -52,7 +52,13 @@ function safeParse<T>(raw: string | null): T | null {
   }
 }
 
-function sanitizeProgressPay(data: Partial<ProgressPayPersisted>): ProgressPayPersisted {
+type ProgressPayInput = {
+  optionSend?: ProgressPayPersisted["optionSend"];
+  methodPay?: Partial<NonNullable<ProgressPayPersisted["methodPay"]>>;
+  addressByStore?: ProgressPayPersisted["addressByStore"];
+};
+
+function sanitizeProgressPay(data: ProgressPayInput): ProgressPayPersisted {
   return {
     optionSend: data.optionSend
       ? {
@@ -61,7 +67,13 @@ function sanitizeProgressPay(data: Partial<ProgressPayPersisted>): ProgressPayPe
           storeIdDico: data.optionSend.storeIdDico,
         }
       : undefined,
-    methodPay: data.methodPay,
+    methodPay: data.methodPay
+      ? {
+          name: data.methodPay.name ?? "",
+          typeMethod: data.methodPay.typeMethod,
+          idCard: data.methodPay.idCard,
+        }
+      : undefined,
     addressByStore: data.addressByStore,
   };
 }
@@ -94,12 +106,13 @@ const useStorage = () => {
         localStorage.getItem(CHECKOUT_STORAGE_KEYS.progressPay),
       );
       if (stored) {
-        setProgressPay((prev) => ({
-          ...prev,
-          ...sanitizeProgressPay(stored),
-          optionSend: { ...prev.optionSend, ...stored.optionSend },
-          methodPay: { ...prev.methodPay, ...stored.methodPay },
-        }));
+        setProgressPay((prev) =>
+          sanitizeProgressPay({
+            ...prev,
+            optionSend: { ...prev.optionSend, ...stored.optionSend },
+            methodPay: { ...prev.methodPay, ...stored.methodPay },
+          }),
+        );
       }
 
       readLocalCartStorage();
