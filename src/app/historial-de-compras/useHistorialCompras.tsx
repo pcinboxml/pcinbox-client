@@ -63,8 +63,11 @@ export function isOrderCancelled(historyCompra: HistoryComprasI): boolean {
 
 export function canCancelOrder(historyCompra: HistoryComprasI): boolean {
   const blocked = new Set(["entregado", "cancelado", "disponible", "enviado"]);
-  return !historyCompra.products?.some((item) =>
-    blocked.has(String(item.statusShip ?? "")),
+  const products = historyCompra.products ?? [];
+  if (products.length === 0) return false;
+
+  return !products.some((item) =>
+    blocked.has(String(item.statusShip ?? "").toLowerCase()),
   );
 }
 
