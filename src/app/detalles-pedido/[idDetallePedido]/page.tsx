@@ -9,7 +9,6 @@ import { Alert } from "@mui/material";
 import {
   Calendar,
   CreditCard,
-  MapPin,
   Package,
   Truck,
   CheckCircle2,
@@ -17,8 +16,12 @@ import {
 } from "lucide-react";
 import { MdAccountBalance, MdAutorenew, MdMoney } from "react-icons/md";
 import {
+  formatDeliveryAddressLines,
+  formatShipmentMethodLabel,
   getOrderDetailHeader,
-  isPickupOrder,
+  getOrderDeliveryAddresses,
+  getOrderDeliverySummary,
+  getOrderPickupLocations,
   resolveOrderDetailMode,
 } from "../../utils/orderDetailHelpers";
 import {
@@ -40,9 +43,11 @@ const DetallesPedido = () => {
   }, [idDetallePedido]);
 
   const detailMode = resolveOrderDetailMode(dataSalesByUser);
-  const header = detailMode ? getOrderDetailHeader(detailMode) : null;
+  const deliverySummary = getOrderDeliverySummary(dataSalesByUser);
+  const header = detailMode
+    ? getOrderDetailHeader(detailMode, { isMixed: deliverySummary.isMixed })
+    : null;
   const isCancelled = detailMode === "cancelled";
-  const isPickup = isPickupOrder(dataSalesByUser);
 
   const orderTotal =
     dataSalesByUser?.sales?.reduce(
@@ -70,8 +75,20 @@ const DetallesPedido = () => {
     );
   }
 
-  const shipment = dataSalesByUser.shipments?.[0];
-  const address = shipment?.addresses;
+  const deliveryAddresses = getOrderDeliveryAddresses(dataSalesByUser);
+  const pickupLocations = getOrderPickupLocations(dataSalesByUser);
+  const deliveryTimestamp = (() => {
+    if (isCancelled) return dataSalesByUser.updatedAt;
+
+    const timestamps = (dataSalesByUser.shipments ?? [])
+      .map((item) => item.lastUpdated || item.createdAt)
+      .filter(Boolean)
+      .map((value) => new Date(String(value)).getTime())
+      .filter((value) => !Number.isNaN(value));
+
+    if (timestamps.length === 0) return dataSalesByUser.updatedAt;
+    return new Date(Math.max(...timestamps)).toISOString();
+  })();
 
   return (
     <div className={styles.page}>
@@ -115,95 +132,162 @@ const DetallesPedido = () => {
           <div className={styles.mainColumn}>
             <section className={styles.card}>
               <div className={styles.cardBody}>
-                <div className={styles.infoGrid}>
-                  <div className={styles.infoBlock}>
-                    <div className={styles.infoRow}>
-                      <div className={`${styles.infoIcon} ${styles.infoIconBlue}`}>
-                        <Calendar size={20} />
-                      </div>
-                      <div>
-                        <p className={styles.infoLabel}>Fecha de compra</p>
-                        <p className={styles.infoValue}>
-                          {new Date(dataSalesByUser.createdAt).toLocaleString(
-                            "es-MX",
-                            { dateStyle: "medium", timeStyle: "short" },
-                          )}
-                        </p>
-                      </div>
+                <div className={styles.orderMetaGrid}>
+                  <div className={styles.metaTile}>
+                    <div className={`${styles.infoIcon} ${styles.infoIconBlue}`}>
+                      <Calendar size={18} />
                     </div>
-
-                    <div className={styles.infoRow}>
-                      <div className={`${styles.infoIcon} ${styles.infoIconGreen}`}>
-                        <Truck size={20} />
-                      </div>
-                      <div>
-                        <p className={styles.infoLabel}>
-                          Fecha de {isCancelled ? "cancelación" : "entrega"}
-                        </p>
-                        <p className={styles.infoValue}>
-                          {new Date(
-                            isCancelled
-                              ? dataSalesByUser.updatedAt
-                              : shipment?.lastUpdated || shipment?.createdAt,
-                          ).toLocaleString("es-MX", {
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                          })}
-                        </p>
-                      </div>
+                    <div className={styles.metaTileContent}>
+                      <p className={styles.infoLabel}>Fecha de compra</p>
+                      <p className={styles.infoValue}>
+                        {new Date(dataSalesByUser.createdAt).toLocaleString(
+                          "es-MX",
+                          { dateStyle: "medium", timeStyle: "short" },
+                        )}
+                      </p>
                     </div>
                   </div>
 
-                  <div className={styles.infoRow}>
-                    <div className={`${styles.infoIcon} ${styles.infoIconPurple}`}>
-                      <MapPin size={20} />
+                  <div className={styles.metaTile}>
+                    <div className={`${styles.infoIcon} ${styles.infoIconGreen}`}>
+                      <Truck size={18} />
                     </div>
-                    <div className={styles.deliverySection}>
-                      <p className={styles.infoLabel}>Tipo de entrega</p>
-
-                      {!isPickup ? (
-                        dataSalesByUser.shipments?.length > 0 ? (
-                          <>
-                            <span className={`${styles.badge} ${styles.badgeHome}`}>
-                              Se entregó a domicilio
-                            </span>
-                            <div className={styles.detailBox}>
-                              <p className={styles.detailBoxTitle}>
-                                Dirección de entrega
-                              </p>
-                              <p className={styles.detailBoxText}>
-                                {address?.street} #{address?.noExt}
-                                {address?.noInt ? ` Int. ${address.noInt}` : ""}
-                              </p>
-                              <p className={styles.detailBoxText}>
-                                {address?.cologne}, CP {address?.postalCode}
-                              </p>
-                              <p className={styles.detailBoxTextStrong}>
-                                {address?.city}, {address?.state}
-                              </p>
-                            </div>
-                          </>
-                        ) : null
-                      ) : (
-                        <>
-                          <span className={`${styles.badge} ${styles.badgePickup}`}>
-                            {dataSalesByUser.shipments?.some(
-                              (s) => s.status === "disponible",
-                            )
-                              ? "Disponible en sucursal"
-                              : "Recogido en sucursal"}
-                          </span>
-                          <div className={styles.detailBox}>
-                            <p className={styles.detailBoxTitle}>Sucursal</p>
-                            <p className={styles.detailBoxTextStrong}>
-                              PCinBOX León
-                            </p>
-                          </div>
-                        </>
-                      )}
+                    <div className={styles.metaTileContent}>
+                      <p className={styles.infoLabel}>
+                        Fecha de {isCancelled ? "cancelación" : "entrega"}
+                      </p>
+                      <p className={styles.infoValue}>
+                        {new Date(deliveryTimestamp).toLocaleString("es-MX", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </p>
                     </div>
                   </div>
                 </div>
+
+                {deliverySummary.hasHomeDelivery &&
+                deliveryAddresses.length > 0 ? (
+                  <div className={styles.deliveryAddressesSection}>
+                    <p className={styles.deliveryAddressesHeading}>
+                      Direcciones de entrega
+                      <span className={styles.deliveryAddressesCount}>
+                        {deliveryAddresses.length}
+                      </span>
+                    </p>
+                    <div className={styles.deliveryAddressGrid}>
+                      {deliveryAddresses.map((item, index) => {
+                        const { address } = item;
+                        const { primary, secondary } =
+                          formatDeliveryAddressLines(address);
+                        const methodLabel = formatShipmentMethodLabel(
+                          item.shippingMethod,
+                        );
+
+                        return (
+                          <article
+                            key={item.idAddress}
+                            className={styles.addressCard}
+                          >
+                            <div className={styles.addressCardHeader}>
+                              <span
+                                className={`${styles.badge} ${styles.badgeHome}`}
+                              >
+                                Entrega a domicilio
+                                {deliveryAddresses.length > 1
+                                  ? ` ${index + 1}`
+                                  : ""}
+                              </span>
+                              {methodLabel ? (
+                                <span className={styles.methodPill}>
+                                  {methodLabel}
+                                </span>
+                              ) : null}
+                            </div>
+                            <p className={styles.addressCardLine}>{primary}</p>
+                            <p className={styles.addressCardLineMuted}>
+                              {secondary}
+                            </p>
+                            {item.trackingNumber ? (
+                              <p className={styles.addressCardTracking}>
+                                Guía {item.trackingNumber}
+                              </p>
+                            ) : null}
+                            {item.products.length > 0 ? (
+                              <div className={styles.addressCardProducts}>
+                                <p className={styles.addressCardProductsLabel}>
+                                  {item.products.length === 1
+                                    ? "Producto"
+                                    : "Productos"}
+                                </p>
+                                <ul className={styles.addressCardProductsList}>
+                                  {item.products.map((product) => (
+                                    <li key={product.idSale}>
+                                      {product.name}
+                                      {product.quantity > 1
+                                        ? ` · x${product.quantity}`
+                                        : ""}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ) : null}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+
+                {deliverySummary.hasPickup && pickupLocations.length > 0 ? (
+                  <div className={styles.pickupSection}>
+                    <p className={styles.deliveryAddressesHeading}>
+                      Entregas en sucursal
+                      <span className={styles.deliveryAddressesCount}>
+                        {pickupLocations.length}
+                      </span>
+                    </p>
+                    <div className={styles.deliveryAddressGrid}>
+                      {pickupLocations.map((location, index) => (
+                        <article
+                          key={location.storeId}
+                          className={`${styles.addressCard} ${styles.pickupCard}`}
+                        >
+                          <div className={styles.addressCardHeader}>
+                            <span
+                              className={`${styles.badge} ${styles.badgePickup}`}
+                            >
+                              Entregado en sucursal
+                              {pickupLocations.length > 1 ? ` ${index + 1}` : ""}
+                            </span>
+                          </div>
+                          <p className={styles.addressCardLine}>
+                            {location.branchName}
+                          </p>
+                          {location.products.length > 0 ? (
+                            <div className={styles.addressCardProducts}>
+                              <p className={styles.addressCardProductsLabel}>
+                                {location.products.length === 1
+                                  ? "Producto"
+                                  : "Productos"}
+                              </p>
+                              <ul className={styles.addressCardProductsList}>
+                                {location.products.map((product) => (
+                                  <li key={product.idSale}>
+                                    {product.name}
+                                    {product.quantity > 1
+                                      ? ` · x${product.quantity}`
+                                      : ""}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </section>
 
