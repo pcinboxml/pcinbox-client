@@ -23,7 +23,13 @@ export interface SalesByUserI {
     lastUpdated: string | null;
     status: string;
     shipping_method?: string | null;
+    storeId?: number | null;
     createdAt: string;
+    branch?: {
+      idBranche: number;
+      name: string | null;
+      city: string | null;
+    } | null;
     addresses: {
       active: number;
       city: string;
@@ -50,6 +56,7 @@ export interface SalesByUserI {
     quantity: number;
     total: string;
     status: string;
+    shipmentId?: number | null;
     createdAt: string;
     products: {
       idProduct: number;
