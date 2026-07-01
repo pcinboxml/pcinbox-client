@@ -157,22 +157,196 @@
   padding: 1.125rem;
 }
 
-.infoGrid {
+.orderMetaGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 0.75rem;
 }
 
-.infoBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.infoRow {
+.metaTile {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #f3f4f6;
+  border-radius: 0.875rem;
+  background: linear-gradient(to bottom right, #fafafa, #f9fafb);
+  min-width: 0;
+}
+
+.metaTileContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.deliveryAddressesSection {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.pickupSection {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.deliveryAddressesHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.deliveryAddressesCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.deliveryAddressGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.625rem;
+}
+
+.addressCard {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #fff;
+  min-width: 0;
+}
+
+.addressCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.addressCardIndex {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.methodPill {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 0.625rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.methodPillPickup {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background: #f3e8ff;
+  color: #6b21a8;
+  font-size: 0.625rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pickupCard {
+  background: linear-gradient(to bottom right, #faf5ff, #fff);
+}
+
+.pickupStatusAvailable {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.addressCardLine {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.addressCardLineMuted {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  color: #6b7280;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.addressCardTracking {
+  margin: 0.5rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #e5e7eb;
+  font-size: 0.6875rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  color: #1e40af;
+  word-break: break-all;
+  line-height: 1.35;
+}
+
+.addressCardProducts {
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.addressCardProductsLabel {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.addressCardProductsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.addressCardProductsList li {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #374151;
+  line-height: 1.4;
+  word-break: break-word;
 }
 
 .infoIcon {
@@ -180,9 +354,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
 }
 
 .infoIconBlue {
@@ -220,14 +394,10 @@
   min-width: 0;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  margin-bottom: 0.75rem;
-  padding: 0.375rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
+.deliveryAddressList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .badgeHome {
@@ -269,6 +439,13 @@
   color: #111827;
   line-height: 1.45;
   word-break: break-word;
+}
+
+.detailBoxTracking {
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1e40af;
 }
 
 .cardHeaderDark {
@@ -534,6 +711,10 @@
 }
 
 @media (min-width: 640px) {
+  .orderMetaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .page {
     padding: 1.25rem 1.25rem 7rem;
   }
@@ -575,14 +756,26 @@
   }
 }
 
+@media (max-width: 639px) {
+  .deliveryAddressGrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.625rem;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .addressCard {
+    flex: 0 0 min(88vw, 280px);
+    scroll-snap-align: start;
+  }
+}
+
 @media (min-width: 768px) {
   .page {
     padding: 1.5rem 1.5rem 6rem;
-  }
-
-  .infoGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.5rem;
   }
 
   .heroTitle {
