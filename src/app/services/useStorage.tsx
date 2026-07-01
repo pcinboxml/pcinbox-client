@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
 import {
@@ -183,10 +183,10 @@ const useStorage = () => {
     setProgressPay2({ dataPurchase: {}, pay: {} });
   };
 
-  const handleSetCheckoutMode = (mode: CheckoutMode) => {
+  const handleSetCheckoutMode = useCallback((mode: CheckoutMode) => {
     setCheckoutModeState(mode);
     setCheckoutMode(mode);
-  };
+  }, []);
 
   return {
     progressPay,

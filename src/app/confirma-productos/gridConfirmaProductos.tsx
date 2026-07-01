@@ -1,9 +1,8 @@
 "use client";
 
 import { GridColDef } from "@mui/x-data-grid";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
-import useService from "../services/useService";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -12,15 +11,22 @@ const GridConfirmaProductos = ({
   handleRemoveProduct,
   rowsConfirmProducts,
   setRowsConfirmProducts,
+  isBuyNowFlow,
+  updateBuyNowStore,
+  refreshCartFromServer,
+  requestPost,
 }: {
   isSmallScreen: boolean;
   formatCurrency: any;
   loadingRemoveProduct: boolean;
-  handleRemoveProduct: any;
+  handleRemoveProduct: (idProduct: string | number, storeId?: number | null) => void;
   rowsConfirmProducts: any[];
   setRowsConfirmProducts: Dispatch<SetStateAction<any[]>>;
+  isBuyNowFlow: boolean;
+  updateBuyNowStore: (storeId: number) => void;
+  refreshCartFromServer: () => Promise<unknown>;
+  requestPost: (...args: any[]) => Promise<any>;
 }) => {
-  const { requestPost } = useService();
   const columns: GridColDef[] = [
     {
       field: "products",
@@ -61,15 +67,25 @@ const GridConfirmaProductos = ({
       renderCell: (params: any) => {
         const handleChangeSucursal = async (newStoreId: number) => {
           try {
+            if (isBuyNowFlow) {
+              updateBuyNowStore(newStoreId);
+              setRowsConfirmProducts((prevRowsConfirmProducts) =>
+                prevRowsConfirmProducts.map((row) =>
+                  row.id === params.row.id
+                    ? { ...row, storeId: Number(newStoreId) }
+                    : row,
+                ),
+              );
+              return;
+            }
+
             const resp = await requestPost(
               { idProduct: params.row.id, storeId: newStoreId },
               "/cart/changeSucursal",
             );
 
             if (resp.status === 200) {
-              //const data = resp.data;
-
-              // ⚡ Actualiza solo la fila afectada
+              await refreshCartFromServer();
               setRowsConfirmProducts((prevRowsConfirmProducts) =>
                 prevRowsConfirmProducts.map((row) =>
                   row.id === params.row.id
@@ -131,7 +147,6 @@ const GridConfirmaProductos = ({
                   : sucursalesValidas[0]?.branchId?.toString() || "";
 
                 // 4️⃣ Si no hay sucursales válidas, mostrar fallback
-                console.log(sucursalesValidas);
                 if (sucursalesValidas.length === 0) {
                   return (
                     <span
@@ -256,9 +271,7 @@ const GridConfirmaProductos = ({
           <button
             disabled={loadingRemoveProduct}
             onClick={() => {
-              //  if (buyNowProduct == null) {
-              handleRemoveProduct(params.row?.id);
-              //}
+              handleRemoveProduct(params.row?.id, params.row?.storeId);
             }}
             className="p-1 flex justify-center items-center"
           >

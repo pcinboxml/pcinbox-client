@@ -1,8 +1,14 @@
 "use client";
+
 import useService from "@/app/services/useService";
 import styles from "./sidebar-mi-cuenta.module.css";
 import useSidebarMiCuenta from "./useSidebarMiCuenta";
 import { useEffect, useState } from "react";
+import {
+  ACCOUNT_LOGOUT_LABEL,
+  ACCOUNT_NAV_LINKS,
+  ACCOUNT_SECTION_TITLE,
+} from "@/app/utils/accountNavLinks";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();
@@ -29,129 +35,24 @@ const SidebarMiCuenta = () => {
               fontWeight: "bold",
             }}
           >
-            Mi cuenta
-          </a>
-        </li>
-        <li
-          onClick={() => onRouterLink("/perfil")}
-          className={`${styles.li} ${isRouteActive("/perfil")[1]}`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${isRouteActive("/perfil")[0]}`}
-          >
-            Mi perfil
-          </a>
-        </li>
-        <li
-          onClick={() => onRouterLink("/cambiar-contrasena")}
-          className={`${styles.li} ${isRouteActive("/cambiar-contrasena")[1]}`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${
-              isRouteActive("/cambiar-contrasena")[0]
-            }`}
-          >
-            Cambiar contraseña
-          </a>
-        </li>
-        {/* <li className={`${styles.li} ${isRouteActive("/mis-pedidos")[1]}`}>
-          <a
-            role="button"
-            onClick={() => onRouterLink("/mis-pedidos")}
-            className={`${styles.tagA} ${isRouteActive("/mis-pedidos")[0]}`}
-          >
-            Mis pedidos
-          </a>
-        </li> */}
-
-        {/* <li
-          className={`${styles.tagA} ${
-            isRouteActive("/historial-de-compras")[1]
-          }`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${
-              isRouteActive("/historial-de-compras")[0]
-            }`}
-          >
-            Historial de compras
-          </a>
-        </li> */}
-
-        <li
-          onClick={() => onRouterLink("/ordenes")}
-          className={`${styles.li} ${isRouteActive("/ordenes")[1]}`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${isRouteActive("/ordenes")[0]}`}
-          >
-            Carrito
+            {ACCOUNT_SECTION_TITLE}
           </a>
         </li>
 
-        <li
-          onClick={() => onRouterLink("/historial-de-compras")}
-          className={`${styles.li} ${
-            isRouteActive("/historial-de-compras")[1]
-          }`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${
-              isRouteActive("/historial-de-compras")[0]
-            }`}
+        {ACCOUNT_NAV_LINKS.map((item) => (
+          <li
+            key={item.path}
+            onClick={() => onRouterLink(item.path)}
+            className={`${styles.li} ${isRouteActive(item.path)[1]}`}
           >
-            Mis compras
-          </a>
-        </li>
-
-        <li
-          onClick={() => onRouterLink("/reservas/mantenimiento")}
-          className={`${styles.li} ${
-            isRouteActive("/reservas/mantenimiento")[1]
-          }`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${
-              isRouteActive("/reservas/mantenimiento")[0]
-            }`}
-          >
-            Reservar mantenimiento
-          </a>
-        </li>
-
-        <li
-          onClick={() => onRouterLink("/reservas/historial")}
-          className={`${styles.li} ${
-            isRouteActive("/reservas/historial")[1]
-          }`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${
-              isRouteActive("/reservas/historial")[0]
-            }`}
-          >
-            Historial de reservas
-          </a>
-        </li>
-
-        {/* <li
-          onClick={() => onRouterLink("/mis-compras")}
-          className={`${styles.li} ${isRouteActive("/mis-compras")[1]}`}
-        >
-          <a
-            role="button"
-            className={`${styles.tagA} ${isRouteActive("/mis-compras")[0]}`}
-          >
-            Mis compras
-          </a>
-        </li> */}
+            <a
+              role="button"
+              className={`${styles.tagA} ${isRouteActive(item.path)[0]}`}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
 
         <li>
           <a
@@ -165,7 +66,7 @@ const SidebarMiCuenta = () => {
               marginLeft: "10px",
             }}
           >
-            Cerrar sesión
+            {ACCOUNT_LOGOUT_LABEL}
           </a>
         </li>
       </ul>

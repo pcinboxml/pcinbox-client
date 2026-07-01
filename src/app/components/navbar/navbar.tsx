@@ -27,6 +27,10 @@ import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import { getAuthProfile, getAuthUserId, isAuthGoogle, setAuthSession } from "@/app/utils/authStorage";
 import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import {
+  ACCOUNT_LOGOUT_LABEL,
+  ACCOUNT_NAV_LINKS,
+} from "@/app/utils/accountNavLinks";
 
 const Navbar = () => {
   const {
@@ -501,53 +505,26 @@ const Navbar = () => {
 
                         <div className="ml-2 flex flex-col justify-center min-w-[150px]">
                           <ul className="pl-0 pr-2">
-                            {[
-                              {
-                                path: "/perfil",
-                                name: "Mi perfil",
-                              },
-                              {
-                                path: "/cambiar-contrasena",
-                                name: "Cambiar contraseña",
-                              },
-                              // {
-                              //   path: "/mis-pedidos",
-                              //   name: "Mis pedidos",
-                              // },
-                              {
-                                path: "/ordenes",
-                                name: "Carrito",
-                              },
-                              {
-                                path: "/historial-de-compras",
-                                name: "Mis compras",
-                              },
-                              // {
-                              //   path: "/mis-compras",
-                              //   name: "Mis compras",
-                              // },
-                            ].map((item: any) => {
-                              return (
-                                <li key={item.path}>
-                                  <a
-                                    role="button"
-                                    className="
+                            {ACCOUNT_NAV_LINKS.map((item) => (
+                              <li key={item.path}>
+                                <a
+                                  role="button"
+                                  className="
                               hover:!text-[#bb3d4b] 
                               hover:!font-semibold 
                               hover:!underline 
                               hover:!decoration-[#a67845] 
                               hover:!decoration-[3px]"
-                                    onClick={() => onRouterLink(item.path)}
-                                  >
-                                    {item.name}
-                                  </a>
-                                </li>
-                              );
-                            })}
+                                  onClick={() => onRouterLink(item.path)}
+                                >
+                                  {item.label}
+                                </a>
+                              </li>
+                            ))}
                           </ul>
 
                           <button className="btn-logout" onClick={Logout}>
-                            Salir de la cuenta
+                            {ACCOUNT_LOGOUT_LABEL}
                           </button>
                         </div>
                       </div>

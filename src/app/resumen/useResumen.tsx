@@ -63,15 +63,18 @@ const useResumen = () => {
   }, [summary?.dataPurchase]);
 
   const handleCreateOrder = async () => {
-    try {
-      setLoadingCreateOrder(true);
+    if (loadingCreateOrder) return;
 
+    setLoadingCreateOrder(true);
+
+    try {
       const payload = await buildPaymentPayload({
         requiredFactura: selectedFactura,
         products: productsToShow ?? undefined,
       });
 
       if (!payload) {
+        setLoadingCreateOrder(false);
         setDataModal({
           isOpen: true,
           type: "error",
@@ -102,7 +105,7 @@ const useResumen = () => {
           resp?.data?.data?.init_point ?? resp?.data?.init_point;
 
         if (resp?.status === 200 && initPoint) {
-          window.location.href = initPoint;
+          window.location.assign(initPoint);
           return;
         }
       } else if (payName === "openpay") {
@@ -115,10 +118,11 @@ const useResumen = () => {
           resp?.data?.data?.checkout_link;
 
         if (resp?.status === 200 && checkoutLink) {
-          window.location.href = checkoutLink;
+          window.location.assign(checkoutLink);
           return;
         }
       } else {
+        setLoadingCreateOrder(false);
         setDataModal({
           isOpen: true,
           type: "error",
@@ -138,6 +142,7 @@ const useResumen = () => {
         return;
       }
 
+      setLoadingCreateOrder(false);
       setDataModal({
         isOpen: true,
         type: "error",
@@ -148,8 +153,6 @@ const useResumen = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } catch {
-      // El interceptor ya muestra el modal de error.
-    } finally {
       setLoadingCreateOrder(false);
     }
   };
@@ -158,6 +161,8 @@ const useResumen = () => {
     event: React.SyntheticEvent,
     checked: boolean,
   ) => {
+    if (loadingCreateOrder) return;
+
     setSelectedFactura(checked);
 
     if (billingData) {

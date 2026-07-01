@@ -465,14 +465,13 @@ const SearchCategoryContent = () => {
     updateURL("/result-search-category", {
       page,
       marca,
-      search: searchText,
       order: filterValue,
       idProduct,
       name,
       categoryId,
       single,
     });
-  }, [page, marca, searchText, filterValue, idProduct, name, categoryId, single]);
+  }, [page, marca, filterValue, idProduct, name, categoryId, single]);
 
   useEffect(() => {
     const pageParam = Number(get("page")) || 1;

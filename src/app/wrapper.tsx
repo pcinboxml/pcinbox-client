@@ -13,6 +13,7 @@ import ProductI from "./interfaces/products/product.interface";
 import useStorage from "./services/useStorage";
 import useCartSync from "./hooks/useCartSync";
 import useCheckoutSession from "./hooks/useCheckoutSession";
+import useCheckoutBootstrap from "./hooks/useCheckoutBootstrap";
 import { ProfilePhotoLoader } from "./hooks/useProfilePhotoSync";
 import useProtectedRoute from "./middleware/protectedRoute";
 import NavbarResponsive from "./components/navbarMobile/NavbarMobile";
@@ -51,8 +52,9 @@ export default function AppWrapper({
   } = useTheContext();
 
   const { dataCartStorege } = useStorage();
-  const { syncCartOnAuth, refreshCartFromServer } = useCartSync();
+  const { syncCartOnAuth } = useCartSync();
   const { clearCartAfterPaymentConfirmed } = useCheckoutSession();
+  useCheckoutBootstrap();
   const lastAuthUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -71,25 +73,6 @@ export default function AppWrapper({
     lastAuthUserIdRef.current = userId;
 
     void syncCartOnAuth();
-  }, [hasToken]);
-
-  useEffect(() => {
-    if (!hasToken || typeof window === "undefined") return;
-
-    const refreshOnFocus = () => {
-      void refreshCartFromServer();
-    };
-
-    window.addEventListener("focus", refreshOnFocus);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        refreshOnFocus();
-      }
-    });
-
-    return () => {
-      window.removeEventListener("focus", refreshOnFocus);
-    };
   }, [hasToken]);
 
   useEffect(() => {

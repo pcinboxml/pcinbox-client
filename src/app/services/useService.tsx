@@ -14,7 +14,7 @@ import {
   useState,
 } from "react";
 import useStorage from "./useStorage";
-import { getCheckoutMode, resolveCheckoutProducts, setCheckoutMode as persistCheckoutMode } from "../utils/checkoutStorage";
+import { resolveCheckoutProducts, resolveCheckoutMode, setCheckoutMode as persistCheckoutMode } from "../utils/checkoutStorage";
 import { readCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
 import { clearCachedProfilePhotoUrl } from "../utils/profilePhoto";
@@ -23,6 +23,15 @@ import { publicEnv } from "../config/env";
 type ApiRequestConfig = {
   suppressErrorModal?: boolean;
 };
+
+function checkoutProductsSignature(products: ProductI[]): string {
+  return products
+    .map(
+      (p) =>
+        `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
+    )
+    .join("|");
+}
 
 const useService = () => {
   const pathName = usePathname();
@@ -548,10 +557,10 @@ const useService = () => {
   // const cartItems = dataCartStorege?.length > 0 ? dataCartStorege : dataCart;
   // const cartItems = dataCart;
 
-  const cartItems =
-    checkoutMode === "buy_now" && buyNowProduct != null
-      ? [buyNowProduct]
-      : dataCart;
+  const cartItems = useMemo(() => {
+    const mode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
+    return resolveCheckoutProducts(mode, buyNowProduct, dataCart);
+  }, [checkoutMode, buyNowProduct, dataCart]);
 
   const totalPrice = useMemo(() => {
     const total = cartItems
@@ -562,13 +571,12 @@ const useService = () => {
       : 0;
 
     return Math.round((total + Number.EPSILON) * 100) / 100;
-  }, [dataCart, dataCartStorege]);
+  }, [cartItems]);
 
   const updateURL = (routeProp: string, params: any) => {
     const query = new URLSearchParams({
       page: params.page?.toString() || "1",
       marca: params.marca || "",
-      search: params.search || "",
       order: params.order || "",
       idProduct: params?.idProduct || "",
       name: params?.name || "",
@@ -577,39 +585,32 @@ const useService = () => {
     });
 
     if (routeProp.startsWith("/result-search-category")) {
-      router.push(`?${query.toString()}`);
+      const nextQuery = `?${query.toString()}`;
+      if (typeof window !== "undefined" && window.location.search === nextQuery) {
+        return;
+      }
+      router.replace(nextQuery, { scroll: false });
     }
   };
 
   useEffect(() => {
-    const hasBuyNow = buyNowProduct != null;
-    const hasCart = dataCart && dataCart.length > 0;
-    const resolvedMode =
-      checkoutMode === "buy_now" || checkoutMode === "cart"
-        ? checkoutMode
-        : getCheckoutMode() ??
-          (hasBuyNow && !hasCart
-            ? "buy_now"
-            : hasCart
-              ? "cart"
-              : hasBuyNow
-                ? "buy_now"
-                : "cart");
+    const mode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
+    const products = resolveCheckoutProducts(mode, buyNowProduct, dataCart);
+    const signature = products.length ? checkoutProductsSignature(products) : "";
 
-    const products = resolveCheckoutProducts(resolvedMode, buyNowProduct, dataCart);
+    setProductsToShow((prev) => {
+      const prevSignature = prev?.length ? checkoutProductsSignature(prev) : "";
+      if (prevSignature === signature) return prev;
+      return products.length ? products : null;
+    });
 
-    setProductsToShow(products);
-
-    if (products.length === 0) return;
-
-    const nextMode: "cart" | "buy_now" =
-      resolvedMode === "buy_now" && hasBuyNow ? "buy_now" : "cart";
-
-    if (checkoutMode !== nextMode) {
-      setCheckoutMode(nextMode);
+    if (checkoutMode !== mode) {
+      setCheckoutMode(mode);
+      return;
     }
-    persistCheckoutMode(nextMode);
-  }, [buyNowProduct, dataCart, checkoutMode]);
+
+    persistCheckoutMode(mode);
+  }, [buyNowProduct, dataCart, checkoutMode, setCheckoutMode]);
 
   // const returnUrl = useMemo((): string => {
   //   const queryString = searchParams.toString();

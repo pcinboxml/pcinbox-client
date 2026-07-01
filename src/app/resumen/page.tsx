@@ -19,6 +19,8 @@ import { Alert, Checkbox, FormControlLabel } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
+import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 
 import style from "./resumen.module.css";
 
@@ -33,6 +35,7 @@ const Resumen = () => {
   const { hasToken, setDataModal } = useTheContext();
 
   const { onRouterLink, formatCurrency, productsToShow } = useService();
+  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
 
   const {
 
@@ -71,6 +74,8 @@ const Resumen = () => {
         <>
 
           <TimelineComponent activeStep={3} />
+
+          <DeliveryReconfigAlert />
 
           <div className="container-tabla  w-[90%] mx-auto my-3">
 
@@ -122,17 +127,17 @@ const Resumen = () => {
 
               <div className="flex flex-col justify-center items-end pr-2 gap-2">
 
-                <span className="text-[#808080] text-sm">
+                {Number(costoEnvio) > 0 && (
+                  <span className="text-[#808080] text-sm">
+                    Costo de envío:
+                  </span>
+                )}
 
-                  Costo de envío:
-
-                </span>
-
-                <span className="text-[#808080] text-sm">
-
-                  Costo del seguro de envío:
-
-                </span>
+                {Number(costoSeguro) > 0 && (
+                  <span className="text-[#808080] text-sm">
+                    Costo del seguro de envío:
+                  </span>
+                )}
 
                 <span className="text-[#808080] text-sm">Tipo de pago:</span>
 
@@ -142,27 +147,21 @@ const Resumen = () => {
 
               <div className="flex flex-col justify-end items-center gap-2">
 
-                <span className="text-[#808080] text-sm">
+                {Number(costoEnvio) > 0 && (
+                  <span className="text-[#808080] text-sm">
+                    {productsToShow
+                      ? formatCurrency(Number(costoEnvio))
+                      : null}
+                  </span>
+                )}
 
-                  {productsToShow
-
-                    ? formatCurrency(Number(costoEnvio))
-
-                    : null}
-
-                </span>
-
-                <span className="text-[#808080] text-sm">
-
-                  {productsToShow
-
-                    ? formatCurrency(Number(costoSeguro))
-
-                    : null}
-
-                </span>
-
-
+                {Number(costoSeguro) > 0 && (
+                  <span className="text-[#808080] text-sm">
+                    {productsToShow
+                      ? formatCurrency(Number(costoSeguro))
+                      : null}
+                  </span>
+                )}
 
                 <span className="text-[#808080] text-sm">
 
@@ -242,7 +241,9 @@ const Resumen = () => {
 
               <div
 
-                className={`w-full flex justify-end items-center gap-5 mt-4 ${style.rowButtonsActions}`}
+                className={`w-full flex justify-end items-center gap-5 mt-4 ${style.rowButtonsActions} ${
+                  loadingCreateOrder ? "pointer-events-none opacity-70" : ""
+                }`}
 
               >
 
@@ -250,7 +251,12 @@ const Resumen = () => {
 
                   disabled={loadingCreateOrder}
 
-                  control={<Checkbox checked={selectedFactura} />}
+                  control={
+                    <Checkbox
+                      checked={selectedFactura}
+                      disabled={loadingCreateOrder}
+                    />
+                  }
 
                   label="Generar Factura"
 
@@ -261,13 +267,13 @@ const Resumen = () => {
 
 
                 <button
-
+                  type="button"
                   disabled={loadingCreateOrder}
-
-                  onClick={() => onRouterLink("/forma-de-pago")}
-
-                  className="border py-2 px-5 text-black rounded"
-
+                  onClick={() => {
+                    if (loadingCreateOrder) return;
+                    onRouterLink("/forma-de-pago");
+                  }}
+                  className="border py-2 px-5 text-black rounded disabled:cursor-not-allowed"
                 >
 
                   Atrás
@@ -275,12 +281,16 @@ const Resumen = () => {
                 </button>
 
                 <button
-
+                  type="button"
                   disabled={loadingCreateOrder}
-
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded"
-
+                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px]"
                   onClick={() => {
+                    if (loadingCreateOrder) return;
+
+                    if (needsWarning) {
+                      goToDeliveryOptions();
+                      return;
+                    }
 
                     if (!hasToken) {
 
@@ -333,13 +343,12 @@ const Resumen = () => {
                 >
 
                   {loadingCreateOrder ? (
-
-                    <MdAutorenew size={20} className="m-auto the-spinner" />
-
+                    <span className="flex items-center justify-center gap-2">
+                      <MdAutorenew size={20} className="the-spinner" />
+                      Redirigiendo...
+                    </span>
                   ) : (
-
                     <>Confirmar compra</>
-
                   )}
 
                 </button>

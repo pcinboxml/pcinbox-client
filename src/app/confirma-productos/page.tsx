@@ -10,92 +10,43 @@ import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useStorage from "../services/useStorage";
+import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import style from "./confirma-productos.module.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useTheContext } from "../services/globalContext";
 import {
-  getCheckoutMode,
   getCheckoutStep,
   readCheckoutSnapshot,
-  setCheckoutMode,
   setCheckoutStep,
   writeCheckoutSnapshot,
 } from "../utils/checkoutStorage";
 import {
   evaluateCheckoutProceed,
-  hasCartLinesChanged,
-  requiresDeliveryReconfiguration,
   toCheckoutSnapshot,
 } from "../utils/checkoutValidation";
 
 const ConfirmaProducts = () => {
-  const [runCheckoutSync, setRunCheckoutSync] = useState(false);
-
-  const { dataCart, buyNowProduct, setDataModal, hasToken } = useTheContext();
+  const { buyNowProduct, setDataModal, hasToken } = useTheContext();
   const { formatCurrency, onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
-
-  useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
 
   const {
     columns,
     rowsConfirmProducts,
     loadingClearCar,
     loadingCotizacion,
+    isBuyNowFlow,
     handleGenerateCotizacion,
     handleShowModalVaciarCarrito,
   } = useConfirmaProductos();
 
-  // -------------------------------
-  // MODE (cart / buy_now)
-  // -------------------------------
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
 
-    const mode = getCheckoutMode();
+  useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
 
-    if (!mode) {
-      if (buyNowProduct === null && dataCart?.length > 0) {
-        setCheckoutMode("cart");
-      } else if (buyNowProduct !== null && dataCart?.length === 0) {
-        setCheckoutMode("buy_now");
-      } else if (buyNowProduct === null && dataCart.length === 0) {
-        setCheckoutMode(null);
-      }
-    }
-  }, [dataCart, buyNowProduct]);
-
-  // -------------------------------
-  // MANUAL SYNC (vaciar / cambios)
-  // -------------------------------
-  useEffect(() => {
-    if (!runCheckoutSync) return;
-
-    const snapshot = toCheckoutSnapshot(productsToShow ?? []);
-
-    if (buyNowProduct != null && dataCart?.length === 0) {
-      setCheckoutMode("buy_now");
-    }
-
-    if (dataCart?.length > 0 && buyNowProduct === null) {
-      setCheckoutMode("cart");
-    }
-
-    if (buyNowProduct === null && dataCart.length === 0) {
-      setCheckoutMode(null);
-    }
-
-    if (snapshot.length) {
-      writeCheckoutSnapshot(snapshot);
-    }
-
-    setRunCheckoutSync(false);
-  }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
-
-  // -------------------------------
-  // SNAPSHOT INITIAL ONLY
-  // -------------------------------
+  // Snapshot inicial al entrar al paso
   useEffect(() => {
     if (!productsToShow?.length) return;
 
@@ -110,18 +61,27 @@ const ConfirmaProducts = () => {
     writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
   }, [productsToShow]);
 
-  const deliveryReconfigWarning = useMemo(() => {
-    if (!productsToShow?.length) return false;
-    const snapshot = readCheckoutSnapshot();
-    if (!snapshot.length) return false;
-    return (
-      hasCartLinesChanged(snapshot, productsToShow) &&
-      requiresDeliveryReconfiguration(snapshot, productsToShow)
-    );
-  }, [productsToShow]);
-
   const handleNextStep = () => {
     if (!productsToShow?.length) return;
+
+    if (needsWarning) {
+      setDataModal({
+        isOpen: true,
+        type: "info",
+        title: "Configura tu entrega",
+        message:
+          "Tu carrito incluye productos de otro proveedor o sucursal. Debes configurar la opción de entrega antes de continuar.",
+        showActions: true,
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          goToDeliveryOptions();
+        },
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+      return;
+    }
 
     const previousSnapshot = readCheckoutSnapshot();
     const currentSnapshot = toCheckoutSnapshot(productsToShow);
@@ -200,12 +160,7 @@ const ConfirmaProducts = () => {
         <>
           <TimelineComponent activeStep={0} />
 
-          {deliveryReconfigWarning && (
-            <Alert severity="warning" className="w-[90%] mx-auto my-3">
-              Tu carrito cambió e incluye productos de otra sucursal o proveedor.
-              Debes configurar la opción de entrega antes de continuar.
-            </Alert>
-          )}
+          <DeliveryReconfigAlert />
 
           <div className="container-tabla w-[90%] mx-auto my-3">
             <div className="header-container-tabla w-full p-2 bg-[#666666] rounded-t-lg">
@@ -247,14 +202,13 @@ const ConfirmaProducts = () => {
             >
               <button
                 className="border py-2 px-3 rounded"
-                onClick={() => {
-                  handleShowModalVaciarCarrito();
-                  setRunCheckoutSync(false);
-                }}
+                onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar}
               >
                 {loadingClearCar ? (
                   <MdAutorenew className="m-auto animate-spin" />
+                ) : isBuyNowFlow ? (
+                  "Cancelar compra"
                 ) : (
                   "Vaciar carrito"
                 )}
@@ -262,15 +216,7 @@ const ConfirmaProducts = () => {
 
               <button
                 disabled={loadingCotizacion}
-                onClick={() =>
-                  handleGenerateCotizacion(
-                    buyNowProduct === null && dataCart?.length > 0
-                      ? dataCart
-                      : buyNowProduct !== null && dataCart?.length === 0
-                        ? buyNowProduct
-                        : null,
-                  )
-                }
+                onClick={() => handleGenerateCotizacion(productsToShow)}
                 className="bg-[#666666] py-2 px-4 text-white rounded"
               >
                 {loadingCotizacion ? (

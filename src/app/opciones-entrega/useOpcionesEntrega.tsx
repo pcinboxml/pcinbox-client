@@ -12,6 +12,7 @@ import { Clock, ExternalLink, MapPin } from "lucide-react";
 import { MdLocationOn } from "react-icons/md";
 
 import { readCheckoutUiSession, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import { getCheckoutDraftCached } from "../utils/checkoutDraftCache";
 
 const useOpcionesEntrega = () => {
   const IVA = 0.16;
@@ -233,8 +234,10 @@ const useOpcionesEntrega = () => {
 
   const getValuesStorage2 = async () => {
     try {
-      const resp = await requestGet("/checkout/getDraft", false);
-      const draft = resp?.data?.data;
+      const draft = await getCheckoutDraftCached(async () => {
+        const resp = await requestGet("/checkout/getDraft", false);
+        return resp?.data?.data ?? null;
+      });
       if (!draft?.deliveryGroups) return;
 
       const newOptionEnvio: Record<string, string> = {};

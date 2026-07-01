@@ -248,6 +248,50 @@ export function resolveCheckoutProducts(
   return [];
 }
 
+/**
+ * Modo efectivo de checkout.
+ * - Con buy_now en memoria: prioridad compra inmediata aunque exista dataCart.
+ * - Sin buy_now en memoria: el carrito manda y se ignora un persisted buy_now obsoleto.
+ */
+export function resolveCheckoutMode(
+  checkoutMode: CheckoutMode | null | undefined,
+  buyNowProduct: ProductI | null | undefined,
+  dataCart: ProductI[] | null | undefined,
+): CheckoutMode {
+  const hasBuyNow = buyNowProduct != null;
+  const hasCart = (dataCart?.length ?? 0) > 0;
+  const persisted = getCheckoutMode();
+
+  if (!hasBuyNow) {
+    if (hasCart) return "cart";
+    if (persisted === "cart" || checkoutMode === "cart") return "cart";
+    return persisted ?? checkoutMode ?? "cart";
+  }
+
+  if (persisted === "buy_now" || checkoutMode === "buy_now") {
+    return "buy_now";
+  }
+
+  return "buy_now";
+}
+
+export function productIdsMatch(
+  a: string | number | null | undefined,
+  b: string | number | null | undefined,
+): boolean {
+  if (a == null || b == null) return false;
+  return String(a) === String(b);
+}
+
+export function isBuyNowCheckoutLine(
+  idProduct: string | number,
+  checkoutMode: CheckoutMode | null | undefined,
+  buyNowProduct: ProductI | null | undefined,
+): boolean {
+  if (checkoutMode !== "buy_now" || buyNowProduct == null) return false;
+  return productIdsMatch(buyNowProduct.idProduct, idProduct);
+}
+
 export function readCheckoutSnapshot(): ProductCheckoutSnapshot[] {
   if (typeof window === "undefined") return [];
   const parsed = safeParse<ProductCheckoutSnapshot[]>(
@@ -280,16 +324,17 @@ export function syncCheckoutFromProducts(
 ) {
   if (hasPersistedAuthToken()) return;
 
-  if (buyNowProduct != null && dataCart.length === 0) {
-    setCheckoutMode("buy_now");
+  const mode = resolveCheckoutMode(getCheckoutMode(), buyNowProduct, dataCart);
+  setCheckoutMode(mode);
+
+  if (mode === "buy_now" && buyNowProduct != null) {
     if (productsToShow?.length) {
       writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
     }
     return;
   }
 
-  if (dataCart.length > 0 && buyNowProduct == null) {
-    setCheckoutMode("cart");
+  if (dataCart.length > 0) {
     if (productsToShow?.length) {
       writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
     }
@@ -422,11 +467,7 @@ export function persistBuyNowSession(product: ProductI, quantity: number) {
   return session;
 }
 
-/** Abandona comprar ahora y vuelve al flujo de carrito. */
+/** Solo limpia la clave buy_now en storage (la restauración del carrito la hace useCheckoutSession). */
 export function abandonBuyNowSession() {
   clearBuyNowSession();
-  setCheckoutMode("cart");
-  setCheckoutStep(null);
-  clearCheckoutSnapshot();
-  clearCheckoutProgressStorage();
 }

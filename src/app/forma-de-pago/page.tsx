@@ -11,6 +11,8 @@ import useStorage from "../services/useStorage";
 import { Alert } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
+import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import style from "./forma-de-pago.module.css";
 
 const FormaDePago = () => {
@@ -35,6 +37,7 @@ const FormaDePago = () => {
   const { onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
+  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
 
   // const { requestPostPagos } = usePasarelaDePagos();
 
@@ -57,6 +60,7 @@ const FormaDePago = () => {
       {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
         <>
           <TimelineComponent activeStep={2} />
+          <DeliveryReconfigAlert />
           <div className="container-tabla  w-[90%] mx-auto mt-2">
             <div
               className="header-container-tabla w-[100%] p-2 bg-[#666666]"
@@ -245,6 +249,10 @@ const FormaDePago = () => {
                 <button
                   className="bg-[#B92B3D] py-2 px-5 text-white rounded"
                   onClick={async () => {
+                    if (needsWarning) {
+                      goToDeliveryOptions();
+                      return;
+                    }
                     if (!hasToken) {
                       setDataModal({
                         isOpen: true,

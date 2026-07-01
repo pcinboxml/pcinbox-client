@@ -33,6 +33,11 @@ import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import { getAuthProfile, getAuthUserId, isAuthGoogle, setAuthSession } from "@/app/utils/authStorage";
 import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import {
+  ACCOUNT_LOGOUT_LABEL,
+  ACCOUNT_NAV_LINKS,
+  ACCOUNT_SECTION_TITLE,
+} from "@/app/utils/accountNavLinks";
 import Image from "next/image";
 
 const NavbarResponsive = () => {
@@ -437,31 +442,20 @@ const NavbarResponsive = () => {
                           </div>
                           <div className="ml-2 flex flex-col justify-center min-w-[150px]">
                             <ul className="pl-0 pr-2">
-                              {[
-                                { path: "/perfil", name: "Mi perfil" },
-                                {
-                                  path: "/cambiar-contrasena",
-                                  name: "Cambiar contraseña",
-                                },
-                                { path: "/ordenes", name: "Carrito" },
-                                {
-                                  path: "/historial-de-compras",
-                                  name: "Mis compras",
-                                },
-                              ].map((item: any) => (
+                              {ACCOUNT_NAV_LINKS.map((item) => (
                                 <li key={item.path}>
                                   <a
                                     role="button"
                                     className="hover:!text-[#bb3d4b] hover:!font-semibold hover:!underline hover:!decoration-[#a67845] hover:!decoration-[3px]"
                                     onClick={() => onRouterLink(item.path)}
                                   >
-                                    {item.name}
+                                    {item.label}
                                   </a>
                                 </li>
                               ))}
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
-                              Salir de la cuenta
+                              {ACCOUNT_LOGOUT_LABEL}
                             </button>
                           </div>
                         </div>
@@ -1032,14 +1026,9 @@ const NavbarResponsive = () => {
                 >
                   ← Atrás
                 </button>
-                <h3 className="drawer-section-title">Mi Cuenta</h3>
+                <h3 className="drawer-section-title">{ACCOUNT_SECTION_TITLE}</h3>
                 <nav className="drawer-nav">
-                  {[
-                    { path: "/perfil", name: "Mi perfil" },
-                    { path: "/cambiar-contrasena", name: "Cambiar contraseña" },
-                    { path: "/ordenes", name: "Carrito" },
-                    { path: "/historial-de-compras", name: "Mis compras" },
-                  ].map((item) => (
+                  {ACCOUNT_NAV_LINKS.map((item) => (
                     <button
                       key={item.path}
                       className="drawer-nav-item"
@@ -1048,7 +1037,7 @@ const NavbarResponsive = () => {
                         closeMobileMenu();
                       }}
                     >
-                      <span>{item.name}</span>
+                      <span>{item.label}</span>
                       <MdChevronRight
                         size={18}
                         color="#ccc"
@@ -1064,7 +1053,7 @@ const NavbarResponsive = () => {
                     closeMobileMenu();
                   }}
                 >
-                  Salir de la cuenta
+                  {ACCOUNT_LOGOUT_LABEL}
                 </button>
               </div>
             )}

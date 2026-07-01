@@ -179,7 +179,10 @@ const useHistorialDeCompras = () => {
         ...filtersRef.current,
         searchProduct: value.trim(),
       };
-      applyFilters(nextFilters, 1);
+      filtersRef.current = nextFilters;
+      setDataFilter(nextFilters);
+      setPage(1);
+      void fetchHistory(1, nextFilters);
     }, SEARCH_DEBOUNCE_MS);
   };
 

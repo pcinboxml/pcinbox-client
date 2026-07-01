@@ -16,6 +16,7 @@ import useStorage from "../services/useStorage";
 import { CheckCircle } from "lucide-react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
+import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import style from "./opciones-entrega.module.css";
@@ -229,6 +230,7 @@ const OpcionesEntrega = () => {
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             <TimelineComponent activeStep={1} />
           ) : null}
+          <DeliveryReconfigAlert />
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             groupedProducts.map((group: any) => {
               // Crear una clave única para el grupo

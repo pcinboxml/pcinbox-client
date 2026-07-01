@@ -13,7 +13,8 @@
 
 .content {
   flex: 1;
-  width: 80%;
+  min-width: 0;
+  max-width: 100%;
   padding: 28px 32px 40px;
   box-sizing: border-box;
 }
@@ -46,9 +47,60 @@
 
 .filtersGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 20px 24px;
+  grid-template-columns: 1fr;
+  gap: 16px;
   align-items: end;
+}
+
+.filterGroupStatus,
+.filterGroupPeriod,
+.filterGroupSearch {
+  min-width: 0;
+}
+
+.filterControl {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  color: #333;
+  background: #fafafa;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.filterControl:hover {
+  background: #fff;
+}
+
+.filterControl:focus {
+  outline: none;
+  border-color: #bb3d4b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+}
+
+.dateRange {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.dateRange .filterControl {
+  min-width: 0;
+}
+
+.dateSeparator {
+  color: #808080;
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  text-align: center;
 }
 
 .filterGroup {
@@ -66,26 +118,47 @@
   letter-spacing: 0.04em;
 }
 
-.filterControl {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 0.9rem;
-  color: #333;
-  background: #fafafa;
+/* Tablet: estado y búsqueda en fila, período abajo */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .filtersGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "status search"
+      "period period";
+    gap: 16px 20px;
+  }
+
+  .filterGroupStatus {
+    grid-area: status;
+  }
+
+  .filterGroupSearch {
+    grid-area: search;
+  }
+
+  .filterGroupPeriod {
+    grid-area: period;
+  }
 }
 
-.dateRange {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* Escritorio con sidebar: tres columnas solo si hay espacio */
+@media (min-width: 1100px) {
+  .filtersGrid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 18px 20px;
+  }
+
+  .filterGroupPeriod,
+  .filterGroupSearch {
+    grid-column: auto;
+  }
 }
 
-.dateSeparator {
-  color: #808080;
-  flex-shrink: 0;
+/* Pantalla ancha sin sidebar apretado */
+@media (min-width: 1280px) {
+  .filtersGrid {
+    grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.35fr) minmax(220px, 1fr);
+  }
 }
 
 .filtersActions {
@@ -466,6 +539,27 @@
 
   .filtersGrid {
     grid-template-columns: 1fr;
+    grid-template-areas: none;
+    gap: 14px;
+  }
+
+  .filterGroupStatus,
+  .filterGroupPeriod,
+  .filterGroupSearch {
+    grid-area: auto;
+  }
+
+  .dateRange {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dateSeparator {
+    display: none;
+  }
+
+  .filtersCard {
+    padding: 16px;
   }
 
   .orderCard {
@@ -513,6 +607,26 @@
 
   .contentHeaderCard {
     width: 100%;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 639px) {
+  .dateRange {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dateSeparator {
+    display: none;
+  }
+
+  .filtersCard {
+    padding: 16px 14px;
+  }
+
+  .filtersHeader {
+    flex-direction: column;
     align-items: flex-start;
   }
 }

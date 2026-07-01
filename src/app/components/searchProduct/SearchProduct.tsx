@@ -11,7 +11,7 @@ import {
   InputAdornment,
 } from "@mui/material";
 import { History } from "lucide-react";
-import { SyntheticEvent, useEffect, useMemo, useState } from "react";
+import { SyntheticEvent, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import useEnterpriseSearch from "@/app/hooks/useEnterpriseSearch";
 import useService from "@/app/services/useService";
@@ -68,6 +68,30 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
   const [inputValue, setInputValue] = useState<string>("");
   const [selectedValue, setSelectedValue] = useState<SearchOption | null>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const skipFocusOverlayRef = useRef(false);
+
+  const enableSearchOverlay = () => {
+    if (skipFocusOverlayRef.current) return;
+    setIsFocusedSearch(true);
+  };
+
+  const clearSearchInput = () => {
+    skipFocusOverlayRef.current = true;
+    setInputValue("");
+    setSelectedValue(null);
+    clearSearchDraft();
+    setDropdownOpen(false);
+    setIsFocusedSearch(false);
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
+    requestAnimationFrame(() => {
+      skipFocusOverlayRef.current = false;
+    });
+  };
 
   const { data: searchResultsRaw = [], isLoading } =
     useEnterpriseSearch(inputValue);
@@ -200,10 +224,18 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
       <SearchAutocomplete
         disablePortal
         forcePopupIcon
+        open={dropdownOpen}
         options={options}
         getOptionKey={getOptionKey}
-        onOpen={() => setIsFocusedSearch(true)}
-        onClose={() => setIsFocusedSearch(false)}
+        onOpen={() => {
+          if (skipFocusOverlayRef.current) return;
+          setDropdownOpen(true);
+          enableSearchOverlay();
+        }}
+        onClose={() => {
+          setDropdownOpen(false);
+          setIsFocusedSearch(false);
+        }}
         getOptionLabel={(option: SearchOption) => {
           if (isHistoryOption(option)) return option.term;
           if (option.name) return option.name;
@@ -228,6 +260,11 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
         }}
         inputValue={inputValue}
         onInputChange={(_: SyntheticEvent, value: string, reason: string) => {
+          if (reason === "clear" || reason === "reset") {
+            clearSearchInput();
+            return;
+          }
+
           if (reason === "input") {
             setInputValue(value);
             setSearchDraft(value);
@@ -372,28 +409,29 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
             placeholder="Buscar producto..."
             variant="outlined"
             size="small"
-            onFocus={() => setIsFocusedSearch(true)}
+            onFocus={() => enableSearchOverlay()}
             InputProps={{
               ...params.InputProps,
               endAdornment: (
                 <>
                   {inputValue && (
-                    <InputAdornment position="end">
+                    <InputAdornment position="end" className="search-clear-adornment">
                       <span
-                        style={{
-                          fontSize: "18px",
-                          cursor: "pointer",
-                          fontWeight: "bold",
-                          padding: "10px",
-                          borderRadius: "10px",
+                        role="button"
+                        tabIndex={-1}
+                        aria-label="Limpiar búsqueda"
+                        className="search-clear-btn"
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
                         }}
-                        onClick={() => {
-                          setInputValue("");
-                          clearSearchDraft();
-                          setIsFocusedSearch(false);
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          clearSearchInput();
                         }}
                       >
-                        X
+                        ×
                       </span>
                     </InputAdornment>
                   )}

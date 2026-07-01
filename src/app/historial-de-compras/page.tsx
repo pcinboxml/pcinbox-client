@@ -303,7 +303,7 @@ const HistoryShop = () => {
           </div>
 
           <div className={style.filtersGrid}>
-            <div className={style.filterGroup}>
+            <div className={`${style.filterGroup} ${style.filterGroupStatus}`}>
               <label htmlFor="state" className={style.filterLabel}>
                 Estado del pedido
               </label>
@@ -324,19 +324,23 @@ const HistoryShop = () => {
               </select>
             </div>
 
-            <div className={style.filterGroup}>
+            <div className={`${style.filterGroup} ${style.filterGroupPeriod}`}>
               <span className={style.filterLabel}>Período</span>
               <div className={style.dateRange}>
                 <input
                   type="date"
                   className={style.filterControl}
+                  aria-label="Fecha desde"
                   value={dataFilter.startDate || ""}
                   onChange={(e) => updateFilter({ startDate: e.target.value })}
                 />
-                <span className={style.dateSeparator}>a</span>
+                <span className={style.dateSeparator} aria-hidden="true">
+                  a
+                </span>
                 <input
                   type="date"
                   className={style.filterControl}
+                  aria-label="Fecha hasta"
                   value={dataFilter.endDate || ""}
                   onChange={(e) => updateFilter({ endDate: e.target.value })}
                 />

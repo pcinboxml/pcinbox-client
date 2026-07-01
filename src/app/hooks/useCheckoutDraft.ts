@@ -3,6 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import useService from "../services/useService";
 import ProductI from "../interfaces/products/product.interface";
+import {
+  getCheckoutDraftCached,
+  invalidateCheckoutDraftCache,
+  setCheckoutDraftCache,
+} from "../utils/checkoutDraftCache";
 
 export type DeliveryGroupSelection = {
   shipping_method: string;
@@ -51,19 +56,32 @@ export default function useCheckoutDraft() {
   const saveDraft = useCallback(
     async (partial: CheckoutDraft) => {
       const resp = await requestPost(partial, "/checkout/saveDraft");
-      return resp?.data?.data as CheckoutDraft | undefined;
+      const data = resp?.data?.data as CheckoutDraft | undefined;
+      if (data) {
+        setCheckoutDraftCache(data);
+      } else {
+        invalidateCheckoutDraftCache();
+      }
+      return data;
     },
     [requestPost],
   );
 
-  const getDraft = useCallback(async () => {
-    const resp = await requestGet("/checkout/getDraft", false);
-    return (resp?.data?.data ?? null) as CheckoutDraft | null;
-  }, [requestGet]);
+  const getDraft = useCallback(
+    async (options?: { force?: boolean }) => {
+      return getCheckoutDraftCached(async () => {
+        const resp = await requestGet("/checkout/getDraft", false);
+        return (resp?.data?.data ?? null) as CheckoutDraft | null;
+      }, options);
+    },
+    [requestGet],
+  );
 
   const clearDraft = useCallback(async () => {
     await requestDelete("/checkout/clearDraft");
+    invalidateCheckoutDraftCache();
     setSummary(null);
+    summaryFetchKeyRef.current = null;
   }, [requestDelete]);
 
   const fetchInsuranceCost = useCallback(
