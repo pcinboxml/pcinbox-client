@@ -19,6 +19,10 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import { setCheckoutStep } from "../utils/checkoutStorage";
+import {
+  supportsCourierShipping,
+  sumGroupSubtotalForInsurance,
+} from "../utils/checkoutDeliveryHelpers";
 import style from "./opciones-entrega.module.css";
 
 const OpcionesEntrega = () => {
@@ -422,7 +426,7 @@ const OpcionesEntrega = () => {
                           //       (df) => df !== d.city,
                           //     ),
                           //   ) &&
-                          Number(group.providerId) === 3 && (
+                          supportsCourierShipping(group.providerId) && (
                             <>
                               {(() => {
                                 const findVolement = group.products.reduce(
@@ -537,27 +541,11 @@ const OpcionesEntrega = () => {
                                                     },
                                                   );
 
-                                                const totalPriceStoreProvider3 =
-                                                  Math.round(
-                                                    findDataProductsStoreId
-                                                      ?.filter(
-                                                        (itemF) =>
-                                                          itemF.stock != 0 &&
-                                                          Number(
-                                                            itemF?.providerId,
-                                                          ) === 3,
-                                                      )
-                                                      .map(
-                                                        (item) =>
-                                                          Number(item.price) *
-                                                          Number(item.quantity),
-                                                      )
-                                                      .reduce(
-                                                        (sum, current) =>
-                                                          sum + current,
-                                                        0,
-                                                      ) +
-                                                      Number.EPSILON * 100,
+                                                const totalPriceGroup =
+                                                  sumGroupSubtotalForInsurance(
+                                                    findDataProductsStoreId ??
+                                                      [],
+                                                    group.providerId,
                                                   );
 
                                                 if (
@@ -571,7 +559,7 @@ const OpcionesEntrega = () => {
                                                   return formatCurrency(
                                                     Number(
                                                       calcPriceEnvio(
-                                                        totalPriceStoreProvider3,
+                                                        totalPriceGroup,
                                                       ),
                                                     ),
                                                   );
@@ -750,29 +738,11 @@ const OpcionesEntrega = () => {
                                                       },
                                                     );
 
-                                                  const totalPriceStoreProvider3 =
-                                                    Math.round(
-                                                      findDataProductsStoreId
-                                                        ?.filter(
-                                                          (itemF) =>
-                                                            itemF.stock != 0 &&
-                                                            Number(
-                                                              itemF?.providerId,
-                                                            ) === 3,
-                                                        )
-                                                        .map(
-                                                          (item) =>
-                                                            Number(item.price) *
-                                                            Number(
-                                                              item.quantity,
-                                                            ),
-                                                        )
-                                                        .reduce(
-                                                          (sum, current) =>
-                                                            sum + current,
-                                                          0,
-                                                        ) +
-                                                        Number.EPSILON * 100,
+                                                  const totalPriceGroup =
+                                                    sumGroupSubtotalForInsurance(
+                                                      findDataProductsStoreId ??
+                                                        [],
+                                                      group.providerId,
                                                     );
 
                                                   if (
@@ -786,7 +756,7 @@ const OpcionesEntrega = () => {
                                                     return formatCurrency(
                                                       Number(
                                                         calcPriceEnvio(
-                                                          totalPriceStoreProvider3,
+                                                          totalPriceGroup,
                                                         ),
                                                       ),
                                                     );

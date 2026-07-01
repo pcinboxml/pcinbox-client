@@ -4,8 +4,6 @@ import { useCallback, useEffect } from "react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import useHistorialDeCompras, {
-  canCancelOrder,
-  canViewOrderDetails,
   formatPaymentMethod,
   getOrderTotal,
   isOrderCancelled,
@@ -17,6 +15,7 @@ import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
 import PaginationComponent from "../components/pagination/PaginationComponent";
+import { canViewOrderDetails } from "../utils/orderDetailHelpers";
 
 function HistoryPaginationBar({
   count,
@@ -129,7 +128,7 @@ const HistoryShop = () => {
                 <p className={style.refundNote}>
                   {getCancelRefundMessage(historyCompra.payment_method)}
                 </p>
-              ) : canCancelOrder(historyCompra) ? (
+              ) : (
                 <button
                   type="button"
                   onClick={() => showModal(historyCompra)}
@@ -137,7 +136,7 @@ const HistoryShop = () => {
                 >
                   Cancelar compra
                 </button>
-              ) : null}
+              )}
 
               <div className={style.orderTotal}>
                 Total: {formatCurrency(getOrderTotal(historyCompra))}

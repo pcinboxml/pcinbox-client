@@ -13,6 +13,7 @@ import { MdLocationOn } from "react-icons/md";
 
 import { readCheckoutUiSession, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { getCheckoutDraftCached } from "../utils/checkoutDraftCache";
+import { sumGroupSubtotalForInsurance } from "../utils/checkoutDeliveryHelpers";
 
 const useOpcionesEntrega = () => {
   const IVA = 0.16;
@@ -94,29 +95,24 @@ const useOpcionesEntrega = () => {
   ) => {
     const { value } = event.target;
 
-    let newEnvioKey = envioKey?.split("-")[0];
-
     if (productsToShow && productsToShow.length > 0) {
-      let findDataProductsStoreId = productsToShow.filter(
-        (d) => Number(d.storeId) === Number(newEnvioKey),
+      const groupProducts = productsToShow.filter(
+        (item) =>
+          `${item.storeId ?? "null"}-${item.providerId}` === envioKey,
       );
 
-      if (findDataProductsStoreId.length > 0) {
-        const totalPriceStoreProvider3 = Math.round(
-          findDataProductsStoreId
-            .filter(
-              (itemF) => itemF.stock !== 0 && Number(itemF.providerId) === 3,
-            )
-            .map((item) => Number(item.price) * Number(item.quantity))
-            .reduce((sum, current) => sum + current, 0) +
-            Number.EPSILON * 100,
+      if (groupProducts.length > 0) {
+        const providerId = groupProducts[0]?.providerId ?? 0;
+        const groupSubtotal = sumGroupSubtotalForInsurance(
+          groupProducts,
+          providerId,
         );
 
         let insuranceCost = 0;
         if (value === "si") {
           try {
             const resp = await requestPost(
-              { subtotal: totalPriceStoreProvider3 },
+              { subtotal: groupSubtotal },
               "/checkout/calculateInsurance",
             );
             insuranceCost = Number(resp?.data?.data?.cost ?? 0);
