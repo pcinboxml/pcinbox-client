@@ -2,8 +2,9 @@
 
 import { SalesByUserI } from "@/app/interfaces/compras/salesByUser.interface";
 import useService from "../../services/useService";
-import { useState, useEffect } from "react";
-import { Carousel } from "react-responsive-carousel";
+import useShipmentStatusSocket from "../../hooks/useShipmentStatusSocket";
+import { applyShipmentStatusToOrderDetail } from "../../utils/shipmentStatusUpdates";
+import { useState, useEffect, useCallback } from "react";
 
 const useDetallesPedido = () => {
   const { formatCurrency, requestPost, onRouterLink } = useService();
@@ -186,6 +187,16 @@ const useDetallesPedido = () => {
       setLoading(false);
     }
   };
+
+  const handleShipmentStatusChange = useCallback(
+    (data: { idShipment: number; idOrder: number; status: string }) => {
+      setDataSalesByUser((prev) => applyShipmentStatusToOrderDetail(prev, data));
+    },
+    [],
+  );
+
+  useShipmentStatusSocket(handleShipmentStatusChange);
+
   return {
     dataSalesByUser,
     loading,

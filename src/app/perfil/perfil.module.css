@@ -1,169 +1,368 @@
 .section {
   display: flex;
-  columns: 2;
+  min-height: calc(100vh - 120px);
+  background: linear-gradient(180deg, #fafafa 0%, #f3f4f6 100%);
 }
 
-.headerCard {
-  padding: 10px;
+.sidebarWrap {
+  width: 280px;
+  flex-shrink: 0;
+  border-right: 1px solid #ececec;
+  background: #fff;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 1.25rem 1rem 5rem;
+  box-sizing: border-box;
+}
+
+.pageHeader {
+  margin-bottom: 1.25rem;
+}
+
+.pageTitle {
+  margin: 0 0 0.35rem;
   color: #bb3d4b;
-  font-weight: 600;
-  font-size: 18px;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
-.containerImg {
-  position: relative;
-}
-
-.opaco {
-  position: absolute;
-  top: 0%;
-  left: 0%;
-  right: 0%;
-  bottom: 0%;
-  background-color: rgba(255, 255, 255, 0.8);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.btnChangeFoto {
-  width: 80%;
-  min-height: 45px;
-  background: #bb3d4b;
-  color: white;
-  font-weight: 600;
-  border-radius: 10px;
-}
-
-.description {
-  font-size: 14px;
+.pageSubtitle {
+  margin: 0;
   color: #808080;
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
-.btnPerfil {
-  width: 150;
-  min-height: 45px;
+.profileCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(187, 61, 75, 0.1);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.photoWrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 7.5rem;
+  height: 7.5rem;
+  overflow: hidden;
+  border: 2px solid #f3f4f6;
+  border-radius: 9999px;
+  background: #fafafa;
+}
+
+.photoOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.photoWrap:hover .photoOverlay,
+.photoWrap:focus-within .photoOverlay {
+  opacity: 1;
+}
+
+.photoBtn {
+  position: relative;
+  padding: 0.45rem 0.75rem;
+  border: none;
+  border-radius: 8px;
   background: #bb3d4b;
-  color: white;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.photoInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profileInfo {
+  min-width: 0;
+  text-align: center;
+}
+
+.profileName {
+  margin: 0 0 0.25rem;
+  color: #111827;
+  font-size: 1.125rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.profileEmail {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.875rem;
+  word-break: break-word;
+}
+
+.profileHint {
+  margin: 0.75rem 0 0;
+  color: #bb3d4b;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.progressWrap {
+  margin-bottom: 1rem;
+}
+
+.sectionCard {
+  margin-bottom: 1.25rem;
+  padding: 1.125rem 1rem;
+  border: 1px solid #ececec;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.sectionTitle {
+  display: block;
+  margin-bottom: 1rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid #f3f4f6;
+  color: #bb3d4b;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.form {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.formsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-bottom: 0.875rem;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.label {
+  color: #6b7280;
+  font-size: 0.8125rem;
   font-weight: 600;
+}
+
+.control,
+.select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e7eb;
   border-radius: 10px;
+  background: #fafafa;
+  color: #111827;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.btnChangeFoto:hover,
-.btnPerfil:hover {
-  background: #8c2e36;
+.control:focus,
+.select:focus {
+  outline: none;
+  border-color: #bb3d4b;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  background: #fff;
 }
 
-@media (min-width: 1500px) {
-  .containerDatosPersonales form {
-    width: 700px;
-  }
+.control:disabled,
+.select:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
 }
 
-@media (max-width: 1500px) {
-  .containerDatosPersonales form {
-    width: 650px;
+.fieldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+.fieldWide {
+  align-items: start;
+}
+
+.subLabel {
+  color: #9ca3af;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.inlineField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 10px;
+  background: #bb3d4b;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: #a03240;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.dangerZone {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+}
+
+.btnGoogle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnDanger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background: #bb3d4b;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .content {
+    padding: 1.5rem 1.25rem 5rem;
   }
 
-  .containerBtnGuardar1,
-  .containerBtnGuardar2 {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
+  .profileCard {
+    flex-direction: row;
+    align-items: center;
+    padding: 1.5rem;
   }
 
-  .containerBtnGuardar1 button,
-  .containerBtnGuardar2 button {
-    width: 450px;
+  .profileInfo {
+    text-align: left;
   }
 
-  .containerDataEnvioYfacturacion {
+  .field {
+    grid-template-columns: 7.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .label {
+    text-align: right;
+  }
+
+  .fieldRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inlineField {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
   }
 
-  .containerDataEnvioYfacturacion > div {
-    width: 700px;
-    margin: auto;
-  }
-}
-
-@media (max-width: 1320px) {
-  .containerDataEnvioYfacturacion > div {
-    width: 500px;
+  .inlineField .label {
+    text-align: left;
   }
 }
 
-@media (max-width: 1180px) {
-  .containerDatosPersonales form {
-    width: 550px;
+@media (min-width: 768px) {
+  .pageTitle {
+    font-size: 1.75rem;
+  }
+
+  .formsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .sectionCard .form {
+    max-width: none;
   }
 }
 
-@media (max-width: 1050px) {
-  .containerDatosPersonales form > div {
-    grid-template-columns: auto 1fr;
+@media (min-width: 1024px) {
+  .content {
+    padding: 1.75rem 2rem 4rem;
+    max-width: 72rem;
   }
 }
 
 @media (max-width: 996px) {
-  .section > div:nth-of-type(1) {
-    display: none !important;
-  }
-
-  .section > div:nth-of-type(2) {
-    width: 100% !important;
+  .sidebarWrap {
+    display: none;
   }
 }
-
-@media (max-width: 992px) {
-  .containerDatosPersonales form {
-    width: auto;
-  }
-}
-
-@media (max-width: 768px) {
-  .section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .section > div {
-    width: 100%;
-  }
-  .containerCar {
-    width: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-  }
-
-  .containerDataEnvioYfacturacion form div {
-    display: grid;
-    grid-template-columns: 1fr;
-    width: 100%;
-  }
-
-  .containerDataEnvioYfacturacion form div label {
-    text-align: start !important;
-  }
-}
-
-@media (max-width: 535px) {
-  .containerDataEnvioYfacturacion form {
-    width: 350px !important;
-    margin: 0 !important;
-  }
-
-  .containerDataEnvioYfacturacion form button {
-    width: 100% !important;
-  }
-}
-
-/* @media (max-width: 480px) {
-  .containerDataEnvioYfacturacion > div {
-    width: 80%;
-  }
-} */

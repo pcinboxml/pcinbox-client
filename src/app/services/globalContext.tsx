@@ -26,6 +26,8 @@ import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/posta
 import useService from "./useService";
 import useProveedores from "./proveedores/useProveedores";
 import { usePathname } from "next/navigation";
+import { getAuthToken } from "../utils/authStorage";
+import { jwtDecode } from "jwt-decode";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -80,6 +82,7 @@ interface ContextProps {
   dataProducts: ProductI[];
   setDataProducts: Dispatch<SetStateAction<ProductI[]>>;
   socketPagos: RefObject<SocketType | null>;
+  socketPagosReady: boolean;
   socketCron: RefObject<SocketType | null>;
   socketServer: RefObject<SocketType | null>;
   showProductsMenu: boolean;
@@ -157,6 +160,7 @@ const CreateContext = createContext<ContextProps>({
   dataProducts: [],
   setDataProducts: () => {},
   socketPagos: { current: null },
+  socketPagosReady: false,
   socketServer: { current: null },
   socketCron: { current: null },
   showProductsMenu: false,
@@ -236,6 +240,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   const socketServer = useRef<SocketType | null>(null);
   const socketPagos = useRef<SocketType | null>(null);
   const socketCron = useRef<SocketType | null>(null);
+  const [socketPagosReady, setSocketPagosReady] = useState(false);
 
   const [showProductsMenu, setShowProductsMenu] = useState(false);
   const [dataUserAddress, setDataUserAddress] = useState<AddressI[]>([]);
@@ -359,6 +364,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     if (!hasToken || !pagosUrl) {
       socketPagos.current?.disconnect();
       socketPagos.current = null;
+      setSocketPagosReady(false);
       return;
     }
 
@@ -371,11 +377,35 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     };
 
     socketPagos.current?.disconnect();
-    socketPagos.current = io(pagosUrl, socketOptions);
+    const socket = io(pagosUrl, socketOptions);
+    socketPagos.current = socket;
+
+    const joinUserRoom = () => {
+      const token = getAuthToken();
+      if (!token) return;
+
+      try {
+        const payload = jwtDecode<{ idUser?: number | string }>(token);
+        if (payload?.idUser != null) {
+          socket.emit("idUser", `user-${payload.idUser}`);
+        }
+      } catch {
+        // token inválido
+      }
+    };
+
+    socket.on("connect", joinUserRoom);
+    if (socket.connected) {
+      joinUserRoom();
+    }
+
+    setSocketPagosReady(true);
 
     return () => {
-      socketPagos.current?.disconnect();
+      socket.off("connect", joinUserRoom);
+      socket.disconnect();
       socketPagos.current = null;
+      setSocketPagosReady(false);
     };
   }, [hasToken]);
   return (
@@ -405,6 +435,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         dataProducts,
         setDataProducts,
         socketPagos,
+        socketPagosReady,
         socketServer,
         socketCron,
         showProductsMenu,

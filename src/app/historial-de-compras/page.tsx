@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import useHistorialDeCompras, {
@@ -13,7 +13,9 @@ import useHistorialDeCompras, {
 import { Alert } from "@mui/material";
 import useService from "../services/useService";
 import { MdAutorenew, MdLocationOn } from "react-icons/md";
+import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
+import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 
 function HistoryPaginationBar({
@@ -57,7 +59,7 @@ const HistoryShop = () => {
     getCancelRefundMessage,
   } = useHistorialDeCompras();
   const { formatCurrency, onRouterLink } = useService();
-  const { socketPagos, hasToken } = useTheContext();
+  const { hasToken } = useTheContext();
 
   useEffect(() => {
     if (hasToken) {
@@ -65,34 +67,14 @@ const HistoryShop = () => {
     }
   }, [hasToken]);
 
-  useEffect(() => {
-    if (!socketPagos.current) return;
+  const handleShipmentStatusChange = useCallback(
+    (data: { idShipment: number; idOrder: number; status: string }) => {
+      setDataHistoryCompras((prev) => applyShipmentStatusToHistory(prev, data));
+    },
+    [setDataHistoryCompras],
+  );
 
-    const socket = socketPagos.current;
-
-    const handler = (data: any) => {
-      setDataHistoryCompras((prev) =>
-        prev.map((item) => {
-          if (Number(item.idOrder) !== Number(data.idOrder)) return item;
-
-          return {
-            ...item,
-            products: item.products?.map((product) => {
-              if (Number(product?.idShipment) === Number(data?.idShipment)) {
-                return { ...product, statusShip: data?.status };
-              }
-              return product;
-            }),
-          };
-        }),
-      );
-    };
-
-    socket.on("changeStatusShipment", handler);
-    return () => {
-      socket.off("changeStatusShipment", handler);
-    };
-  }, [socketPagos.current, setDataHistoryCompras]);
+  useShipmentStatusSocket(handleShipmentStatusChange);
 
   const getStatusClass = (statusShip?: string) => {
     if (statusShip === "procesando") return style.statusProcessing;

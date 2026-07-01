@@ -24,7 +24,6 @@ const MiCuenta = () => {
     dataFacturacion,
     catalagoCFDi,
     loadingDataFacturacion,
-
     onRemoveAccount,
     setDataPerfil,
     handleOnChange,
@@ -37,10 +36,9 @@ const MiCuenta = () => {
     getPhotoUser,
     handleOnChange2,
     getCatalagoCfdi,
-    // getAddressAuth,
   } = usePerfil();
 
-  const { rutaImgPerfil, setRutaImgPerfil } = useTheContext();
+  const { rutaImgPerfil } = useTheContext();
   const { data: session } = useSession();
   const profilePhotoUrl = useMemo(
     () =>
@@ -56,13 +54,15 @@ const MiCuenta = () => {
   useEffect(() => {
     if (isAuthGoogle()) {
       setAuthGoogle(true);
-    } else if (typeof window !== "undefined" && localStorage.getItem("authGoogle") === "false") {
+    } else if (
+      typeof window !== "undefined" &&
+      localStorage.getItem("authGoogle") === "false"
+    ) {
       setAuthGoogle(false);
     }
   }, []);
 
   useEffect(() => {
-    // getAddressAuth();
     getCatalagoCfdi();
 
     const profile = getAuthProfile();
@@ -80,230 +80,196 @@ const MiCuenta = () => {
     if (postalCodes.length > 0) {
       setDataAddress((prev) => ({
         ...prev,
-        state: postalCodes.length > 0 ? postalCodes[0].adminName1 : "",
-        city: postalCodes.length > 0 ? postalCodes[0].adminName3 : "",
+        state: postalCodes[0].adminName1,
+        city: postalCodes[0].adminName3,
       }));
     }
-  }, [postalCodes]);
+  }, [postalCodes, setDataAddress]);
+
+  const fullName = [dataPerfil.name, dataPerfil.lastname]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 
   return (
     <section className={styles.section}>
-      <div className="w-[280px] border ">
+      <aside className={styles.sidebarWrap}>
         <SidebarMiCuenta />
-      </div>
+      </aside>
 
-      <div className="w-[80%] border p-3">
-        {dataPerfil.email == "" ? (
+      <div className={styles.content}>
+        <header className={styles.pageHeader}>
+          <h1 className={styles.pageTitle}>Mi perfil</h1>
+          <p className={styles.pageSubtitle}>
+            Administra tu información personal, dirección de envío y datos de
+            facturación.
+          </p>
+        </header>
+
+        {dataPerfil.email === "" ? (
           <Skeleton />
         ) : (
-          <div
-            className={`${styles.containerCar} border flex p-2  min-h-[150px]`}
-            style={{
-              // width: !dataAddress.street ? "500px" : "100%",
-              width: "500px",
-            }}
-          >
-            <div
-              className={`containerPhoto w-[150px] h-[auto] ${
-                // dataPerfil.email ? "m-auto" : ""
-                ""
-              }`}
-            >
-              <div className="border p-2 relative h-[auto]">
-                <div
-                  className="capa absolute top-0 left-0 right-0 bottom-0 flex justify-center items-center"
-                  style={{ background: "rgba(255,255,255,0.4)" }}
-                >
-                  <button
-                    className="p-2 bg-[#A67845] text-[white] w-[70%] relative"
-                    style={{ fontWeight: "bold" }}
-                  >
-                    <input
-                      type="file"
-                      onChange={onChangeUploadPhoto}
-                      className="absolute top-0 left-0 bottom-0 right-0 opacity-0 cursor-pointer"
-                    />
-                    Foto
-                  </button>
-                </div>
-                <img
-                  src={profilePhotoUrl}
-                  width="150"
-                  height="150"
-                  style={{ objectFit: "contain" }}
-                  loading="lazy"
-                />
+          <div className={styles.profileCard}>
+            <div className={styles.photoWrap}>
+              <div className={styles.photoOverlay}>
+                <label className={styles.photoBtn}>
+                  Cambiar
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg"
+                    onChange={onChangeUploadPhoto}
+                    className={styles.photoInput}
+                  />
+                </label>
               </div>
+              <img
+                src={profilePhotoUrl}
+                alt={fullName || "Foto de perfil"}
+                className={styles.photoImage}
+                loading="lazy"
+              />
             </div>
-            {/* 
-            {!dataAddress.street ? ( */}
-            <div className="containerData flex flex-col items-center p-2 w-[300px]">
-              <span
-                className="block text-center"
-                style={{ fontWeight: "bold", color: "#BB3D4B" }}
-              >
-                ¡Termina tu perfil!
-              </span>
 
-              <p className="text-center mt-2">
-                Por favor completa tus datos para empezar
-              </p>
-
-              <div
-                className="p-2 bg-[#A67845] text-[white] w-[150px]"
-                style={{ fontWeight: "bold" }}
-              >
-                <span className="block text-center">Perfil</span>
-              </div>
+            <div className={styles.profileInfo}>
+              <h2 className={styles.profileName}>
+                {fullName || "Usuario PCinBOX"}
+              </h2>
+              <p className={styles.profileEmail}>{dataPerfil.email}</p>
+              {!dataAddress.street ? (
+                <p className={styles.profileHint}>
+                  Completa tus datos de envío para agilizar tus próximas compras.
+                </p>
+              ) : null}
             </div>
-            {/* ) : null} */}
           </div>
         )}
 
         {showLineaProgress ? (
-          <>
-            <br />
+          <div className={styles.progressWrap}>
             <LinearProgressComponent />
-          </>
+          </div>
         ) : null}
 
-        <div className={`${styles.containerDatosPersonales} mt-3`}>
-          <span className="text-[#BB3D4B] text-xl font-bold">
-            Datos Personales
-          </span>
-
-          <form className="my-3 mx-auto">
-            <div className="grid grid-cols-[180px_1fr_auto] gap-2 items-center mt-4 relative">
-              <label htmlFor="" className="text-[#808080] text-base text-end">
-                Nombre(s):
+        <section className={styles.sectionCard}>
+          <span className={styles.sectionTitle}>Datos personales</span>
+          <form className={styles.form}>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="profile-name">
+                Nombre(s)
               </label>
               <input
+                id="profile-name"
                 type="text"
-                className="form-control"
+                className={styles.control}
                 value={dataPerfil.name || ""}
                 readOnly
                 disabled
               />
             </div>
 
-            <div className="grid grid-cols-[180px_1fr_auto] gap-2 items-center mt-4 relative">
-              <label htmlFor="" className="text-[#808080] text-base text-end">
-                Apellido(s):
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="profile-lastname">
+                Apellido(s)
               </label>
               <input
+                id="profile-lastname"
                 type="text"
-                className="form-control"
+                className={styles.control}
                 value={dataPerfil.lastname || ""}
                 readOnly
                 disabled
               />
             </div>
 
-            <div className="grid grid-cols-[180px_1fr_auto] gap-2 items-center mt-4 relative">
-              <label htmlFor="" className="text-[#808080] text-base text-end">
-                Email:
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="profile-email">
+                Email
               </label>
               <input
+                id="profile-email"
                 type="email"
-                className="form-control"
+                className={styles.control}
                 value={dataPerfil.email || ""}
                 readOnly
                 disabled
               />
             </div>
           </form>
-        </div>
+        </section>
 
-        <div
-          className={`w-full grid grid-cols-[1fr_1fr] ${styles.containerDataEnvioYfacturacion}`}
-        >
-          <div
-            className="container-datos-envio px-3"
-            style={{ marginTop: "70px" }}
-          >
-            <span className="text-[#BB3D4B] text-xl font-bold">
-              Datos de Envío
-            </span>
-
-            <form className="w-[100%] my-3 mx-auto" onSubmit={onSubmit}>
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Calle:
+        <div className={styles.formsGrid}>
+          <section className={styles.sectionCard}>
+            <span className={styles.sectionTitle}>Datos de envío</span>
+            <form className={styles.form} onSubmit={onSubmit}>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="street">
+                  Calle
                 </label>
                 <input
+                  id="street"
                   type="text"
-                  className="form-control"
+                  className={styles.control}
                   name="street"
-                  value={dataAddress?.street}
+                  value={dataAddress.street}
                   onChange={handleOnChange}
                 />
               </div>
 
-              <div className="grid grid-cols-[auto_auto] gap-2 items-end justify-end mt-4 relative">
-                <div
-                  className="flex justify-center"
-                  style={{ alignItems: "flex-end" }}
-                >
-                  <label
-                    htmlFor=""
-                    className="text-[#808080] text-base mx-2 block"
-                  >
-                    Número Ext:
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    name="noExt"
-                    value={dataAddress?.noExt}
-                    onChange={handleOnChange}
-                  />
-                </div>
-                <div
-                  className="flex justify-center"
-                  style={{ alignItems: "flex-end" }}
-                >
-                  <label htmlFor="" className="text-[#808080] text-base mx-2">
-                    Interior: (opcional)
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    name="noInt"
-                    value={dataAddress?.noInt}
-                    onChange={handleOnChange}
-                  />
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <span className={styles.label}>Número</span>
+                <div className={styles.fieldRow}>
+                  <div className={styles.inlineField}>
+                    <span className={styles.subLabel}>Exterior</span>
+                    <input
+                      type="text"
+                      className={styles.control}
+                      name="noExt"
+                      value={dataAddress.noExt}
+                      onChange={handleOnChange}
+                    />
+                  </div>
+                  <div className={styles.inlineField}>
+                    <span className={styles.subLabel}>Interior (opcional)</span>
+                    <input
+                      type="text"
+                      className={styles.control}
+                      name="noInt"
+                      value={dataAddress.noInt}
+                      onChange={handleOnChange}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Código Postal:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="shipping-cp">
+                  Código postal
                 </label>
-
                 <input
+                  id="shipping-cp"
                   type="number"
                   name="codePostal"
-                  className="form-control"
+                  className={styles.control}
                   onChange={handleOnChange}
                   value={
-                    dataAddress?.codePostal == 0 ? "" : dataAddress?.codePostal
+                    dataAddress.codePostal === 0 ? "" : dataAddress.codePostal
                   }
                 />
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Colonia:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="shipping-cologne">
+                  Colonia
                 </label>
-
                 <select
+                  id="shipping-cologne"
                   name="cologne"
-                  className="form-select"
-                  disabled={postalCodes.length == 0}
+                  className={styles.select}
+                  disabled={postalCodes.length === 0}
                   onChange={handleOnSelect}
                   value={dataAddress.cologne ?? ""}
                 >
-                  {postalCodes && postalCodes.length > 0 ? (
+                  {postalCodes.length > 0 ? (
                     <>
                       <option value="">Selecciona una colonia</option>
                       {postalCodes.map((pCodes) => (
@@ -318,14 +284,14 @@ const MiCuenta = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Estado:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="shipping-state">
+                  Estado
                 </label>
-
                 <select
+                  id="shipping-state"
                   name="state"
-                  className="form-select"
+                  className={styles.select}
                   disabled={postalCodes.length === 0}
                   onChange={handleOnSelect}
                   value={dataAddress.state ?? ""}
@@ -338,13 +304,14 @@ const MiCuenta = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Ciudad:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="shipping-city">
+                  Ciudad
                 </label>
                 <select
+                  id="shipping-city"
                   name="city"
-                  className="form-select"
+                  className={styles.select}
                   disabled={postalCodes.length === 0}
                   onChange={handleOnSelect}
                   value={dataAddress.city ?? ""}
@@ -363,97 +330,90 @@ const MiCuenta = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Teléfono 1:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="phone1">
+                  Teléfono 1
                 </label>
-
                 <input
+                  id="phone1"
                   type="text"
-                  className="form-control"
+                  className={styles.control}
                   name="phone1"
                   onChange={handleOnChange}
-                  value={dataAddress?.phone1}
+                  value={dataAddress.phone1}
                 />
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Teléfono 2: <br /> (opcional)
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="phone2">
+                  Teléfono 2
                 </label>
-
                 <input
+                  id="phone2"
                   type="text"
-                  className="form-control"
+                  className={styles.control}
                   name="phone2"
                   onChange={handleOnChange}
-                  value={dataAddress?.phone2}
+                  value={dataAddress.phone2}
+                  placeholder="Opcional"
                 />
               </div>
 
-              <div
-                className={`grid grid-cols-[auto] gap-2 items-center mt-4 relative ${styles.containerBtnGuardar1}`}
-              >
+              <div className={styles.formActions}>
                 <button
                   type="submit"
                   disabled={loadingDataAddress}
-                  className="p-2 bg-[#BB3D4B] text-white font-bold mt-4"
-                  style={{ borderRadius: "10px" }}
+                  className={styles.btnPrimary}
                 >
                   {loadingDataAddress ? (
-                    <MdAutorenew size={20} className="m-auto the-spinner" />
+                    <MdAutorenew size={20} className="the-spinner" />
                   ) : (
                     "Guardar"
                   )}
                 </button>
               </div>
             </form>
-          </div>
+          </section>
 
-          <div
-            className="container-datos-facturacion px-3"
-            style={{ marginTop: "70px" }}
-          >
-            <span className="text-[#BB3D4B] text-xl font-bold">
-              Datos de Facturación
-            </span>
-            <form className="w-[100%] my-3 mx-auto" onSubmit={onSubmit2}>
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Razón social:
+          <section className={styles.sectionCard}>
+            <span className={styles.sectionTitle}>Datos de facturación</span>
+            <form className={styles.form} onSubmit={onSubmit2}>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="companyName">
+                  Razón social
                 </label>
-
                 <input
+                  id="companyName"
                   type="text"
-                  className="form-control"
+                  className={styles.control}
                   name="companyName"
                   onChange={handleOnChange2}
-                  value={dataFacturacion?.companyName}
+                  value={dataFacturacion.companyName}
                 />
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  RFC:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="rfc">
+                  RFC
                 </label>
-
                 <input
+                  id="rfc"
                   type="text"
-                  className="form-control"
+                  className={styles.control}
                   name="rfc"
-                  value={dataFacturacion?.rfc}
+                  value={dataFacturacion.rfc}
                   onChange={handleOnChange2}
                 />
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Uso de CFDI:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="cfdi">
+                  Uso de CFDI
                 </label>
-
                 <select
+                  id="cfdi"
                   name="CFDI"
-                  className="form-select"
+                  className={styles.select}
                   disabled={catalagoCFDi == null}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.CFDI ?? ""}
@@ -475,14 +435,14 @@ const MiCuenta = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Régimen Fiscal:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="taxRegimen">
+                  Régimen fiscal
                 </label>
-
                 <select
+                  id="taxRegimen"
                   name="taxRegimen"
-                  className="form-select"
+                  className={styles.select}
                   disabled={catalagoCFDi == null}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.taxRegimen}
@@ -504,14 +464,14 @@ const MiCuenta = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Método de pago:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="methodPay">
+                  Método de pago
                 </label>
-
                 <select
+                  id="methodPay"
                   name="methodPay"
-                  className="form-select"
+                  className={styles.select}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.methodPay ?? ""}
                 >
@@ -519,38 +479,40 @@ const MiCuenta = () => {
                     Selecciona una opción
                   </option>
                   <option value="Efectivo">Efectivo</option>
-                  <option value="Tarjeta_de_Credito">Tarjeta de credito</option>
-                  <option value="Tarjeta_de_Debito">Tarjeta de debito</option>
+                  <option value="Tarjeta_de_Credito">Tarjeta de crédito</option>
+                  <option value="Tarjeta_de_Debito">Tarjeta de débito</option>
                   <option value="transferencia_bancaria">
                     Transferencia bancaria
                   </option>
-                  {/* <option value="Mercado_Pago">Mercado Pago</option> */}
                 </select>
               </div>
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Código Postal *:
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="billing-cp">
+                  Código postal
                 </label>
                 <input
+                  id="billing-cp"
                   type="number"
-                  className="form-control"
+                  className={styles.control}
                   name="codePostal"
                   value={
-                    dataFacturacion?.codePostal == 0
+                    dataFacturacion.codePostal === 0
                       ? ""
-                      : dataFacturacion?.codePostal
+                      : dataFacturacion.codePostal
                   }
                   onChange={handleOnChange2}
                 />
               </div>
 
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Estado:
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="billing-state">
+                  Estado
                 </label>
                 <select
+                  id="billing-state"
                   name="state"
-                  className="form-select"
+                  className={styles.select}
                   disabled={postalCodes2.length === 0}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.state ?? ""}
@@ -562,13 +524,15 @@ const MiCuenta = () => {
                   </option>
                 </select>
               </div>
-              <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
-                <label htmlFor="" className="text-[#808080] text-base text-end">
-                  Ciudad:
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="billing-city">
+                  Ciudad
                 </label>
                 <select
+                  id="billing-city"
                   name="city"
-                  className="form-select"
+                  className={styles.select}
                   disabled={postalCodes2.length === 0}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.city ?? ""}
@@ -589,57 +553,42 @@ const MiCuenta = () => {
                 </select>
               </div>
 
-              <div
-                className={`grid grid-cols-[auto] gap-2  mt-4 relative ${styles.containerBtnGuardar2}`}
-              >
+              <div className={styles.formActions}>
                 <button
                   type="submit"
-                  className="p-2 bg-[#BB3D4B] text-white font-bold mt-4"
-                  style={{ borderRadius: "10px" }}
+                  className={styles.btnPrimary}
                   disabled={loadingDataFacturacion}
                 >
                   {loadingDataFacturacion ? (
-                    <MdAutorenew size={20} className="m-auto the-spinner" />
+                    <MdAutorenew size={20} className="the-spinner" />
                   ) : (
                     "Guardar"
                   )}
                 </button>
               </div>
             </form>
-          </div>
+          </section>
         </div>
 
-        <div className="mt-5">
-          {authGoogle == true ? (
+        <div className={styles.dangerZone}>
+          {authGoogle === true ? (
             <button
               type="button"
-              className="border w-[auto] flex justify-center gap-2 items-center p-2"
+              className={styles.btnGoogle}
               onClick={onRemoveAccount}
-              // disabled={loadingRemoveAccount}
             >
-              {/* {loadingRemoveAccount ? (
-                <MdAutorenew size={20} className="m-auto the-spinner" />
-              ) : ( */}
-              <>
-                <FcGoogle size={22} />
-                Desvincular cuenta de Google
-              </>
-              {/* )} */}
+              <FcGoogle size={22} />
+              Desvincular cuenta de Google
             </button>
-          ) : (
+          ) : authGoogle === false ? (
             <button
-              className="cursor-pointer w-[auto] p-2 rounded text-white font-bold bg-[#bb3d4b]"
-              // disabled={loadingRemoveAccount}
               type="button"
+              className={styles.btnDanger}
               onClick={onRemoveAccount}
             >
-              {/* {loadingRemoveAccount ? (
-                <MdAutorenew size={20} className="m-auto the-spinner" />
-              ) : ( */}
               Eliminar cuenta
-              {/* )} */}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

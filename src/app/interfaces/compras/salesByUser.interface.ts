@@ -22,6 +22,7 @@ export interface SalesByUserI {
     lastLocation: string | null;
     lastUpdated: string | null;
     status: string;
+    shipping_method?: string | null;
     createdAt: string;
     addresses: {
       active: number;
@@ -39,7 +40,7 @@ export interface SalesByUserI {
       street: string;
       updatedAt: string;
       userId: number;
-    };
+    } | null;
   }[];
   sales: {
     idSale: number;

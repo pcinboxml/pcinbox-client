@@ -10,7 +10,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
 import ProductI from "./interfaces/products/product.interface";
-import { jwtDecode } from "jwt-decode";
 import useStorage from "./services/useStorage";
 import useCartSync from "./hooks/useCartSync";
 import useCheckoutSession from "./hooks/useCheckoutSession";
@@ -20,7 +19,7 @@ import NavbarResponsive from "./components/navbarMobile/NavbarMobile";
 import { useScrollRestoration } from "./services/useScrollRestauration";
 import FabDock from "./components/UI/FabDock/FabDock";
 import useService from "./services/useService";
-import { getAuthToken, getAuthUserId } from "./utils/authStorage";
+import { getAuthUserId } from "./utils/authStorage";
 
 export default function AppWrapper({
   children,
@@ -92,44 +91,6 @@ export default function AppWrapper({
       window.removeEventListener("focus", refreshOnFocus);
     };
   }, [hasToken]);
-
-  useEffect(() => {
-    if (!socketPagos.current) return;
-
-    if (typeof window === "undefined") return;
-
-    const token = getAuthToken();
-
-    if (!token || typeof token !== "string") return;
-    const payload: any = jwtDecode(token);
-
-    if (!socketPagos.current || !payload?.idUser) return;
-
-    if (token) {
-      const payload: any = jwtDecode(token);
-
-      if (payload && payload?.idUser) {
-        socketPagos?.current?.emit("idUser", `user-${payload?.idUser}`);
-      }
-
-      const joinRoom = () => {
-        socketPagos?.current?.emit("idUser", `user-${payload.idUser}`);
-      };
-
-      socketPagos.current?.on("connect", joinRoom);
-
-      // si ya está conectado
-      if (socketPagos.current?.connected) {
-        joinRoom();
-      }
-    }
-
-    return () => {
-      socketPagos?.current?.off("connect", () => {
-        socketPagos?.current?.emit("idUser", `user-${payload.idUser}`);
-      });
-    };
-  }, [socketPagos?.current, hasToken]);
 
   useEffect(() => {
     if (!socketServer.current) return;
