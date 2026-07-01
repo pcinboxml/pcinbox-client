@@ -4,6 +4,7 @@ import { useCallback, useEffect } from "react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import useHistorialDeCompras, {
+  canCancelOrder,
   formatPaymentMethod,
   getOrderTotal,
   isOrderCancelled,
@@ -128,7 +129,7 @@ const HistoryShop = () => {
                 <p className={style.refundNote}>
                   {getCancelRefundMessage(historyCompra.payment_method)}
                 </p>
-              ) : (
+              ) : canCancelOrder(historyCompra) ? (
                 <button
                   type="button"
                   onClick={() => showModal(historyCompra)}
@@ -136,7 +137,7 @@ const HistoryShop = () => {
                 >
                   Cancelar compra
                 </button>
-              )}
+              ) : null}
 
               <div className={style.orderTotal}>
                 Total: {formatCurrency(getOrderTotal(historyCompra))}
