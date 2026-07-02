@@ -7,6 +7,10 @@ import { useTheContext } from "@/app/services/globalContext";
 import { signIn } from "next-auth/react";
 import { setAuthSession } from "@/app/utils/authStorage";
 import { setCachedProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import {
+  getGoogleSignInCallbackUrl,
+  getPostLoginRedirectPath,
+} from "@/app/utils/postLoginRedirect";
 
 const useLogin = () => {
   const [formData, setFormData] = useState<LoginI>({
@@ -73,7 +77,7 @@ const useLogin = () => {
           // La foto se cargará en el siguiente render vía useProfilePhotoSync
         }
 
-        window.location.href = "/principal";
+        window.location.href = getPostLoginRedirectPath();
       }
     } catch (error: any) {
       console.log(error);
@@ -88,21 +92,18 @@ const useLogin = () => {
     }
   };
 
-  const onLoginGoogle = async (callbackUrl?: string) => {
+  const onLoginGoogle = async (callbackUrlParam?: string) => {
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
     if (typeof window !== "undefined") {
       sessionStorage.setItem("authGoogle", "true");
     }
 
-    const defaultCallback =
-      process.env.NODE_ENV === "development"
-        ? "http://localhost:3000/principal"
-        : undefined;
+    const callbackUrl = callbackUrlParam ?? getGoogleSignInCallbackUrl();
 
     await signIn("google", {
       redirect: true,
-      callbackUrl: callbackUrl ?? defaultCallback,
+      callbackUrl,
     });
     setLoadingLogingGoogle(false);
   };
