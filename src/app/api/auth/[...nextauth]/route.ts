@@ -69,9 +69,12 @@ const handler = NextAuth({
         const data = await resp.json().catch(() => ({}));
 
         if (resp.status !== 200) {
+          const serverDetail =
+            (typeof data?.error === "string" && data.error.trim()) ||
+            (typeof data?.message === "string" && data.message.trim()) ||
+            "";
           throw new Error(
-            data?.message ||
-              data?.error ||
+            serverDetail ||
               `No se pudo iniciar sesión con Google (${resp.status}). Verifica que pcinbox-server esté corriendo en ${publicEnv.apiUrl}.`,
           );
         }

@@ -25,6 +25,7 @@ const useResumen = () => {
 
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
+    productSubtotal: Number(summary?.subtotal) || totalPrice,
   });
 
   const productsKey = useMemo(

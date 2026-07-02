@@ -225,7 +225,10 @@ const Resumen = () => {
 
                   {productsToShow
 
-                    ? formatCurrency(totalPagar + costoTotalEnvio)
+                    ? formatCurrency(
+                        Number(summary?.total) ||
+                          totalPagar + costoTotalEnvio,
+                      )
 
                     : null}
 

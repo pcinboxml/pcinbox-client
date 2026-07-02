@@ -9,8 +9,7 @@ import { MdAutorenew, MdShoppingCart } from "react-icons/md";
 import useStorage from "@/app/services/useStorage";
 import { useTheContext } from "@/app/services/globalContext";
 import {
-  isTechSmartBranchDisabled,
-  TECHSMART_PROVIDER_ID,
+  filterPurchasableBranchStocks,
 } from "@/app/utils/checkoutProviders";
 
 const BranchSelector = ({
@@ -83,7 +82,12 @@ const BranchSelector = ({
       dicotechBranches.map((branch) => branch.name).filter(Boolean),
     );
 
-    return (branches ?? []).filter((branch) => {
+    const providerBranches = filterPurchasableBranchStocks(
+      productSelected?.providerId,
+      branches ?? [],
+    );
+
+    return providerBranches.filter((branch) => {
       if (Number(productSelected?.providerId) === 3) {
         return allowedNames.has(branch?.branches?.name || "");
       }
@@ -91,14 +95,7 @@ const BranchSelector = ({
     });
   }, [branches, productSelected, dicotechBranches]);
 
-  const isBranchPurchaseDisabled = (sucursal: any) => {
-    if (Number(productSelected?.providerId) !== TECHSMART_PROVIDER_ID) {
-      return false;
-    }
-
-    const branchName = sucursal?.branches?.name || sucursal?.name || "";
-    return isTechSmartBranchDisabled(branchName);
-  };
+  const isBranchPurchaseDisabled = (_sucursal: any) => false;
 
   const handleAddToCart = (sucursal: any) => {
     if (isBranchPurchaseDisabled(sucursal)) {

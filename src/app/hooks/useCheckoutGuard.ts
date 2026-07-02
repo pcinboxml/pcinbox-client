@@ -16,13 +16,14 @@ import {
   getCheckoutStep,
   setCheckoutStep,
 } from "../utils/checkoutStorage";
+import { isSessionExpiredHandled } from "../utils/authSessionGuard";
 import { evaluateDeliveryReconfigState } from "./useDeliveryReconfiguration";
 
 export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
   const router = useRouter();
   const pathname = usePathname();
   const { productsToShow, onRouterLink } = useService();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, hasToken } = useTheContext();
   const { getDraft } = useCheckoutDraft();
   const { checkoutMode } = useStorage();
   const warnedSignatureRef = useRef<string | null>(null);
@@ -43,7 +44,7 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
       let step = getCheckoutStep();
       let draft = null;
 
-      if (hasAuthToken()) {
+      if (hasToken && hasAuthToken() && !isSessionExpiredHandled()) {
         try {
           draft = await getDraft();
           if (typeof draft?.checkoutStep === "number" && step == null) {
@@ -138,5 +139,6 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
     setDataModal,
     getDraft,
     checkoutMode,
+    hasToken,
   ]);
 };

@@ -1,4 +1,5 @@
 import type { CheckoutDraft } from "../hooks/useCheckoutDraft";
+import { isSessionExpiredHandled } from "./sessionExpiredState";
 
 /** Evita golpear getDraft en cada render/hook del checkout. */
 const DRAFT_CACHE_TTL_MS = 45_000;
@@ -21,6 +22,10 @@ export async function getCheckoutDraftCached(
   fetcher: () => Promise<CheckoutDraft | null>,
   options?: { force?: boolean },
 ): Promise<CheckoutDraft | null> {
+  if (isSessionExpiredHandled()) {
+    return null;
+  }
+
   const force = options?.force ?? false;
   const now = Date.now();
 

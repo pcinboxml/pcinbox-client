@@ -11,6 +11,8 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { getTopFeatures } from "./featureIcons";
 import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
+import BranchSelector from "../branchSelector/BranchSelector";
+import { useTheContext } from "@/app/services/globalContext";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -33,6 +35,7 @@ const Card = ({ product }: { product: ProductI }) => {
   const isMobile = useMediaQuery("(max-width:768px)");
   const [openTooltip, setOpenTooltip] = useState<boolean>(false);
   const { onRouterLink, formatCurrency } = useService();
+  const { setDataModal } = useTheContext();
   const {
     handleAddProductCart,
     calcPorcentaje,
@@ -309,7 +312,31 @@ const Card = ({ product }: { product: ProductI }) => {
         <div className="buttons relative">
           <button
             disabled={addingThisProduct || product.stock <= 0}
-            onClick={() => handleAddProductCart(product)}
+            onClick={() => {
+              if (
+                (product?.isPC == 0 || product?.isPc == 0) &&
+                product?.product_stock?.length > 0 &&
+                Number(product?.providerId) !== 1
+              ) {
+                setDataModal({
+                  isOpen: true,
+                  message: (
+                    <div className="border">
+                      <BranchSelector productSelected={product} />
+                    </div>
+                  ),
+                  title: "",
+                  type: "success",
+                  showActions: false,
+                  onClose: () =>
+                    setDataModal((prev) => ({ ...prev, isOpen: false })),
+                  onConfirm: () =>
+                    setDataModal((prev) => ({ ...prev, isOpen: false })),
+                });
+                return;
+              }
+              handleAddProductCart(product);
+            }}
           >
             {addingThisProduct ? (
               <MdAutorenew size={20} className="m-auto the-spinner" />

@@ -3,6 +3,7 @@
 import { GridColDef } from "@mui/x-data-grid";
 import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
+import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -129,7 +130,7 @@ const GridConfirmaProductos = ({
                         );
                       }
                     } else if (branch?.branches?.providerId === 2) {
-                      return branch;
+                      return !isTechSmartBranchDisabled(branch?.branches?.name);
                     } else {
                       return [];
                     }

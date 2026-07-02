@@ -1,18 +1,28 @@
 import ProductI from "../interfaces/products/product.interface";
+import { filterPurchasableBranchStocks } from "./checkoutProviders";
 
 export function getCartLineKey(product: Pick<ProductI, "idProduct" | "storeId">) {
   return `${product.idProduct}-${product.storeId ?? ""}`;
 }
 
+function getPurchasableStocks(
+  product: Pick<ProductI, "providerId" | "product_stock">,
+) {
+  return filterPurchasableBranchStocks(
+    product.providerId,
+    product.product_stock ?? [],
+  );
+}
+
 export function resolveCartStoreId(
-  product: Pick<ProductI, "storeId" | "product_stock">,
+  product: Pick<ProductI, "storeId" | "product_stock" | "providerId">,
 ): number | null {
   if (product.storeId != null && product.storeId !== ("" as unknown as number)) {
     const parsed = Number(product.storeId);
     return Number.isNaN(parsed) ? null : parsed;
   }
 
-  const stocks = product.product_stock ?? [];
+  const stocks = getPurchasableStocks(product);
   if (stocks.length === 1 && stocks[0]?.branchId != null) {
     return Number(stocks[0].branchId);
   }
@@ -60,7 +70,7 @@ export function findCartLine(
 
 export function resolveProductMaxStock(product: ProductI): number {
   const storeId = resolveCartStoreId(product);
-  const stockByStore = product?.product_stock?.find(
+  const stockByStore = getPurchasableStocks(product).find(
     (branch) => Number(branch?.branchId) === Number(storeId),
   )?.stock;
 

@@ -1,8 +1,13 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 
+import {
+  isTechSmartBranchDisabled,
+  TECHSMART_PROVIDER_ID,
+} from "./checkoutProviders";
+
 export const PCINBOX_PROVIDER_ID = 1;
-export const TECHSMART_PROVIDER_ID = 2;
 export const DICOTECH_PROVIDER_ID = 3;
+export { TECHSMART_PROVIDER_ID, isTechSmartBranchDisabled };
 
 type BranchStockRow = {
   id: number;
@@ -112,6 +117,12 @@ export function getFilteredBranchStocks(product: ProductI): BranchStockRow[] {
         : ["santafe", "leon2"];
 
     return branches.filter((branch) => allowed.includes(branch.rawName ?? ""));
+  }
+
+  if (Number(product.providerId) === TECHSMART_PROVIDER_ID) {
+    return branches.filter(
+      (branch) => !isTechSmartBranchDisabled(branch.rawName),
+    );
   }
 
   return branches;

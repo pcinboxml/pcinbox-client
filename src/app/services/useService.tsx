@@ -19,6 +19,10 @@ import { readCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
 import { clearCachedProfilePhotoUrl } from "../utils/profilePhoto";
 import { publicEnv } from "../config/env";
+import {
+  handleSessionExpired,
+  isSessionExpiredHandled,
+} from "../utils/authSessionGuard";
 
 type ApiRequestConfig = {
   suppressErrorModal?: boolean;
@@ -44,6 +48,7 @@ const useService = () => {
     setTotalFavorites,
     setRutaImgPerfil,
     setDataCart,
+    setHasToken,
   } = useTheContext();
   const { dataCartStorege, checkoutMode, setCheckoutMode, clearAccountCheckoutState } =
     useStorage();
@@ -147,6 +152,10 @@ const useService = () => {
 
   const requestPost = useCallback(
     async (data: any, endPoint: string) => {
+      if (isSessionExpiredHandled()) {
+        throw new Error("Sesión expirada");
+      }
+
       try {
         const res = await api.post(endPoint, data, {
           headers: {
@@ -156,27 +165,7 @@ const useService = () => {
         return res;
       } catch (error: any) {
         if (error?.response?.status === 401) {
-          setDataModal({
-            isOpen: true,
-            message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-            title: "Sesión expirada",
-
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "info",
-          });
+          handleSessionExpired({ setDataModal, setHasToken });
         } else {
           setDataModal({
             isOpen: true,
@@ -207,13 +196,17 @@ const useService = () => {
         throw error;
       }
     },
-    [api, setDataModal],
+    [api, setDataModal, setHasToken],
   );
 
   const requestGet = useCallback(async (
     endPoint: string,
     showErrorModal: boolean = true,
   ) => {
+    if (isSessionExpiredHandled()) {
+      throw new Error("Sesión expirada");
+    }
+
     try {
       const res = await api.get(endPoint, {
         headers: {
@@ -225,27 +218,7 @@ const useService = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        setDataModal({
-          isOpen: true,
-          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-          title: "Sesión expirada",
-
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
-        });
+        handleSessionExpired({ setDataModal, setHasToken });
       } else if (showErrorModal) {
         setDataModal({
           isOpen: true,
@@ -274,9 +247,13 @@ const useService = () => {
       }
       throw error;
     }
-  }, [api, setDataModal]);
+  }, [api, setDataModal, setHasToken]);
 
   const requestDelete = useCallback(async (endPoint: string) => {
+    if (isSessionExpiredHandled()) {
+      throw new Error("Sesión expirada");
+    }
+
     try {
       const res = await api.delete(endPoint, {
         headers: {
@@ -286,27 +263,7 @@ const useService = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        setDataModal({
-          isOpen: true,
-          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-          title: "Sesión expirada",
-
-          onClose: () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          onConfirm: async () => {
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-            }));
-          },
-
-          type: "info",
-        });
+        handleSessionExpired({ setDataModal, setHasToken });
       } else {
         setDataModal({
           isOpen: true,
@@ -335,7 +292,7 @@ const useService = () => {
       }
       throw error;
     }
-  }, [api, setDataModal]);
+  }, [api, setDataModal, setHasToken]);
 
   const onRouterLink = (route: string): void => {
     try {

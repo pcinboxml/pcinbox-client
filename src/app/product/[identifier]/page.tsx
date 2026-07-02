@@ -278,7 +278,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                       if (
                         (product?.isPC == 0 || product?.isPc == 0) &&
                         product?.product_stock.length > 0 &&
-                        Number(product?.providerId) === 3
+                        Number(product?.providerId) !== 1
                       ) {
                         setDataModal({
                           isOpen: true,

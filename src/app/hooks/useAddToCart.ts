@@ -7,6 +7,9 @@ import useService from "../services/useService";
 import useCartSync from "./useCartSync";
 import useCheckoutSession from "./useCheckoutSession";
 import {
+  validateTechSmartCartBranches,
+} from "../utils/checkoutProviders";
+import {
   AddToCartApiData,
   findCartLine,
   getCartLineKey,
@@ -107,6 +110,14 @@ export default function useAddToCart() {
           showToast("Este producto no tiene stock disponible", "warning");
         }
         return { ok: false, reason: "stock" };
+      }
+
+      const techSmartBranchError = validateTechSmartCartBranches([cartProduct]);
+      if (techSmartBranchError) {
+        if (showFeedback) {
+          showToast(techSmartBranchError, "warning");
+        }
+        return { ok: false, reason: "error" };
       }
 
       setLoadingKeys((prev) => ({ ...prev, [lineKey]: true }));

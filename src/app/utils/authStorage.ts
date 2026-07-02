@@ -3,6 +3,7 @@ import {
   clearAccountScopedCheckoutStorage,
   clearGuestBuyNowAndCheckoutProgress,
 } from "./checkoutStorage";
+import { resetSessionExpiredGuard } from "./sessionExpiredState";
 
 export const AUTH_STORAGE_KEYS = {
   token: "token",
@@ -81,6 +82,7 @@ export function setAuthSession(session: AuthSession) {
     AUTH_STORAGE_KEYS.authGoogle,
     session.authGoogle ? "true" : "false",
   );
+  resetSessionExpiredGuard();
 }
 
 export function clearAuthSession() {

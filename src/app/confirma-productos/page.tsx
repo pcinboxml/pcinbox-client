@@ -25,6 +25,7 @@ import {
   evaluateCheckoutProceed,
   toCheckoutSnapshot,
 } from "../utils/checkoutValidation";
+import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -63,6 +64,20 @@ const ConfirmaProducts = () => {
 
   const handleNextStep = () => {
     if (!productsToShow?.length) return;
+
+    const techSmartBranchError = validateTechSmartCartBranches(productsToShow);
+    if (techSmartBranchError) {
+      setDataModal({
+        isOpen: true,
+        type: "warning",
+        title: "Sucursal no disponible",
+        message: techSmartBranchError,
+        showActions: true,
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
+      return;
+    }
 
     if (needsWarning) {
       setDataModal({

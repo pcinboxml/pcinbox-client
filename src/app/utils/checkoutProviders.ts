@@ -87,6 +87,40 @@ export function validateTechSmartCartBranches(
   return null;
 }
 
+type BranchStockRow = {
+  branchId?: number | string | null;
+  stock?: number | string | null;
+  branches?: { name?: string | null; providerId?: number | string | null };
+};
+
+/** Filtra sucursales no comprables (p. ej. CDMX para TechSmart). */
+export function filterPurchasableBranchStocks<
+  T extends BranchStockRow,
+>(
+  providerId: number | string | null | undefined,
+  stocks: T[] | null | undefined,
+): T[] {
+  if (!stocks?.length) {
+    return [];
+  }
+
+  const normalizedProviderId = Number(providerId);
+  return stocks.filter((row) => {
+    if (Number(row.branches?.providerId) !== normalizedProviderId) {
+      return false;
+    }
+
+    if (
+      normalizedProviderId === TECHSMART_PROVIDER_ID &&
+      isTechSmartBranchDisabled(row.branches?.name)
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
 /** TechSmart (2) y Dicotech (3): Paquete Express + Estafeta */
 export function isCarrierShippingProvider(
   providerId: number | string | null | undefined,
