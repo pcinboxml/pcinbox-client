@@ -15,6 +15,10 @@ import {
   invalidateCartFetchCache,
   setCartFetchCache,
 } from "../utils/cartFetchCache";
+import {
+  getCartLineKey,
+  resolveCartStoreId,
+} from "../utils/cartLineHelpers";
 
 type ApplyCartOptions = {
   /** Permite vaciar localStorage cuando el servidor confirma carrito vacío. */
@@ -138,12 +142,13 @@ export default function useCartSync() {
   };
 
   const syncCartLineQuantity = async (product: ProductI, quantity: number) => {
+    const storeId = resolveCartStoreId(product);
+    const cartProduct = { ...product, storeId: storeId ?? undefined };
+    const lineKey = getCartLineKey(cartProduct);
+
     if (!hasToken) {
       const localItems = dataCart.map((item) =>
-        String(item.idProduct) === String(product.idProduct) &&
-        String(item.storeId ?? "") === String(product.storeId ?? "")
-          ? { ...item, quantity }
-          : item,
+        getCartLineKey(item) === lineKey ? { ...item, quantity } : item,
       );
 
       applyCartItems(localItems, { allowEmpty: true });
@@ -152,10 +157,11 @@ export default function useCartSync() {
 
     await requestPost(
       {
-        idProduct: Number(product.idProduct),
+        idProduct: Number(cartProduct.idProduct),
         quantity,
-        storeId: product.storeId ?? null,
+        storeId: storeId,
         isDetails: false,
+        quantityMode: "set",
       },
       "/cart/addProduct",
     );

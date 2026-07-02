@@ -60,55 +60,10 @@ const SubMenuProductos = ({
                   )
                   .map((categoria) => {
                     return (
-                      <li
-                        key={categoria.idCategorie}
-                        className="flex justify-items-start"
-                      >
+                      <li key={categoria.idCategorie} className={style.categoryItem}>
                         <a
                           href={`/result-search-category?categoryId=${categoria.idCategorie}`}
-                          style={{
-                            wordBreak: "break-word", // corta palabras largas si no caben
-                            overflowWrap: "break-word", // compatibilidad extra
-                            whiteSpace: "normal", // permite que las frases se rompan en espacios
-                            display: "inline-block",
-                            maxWidth: "150px",
-                            textAlign: "start",
-                            color: "white",
-                            fontSize: "12px",
-                            fontWeight: "500",
-                          }}
-                          // onMouseEnter={() => {
-                          //   if (categoria) {
-                          //     let findProductByCategori = dataProducts
-                          //       .filter(
-                          //         (product) =>
-                          //           Number(product.categoryId) ==
-                          //           Number(categoria.idCategorie)
-                          //       )
-                          //       .map((mProduct, indexProduct) => {
-                          //         return (
-                          //           <li
-                          //             key={indexProduct}
-                          //             className="mt-1 block"
-                          //           >
-                          //             <a href="#">{mProduct.name}</a>
-                          //           </li>
-                          //         );
-                          //       });
-                          //     setSubMenus((prevSubMenu) => [
-                          //       {
-                          //         content: (
-                          //           <div
-                          //             key={1}
-                          //             className="h-[100%] max-h-[550px] w-[150px]  overflow-y-auto overflow-x-hidden"
-                          //           >
-                          //             <ul>{findProductByCategori}</ul>
-                          //           </div>
-                          //         ),
-                          //       },
-                          //     ]);
-                          //   }
-                          // }}
+                          className={style.categoryLink}
                         >
                           {categoria.name}
                         </a>

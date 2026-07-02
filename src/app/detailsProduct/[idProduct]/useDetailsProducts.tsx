@@ -1,24 +1,18 @@
 "use client";
 
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useState } from "react";
 import ProductI from "../../interfaces/products/product.interface";
 import useService from "../../services/useService";
-import { useTheContext } from "../../services/globalContext";
 import useProveedores from "@/app/services/proveedores/useProveedores";
-import useCartSync from "@/app/hooks/useCartSync";
-import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import useAddToCart from "@/app/hooks/useAddToCart";
 
 const useDetailsProduct = () => {
   const [quantity, setQuantity] = useState<number | string>(1);
-  const { requestPost } = useService();
-  const { requestGetProveedor } = useProveedores();
-  const { setDataCart, setDataModal, setDataNotification } = useTheContext();
+  const { requestGetProveedor, onRouterLink } = useService();
   const [loadingAddProduct, setLoadingAddProduct] = useState<boolean>(false);
   const [openModal, setOpenModal] = useState<boolean>(false);
   const [changeImg, setChangeImg] = useState<string>("");
-  const { onRouterLink } = useService();
-  const { refreshCartFromServer } = useCartSync();
-  const { clearBuyNow } = useCheckoutSession();
+  const { addToCart } = useAddToCart();
 
   // const [dataProduct, setProduct] = useState<ProductI>({
   //   categoryId: "",
@@ -55,39 +49,18 @@ const useDetailsProduct = () => {
     dataProduct: ProductI,
     quantityProp: number,
   ) => {
+    const stock = Number(dataProduct?.stock);
+    if (stock <= 0) return;
+
+    setLoadingAddProduct(true);
     try {
-      const stock = Number(dataProduct?.stock);
-      if (stock <= 0) return;
-
-      setLoadingAddProduct(true);
-      clearBuyNow();
-
-      const resp = await requestPost(
-        {
-          idProduct: Number(dataProduct?.idProduct),
-          quantity: quantityProp,
-          price: dataProduct.price,
-          isDetails: true,
-        },
-        "/cart/addProduct",
-      );
-
-      setLoadingAddProduct(false);
-
-      if (resp && resp.status == 200) {
-        await refreshCartFromServer();
-      }
-    } catch (error: any) {
-      setLoadingAddProduct(false);
-
-      setDataModal({
-        isOpen: true,
-        title: "Error",
-        type: "error",
-        message: error.response.message || error.message,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      await addToCart(dataProduct, {
+        quantity: quantityProp,
+        quantityMode: "increment",
+        isDetails: true,
       });
+    } finally {
+      setLoadingAddProduct(false);
     }
   };
 

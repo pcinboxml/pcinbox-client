@@ -3,13 +3,13 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import useCartSync from "@/app/hooks/useCartSync";
+import useAddToCart from "@/app/hooks/useAddToCart";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import { SetStateAction, useState } from "react";
 
 const GridBranchSelector = () => {
-  const { requestPost, onRouterLink } = useService();
-  const { refreshCartFromServer } = useCartSync();
+  const { onRouterLink } = useService();
+  const { addToCart } = useAddToCart();
   const { startBuyNow } = useCheckoutSession();
   const { setDataModal } = useTheContext();
   const [quantities, setQuantities] = useState<Record<number, number | "">>({});
@@ -53,7 +53,7 @@ const GridBranchSelector = () => {
   const handleAddProductCart = async (
     product: ProductI,
     quantity: number,
-    price: string,
+    _price: string,
     sucursal: any,
   ) => {
     try {
@@ -62,30 +62,21 @@ const GridBranchSelector = () => {
         [sucursal?.id]: true,
       }));
 
-      const resp = await requestPost(
+      const result = await addToCart(
         {
-          idProduct: Number(product?.idProduct),
-          quantity: quantity,
-          isDetails: false,
-          storeId: sucursal?.idBranche,
+          ...product,
+          storeId: sucursal?.idBranche ?? product.storeId,
         },
-        "/cart/addProduct",
+        {
+          quantity,
+          quantityMode: "increment",
+          showFeedback: false,
+        },
       );
 
-      setLoadingByBranch((prev) => ({
-        ...prev,
-        [sucursal?.id]: false,
-      }));
-
-      if (resp!.status == 200) {
-        await refreshCartFromServer();
+      if (result.ok) {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       }
-    } catch (error) {
-      setLoadingByBranch((prev) => ({
-        ...prev,
-        [sucursal?.id]: false,
-      }));
     } finally {
       setLoadingByBranch((prev) => ({
         ...prev,

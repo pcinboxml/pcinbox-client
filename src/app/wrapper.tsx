@@ -336,7 +336,7 @@ export default function AppWrapper({
             cancelLabel={dataModal.cancelLabel}
           />
 
-          {/* <Notification dataNotification={dataNotification} /> */}
+          <Notification dataNotification={dataNotification} />
 
           {!isFullBleedRoute && <Footer />}
 

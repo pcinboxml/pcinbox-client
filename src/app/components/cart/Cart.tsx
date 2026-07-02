@@ -10,9 +10,14 @@ import useService from "@/app/services/useService";
 import useCart from "./useCart";
 import type { CartOpenMode } from "./useCart";
 import useCartSync from "@/app/hooks/useCartSync";
+import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import { MdAutorenew } from "react-icons/md";
 import useStorage from "@/app/services/useStorage";
-import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import {
+  findCartLine,
+  resolveCartStoreId,
+  resolveProductMaxStock,
+} from "@/app/utils/cartLineHelpers";
 import {
   clearCheckoutProgressStorage,
   setCheckoutStep,
@@ -45,7 +50,8 @@ export const ModalCart = ({
   const [isMobile, setIsMobile] = useState(false);
   const [isAnchoredDesktop, setIsAnchoredDesktop] = useState(false);
   const [runCheckoutSync, setRunCheckoutSync] = useState(false);
-  const { dataCart, setDataCart, buyNowProduct, hasToken } = useTheContext();
+  const { dataCart, setDataCart, buyNowProduct, hasToken, setDataNotification } =
+    useTheContext();
   const {
     dataCartStorege,
     handleRemoveStorageDataCart,
@@ -169,36 +175,45 @@ export const ModalCart = ({
   };
 
   const updateQuantity = async (product: ProductI, delta: number) => {
-    const lineKey = `${product.idProduct}-${product.storeId ?? ""}`;
+    const storeId = resolveCartStoreId(product);
+    const cartProduct = { ...product, storeId: storeId ?? undefined };
+    const lineKey = `${cartProduct.idProduct}-${storeId ?? ""}`;
     if (updatingQtyKey === lineKey) return;
 
-    const currentItem = dataCart.find(
-      (entry) =>
-        String(entry.idProduct) === String(product.idProduct) &&
-        String(entry.storeId ?? "") === String(product.storeId ?? ""),
-    );
+    const currentItem = findCartLine(dataCart, cartProduct);
     if (!currentItem) return;
 
     const stockByStore =
-      product?.product_stock?.find(
-        (branch) => branch?.branchId === product?.storeId,
-      )?.stock ?? Number(product?.stock ?? 0);
+      cartProduct?.product_stock?.find(
+        (branch) => Number(branch?.branchId) === Number(storeId),
+      )?.stock ?? Number(cartProduct?.stock ?? 0);
 
     const maxStock =
       Number(currentItem.providerId) !== 1
-        ? stockByStore
+        ? Number(stockByStore)
         : Number(currentItem.stock);
     const nextQty = Math.max(
       1,
       Math.min(maxStock, Number(currentItem.quantity) + delta),
     );
 
-    if (nextQty === Number(currentItem.quantity)) return;
+    if (nextQty === Number(currentItem.quantity)) {
+      if (delta > 0) {
+        setDataNotification({
+          open: true,
+          type: "info",
+          message: `Máximo disponible: ${maxStock} unidad${maxStock === 1 ? "" : "es"}`,
+          handleClose: () =>
+            setDataNotification((prev) => ({ ...prev, open: false })),
+        });
+      }
+      return;
+    }
 
     if (hasToken) {
       setUpdatingQtyKey(lineKey);
       try {
-        await syncCartLineQuantity(product, nextQty);
+        await syncCartLineQuantity(cartProduct, nextQty);
       } finally {
         setUpdatingQtyKey(null);
       }
@@ -303,16 +318,6 @@ export const ModalCart = ({
                 style={{ margin: "0 auto", display: "block" }}
               />
               <p className="cart-empty-title">Tu carrito está vacío</p>
-              <button
-                type="button"
-                className="cart-empty-link"
-                onClick={() => {
-                  onRouterLink("/");
-                  closeCartNow();
-                }}
-              >
-                Explorar productos
-              </button>
             </div>
           ) : (
             <div className="cart-items-list">

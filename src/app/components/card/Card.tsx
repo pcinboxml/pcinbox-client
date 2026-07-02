@@ -38,9 +38,11 @@ const Card = ({ product }: { product: ProductI }) => {
     calcPorcentaje,
     CustomNextArrow,
     CustomPrevArrow,
-    loadingAgregar,
+    isAdding,
     ratingProgress,
   } = useCard();
+
+  const addingThisProduct = isAdding(product);
 
   const ratingTotal = useMemo(() => {
     const promedio =
@@ -306,10 +308,10 @@ const Card = ({ product }: { product: ProductI }) => {
       <div className="actions-product">
         <div className="buttons relative">
           <button
-            disabled={loadingAgregar || product.stock <= 0}
+            disabled={addingThisProduct || product.stock <= 0}
             onClick={() => handleAddProductCart(product)}
           >
-            {loadingAgregar ? (
+            {addingThisProduct ? (
               <MdAutorenew size={20} className="m-auto the-spinner" />
             ) : product.stock > 0 ? (
               "Agregar"

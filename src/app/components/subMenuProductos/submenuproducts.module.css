@@ -44,3 +44,23 @@
 .menu1 {
   scrollbar-width: thin;
 }
+
+.menu1 ul {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.categoryItem {
+  width: 100%;
+  list-style: none;
+}
+
+.categoryLink {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

@@ -4,8 +4,7 @@ import { ChangeEvent, SyntheticEvent, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
 import useService from "./useService";
-import useCartSync from "../hooks/useCartSync";
-import useCheckoutSession from "../hooks/useCheckoutSession";
+import useAddToCart from "../hooks/useAddToCart";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 
 const useFavorites = () => {
@@ -17,8 +16,7 @@ const useFavorites = () => {
     setTotalFavorites,
   } = useTheContext();
   const { requestPost, requestGet } = useService();
-  const { refreshCartFromServer } = useCartSync();
-  const { clearBuyNow } = useCheckoutSession();
+  const { addToCart } = useAddToCart();
 
   const [loadingFavorite, setLoadingFavorite] = useState<boolean>(false);
   const [loadingRemoveFavorite, setLoadingRemoveFavorite] =
@@ -79,33 +77,21 @@ const useFavorites = () => {
   };
 
   const handleAddFavoriteCart = async (product: FavoritesI) => {
+    const stock = Number(product?.products?.stock);
+    if (stock <= 0) return;
+
+    setLoadingAddId(String(product.productId) || null);
+    setLoadingAddCartFavorite(true);
     try {
-      const stock = Number(product?.products?.stock);
-      if (stock <= 0) return;
-
-      setLoadingAddId(String(product.productId) || null);
-      setLoadingAddCartFavorite(true);
-      clearBuyNow();
-
-      const resp = await requestPost(
+      await addToCart(
         {
-          idProduct: Number(product?.products?.idProduct),
-          //product: product.products,
-          quantity: 1,
-          price: product.products?.price,
-          isDetails: false,
+          ...(product.products as ProductI),
+          idProduct: product.products?.idProduct ?? product.productId,
         },
-        "/cart/addProduct",
+        { quantity: 1, quantityMode: "increment" },
       );
-
-      setLoadingAddCartFavorite(false);
-
-      if (resp.status == 200) {
-        await refreshCartFromServer();
-      }
-    } catch (error) {
-      setLoadingAddCartFavorite(false);
     } finally {
+      setLoadingAddCartFavorite(false);
       setLoadingAddId(null);
     }
   };
