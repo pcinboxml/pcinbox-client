@@ -1,0 +1,218 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import ProductI from "../interfaces/products/product.interface";
+import { useTheContext } from "../services/globalContext";
+import useService from "../services/useService";
+import useCartSync from "./useCartSync";
+import useCheckoutSession from "./useCheckoutSession";
+import {
+  AddToCartApiData,
+  findCartLine,
+  getCartLineKey,
+  resolveCartStoreId,
+  resolveProductMaxStock,
+} from "../utils/cartLineHelpers";
+
+type AddToCartOptions = {
+  quantity?: number;
+  quantityMode?: "increment" | "set";
+  isDetails?: boolean;
+  showFeedback?: boolean;
+};
+
+type AddToCartResult = {
+  ok: boolean;
+  reason?: "auth" | "stock" | "error";
+  data?: AddToCartApiData;
+};
+
+function normalizeAddQuantity(raw: unknown): number {
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) return 1;
+  return Math.floor(parsed);
+}
+
+export default function useAddToCart() {
+  const { hasToken, dataCart, setDataModal, setDataNotification } =
+    useTheContext();
+  const { requestPost } = useService();
+  const { refreshCartFromServer } = useCartSync();
+  const { clearBuyNow } = useCheckoutSession();
+  const [loadingKeys, setLoadingKeys] = useState<Record<string, boolean>>({});
+
+  const showToast = useCallback(
+    (message: string, type: "success" | "info" | "warning" = "success") => {
+      setDataNotification({
+        open: true,
+        type,
+        message,
+        handleClose: () =>
+          setDataNotification((prev) => ({
+            ...prev,
+            open: false,
+          })),
+      });
+    },
+    [setDataNotification],
+  );
+
+  const showAuthModal = useCallback(() => {
+    setDataModal({
+      isOpen: true,
+      message: "Inicia sesión para agregar productos al carrito.",
+      title: "Sesión requerida",
+      type: "info",
+      showActions: true,
+      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+    });
+  }, [setDataModal]);
+
+  const isAdding = useCallback(
+    (product: Pick<ProductI, "idProduct" | "storeId">) =>
+      Boolean(loadingKeys[getCartLineKey(product)]),
+    [loadingKeys],
+  );
+
+  const addToCart = useCallback(
+    async (
+      product: ProductI,
+      options: AddToCartOptions = {},
+    ): Promise<AddToCartResult> => {
+      const {
+        quantity: rawQuantity = 1,
+        quantityMode = "increment",
+        isDetails = false,
+        showFeedback = true,
+      } = options;
+
+      const quantity = normalizeAddQuantity(rawQuantity);
+      const storeId = resolveCartStoreId(product);
+      const cartProduct: ProductI = { ...product, storeId: storeId ?? undefined };
+      const lineKey = getCartLineKey(cartProduct);
+
+      if (!hasToken) {
+        showAuthModal();
+        return { ok: false, reason: "auth" };
+      }
+
+      if (loadingKeys[lineKey]) {
+        return { ok: false, reason: "error" };
+      }
+
+      const maxStock = resolveProductMaxStock(cartProduct);
+      if (maxStock <= 0) {
+        if (showFeedback) {
+          showToast("Este producto no tiene stock disponible", "warning");
+        }
+        return { ok: false, reason: "stock" };
+      }
+
+      setLoadingKeys((prev) => ({ ...prev, [lineKey]: true }));
+
+      try {
+        clearBuyNow();
+
+        const resp = await requestPost(
+          {
+            idProduct: Number(cartProduct.idProduct),
+            quantity,
+            price: cartProduct.price,
+            storeId: storeId,
+            isDetails,
+            quantityMode,
+          },
+          "/cart/addProduct",
+        );
+
+        if (resp?.status === 200) {
+          await refreshCartFromServer();
+          const apiData = (resp.data?.data ?? {}) as AddToCartApiData & {
+            alreadyAtMax?: boolean;
+          };
+
+          if (showFeedback) {
+            const inCart = apiData.quantity ?? findCartLine(dataCart, cartProduct)?.quantity ?? quantity;
+            const max = apiData.maxStock ?? maxStock;
+
+            if (apiData.alreadyAtMax || (apiData.stockLimitReached && (apiData.quantityAdded ?? 0) <= 0)) {
+              showToast(
+                `Ya tienes ${inCart} de ${max} unidades disponibles en tu carrito`,
+                "info",
+              );
+            } else if (apiData.stockLimitReached && (apiData.quantityAdded ?? 0) > 0) {
+              showToast(
+                `Agregado. Ahora tienes ${inCart} de ${max} disponibles`,
+                "info",
+              );
+            } else if ((apiData.quantityAdded ?? quantity) > 0) {
+              const label = cartProduct.name?.trim() || "Producto";
+              showToast(`${label} — ${inCart} en el carrito`, "success");
+            }
+          }
+
+          return { ok: true, data: apiData };
+        }
+
+        return { ok: false, reason: "error" };
+      } catch (error: any) {
+        const serverMessage =
+          error?.response?.data?.message ||
+          error?.response?.message ||
+          error?.message;
+
+        const isStockMessage =
+          typeof serverMessage === "string" &&
+          /máximo|disponible|stock/i.test(serverMessage);
+
+        if (showFeedback) {
+          if (isStockMessage) {
+            showToast(serverMessage, "info");
+          } else {
+            setDataModal({
+              isOpen: true,
+              title: "No se pudo agregar al carrito",
+              type: "error",
+              message:
+                serverMessage ||
+                "Ocurrió un error al actualizar el carrito. Intenta de nuevo.",
+              showActions: true,
+              onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+              onConfirm: () =>
+                setDataModal((prev) => ({ ...prev, isOpen: false })),
+            });
+          }
+        }
+
+        return { ok: false, reason: isStockMessage ? "stock" : "error" };
+      } finally {
+        setLoadingKeys((prev) => {
+          const next = { ...prev };
+          delete next[lineKey];
+          return next;
+        });
+      }
+    },
+    [
+      clearBuyNow,
+      dataCart,
+      hasToken,
+      loadingKeys,
+      refreshCartFromServer,
+      requestPost,
+      showAuthModal,
+      showToast,
+      setDataModal,
+    ],
+  );
+
+  return {
+    addToCart,
+    isAdding,
+    getCartLineKey,
+    findCartLine,
+    resolveProductMaxStock,
+    resolveCartStoreId,
+  };
+}

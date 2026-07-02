@@ -2,12 +2,11 @@
 
 import { useRef, useState } from "react";
 import useService from "../services/useService";
-import useStorage from "../services/useStorage";
-import useCartSync from "../hooks/useCartSync";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import BranchSelector from "../components/branchSelector/BranchSelector";
+import useAddToCart from "../hooks/useAddToCart";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -18,9 +17,8 @@ const useResultSearchCategory = () => {
     Record<any, boolean>
   >({});
   const { requestPost } = useService();
-  const { handleWriteStorageDataCart } = useStorage();
-  const { refreshCartFromServer } = useCartSync();
-  const { dataCart, hasToken, setDataModal } = useTheContext();
+  const { hasToken, setDataModal } = useTheContext();
+  const { addToCart, isAdding } = useAddToCart();
 
   const [page, setPage] = useState<number>(1);
   const prevPageRef = useRef(page);
@@ -133,51 +131,17 @@ const useResultSearchCategory = () => {
   const endIndex = startIndex + ITEMS_PER_PAGE;
 
   const handleAddProductCart = async (productProp: ProductI) => {
+    setLoadingAddProductCar((prev) => ({
+      ...prev,
+      [productProp.idProduct]: true,
+    }));
     try {
-      // Buscar el producto en el carrito
-      const productInCart = dataCart?.find(
-        (item) => Number(item.idProduct) === Number(productProp.idProduct),
-      );
-
-      if (productInCart && productInCart.quantity >= (productProp.stock || 0)) {
-        return;
-      }
-
-      // Marcar producto como cargando
-      setLoadingAddProductCar((prev) => ({
-        ...prev,
-        [productProp.idProduct]: true,
-      }));
-
-      // Llamada al backend
-      const resp = await requestPost(
-        {
-          idProduct: Number(productProp?.idProduct),
-          quantity: productInCart
-            ? Number(productInCart.quantity) + 1
-            : 1,
-          storeId: productProp.storeId ?? null,
-          isDetails: false,
-          quantityMode: "set",
-        },
-        "/cart/addProduct",
-      );
-
+      await addToCart(productProp, { quantity: 1, quantityMode: "increment" });
+    } finally {
       setLoadingAddProductCar((prev) => ({
         ...prev,
         [productProp.idProduct]: false,
       }));
-
-      if (resp.status === 200) {
-        const items = await refreshCartFromServer();
-        if (items) handleWriteStorageDataCart(items);
-      }
-    } catch (error) {
-      setLoadingAddProductCar((prev) => ({
-        ...prev,
-        [productProp.idProduct]: false,
-      }));
-      console.error("Error agregando producto al carrito:", error);
     }
   };
 
@@ -222,6 +186,7 @@ const useResultSearchCategory = () => {
 
   return {
     handleAddProductCart,
+    isAdding,
     loadingAddProductCar,
     page,
     setPage,

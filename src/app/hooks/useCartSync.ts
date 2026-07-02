@@ -1,89 +1,189 @@
 "use client";
 
-import { useCallback } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
+import useStorage from "../services/useStorage";
 import {
-  applyServerCartPayload,
-  clearLocalCartRefs,
-  clearPendingLocalCartRefs,
-  readPendingLocalCartRefs,
+  clearLocalCartStorage,
+  discardStaleLocalCartIfNotMergeable,
+  readLocalCartStorageForMerge,
+  writeLocalCartStorageFromProducts,
 } from "../utils/cartSync";
+import {
+  getCartCached,
+  invalidateCartFetchCache,
+  setCartFetchCache,
+} from "../utils/cartFetchCache";
+import {
+  getCartLineKey,
+  resolveCartStoreId,
+} from "../utils/cartLineHelpers";
 
-export type CartRequestOptions = {
-  /** No mostrar modal global de error (operaciones en background). */
-  silent?: boolean;
+type ApplyCartOptions = {
+  /** Permite vaciar localStorage cuando el servidor confirma carrito vacío. */
+  allowEmpty?: boolean;
 };
 
-export function useCartSync() {
-  const { setDataCart, setCartSummary } = useTheContext();
+type RefreshCartOptions = {
+  /** true tras agregar/quitar productos; false solo reutiliza caché reciente. */
+  force?: boolean;
+};
+
+function cartHasItems(items: ProductI[]) {
+  return items.length > 0;
+}
+
+export default function useCartSync() {
+  const { setDataCart, hasToken, dataCart } = useTheContext();
   const { requestGet, requestPost } = useService();
+  const { handleWriteStorageDataCart } = useStorage();
 
-  const refreshCartFromServer = useCallback(
-    async (options?: CartRequestOptions) => {
-      try {
-        const resp = await requestGet("/cart/getCart", {
-          silent: options?.silent,
-        });
-        if (resp?.status === 200) {
-          return applyServerCartPayload(resp.data, setDataCart, setCartSummary);
-        }
-      } catch {
-        // ignore
+  const applyCartItems = (items: ProductI[], options: ApplyCartOptions = {}) => {
+    const { allowEmpty = false } = options;
+
+    setDataCart(items);
+
+    if (cartHasItems(items)) {
+      if (!hasToken) {
+        writeLocalCartStorageFromProducts(items);
       }
-      return null;
-    },
-    [requestGet, setDataCart, setCartSummary],
-  );
+      handleWriteStorageDataCart(items);
+      setCartFetchCache(items);
+      return;
+    }
 
-  /**
-   * Hidrata carrito desde BD. Solo fusiona localStorage legacy (guest) una vez;
-   * nunca re-suma cantidades en cada refresh.
-   */
-  const hydrateCartForSession = useCallback(async () => {
-    clearLocalCartRefs();
+    if (allowEmpty) {
+      clearLocalCartStorage();
+      handleWriteStorageDataCart([]);
+      setCartFetchCache([]);
+    }
+  };
 
-    const pendingRefs = readPendingLocalCartRefs();
+  const fetchCartFromNetwork = async (
+    previousItems: ProductI[],
+  ): Promise<ProductI[]> => {
+    const resp = await requestGet("/cart/getCart", true);
 
-    if (pendingRefs.length > 0) {
+    if (resp?.status === 200) {
+      const items = Array.isArray(resp.data?.data) ? resp.data.data : [];
+
+      if (!cartHasItems(items) && cartHasItems(previousItems)) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+
+        const retry = await requestGet("/cart/getCart", true);
+        if (retry?.status === 200) {
+          return Array.isArray(retry.data?.data) ? retry.data.data : [];
+        }
+      }
+
+      return items;
+    }
+
+    return previousItems;
+  };
+
+  const refreshCartFromServer = async (
+    options: RefreshCartOptions = { force: true },
+  ): Promise<ProductI[]> => {
+    if (!hasToken) {
+      return [];
+    }
+
+    const previousItems = dataCart ?? [];
+    const force = options.force ?? true;
+
+    try {
+      const items = await getCartCached(
+        () => fetchCartFromNetwork(previousItems),
+        { force },
+      );
+
+      applyCartItems(items, { allowEmpty: true });
+      return items;
+    } catch {
+      return previousItems;
+    }
+  };
+
+  const mergeLocalCartIntoServer = async () => {
+    if (!hasToken) return refreshCartFromServer({ force: true });
+
+    discardStaleLocalCartIfNotMergeable();
+
+    const localRefs = readLocalCartStorageForMerge();
+
+    if (localRefs.length > 0) {
       try {
         await requestPost(
-          { dataCart: pendingRefs },
+          {
+            dataCart: localRefs.map((item) => ({
+              idProduct: item.idProduct,
+              quantity: Number(item.quantity) || 1,
+              storeId: item.storeId ?? null,
+            })),
+          },
           "/cart/addProductFromStorage",
-          { silent: true },
         );
-        clearPendingLocalCartRefs();
+
+        clearLocalCartStorage();
       } catch {
-        // Si falla el merge legacy, no bloquear la carga del carrito del servidor.
+        // Conservar localStorage para reintentar en el próximo sync.
       }
     }
 
-    return refreshCartFromServer({ silent: true });
-  }, [requestPost, refreshCartFromServer]);
+    invalidateCartFetchCache();
+    return refreshCartFromServer({ force: true });
+  };
 
-  const syncCartLineQuantity = useCallback(
-    async (product: ProductI, quantity: number) => {
-      await requestPost(
-        {
-          idProduct: Number(product.idProduct),
-          quantity,
-          storeId: product.storeId ?? null,
-          isDetails: false,
-          quantityMode: "set",
-        },
-        "/cart/addProduct",
+  const syncCartOnAuth = async () => {
+    if (!hasToken) return [];
+    return mergeLocalCartIntoServer();
+  };
+
+  const syncCartLineQuantity = async (product: ProductI, quantity: number) => {
+    const storeId = resolveCartStoreId(product);
+    const cartProduct = { ...product, storeId: storeId ?? undefined };
+    const lineKey = getCartLineKey(cartProduct);
+
+    if (!hasToken) {
+      const localItems = dataCart.map((item) =>
+        getCartLineKey(item) === lineKey ? { ...item, quantity } : item,
       );
-      return refreshCartFromServer();
-    },
-    [requestPost, refreshCartFromServer],
-  );
+
+      applyCartItems(localItems, { allowEmpty: true });
+      return localItems;
+    }
+
+    await requestPost(
+      {
+        idProduct: Number(cartProduct.idProduct),
+        quantity,
+        storeId: storeId,
+        isDetails: false,
+        quantityMode: "set",
+      },
+      "/cart/addProduct",
+    );
+
+    invalidateCartFetchCache();
+    return refreshCartFromServer({ force: true });
+  };
+
+  const clearCartEverywhere = async () => {
+    if (hasToken) {
+      await requestPost({}, "/cart/removeAllCart");
+    }
+
+    invalidateCartFetchCache();
+    applyCartItems([], { allowEmpty: true });
+  };
 
   return {
     refreshCartFromServer,
-    hydrateCartForSession,
+    mergeLocalCartIntoServer,
+    syncCartOnAuth,
     syncCartLineQuantity,
+    clearCartEverywhere,
   };
 }
-
-export default useCartSync;

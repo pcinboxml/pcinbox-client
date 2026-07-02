@@ -2,20 +2,14 @@
 
 import { Alert } from "@mui/material";
 import { Download } from "lucide-react";
-import { useEffect, useState, useRef } from "react"; // <-- CAMBIO 1: Añade useRef a la importación
+import { useEffect, useState } from "react";
 import Barcode from "react-barcode";
 import usePayEnd from "./usePayEnd";
 import { MdAutorenew, MdCopyAll } from "react-icons/md";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
+import useCheckoutSession from "../hooks/useCheckoutSession";
 import styles from "./pay-end.module.css";
-import { runPostPaymentCleanup } from "../utils/postPaymentCleanup";
-import { useTheContext } from "../services/globalContext";
-import {
-  isPaymentConfirmedForCleanup,
-  isValidOrderForPayEnd,
-  isValidMpReference,
-} from "../utils/paymentHelpers";
 
 function DetailRow({
   label,
@@ -47,66 +41,35 @@ const PayEnd = () => {
   const [methodPay, setMethodPay] = useState("");
   const [expired, setExpired] = useState("");
 
-  // <-- CAMBIO 2: Crea la referencia al enlace de descarga
-  const downloadLinkRef = useRef<HTMLAnchorElement | null>(null);
-  const fetchStartedRef = useRef(false);
-
   const {
     dataOrderCash,
-    loadingOrder,
-    orderFetchSuccess,
     loadingDownloadBar,
     handleGetOrderCash,
+    formatDate,
     handleDownloadBar,
     handleCopy,
   } = usePayEnd();
 
-  const { formatCurrency, requestPost } = useService();
-  const { clearCheckoutState } = useStorage();
-  const { dataCart } = useTheContext();
-  const [checkoutCleared, setCheckoutCleared] = useState(false);
+  const { formatCurrency } = useService();
+  const { progressPay } = useStorage();
+  const { resetCheckoutProgress } = useCheckoutSession();
 
   useEffect(() => {
-    if (fetchStartedRef.current) return;
-    fetchStartedRef.current = true;
-
     const urlParams = new URLSearchParams(window.location.search);
 
-    const idParam = urlParams.get("id") || urlParams.get("payment_id");
-    const idOrderParam =
-      urlParams.get("idOrder") ||
-      urlParams.get("external_reference");
-    const rawOrderParam = idOrderParam;
-    const idOrderParamSafe =
-      rawOrderParam &&
-      rawOrderParam !== "undefined" &&
-      rawOrderParam !== "null"
-        ? rawOrderParam
-        : null;
+    const idParam = urlParams.get("id");
+    const idOrderParam = urlParams.get("idOrder");
     const methodPayParam = urlParams.get("method_pay");
-    const preferenceIdParam = urlParams.get("preference_id");
-    const statusParam = urlParams.get("status") || urlParams.get("collection_status");
     const expiredParam = urlParams.get("expired");
 
-    if (idOrderParamSafe) {
-      setIdOrder(idOrderParamSafe);
+    if (idOrderParam) {
+      setIdOrder(idOrderParam);
+      resetCheckoutProgress();
     }
 
-    const resolvedMethodPay =
-      methodPayParam ||
-      (statusParam && (idParam || preferenceIdParam) ? "mercadopago" : undefined);
-
-    if (resolvedMethodPay) {
-      setMethodPay(resolvedMethodPay);
-      handleGetOrderCash(
-        idParam,
-        idOrderParamSafe,
-        resolvedMethodPay,
-        preferenceIdParam,
-      );
-    } else if (idOrderParamSafe) {
-      setMethodPay("openpay");
-      handleGetOrderCash(idParam, idOrderParamSafe, "openpay");
+    if (methodPayParam) {
+      handleGetOrderCash(idParam, idOrderParam);
+      setMethodPay(methodPayParam);
     }
 
     if (expiredParam) {
@@ -114,90 +77,20 @@ const PayEnd = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (dataOrderCash?.order_id && isValidOrderForPayEnd(dataOrderCash)) {
-      setIdOrder(String(dataOrderCash.order_id));
-    }
-  }, [dataOrderCash]);
-
-  useEffect(() => {
-    if (
-      !dataOrderCash ||
-      !orderFetchSuccess ||
-      checkoutCleared ||
-      loadingOrder
-    ) {
-      return;
-    }
-
-    if (!isValidOrderForPayEnd(dataOrderCash)) return;
-
-    const provider =
-      dataOrderCash._provider === "mercadopago" ? "mercadopago" : "openpay";
-    const isOxxoPending =
-      methodPay === "oxxo" || dataOrderCash?.payment_method?.type === "oxxo";
-
-    if (
-      !isPaymentConfirmedForCleanup(provider, dataOrderCash.status) &&
-      !isOxxoPending
-    ) {
-      return;
-    }
-
-    setCheckoutCleared(true);
-    runPostPaymentCleanup({
-      dataCart: dataCart || [],
-      requestPost,
-      clearCheckoutState,
-    }).catch(console.error);
-  }, [
-    dataOrderCash,
-    orderFetchSuccess,
-    checkoutCleared,
-    loadingOrder,
-    methodPay,
-    dataCart,
-    requestPost,
-    clearCheckoutState,
-  ]);
-
-  // <-- CAMBIO 4: Actualiza el useEffect para la descarga automática
-  useEffect(() => {
-    // Solo intenta descargar si los datos ya han llegado
-    if (dataOrderCash?.payment_method?.reference) {
-      handleDownloadBar(
-        dataOrderCash.payment_method.reference,
-        downloadLinkRef,
-      );
-    }
-  }, [dataOrderCash]); // Se ejecuta cada vez que dataOrderCash se carga
-
   return (
-    <section
-      className={`checkout-panel ${styles.section} ${loadingOrder ? styles.sectionLoading : ""}`}
-    >
-      {loadingOrder ? (
-        <div className={styles.loadingState}>
-          <MdAutorenew
-            size={48}
-            className={`${styles.loaderIcon} the-spinner text-[#bb3d4b]`}
-          />
-        </div>
-      ) : !isValidMpReference(idOrder) || dataOrderCash == null ? (
-        <Alert severity="info">
-          No pudimos cargar el detalle del pedido. Revisa tu historial de compras
-          o el correo de confirmación.
-        </Alert>
+    <section className={styles.section}>
+      {idOrder == "" || dataOrderCash == null ? (
+        <Alert severity="info">Contenido no disponible</Alert>
       ) : (
         <div className="w-full">
           <span
-            className="text-[#808080] font-bold block text-center text-[18px]"
+            className={`text-[#808080] font-bold block text-center text-[18px] ${styles.readyTitle}`}
             style={{ fontStyle: "italic" }}
           >
             ¡Todo Listo!
           </span>
 
-          <div className="mt-3 w-full">
+          <div className="w-full">
             {/* Header tabla */}
             <div
               className="header-container-tabla w-full p-2 bg-[#666666] flex items-center"
@@ -254,7 +147,6 @@ const PayEnd = () => {
                         onClick={() =>
                           handleDownloadBar(
                             dataOrderCash?.payment_method.reference,
-                            downloadLinkRef,
                           )
                         }
                         className="flex items-center justify-center mx-auto my-2 px-3 py-1 bg-[#606060] text-white text-xs rounded"
@@ -288,11 +180,6 @@ const PayEnd = () => {
               </div>
             ) : (
               <div className="w-full mt-2 mb-5">
-                {methodPay === "mercadopago" && (
-                  <p className="text-center text-[#009ee3] font-semibold mb-3">
-                    Pago confirmado con Mercado Pago
-                  </p>
-                )}
                 <p className={styles.orderTitle}>
                   Guarda el siguiente número de pedido de la sucursal{" "}
                   <b className="text-[black] font-black">PCINBOX </b>
@@ -458,8 +345,6 @@ const PayEnd = () => {
         </div>
       )}
 
-      {/* <-- CAMBIO 5: Añade el enlace oculto al final del componente, justo antes de cerrar la etiqueta <section> */}
-      <a ref={downloadLinkRef} style={{ display: "none" }} />
     </section>
   );
 };

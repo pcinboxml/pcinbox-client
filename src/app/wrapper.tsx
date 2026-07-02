@@ -10,21 +10,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
 import ProductI from "./interfaces/products/product.interface";
-import { jwtDecode } from "jwt-decode";
 import useStorage from "./services/useStorage";
-import { CHECKOUT_STORAGE_KEYS } from "./utils/checkoutStorage";
+import useCartSync from "./hooks/useCartSync";
+import useCheckoutSession from "./hooks/useCheckoutSession";
+import useCheckoutBootstrap from "./hooks/useCheckoutBootstrap";
+import { ProfilePhotoLoader } from "./hooks/useProfilePhotoSync";
 import useProtectedRoute from "./middleware/protectedRoute";
 import NavbarResponsive from "./components/navbarMobile/NavbarMobile";
 import { useScrollRestoration } from "./services/useScrollRestauration";
-import BtnFloat from "./components/UI/BtnFloat/BtnFloat";
+import FabDock from "./components/UI/FabDock/FabDock";
 import useService from "./services/useService";
-import BtnAndroide from "./components/UI/BtnAndroide/BtnAndroide";
-import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
-import { CartUIProvider } from "./components/cart/useCart";
-import { ModalCart } from "./components/cart/Cart";
-import ClientPortal from "./components/UI/ClientPortal/ClientPortal";
-import useCartSync from "./hooks/useCartSync";
-import { applyServerCartPayload } from "./utils/cartSync";
+import { getAuthUserId } from "./utils/authStorage";
 
 export default function AppWrapper({
   children,
@@ -37,14 +33,7 @@ export default function AppWrapper({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const pathName = usePathname();
-  const isFullBleedPage =
-    pathName === "/estatusMP" ||
-    pathName === "/estatusPay" ||
-    pathName === "/terminos_y_condiciones" ||
-    pathName === "/aviso_privacidad";
-  const mainMarginTop = isFullBleedPage ? "0" : marginTop;
   const { requestGet } = useService();
-  const { hydrateCartForSession } = useCartSync();
 
   const {
     totalFavorites,
@@ -55,7 +44,6 @@ export default function AppWrapper({
     dataCart,
     setDataCart,
     setBuyNowProduct,
-    setCartSummary,
     //setDataProducts,
     setDataFavorites,
     socketServer,
@@ -63,58 +51,29 @@ export default function AppWrapper({
     // socketCron,
   } = useTheContext();
 
-  const { clearCheckoutState } = useStorage();
-
-  const cartHydratedRef = useRef(false);
+  const { dataCartStorege } = useStorage();
+  const { syncCartOnAuth } = useCartSync();
+  const { clearCartAfterPaymentConfirmed } = useCheckoutSession();
+  useCheckoutBootstrap();
+  const lastAuthUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasToken) {
-      cartHydratedRef.current = false;
+      lastAuthUserIdRef.current = null;
       return;
     }
 
-    if (cartHydratedRef.current) return;
-    cartHydratedRef.current = true;
+    const userId = getAuthUserId();
+    if (!userId) return;
 
-    void hydrateCartForSession().catch(() => {
-      cartHydratedRef.current = false;
-    });
-  }, [hasToken, hydrateCartForSession]);
-
-  useEffect(() => {
-    if (!socketPagos.current) return;
-
-    if (typeof window === "undefined") return;
-
-    const token = localStorage.getItem("token");
-
-    if (!token || typeof token !== "string") return;
-    const payload: any = jwtDecode(token);
-
-    if (!socketPagos.current || !payload?.idUser) return;
-
-    if (token) {
-      const payload: any = jwtDecode(token);
-
-      if (payload && payload?.idUser) {
-        socketPagos?.current?.emit("idUser", `user-${payload?.idUser}`);
-      }
-
-      const joinRoom = () => {
-        socketPagos?.current?.emit("idUser", `user-${payload.idUser}`);
-      };
-
-      socketPagos.current?.on("connect", joinRoom);
-
-      if (socketPagos.current?.connected) {
-        joinRoom();
-      }
-
-      return () => {
-        socketPagos.current?.off("connect", joinRoom);
-      };
+    if (lastAuthUserIdRef.current && lastAuthUserIdRef.current !== userId) {
+      setDataCart([]);
+      setBuyNowProduct(null);
     }
-  }, [socketPagos, hasToken]);
+    lastAuthUserIdRef.current = userId;
+
+    void syncCartOnAuth();
+  }, [hasToken]);
 
   useEffect(() => {
     if (!socketServer.current) return;
@@ -123,24 +82,6 @@ export default function AppWrapper({
     const socket = socketServer.current;
 
     const handlerUpdateProduct = (data: ProductI) => {
-      // setDataProducts((prev) =>
-      //   prev.map((item) => {
-      //     const match = Number(item.idProduct) === Number(data.idProduct);
-
-      //     return match
-      //       ? {
-      //           ...item,
-      //           name: data.name,
-      //           description: data.description,
-      //           caracteristicas: data.caracteristicas,
-      //           price: Number(data.price).toString(),
-      //           stock: Number(data.stock),
-      //           sku: data.sku,
-      //         }
-      //       : item;
-      //   }),
-      // );
-
       setDataFavorites((prevFavorites) => {
         return prevFavorites.map((item: any) => {
           const match = Number(item.idProduct) === Number(data.idProduct);
@@ -163,42 +104,26 @@ export default function AppWrapper({
       });
     };
 
-    const refreshCartFromServer = async () => {
-      try {
-        const resp = await requestGet("/cart/getCart", true);
-        if (resp?.status === 200) {
-          applyServerCartPayload(resp.data, setDataCart, setCartSummary);
-        }
-      } catch {
-        // ignore
-      }
-    };
+    const handleUpdateCart = (dataSocketCart: any) => {
+      setDataCart((prevCart) => {
+        return prevCart.map((item) => {
+          const match =
+            Number(item.idProduct) === Number(dataSocketCart?.idProduct);
 
-    const handleUpdateCart = (_dataSocketCart: any) => {
-      void refreshCartFromServer();
+          return match
+            ? {
+                ...item,
+                stock: Number(dataSocketCart?.stock),
+                price: Number(dataSocketCart?.price).toString(),
+              }
+            : item;
+        });
+      });
     };
 
     const handlerUpdateProductComponent = (dataSocket: ProductI) => {
-      // setDataProducts((prev) =>
-      //   prev.map((item) => {
-      //     const match = Number(item.idProduct) === Number(dataSocket.idProduct);
-
-      //     return match
-      //       ? {
-      //           ...item,
-      //           name: dataSocket.name,
-      //           description: dataSocket.description,
-      //           caracteristicas: dataSocket.caracteristicas,
-      //           price: Number(dataSocket.price).toString(),
-      //           stock: Number(dataSocket.stock),
-      //           sku: dataSocket.sku,
-      //         }
-      //       : item;
-      //   }),
-      // );
       setDataFavorites((prevFavorites) => {
         return prevFavorites.map((item: any) => {
-          // Aquí comparamos con la estructura correcta:
           const match = Number(item.productId) == Number(dataSocket.idProduct);
 
           return match
@@ -215,36 +140,76 @@ export default function AppWrapper({
       });
     };
 
-    const handleUpdatedStock = () => {
-      void refreshCartFromServer();
+    const handleUpdatedStock = (
+      dataSocket: { idProduct: number; stock: Number }[],
+    ) => {
+      setDataFavorites((prevFavorites) => {
+        return prevFavorites.map((item: any) => {
+          let findIdProduct = dataSocket.find(
+            (dSocket) => Number(dSocket.idProduct) === Number(item.productId),
+          );
+
+          if (findIdProduct) {
+            return {
+              ...item,
+              products: {
+                ...item.products,
+                stock:
+                  item?.stock == 0
+                    ? 0
+                    : Number(item?.stock - Number(findIdProduct.stock)),
+              },
+            };
+          } else {
+            return item;
+          }
+        });
+      });
+
+      setDataCart((prevCart) => {
+        return prevCart.map((item) => {
+          let findIdProduct = dataSocket.find(
+            (dSocket) => Number(dSocket.idProduct) === Number(item.idProduct),
+          );
+
+          if (findIdProduct) {
+            return {
+              ...item,
+              stock:
+                item?.stock == 0
+                  ? 0
+                  : Number(item?.stock - Number(findIdProduct.stock)),
+            };
+          } else {
+            return item;
+          }
+        });
+      });
     };
 
     socket.on("updateProductComponent", handlerUpdateProductComponent);
 
-    //socket.on("newProduct", handlerNewProduct);
     socket.on("updateProduct", handlerUpdateProduct);
 
     socket.on("updateCart", handleUpdateCart);
 
     socketPagos?.current?.on("updatedStock", handleUpdatedStock);
 
-    const handleRemoveStorageProgressPay2 = () => {
-      clearCheckoutState();
-      setBuyNowProduct(null);
+    const handlePostPurchaseCleanup = () => {
+      void clearCartAfterPaymentConfirmed();
     };
 
-    socketPagos?.current?.on(
-      "removeStorageProgressPay2",
-      handleRemoveStorageProgressPay2,
-    );
+    socketPagos?.current?.on("removeStorageProgressPay2", handlePostPurchaseCleanup);
 
     return () => {
-      // socket.off("newProduct", handlerNewProduct);
       socket.off("updateProduct", handlerUpdateProduct);
       socket.off("updateCart", handleUpdateCart);
       socket.off("updateProductComponent", handlerUpdateProductComponent);
       socketPagos?.current?.off("updatedStock", handleUpdatedStock);
-      socketPagos?.current?.off("removeStorageProgressPay2", handleRemoveStorageProgressPay2);
+      socketPagos?.current?.off(
+        "removeStorageProgressPay2",
+        handlePostPurchaseCleanup,
+      );
     };
   }, [socketServer.current, socketPagos?.current]);
 
@@ -318,11 +283,17 @@ export default function AppWrapper({
 
   useScrollRestoration(scrollRef);
 
+  const isFullBleedRoute =
+    pathName === "/estatusMP" ||
+    pathName === "/estatusPay" ||
+    pathName === "/terminos_y_condiciones" ||
+    pathName === "/aviso_privacidad";
+
+  const showFab = !isFullBleedRoute;
+
   return (
     <SessionProvider>
-      <CartUIProvider>
-      {/* Barra de progreso global — navegación y HTTP */}
-      <GlobalLoader />
+      <ProfilePhotoLoader />
       <div
         {...props}
         ref={scrollRef}
@@ -330,18 +301,28 @@ export default function AppWrapper({
         style={{
           display: "flex",
           flexDirection: "column",
-          height: "100vh",
-          overflowY: "auto",
+          height: isFullBleedRoute ? "100dvh" : "100vh",
+          overflowY: isFullBleedRoute ? "hidden" : "auto",
         }}
       >
-        {pathName != "/estatusMP" &&
-          pathName != "/estatusPay" &&
-          pathName != "/terminos_y_condiciones" &&
-          pathName != "/aviso_privacidad" && <NavbarResponsive />}
+        {!isFullBleedRoute && <NavbarResponsive />}
+        <main
+          style={{
+            marginTop: isFullBleedRoute ? 0 : marginTop,
+            ...(isFullBleedRoute
+              ? {
+                  flex: 1,
+                  minHeight: 0,
+                  height: "100%",
+                  padding: 0,
+                  overflow: "hidden",
+                }
+              : {}),
+          }}
+          className={!isFullBleedRoute ? "container main-content" : ""}
+        >
+          {children}
 
-        <ModalCart />
-
-        <ClientPortal>
           <ModalComponent
             isOpen={dataModal.isOpen}
             title={dataModal.title}
@@ -354,32 +335,12 @@ export default function AppWrapper({
             confirmLabel={dataModal.confirmLabel}
             cancelLabel={dataModal.cancelLabel}
           />
-        </ClientPortal>
 
-        <main
-          style={{
-            marginTop: mainMarginTop,
-            ...(isFullBleedPage
-              ? { flex: 1, display: "flex", flexDirection: "column" as const }
-              : {}),
-          }}
-          className={
-            !isFullBleedPage ? "container main-content" : ""
-          }
-        >
-          {children}
+          <Notification dataNotification={dataNotification} />
 
-          {/* <Notification dataNotification={dataNotification} /> */}
+          {!isFullBleedRoute && <Footer />}
 
-          {pathName != "/estatusMP" &&
-            pathName != "/estatusPay" &&
-            pathName != "/terminos_y_condiciones" &&
-            pathName != "/aviso_privacidad" && <Footer />}
-
-          {pathName != "/estatusMP" &&
-            pathName != "/estatusPay" &&
-            pathName != "/terminos_y_condiciones" &&
-            pathName != "/aviso_privacidad" && (
+          {!isFullBleedRoute && (
               <>
                 <span className="block mx-auto my-2 text-center text-[13px]">
                   © {new Date().getFullYear().toString()} PCinBOX Todos los
@@ -388,16 +349,6 @@ export default function AppWrapper({
               </>
             )}
         </main>
-
-        {pathName != "/estatusMP" &&
-          pathName != "/estatusPay" &&
-          pathName != "/terminos_y_condiciones" &&
-          pathName != "/aviso_privacidad" && (
-          <>
-            <BtnAndroide />
-            <BtnFloat />
-          </>
-        )}
         {/* <a
           href="https://wa.me/message/W345O6QEZDJEP1?src=qr"
           target="_blank"
@@ -412,7 +363,7 @@ export default function AppWrapper({
           <FaWhatsapp className="fab-icon" />
         </a> */}
       </div>
-      </CartUIProvider>
+      {showFab && <FabDock />}
     </SessionProvider>
   );
 }

@@ -3,10 +3,10 @@
 import styles from "./result-search-category.module.css";
 import Image from "next/image";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import useProveedores from "../services/proveedores/useProveedores";
 import useService from "../services/useService";
-import { Carousel } from "react-responsive-carousel";
+import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
 import {
   MdArrowDropDown,
   MdAutorenew,
@@ -17,22 +17,14 @@ import {
 
 import useResultSearchCategory from "./useResultSearchCategory";
 import { useSearchParams } from "next/navigation";
-import PaginationSection from "../components/pagination/PaginationSection";
-import { useListViewRestore } from "../components/pagination/useListViewRestore";
-import { usePaginationScroll } from "../components/pagination/usePaginationScroll";
-
-const SEARCH_RESULTS_ANCHOR = "search-category-results";
+import PaginationComponent from "../components/pagination/PaginationComponent";
 import ProductI from "../interfaces/products/product.interface";
-import {
-  getAverageRating,
-  getReviewsCount,
-  getStarCount,
-  getStarPercentage,
-} from "../utils/productRating";
 import { useTheContext } from "../services/globalContext";
 import BranchSelector from "../components/branchSelector/BranchSelector";
+import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 import { Heart, Share2, LayoutGrid, Rows } from "lucide-react";
+import { getShareProductUrl } from "../lib/getSiteUrl";
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -44,7 +36,6 @@ const SearchCategoryContent = () => {
     setDataFavorites,
     dataCategories,
     socketCron,
-    setHttpLoadingCount,
   } = useTheContext();
 
   const [loadingData, setLoadingData] = useState<boolean>(false);
@@ -66,7 +57,6 @@ const SearchCategoryContent = () => {
     setIsMounted(true);
   }, []);
   const { requestPostProveedor } = useProveedores();
-  const [data, setData] = useState<ProductI[]>([]);
   const [dataCopy, setDataCopy] = useState<ProductI[]>([]);
   const [marcas, setMarcas] = useState([]);
   const [marca, setMarca] = useState<any>("");
@@ -111,25 +101,7 @@ const SearchCategoryContent = () => {
   const idProduct = get("idProduct");
   const name = get("name");
   const categoryId = get("categoryId");
-
-  const selectedProduct = idProduct
-    ? data.find((item) => Number(item.idProduct) === Number(idProduct))
-    : null;
-
-  const displayProducts = selectedProduct
-    ? data.filter((item) => Number(item.idProduct) !== Number(idProduct))
-    : data;
-
-  const searchSessionKey = `search-category:${categoryId || "all"}:${get("search") || ""}:${get("marca") || ""}`;
-  useListViewRestore(
-    searchSessionKey,
-    !loadingData && (displayProducts?.length ?? 0) > 0,
-  );
-  usePaginationScroll(
-    SEARCH_RESULTS_ANCHOR,
-    page,
-    !loadingData && (displayProducts?.length ?? 0) > 0,
-  );
+  const single = get("single");
 
   const prevFiltersRef = useRef({
     marca,
@@ -165,30 +137,29 @@ const SearchCategoryContent = () => {
   const handleGetData = async () => {
     try {
       setLoadingData(true);
-      setData([]);
-      setDataCopy([]);
-      setHttpLoadingCount((prev) => prev + 1);
-
       const resp = await requestPostProveedor(
         { idProduct: idProduct, name: name?.trim(), categoryId },
         "/getProductByCategoryIdAndIdProduct",
       );
-
+      setLoadingData(false);
       if (resp.status == 200) {
-        const data = resp.data;
-        const products = data.data.data.filter(
-          (product: any) => product?.stock !== 0,
+        const payload = resp.data;
+        let products = (payload.data.data ?? []).filter(
+          (product: any) => Number(product?.stock) > 0,
         );
-        setData(products);
+
+        if (single === "1" && idProduct) {
+          products = products.filter(
+            (product: any) =>
+              String(product.idProduct) === String(idProduct),
+          );
+        }
+
         setDataCopy(products);
-        setMarcas(data.data.marcas);
+        setMarcas(payload.data.marcas ?? []);
       }
     } catch (error) {
-      setData([]);
-      setDataCopy([]);
-    } finally {
       setLoadingData(false);
-      setHttpLoadingCount((prev) => Math.max(0, prev - 1));
     }
   };
 
@@ -215,10 +186,9 @@ const SearchCategoryContent = () => {
     setProcessorSocketProcesador(type);
   };
 
-  useEffect(() => {
+  const visibleProducts = useMemo(() => {
     let filtered = [...dataCopy];
 
-    // ===== FILTROS =====
     if (marca) {
       filtered = filtered.filter((item: any) => item.marcaId == marca);
     }
@@ -234,50 +204,70 @@ const SearchCategoryContent = () => {
 
         const matchBrand = processorBrand
           ? caract.some(
-            (c) =>
-              c.prop === "Fabricante de procesador" &&
-              c.value?.toLowerCase() === processorBrand.toLowerCase(),
-          )
+              (c) =>
+                c.prop === "Fabricante de procesador" &&
+                c.value?.toLowerCase() === processorBrand.toLowerCase(),
+            )
           : true;
 
         const matchMemory = processorTipoMemoria
           ? caract.some(
-            (c) =>
-              c.prop === "Tipo de memoria interna" &&
-              c.value?.toLowerCase() === processorTipoMemoria.toLowerCase(),
-          )
+              (c) =>
+                c.prop === "Tipo de memoria interna" &&
+                c.value?.toLowerCase() === processorTipoMemoria.toLowerCase(),
+            )
           : true;
 
         const matchSocket = processorSocketProcesador
           ? caract.some(
-            (c) =>
-              c.prop === "Socket de procesador" &&
-              c.value
-                ?.toLowerCase()
-                .includes(processorSocketProcesador.toLowerCase()),
-          )
+              (c) =>
+                c.prop === "Socket de procesador" &&
+                c.value
+                  ?.toLowerCase()
+                  .includes(processorSocketProcesador.toLowerCase()),
+            )
           : true;
 
         return matchBrand && matchMemory && matchSocket;
       });
     }
 
-    // ===== BUSCADOR =====
     const term = searchText.toLowerCase().trim();
-
     if (term.length >= 3) {
       filtered = filtered.filter((item: any) => {
         return (
-          item.name?.toLowerCase().includes(term.trim()) ||
-          item.description?.toLowerCase().includes(term.trim()) ||
-          item.sku?.toLowerCase().includes(term.trim()) ||
-          item.upc?.toLowerCase().includes(term.trim())
+          item.name?.toLowerCase().includes(term) ||
+          item.description?.toLowerCase().includes(term) ||
+          item.sku?.toLowerCase().includes(term) ||
+          item.upc?.toLowerCase().includes(term) ||
+          item.nameMarca?.toLowerCase().includes(term)
         );
       });
     }
 
-    setData(filtered);
+    if (orderBy === "1") {
+      filtered.sort((a: any, b: any) => Number(b.price) - Number(a.price));
+    } else if (orderBy === "2") {
+      filtered.sort((a: any, b: any) => Number(a.price) - Number(b.price));
+    }
 
+    return filtered;
+  }, [
+    dataCopy,
+    marca,
+    processorBrand,
+    processorTipoMemoria,
+    processorSocketProcesador,
+    searchText,
+    orderBy,
+  ]);
+
+  const paginatedProducts = useMemo(
+    () => visibleProducts.slice(startIndex, endIndex),
+    [visibleProducts, startIndex, endIndex],
+  );
+
+  useEffect(() => {
     const currentFilters = {
       marca,
       processorBrand,
@@ -295,12 +285,12 @@ const SearchCategoryContent = () => {
       prevFiltersRef.current = currentFilters;
     }
   }, [
-    dataCopy,
     marca,
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
     searchText,
+    orderBy,
   ]);
 
   useEffect(() => {
@@ -341,7 +331,6 @@ const SearchCategoryContent = () => {
               }),
             };
           });
-        setData(updateFn);
         setDataCopy(updateFn);
       }
     });
@@ -374,7 +363,6 @@ const SearchCategoryContent = () => {
             : item;
         });
       setDataCopy(updateFn);
-      setData(updateFn);
     };
 
     const handlerUpdateProductComponent = (dataSocket: ProductI) => {
@@ -394,7 +382,6 @@ const SearchCategoryContent = () => {
             : item;
         });
       setDataCopy(updateFn);
-      setData(updateFn);
       setDataFavorites((prevFavorites) =>
         prevFavorites.map((item: any) => {
           const match = Number(item.productId) == Number(dataSocket.idProduct);
@@ -432,7 +419,6 @@ const SearchCategoryContent = () => {
           return item;
         });
       setDataCopy(updateFn);
-      setData(updateFn);
     };
 
     const handleUpdateCategoryBanner = async (dataUpdateCategoryBanner: {
@@ -476,39 +462,27 @@ const SearchCategoryContent = () => {
   ];
 
   useEffect(() => {
-    if (orderBy) {
-      setData((prev) => {
-        const sorted = [...prev].sort((a: any, b: any) =>
-          orderBy === "1"
-            ? Number(b.price) - Number(a.price)
-            : Number(a.price) - Number(b.price),
-        );
-        return sorted;
-      });
-    }
-  }, [orderBy]);
-
-  useEffect(() => {
     updateURL("/result-search-category", {
       page,
       marca,
-      search: searchText,
       order: filterValue,
       idProduct,
       name,
       categoryId,
+      single,
     });
-  }, [page, marca, searchText, filterValue, idProduct, name, categoryId]);
+  }, [page, marca, filterValue, idProduct, name, categoryId, single]);
 
   useEffect(() => {
     const pageParam = Number(get("page")) || 1;
     const marcaParam = get("marca");
-    const searchParam = get("search") || (!get("idProduct") ? get("name") : "") || "";
+    const searchParam = get("search") || "";
     const orderParam = get("order") || "";
     setPage(pageParam);
     setMarca(marcaParam ? Number(marcaParam) : "");
     setSearchText(searchParam);
     setFilterValue(orderParam);
+    setOrderBy(orderParam);
   }, []);
 
   useEffect(() => {
@@ -521,7 +495,6 @@ const SearchCategoryContent = () => {
     <Tooltip
       {...props}
       arrow
-      disableInteractive={false}
       classes={{ popper: className }}
       placement="bottom-start"
     />
@@ -542,15 +515,45 @@ const SearchCategoryContent = () => {
 
   const calcPorcentaje = (
     product: ProductI,
-    _dataProducts: ProductI[],
-    progressRating: { rating: number },
-  ) => ({
-    percentage: getStarPercentage(product, progressRating.rating),
-    rating: progressRating.rating,
-  });
+    dataProducts: ProductI[],
+    progressRating: any,
+  ) => {
+    const ratingCount = product.reviews.reduce((acc, item) => {
+      if (item.rating === progressRating.rating) return acc + 1;
+      return acc;
+    }, 0);
+    const totalRatingCount = dataProducts.reduce((acc, item) => {
+      if (item.reviews) {
+        return (
+          acc +
+          item.reviews.filter(
+            (r) =>
+              r.rating === progressRating.rating &&
+              item.idProduct == product.idProduct,
+          ).length
+        );
+      }
+      return 0;
+    }, 0);
+    const percentage =
+      totalRatingCount > 0 ? (ratingCount / totalRatingCount) * 100 : 0;
+    return { percentage, rating: progressRating.rating };
+  };
+
+  const availableMarcas = useMemo(() => {
+    if (!marcas?.length) return [];
+    const marcaIds = new Set(
+      dataCopy.map((product: any) => Number(product.marcaId)),
+    );
+    return (marcas as any[]).filter((marcaItem) =>
+      marcaIds.has(Number(marcaItem.idMarca)),
+    );
+  }, [marcas, dataCopy]);
 
   const hasSidebar =
-    marcas && marcas?.length > 0 && (marcas as any)?.[0]?.idMarca != null;
+    single !== "1" &&
+    availableMarcas.length > 0 &&
+    availableMarcas[0]?.idMarca != null;
 
   const handleResetFilters = () => {
     if (dataCategories) {
@@ -565,13 +568,13 @@ const SearchCategoryContent = () => {
         setProcessorTipoMemoria(null);
       }
     }
-    setMarca(null);
+    setMarca("");
     setOrderBy("");
     setFilterValue("");
     // *** SOLUCIÓN 1: Reiniciar la página a 1 al resetear ***
     setPage(1);
     prevFiltersRef.current = {
-      marca: null,
+      marca: "",
       processorBrand: null,
       processorTipoMemoria: null,
       processorSocketProcesador: null,
@@ -676,7 +679,7 @@ const SearchCategoryContent = () => {
                 <span className={styles.sidebarTitle}>Marcas</span>
                 <ul className={styles.marcaList}>
                   {marcas &&
-                    marcas.map((m: any, indexMarca: number) => (
+                    availableMarcas.map((m: any, indexMarca: number) => (
                       <li key={indexMarca}>
                         <label
                           htmlFor={`marca${m.idMarca}`}
@@ -868,409 +871,8 @@ const SearchCategoryContent = () => {
 
           <div className={styles.mainContent}>
             <h3 className={styles.categoryTitle} ref={titleRef}>
-              {categoryId
-                ? (data && data.length > 0 ? (data[0] as any).nameCategoria : "")
-                : `Resultados para: "${name || searchText}"`}
+              {visibleProducts.length > 0 ? (visibleProducts[0] as any).nameCategoria : ""}
             </h3>
-
-            {/* Selected Product Card if idProduct is set */}
-            {selectedProduct && page === 1 && (
-              <div className={styles.selectedProductWrapper}>
-                <div className={styles.selectedProductHeader}>
-                  <span className={styles.selectedProductBadge}>🔒 Producto Seleccionado</span>
-                </div>
-                
-                <div className={styles.productCard} style={{ margin: 0, border: "none", boxShadow: "none", backgroundColor: "transparent" }}>
-                  <div
-                    className="flex justify-end"
-                    style={{ marginLeft: "auto" }}
-                  >
-                    {/* Favorito */}
-                    <div>
-                      <button
-                        disabled={
-                          loadingToogleFavorite[Number(selectedProduct?.idProduct)]
-                        }
-                        onClick={async () => {
-                          let isFavorite = (selectedProduct as any)?.isFavorite;
-                          setLoadingToogleFavorite((prev) => ({
-                            ...prev,
-                            [selectedProduct?.idProduct]: true,
-                          }));
-                          await handleToggleFavorites(
-                            isFavorite,
-                            Number(selectedProduct?.idProduct),
-                            setData,
-                            setDataCopy,
-                          );
-                          setLoadingToogleFavorite((prev) => ({
-                            ...prev,
-                            [selectedProduct?.idProduct]: false,
-                          }));
-                        }}
-                        aria-label={
-                          (selectedProduct as any)?.isFavorite
-                            ? "Quitar de favoritos"
-                            : "Agregar a favoritos"
-                        }
-                        className={`
-                          group relative flex h-10 w-10 items-center justify-center
-                          rounded-[10px] border-none backdrop-blur-sm
-                          transition-all duration-200 active:scale-95
-                          ${(selectedProduct as any)?.isFavorite
-                            ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)] hover:bg-red-700/85 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.6),0_4px_14px_rgba(185,28,28,0.4)]"
-                            : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)] hover:bg-red-800/75 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5),0_4px_14px_rgba(185,28,28,0.35)]"
-                          }
-                        `}
-                      >
-                        <Heart
-                          size={18}
-                          className="transition-transform duration-150 group-active:scale-90"
-                          fill={
-                            (selectedProduct as any)?.isFavorite
-                              ? "currentColor"
-                              : "none"
-                          }
-                          strokeWidth={(selectedProduct as any)?.isFavorite ? 0 : 1.75}
-                        />
-                      </button>
-                    </div>
-
-                    {/* Compartir */}
-                    <button
-                      title="Compartir"
-                      onClick={async () => {
-                        await handleShare(
-                          "Producto",
-                          selectedProduct?.name || selectedProduct?.description,
-                          `${process.env.NEXT_PUBLIC_NODE_ENV === "local"
-                            ? `http://localhost:3000/detailsProduct/${selectedProduct?.idProduct}`
-                            : `https://www.pcinbox.com.mx/detailsProduct/${selectedProduct?.idProduct}`
-                          }`,
-                        );
-                      }}
-                      aria-label="Compartir"
-                      className="
-                        group relative flex h-10 w-10 items-center justify-center
-                        rounded-[10px] border-none backdrop-blur-sm
-                        bg-slate-900/55 text-yellow-400
-                        shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-                        transition-all duration-200
-                        hover:bg-blue-800/75 hover:text-white
-                        hover:shadow-[inset_0_0_0_1px_rgba(96,165,250,0.5),0_4px_14px_rgba(29,78,216,0.35)]
-                        active:scale-95
-                      "
-                    >
-                      <Share2
-                        size={18}
-                        className="transition-transform duration-150 group-active:scale-90"
-                        strokeWidth={1.75}
-                      />
-                    </button>
-                  </div>
-
-                  <div className={styles.productRow}>
-                    <div className={styles.productInfo}>
-                      <div className={styles.itemComponent}>
-                        <a
-                          role="button"
-                          onClick={() =>
-                            onRouterLink(
-                              `/detailsProduct/${selectedProduct.idProduct}`,
-                            )
-                          }
-                          className={styles.productName}
-                          style={{ fontSize: "1.2rem" }}
-                        >
-                          {selectedProduct.name}
-                        </a>
-
-                        <div className={styles.skuRatingGrid}>
-                          <div>
-                            {selectedProduct?.upc && (
-                              <div
-                                style={{
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  gap: 4,
-                                }}
-                              >
-                                <span style={{ color: "#808080" }}>
-                                  SKU: {selectedProduct.sku}
-                                </span>
-                                <span style={{ fontWeight: "bold" }}>
-                                  UPC:
-                                  <span
-                                    style={{
-                                      fontWeight: "normal",
-                                      marginLeft: 4,
-                                    }}
-                                  >
-                                    {selectedProduct.upc}
-                                  </span>
-                                </span>
-                              </div>
-                            )}
-                          </div>
-
-                          {(() => {
-                            const promedioRating = getAverageRating(selectedProduct);
-                            const reviewsCount = getReviewsCount(selectedProduct);
-                            return (
-                              <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  flexWrap: "wrap",
-                                }}
-                              >
-                                <Rating
-                                  name="simple-controlled-selected"
-                                  max={5}
-                                  readOnly
-                                  value={promedioRating}
-                                  size="medium"
-                                  sx={{ color: "#BB3D4B" }}
-                                />
-                                <a style={{ marginLeft: 5, whiteSpace: "nowrap" }}>
-                                  {reviewsCount.toLocaleString()} opiniones
-                                </a>
-                              </div>
-                            );
-                          })()}
-                        </div>
-
-                        <div className={styles.detailGrid}>
-                          <div>
-                            {selectedProduct?.caracteristicas &&
-                              (typeof selectedProduct?.caracteristicas === "object" ||
-                                typeof selectedProduct?.caracteristicas === "string") ? (
-                              (() => {
-                                try {
-                                  const caracs =
-                                    typeof selectedProduct?.caracteristicas ===
-                                      "string"
-                                      ? JSON.parse(selectedProduct.caracteristicas)
-                                      : selectedProduct?.caracteristicas;
-                                  if (
-                                    Array.isArray(caracs) &&
-                                    caracs.length > 0
-                                  ) {
-                                    return (
-                                      <ul
-                                        style={{
-                                          listStyle: "none",
-                                          padding: 0,
-                                          margin: 0,
-                                        }}
-                                      >
-                                        {caracs
-                                          .slice(0, 6)
-                                          .map(
-                                            (carac: any, index: number) => (
-                                              <li
-                                                key={index}
-                                                style={{
-                                                  fontSize: 13,
-                                                  marginTop: 4,
-                                                }}
-                                              >
-                                                <span
-                                                  style={{
-                                                    fontWeight: "bold",
-                                                  }}
-                                                >
-                                                  {carac.prop}:{" "}
-                                                </span>
-                                                <span
-                                                  style={{
-                                                    fontStyle: "italic",
-                                                    wordBreak: "break-word",
-                                                  }}
-                                                >
-                                                  {carac.value &&
-                                                    carac.value.length > 70
-                                                    ? `${carac.value.slice(0, 70)}...`
-                                                    : carac.value || "—"}
-                                                </span>
-                                              </li>
-                                            ),
-                                          )}
-                                      </ul>
-                                    );
-                                  }
-                                  return (
-                                    <span>
-                                      Sin características disponibles
-                                    </span>
-                                  );
-                                } catch (e) {
-                                  return (
-                                    <span>
-                                      Sin características disponibles
-                                    </span>
-                                  );
-                                }
-                              })()
-                            ) : (
-                              <span>Sin características disponibles</span>
-                            )}
-                          </div>
-
-                          <div style={{ padding: "0 12px" }}>
-                            <span
-                              style={{ fontSize: 24, fontWeight: "bold", color: "#BB3D4B" }}
-                            >
-                              {formatCurrency(Number(selectedProduct.price))}
-                            </span>
-                            <div className={styles.stockRow}>
-                              <span
-                                className={`${styles.stockDot} ${selectedProduct?.stock === undefined
-                                  ? styles.stockDotOut
-                                  : selectedProduct.stock > 10
-                                    ? styles.stockDotHigh
-                                    : selectedProduct.stock > 0
-                                      ? styles.stockDotLow
-                                      : styles.stockDotOut
-                                  }`}
-                              />
-
-                              <span className={styles.stockText}>
-                                {selectedProduct.stock === 0
-                                  ? "Sin stock"
-                                  : selectedProduct.stock < 10
-                                    ? `¡Solo quedan ${selectedProduct?.stock} pzas!`
-                                    : `Disponibles: ${selectedProduct?.stock} pzas.`}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className={styles.addToCartWrapper}>
-                            <button
-                              disabled={
-                                loadingAddProductCar[selectedProduct.idProduct] ||
-                                selectedProduct.stock == 0
-                              }
-                              className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
-                              onClick={() => {
-                                if (
-                                  (selectedProduct?.isPC == 0 || selectedProduct?.isPc == 0) &&
-                                  selectedProduct?.product_stock!.length > 0 &&
-                                  Number(selectedProduct?.providerId) != 1
-                                ) {
-                                  setDataModal({
-                                    isOpen: true,
-                                    message: (
-                                      <div className="border">
-                                        <BranchSelector
-                                          productSelected={selectedProduct}
-                                        />
-                                      </div>
-                                    ),
-                                    title: "",
-                                    type: "success",
-                                    showActions: false,
-                                    onClose: () =>
-                                      setDataModal((prev) => ({
-                                        ...prev,
-                                        isOpen: false,
-                                      })),
-                                    onConfirm: () =>
-                                      setDataModal((prev) => ({
-                                        ...prev,
-                                        isOpen: false,
-                                      })),
-                                  });
-                                } else {
-                                  handleAddProductCart(selectedProduct);
-                                }
-                              }}
-                            >
-                              {selectedProduct?.isPC == 0 &&
-                                loadingAddProductCar[selectedProduct.idProduct] &&
-                                Number(selectedProduct?.providerId) != 1 ? (
-                                <MdAutorenew
-                                  size={20}
-                                  className="m-auto the-spinner"
-                                />
-                              ) : selectedProduct.stock == 0 ? (
-                                "No disponible"
-                              ) : (
-                                <>
-                                  Agregar al carrito
-                                  <MdShoppingCart size={20} color="white" />
-                                </>
-                              )}
-                            </button>
-
-                            <button
-                              className={`w-full bg-[#BB3D4B] text-white px-4 py-1 rounded flex items-center justify-center mt-2`}
-                              disabled={selectedProduct?.stock === 0}
-                              onClick={() => handleComprarAhora(selectedProduct)}
-                            >
-                              {selectedProduct?.stock !== 0
-                                ? "Comprar Ahora"
-                                : "No disponible"}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={styles.carouselWrapper} style={{ width: "180px" }}>
-                      <Carousel
-                        showIndicators={true}
-                        showThumbs={false}
-                        showStatus={false}
-                        showArrows={true}
-                        onClickItem={() =>
-                          onRouterLink(`/detailsProduct/${selectedProduct.idProduct}`)
-                        }
-                      >
-                        {(selectedProduct as any).image_url &&
-                          (selectedProduct as any).image_url.length > 0
-                          ? (selectedProduct as any).image_url.map(
-                            (img: string, i: number) => (
-                              <div
-                                key={i}
-                                className={styles.carouselSlide}
-                              >
-                                <Image
-                                  src={`${img}?tr=w-600,q-70,f-auto`}
-                                  alt="producto"
-                                  width={170}
-                                  height={170}
-                                  style={{
-                                    objectFit: "contain",
-                                    height: "170px",
-                                    width: "170px",
-                                    marginTop: "12px",
-                                  }}
-                                  sizes="(max-width: 768px) 100vw, 50vw"
-                                  priority={i === 0}
-                                />
-                              </div>
-                            ),
-                          )
-                          : [
-                            <div key="no-img" style={{ padding: 8 }}>
-                              Sin imágenes
-                            </div>,
-                          ]}
-                      </Carousel>
-                    </div>
-                  </div>
-                </div>
-                {displayProducts.length > 0 && (
-                  <div style={{ marginTop: 24, marginBottom: 12 }}>
-                    <h4 style={{ fontWeight: "bold", color: "#bb3d4b", fontSize: "1.1rem" }}>
-                      Productos relacionados de la misma categoría:
-                    </h4>
-                  </div>
-                )}
-              </div>
-            )}
 
             {dataCopy && dataCopy.length > 0 && (
               <>
@@ -1351,26 +953,14 @@ const SearchCategoryContent = () => {
 
             <hr />
 
-            <PaginationSection
-              count={Math.ceil(displayProducts.length / itemsPerPage)}
-              page={page}
-              onChange={handleChangePage}
-              anchorId={SEARCH_RESULTS_ANCHOR}
-            >
             <div>
-              {displayProducts && displayProducts.length > 0 ? (
+              {visibleProducts.length > 0 ? (
                 viewMode === "square" ? (
                   <div className={styles.productsGrid}>
-                    {displayProducts
-                      .slice(startIndex, endIndex)
-                      .sort((a: any, b: any) => {
-                        if (a.stock > 0 && b.stock === 0) return -1;
-                        if (a.stock === 0 && b.stock > 0) return 1;
-                        return 0;
-                      })
-                      .map((item, index: number) => (
-                        <div key={index} className={styles.productSquareCard}>
-                          <div className={styles.squareCardHeader}>
+                    {paginatedProducts.map((item) => (
+                        <div key={item.idProduct} className={styles.productSquareCard}>
+                          <div className={styles.squareMedia}>
+                            <div className={styles.squareCardHeader}>
                             {/* Favorito */}
                             <div>
                               <button
@@ -1386,7 +976,7 @@ const SearchCategoryContent = () => {
                                   await handleToggleFavorites(
                                     isFavorite,
                                     Number(item?.idProduct),
-                                    setData,
+                                    setDataCopy,
                                     setDataCopy,
                                   );
                                   setLoadingToogleFavorite((prev) => ({
@@ -1426,14 +1016,7 @@ const SearchCategoryContent = () => {
                             <button
                               title="Compartir"
                               onClick={async () => {
-                                await handleShare(
-                                  "Producto",
-                                  item?.name || item?.description,
-                                  `${process.env.NEXT_PUBLIC_NODE_ENV === "local"
-                                    ? `http://localhost:3000/detailsProduct/${item?.idProduct}`
-                                    : `https://www.pcinbox.com.mx/detailsProduct/${item?.idProduct}`
-                                  }`,
-                                );
+                                await handleShare(getShareProductUrl(item?.idProduct));
                               }}
                               aria-label="Compartir"
                               className="
@@ -1455,46 +1038,17 @@ const SearchCategoryContent = () => {
                           </div>
 
                           <div className={styles.squareCarouselWrapper}>
-                            <Carousel
-                              showIndicators={true}
-                              showThumbs={false}
-                              showStatus={false}
-                              showArrows={true}
-                              onClickItem={() =>
+                            <ProductImageCarousel
+                              images={(item as any).image_url}
+                              imageClassName={styles.squareProductImg}
+                              slideClassName={styles.squareCarouselSlide}
+                              imageSizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 20vw"
+                              imageTransform="tr=w-400,q-70,f-auto"
+                              onNavigate={() =>
                                 onRouterLink(`/detailsProduct/${item.idProduct}`)
                               }
-                            >
-                              {(item as any).image_url &&
-                                (item as any).image_url.length > 0
-                                ? (item as any).image_url.map(
-                                  (img: string, i: number) => (
-                                    <div
-                                      key={i}
-                                      className={styles.squareCarouselSlide}
-                                    >
-                                      <Image
-                                        src={`${img}?tr=w-400,q-70,f-auto`}
-                                        alt="producto"
-                                        width={140}
-                                        height={140}
-                                        style={{
-                                          objectFit: "contain",
-                                          height: "140px",
-                                          width: "140px",
-                                          marginTop: "8px",
-                                        }}
-                                        sizes="(max-width: 768px) 100vw, 50vw"
-                                        priority={i === 0}
-                                      />
-                                    </div>
-                                  ),
-                                )
-                                : [
-                                  <div key="no-img" style={{ padding: 8, fontSize: 12 }}>
-                                    Sin imágenes
-                                  </div>,
-                                ]}
-                            </Carousel>
+                            />
+                          </div>
                           </div>
 
                           <div className={styles.squareCardBody}>
@@ -1512,8 +1066,14 @@ const SearchCategoryContent = () => {
                             <div className={styles.squareSkuRating}>
                               <span className={styles.squareSku}>SKU: {item.sku}</span>
                               {(() => {
-                                const promedioRating = getAverageRating(item);
-                                const reviewsCount = getReviewsCount(item);
+                                const promedioRating =
+                                  item.reviews.length > 0
+                                    ? item.reviews.reduce(
+                                      (sum: any, review: any) =>
+                                        sum + review.rating,
+                                      0,
+                                    ) / item.reviews.length
+                                    : 0;
                                 return (
                                   <div className={styles.squareRatingRow}>
                                     <Rating
@@ -1525,7 +1085,7 @@ const SearchCategoryContent = () => {
                                       sx={{ color: "#BB3D4B" }}
                                     />
                                     <span className={styles.squareReviewCount}>
-                                      ({reviewsCount.toLocaleString()})
+                                      ({item.reviews.length})
                                     </span>
                                   </div>
                                 );
@@ -1547,13 +1107,15 @@ const SearchCategoryContent = () => {
                                         : styles.stockDotOut
                                     }`}
                                 />
-                                <span className={styles.squareStockText}>
-                                  {item.stock === 0
-                                    ? "Sin stock"
-                                    : item.stock < 10
-                                      ? `¡Solo ${item?.stock} pzas!`
-                                      : `${item?.stock} pzas.`}
-                                </span>
+                                <BranchStockTooltip product={item}>
+                                  <span className={styles.squareStockText}>
+                                    {item.stock === 0
+                                      ? "Sin stock"
+                                      : item.stock < 10
+                                        ? `¡Solo ${item?.stock} pzas!`
+                                        : `${item?.stock} pzas.`}
+                                  </span>
+                                </BranchStockTooltip>
                               </div>
                             </div>
 
@@ -1628,15 +1190,9 @@ const SearchCategoryContent = () => {
                       ))}
                   </div>
                 ) : (
-                  displayProducts
-                    .slice(startIndex, endIndex)
-                    .sort((a: any, b: any) => {
-                      if (a.stock > 0 && b.stock === 0) return -1;
-                      if (a.stock === 0 && b.stock > 0) return 1;
-                      return 0;
-                    })
-                    .map((item, index: number) => (
-                      <div key={index} className={styles.productCard}>
+                  <div className={styles.productsList}>
+                    {paginatedProducts.map((item) => (
+                      <div key={item.idProduct} className={styles.productCard}>
                         <div
                           className="flex justify-end"
                           style={{ marginLeft: "auto" }}
@@ -1656,7 +1212,7 @@ const SearchCategoryContent = () => {
                                 await handleToggleFavorites(
                                   isFavorite,
                                   Number(item?.idProduct),
-                                  setData,
+                                  setDataCopy,
                                   setDataCopy,
                                 );
                                 setLoadingToogleFavorite((prev) => ({
@@ -1696,14 +1252,7 @@ const SearchCategoryContent = () => {
                           <button
                             title="Compartir"
                             onClick={async () => {
-                              await handleShare(
-                                "Producto",
-                                item?.name || item?.description,
-                                `${process.env.NEXT_PUBLIC_NODE_ENV === "local"
-                                  ? `http://localhost:3000/detailsProduct/${item?.idProduct}`
-                                  : `https://www.pcinbox.com.mx/detailsProduct/${item?.idProduct}`
-                                }`,
-                              );
+                              await handleShare(getShareProductUrl(item?.idProduct));
                             }}
                             aria-label="Compartir"
                             className="
@@ -1769,8 +1318,14 @@ const SearchCategoryContent = () => {
                                 </div>
 
                                 {(() => {
-                                  const promedioRating = getAverageRating(item);
-                                  const reviewsCount = getReviewsCount(item);
+                                  const promedioRating =
+                                    item.reviews.length > 0
+                                      ? item.reviews.reduce(
+                                        (sum: any, review: any) =>
+                                          sum + review.rating,
+                                        0,
+                                      ) / item.reviews.length
+                                      : 0;
                                   return (
                                     <div
                                       style={{
@@ -1819,7 +1374,7 @@ const SearchCategoryContent = () => {
                                                       marginLeft: 8,
                                                     }}
                                                   >
-                                                    {reviewsCount.toLocaleString()}{" "}
+                                                    {item.reviews.length.toLocaleString()}{" "}
                                                     Opiniones
                                                   </span>
                                                 </div>
@@ -1857,7 +1412,7 @@ const SearchCategoryContent = () => {
                                                         >
                                                           <div
                                                             style={{
-                                                              width: `${calcPorcentaje(item, data, progressRating).percentage}%`,
+                                                              width: `${calcPorcentaje(item, dataCopy, progressRating).percentage}%`,
                                                               height: 15,
                                                               background:
                                                                 "#BB3D4B",
@@ -1876,7 +1431,7 @@ const SearchCategoryContent = () => {
                                                           {
                                                             calcPorcentaje(
                                                               item,
-                                                              data,
+                                                              dataCopy,
                                                               progressRating,
                                                             ).rating
                                                           }
@@ -1893,9 +1448,19 @@ const SearchCategoryContent = () => {
                                                           }}
                                                         >
                                                           (
-                                                          {getStarCount(
-                                                            item,
-                                                            progressRating.rating,
+                                                          {item.reviews.reduce(
+                                                            (
+                                                              acc: any,
+                                                              r: any,
+                                                            ) => {
+                                                              if (
+                                                                r.rating ===
+                                                                progressRating.rating
+                                                              )
+                                                                return acc + 1;
+                                                              return acc;
+                                                            },
+                                                            0,
                                                           )}
                                                           )
                                                         </span>
@@ -1904,16 +1469,11 @@ const SearchCategoryContent = () => {
                                                   )}
                                                   <a
                                                     role="button"
-                                                    onMouseDown={(e) =>
-                                                      e.stopPropagation()
-                                                    }
-                                                    onClick={(e) => {
-                                                      e.preventDefault();
-                                                      e.stopPropagation();
+                                                    onClick={() =>
                                                       onRouterLink(
                                                         `/review?idProduct=${item.idProduct}`,
-                                                      );
-                                                    }}
+                                                      )
+                                                    }
                                                     style={{
                                                       display: "block",
                                                       color: "#BB3D4B",
@@ -1924,7 +1484,7 @@ const SearchCategoryContent = () => {
                                                     }}
                                                   >
                                                     Ver todas las (
-                                                    {reviewsCount.toLocaleString()}
+                                                    {item.reviews.length.toLocaleString()}
                                                     ) opiniones
                                                   </a>
                                                 </div>
@@ -1959,7 +1519,7 @@ const SearchCategoryContent = () => {
                                             whiteSpace: "nowrap",
                                           }}
                                         >
-                                          {reviewsCount.toLocaleString()}{" "}
+                                          {item.reviews.length.toLocaleString()}{" "}
                                           opiniones
                                         </a>
                                       </div>
@@ -2063,13 +1623,15 @@ const SearchCategoryContent = () => {
                                         }`}
                                     />
 
-                                    <span className={styles.stockText}>
-                                      {item.stock === 0
-                                        ? "Sin stock"
-                                        : item.stock < 10
-                                          ? `¡Solo quedan ${item?.stock} pzas!`
-                                          : `Disponibles: ${item?.stock} pzas.`}
-                                    </span>
+                                    <BranchStockTooltip product={item}>
+                                      <span className={styles.stockText}>
+                                        {item.stock === 0
+                                          ? "Sin stock"
+                                          : item.stock < 10
+                                            ? `¡Solo quedan ${item?.stock} pzas!`
+                                            : `Disponibles: ${item?.stock} pzas.`}
+                                      </span>
+                                    </BranchStockTooltip>
                                   </div>
                                 </div>
 
@@ -2148,64 +1710,40 @@ const SearchCategoryContent = () => {
                           </div>
 
                           <div className={styles.carouselWrapper}>
-                            <Carousel
-                              showIndicators={true}
-                              showThumbs={false}
-                              showStatus={false}
-                              showArrows={true}
-                              onClickItem={() =>
+                            <ProductImageCarousel
+                              images={(item as any).image_url}
+                              imageClassName={styles.listProductImg}
+                              slideClassName={styles.carouselSlide}
+                              imageSizes="(max-width: 768px) 80vw, (max-width: 1200px) 40vw, 200px"
+                              imageTransform="tr=w-600,q-70,f-auto"
+                              onNavigate={() =>
                                 onRouterLink(`/detailsProduct/${item.idProduct}`)
                               }
-                            >
-                              {(item as any).image_url &&
-                                (item as any).image_url.length > 0
-                                ? (item as any).image_url.map(
-                                  (img: string, i: number) => (
-                                    <div
-                                      key={i}
-                                      className={styles.carouselSlide}
-                                    >
-                                      <Image
-                                        src={`${img}?tr=w-600,q-70,f-auto`}
-                                        alt="producto"
-                                        width={150}
-                                        height={150}
-                                        style={{
-                                          objectFit: "contain",
-                                          height: "150px",
-                                          width: "150px",
-                                          marginTop: "12px",
-                                        }}
-                                        sizes="(max-width: 768px) 100vw, 50vw"
-                                        priority={i === 0}
-
-                                      // className={styles.productImg}
-                                      // sizes="(max-width: 768px) 100vw, 50vw"
-                                      // priority={i === 0}
-                                      />
-                                    </div>
-                                  ),
-                                )
-                                : [
-                                  <div key="no-img" style={{ padding: 8 }}>
-                                    Sin imágenes
-                                  </div>,
-                                ]}
-                            </Carousel>
+                            />
                           </div>
                         </div>
                       </div>
-                    ))
+                    ))}
+                  </div>
                 )
               ) : (
                 <Alert severity="info">Sin contenido disponible</Alert>
               )}
             </div>
-            </PaginationSection>
           </div>
         </div>
       ) : (
         <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
+      )}
+
+      {visibleProducts.length > 0 && (
+        <div className={styles.paginationWrapper}>
+          <PaginationComponent
+            onChange={handleChangePage}
+            page={page}
+            count={Math.ceil(visibleProducts.length / itemsPerPage)}
+          />
+        </div>
       )}
     </section>
   );

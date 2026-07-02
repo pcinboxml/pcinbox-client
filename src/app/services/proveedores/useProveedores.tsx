@@ -2,8 +2,8 @@
 import axios from "axios";
 import { useTheContext } from "../globalContext";
 import { usePathname } from "next/navigation";
-import { useMemo, useCallback } from "react";
-import { openSessionExpiredModal } from "../../utils/sessionExpiredModal";
+import { useMemo } from "react";
+import { publicEnv } from "@/app/config/env";
 
 const useProveedores = () => {
   const { setDataModal } = useTheContext();
@@ -12,7 +12,7 @@ const useProveedores = () => {
 
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: process.env.NEXT_PUBLIC_API_URL_PROVEEDOR,
+      baseURL: publicEnv.apiUrlProveedor,
     });
 
     // ✅ MANEJO DE ERRORES
@@ -94,7 +94,27 @@ const useProveedores = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        openSessionExpiredModal(setDataModal);
+        setDataModal({
+          isOpen: true,
+          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+          title: "Sesión expirada",
+
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          type: "info",
+        });
       } else {
         setDataModal({
           isOpen: true,
@@ -123,48 +143,65 @@ const useProveedores = () => {
     }
   };
 
-  const requestGetProveedor = useCallback(
-    async (endpoint: string) => {
-      try {
-        const res = await api.get(endpoint, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+  const requestGetProveedor = async (endpoint: string) => {
+    try {
+      const res = await api.get(endpoint, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+
+      return res;
+    } catch (error: any) {
+      if (error?.response?.status === 401) {
+        setDataModal({
+          isOpen: true,
+          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+          title: "Sesión expirada",
+
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
           },
+
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          type: "info",
         });
+      } else {
+        setDataModal({
+          isOpen: true,
+          message: "Error interno del servidor",
+          title: "Error",
 
-        return res;
-      } catch (error: any) {
-        if (error?.response?.status === 401) {
-          openSessionExpiredModal(setDataModal);
-        } else {
-          setDataModal({
-            isOpen: true,
-            message: "Error interno del servidor",
-            title: "Error",
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
 
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
 
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "info",
-          });
-        }
-
-        throw error;
+          type: "info",
+        });
       }
-    },
-    [api, setDataModal],
-  );
+
+      throw error;
+    }
+  };
 
   const requestPostProveedor = async (data: any, endPoint: string) => {
     try {
@@ -176,7 +213,27 @@ const useProveedores = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        openSessionExpiredModal(setDataModal);
+        setDataModal({
+          isOpen: true,
+          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+          title: "Sesión expirada",
+
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          type: "info",
+        });
       } else {
         setDataModal({
           isOpen: true,

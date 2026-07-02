@@ -16,39 +16,22 @@ import {
   MdChevronRight,
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
-import { getAverageRating, getReviewsCount } from "../../utils/productRating";
-import { Alert, Box, Modal, Rating } from "@mui/material";
+import { Alert, Box, Modal } from "@mui/material";
 import { useParams } from "next/navigation";
 import ReactPlayer from "react-player";
 import { useTheContext } from "@/app/services/globalContext";
 import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import ProductI from "@/app/interfaces/products/product.interface";
+import { getShareProductUrl } from "@/app/lib/getSiteUrl";
 import { Share2 } from "lucide-react";
-import PaginationSection from "../../components/pagination/PaginationSection";
-import {
-  readListViewSession,
-  writeListViewSession,
-} from "../../components/pagination/listViewSession";
-import { useListViewRestore } from "../../components/pagination/useListViewRestore";
-import { usePaginationScroll } from "../../components/pagination/usePaginationScroll";
-import useStorage from "@/app/services/useStorage";
-import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
-import {
-  CHECKOUT_STORAGE_KEYS,
-  syncCheckoutProductsSnapshot,
-} from "@/app/utils/checkoutStorage";
-
-const DETAILS_REVIEWS_ANCHOR = "details-product-reviews-items";
-const detailsReviewsSessionKey = (id: string) =>
-  `details-product-reviews:${id}`;
+import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [addedAnimation, setAddedAnimation] = useState(false);
-  const [reviewsPage, setReviewsPage] = useState(1);
-  const [reviewsOrder, setReviewsOrder] = useState("1"); // 1: Recientes, 2: Alta, 3: Baja
 
   // ── Magnifier lens ──
   const [lensVisible, setLensVisible] = useState(false);
@@ -75,7 +58,7 @@ const DetailsProduct = () => {
   const { formatCurrency, onRouterLink, handleShare } = useService();
   const { requestGetProveedor } = useProveedores();
   const { setDataModal, hasToken } = useTheContext();
-  const { resetCheckoutProgress, activateBuyNow } = useStorage();
+  const { startBuyNow } = useCheckoutSession();
   const router = useParams();
   const { idProduct } = router;
   const { handleAddFavorites, loadingFavorite } = useFavorites();
@@ -85,26 +68,6 @@ const DetailsProduct = () => {
   dateSend.setDate(dateCurrent.getDate() + 8);
   const fechaActualFormateada = dateCurrent.toLocaleDateString();
   const fechaFuturaFormateada = dateSend.toLocaleDateString();
-
-  useEffect(() => {
-    if (!idProduct) return;
-    const session = readListViewSession<{
-      page: number;
-      sort: string;
-    }>(detailsReviewsSessionKey(String(idProduct)));
-    if (session?.page) setReviewsPage(session.page);
-    if (session?.sort) setReviewsOrder(session.sort);
-  }, [idProduct]);
-
-  useListViewRestore(
-    idProduct ? detailsReviewsSessionKey(String(idProduct)) : "details-reviews",
-    dataProduct != null,
-  );
-  usePaginationScroll(
-    DETAILS_REVIEWS_ANCHOR,
-    reviewsPage,
-    dataProduct != null,
-  );
 
   useEffect(() => {
     if (idProduct) {
@@ -128,15 +91,6 @@ const DetailsProduct = () => {
       setActiveImgIndex(0);
     }
   }, [dataProduct?.imageUrl]);
-
-  if (dataProduct === undefined) {
-    return (
-      <div className="dp-root" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh", flexDirection: "column", gap: "12px" }}>
-        <MdAutorenew size={50} className="the-spinner" style={{ color: "#bb3d4b" }} />
-        <p style={{ color: "#808080", fontWeight: "600" }}>Cargando producto...</p>
-      </div>
-    );
-  }
 
   const handlePrevImg = () => {
     if (!dataProduct?.imageUrl) return;
@@ -227,47 +181,8 @@ const DetailsProduct = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } else {
-      const buyNowPayload: ProductI = {
-        ...dataProduct,
-        categoryId: dataProduct!.categoryId,
-        createdAt: dataProduct!.createdAt,
-        description: dataProduct!.description,
-        idProduct: dataProduct!.idProduct,
-        imageUrl: dataProduct!.imageUrl,
-        name: dataProduct!.name,
-        price: dataProduct!.price,
-        providerId: dataProduct!.providerId,
-        stock: dataProduct!.stock,
-        rating: dataProduct!.rating,
-        reviews: dataProduct!.reviews,
-        quantity: Number(quantity),
-        sku: dataProduct!.sku,
-        isPC: dataProduct?.isPC,
-        isPc: dataProduct?.isPc,
-        caracteristicas: dataProduct?.caracteristicas,
-        height: dataProduct?.height,
-        idProductExt: dataProduct?.idProductExt,
-        largo: dataProduct?.largo,
-        storeId: dataProduct?.storeId,
-        upc: dataProduct?.upc,
-        width: dataProduct?.width,
-        product_stock: dataProduct?.product_stock,
-      };
-
-      activateBuyNow(buyNowPayload);
-      localStorage.setItem(
-        CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
-        String(CheckoutStep.CONFIRMAR_PRODUCTOS),
-      );
-      syncCheckoutProductsSnapshot([
-        {
-          idProduct: buyNowPayload.idProduct,
-          quantity: Number(quantity),
-          storeId: buyNowPayload.storeId,
-        },
-      ]);
+      startBuyNow(dataProduct!, Number(quantity));
       onRouterLink("/confirma-productos");
-
       return;
 
       // handleAddProductCart(dataProduct!, Number(quantity));
@@ -295,22 +210,9 @@ const DetailsProduct = () => {
           ? "low"
           : "out";
 
-  const REVIEWS_PER_PAGE = 4;
-  const totalReviews = getReviewsCount(dataProduct);
-  const totalReviewsPages = Math.ceil(totalReviews / REVIEWS_PER_PAGE);
-
-  const sortedReviews = dataProduct?.reviews
-    ? [...dataProduct.reviews].sort((a: any, b: any) => {
-        if (reviewsOrder === "2") return b.rating - a.rating;
-        if (reviewsOrder === "3") return a.rating - b.rating;
-        return new Date(b.date).getTime() - new Date(a.date).getTime();
-      })
-    : [];
-
-  const currentReviews = sortedReviews.slice(
-    (reviewsPage - 1) * REVIEWS_PER_PAGE,
-    reviewsPage * REVIEWS_PER_PAGE
-  );
+  // useEffect(() => {
+  //   fnGetServerSession(idProduct);
+  // }, [idProduct]);
 
   return (
     <div className="dp-root">
@@ -445,11 +347,7 @@ const DetailsProduct = () => {
                 <button
                   title="Compartir"
                   onClick={async () => {
-                    await handleShare(
-                      "Producto",
-                      dataProduct?.name! || dataProduct?.description!,
-                      `${process.env.NEXT_PUBLIC_NODE_ENV === "local" ? `http://localhost:3000/detailsProduct/${dataProduct?.idProduct}` : `https://www.pcinbox.com.mx/detailsProduct/${dataProduct?.idProduct}`}`,
-                    );
+                    await handleShare(getShareProductUrl(dataProduct?.idProduct!));
                   }}
                   aria-label="Compartir"
                   className="
@@ -512,13 +410,15 @@ const DetailsProduct = () => {
               {/* Stock indicator */}
               <div className="dp-stock-row">
                 <span className={`dp-stock-dot dp-stock-dot--${stockStatus}`} />
-                <span className="dp-stock-text">
-                  {stockStatus === "out"
-                    ? "Sin stock"
-                    : stockStatus === "low"
-                      ? `¡Solo quedan ${dataProduct?.stock} pzas!`
-                      : `En stock: ${dataProduct?.stock} pzas.`}
-                </span>
+                <BranchStockTooltip product={dataProduct!}>
+                  <span className="dp-stock-text">
+                    {stockStatus === "out"
+                      ? "Sin stock"
+                      : stockStatus === "low"
+                        ? `¡Solo quedan ${dataProduct?.stock} pzas!`
+                        : `En stock: ${dataProduct?.stock} pzas.`}
+                  </span>
+                </BranchStockTooltip>
               </div>
 
               {/* Quantity selector */}
@@ -650,156 +550,6 @@ const DetailsProduct = () => {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* ── REVIEWS SECTION ── */}
-          <div className="dp-reviews-section">
-            <h3 className="dp-reviews-title">Opiniones de los clientes</h3>
-            
-            {/* Resumen de opiniones */}
-            <div className="dp-reviews-summary">
-              {/* Columna Izquierda: Métricas */}
-              <div className="dp-summary-left">
-                <div className="dp-rating-average-box">
-                  <span className="dp-rating-num">{(dataProduct?.averageRating || 0).toFixed(1)}</span>
-                  <Rating
-                    value={dataProduct?.averageRating || 0}
-                    readOnly
-                    size="large"
-                    precision={0.5}
-                    sx={{ color: "#BB3D4B", my: 1 }}
-                  />
-                  <span className="dp-total-reviews-text">
-                    {getReviewsCount(dataProduct).toLocaleString()} opiniones de clientes
-                  </span>
-                </div>
-
-                <div className="dp-star-bars">
-                  {dataProduct?.starPercentages &&
-                    dataProduct.starPercentages.map((rr) => (
-                      <div className="dp-star-bar-row" key={rr.id}>
-                        <span className="dp-star-num-label">{rr.rating} ★</span>
-                        <div className="dp-bar-bg">
-                          <div
-                            className="dp-bar-fill"
-                            style={{ width: `${rr.percentage}%` }}
-                          />
-                        </div>
-                        <span className="dp-bar-percent">{rr.percentage}%</span>
-                      </div>
-                    ))}
-                </div>
-              </div>
-
-              {/* Columna Derecha: Llamado a escribir opinión */}
-              <div className="dp-summary-right">
-                <div className="dp-write-review-box">
-                  <h4 className="dp-write-title">¿Deseas compartir tu experiencia?</h4>
-                  <p className="dp-write-text">Cuéntanos qué te pareció este producto para ayudar a otros clientes a tomar mejores decisiones.</p>
-                  <button
-                    className="dp-btn-write-opinion"
-                    onClick={() =>
-                      onRouterLink(
-                        `/write-review?idProduct=${dataProduct?.idProduct}&image_url=${
-                          dataProduct?.imageUrl &&
-                          Array.isArray(dataProduct?.imageUrl) &&
-                          dataProduct?.imageUrl.length > 0
-                            ? dataProduct?.imageUrl[0]
-                            : dataProduct?.imageUrl
-                        }&description=${encodeURIComponent(dataProduct?.description || dataProduct?.name || "")}`
-                      )
-                    }
-                  >
-                    Escribir mi opinión
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Listado de comentarios */}
-            <div className="dp-reviews-list">
-              <div className="dp-reviews-list-header">
-                <span className="dp-comments-count">
-                  {totalReviews.toLocaleString()} comentarios
-                </span>
-                
-                <div className="dp-reviews-sorter">
-                  <label className="dp-sort-label">Ordenar por:</label>
-                  <select
-                    value={reviewsOrder}
-                    className="dp-sort-select"
-                    onChange={(e) => {
-                      const sort = e.target.value;
-                      setReviewsOrder(sort);
-                      setReviewsPage(1);
-                      writeListViewSession(
-                        detailsReviewsSessionKey(String(idProduct)),
-                        { page: 1, sort },
-                      );
-                    }}
-                  >
-                    <option value="1">Más recientes</option>
-                    <option value="2">Calificación alta</option>
-                    <option value="3">Calificación baja</option>
-                  </select>
-                </div>
-              </div>
-
-              <hr className="dp-divider" />
-
-              <PaginationSection
-                count={totalReviewsPages}
-                page={reviewsPage}
-                onChange={(_, value) => {
-                  setReviewsPage(value);
-                  writeListViewSession(
-                    detailsReviewsSessionKey(String(idProduct)),
-                    { page: value, sort: reviewsOrder },
-                  );
-                }}
-                anchorId={DETAILS_REVIEWS_ANCHOR}
-              >
-              {currentReviews.length > 0 ? (
-                <div className="dp-comments-container">
-                  {currentReviews.map((review: any) => (
-                    <div className="dp-review-item-row" key={Number(review.idReview)}>
-                      <div className="dp-reviewer-meta">
-                        <div className="dp-reviewer-avatar">
-                          {review.reviewerName ? review.reviewerName.charAt(0).toUpperCase() : "U"}
-                        </div>
-                        <div className="dp-reviewer-details">
-                          <span className="dp-reviewer-name">{review.reviewerName || "Usuario anónimo"}</span>
-                          <div className="dp-reviewer-stars-row">
-                            <Rating
-                              value={review.rating}
-                              readOnly
-                              size="small"
-                              precision={0.5}
-                              sx={{ color: "#BB3D4B" }}
-                            />
-                            <span className="dp-review-date-str">
-                              {new Date(review.date).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="dp-review-body">
-                        <span className="dp-review-item-title">{review.title}</span>
-                        <p className="dp-review-item-desc">{review.description}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="dp-no-reviews-box">
-                  <Alert severity="info" sx={{ borderRadius: "8px" }}>
-                    Este producto aún no tiene opiniones. ¡Sé el primero en calificarlo!
-                  </Alert>
-                </div>
-              )}
-              </PaginationSection>
-            </div>
           </div>
         </div>
       )}

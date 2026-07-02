@@ -1,273 +1,100 @@
 "use client";
 
-
-
 import { useState } from "react";
-
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 
-import { enrichMpPaymentForDisplay, isValidMpReference, normalizePaymentForPayEnd } from "../utils/paymentHelpers";
-import { readMercadoPagoPendingCheckout } from "../utils/checkoutStorage";
-
-function buildMpPayEndFallback(
-  idTransaction: string | null,
-  idOrder: string | null,
-  status = "approved",
-) {
-  if (!isValidMpReference(idOrder)) return null;
-
-  return normalizePaymentForPayEnd(
-    enrichMpPaymentForDisplay(
-      {
-        id: idTransaction || "",
-        status,
-        external_reference: idOrder,
-        metadata: { idOrder: Number(idOrder), id_order: Number(idOrder) },
-      },
-      { orderId: idOrder },
-    ),
-    "mercadopago",
-    idOrder,
-  );
-}
-
 const usePayEnd = () => {
-
   const { requestPostPagos, requestGetPagos } = usePasarelaDePagos();
-
   const [dataOrderCash, setDataOrderCash] = useState<any | null>(null);
-
-  const [loadingOrder, setLoadingOrder] = useState<boolean>(true);
-
-  const [orderFetchSuccess, setOrderFetchSuccess] = useState(false);
-
   const [loadingDownloadBar, setLoadingDownloadBar] = useState<boolean>(false);
 
-
-
-  const handleGetOrderCash = async (
-
-    idTransaction: string | null,
-
-    idOrder: string | null,
-
-    methodPay?: string,
-
-    preferenceId?: string | null,
-
-  ) => {
-
-    setLoadingOrder(true);
-    setOrderFetchSuccess(false);
-
-    const pending = readMercadoPagoPendingCheckout();
-    const resolvedPreferenceId =
-      preferenceId || pending.preferenceId || undefined;
-    const resolvedOrderId =
-      idOrder &&
-      idOrder !== "undefined" &&
-      idOrder !== "null" &&
-      isValidMpReference(idOrder)
-        ? idOrder
-        : pending.orderId;
-
+  const handleGetOrderCash = async (idTransaction: any, idOrder: any) => {
     try {
-      if (!idTransaction && !resolvedOrderId) {
-        setDataOrderCash(null);
-        return;
-      }
-
-      if (methodPay === "mercadopago") {
-        if (!idTransaction && !resolvedPreferenceId) {
-          setDataOrderCash(null);
-          return;
-        }
-
-        const resp = await requestPostPagos(
-          {
-            paymentId: idTransaction || undefined,
-            preferenceId: resolvedPreferenceId,
-          },
-          "/mercadopago/getPaymentById",
-          { silent: true },
-        );
-
-        if (resp.status === 200 && resp.data?.data?.data) {
-          const raw = enrichMpPaymentForDisplay(resp.data.data.data, {
-            orderId: resolvedOrderId,
-            preferenceId: resolvedPreferenceId ?? null,
-          });
-          setDataOrderCash(
-            normalizePaymentForPayEnd(raw, methodPay, resolvedOrderId),
-          );
-          setOrderFetchSuccess(true);
-        } else if (resolvedOrderId) {
-          const fallback = buildMpPayEndFallback(
-            idTransaction,
-            resolvedOrderId,
-          );
-          if (fallback) {
-            setDataOrderCash(fallback);
-            setOrderFetchSuccess(true);
-          } else {
-            setDataOrderCash(null);
-          }
-        } else {
-          setDataOrderCash(null);
-        }
-        return;
-      }
-
       const resp = await requestPostPagos(
         {
-          idTransaction: idTransaction || resolvedOrderId,
-          idOrder: resolvedOrderId,
+          idTransaction,
+          idOrder,
           idUser: localStorage.getItem("idUser"),
         },
         "/openpay/getDataOrderOpenPay",
-        { silent: true },
       );
 
-      if (resp.status === 200 && resp.data?.data?.data) {
-        const raw = resp.data.data.data;
-        setDataOrderCash(
-          normalizePaymentForPayEnd(raw, methodPay, resolvedOrderId),
-        );
-        setOrderFetchSuccess(true);
-      } else {
-        setDataOrderCash(null);
+      if (resp.status == 200) {
+        const data = await resp.data;
+
+        setDataOrderCash(data.data.data);
       }
-    } catch {
-      if (methodPay === "mercadopago") {
-        const fallback = buildMpPayEndFallback(
-          idTransaction,
-          resolvedOrderId ?? idOrder,
-        );
-        if (fallback) {
-          setDataOrderCash(fallback);
-          setOrderFetchSuccess(true);
-          return;
-        }
-      }
+    } catch (error) {
       setDataOrderCash(null);
-    } finally {
-      setLoadingOrder(false);
     }
   };
-
-
 
   const formatDate = (unix: number) => {
-
     const date = new Date(unix * 1000);
-
     const day = String(date.getDate()).padStart(2, "0");
-
     const month = String(date.getMonth() + 1).padStart(2, "0");
-
     const year = date.getFullYear();
-
     const hours = String(date.getHours()).padStart(2, "0");
-
     const minutes = String(date.getMinutes()).padStart(2, "0");
 
-
-
     return `${day}/${month}/${year} ${hours}:${minutes}`;
-
   };
 
+  const handleDownloadBar = async (valueBar: string) => {
+    const barcodeValue = String(valueBar ?? "").trim();
+    if (!barcodeValue) return;
 
-
-  const handleDownloadBar = async (
-
-    valueBar: any,
-
-    linkRef: React.RefObject<HTMLAnchorElement | null>,
-
-  ) => {
-
-    if (!linkRef.current) return;
-
-
+    let link: HTMLAnchorElement | null = null;
+    let objectUrl: string | null = null;
 
     try {
-
       setLoadingDownloadBar(true);
-
       const resp = await requestGetPagos(
-
-        `/codeOxxo/downloadCodeBar/${valueBar}`,
-
+        `/codeOxxo/downloadCodeBar/${encodeURIComponent(barcodeValue)}`,
         true,
-
       );
 
+      objectUrl = window.URL.createObjectURL(
+        new Blob([resp.data], { type: "image/png" }),
+      );
 
-
-      const url = window.URL.createObjectURL(new Blob([resp.data]));
-
-      const link = linkRef.current;
-
-      link.href = url;
-
-      link.setAttribute("download", `barcode-${valueBar}.png`);
-
+      link = document.createElement("a");
+      link.href = objectUrl;
+      link.setAttribute("download", `barcode-${barcodeValue}.png`);
+      document.body.appendChild(link);
       link.click();
-
-
-
-      setTimeout(() => {
-
-        window.URL.revokeObjectURL(url);
-
-      }, 100);
-
     } catch (error) {
-
       console.error("Error al descargar el código de barras:", error);
-
     } finally {
-
+      if (link?.parentNode) {
+        link.parentNode.removeChild(link);
+      }
+      if (objectUrl) {
+        window.URL.revokeObjectURL(objectUrl);
+      }
       setLoadingDownloadBar(false);
-
     }
-
   };
-
-
 
   const handleCopy = (idOrder: string) => {
-
-    navigator.clipboard.writeText(idOrder).catch(console.error);
-
+    navigator.clipboard
+      .writeText(idOrder)
+      .then(() => {
+        console.log("Texto copiado al portapapeles:", idOrder);
+      })
+      .catch((err) => {
+        console.error("Error al copiar:", err);
+      });
   };
-
-
 
   return {
-
     handleGetOrderCash,
-
     formatDate,
-
     handleDownloadBar,
-
     handleCopy,
-
     dataOrderCash,
-
-    loadingOrder,
-
-    orderFetchSuccess,
-
     loadingDownloadBar,
-
   };
-
 };
 
-
-
 export default usePayEnd;
-

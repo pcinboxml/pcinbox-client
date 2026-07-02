@@ -1,17 +1,18 @@
 "use client";
 
 import { LoginI } from "@/app/interfaces/login.interface";
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import useService from "@/app/services/useService";
+import { useTheContext } from "@/app/services/globalContext";
 import { signIn } from "next-auth/react";
-import { useTheContext } from "./globalContext";
-import { buildAbsoluteReturnUrl } from "@/app/utils/sessionExpiredModal";
+import { setAuthSession } from "@/app/utils/authStorage";
+import { setCachedProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import {
+  getGoogleSignInCallbackUrl,
+  getPostLoginRedirectPath,
+} from "@/app/utils/postLoginRedirect";
 
-type UseLoginOptions = {
-  returnUrl?: string;
-};
-
-const useLogin = (options?: UseLoginOptions) => {
+const useLogin = () => {
   const [formData, setFormData] = useState<LoginI>({
     email: "",
     password: "",
@@ -19,15 +20,12 @@ const useLogin = (options?: UseLoginOptions) => {
   const [loadingLogin, setLoadingLogin] = useState<boolean>(false);
   const [loadingLoginGoogle, setLoadingLogingGoogle] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const { requestPost } = useService();
+  const { requestPost, requestGet } = useService();
   const [showAlert, setShowAlert] = useState<boolean>(false);
   const [messageError, setMessageError] = useState<string>("");
   const { setTotalFavorites } = useTheContext();
 
-  const resolveReturnUrl = () =>
-    buildAbsoluteReturnUrl(options?.returnUrl);
-
-  const onSubmit = async (e: FormEvent) => {
+  const onSubmit = async (e: any) => {
     e.preventDefault();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -57,15 +55,29 @@ const useLogin = (options?: UseLoginOptions) => {
 
       if (res && res.status == 200) {
         const data = await res.data;
+        const idUser = data?.data?.idUser || data?.idUser;
 
-        localStorage.setItem("email", formData?.email || "");
-        localStorage.setItem("authGoogle", "false");
-        localStorage.setItem("token", data?.data?.token || data?.token || "");
-        localStorage.setItem("name", data?.data?.name || "");
-        localStorage.setItem("lastname", data?.data?.lastname || "");
-        localStorage.setItem("idUser", data?.data?.idUser || data?.idUser);
+        setAuthSession({
+          token: data?.data?.token || data?.token || "",
+          idUser,
+          email: formData?.email || "",
+          name: data?.data?.name || "",
+          lastname: data?.data?.lastname || "",
+          authGoogle: false,
+        });
         setTotalFavorites(data?.data?.totalFavorites);
-        window.location.href = resolveReturnUrl();
+
+        try {
+          const photoResp = await requestGet("/user/getPhotoUser", true);
+          const photoUrl = String(photoResp?.data?.data?.rutaImg ?? "").trim();
+          if (photoUrl && idUser) {
+            setCachedProfilePhotoUrl(idUser, photoUrl);
+          }
+        } catch {
+          // La foto se cargará en el siguiente render vía useProfilePhotoSync
+        }
+
+        window.location.href = getPostLoginRedirectPath();
       }
     } catch (error: any) {
       console.log(error);
@@ -80,14 +92,18 @@ const useLogin = (options?: UseLoginOptions) => {
     }
   };
 
-  const onLoginGoogle = async (callbackUrl?: string) => {
+  const onLoginGoogle = async (callbackUrlParam?: string) => {
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
-    localStorage.setItem("authGoogle", "true");
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("authGoogle", "true");
+    }
+
+    const callbackUrl = callbackUrlParam ?? getGoogleSignInCallbackUrl();
 
     await signIn("google", {
       redirect: true,
-      callbackUrl: buildAbsoluteReturnUrl(callbackUrl || options?.returnUrl),
+      callbackUrl,
     });
     setLoadingLogingGoogle(false);
   };

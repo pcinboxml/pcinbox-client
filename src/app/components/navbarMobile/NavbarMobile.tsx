@@ -20,21 +20,25 @@ import {
 } from "react-icons/md";
 import useNavbar from "./../navbar/useNavbar";
 import useService from "@/app/services/useService";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
 import { FcGoogle } from "react-icons/fc";
-import { Cart } from "../cart/Cart";
+import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
-import usePerfil from "@/app/perfil/usePerfil";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
+import { getAuthProfile, getAuthUserId, isAuthGoogle, setAuthSession } from "@/app/utils/authStorage";
+import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import {
+  ACCOUNT_LOGOUT_LABEL,
+  ACCOUNT_NAV_LINKS,
+  ACCOUNT_SECTION_TITLE,
+} from "@/app/utils/accountNavLinks";
 import Image from "next/image";
-import Backdrop from "../UI/Backdrop/Backdrop";
 
 const NavbarResponsive = () => {
   const {
@@ -73,16 +77,24 @@ const NavbarResponsive = () => {
     dataFavorites,
     dataCategories,
     totalFavorites,
-    cartSummary,
   } = useTheContext();
 
-  const totalItems = cartSummary.itemCount;
-  const { onMouseEnterCart, onMouseLeaveCart, openCart, toggleCart } = useCart();
-  const { totalPrice } = useService();
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const { onMouseEnterCart, onMouseLeaveCart, closeCartNow, showDivCart, cartOpenMode, cancelCloseCart, toggleCart } = useCart();
+  const cartAnchorRef = useRef<HTMLDivElement>(null);
+  // const { totalPrice } = useService();
   const { data: session, status } = useSession();
-  const { getPhotoUser } = usePerfil();
+  const authProfile = useMemo(() => getAuthProfile(), [hasToken, status]);
+  const profilePhotoUrl = useMemo(
+    () =>
+      resolveProfilePhotoUrl(rutaImgPerfil, {
+        googleImageUrl: isAuthGoogle() ? session?.user?.image : null,
+        sessionEmail: session?.user?.email,
+        userId: getAuthUserId(),
+      }),
+    [rutaImgPerfil, session?.user?.image, session?.user?.email, hasToken],
+  );
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
-  const pathname = usePathname();
 
   // Mobile state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -101,26 +113,34 @@ const NavbarResponsive = () => {
   }, []);
 
   useEffect(() => {
-    const authGoogle = localStorage.getItem("authGoogle");
-    if (session && status === "authenticated" && authGoogle === "true") {
-      const token = (session as any)?.token;
-      const idUser = (session as any)?.idUser;
-      const isValidToken = (session as any)?.isValidToken;
+    if (session && status === "authenticated" && (session as any)?.token) {
+      const token = (session as any).token;
+      const idUser = (session as any).idUser;
+      const isValidToken = (session as any).isValidToken;
+
       if (token && token !== "undefined" && token !== "null" && token != null) {
-        localStorage.setItem("token", token);
-        localStorage.setItem("email", session.user?.email!);
-        localStorage.setItem("name", session.user?.name!);
-        localStorage.setItem("idUser", idUser);
-        localStorage.setItem("lastname", "");
+        setAuthSession({
+          token,
+          idUser: String(idUser),
+          email: session.user?.email ?? "",
+          name: session.user?.name ?? "",
+          lastname: "",
+          authGoogle: true,
+        });
+
         if (isValidToken?.idUser) {
           const now = Math.floor(Date.now() / 1000);
-          setHasToken(isValidToken?.exp < now ? false : true);
+          setHasToken(isValidToken.exp >= now);
         }
       }
-    } else if (authGoogle === "false") {
-      if (localStorage.getItem("token")) {
-        const validToken = isTokenExpired(localStorage.getItem("token")!);
-        setHasToken(validToken === true ? false : true);
+      return;
+    }
+
+    if (localStorage.getItem("authGoogle") === "false") {
+      const token = localStorage.getItem("token");
+      if (token) {
+        const validToken = isTokenExpired(token);
+        setHasToken(validToken !== true);
       } else {
         setHasToken(false);
       }
@@ -128,18 +148,27 @@ const NavbarResponsive = () => {
   }, [session, status]);
 
   useEffect(() => {
-    if (hasToken) getPhotoUser();
-  }, [hasToken]);
-
-  useEffect(() => {
-    setSearchOpen(false);
-    setIsFocusedSearch(false);
-  }, [pathname]);
+    const total = dataCart
+      .filter((item) => Number(item.stock) !== 0)
+      .reduce((acc, item) => acc + Number(item.quantity), 0);
+    setTotalItems(total);
+  }, [dataCart, dataCartStorege]);
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
     setMobileView("main");
   };
+
+  const totalPrice = useMemo(() => {
+    const total = dataCart
+      ? dataCart
+        .filter((itemF) => itemF.stock != 0)
+        .map((item) => Number(item.price) * item.quantity)
+        .reduce((sum, current) => sum + current, 0)
+      : 0;
+
+    return Math.round((total + Number.EPSILON) * 100) / 100;
+  }, [dataCart, dataCartStorege]);
 
   return (
     <>
@@ -156,25 +185,31 @@ const NavbarResponsive = () => {
             <img src="/logo.png" loading="lazy" />
           </div>
           <div className="search">
-            <Backdrop
-              isOpen={isFocusedSearch}
-              onClick={() => setIsFocusedSearch(false)}
-              zIndex={20}
-              variant="blur"
-            />
-            <SearchProduct
-              setIsFocusedSearch={setIsFocusedSearch}
-              onNavigate={() => setIsFocusedSearch(false)}
-            />
+            {isFocusedSearch && (
+              <div
+                className="fixed inset-0 bg-black bg-opacity-50 z-19"
+                onClick={() => setIsFocusedSearch(false)}
+              />
+            )}
+            <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
           </div>
           <div className="container-car container-car-first">
             <div
-              className="icon-car cart-icon-anchor relative cursor-pointer"
+              ref={cartAnchorRef}
+              className="icon-car relative cursor-pointer"
               onMouseEnter={onMouseEnterCart}
               onMouseLeave={onMouseLeaveCart}
-              onClick={openCart}
             >
-              <Cart />
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={toggleCart}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") toggleCart();
+                }}
+              >
+                <Cart />
+              </div>
               {totalItems > 0 && (
                 <span
                   className="absolute badge badge-car"
@@ -188,6 +223,14 @@ const NavbarResponsive = () => {
               <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
             </div>
           </div>
+          <ModalCart
+            showDivCart={showDivCart}
+            cartOpenMode={cartOpenMode}
+            onMouseLeaveCart={onMouseLeaveCart}
+            closeCartNow={closeCartNow}
+            cancelCloseCart={cancelCloseCart}
+            anchorRef={cartAnchorRef}
+          />
         </div>
         <div className="flex container">
           <div className="container-products">
@@ -375,9 +418,7 @@ const NavbarResponsive = () => {
                               width={120}
                               height={120}
                               src={
-                                rutaImgPerfil === ""
-                                  ? "/user.jpeg"
-                                  : rutaImgPerfil
+                                profilePhotoUrl
                               }
                               style={{
                                 width: "120px",
@@ -396,36 +437,25 @@ const NavbarResponsive = () => {
                                 marginTop: "10px",
                               }}
                             >
-                              {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`}
+                              {`${authProfile.name || ""} ${authProfile.lastname || ""}`}
                             </span>
                           </div>
                           <div className="ml-2 flex flex-col justify-center min-w-[150px]">
                             <ul className="pl-0 pr-2">
-                              {[
-                                { path: "/perfil", name: "Mi perfil" },
-                                {
-                                  path: "/cambiar-contrasena",
-                                  name: "Cambiar contraseña",
-                                },
-                                { path: "/ordenes", name: "Carrito" },
-                                {
-                                  path: "/historial-de-compras",
-                                  name: "Mis compras",
-                                },
-                              ].map((item: any) => (
+                              {ACCOUNT_NAV_LINKS.map((item) => (
                                 <li key={item.path}>
                                   <a
                                     role="button"
                                     className="hover:!text-[#bb3d4b] hover:!font-semibold hover:!underline hover:!decoration-[#a67845] hover:!decoration-[3px]"
                                     onClick={() => onRouterLink(item.path)}
                                   >
-                                    {item.name}
+                                    {item.label}
                                   </a>
                                 </li>
                               ))}
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
-                              Salir de la cuenta
+                              {ACCOUNT_LOGOUT_LABEL}
                             </button>
                           </div>
                         </div>
@@ -625,14 +655,7 @@ const NavbarResponsive = () => {
             </button>
             <button
               className="mobile-action-btn relative"
-              type="button"
-              onClick={() => {
-                setSearchOpen(false);
-                setIsFocusedSearch(false);
-                closeMobileMenu();
-                toggleCart();
-              }}
-              aria-label="Abrir carrito"
+              onClick={() => onRouterLink("/ordenes")}
             >
               <MdShoppingCart size={24} color="#333" />
               {totalItems > 0 && (
@@ -642,23 +665,10 @@ const NavbarResponsive = () => {
           </div>
         </div>
 
-        <Backdrop
-          isOpen={searchOpen && isFocusedSearch}
-          onClick={() => setIsFocusedSearch(false)}
-          zIndex={9998}
-          variant="blur"
-        />
-
         {/* Search bar (expandable) */}
         {searchOpen && (
           <div className="mobile-search-bar">
-            <SearchProduct
-              setIsFocusedSearch={setIsFocusedSearch}
-              onNavigate={() => {
-                setIsFocusedSearch(false);
-                setSearchOpen(false);
-              }}
-            />
+            <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
             <button
               className="mobile-search-close"
               onClick={() => setSearchOpen(false)}
@@ -670,12 +680,6 @@ const NavbarResponsive = () => {
       </header>
 
       {/* ======================== MOBILE SIDE DRAWER ======================== */}
-      <Backdrop
-        isOpen={mobileMenuOpen}
-        onClick={closeMobileMenu}
-        zIndex={39}
-        variant="dark"
-      />
       {mobileMenuOpen && (
         <div className="mobile-drawer-overlay" onClick={closeMobileMenu}>
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
@@ -693,16 +697,16 @@ const NavbarResponsive = () => {
                 {hasToken && (
                   <div className="drawer-user-card">
                     <img
-                      src={rutaImgPerfil === "" ? "/user.jpeg" : rutaImgPerfil}
+                      src={profilePhotoUrl}
                       alt="perfil"
                       className="drawer-user-avatar"
                     />
                     <div>
                       <p className="drawer-user-name">
-                        {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()}
+                        {`${authProfile.name || ""} ${authProfile.lastname || ""}`.trim()}
                       </p>
                       <p className="drawer-user-email">
-                        {localStorage.getItem("email") || ""}
+                        {authProfile.email || ""}
                       </p>
                     </div>
                   </div>
@@ -1022,14 +1026,9 @@ const NavbarResponsive = () => {
                 >
                   ← Atrás
                 </button>
-                <h3 className="drawer-section-title">Mi Cuenta</h3>
+                <h3 className="drawer-section-title">{ACCOUNT_SECTION_TITLE}</h3>
                 <nav className="drawer-nav">
-                  {[
-                    { path: "/perfil", name: "Mi perfil" },
-                    { path: "/cambiar-contrasena", name: "Cambiar contraseña" },
-                    { path: "/ordenes", name: "Carrito" },
-                    { path: "/historial-de-compras", name: "Mis compras" },
-                  ].map((item) => (
+                  {ACCOUNT_NAV_LINKS.map((item) => (
                     <button
                       key={item.path}
                       className="drawer-nav-item"
@@ -1038,7 +1037,7 @@ const NavbarResponsive = () => {
                         closeMobileMenu();
                       }}
                     >
-                      <span>{item.name}</span>
+                      <span>{item.label}</span>
                       <MdChevronRight
                         size={18}
                         color="#ccc"
@@ -1054,7 +1053,7 @@ const NavbarResponsive = () => {
                     closeMobileMenu();
                   }}
                 >
-                  Salir de la cuenta
+                  {ACCOUNT_LOGOUT_LABEL}
                 </button>
               </div>
             )}

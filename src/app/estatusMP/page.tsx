@@ -1,383 +1,132 @@
 "use client";
 
-
-
-import { useEffect, useRef, useState, Suspense } from "react";
-
+import { useEffect, useState, Suspense } from "react";
 import dynamic from "next/dynamic";
-
+import { useSearchParams } from "next/navigation";
 import { GridLoader } from "react-spinners";
 
-
-
 import NotFound from "../components/openpay/notFound/NotFound";
-
+import PaySuccess from "../components/openpay/success/PaySuccess";
+import PayPending from "../components/openpay/pending/PayPending";
+import Failed from "../components/openpay/failed/Failed";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
-
+import { ChargesOpenPay } from "../interfaces/openpay/charges.interface";
 import SuccessMP from "../components/mercadopago/success/SuccessMP";
-
 import FailedMP from "../components/mercadopago/failed/FailedMP";
-
 import PendingMP from "../components/mercadopago/pending/PendingMP";
-
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 
-import useStorage from "../services/useStorage";
-
-import {
-
-  clearMercadoPagoPendingCheckout,
-
-  readMercadoPagoPendingCheckout,
-
-} from "../utils/checkoutStorage";
-
-import { enrichMpPaymentForDisplay } from "../utils/paymentHelpers";
-
-
-
+// Creamos el componente que maneja la lógica de OpenPay
 const EstatusMPContent = () => {
-
   const { get } = useSafeSearchParams();
-
-  const paymentId = get("payment_id") || get("collection_id");
-
+  const paymentId = get("payment_id");
   const preferenceId = get("preference_id");
-
   const merchantOrderId = get("merchant_order_id");
-
-  const externalReference = get("external_reference");
-
-  const statusParam = get("status") || get("collection_status");
-
-
 
   const { requestPostPagos } = usePasarelaDePagos();
 
-  const { resetCheckoutProgress } = useStorage();
-
-  const [checkoutCleared, setCheckoutCleared] = useState(false);
-
-  const fetchStartedRef = useRef(false);
-
-
-
-  const [dataMpPay, setDataMpPay] = useState<any | null>(null);
-
-  const [resolvedPreferenceId, setResolvedPreferenceId] = useState<string | null>(
-
-    null,
-
-  );
-
+  const [dataMpPay, setDataMpPay] = useState<any>({});
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState(false);
 
-
-
   useEffect(() => {
-
-    if (fetchStartedRef.current) return;
-
-    fetchStartedRef.current = true;
-
-
-
-    const pending = readMercadoPagoPendingCheckout();
-
-    const resolvedPref =
-
-      preferenceId || pending.preferenceId || null;
-
-    const resolvedPayment = paymentId || undefined;
-
-    const fallbackOrderId =
-
-      externalReference && externalReference !== "null"
-
-        ? externalReference
-
-        : pending.orderId;
-
-
-
-    setResolvedPreferenceId(resolvedPref);
-
-
-
-    if (!resolvedPayment && !resolvedPref && !merchantOrderId) {
-
+    if (!paymentId && !preferenceId && !merchantOrderId) {
       setError(true);
-
       setLoading(false);
-
       return;
-
     }
 
-
-
     const fetchData = async () => {
-
       try {
-
         setLoading(true);
-
         setError(false);
-
-
 
         const resp = await requestPostPagos(
           {
-            paymentId: resolvedPayment,
-            preferenceId: resolvedPref || undefined,
+            idUser: localStorage.getItem("idUser"),
+            paymentId,
+            preferenceId,
           },
           "/mercadopago/getPaymentById",
-          { silent: true },
         );
 
+        const status = resp.status;
+        const data = await resp.data;
 
-
-        if (resp.status === 200 && resp.data?.data?.data) {
-
-          setDataMpPay(
-
-            enrichMpPaymentForDisplay(resp.data.data.data, {
-
-              orderId: fallbackOrderId,
-
-              preferenceId: resolvedPref,
-
-            }),
-
-          );
-
-          return;
-
+        if (status == 200) {
+          setDataMpPay(data.data.data);
         }
-
-
-
+      } catch (error: any) {
         setError(true);
-
-      } catch {
-
-        if (resolvedPref || resolvedPayment || statusParam) {
-
-          setDataMpPay(
-
-            enrichMpPaymentForDisplay(
-
-              {
-
-                status:
-
-                  statusParam === "approved"
-
-                    ? "approved"
-
-                    : statusParam === "rejected"
-
-                      ? "rejected"
-
-                      : "pending",
-
-                id: resolvedPayment || "",
-
-                preference_id: resolvedPref,
-
-              },
-
-              {
-
-                orderId: fallbackOrderId,
-
-                preferenceId: resolvedPref,
-
-                amount: 0,
-
-              },
-
-            ),
-
-          );
-
-        } else {
-
-          setError(true);
-
-        }
-
       } finally {
-
         setLoading(false);
-
       }
-
     };
 
-
-
     fetchData();
+  }, [paymentId, preferenceId, merchantOrderId]);
 
-  }, [
+  if (loading) return null; // El fallback de Suspense mostrará el loader
 
-    paymentId,
-
-    preferenceId,
-
-    merchantOrderId,
-
-    externalReference,
-
-    statusParam,
-
-    requestPostPagos,
-
-  ]);
-
-
-
-  useEffect(() => {
-
-    if (!dataMpPay?.status || checkoutCleared) return;
-
-    if (dataMpPay.status !== "approved") return;
-
-
-
-    setCheckoutCleared(true);
-
-    clearMercadoPagoPendingCheckout();
-
-    resetCheckoutProgress();
-
-  }, [checkoutCleared, dataMpPay?.status, resetCheckoutProgress]);
-
-
-
-  if (loading) {
+  if (error || !dataMpPay)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#009ee3]">
-        <GridLoader color="#ffffff" size={20} aria-label="Cargando..." />
-      </div>
-    );
-  }
-
-
-
-  if (error || !dataMpPay?.status) {
-
-    return (
-
       <NotFound
-
-        title="Transacción no encontrada"
-
-        description="No pudimos localizar la transacción. Si ya pagaste, revisa tu correo o el historial de compras."
-
+        title="Transacción No Encontrada"
+        description="No pudimos localizar la transacción que buscas. Verifica el ID e
+              intenta nuevamente."
       />
-
     );
-
-  }
-
-
 
   switch (dataMpPay.status) {
-
     case "rejected":
-
-    case "cancelled":
-
-      return (
-
-        <FailedMP
-
-          dataMpPay={dataMpPay}
-
-          preferenceId={resolvedPreferenceId}
-
-        />
-
-      );
-
+      return <FailedMP />;
     case "approved":
-
-      return (
-
-        <SuccessMP
-
-          dataMpPay={dataMpPay}
-
-          preferenceId={resolvedPreferenceId}
-
-        />
-
-      );
-
+      return <SuccessMP dataMpPay={dataMpPay} />;
+    case "charge_pending":
+    case "in_progress":
     case "pending":
-
-    case "in_process":
-
-    case "in_mediation":
-
-      return (
-
-        <PendingMP
-
-          dataMpPay={dataMpPay}
-
-          preferenceId={resolvedPreferenceId}
-
-        />
-
-      );
-
+      return <PendingMP />;
     default:
-
       return (
-
-        <PendingMP
-
-          dataMpPay={dataMpPay}
-
-          preferenceId={resolvedPreferenceId}
-
+        <NotFound
+          title="Transacción No Encontrada"
+          description="No pudimos localizar la transacción que buscas. Verifica el ID e
+              intenta nuevamente."
         />
-
       );
-
   }
-
 };
 
-
-
+// Cargamos dinámicamente para evitar SSR
 const EstatusMPDynamic = dynamic(() => Promise.resolve(EstatusMPContent), {
-
   ssr: false,
-
 });
 
-
-
-const EstatusMP = () => (
-  <Suspense
-    fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#009ee3]">
-        <GridLoader color="#ffffff" size={20} aria-label="Cargando..." />
-      </div>
-    }
-  >
-    <EstatusMPDynamic />
-
-  </Suspense>
-
-);
-
-
+// Componente principal que incluye Suspense y loader
+const EstatusMP = () => {
+  return (
+    <Suspense
+      fallback={
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "linear-gradient(to bottom right, #009ee3, #0081c3)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+          }}
+        >
+          <GridLoader color="#ffffff" size={20} aria-label="Cargando..." />
+        </div>
+      }
+    >
+      <EstatusMPDynamic />
+    </Suspense>
+  );
+};
 
 export default EstatusMP;
-

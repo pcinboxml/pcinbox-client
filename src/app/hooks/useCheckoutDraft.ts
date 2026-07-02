@@ -1,0 +1,206 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import useService from "../services/useService";
+import ProductI from "../interfaces/products/product.interface";
+import {
+  getCheckoutDraftCached,
+  invalidateCheckoutDraftCache,
+  setCheckoutDraftCache,
+} from "../utils/checkoutDraftCache";
+
+export type DeliveryGroupSelection = {
+  shipping_method: string;
+  idAddress?: number | null;
+  wantsInsurance?: "si" | "no" | null;
+};
+
+export type CheckoutDraft = {
+  checkoutMode?: "cart" | "buy_now";
+  checkoutStep?: number;
+  buyNow?: {
+    idProduct: string | number;
+    quantity: number;
+    storeId?: number | null;
+  } | null;
+  deliveryGroups?: Record<string, DeliveryGroupSelection>;
+  paymentMethod?: {
+    id?: number;
+    name?: string;
+    typeMethod?: string;
+    idCard?: string | number | null;
+  } | null;
+};
+
+export type CheckoutSummary = {
+  draft: CheckoutDraft | null;
+  products: ProductI[];
+  dataPurchase: Record<string, any>;
+  subtotal: number;
+  shippingTotal: number;
+  total: number;
+  paymentMethod: CheckoutDraft["paymentMethod"];
+};
+
+export default function useCheckoutDraft() {
+  const { requestGet, requestPost, requestDelete } = useService();
+  const [summary, setSummary] = useState<CheckoutSummary | null>(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const summaryFetchKeyRef = useRef<string | null>(null);
+  const summaryInFlightRef = useRef<Promise<CheckoutSummary | null> | null>(
+    null,
+  );
+  const summaryRef = useRef<CheckoutSummary | null>(null);
+  summaryRef.current = summary;
+
+  const saveDraft = useCallback(
+    async (partial: CheckoutDraft) => {
+      const resp = await requestPost(partial, "/checkout/saveDraft");
+      const data = resp?.data?.data as CheckoutDraft | undefined;
+      if (data) {
+        setCheckoutDraftCache(data);
+      } else {
+        invalidateCheckoutDraftCache();
+      }
+      return data;
+    },
+    [requestPost],
+  );
+
+  const getDraft = useCallback(
+    async (options?: { force?: boolean }) => {
+      return getCheckoutDraftCached(async () => {
+        const resp = await requestGet("/checkout/getDraft", false);
+        return (resp?.data?.data ?? null) as CheckoutDraft | null;
+      }, options);
+    },
+    [requestGet],
+  );
+
+  const clearDraft = useCallback(async () => {
+    await requestDelete("/checkout/clearDraft");
+    invalidateCheckoutDraftCache();
+    setSummary(null);
+    summaryFetchKeyRef.current = null;
+  }, [requestDelete]);
+
+  const fetchInsuranceCost = useCallback(
+    async (subtotal: number) => {
+      const resp = await requestPost({ subtotal }, "/checkout/calculateInsurance");
+      return Number(resp?.data?.data?.cost ?? 0);
+    },
+    [requestPost],
+  );
+
+  const fetchZoneShippingCost = useCallback(
+    async (idAddress: number) => {
+      const resp = await requestPost(
+        { idAddress },
+        "/checkout/calculateZoneShipping",
+      );
+      return Number(resp?.data?.data?.cost ?? 0);
+    },
+    [requestPost],
+  );
+
+  const fetchVolumetricQuote = useCallback(
+    async (products: ProductI[]) => {
+      const resp = await requestPost({ products }, "/checkout/calculateVolumetric");
+      return resp?.data?.data as {
+        tarifa: { max: number; price: number } | null;
+        pesoVolumetrico: number;
+        excede: boolean;
+        price: number;
+      };
+    },
+    [requestPost],
+  );
+
+  const fetchGroupQuote = useCallback(
+    async (products: ProductI[], selection: DeliveryGroupSelection) => {
+      const resp = await requestPost(
+        { products, selection },
+        "/checkout/calculateGroupQuote",
+      );
+      return resp?.data?.data as {
+        shippingCost: number;
+        insuranceCost: number;
+        totalExtra: number;
+      };
+    },
+    [requestPost],
+  );
+
+  const fetchSummary = useCallback(
+    async (products?: ProductI[]) => {
+      const key =
+        products
+          ?.map(
+            (p) =>
+              `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
+          )
+          .join("|") ?? "__empty__";
+
+      if (summaryFetchKeyRef.current === key && summaryRef.current) {
+        return summaryRef.current;
+      }
+
+      if (summaryInFlightRef.current && summaryFetchKeyRef.current === key) {
+        return summaryInFlightRef.current;
+      }
+
+      summaryFetchKeyRef.current = key;
+      setLoadingSummary(true);
+
+      const task = (async () => {
+        try {
+          const resp = await requestPost(
+            products ? { products } : {},
+            "/checkout/summary",
+          );
+          if (resp?.status === 200) {
+            const data = resp.data.data as CheckoutSummary;
+            setSummary(data);
+            return data;
+          }
+        } finally {
+          setLoadingSummary(false);
+          summaryInFlightRef.current = null;
+        }
+        return null;
+      })();
+
+      summaryInFlightRef.current = task;
+      return task;
+    },
+    [requestPost],
+  );
+
+  const buildPaymentPayload = useCallback(
+    async (options?: { requiredFactura?: boolean; products?: ProductI[] }) => {
+      const resp = await requestPost(
+        {
+          requiredFactura: options?.requiredFactura ?? false,
+          products: options?.products,
+        },
+        "/checkout/buildPayment",
+      );
+      return resp?.status === 200 ? resp.data.data : null;
+    },
+    [requestPost],
+  );
+
+  return {
+    summary,
+    loadingSummary,
+    saveDraft,
+    getDraft,
+    clearDraft,
+    fetchInsuranceCost,
+    fetchZoneShippingCost,
+    fetchVolumetricQuote,
+    fetchGroupQuote,
+    fetchSummary,
+    buildPaymentPayload,
+  };
+}

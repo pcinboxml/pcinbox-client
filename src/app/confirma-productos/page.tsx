@@ -8,113 +8,148 @@ import useService from "../services/useService";
 import { Alert } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
+import useCheckoutDraft from "../hooks/useCheckoutDraft";
+import useStorage from "../services/useStorage";
+import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import style from "./confirma-productos.module.css";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useTheContext } from "../services/globalContext";
-import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
-import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
+import {
+  getCheckoutStep,
+  readCheckoutSnapshot,
+  setCheckoutStep,
+  writeCheckoutSnapshot,
+} from "../utils/checkoutStorage";
+import {
+  evaluateCheckoutProceed,
+  toCheckoutSnapshot,
+} from "../utils/checkoutValidation";
 
 const ConfirmaProducts = () => {
-  const [runCheckoutSync, setRunCheckoutSync] = useState(false);
-
-  const { dataCart, buyNowProduct, setDataModal } = useTheContext();
-  const { formatCurrency, onRouterLink, productsToShow, totalPrice } = useService();
-
-  useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
+  const { buyNowProduct, setDataModal, hasToken } = useTheContext();
+  const { formatCurrency, onRouterLink, productsToShow } = useService();
+  const { checkoutMode } = useStorage();
+  const { saveDraft } = useCheckoutDraft();
 
   const {
     columns,
     rowsConfirmProducts,
     loadingClearCar,
     loadingCotizacion,
+    isBuyNowFlow,
     handleGenerateCotizacion,
     handleShowModalVaciarCarrito,
   } = useConfirmaProductos();
 
-  // -------------------------------
-  // MODE (cart / buy_now)
-  // -------------------------------
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
 
-    const mode = localStorage.getItem("checkout_mode");
+  useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
 
-    if (!mode) {
-      if (buyNowProduct === null && dataCart?.length > 0) {
-        localStorage.setItem("checkout_mode", "cart");
-      } else if (buyNowProduct !== null && dataCart?.length === 0) {
-        localStorage.setItem("checkout_mode", "buy_now");
-      } else if (buyNowProduct === null && dataCart.length === 0) {
-        localStorage.removeItem("checkout_mode");
-      }
-    }
-  }, [dataCart, buyNowProduct]);
-
-  // -------------------------------
-  // MANUAL SYNC (vaciar / cambios)
-  // -------------------------------
-  useEffect(() => {
-    if (!runCheckoutSync) return;
-
-    const snapshot = productsToShow?.map((p) => ({
-      id: p.idProduct,
-      quantity: p.quantity,
-      storeId: p.storeId ?? null,
-      providerId: p.providerId ?? null,
-    }));
-
-    if (buyNowProduct != null && dataCart?.length === 0) {
-      localStorage.setItem("checkout_mode", "buy_now");
-    }
-
-    if (dataCart?.length > 0 && buyNowProduct === null) {
-      localStorage.setItem("checkout_mode", "cart");
-    }
-
-    if (buyNowProduct === null && dataCart.length === 0) {
-      localStorage.removeItem("checkout_mode");
-      localStorage.removeItem("checkout_products_snapshot");
-    }
-
-    if (snapshot) {
-      localStorage.setItem(
-        "checkout_products_snapshot",
-        JSON.stringify(snapshot),
-      );
-    }
-
-    setRunCheckoutSync(false);
-  }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
-
-  // -------------------------------
-  // SNAPSHOT INITIAL ONLY
-  // -------------------------------
+  // Snapshot inicial al entrar al paso
   useEffect(() => {
     if (!productsToShow?.length) return;
 
-    const step = Number(localStorage.getItem("checkout_step"));
+    const step = getCheckoutStep();
 
-    if (step !== CheckoutStep.CONFIRMAR_PRODUCTOS) return;
+    if (step !== CheckoutStep.CONFIRMAR_PRODUCTOS && step !== null) return;
 
-    const existing = localStorage.getItem("checkout_products_snapshot");
+    const existing = readCheckoutSnapshot();
 
-    if (existing) { return };
+    if (existing.length) return;
 
-    const snapshot = productsToShow.map((p) => ({
-      id: p.idProduct,
-      quantity: p.quantity,
-      storeId: p.storeId ?? null,
-      providerId: p.providerId ?? null,
-    }));
-
-    localStorage.setItem(
-      "checkout_products_snapshot",
-      JSON.stringify(snapshot),
-    );
+    writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
   }, [productsToShow]);
 
-  // Subtotal provisto por el backend (carrito o buy-now eligibility).
-  const subTotal = totalPrice;
+  const handleNextStep = () => {
+    if (!productsToShow?.length) return;
+
+    if (needsWarning) {
+      setDataModal({
+        isOpen: true,
+        type: "info",
+        title: "Configura tu entrega",
+        message:
+          "Tu carrito incluye productos de otro proveedor o sucursal. Debes configurar la opción de entrega antes de continuar.",
+        showActions: true,
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          goToDeliveryOptions();
+        },
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+      return;
+    }
+
+    const previousSnapshot = readCheckoutSnapshot();
+    const currentSnapshot = toCheckoutSnapshot(productsToShow);
+    const { needsDeliveryWarning, cartChanged } = evaluateCheckoutProceed(
+      previousSnapshot,
+      productsToShow,
+    );
+
+    const goToDelivery = () => {
+      writeCheckoutSnapshot(currentSnapshot);
+      setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
+
+      if (hasToken) {
+        void saveDraft({
+          checkoutMode: checkoutMode as "cart" | "buy_now",
+          checkoutStep: CheckoutStep.OPCIONES_ENTREGA,
+          buyNow:
+            checkoutMode === "buy_now" && buyNowProduct
+              ? {
+                  idProduct: buyNowProduct.idProduct,
+                  quantity: Number(buyNowProduct.quantity),
+                  storeId: buyNowProduct.storeId ?? null,
+                }
+              : null,
+        });
+      }
+
+      onRouterLink("/opciones-entrega");
+    };
+
+    if (needsDeliveryWarning && cartChanged) {
+      setDataModal({
+        isOpen: true,
+        type: "info",
+        title: "Configura tu entrega",
+        message:
+          "Tu carrito incluye productos de otra sucursal o proveedor. Debes configurar la opción de entrega antes de continuar.",
+        showActions: true,
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          goToDelivery();
+        },
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+      return;
+    }
+
+    if (cartChanged) {
+      writeCheckoutSnapshot(currentSnapshot);
+    }
+
+    goToDelivery();
+  };
+
+  // -------------------------------
+  // -------------------------------
+  const subTotal = useMemo(() => {
+    if (!productsToShow) return 0;
+
+    const total = productsToShow
+      .filter((item) => item.stock !== 0)
+      .map((item) => Number(item.price) * item.quantity)
+      .reduce((sum, current) => sum + current, 0);
+
+    return Math.round((total + Number.EPSILON) * 100) / 100;
+  }, [productsToShow]);
 
   // -------------------------------
   // UI
@@ -125,7 +160,9 @@ const ConfirmaProducts = () => {
         <>
           <TimelineComponent activeStep={0} />
 
-          <div className="container-tabla checkout-panel my-3">
+          <DeliveryReconfigAlert />
+
+          <div className="container-tabla w-[90%] mx-auto my-3">
             <div className="header-container-tabla w-full p-2 bg-[#666666] rounded-t-lg">
               <img
                 src="/logo_blanco_pcinbox.png"
@@ -159,22 +196,19 @@ const ConfirmaProducts = () => {
               </div>
             </div>
 
-            {loadingCotizacion ? <CheckoutSummarySkeleton compact /> : null}
-
             {/* BOTONES */}
             <div
-              className={`w-full flex justify-end items-center gap-5 mt-4 checkout-summary-actions ${style.containerButtonsActions}`}
+              className={`w-full flex justify-end items-center gap-5 mt-4 ${style.containerButtonsActions}`}
             >
               <button
                 className="border py-2 px-3 rounded"
-                onClick={() => {
-                  handleShowModalVaciarCarrito();
-                  setRunCheckoutSync(false);
-                }}
+                onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar}
               >
                 {loadingClearCar ? (
                   <MdAutorenew className="m-auto animate-spin" />
+                ) : isBuyNowFlow ? (
+                  "Cancelar compra"
                 ) : (
                   "Vaciar carrito"
                 )}
@@ -182,15 +216,7 @@ const ConfirmaProducts = () => {
 
               <button
                 disabled={loadingCotizacion}
-                onClick={() =>
-                  handleGenerateCotizacion(
-                    buyNowProduct === null && dataCart?.length > 0
-                      ? dataCart
-                      : buyNowProduct !== null && dataCart?.length === 0
-                        ? buyNowProduct
-                        : null,
-                  )
-                }
+                onClick={() => handleGenerateCotizacion(productsToShow)}
                 className="bg-[#666666] py-2 px-4 text-white rounded"
               >
                 {loadingCotizacion ? (
@@ -201,31 +227,8 @@ const ConfirmaProducts = () => {
               </button>
 
               <button
-                onClick={() => {
-                  const branchError = validateTechSmartCartBranches(productsToShow);
-                  if (branchError) {
-                    setDataModal({
-                      isOpen: true,
-                      title: "Sucursal no disponible",
-                      message: branchError,
-                      type: "warning",
-                      showActions: true,
-                      onClose: () =>
-                        setDataModal((prev) => ({ ...prev, isOpen: false })),
-                      onConfirm: () =>
-                        setDataModal((prev) => ({ ...prev, isOpen: false })),
-                    });
-                    return;
-                  }
-
-                  localStorage.setItem(
-                    "checkout_step",
-                    String(CheckoutStep.OPCIONES_ENTREGA),
-                  );
-
-                  onRouterLink("/opciones-entrega");
-                }}
-                className="checkout-btn checkout-btn--primary"
+                onClick={handleNextStep}
+                className="bg-[#B92B3D] py-2 px-5 text-white rounded"
               >
                 Siguiente paso
               </button>

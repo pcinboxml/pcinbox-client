@@ -1,13 +1,8 @@
 "use client";
 
 import { GridColDef } from "@mui/x-data-grid";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
-import useService from "../services/useService";
-import {
-  isTechSmartBranchDisabled,
-  TECHSMART_PROVIDER_ID,
-} from "../utils/checkoutProviders";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -16,15 +11,22 @@ const GridConfirmaProductos = ({
   handleRemoveProduct,
   rowsConfirmProducts,
   setRowsConfirmProducts,
+  isBuyNowFlow,
+  updateBuyNowStore,
+  refreshCartFromServer,
+  requestPost,
 }: {
   isSmallScreen: boolean;
   formatCurrency: any;
   loadingRemoveProduct: boolean;
-  handleRemoveProduct: any;
+  handleRemoveProduct: (idProduct: string | number, storeId?: number | null) => void;
   rowsConfirmProducts: any[];
   setRowsConfirmProducts: Dispatch<SetStateAction<any[]>>;
+  isBuyNowFlow: boolean;
+  updateBuyNowStore: (storeId: number) => void;
+  refreshCartFromServer: () => Promise<unknown>;
+  requestPost: (...args: any[]) => Promise<any>;
 }) => {
-  const { requestPost } = useService();
   const columns: GridColDef[] = [
     {
       field: "products",
@@ -64,31 +66,26 @@ const GridConfirmaProductos = ({
       minWidth: 150,
       renderCell: (params: any) => {
         const handleChangeSucursal = async (newStoreId: number) => {
-          const selectedBranch = Array.isArray(params.value)
-            ? params.value.find(
-                (branch: any) => Number(branch.branchId) === Number(newStoreId),
-              )
-            : null;
-
-          if (
-            selectedBranch &&
-            Number(selectedBranch?.branches?.providerId) ===
-              TECHSMART_PROVIDER_ID &&
-            isTechSmartBranchDisabled(selectedBranch?.branches?.name)
-          ) {
-            return;
-          }
-
           try {
+            if (isBuyNowFlow) {
+              updateBuyNowStore(newStoreId);
+              setRowsConfirmProducts((prevRowsConfirmProducts) =>
+                prevRowsConfirmProducts.map((row) =>
+                  row.id === params.row.id
+                    ? { ...row, storeId: Number(newStoreId) }
+                    : row,
+                ),
+              );
+              return;
+            }
+
             const resp = await requestPost(
               { idProduct: params.row.id, storeId: newStoreId },
               "/cart/changeSucursal",
             );
 
             if (resp.status === 200) {
-              //const data = resp.data;
-
-              // ⚡ Actualiza solo la fila afectada
+              await refreshCartFromServer();
               setRowsConfirmProducts((prevRowsConfirmProducts) =>
                 prevRowsConfirmProducts.map((row) =>
                   row.id === params.row.id
@@ -132,30 +129,22 @@ const GridConfirmaProductos = ({
                         );
                       }
                     } else if (branch?.branches?.providerId === 2) {
-                      return true;
+                      return branch;
+                    } else {
+                      return [];
                     }
-                    return false;
                   });
                 }
 
-                // 2️⃣ Verificar si el storeId actual existe en las opciones habilitadas
-                const enabledSucursales = sucursalesValidas.filter(
-                  (sucursal: any) =>
-                    !(
-                      Number(sucursal?.branches?.providerId) ===
-                        TECHSMART_PROVIDER_ID &&
-                      isTechSmartBranchDisabled(sucursal?.branches?.name)
-                    ),
-                );
-
-                const storeIdValido = enabledSucursales.some(
+                // 2️⃣ Verificar si el storeId actual existe en las opciones
+                const storeIdValido = sucursalesValidas.some(
                   (sucursal: any) => sucursal.branchId === params.row.storeId,
                 );
 
                 // 3️⃣ Definir el value seguro del select
                 const selectValue = storeIdValido
                   ? params.row.storeId.toString()
-                  : enabledSucursales[0]?.branchId?.toString() || "";
+                  : sucursalesValidas[0]?.branchId?.toString() || "";
 
                 // 4️⃣ Si no hay sucursales válidas, mostrar fallback
                 if (sucursalesValidas.length === 0) {
@@ -177,17 +166,11 @@ const GridConfirmaProductos = ({
                       handleChangeSucursal(Number(e.target.value))
                     }
                   >
-                    {sucursalesValidas.map((sucursal: any) => {
-                      const branchDisabled =
-                        Number(sucursal?.branches?.providerId) ===
-                          TECHSMART_PROVIDER_ID &&
-                        isTechSmartBranchDisabled(sucursal?.branches?.name);
-
-                      return (
+                    {sucursalesValidas.map((sucursal: any) => (
                       <option
                         key={sucursal.idProductStock}
                         value={sucursal.branchId}
-                        disabled={sucursal.stock === 0 || branchDisabled}
+                        disabled={sucursal.stock === 0}
                       >
                         {(() => {
                           if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
@@ -226,10 +209,8 @@ const GridConfirmaProductos = ({
                             }
                           }
                         })()}
-                        {branchDisabled ? " (No disponible)" : ""}
                       </option>
-                      );
-                    })}
+                    ))}
                   </select>
                 );
               })()}
@@ -290,9 +271,7 @@ const GridConfirmaProductos = ({
           <button
             disabled={loadingRemoveProduct}
             onClick={() => {
-              //  if (buyNowProduct == null) {
-              handleRemoveProduct(params.row?.id);
-              //}
+              handleRemoveProduct(params.row?.id, params.row?.storeId);
             }}
             className="p-1 flex justify-center items-center"
           >

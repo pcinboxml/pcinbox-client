@@ -12,31 +12,14 @@
 */
 .section {
   width: 100%;
-  margin: 24px auto;
+  margin: -20px auto 24px;
   padding: 0 12px;
   box-sizing: border-box;
   overflow-x: hidden;
 }
 
-.sectionLoading {
-  margin-top: 8px;
-  margin-bottom: 8px;
-  overflow: hidden;
-}
-
-.loadingState {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: min(420px, calc(100dvh - 180px));
-  overflow: hidden;
-  padding: 0;
-}
-
-.loaderIcon {
-  display: block;
-  flex-shrink: 0;
-  transform-origin: center center;
+.readyTitle {
+  margin: 0 0 4px;
 }
 
 /* ─── Título del pedido (texto largo) ───────────────────────── */
@@ -79,7 +62,7 @@
   .section {
     width: 95%;
     padding: 0 8px;
-    margin: 36px auto;
+    margin: -24px auto 36px;
   }
 
   .orderTitle {
@@ -94,7 +77,7 @@
   .section {
     width: 80%;
     padding: 0;
-    margin: 50px auto;
+    margin: -32px auto 40px;
   }
 
   .orderTitle {

@@ -4,16 +4,14 @@ import { useEffect, useState, Suspense } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { GridLoader } from "react-spinners";
-
 import NotFound from "../components/openpay/notFound/NotFound";
 import PaySuccess from "../components/openpay/success/PaySuccess";
 import PayPending from "../components/openpay/pending/PayPending";
 import Failed from "../components/openpay/failed/Failed";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
+import useCheckoutSession from "../hooks/useCheckoutSession";
 import { ChargesOpenPay } from "../interfaces/openpay/charges.interface";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
-import useStorage from "../services/useStorage";
-import { isPaymentConfirmedForCleanup } from "../utils/paymentHelpers";
 
 // Creamos el componente que maneja la lógica de OpenPay
 const EstatusPayContent = () => {
@@ -21,8 +19,7 @@ const EstatusPayContent = () => {
   const id = get("id");
 
   const { requestPostPagos } = usePasarelaDePagos();
-  const { resetCheckoutProgress } = useStorage();
-  const [checkoutCleared, setCheckoutCleared] = useState(false);
+  const { resetCheckoutProgress } = useCheckoutSession();
 
   const [dataPayOpenPay, setDataPayOpenPay] = useState<ChargesOpenPay | null>(
     null,
@@ -48,7 +45,22 @@ const EstatusPayContent = () => {
         );
 
         if (resp.status === 200) {
-          setDataPayOpenPay(resp.data.data.data);
+          const paymentData = resp.data.data.data as ChargesOpenPay;
+          setDataPayOpenPay(paymentData);
+
+          const offlineType =
+            paymentData?.payment_method?.type ?? paymentData?.method;
+          const isOfflinePending =
+            (paymentData?.status === "charge_pending" ||
+              paymentData?.status === "in_progress") &&
+            (offlineType === "store" ||
+              offlineType === "bank_transfer" ||
+              offlineType === "bank_account" ||
+              offlineType === "bank");
+
+          if (isOfflinePending) {
+            resetCheckoutProgress();
+          }
         } else {
           setError(true);
         }
@@ -62,31 +74,7 @@ const EstatusPayContent = () => {
     fetchData();
   }, [id]);
 
-  useEffect(() => {
-    if (!dataPayOpenPay || checkoutCleared) return;
-
-    if (!isPaymentConfirmedForCleanup("openpay", dataPayOpenPay.status)) {
-      return;
-    }
-
-    setCheckoutCleared(true);
-    resetCheckoutProgress();
-  }, [dataPayOpenPay, checkoutCleared, resetCheckoutProgress]);
-
-  if (loading) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          height: "60vh",
-        }}
-      >
-        <GridLoader color="#bb3d4b" size={20} aria-label="Cargando..." />
-      </div>
-    );
-  }
+  if (loading) return null; // El fallback de Suspense mostrará el loader
 
   if (error || !dataPayOpenPay)
     return (

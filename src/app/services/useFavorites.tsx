@@ -4,8 +4,7 @@ import { ChangeEvent, SyntheticEvent, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "./globalContext";
 import useService from "./useService";
-import useStorage from "./useStorage";
-import useCartSync from "../hooks/useCartSync";
+import useAddToCart from "../hooks/useAddToCart";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 
 const useFavorites = () => {
@@ -15,11 +14,9 @@ const useFavorites = () => {
     setDataNotification,
     setDataCart,
     setTotalFavorites,
-    dataCart,
   } = useTheContext();
   const { requestPost, requestGet } = useService();
-  const { handleWriteStorageDataCart } = useStorage();
-  const { refreshCartFromServer } = useCartSync();
+  const { addToCart } = useAddToCart();
 
   const [loadingFavorite, setLoadingFavorite] = useState<boolean>(false);
   const [loadingRemoveFavorite, setLoadingRemoveFavorite] =
@@ -80,65 +77,21 @@ const useFavorites = () => {
   };
 
   const handleAddFavoriteCart = async (product: FavoritesI) => {
+    const stock = Number(product?.products?.stock);
+    if (stock <= 0) return;
+
+    setLoadingAddId(String(product.productId) || null);
+    setLoadingAddCartFavorite(true);
     try {
-      const products: ProductI[] = [...(dataCart || [])];
-
-      const existingProductIndex = products.findIndex(
-        (p) =>
-          Number(p.idProduct) === Number(product.productId) &&
-          Number(p.storeId) === Number(product.products?.storeId),
-      );
-
-      const stock = Number(product?.products?.stock);
-
-      if (existingProductIndex !== -1) {
-        const currentQuantity = Number(products[existingProductIndex].quantity);
-
-        if (currentQuantity >= stock) {
-          return;
-        }
-
-        products[existingProductIndex] = {
-          ...products[existingProductIndex],
-          quantity: currentQuantity + 1,
-        };
-      } else {
-        if (stock <= 0) return;
-
-        products.push({
-          ...(product.products as ProductI),
-          quantity: 1,
-        });
-      }
-
-      setLoadingAddId(String(product.productId) || null);
-      setLoadingAddCartFavorite(true);
-
-      const nextQuantity =
-        existingProductIndex !== -1
-          ? Number(products[existingProductIndex].quantity)
-          : 1;
-
-      const resp = await requestPost(
+      await addToCart(
         {
-          idProduct: Number(product?.products?.idProduct),
-          quantity: nextQuantity,
-          storeId: product.products?.storeId ?? null,
-          isDetails: false,
-          quantityMode: "set",
+          ...(product.products as ProductI),
+          idProduct: product.products?.idProduct ?? product.productId,
         },
-        "/cart/addProduct",
+        { quantity: 1, quantityMode: "increment" },
       );
-
-      setLoadingAddCartFavorite(false);
-
-      if (resp.status == 200) {
-        const items = await refreshCartFromServer();
-        if (items) handleWriteStorageDataCart(items);
-      }
-    } catch (error) {
-      setLoadingAddCartFavorite(false);
     } finally {
+      setLoadingAddCartFavorite(false);
       setLoadingAddId(null);
     }
   };

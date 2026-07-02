@@ -1,138 +1,82 @@
 "use client";
-
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useStorage from "@/app/services/useStorage";
 import useCartSync from "@/app/hooks/useCartSync";
-import { resetCartSummary } from "@/app/utils/cartSync";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import useConfirmEmptyCart from "@/app/hooks/useConfirmEmptyCart";
+import { useRef, useState } from "react";
 
-const CART_LEAVE_DELAY_MS = 220;
+export type CartOpenMode = "hover" | "click" | null;
 
-export type CartInteractionMode = "hover" | "click";
-
-type CartUIContextValue = {
-  handleRemoveItemCart: (
-    dataCartProp: ProductI[],
-    productProp: ProductI,
-    onCloseCart?: () => void,
-  ) => Promise<void>;
-  handleRemoveAllCart: (
-    dataCartProp: ProductI[],
-    onCloseCart?: () => void,
-  ) => Promise<void>;
-  handleConfirmEmptyCart: (
-    dataCartProp: ProductI[],
-    onCloseCart?: () => void,
-  ) => void;
-  loadingRmAllCart: boolean;
-  showDivCart: boolean;
-  cartInteractionMode: CartInteractionMode;
-  onMouseEnterCart: () => void;
-  onMouseLeaveCart: () => void;
-  openCart: () => void;
-  toggleCart: () => void;
-  closeCart: () => void;
-  addProductFromStorage: () => Promise<void>;
-};
-
-const CartUIContext = createContext<CartUIContextValue | null>(null);
-
-function useCartState(): CartUIContextValue {
-  const { setDataCart, setDataModal, hasToken, setCartSummary } = useTheContext();
+const useCart = () => {
+  const { setDataCart, setDataModal, hasToken } = useTheContext();
   const { requestPost } = useService();
-  const { refreshCartFromServer } = useCartSync();
-  const {
-    handleWriteStorageDataCart,
-    handleRemoveStorageDataCart,
-    clearCheckoutState,
-  } = useStorage();
+  const { handleWriteStorageDataCart, handleRemoveStorageDataCart } =
+    useStorage();
+  const { refreshCartFromServer, clearCartEverywhere } = useCartSync();
+  const { confirmEmptyCart } = useConfirmEmptyCart();
 
   const [showDivCart, setShowDivCart] = useState<boolean>(false);
+  const [cartOpenMode, setCartOpenMode] = useState<CartOpenMode>(null);
   const [loadingRmAllCart, setLoadingRmAllCart] = useState<boolean>(false);
-  const [cartInteractionMode, setCartInteractionMode] =
-    useState<CartInteractionMode>("hover");
-  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    const updateMode = () => {
-      const prefersTouch =
-        typeof window !== "undefined" &&
-        window.matchMedia("(max-width: 996px)").matches;
-      setCartInteractionMode(prefersTouch ? "click" : "hover");
-    };
-
-    updateMode();
-    window.addEventListener("resize", updateMode);
-    return () => window.removeEventListener("resize", updateMode);
-  }, []);
-
-  const cancelLeaveTimer = useCallback(() => {
-    if (leaveTimerRef.current) {
-      clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = null;
+  const openCart = (mode: CartOpenMode = "hover") => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
     }
-  }, []);
-
-  const openCart = useCallback(() => {
-    cancelLeaveTimer();
+    setCartOpenMode(mode);
     setShowDivCart(true);
-  }, [cancelLeaveTimer]);
+  };
 
-  const toggleCart = useCallback(() => {
-    cancelLeaveTimer();
-    setShowDivCart((prev) => !prev);
-  }, [cancelLeaveTimer]);
+  const onMouseEnterCart = () => {
+    openCart("hover");
+  };
 
-  const closeCart = useCallback(() => {
-    cancelLeaveTimer();
+  const closeCartNow = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setCartOpenMode(null);
     setShowDivCart(false);
-  }, [cancelLeaveTimer]);
+  };
 
-  const onMouseEnterCart = useCallback(() => {
-    if (cartInteractionMode !== "hover") return;
-    cancelLeaveTimer();
-    setShowDivCart(true);
-  }, [cancelLeaveTimer, cartInteractionMode]);
-
-  const onMouseLeaveCart = useCallback(() => {
-    if (cartInteractionMode !== "hover") return;
-    cancelLeaveTimer();
-    leaveTimerRef.current = setTimeout(() => {
+  const onMouseLeaveCart = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setCartOpenMode(null);
       setShowDivCart(false);
-    }, CART_LEAVE_DELAY_MS);
-  }, [cancelLeaveTimer, cartInteractionMode]);
+      closeTimerRef.current = null;
+    }, 220);
+  };
 
-  const syncCartAfterRemove = async (remaining: ProductI[]) => {
-    if (remaining.length === 0) {
-      handleRemoveStorageDataCart();
-      resetCartSummary(setCartSummary);
-    } else {
-      const items = await refreshCartFromServer();
-      if (items?.length) {
-        handleWriteStorageDataCart(items);
-      }
+  const cancelCloseCart = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
     }
+  };
+
+  const toggleCart = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setShowDivCart((prev) => {
+      const next = !prev;
+      setCartOpenMode(next ? "click" : null);
+      return next;
+    });
   };
 
   const handleRemoveItemCart = async (
     dataCartProp: ProductI[],
     productProp: ProductI,
-    onCloseCart?: () => void,
+    handleRemoveItemCartProp: any,
   ) => {
-    const matchesItem = (item: ProductI) =>
-      String(item.idProduct) === String(productProp.idProduct) &&
-      String(item.storeId ?? "") === String(productProp.storeId ?? "");
-
     if (hasToken) {
       try {
         const resp = await requestPost(
@@ -143,11 +87,10 @@ function useCartState(): CartUIContextValue {
           "/cart/removeProduct",
         );
 
-        if (resp && resp.status === 200) {
-          const removeProduct = dataCartProp.filter((item) => !matchesItem(item));
-          await syncCartAfterRemove(removeProduct);
-          if (removeProduct.length === 0) {
-            onCloseCart?.();
+        if (resp && resp.status == 200) {
+          const remaining = await refreshCartFromServer();
+          if (remaining.length === 0) {
+            handleRemoveItemCartProp();
           }
         }
       } catch (error: any) {
@@ -163,65 +106,58 @@ function useCartState(): CartUIContextValue {
       return;
     }
 
-    const removeProductStorage = dataCartProp.filter((item) => !matchesItem(item));
+    const removeProductStorage = dataCartProp.filter(
+      (item: ProductI) =>
+        !(
+          String(item.idProduct) === String(productProp.idProduct) &&
+          String(item.storeId ?? "") === String(productProp.storeId ?? "")
+        ),
+    );
+
+    setDataCart(removeProductStorage);
+    handleWriteStorageDataCart(removeProductStorage);
+
     if (removeProductStorage.length === 0) {
-      handleRemoveStorageDataCart();
-      resetCartSummary(setCartSummary);
-    } else {
-      handleWriteStorageDataCart(removeProductStorage);
-    }
-    if (removeProductStorage.length === 0) {
-      onCloseCart?.();
+      setShowDivCart(false);
+      handleRemoveItemCartProp?.();
     }
   };
 
   const addProductFromStorage = async () => {
-    const pending = (
-      await import("../../utils/cartSync")
-    ).readPendingLocalCartRefs();
-
-    if (pending.length === 0) return;
+    const { readLocalCartStorage } = await import("@/app/utils/cartSync");
+    const storage = readLocalCartStorage();
+    if (storage.length === 0) return;
 
     try {
       const getStatus = await requestPost(
-        { dataCart: pending },
+        { dataCart: storage },
         "/cart/addProductFromStorage",
-        { silent: true },
       );
 
       if (getStatus?.status === 200) {
-        (
-          await import("../../utils/cartSync")
-        ).clearPendingLocalCartRefs();
-        await refreshCartFromServer({ silent: true });
+        const { clearLocalCartStorage } = await import("@/app/utils/cartSync");
+        clearLocalCartStorage();
+        await refreshCartFromServer();
       }
     } catch {
       // Sin sesión o error de red
     }
   };
 
-  const executeEmptyCart = async (
+  const handleRemoveAllCart = async (
     dataCartProp: ProductI[],
-    onCloseCart?: () => void,
+    onMouseLeaveCartProp: any,
   ) => {
     if (hasToken) {
       try {
         setLoadingRmAllCart(true);
-        const resp = await requestPost(
-          { dataCart: dataCartProp },
-          "/cart/removeAllCart",
-        );
-
-        if (resp?.status === 200) {
-          clearCheckoutState();
-          handleRemoveStorageDataCart();
-          resetCartSummary(setCartSummary);
-          onCloseCart?.();
-        }
+        await clearCartEverywhere();
+        handleRemoveStorageDataCart();
+        onMouseLeaveCartProp();
       } catch {
         setDataModal({
           isOpen: true,
-          message: "Ocurrió un error al vaciar el carrito",
+          message: "Ocurrió un error al borrar el carrito",
           title: "Error",
           type: "error",
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -233,62 +169,33 @@ function useCartState(): CartUIContextValue {
       return;
     }
 
-    clearCheckoutState();
     handleRemoveStorageDataCart();
-    resetCartSummary(setCartSummary);
-    onCloseCart?.();
+    onMouseLeaveCartProp?.();
   };
 
   const handleConfirmEmptyCart = (
     dataCartProp: ProductI[],
     onCloseCart?: () => void,
   ) => {
-    setDataModal({
-      isOpen: true,
-      message:
-        "¿Estás seguro de que deseas eliminar todos los productos del carrito?",
-      title: "Vaciar carrito",
-      type: "warning",
-      showActions: true,
-      confirmLabel: "Sí, eliminar todo",
-      cancelLabel: "No, conservar",
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: () => {
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
-        void executeEmptyCart(dataCartProp, onCloseCart);
-      },
+    confirmEmptyCart({
+      onConfirmEmpty: () => handleRemoveAllCart(dataCartProp, onCloseCart),
     });
   };
 
   return {
     handleRemoveItemCart,
-    handleRemoveAllCart: executeEmptyCart,
-    handleConfirmEmptyCart,
     loadingRmAllCart,
     showDivCart,
-    cartInteractionMode,
+    cartOpenMode,
     onMouseEnterCart,
     onMouseLeaveCart,
-    openCart,
+    closeCartNow,
+    cancelCloseCart,
     toggleCart,
-    closeCart,
     addProductFromStorage,
+    handleRemoveAllCart,
+    handleConfirmEmptyCart,
   };
-}
-
-export function CartUIProvider({ children }: { children: ReactNode }) {
-  const value = useCartState();
-  return (
-    <CartUIContext.Provider value={value}>{children}</CartUIContext.Provider>
-  );
-}
-
-const useCart = () => {
-  const ctx = useContext(CartUIContext);
-  if (!ctx) {
-    throw new Error("useCart debe usarse dentro de CartUIProvider");
-  }
-  return ctx;
 };
 
 export default useCart;

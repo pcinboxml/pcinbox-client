@@ -3,106 +3,34 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import {
-  CHECKOUT_STORAGE_KEYS,
-  syncCheckoutProductsSnapshot,
-} from "@/app/utils/checkoutStorage";
-import useStorage from "@/app/services/useStorage";
-import useCartSync from "@/app/hooks/useCartSync";
-import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
-import { SetStateAction, useMemo, useState } from "react";
-import {
-  isTechSmartBranchDisabled,
-  TECHSMART_PROVIDER_ID,
-} from "@/app/utils/checkoutProviders";
+import useAddToCart from "@/app/hooks/useAddToCart";
+import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import { SetStateAction, useState } from "react";
 
 const GridBranchSelector = () => {
-  const { requestPost, onRouterLink } = useService();
-  const { setDataCart, setDataModal, dicotechBranches } = useTheContext();
-  const { activateBuyNow, handleWriteStorageDataCart } = useStorage();
-  const { refreshCartFromServer } = useCartSync();
+  const { onRouterLink } = useService();
+  const { addToCart } = useAddToCart();
+  const { startBuyNow } = useCheckoutSession();
+  const { setDataModal } = useTheContext();
   const [quantities, setQuantities] = useState<Record<number, number | "">>({});
 
   const [loadingByBranch, setLoadingByBranch] = useState<
     Record<number, boolean>
   >({});
 
-  const showTechSmartBranchBlockedModal = () => {
-    setDataModal({
-      isOpen: true,
-      title: "Sucursal no disponible",
-      message:
-        "La sucursal CDMX no está disponible para compras de productos TechSmart. Selecciona GDL.",
-      type: "info",
-      showActions: true,
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-    });
-  };
-
-  const assertTechSmartBranchAllowed = (product: ProductI, sucursal: any) => {
-    if (Number(product.providerId) !== TECHSMART_PROVIDER_ID) {
-      return true;
-    }
-
-    const branchName = sucursal?.branches?.name || sucursal?.name || "";
-    if (isTechSmartBranchDisabled(branchName)) {
-      showTechSmartBranchBlockedModal();
-      return false;
-    }
-
-    return true;
-  };
-
   const handleBuyNowProduct = async (
     productSelected: ProductI,
     quantity: number,
-    sucursal: any,
+    _sucursal: any,
   ) => {
-    if (!assertTechSmartBranchAllowed(productSelected, sucursal)) {
-      return;
-    }
-
     try {
-      const buyNowPayload: ProductI = {
-        ...productSelected,
-        categoryId: productSelected!.categoryId,
-        createdAt: productSelected!.createdAt,
-        description: productSelected!.description,
-        idProduct: productSelected!.idProduct,
-        imageUrl: productSelected!.imageUrl,
-        name: productSelected!.name,
-        price: productSelected!.price,
-        providerId: productSelected!.providerId,
-        stock: productSelected!.stock,
-        rating: productSelected!.rating,
-        reviews: productSelected!.reviews,
-        quantity: Number(quantity),
-        sku: productSelected!.sku,
-        isPC: productSelected?.isPC,
-        isPc: productSelected?.isPc,
-        caracteristicas: productSelected?.caracteristicas,
-        height: productSelected?.height,
-        idProductExt: productSelected?.idProductExt,
-        largo: productSelected?.largo,
-        storeId: sucursal?.idBranche ?? productSelected?.storeId,
-        upc: productSelected?.upc,
-        width: productSelected?.width,
-        product_stock: productSelected?.product_stock,
-      };
-
-      activateBuyNow(buyNowPayload);
-      localStorage.setItem(
-        CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
-        String(CheckoutStep.CONFIRMAR_PRODUCTOS),
-      );
-      syncCheckoutProductsSnapshot([
+      startBuyNow(
         {
-          idProduct: buyNowPayload.idProduct,
-          quantity: Number(quantity),
-          storeId: buyNowPayload.storeId,
+          ...productSelected,
+          storeId: productSelected.storeId,
         },
-      ]);
+        quantity,
+      );
       setDataModal((prev) => ({ ...prev, isOpen: false }));
       onRouterLink("/confirma-productos");
     } catch (error) {
@@ -125,44 +53,30 @@ const GridBranchSelector = () => {
   const handleAddProductCart = async (
     product: ProductI,
     quantity: number,
-    price: string,
+    _price: string,
     sucursal: any,
   ) => {
-    if (!assertTechSmartBranchAllowed(product, sucursal)) {
-      return;
-    }
-
     try {
       setLoadingByBranch((prev) => ({
         ...prev,
         [sucursal?.id]: true,
       }));
 
-      const resp = await requestPost(
+      const result = await addToCart(
         {
-          idProduct: Number(product?.idProduct),
-          quantity: quantity,
-          storeId: sucursal?.idBranche,
-          quantityMode: "add",
+          ...product,
+          storeId: sucursal?.idBranche ?? product.storeId,
         },
-        "/cart/addProduct",
+        {
+          quantity,
+          quantityMode: "increment",
+          showFeedback: false,
+        },
       );
 
-      setLoadingByBranch((prev) => ({
-        ...prev,
-        [sucursal?.id]: false,
-      }));
-
-      if (resp!.status == 200) {
-        const items = await refreshCartFromServer();
-        if (items) handleWriteStorageDataCart(items);
+      if (result.ok) {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       }
-    } catch (error) {
-      setLoadingByBranch((prev) => ({
-        ...prev,
-        [sucursal?.id]: false,
-      }));
     } finally {
       setLoadingByBranch((prev) => ({
         ...prev,
@@ -188,16 +102,32 @@ const GridBranchSelector = () => {
     }));
   };
 
-  const branchesDico = useMemo(
-    () =>
-      dicotechBranches
-        .filter((branch) => branch.externalStoreId != null)
-        .map((branch) => ({
-          idStore: Number(branch.externalStoreId),
-          name: branch.name,
-        })),
-    [dicotechBranches],
-  );
+  const branchesDico: { idStore: number; name: string }[] =
+    process.env.NEXT_PUBLIC_NODE_ENV === "local"
+      ? [
+          {
+            idStore: 4,
+            name: "Arboledas",
+          },
+          {
+            idStore: 26,
+            name: "dicoags2",
+          },
+          {
+            idStore: 16,
+            name: "gdl",
+          },
+        ]
+      : [
+          {
+            idStore: 34,
+            name: "santafe",
+          },
+          {
+            idStore: 30,
+            name: "leon2",
+          },
+        ];
 
   return {
     quantities,

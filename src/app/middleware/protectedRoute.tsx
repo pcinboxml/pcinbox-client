@@ -1,74 +1,46 @@
+// hooks/useProtectedRoute.ts
 "use client";
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
-import {
-  getCurrentReturnPath,
-  openAuthRequiredModal,
-} from "../utils/sessionExpiredModal";
+import { getAuthToken } from "../utils/authStorage";
 
+// Rutas que son SOLO para invitados (no logueados).
+// Si un usuario logueado intenta acceder, será redirigido.
 const guestOnlyRoutes = ["/register", "/forgotpassword"];
 
-/** Rutas exactas que requieren sesión */
-const protectedExactRoutes = [
-  "/perfil",
-  "/cambiar-contrasena",
-  "/configUser",
-  "/mis-pedidos",
-  "/historial-de-compras",
-  "/mis-compras",
-  "/favorites",
-  "/confirma-productos",
-  "/opciones-entrega",
-  "/forma-de-pago",
-  "/resumen",
-];
-
-/** Prefijos de rutas dinámicas que requieren sesión */
-const protectedRoutePrefixes = [
-  "/detalles-pedido/",
-  "/reservas/",
-];
-
-const checkoutRoutes = new Set([
-  "/confirma-productos",
-  "/opciones-entrega",
-  "/forma-de-pago",
-  "/resumen",
-]);
-
-function isProtectedPath(pathname: string): boolean {
-  if (protectedExactRoutes.includes(pathname)) return true;
-  return protectedRoutePrefixes.some((prefix) => pathname.startsWith(prefix));
-}
+// Opcional: Rutas que son SOLO para usuarios logueados.
+// Si un invitado intenta acceder, será redirigido.
+// Esto es útil si en el futuro tienes páginas como /perfil, /ajustes, etc.
+const protectedRoutes: any[] = []; // <-- Deja esto vacío por ahora. /principal no va aquí.
 
 export default function useProtectedRoute() {
   const router = useRouter();
   const pathname = usePathname();
-  const { hasToken, setDataModal } = useTheContext();
+  const { hasToken } = useTheContext();
 
   useEffect(() => {
-    const token = localStorage.getItem("token") || hasToken;
+    const token = getAuthToken() || hasToken;
     const isGuestOnlyRoute = guestOnlyRoutes.includes(pathname);
-    const needsAuth = isProtectedPath(pathname);
+    const isProtectedRoute = protectedRoutes.includes(pathname);
 
+    // --- LÓGICA PARA USUARIOS AUTENTICADOS (tienen token) ---
     if (token) {
+      // Si está logueado y trata de acceder a una ruta SOLO para invitados,
+      // lo redirigimos a la página principal.
       if (isGuestOnlyRoute) {
         router.replace("/principal");
       }
-      return;
+      // Si está en /principal o cualquier otra ruta, lo dejamos pasar.
     }
-
-    if (!needsAuth) {
-      return;
+    // --- LÓGICA PARA USUARIOS NO AUTENTICADOS (no tienen token) ---
+    else {
+      // Si NO está logueado y trata de acceder a una ruta PROTEGIDA,
+      // lo redirigimos a la página de registro.
+      if (isProtectedRoute) {
+        router.replace("/register");
+      }
+      // Si está en /principal, /register o /forgotpassword, lo dejamos pasar.
     }
-
-    if (checkoutRoutes.has(pathname)) {
-      openAuthRequiredModal(setDataModal, getCurrentReturnPath());
-      router.replace("/principal");
-      return;
-    }
-
-    router.replace("/principal");
-  }, [pathname, router, hasToken, setDataModal]);
+  }, [pathname, router, hasToken]);
 }

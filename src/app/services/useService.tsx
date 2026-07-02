@@ -14,24 +14,23 @@ import {
   useState,
 } from "react";
 import useStorage from "./useStorage";
-import usePasarelaDePagos from "./pasarela-de-pagos/usePasarelaDePagos";
-import { isTokenExpired as checkTokenExpired } from "../utils/authToken";
-import { markNavigationLoaderStart, consumeNavigationLoaderBump } from "../components/UI/GlobalLoader/navigationLoader";
-import { normalizeProductFromApi, normalizeProductsFromApi } from "../utils/jsonSafe";
-import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
+import { resolveCheckoutProducts, resolveCheckoutMode, setCheckoutMode as persistCheckoutMode } from "../utils/checkoutStorage";
+import { readCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
+import { clearCachedProfilePhotoUrl } from "../utils/profilePhoto";
+import { publicEnv } from "../config/env";
 
-const SILENT_ERROR_HEADER = "X-Silent-Error";
-
-type RequestOptions = {
-  silent?: boolean;
+type ApiRequestConfig = {
+  suppressErrorModal?: boolean;
 };
 
-function resolveSilent(options?: RequestOptions | boolean): boolean {
-  return options === true || (typeof options === "object" && options.silent === true);
-}
-
-function isSilentAxiosConfig(config?: { headers?: Record<string, unknown> }) {
-  return config?.headers?.[SILENT_ERROR_HEADER] === "1";
+function checkoutProductsSignature(products: ProductI[]): string {
+  return products
+    .map(
+      (p) =>
+        `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
+    )
+    .join("|");
 }
 
 const useService = () => {
@@ -43,45 +42,38 @@ const useService = () => {
     buyNowProduct,
     setDataFavorites,
     setTotalFavorites,
-    setHttpLoadingCount,
-    cartSummary,
+    setRutaImgPerfil,
+    setDataCart,
   } = useTheContext();
-  const { dataCartStorege, checkoutMode, setCheckoutMode } = useStorage();
-  const { requestPostPagos } = usePasarelaDePagos();
+  const { dataCartStorege, checkoutMode, setCheckoutMode, clearAccountCheckoutState } =
+    useStorage();
   const [productsToShow, setProductsToShow] = useState<ProductI[] | null>(null);
-  const [buyNowSubtotal, setBuyNowSubtotal] = useState(0);
 
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: process.env.NEXT_PUBLIC_API_URL,
+      baseURL: publicEnv.apiUrl,
     });
 
-    // ✅ INTERCEPTOR DE PETICIONES — activa el loader
-    instance.interceptors.request.use(
-      (config) => {
-        setHttpLoadingCount((prev) => prev + 1);
-        if (typeof window !== "undefined") {
-          const token = localStorage.getItem("token");
-          if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-          }
-        }
-        return config;
-      },
-      (error) => {
-        setHttpLoadingCount((prev) => Math.max(0, prev - 1));
-        return Promise.reject(error);
-      },
-    );
+    // // ✅ AGREGA TOKEN AUTOMATICAMENTE
+    // instance.interceptors.request.use(
+    //   (config) => {
+    //     if (typeof window !== "undefined") {
+    //       const token = localStorage.getItem("token");
+
+    //       if (token) {
+    //         config.headers.Authorization = `Bearer ${token}`;
+    //       }
+    //     }
+
+    //     return config;
+    //   },
+    //   (error) => Promise.reject(error),
+    // );
 
     // ✅ MANEJO DE ERRORES
     instance.interceptors.response.use(
-      (response) => {
-        setHttpLoadingCount((prev) => Math.max(0, prev - 1));
-        return response;
-      },
+      (response) => response,
       (er) => {
-        setHttpLoadingCount((prev) => Math.max(0, prev - 1));
         // if (
         //   pathName != "/" &&
         //   pathName != "/principal" &&
@@ -111,7 +103,11 @@ const useService = () => {
         //   });
         // } else
 
-        if (!isSilentAxiosConfig(er.config) && er.response?.status != 401) {
+        const suppressErrorModal = Boolean(
+          (er.config as ApiRequestConfig | undefined)?.suppressErrorModal,
+        );
+
+        if (!suppressErrorModal && er.response?.status != 401) {
           setDataModal({
             isOpen: true,
             message:
@@ -150,25 +146,38 @@ const useService = () => {
   const router = useRouter();
 
   const requestPost = useCallback(
-    async (
-      data: any,
-      endPoint: string,
-      options?: RequestOptions,
-    ) => {
-      const silent = resolveSilent(options);
-
+    async (data: any, endPoint: string) => {
       try {
         const res = await api.post(endPoint, data, {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            ...(silent ? { [SILENT_ERROR_HEADER]: "1" } : {}),
+            Authorization: `Bearer ${getAuthToken() ?? ""}`,
           },
         });
         return res;
       } catch (error: any) {
         if (error?.response?.status === 401) {
-          openSessionExpiredModal(setDataModal);
-        } else if (!silent) {
+          setDataModal({
+            isOpen: true,
+            message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+            title: "Sesión expirada",
+
+            onClose: () => {
+              setDataModal((prev) => ({
+                ...prev,
+                isOpen: false,
+              }));
+            },
+
+            onConfirm: async () => {
+              setDataModal((prev) => ({
+                ...prev,
+                isOpen: false,
+              }));
+            },
+
+            type: "info",
+          });
+        } else {
           setDataModal({
             isOpen: true,
             message:
@@ -201,65 +210,103 @@ const useService = () => {
     [api, setDataModal],
   );
 
-  const requestGet = useCallback(
-    async (endPoint: string, options?: RequestOptions | boolean) => {
-      const silent = resolveSilent(options);
+  const requestGet = useCallback(async (
+    endPoint: string,
+    showErrorModal: boolean = true,
+  ) => {
+    try {
+      const res = await api.get(endPoint, {
+        headers: {
+          Authorization: `Bearer ${getAuthToken() ?? ""}`,
+        },
+        suppressErrorModal: !showErrorModal,
+      } as ApiRequestConfig & { headers: Record<string, string> });
 
-      try {
-        const res = await api.get(endPoint, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            ...(silent ? { [SILENT_ERROR_HEADER]: "1" } : {}),
+      return res;
+    } catch (error: any) {
+      if (error?.response?.status === 401) {
+        setDataModal({
+          isOpen: true,
+          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+          title: "Sesión expirada",
+
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
           },
+
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          type: "info",
         });
+      } else if (showErrorModal) {
+        setDataModal({
+          isOpen: true,
+          message:
+            error?.response?.data?.message ||
+            error?.message ||
+            "Error interno del servidor",
+          title: "Error",
 
-        return res;
-      } catch (error: any) {
-        if (error?.response?.status === 401) {
-          openSessionExpiredModal(setDataModal);
-        } else if (!silent) {
-          setDataModal({
-            isOpen: true,
-            message:
-              error?.response?.data?.message ||
-              error?.message ||
-              "Error interno del servidor",
-            title: "Error",
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
 
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
 
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "info",
-          });
-        }
-        throw error;
+          type: "info",
+        });
       }
-    },
-    [api, setDataModal],
-  );
+      throw error;
+    }
+  }, [api, setDataModal]);
 
-  const requestDelete = async (endPoint: string) => {
+  const requestDelete = useCallback(async (endPoint: string) => {
     try {
       const res = await api.delete(endPoint, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getAuthToken() ?? ""}`,
         },
       });
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        openSessionExpiredModal(setDataModal);
+        setDataModal({
+          isOpen: true,
+          message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+          title: "Sesión expirada",
+
+          onClose: () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          onConfirm: async () => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+            }));
+          },
+
+          type: "info",
+        });
       } else {
         setDataModal({
           isOpen: true,
@@ -288,24 +335,18 @@ const useService = () => {
       }
       throw error;
     }
-  };
+  }, [api, setDataModal]);
 
-  const onRouterLink = useCallback((route: string): void => {
+  const onRouterLink = (route: string): void => {
     try {
-      markNavigationLoaderStart();
-      setHttpLoadingCount((prev) => prev + 1);
+      // const isDetails = route.startsWith("/detailsProduct/");
 
-      const pathname = route.split("?")[0] || route;
-      try {
-        router.prefetch(pathname);
-      } catch {
-        // prefetch solo con pathname; query strings pueden fallar en algunas versiones
-      }
-
-      router.push(route, { scroll: false });
+      router.prefetch(route);
+      router.push(
+        route,
+        { scroll: false }, // true -> scroll top, false -> mantener
+      );
     } catch (error) {
-      consumeNavigationLoaderBump();
-      setHttpLoadingCount((prev) => Math.max(0, prev - 1));
       setDataModal({
         isOpen: true,
         title: "Error",
@@ -320,7 +361,7 @@ const useService = () => {
       });
       console.error("Error navegando a la ruta:", error);
     }
-  }, [router, setDataModal, setHttpLoadingCount]);
+  };
 
   const onRouterHref = (route: string, blank: boolean): void => {
     if (blank) {
@@ -354,17 +395,12 @@ const useService = () => {
       title: "Cerrar Sesión",
       onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       onConfirm: async () => {
+        const userId = getAuthUserId();
+        if (userId) clearCachedProfilePhotoUrl(userId);
+        clearAccountCheckoutState();
         await signOut({ redirect: false });
-        localStorage.removeItem("email");
-        localStorage.removeItem("token");
-        localStorage.removeItem("name");
-        localStorage.removeItem("lastname");
-        localStorage.removeItem("authGoogle");
-        localStorage.removeItem("idUser");
-        const { clearCheckoutStorageLocal } = await import(
-          "../utils/checkoutStorage"
-        );
-        clearCheckoutStorageLocal();
+        clearAuthSession();
+        setRutaImgPerfil("");
         window.location.href = "/principal";
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       },
@@ -372,7 +408,24 @@ const useService = () => {
     });
   };
 
-  const isTokenExpired = (token: string): boolean => checkTokenExpired(token);
+  const isTokenExpired = (token: string): boolean => {
+    try {
+      const payloadBase64 = token.split(".")[1];
+      const decodedPayload = JSON.parse(atob(payloadBase64)) as {
+        email: string;
+        idUser: string;
+        rol: string;
+        iat: number;
+        exp: number;
+      };
+
+      const currentTime = Math.floor(Date.now() / 1000);
+      return decodedPayload.exp < currentTime;
+    } catch (error) {
+      console.log("error al detectar expiracion del token");
+      return true;
+    }
+  };
 
   const groupById = (items: any[]): any[] => {
     const map = new Map<number, any>();
@@ -421,82 +474,142 @@ const useService = () => {
     return Array.from(map.values());
   };
 
-  useEffect(() => {
-    if (checkoutMode !== "buy_now" || !buyNowProduct) {
-      setBuyNowSubtotal(0);
-      return;
+  function calcPesoPaquete(
+    products: ProductI[],
+    storeId: any,
+    tipoEnvio: "terrestre" | "aereo" = "terrestre",
+  ) {
+    const FACTOR = tipoEnvio === "aereo" ? 6000 : 5000;
+
+    if (typeof window === "undefined") {
+      return calcularTodos(products, FACTOR, storeId);
     }
 
-    let cancelled = false;
+    const uiSession = readCheckoutUiSession();
+    const optionEnvio = uiSession.optionEnvio;
 
-    (async () => {
-      try {
-        const resp = await requestPostPagos(
-          { dataProduct: [buyNowProduct] },
-          "/checkout/eligibility",
-        );
-        if (!cancelled) {
-          setBuyNowSubtotal(Number(resp.data?.data?.productSubtotal ?? 0));
-        }
-      } catch {
-        if (!cancelled) setBuyNowSubtotal(0);
-      }
-    })();
+    if (!optionEnvio || !Object.keys(optionEnvio).length) {
+      return calcularTodos(products, FACTOR, storeId);
+    }
 
-    return () => {
-      cancelled = true;
+    const valores = Object.entries(optionEnvio).flatMap(
+      ([key, value]) => {
+        if (value !== "paqueteexpress") return [];
+
+        const [idProduct] = key.split("-");
+
+        return products
+          .filter((product) => Number(product.idProduct) === Number(idProduct))
+          .map((product) => {
+            const pesoVolumetrico =
+              (product.largo * product.width * product.height) / FACTOR;
+
+            return {
+              idProduct: product.idProduct,
+              pesoVolumetrico:
+                Number(pesoVolumetrico.toFixed(2)) *
+                Number(product.quantity ?? 1),
+            };
+          });
+      },
+    );
+
+    // Si optionEnvio existe pero no tiene paqueteexpress → fallback
+    return valores.length ? valores : calcularTodos(products, FACTOR, storeId);
+  }
+
+  function calcularTodos(products: ProductI[], factor: number, storeId: any) {
+    return products && products.length > 0
+      ? products.map((product) => {
+          const pesoVolumetrico =
+            (product.largo * product.width * product.height) / factor;
+
+          return {
+            idProduct: product.idProduct,
+            storeId: storeId,
+            pesoVolumetrico:
+              Number(pesoVolumetrico.toFixed(2)) *
+              Number(product.quantity ?? 1),
+          };
+        })
+      : [];
+  }
+
+  const tarifasPaqueteExpress = [
+    { max: 5, price: 303 }, // 1 a 5 kg
+    { max: 10, price: 329 }, // 6 a 10 kg
+    { max: 15, price: 396 }, // 11 a 15 kg
+  ];
+
+  function calcularPrecioPorVolumen(volumenCm3: number) {
+    const factorConversion = 5000;
+    const pesoVolumetrico = Math.ceil(volumenCm3 / factorConversion);
+
+    const tarifa = tarifasPaqueteExpress.find((t) => pesoVolumetrico <= t.max);
+
+    return {
+      tarifa,
+      pesoVolumetrico,
+      excede: !tarifa,
     };
-  }, [buyNowProduct, checkoutMode, requestPostPagos]);
+  }
+
+  // const cartItems = dataCartStorege?.length > 0 ? dataCartStorege : dataCart;
+  // const cartItems = dataCart;
+
+  const cartItems = useMemo(() => {
+    const mode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
+    return resolveCheckoutProducts(mode, buyNowProduct, dataCart);
+  }, [checkoutMode, buyNowProduct, dataCart]);
 
   const totalPrice = useMemo(() => {
-    if (checkoutMode === "buy_now" && buyNowProduct != null) {
-      return buyNowSubtotal;
-    }
-    return cartSummary.subtotal;
-  }, [buyNowSubtotal, buyNowProduct, cartSummary.subtotal, checkoutMode]);
+    const total = cartItems
+      ? cartItems
+          .filter((itemF) => itemF.stock != 0)
+          .map((item) => Number(item.price) * item.quantity)
+          .reduce((sum, current) => sum + current, 0)
+      : 0;
+
+    return Math.round((total + Number.EPSILON) * 100) / 100;
+  }, [cartItems]);
 
   const updateURL = (routeProp: string, params: any) => {
     const query = new URLSearchParams({
       page: params.page?.toString() || "1",
       marca: params.marca || "",
-      search: params.search || "",
       order: params.order || "",
       idProduct: params?.idProduct || "",
       name: params?.name || "",
       categoryId: params?.categoryId || "",
+      single: params?.single || "",
     });
 
     if (routeProp.startsWith("/result-search-category")) {
-      router.push(`?${query.toString()}`);
+      const nextQuery = `?${query.toString()}`;
+      if (typeof window !== "undefined" && window.location.search === nextQuery) {
+        return;
+      }
+      router.replace(nextQuery, { scroll: false });
     }
   };
 
   useEffect(() => {
-    const mode =
-      typeof window !== "undefined"
-        ? localStorage.getItem("checkout_mode")
-        : null;
+    const mode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
+    const products = resolveCheckoutProducts(mode, buyNowProduct, dataCart);
+    const signature = products.length ? checkoutProductsSignature(products) : "";
 
-    const hasBuyNow = buyNowProduct != null && mode === "buy_now";
-    const hasCart = dataCart && dataCart.length > 0;
+    setProductsToShow((prev) => {
+      const prevSignature = prev?.length ? checkoutProductsSignature(prev) : "";
+      if (prevSignature === signature) return prev;
+      return products.length ? products : null;
+    });
 
-    if (hasBuyNow) {
-      setProductsToShow([normalizeProductFromApi(buyNowProduct)]);
-      if (checkoutMode !== "buy_now") {
-        setCheckoutMode("buy_now");
-      }
+    if (checkoutMode !== mode) {
+      setCheckoutMode(mode);
       return;
     }
 
-    if (hasCart) {
-      setProductsToShow(normalizeProductsFromApi(dataCart));
-      if (checkoutMode !== "cart") {
-        setCheckoutMode("cart");
-      }
-      return;
-    }
-
-    setProductsToShow([]);
+    persistCheckoutMode(mode);
   }, [buyNowProduct, dataCart, checkoutMode, setCheckoutMode]);
 
   // const returnUrl = useMemo((): string => {
@@ -633,17 +746,43 @@ const useService = () => {
     }
   };
 
-  const handleShare = async (title: string, text: string, url: string) => {
-    try {
-      await navigator.share({
-        title: title,
-        text: text,
-        url: url,
-      });
+  const handleShare = async (url: string) => {
+    const shareData: ShareData = { url };
 
-      console.log("Compartido");
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        if (!navigator.canShare || navigator.canShare(shareData)) {
+          await navigator.share(shareData);
+          return;
+        }
+      }
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === "AbortError") return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setDataModal({
+        title: "Enlace copiado",
+        isOpen: true,
+        message:
+          "El enlace se copió al portapapeles. Pégalo en WhatsApp u otra app para ver la vista previa.",
+        type: "success",
+        showActions: true,
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
     } catch (error) {
       console.error("Error al compartir:", error);
+      setDataModal({
+        title: "No se pudo compartir",
+        isOpen: true,
+        message: "No fue posible compartir ni copiar el enlace.",
+        type: "error",
+        showActions: true,
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
     }
   };
   return {
@@ -659,7 +798,10 @@ const useService = () => {
     Logout,
     handleGetAuth,
     isTokenExpired,
+    tarifasPaqueteExpress,
     totalPrice,
+    calcPesoPaquete,
+    calcularPrecioPorVolumen,
     updateURL,
     productsToShow,
     handleShare,

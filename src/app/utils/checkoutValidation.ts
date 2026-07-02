@@ -1,329 +1,211 @@
 import ProductI from "../interfaces/products/product.interface";
-
-import { CheckoutStep } from "../components/timeline/checkoutSteps";
-
 import {
-
-  CHECKOUT_STORAGE_KEYS,
-
-  resetCheckoutProgressLocal,
-
-  safeParseJson,
-
-  syncCheckoutProductsSnapshot,
-
+  CartLineRef,
+  ProductCheckoutSnapshot,
+  normalizeStoreId,
+  snapshotLineKey,
+  toCartLineRef,
+  toCheckoutSnapshot,
 } from "./checkoutStorage";
 
-import { DataPurchaseEntry } from "./checkoutPurchase";
-import { getSanitizedDataPurchaseFromStorage } from "./checkoutPersistence";
-
-
-
-export type DeliveryValidationIssue = {
-
-  groupKey: string;
-
-  label: string;
-
-  code:
-
-    | "missing_group"
-
-    | "missing_method"
-
-    | "missing_address"
-
-    | "stale_group";
-
-  message: string;
-
-};
-
-
-
-export type ProductSnapshot = {
-
-  id: number;
-
-  quantity: number;
-
+export type DeliveryGroup = {
+  providerId: string;
   storeId: number | null;
-
-  providerId: number | null;
-
 };
 
-type StoredProductSnapshotRaw = {
-  id: number | string;
-  quantity: number | string;
-  storeId?: number | string | null;
-  providerId?: number | string | null;
-};
+export function deliveryGroupKey(group: DeliveryGroup): string {
+  return `${group.storeId ?? "null"}-${group.providerId}`;
+}
 
-function normalizeOptionalId(value: unknown): number | null {
-  if (value == null || value === "" || String(value) === "null") {
-    return null;
+/** Alias alineado con opciones-entrega y borrador del servidor. */
+export function deliveryGroupKeyFromProduct(
+  product: Pick<ProductI, "providerId" | "storeId">,
+): string {
+  return deliveryGroupKey(getDeliveryGroup(product));
+}
+
+export function getDeliveryGroup(
+  product: Pick<ProductI, "providerId" | "storeId">,
+): DeliveryGroup {
+  return {
+    providerId: String(product.providerId ?? ""),
+    storeId: normalizeStoreId(product.storeId),
+  };
+}
+
+export function getUniqueDeliveryGroups(products: ProductI[]): DeliveryGroup[] {
+  const map = new Map<string, DeliveryGroup>();
+  for (const product of products) {
+    const group = getDeliveryGroup(product);
+    map.set(deliveryGroupKey(group), group);
   }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  return Array.from(map.values());
 }
 
-
-
-export function getDataPurchaseFromStorage(): Record<string, DataPurchaseEntry> {
-  return getSanitizedDataPurchaseFromStorage();
-}
-
-
-
-export function normalizeProductsSnapshot(
-
-  products: ProductI[] | null | undefined,
-
-): ProductSnapshot[] {
-
-  return (products || []).map((p) => ({
-
-    id: Number(p.idProduct),
-
-    quantity: Number(p.quantity),
-
-    storeId:
-
-      p.storeId === null ||
-
-      p.storeId === undefined ||
-
-      String(p.storeId) === "null"
-
-        ? null
-
-        : Number(p.storeId),
-
-    providerId:
-
-      p.providerId === null || p.providerId === undefined
-
-        ? null
-
-        : Number(p.providerId),
-
-  }));
-
-}
-
-
-
-/** Normaliza snapshot persistido (puede venir sin providerId de versiones anteriores). */
-export function parseStoredProductsSnapshot(
-  raw: StoredProductSnapshotRaw[] | ProductSnapshot[] | null | undefined,
-): ProductSnapshot[] {
-  if (!raw?.length) return [];
-
-  return raw.map((sp) => ({
-    id: Number(sp.id),
-    quantity: Number(sp.quantity),
-    storeId: normalizeOptionalId(sp.storeId),
-    providerId: normalizeOptionalId(sp.providerId),
-  }));
-}
-
-/** Completa providerId/storeId faltantes en snapshot viejo usando el carrito actual. */
-export function hydrateStoredProductsSnapshot(
-  stored: ProductSnapshot[],
-  current: ProductSnapshot[],
-): ProductSnapshot[] {
-  if (!stored.length) return stored;
-
-  const currentById = new Map(current.map((p) => [p.id, p]));
-
-  return stored.map((sp) => {
-    const match = currentById.get(sp.id);
-    return {
-      ...sp,
-      storeId: sp.storeId ?? match?.storeId ?? null,
-      providerId: sp.providerId ?? match?.providerId ?? null,
+export function snapshotToDeliveryGroups(
+  snapshot: ProductCheckoutSnapshot[],
+): DeliveryGroup[] {
+  const map = new Map<string, DeliveryGroup>();
+  for (const line of snapshot) {
+    const group: DeliveryGroup = {
+      providerId: String(line.providerId ?? ""),
+      storeId: normalizeStoreId(line.storeId),
     };
-  });
-}
-
-function snapshotKey(p: ProductSnapshot): string {
-  return `${p.id}-${p.storeId ?? "null"}`;
-}
-
-export function detectCartSnapshotChanges(
-
-  snapshot: ProductSnapshot[] | null | undefined,
-
-  current: ProductSnapshot[],
-
-): boolean {
-
-  if (!snapshot?.length) return current.length > 0;
-
-
-
-  const snapMap = new Map(snapshot.map((p) => [snapshotKey(p), p]));
-
-  const currentKeys = new Set(current.map((p) => snapshotKey(p)));
-
-
-
-  if (snapshot.some((sp) => !currentKeys.has(snapshotKey(sp)))) {
-
-    return true;
-
+    map.set(deliveryGroupKey(group), group);
   }
+  return Array.from(map.values());
+}
 
+export function hasCartLinesChanged(
+  previous: ProductCheckoutSnapshot[],
+  current: ProductI[],
+): boolean {
+  const prevMap = new Map<string, ProductCheckoutSnapshot>();
+  previous.forEach((p) => prevMap.set(snapshotLineKey(p), p));
 
+  const currentLines = toCheckoutSnapshot(current);
 
-  return current.some((cp) => {
+  if (currentLines.length !== previous.length) return true;
 
-    const prev = snapMap.get(snapshotKey(cp));
-
+  return currentLines.some((line) => {
+    const prev = prevMap.get(snapshotLineKey(line));
     if (!prev) return true;
-
-    return prev.quantity !== cp.quantity;
-
+    return Number(prev.quantity) !== Number(line.quantity);
   });
-
 }
-
-
-
-export function detectNewDeliveryGroups(
-
-  snapshot: ProductSnapshot[] | null | undefined,
-
-  current: ProductSnapshot[],
-
-): boolean {
-
-  const snapGroups = new Set(
-
-    (snapshot || []).map(
-
-      (p) => `${p.storeId ?? "null"}-${p.providerId ?? "null"}`,
-
-    ),
-
-  );
-
-  const currentGroups = new Set(
-
-    current.map(
-
-      (p) => `${p.storeId ?? "null"}-${p.providerId ?? "null"}`,
-
-    ),
-
-  );
-
-
-
-  for (const key of currentGroups) {
-
-    if (!snapGroups.has(key)) {
-
-      return true;
-
-    }
-
-  }
-
-
-
-  return false;
-
-}
-
-
 
 /**
- * Cambio que exige reconfigurar entrega/pago: solo cuando aparece un grupo
- * proveedor+sucursal que no existía al guardar el snapshot de checkout.
- * Eliminar productos o grupos no dispara esta validación.
+ * Requiere reconfigurar entrega cuando el carrito introduce combinaciones
+ * proveedor+sucursal que no existían en el snapshot (p. ej. otro proveedor u otra sucursal).
+ * Si el producto nuevo comparte proveedor y sucursal con los existentes, no aplica.
  */
-export function hasDeliveryRelevantCartChange(
-  snapshot: ProductSnapshot[] | null | undefined,
-  current: ProductSnapshot[],
+export function snapshotToConfiguredGroupKeys(
+  snapshot: ProductCheckoutSnapshot[],
+): Set<string> {
+  return new Set(snapshotToDeliveryGroups(snapshot).map(deliveryGroupKey));
+}
+
+export function parseDeliveryGroupKey(key: string): DeliveryGroup {
+  const separatorIndex = key.indexOf("-");
+  if (separatorIndex < 0) {
+    return { storeId: null, providerId: key };
+  }
+
+  const storePart = key.slice(0, separatorIndex);
+  const providerPart = key.slice(separatorIndex + 1);
+
+  return {
+    storeId:
+      storePart === "null" || storePart === ""
+        ? null
+        : normalizeStoreId(storePart),
+    providerId: providerPart,
+  };
+}
+
+/** Misma sucursal+proveedor aunque la clave venga con formatos distintos (null vs id). */
+export function isGroupCoveredByConfigured(
+  group: DeliveryGroup,
+  configuredKeys: Iterable<string>,
 ): boolean {
-  return detectNewDeliveryGroups(snapshot, current);
+  const configuredList = [...configuredKeys];
+  if (!configuredList.length) return false;
+
+  const groupKey = deliveryGroupKey(group);
+  if (configuredList.includes(groupKey)) return true;
+
+  for (const cfgKey of configuredList) {
+    const cfg = parseDeliveryGroupKey(cfgKey);
+    if (cfg.providerId !== group.providerId) continue;
+
+    const sameStore =
+      cfg.storeId === group.storeId ||
+      (cfg.storeId != null &&
+        group.storeId != null &&
+        Number(cfg.storeId) === Number(group.storeId));
+
+    if (sameStore) return true;
+  }
+
+  // Producto sin sucursal explícita pero el proveedor ya tiene un solo grupo configurado
+  if (group.storeId == null) {
+    const providerConfigs = configuredList
+      .map(parseDeliveryGroupKey)
+      .filter((cfg) => cfg.providerId === group.providerId);
+    if (providerConfigs.length === 1) return true;
+  }
+
+  return false;
 }
 
-export function getDeliveryGroupKeysFromProducts(
-  products: ProductSnapshot[],
-): string[] {
-  return [
-    ...new Set(
-      products.map(
-        (p) => `${p.storeId ?? "null"}-${p.providerId ?? "null"}`,
-      ),
-    ),
-  ];
-}
-
-
-
-export function invalidateDeliveryAfterCartChange(
-
+export function getUnconfiguredDeliveryGroupKeys(
   products: ProductI[],
+  configuredKeys: Iterable<string>,
+): string[] {
+  const configured = [...configuredKeys];
+  if (!products.length || !configured.length) return [];
 
-): void {
+  return getUniqueDeliveryGroups(products)
+    .filter((group) => !isGroupCoveredByConfigured(group, configured))
+    .map(deliveryGroupKey);
+}
 
-  if (typeof window === "undefined") return;
+export function requiresDeliveryReconfiguration(
+  previousSnapshot: ProductCheckoutSnapshot[],
+  currentProducts: ProductI[],
+): boolean {
+  if (!previousSnapshot.length || !currentProducts.length) return false;
 
+  const previousGroups = snapshotToDeliveryGroups(previousSnapshot);
+  const currentGroups = getUniqueDeliveryGroups(currentProducts);
 
+  const previousKeys = new Set(previousGroups.map(deliveryGroupKey));
 
-  resetCheckoutProgressLocal();
+  return currentGroups.some(
+    (group) => !previousKeys.has(deliveryGroupKey(group)),
+  );
+}
 
-  localStorage.setItem(
+export type CheckoutProceedResult = {
+  canProceed: boolean;
+  needsDeliveryWarning: boolean;
+  cartChanged: boolean;
+};
 
-    CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
-
-    String(CheckoutStep.OPCIONES_ENTREGA),
-
+/** Valida si puede avanzar desde confirmar productos hacia opciones de entrega. */
+export function evaluateCheckoutProceed(
+  previousSnapshot: ProductCheckoutSnapshot[],
+  currentProducts: ProductI[],
+): CheckoutProceedResult {
+  const cartChanged = hasCartLinesChanged(previousSnapshot, currentProducts);
+  const needsDeliveryWarning = requiresDeliveryReconfiguration(
+    previousSnapshot,
+    currentProducts,
   );
 
-  syncCheckoutProductsSnapshot(
-
-    products.map((p) => ({
-
-      idProduct: p.idProduct,
-
-      quantity: Number(p.quantity),
-
-      storeId: p.storeId,
-
-      providerId: p.providerId,
-
-    })),
-
-  );
-
+  return {
+    canProceed: true,
+    needsDeliveryWarning,
+    cartChanged,
+  };
 }
 
-
-
-export function getCheckoutStepFromStorage(): CheckoutStep {
-
-  if (typeof window === "undefined") return CheckoutStep.CONFIRMAR_PRODUCTOS;
-
-  const step = Number(localStorage.getItem(CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP));
-
-  return Number.isFinite(step) ? (step as CheckoutStep) : CheckoutStep.CONFIRMAR_PRODUCTOS;
-
+export function normalizeSnapshotFromLegacy(
+  raw: ProductCheckoutSnapshot[] | { id: number; quantity: number; storeId: number | null }[],
+): ProductCheckoutSnapshot[] {
+  return (raw || []).map((item: any) => ({
+    idProduct: item.idProduct ?? item.id,
+    quantity: Number(item.quantity) || 1,
+    storeId: normalizeStoreId(item.storeId),
+    providerId: item.providerId ?? null,
+  }));
 }
 
-
-
-export function isActiveCheckoutBeyondDelivery(): boolean {
-
-  const step = getCheckoutStepFromStorage();
-
-  return step > CheckoutStep.OPCIONES_ENTREGA;
-
+export function productsMatchSnapshot(
+  products: ProductI[],
+  snapshot: ProductCheckoutSnapshot[],
+): boolean {
+  return !hasCartLinesChanged(snapshot, products);
 }
 
-
+export { toCartLineRef, toCheckoutSnapshot };

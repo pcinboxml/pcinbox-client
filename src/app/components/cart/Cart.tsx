@@ -3,510 +3,459 @@
 import "./cart.css";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import ProductI from "@/app/interfaces/products/product.interface";
+import { useEffect, useLayoutEffect, useMemo, useState, RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useCart from "./useCart";
-import { MdAutorenew } from "react-icons/md";
+import type { CartOpenMode } from "./useCart";
 import useCartSync from "@/app/hooks/useCartSync";
+import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import { MdAutorenew } from "react-icons/md";
 import useStorage from "@/app/services/useStorage";
-import { CheckoutStep } from "../timeline/checkoutSteps";
 import {
-  CHECKOUT_STORAGE_KEYS,
-  syncCheckoutProductsSnapshot,
+  findCartLine,
+  resolveCartStoreId,
+  resolveProductMaxStock,
+} from "@/app/utils/cartLineHelpers";
+import {
+  clearCheckoutProgressStorage,
+  setCheckoutStep,
+  syncCheckoutFromProducts,
 } from "@/app/utils/checkoutStorage";
-import ClientPortal from "../UI/ClientPortal/ClientPortal";
+import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
 import Image from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { cartStyles as s } from "./cartStyles";
-
-const DESKTOP_BREAKPOINT = 997;
-const MOBILE_BREAKPOINT = 640;
-const CART_ANCHOR_GAP_PX = 8;
-const CART_PANEL_WIDTH_PX = 520;
-
-type CartAnchorPosition = {
-  top: number;
-  right: number;
-  width: number;
-};
 
 export const Cart = () => {
-  return (
-    <img src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />
-  );
+  return <img src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
 };
 
-function useViewport() {
-  const [width, setWidth] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 1200,
-  );
-
-  useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  return {
-    width,
-    isDesktop: width >= DESKTOP_BREAKPOINT,
-    isMobile: width <= MOBILE_BREAKPOINT,
-  };
-}
-
-function useCartAnchorPosition(isOpen: boolean, panelWidth: number) {
-  const [anchor, setAnchor] = useState<CartAnchorPosition | null>(null);
-
-  const updateAnchor = useCallback(() => {
-    if (typeof window === "undefined" || window.innerWidth < DESKTOP_BREAKPOINT) {
-      setAnchor(null);
-      return;
-    }
-
-    const anchorEl = document.querySelector<HTMLElement>(".cart-icon-anchor");
-    if (!anchorEl) {
-      setAnchor(null);
-      return;
-    }
-
-    const width = Math.min(panelWidth, window.innerWidth - 24);
-    const rect = anchorEl.getBoundingClientRect();
-    let right = Math.round(window.innerWidth - rect.right);
-    right = Math.max(12, Math.min(right, window.innerWidth - width - 12));
-
-    setAnchor({
-      top: Math.round(rect.bottom + CART_ANCHOR_GAP_PX),
-      right,
-      width,
-    });
-  }, [panelWidth]);
-
-  useLayoutEffect(() => {
-    if (!isOpen) {
-      setAnchor(null);
-      return;
-    }
-
-    updateAnchor();
-    window.addEventListener("resize", updateAnchor);
-    window.addEventListener("scroll", updateAnchor, true);
-
-    return () => {
-      window.removeEventListener("resize", updateAnchor);
-      window.removeEventListener("scroll", updateAnchor, true);
-    };
-  }, [isOpen, updateAnchor]);
-
-  return anchor;
-}
-
-export const ModalCart = () => {
-  const { dataCart, cartSummary, hasToken } = useTheContext();
-  const { syncCartLineQuantity } = useCartSync();
-  const [updatingQtyKey, setUpdatingQtyKey] = useState<string | null>(null);
+export const ModalCart = ({
+  onMouseLeaveCart,
+  closeCartNow,
+  showDivCart,
+  cartOpenMode,
+  anchorRef,
+  cancelCloseCart,
+}: {
+  onMouseLeaveCart: () => void;
+  closeCartNow: () => void;
+  showDivCart: boolean;
+  cartOpenMode: CartOpenMode;
+  anchorRef?: RefObject<HTMLElement | null>;
+  cancelCloseCart?: () => void;
+}) => {
+  const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
+  const [bridgeStyle, setBridgeStyle] = useState<React.CSSProperties>({});
+  const [isMobile, setIsMobile] = useState(false);
+  const [isAnchoredDesktop, setIsAnchoredDesktop] = useState(false);
+  const [runCheckoutSync, setRunCheckoutSync] = useState(false);
+  const { dataCart, setDataCart, buyNowProduct, hasToken, setDataNotification } =
+    useTheContext();
   const {
-    resetCheckoutProgress,
-    activateCartCheckout,
+    dataCartStorege,
+    handleRemoveStorageDataCart,
+    handleWriteStorageDataCart,
   } = useStorage();
-  const { formatCurrency, onRouterLink, totalPrice } = useService();
+  const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
+    useService();
   const {
     handleRemoveItemCart,
     handleConfirmEmptyCart,
     loadingRmAllCart,
-    closeCart,
-    showDivCart,
-    cartInteractionMode,
-    onMouseEnterCart,
-    onMouseLeaveCart,
   } = useCart();
+  const { syncCartLineQuantity } = useCartSync();
+  const { enterCartCheckout } = useCheckoutSession();
+  const [updatingQtyKey, setUpdatingQtyKey] = useState<string | null>(null);
 
-  const { isDesktop, isMobile } = useViewport();
-  const anchorPosition = useCartAnchorPosition(showDivCart, CART_PANEL_WIDTH_PX);
+  const itemCount = useMemo(
+    () =>
+      dataCart?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) ?? 0,
+    [dataCart],
+  );
 
-  const itemCount = cartSummary.itemCount;
+  useLayoutEffect(() => {
+    if (!showDivCart || typeof window === "undefined") return;
+
+    const updateLayout = () => {
+      const mobile = window.innerWidth <= 640;
+      setIsMobile(mobile);
+
+      if (mobile || !anchorRef?.current) {
+        setIsAnchoredDesktop(false);
+        setPanelStyle({});
+        setBridgeStyle({});
+        return;
+      }
+
+      const rect = anchorRef.current.getBoundingClientRect();
+      const viewportPad = 12;
+      const gap = 8;
+      const panelWidth = Math.min(560, window.innerWidth - viewportPad * 2);
+
+      let left = rect.right - panelWidth;
+      left = Math.max(
+        viewportPad,
+        Math.min(left, window.innerWidth - panelWidth - viewportPad),
+      );
+
+      const top = rect.bottom + gap;
+      const availableHeight = window.innerHeight - top - viewportPad;
+      const maxHeight = Math.min(520, availableHeight);
+      const minHeight = Math.min(380, maxHeight);
+
+      const bridgeLeft = Math.min(rect.left, left);
+      const bridgeRight = Math.max(rect.right, left + panelWidth);
+
+      setIsAnchoredDesktop(true);
+      setPanelStyle({
+        top,
+        left,
+        width: panelWidth,
+        minHeight,
+        maxHeight,
+      });
+      setBridgeStyle({
+        top: Math.max(0, rect.bottom - 2),
+        left: bridgeLeft,
+        width: bridgeRight - bridgeLeft,
+        height: gap + 4,
+      });
+    };
+
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    window.addEventListener("scroll", updateLayout, true);
+
+    return () => {
+      window.removeEventListener("resize", updateLayout);
+      window.removeEventListener("scroll", updateLayout, true);
+    };
+  }, [showDivCart, anchorRef]);
 
   useEffect(() => {
     if (!showDivCart || typeof document === "undefined") return;
 
-    const previousOverflow = document.body.style.overflow;
-    if (cartInteractionMode === "click") {
-      document.body.style.overflow = "hidden";
-    }
-
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeCart();
+      if (event.key === "Escape") closeCartNow();
     };
 
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [showDivCart, cartInteractionMode, closeCart]);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showDivCart, onMouseLeaveCart, closeCartNow]);
+
+  const keepCartOpen = () => {
+    cancelCloseCart?.();
+  };
+
+  const scheduleCartClose = () => {
+    onMouseLeaveCart();
+  };
+
+  useEffect(() => {
+    if (!runCheckoutSync) return;
+    syncCheckoutFromProducts(buyNowProduct, dataCart ?? [], productsToShow);
+    setRunCheckoutSync(false);
+  }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
 
   const getItemQuantity = (product: ProductI) => {
-    const item = dataCart?.find(
-      (entry) =>
-        String(entry.idProduct) === String(product.idProduct) &&
-        String(entry.storeId ?? "") === String(product.storeId ?? ""),
+    const itemStorage = dataCartStorege?.find(
+      (item) =>
+        String(item.idProduct) === String(product.idProduct) &&
+        String(item.storeId ?? "") === String(product.storeId ?? ""),
     );
-    return item?.quantity ?? 1;
+    if (itemStorage) return Number(itemStorage.quantity);
+
+    const itemCart = dataCart?.find(
+      (item) =>
+        String(item.idProduct) === String(product.idProduct) &&
+        String(item.storeId ?? "") === String(product.storeId ?? ""),
+    );
+    return Number(itemCart?.quantity ?? 1);
   };
 
   const updateQuantity = async (product: ProductI, delta: number) => {
-    const lineKey = `${product.idProduct}-${product.storeId ?? ""}`;
+    const storeId = resolveCartStoreId(product);
+    const cartProduct = { ...product, storeId: storeId ?? undefined };
+    const lineKey = `${cartProduct.idProduct}-${storeId ?? ""}`;
     if (updatingQtyKey === lineKey) return;
 
-    const currentItem = dataCart.find(
-      (entry) =>
-        String(entry.idProduct) === String(product.idProduct) &&
-        String(entry.storeId ?? "") === String(product.storeId ?? ""),
-    );
+    const currentItem = findCartLine(dataCart, cartProduct);
     if (!currentItem) return;
 
     const stockByStore =
-      product?.product_stock?.find(
-        (branch) => branch?.branchId === product?.storeId,
-      )?.stock ?? Number(product?.stock ?? 0);
+      cartProduct?.product_stock?.find(
+        (branch) => Number(branch?.branchId) === Number(storeId),
+      )?.stock ?? Number(cartProduct?.stock ?? 0);
 
     const maxStock =
       Number(currentItem.providerId) !== 1
-        ? stockByStore
+        ? Number(stockByStore)
         : Number(currentItem.stock);
     const nextQty = Math.max(
       1,
       Math.min(maxStock, Number(currentItem.quantity) + delta),
     );
 
-    if (nextQty === Number(currentItem.quantity)) return;
-
-    if (!hasToken) return;
-
-    setUpdatingQtyKey(lineKey);
-    try {
-      await syncCartLineQuantity(product, nextQty);
-    } finally {
-      setUpdatingQtyKey(null);
+    if (nextQty === Number(currentItem.quantity)) {
+      if (delta > 0) {
+        setDataNotification({
+          open: true,
+          type: "info",
+          message: `Máximo disponible: ${maxStock} unidad${maxStock === 1 ? "" : "es"}`,
+          handleClose: () =>
+            setDataNotification((prev) => ({ ...prev, open: false })),
+        });
+      }
+      return;
     }
-  };
 
-  const proceedToCheckout = () => {
-    activateCartCheckout();
-    resetCheckoutProgress();
-    localStorage.setItem(
-      CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
-      String(CheckoutStep.CONFIRMAR_PRODUCTOS),
-    );
-    syncCheckoutProductsSnapshot(
-      dataCart.map((p) => ({
-        idProduct: p.idProduct,
-        quantity: Number(p.quantity),
-        storeId: p.storeId,
-        providerId: p.providerId ?? null,
-      })),
-    );
-    onRouterLink("/confirma-productos");
-    closeCart();
-  };
+    if (hasToken) {
+      setUpdatingQtyKey(lineKey);
+      try {
+        await syncCartLineQuantity(cartProduct, nextQty);
+      } finally {
+        setUpdatingQtyKey(null);
+      }
+      return;
+    }
 
-  const handleBackdropClick = () => {
-    if (cartInteractionMode === "click") closeCart();
-  };
+    const updateItems = dataCart.map((item) => {
+      const matches =
+        String(item.idProduct) === String(product.idProduct) &&
+        String(item.storeId ?? "") === String(product.storeId ?? "");
+      if (!matches) return item;
+      return { ...item, quantity: nextQty };
+    });
 
-  const panelStyle: React.CSSProperties = {
-    ...s.panel,
-    ...(anchorPosition
-      ? {
-          position: "fixed",
-          top: anchorPosition.top,
-          right: anchorPosition.right,
-          width: anchorPosition.width,
-          borderRadius: "12px",
-        }
-      : isMobile
-        ? {
-            position: "fixed",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            width: "100%",
-            borderRadius: "16px 16px 0 0",
-            maxHeight: "92vh",
-          }
-        : {
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "min(520px, calc(100vw - 32px))",
-            borderRadius: "14px",
-            maxHeight: "85vh",
-          }),
+    setDataCart(updateItems);
+    handleWriteStorageDataCart(updateItems);
   };
 
   if (!showDivCart) return null;
 
-  return (
-    <ClientPortal>
+  const backdropClickable = isMobile || cartOpenMode === "click";
+
+  const modal = (
+    <>
       <div
-        className="cart-modal-backdrop"
+        className={`cart-modal-backdrop ${backdropClickable ? "cart-modal-backdrop--clickable" : ""}`}
         role="presentation"
-        onClick={handleBackdropClick}
-        onMouseEnter={
-          cartInteractionMode === "hover" ? onMouseEnterCart : undefined
-        }
-        onMouseLeave={
-          cartInteractionMode === "hover" ? onMouseLeaveCart : undefined
-        }
-      >
+        onClick={backdropClickable ? closeCartNow : undefined}
+      />
+      {isAnchoredDesktop && (
         <div
-          className="cart-modal-panel"
-          style={panelStyle}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mi carrito"
-          onClick={(e) => e.stopPropagation()}
-          onMouseEnter={
-            cartInteractionMode === "hover" ? onMouseEnterCart : undefined
-          }
-          onMouseLeave={
-            cartInteractionMode === "hover" ? onMouseLeaveCart : undefined
-          }
-        >
-          {/* Header */}
-          <header style={s.header}>
-            <div style={s.headerTitleWrap}>
-              <ShoppingCart size={24} color="#bb3d4b" />
-              <div>
-                <h5 style={s.headerTitle}>Mi carrito</h5>
-                {itemCount > 0 ? (
-                  <p style={s.headerSubtitle}>
-                    {itemCount} producto{itemCount !== 1 ? "s" : ""}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div style={s.headerActions}>
-              {dataCart && dataCart.length > 0 ? (
-                <button
-                  type="button"
-                  style={{
-                    ...s.btnEmpty,
-                    opacity: loadingRmAllCart ? 0.6 : 1,
-                    cursor: loadingRmAllCart ? "not-allowed" : "pointer",
-                  }}
-                  disabled={loadingRmAllCart}
-                  onClick={() => handleConfirmEmptyCart(dataCart, closeCart)}
-                  aria-label="Vaciar carrito"
-                >
-                  {loadingRmAllCart ? (
-                    <MdAutorenew size={18} className="the-spinner" />
-                  ) : (
-                    <Trash2 size={16} />
-                  )}
-                  {!isMobile ? <span>Vaciar todo</span> : null}
-                </button>
-              ) : null}
-
-              <button
-                type="button"
-                className="cart-modal-close-btn"
-                style={s.btnClose}
-                onClick={closeCart}
-                aria-label="Cerrar carrito"
-              >
-                <X size={20} />
-              </button>
-            </div>
-          </header>
-
-          {/* Body */}
-          <div
-            style={{
-              ...s.body,
-              maxHeight: isMobile ? "50vh" : isDesktop ? "380px" : "420px",
-            }}
+          className="cart-modal-bridge"
+          style={bridgeStyle}
+          aria-hidden
+          onMouseEnter={keepCartOpen}
+          onMouseLeave={scheduleCartClose}
+        />
+      )}
+      <div
+        className={`cart-modal-panel ${isMobile ? "cart-modal-panel--mobile" : ""} ${isAnchoredDesktop ? "cart-modal-panel--anchored" : ""}`}
+        style={isAnchoredDesktop ? panelStyle : undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mi carrito"
+        onClick={(e) => e.stopPropagation()}
+        onMouseEnter={keepCartOpen}
+        onMouseLeave={scheduleCartClose}
+      >
+        <header className="cart-modal-header">
+          <div>
+            <h5 className="cart-modal-title">Mi carrito</h5>
+            {itemCount > 0 ? (
+              <p className="cart-modal-subtitle">
+                {itemCount} producto{itemCount !== 1 ? "s" : ""}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="cart-modal-close"
+            onClick={closeCartNow}
+            aria-label="Cerrar carrito"
           >
-            {!dataCart?.length ? (
-              <div style={s.emptyState}>
-                <ShoppingCart
-                  size={64}
-                  color="#d1d5db"
-                  style={{ margin: "0 auto", display: "block" }}
-                />
-                <p style={s.emptyText}>Tu carrito está vacío</p>
-              </div>
-            ) : (
-              <div style={s.itemsList}>
-                {dataCart.map((product: ProductI) => {
-                  if (product.stock == 0) return null;
+            <X size={20} />
+          </button>
+        </header>
 
-                  const qty = getItemQuantity(product);
-                  const stockByStore =
-                    product?.product_stock?.find(
-                      (branch) => branch?.branchId == product?.storeId,
-                    )?.stock ?? product?.stock ?? 0;
+        {dataCart && dataCart.length > 0 ? (
+          <div className="cart-empty-btn-wrap">
+            <button
+              type="button"
+              className="cart-empty-btn"
+              disabled={loadingRmAllCart}
+              onClick={() => {
+                handleConfirmEmptyCart(dataCart, () => {
+                  handleRemoveStorageDataCart();
+                  clearCheckoutProgressStorage();
+                  setCheckoutStep(null);
+                  setRunCheckoutSync(true);
+                  closeCartNow();
+                });
+              }}
+            >
+              {loadingRmAllCart ? (
+                <MdAutorenew size={18} className="the-spinner" />
+              ) : (
+                <>
+                  Vaciar todo
+                  <Trash2 size={16} />
+                </>
+              )}
+            </button>
+          </div>
+        ) : null}
 
-                  const imageSrc =
-                    (product as any).image_url?.[0] ||
-                    (product as any).imageUrl?.[0];
+        <div className="cart-modal-body contentCart">
+          {!dataCart?.length ? (
+            <div className="cart-empty-state">
+              <ShoppingCart
+                size={64}
+                color="#d1d5db"
+                style={{ margin: "0 auto", display: "block" }}
+              />
+              <p className="cart-empty-title">Tu carrito está vacío</p>
+            </div>
+          ) : (
+            <div className="cart-items-list">
+              {dataCart.map((product: ProductI) => {
+                if (product.stock == 0) return null;
 
-                  return (
-                    <article
-                      key={`${product.idProduct}-${product.storeId}`}
-                      style={{
-                        ...s.itemCard,
-                        ...(isMobile
-                          ? { flexDirection: "column" as const }
-                          : {}),
-                      }}
-                    >
-                      {imageSrc ? (
-                        <Image
-                          src={imageSrc}
-                          loading="lazy"
-                          alt={product.name || "Producto"}
-                          width={88}
-                          height={88}
-                          style={{
-                            ...s.itemImage,
-                            ...(isMobile
-                              ? { width: "100%", height: "140px" }
-                              : {}),
-                          }}
-                          onClick={() => {
-                            onRouterLink(
-                              `/detailsProduct/${product.idProduct}`,
-                            );
-                            closeCart();
-                          }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            ...s.itemImagePlaceholder,
-                            ...(isMobile
-                              ? { width: "100%", height: "140px" }
-                              : {}),
-                          }}
-                        />
-                      )}
+                const qty = getItemQuantity(product);
+                const stockByStore =
+                  product?.product_stock?.find(
+                    (branch) => branch?.branchId == product?.storeId,
+                  )?.stock ?? product?.stock ?? 0;
+                const imageSrc =
+                  (product as any).image_url?.[0] ||
+                  (product as any).imageUrl?.[0];
 
-                      <div style={s.itemInfo}>
-                        <h3 style={s.itemName}>{product.name}</h3>
-                        <p style={s.itemMeta}>
-                          Disponibles: {stockByStore} piezas
-                        </p>
-                        <p style={s.itemMeta}>SKU: {product.sku}</p>
+                return (
+                  <article
+                    key={`${product.idProduct}-${product.storeId}`}
+                    className="cart-item-card"
+                  >
+                    {imageSrc ? (
+                      <Image
+                        src={imageSrc}
+                        loading="lazy"
+                        alt={product.name || "Producto"}
+                        width={64}
+                        height={64}
+                        className="cart-item-image"
+                        onClick={() => {
+                          onRouterLink(`/detailsProduct/${product.idProduct}`);
+                          closeCartNow();
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="cart-item-image"
+                        style={{ background: "#e5e7eb" }}
+                      />
+                    )}
 
-                        <div style={s.itemControlsRow}>
-                          <div style={s.qtyControl}>
-                            <button
-                              type="button"
-                              style={s.qtyBtn}
-                              onClick={() => updateQuantity(product, -1)}
-                              aria-label="Disminuir cantidad"
-                            >
-                              <Minus size={16} />
-                            </button>
-                            <span style={s.qtyValue}>{qty}</span>
-                            <button
-                              type="button"
-                              style={{
-                                ...s.qtyBtn,
-                                opacity:
-                                  Number(product?.providerId) !== 1
-                                    ? qty >= Number(stockByStore)
-                                      ? 0.4
-                                      : 1
-                                    : qty >= Number(product?.stock)
-                                      ? 0.4
-                                      : 1,
-                                cursor:
-                                  Number(product?.providerId) !== 1
-                                    ? qty >= Number(stockByStore)
-                                      ? "not-allowed"
-                                      : "pointer"
-                                    : qty >= Number(product?.stock)
-                                      ? "not-allowed"
-                                      : "pointer",
-                              }}
-                              disabled={
-                                Number(product?.providerId) !== 1
-                                  ? qty >= Number(stockByStore)
-                                  : qty >= Number(product?.stock)
-                              }
-                              onClick={() => updateQuantity(product, 1)}
-                              aria-label="Aumentar cantidad"
-                            >
-                              <Plus size={16} />
-                            </button>
-                          </div>
+                    <div className="cart-item-body">
+                      <h3 className="cart-item-name">{product.name}</h3>
+                      <p className="cart-item-meta">
+                        Disponibles: {stockByStore} piezas · SKU: {product.sku}
+                      </p>
+                      <p className="cart-item-unit-price">
+                        {formatCurrency(Number(product.price))} c/u
+                      </p>
 
-                          <div style={s.priceRow}>
-                            <p style={s.itemPrice}>
-                              {formatCurrency(
-                                Number(product.price) * Number(qty),
-                              )}
-                            </p>
-                            <button
-                              type="button"
-                              style={s.btnRemoveItem}
-                              onClick={() =>
-                                handleRemoveItemCart(
-                                  dataCart,
-                                  product,
-                                  closeCart,
-                                )
-                              }
-                              aria-label="Eliminar producto"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
+                      <div className="cart-item-footer">
+                        <div className="cart-qty-control">
+                          <button
+                            type="button"
+                            className="cart-qty-btn"
+                            onClick={() => updateQuantity(product, -1)}
+                            aria-label="Disminuir cantidad"
+                          >
+                            <Minus size={16} />
+                          </button>
+                          <span className="cart-qty-value">{qty}</span>
+                          <button
+                            type="button"
+                            className="cart-qty-btn"
+                            disabled={
+                              Number(product?.providerId) !== 1
+                                ? qty >= Number(stockByStore)
+                                : qty >= Number(product?.stock)
+                            }
+                            onClick={() => updateQuantity(product, 1)}
+                            aria-label="Aumentar cantidad"
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+
+                        <div className="cart-item-price-row">
+                          <p className="cart-item-total">
+                            {formatCurrency(Number(product.price) * qty)}
+                          </p>
+                          <button
+                            type="button"
+                            className="cart-remove-btn"
+                            onClick={() =>
+                              handleRemoveItemCart(
+                                dataCart,
+                                product,
+                                closeCartNow,
+                              )
+                            }
+                            aria-label="Eliminar producto"
+                          >
+                            <Trash2 size={16} />
+                          </button>
                         </div>
                       </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Footer */}
-          {dataCart && dataCart.length > 0 && (
-            <footer style={s.footer}>
-              <div style={s.subtotalRow}>
-                <span>Subtotal:</span>
-                <span>{formatCurrency(Number(totalPrice))}</span>
-              </div>
-
-              <div
-                style={{
-                  ...s.footerActions,
-                  flexDirection: isMobile ? "column" : "row",
-                }}
-              >
-                <button
-                  type="button"
-                  style={s.btnSecondary}
-                  onClick={closeCart}
-                >
-                  Seguir comprando
-                </button>
-                <button
-                  type="button"
-                  style={s.btnPrimary}
-                  onClick={proceedToCheckout}
-                >
-                  Proceder al pago
-                </button>
-              </div>
-            </footer>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
+
+        {dataCart && dataCart.length > 0 && (
+          <footer className="cart-modal-footer">
+            <div className="cart-subtotal-row">
+              <span className="cart-subtotal-label">Subtotal</span>
+              <span className="cart-subtotal-value">
+                {formatCurrency(Number(totalPrice))}
+              </span>
+            </div>
+            <div className="cart-footer-actions">
+              <button
+                type="button"
+                className="cart-btn-secondary"
+                onClick={closeCartNow}
+              >
+                Seguir comprando
+              </button>
+              <button
+                type="button"
+                className="cart-btn-primary"
+                onClick={() => {
+                  enterCartCheckout(dataCart ?? []);
+                  onRouterLink("/confirma-productos");
+                  closeCartNow();
+                }}
+              >
+                Proceder al pago
+              </button>
+            </div>
+          </footer>
+        )}
       </div>
-    </ClientPortal>
+    </>
   );
+
+  if (typeof document === "undefined") return modal;
+
+  return createPortal(modal, document.body);
 };

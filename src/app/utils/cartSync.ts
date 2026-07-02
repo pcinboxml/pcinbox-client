@@ -1,73 +1,112 @@
 import ProductI from "../interfaces/products/product.interface";
-import { CartSummary, EMPTY_CART_SUMMARY, parseCartSummary } from "./cartSummary";
-import { CHECKOUT_STORAGE_KEYS, safeParseJson } from "./checkoutStorage";
-import type { CartLineRef } from "./checkoutSanitize";
-import { normalizeProductsFromApi } from "./jsonSafe";
 
-export function applyServerCartPayload(
-  payload: unknown,
-  setDataCart: (items: ProductI[]) => void,
-  setCartSummary: (summary: CartSummary) => void,
-): ProductI[] {
-  const items = normalizeProductsFromApi(
-    Array.isArray((payload as { data?: unknown })?.data)
-      ? ((payload as { data: ProductI[] }).data ?? [])
-      : [],
-  );
+import {
 
-  setDataCart(items);
-  setCartSummary(parseCartSummary(payload));
+  CHECKOUT_STORAGE_KEYS,
 
-  // Con sesión activa el carrito vive en el servidor — no replicar refs en localStorage
-  // (evita re-merge en cada refresh vía addProductFromStorage).
+  CartLineRef,
 
-  return items;
+  clearCartLineRefs,
+
+  readCartLineRefs,
+
+  writeCartLineRefs,
+
+} from "./checkoutStorage";
+
+import { hasAuthToken } from "./authStorage";
+
+
+
+export const CART_STORAGE_KEY = CHECKOUT_STORAGE_KEYS.cart;
+
+export const LEGACY_CART_STORAGE_KEY = CHECKOUT_STORAGE_KEYS.legacyCart;
+
+
+
+export function getCartLineKey(product: Pick<ProductI, "idProduct" | "storeId">) {
+
+  return `${product.idProduct}-${product.storeId ?? ""}`;
+
 }
 
-/** Limpia refs locales de carrito (mirror obsoleto + legacy guest). */
-export function clearLocalCartRefs(): void {
-  localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART);
-  localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+
+
+export function getCartOwnerUserId(): string | null {
+  if (typeof window === "undefined") return null;
+  const owner = localStorage.getItem(CHECKOUT_STORAGE_KEYS.cartOwner);
+  return owner && owner !== "null" ? owner : null;
 }
 
-/**
- * Solo refs pendientes de merge único (carrito guest pre-login).
- * NO lee dataCartStorage — ese mirror ya no debe re-fusionarse con el servidor.
- */
-export function readPendingLocalCartRefs(): CartLineRef[] {
-  if (typeof window === "undefined") return [];
-
-  const legacy = localStorage.getItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
-  if (!legacy) return [];
-
-  const parsed = safeParseJson<unknown>(legacy, []);
-  if (!Array.isArray(parsed) || parsed.length === 0) return [];
-
-  return parsed
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const row = item as Record<string, unknown>;
-      const idProduct = row.idProduct;
-      if (idProduct == null || idProduct === "") return null;
-
-      return {
-        idProduct: String(idProduct),
-        quantity: Number(row.quantity) || 1,
-        storeId:
-          row.storeId == null || row.storeId === "" || row.storeId === "null"
-            ? null
-            : Number(row.storeId),
-        providerId:
-          row.providerId != null ? String(row.providerId) : null,
-      } satisfies CartLineRef;
-    })
-    .filter(Boolean) as CartLineRef[];
+export function setCartOwnerUserId(userId: string | null) {
+  if (typeof window === "undefined") return;
+  if (userId) {
+    localStorage.setItem(CHECKOUT_STORAGE_KEYS.cartOwner, String(userId));
+  } else {
+    localStorage.removeItem(CHECKOUT_STORAGE_KEYS.cartOwner);
+  }
 }
 
-export function clearPendingLocalCartRefs(): void {
-  localStorage.removeItem(CHECKOUT_STORAGE_KEYS.DATA_CART_LEGACY);
+export function clearCartOwnerUserId() {
+  setCartOwnerUserId(null);
 }
 
-export function resetCartSummary(setCartSummary: (s: CartSummary) => void) {
-  setCartSummary(EMPTY_CART_SUMMARY);
+/** Devuelve refs mínimas persistidas (no ProductI completos). */
+
+export function readLocalCartStorage(): CartLineRef[] {
+  return readCartLineRefs();
 }
+
+/** Solo devuelve carrito local de invitado (sin dueño). Nunca fusiona carrito de otra cuenta. */
+export function readLocalCartStorageForMerge(): CartLineRef[] {
+  const refs = readCartLineRefs();
+  if (!refs.length) return [];
+  if (getCartOwnerUserId()) return [];
+  return refs;
+}
+
+export function discardStaleLocalCartIfNotMergeable() {
+  const refs = readCartLineRefs();
+  if (!refs.length) return;
+  if (readLocalCartStorageForMerge().length === 0) {
+    clearLocalCartStorage();
+  }
+}
+
+
+
+export function writeLocalCartRefs(refs: CartLineRef[]) {
+
+  writeCartLineRefs(refs);
+
+}
+
+
+
+/** Persiste solo refs mínimas derivadas del carrito en memoria. */
+
+export function writeLocalCartStorageFromProducts(items: ProductI[]) {
+  if (typeof window === "undefined") return;
+  if (hasAuthToken()) return;
+
+  const refs: CartLineRef[] = items.map((item) => ({
+    idProduct: item.idProduct,
+    quantity: Number(item.quantity) || 1,
+    storeId: item.storeId ?? null,
+    providerId: item.providerId ?? null,
+  }));
+
+  writeCartLineRefs(refs);
+  clearCartOwnerUserId();
+}
+
+export function clearLocalCartStorage() {
+  clearCartLineRefs();
+  clearCartOwnerUserId();
+}
+
+
+
+export { hasAuthToken };
+
+

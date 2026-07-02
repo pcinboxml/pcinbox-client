@@ -6,7 +6,9 @@ const useSidebarMiCuenta = () => {
   const pathname = usePathname();
 
   const isRouteActive = (href: string) => {
-    return pathname == href ? [styles.activeA, styles.activeLi] : ["", ""];
+    const active =
+      pathname === href || pathname.startsWith(`${href}/`);
+    return active ? [styles.activeA, styles.activeLi] : ["", ""];
   };
 
   return {

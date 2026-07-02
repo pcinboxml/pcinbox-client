@@ -2,8 +2,9 @@
 
 import { SalesByUserI } from "@/app/interfaces/compras/salesByUser.interface";
 import useService from "../../services/useService";
-import { useState, useEffect } from "react";
-import { Carousel } from "react-responsive-carousel";
+import useShipmentStatusSocket from "../../hooks/useShipmentStatusSocket";
+import { applyShipmentStatusToOrderDetail } from "../../utils/shipmentStatusUpdates";
+import { useState, useEffect, useCallback } from "react";
 
 const useDetallesPedido = () => {
   const { formatCurrency, requestPost, onRouterLink } = useService();
@@ -11,10 +12,9 @@ const useDetallesPedido = () => {
   const [isSmallScreen, setIsSmallScreen] = useState(false);
 
   const [dataSalesByUser, setDataSalesByUser] = useState<SalesByUserI | null>(
-    null,
+    null
   );
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const match = window.matchMedia("(max-width: 1550px)");
@@ -170,71 +170,36 @@ const useDetallesPedido = () => {
 
   const handleGetSalesByUser = async (idOrder: any) => {
     setLoading(true);
-    setErrorMsg("");
-
     try {
       const resp = await requestPost(
         { idOrder: idOrder },
-        "/sales/getSalesByUser",
+        "/sales/getSalesByUser"
       );
       if (resp.status == 200) {
-        const order = resp?.data?.data?.data;
-        if (order && order.idOrder) {
-          setDataSalesByUser(order);
-        } else {
-          setDataSalesByUser(null);
-          setErrorMsg("Pedido no encontrado.");
-        }
-
-        // let dataRow = data.data.data.map((item: any) => {
-        //   return {
-        //     id: item.idOrder,
-        //     img: item.image_url,
-        //     description: item.description,
-        //     quantity: Number(item.quantity),
-        //     unitPrice: Number(item.price),
-        //     totalPrice: Number(item.totalAmount),
-        //     createdAt: item.createdAt,
-        //     pay_method: item.pay_method,
-        //     status: item.status,
-        //     updatedAt: item.updatedAt,
-        //   };
-        // });
-
-        // const grouped: any = Object.values(
-        //   dataRow.reduce((acc: any, item: any) => {
-        //     if (!acc[item.id]) {
-        //       // Clonar el item para no modificar el original
-        //       acc[item.id] = { ...item };
-        //     } else {
-        //       // Sumar quantity
-        //       acc[item.id].quantity += item.quantity;
-
-        //       // (Opcional) combinar arrays de imágenes sin duplicar
-        //       acc[item.id].img = Array.from(
-        //         new Set([...acc[item.id].img, ...item.img])
-        //       );
-        //     }
-        //     return acc;
-        //   }, {})
-        // );
-
-        // setRows(grouped);
+        const data = resp.data;
+        setDataSalesByUser(data.data.data);
       } else {
         setDataSalesByUser(null);
-        setErrorMsg("No se pudo cargar el pedido.");
       }
-    } catch {
+    } catch (error) {
       setDataSalesByUser(null);
-      setErrorMsg("Error al cargar el detalle del pedido.");
     } finally {
       setLoading(false);
     }
   };
+
+  const handleShipmentStatusChange = useCallback(
+    (data: { idShipment: number; idOrder: number; status: string }) => {
+      setDataSalesByUser((prev) => applyShipmentStatusToOrderDetail(prev, data));
+    },
+    [],
+  );
+
+  useShipmentStatusSocket(handleShipmentStatusChange);
+
   return {
     dataSalesByUser,
     loading,
-    errorMsg,
     handleGetSalesByUser,
   };
 };

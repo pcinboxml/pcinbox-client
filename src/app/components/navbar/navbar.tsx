@@ -13,20 +13,24 @@ import {
 } from "react-icons/md";
 import useNavbar from "./useNavbar";
 import useService from "@/app/services/useService";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
 import { FcGoogle } from "react-icons/fc";
-import { Cart } from "../cart/Cart";
+import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
-import usePerfil from "@/app/perfil/usePerfil";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import { usePathname } from "next/navigation";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
-import Backdrop from "../UI/Backdrop/Backdrop";
+import { getAuthProfile, getAuthUserId, isAuthGoogle, setAuthSession } from "@/app/utils/authStorage";
+import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import {
+  ACCOUNT_LOGOUT_LABEL,
+  ACCOUNT_NAV_LINKS,
+} from "@/app/utils/accountNavLinks";
 
 const Navbar = () => {
   const {
@@ -68,13 +72,22 @@ const Navbar = () => {
     dataFavorites,
     socketPagos,
     dataCategories,
-    cartSummary,
   } = useTheContext();
-  const totalItems = cartSummary.itemCount;
-  const { onMouseEnterCart, onMouseLeaveCart, openCart } = useCart();
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const { onMouseEnterCart, onMouseLeaveCart, closeCartNow, showDivCart, cartOpenMode, cancelCloseCart, toggleCart } = useCart();
+  const cartAnchorRef = useRef<HTMLDivElement>(null);
   const { totalPrice } = useService();
   const { data: session, status } = useSession();
-  const { getPhotoUser } = usePerfil();
+  const authProfile = useMemo(() => getAuthProfile(), [hasToken, status]);
+  const profilePhotoUrl = useMemo(
+    () =>
+      resolveProfilePhotoUrl(rutaImgPerfil, {
+        googleImageUrl: isAuthGoogle() ? session?.user?.image : null,
+        sessionEmail: session?.user?.email,
+        userId: getAuthUserId(),
+      }),
+    [rutaImgPerfil, session?.user?.image, session?.user?.email, hasToken],
+  );
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
   const { handleWriteStorageDataCart } = useStorage();
 
@@ -88,47 +101,39 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    const authGoogle = localStorage.getItem("authGoogle");
+    if (session && status === "authenticated" && (session as any)?.token) {
+      const token = (session as any).token;
+      const idUser = (session as any).idUser;
+      const isValidToken = (session as any).isValidToken;
 
-    if (session && status == "authenticated" && authGoogle == "true") {
-      const token = (session as any)?.token;
-      const idUser = (session as any)?.idUser;
-      const isValidToken = (session as any)?.isValidToken;
       if (token && token !== "undefined" && token !== "null" && token != null) {
-        localStorage.setItem("token", token);
-        localStorage.setItem("email", session.user?.email!);
-        localStorage.setItem("name", session.user?.name!);
-        localStorage.setItem("idUser", idUser);
-        localStorage.setItem("lastname", "");
+        setAuthSession({
+          token,
+          idUser: String(idUser),
+          email: session.user?.email ?? "",
+          name: session.user?.name ?? "",
+          lastname: "",
+          authGoogle: true,
+        });
 
         if (isValidToken?.idUser) {
           const now = Math.floor(Date.now() / 1000);
-
-          // validar
-          if (isValidToken?.exp < now) {
-            setHasToken(false);
-          } else {
-            setHasToken(true);
-          }
+          setHasToken(isValidToken.exp >= now);
         }
       }
-    } else if (authGoogle == "false") {
-      if (localStorage.getItem("token")) {
-        const validToken = isTokenExpired(localStorage.getItem("token")!);
+      return;
+    }
 
-        setHasToken(validToken == true ? false : true);
-        // setHasToken(true);
+    if (localStorage.getItem("authGoogle") === "false") {
+      const token = localStorage.getItem("token");
+      if (token) {
+        const validToken = isTokenExpired(token);
+        setHasToken(validToken !== true);
       } else {
         setHasToken(false);
       }
     }
   }, [session, status]);
-
-  useEffect(() => {
-    if (hasToken) {
-      getPhotoUser();
-    }
-  }, [hasToken]);
 
   // useEffect(() => {
   //   if (dataCart.length === 0 && dataCartStorege.length > 0) {
@@ -136,7 +141,19 @@ const Navbar = () => {
   //   }
   // }, []);
 
-  // useEffect for totalItems removed — backend summary via cartSummary
+  useEffect(() => {
+    // Siempre prioriza dataCart sobre dataCartStorege
+    const items = dataCart;
+
+    const total = items
+      .filter((item) => Number(item.stock) !== 0)
+      .reduce((acc, item) => acc + Number(item.quantity), 0);
+
+    setTotalItems(total);
+
+    // Sincroniza el storage con el estado global
+    // handleWriteStorageDataCart(dataCart);
+  }, [dataCart, dataCartStorege]);
 
   // En tu componente Navbar.tsx
 
@@ -153,23 +170,32 @@ const Navbar = () => {
           <img src="/logo.png" loading="lazy" />
         </div>
         <div className="search">
-          <Backdrop
-            isOpen={isFocusedSearch}
-            onClick={() => setIsFocusedSearch(false)}
-            zIndex={20}
-            variant="blur"
-          />
+          {isFocusedSearch && (
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-19"
+              onClick={() => setIsFocusedSearch(false)}
+            />
+          )}
 
           <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
         </div>
         <div className="container-car container-car-first">
           <div
-            className="icon-car cart-icon-anchor relative cursor-pointer"
+            ref={cartAnchorRef}
+            className="icon-car relative cursor-pointer"
             onMouseEnter={onMouseEnterCart}
             onMouseLeave={onMouseLeaveCart}
-            onClick={openCart}
           >
-            <Cart />
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={toggleCart}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") toggleCart();
+              }}
+            >
+              <Cart />
+            </div>
 
             {totalItems > 0 && (
               <span
@@ -185,6 +211,15 @@ const Navbar = () => {
             <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
           </div>
         </div>
+
+        <ModalCart
+          showDivCart={showDivCart}
+          cartOpenMode={cartOpenMode}
+          onMouseLeaveCart={onMouseLeaveCart}
+          closeCartNow={closeCartNow}
+          cancelCloseCart={cancelCloseCart}
+          anchorRef={cartAnchorRef}
+        />
       </div>
       <div className="flex container">
         <div
@@ -445,10 +480,8 @@ const Navbar = () => {
                         style={{ zIndex: "120" }}
                       >
                         <div className="containerImageUser min-w-[180px] min-h-[200px] mt-2 flex flex-col">
-                          <img
-                            src={
-                              rutaImgPerfil == "" ? "/user.jpeg" : rutaImgPerfil
-                            }
+                        <img
+                            src={profilePhotoUrl}
                             style={{
                               width: "120px",
                               height: "120px",
@@ -466,71 +499,32 @@ const Navbar = () => {
                               marginTop: "10px",
                             }}
                           >
-                            {`${
-                              localStorage.getItem("name")
-                                ? localStorage.getItem("name")
-                                : ""
-                            }
-                              
-                              ${
-                                localStorage.getItem("lastname")
-                                  ? localStorage.getItem("lastname")
-                                  : ""
-                              }
-                              
-                              `}
+                            {`${authProfile.name || ""} ${authProfile.lastname || ""}`}
                           </span>
                         </div>
 
                         <div className="ml-2 flex flex-col justify-center min-w-[150px]">
                           <ul className="pl-0 pr-2">
-                            {[
-                              {
-                                path: "/perfil",
-                                name: "Mi perfil",
-                              },
-                              {
-                                path: "/cambiar-contrasena",
-                                name: "Cambiar contraseña",
-                              },
-                              // {
-                              //   path: "/mis-pedidos",
-                              //   name: "Mis pedidos",
-                              // },
-                              {
-                                path: "/ordenes",
-                                name: "Carrito",
-                              },
-                              {
-                                path: "/historial-de-compras",
-                                name: "Mis compras",
-                              },
-                              // {
-                              //   path: "/mis-compras",
-                              //   name: "Mis compras",
-                              // },
-                            ].map((item: any) => {
-                              return (
-                                <li key={item.path}>
-                                  <a
-                                    role="button"
-                                    className="
+                            {ACCOUNT_NAV_LINKS.map((item) => (
+                              <li key={item.path}>
+                                <a
+                                  role="button"
+                                  className="
                               hover:!text-[#bb3d4b] 
                               hover:!font-semibold 
                               hover:!underline 
                               hover:!decoration-[#a67845] 
                               hover:!decoration-[3px]"
-                                    onClick={() => onRouterLink(item.path)}
-                                  >
-                                    {item.name}
-                                  </a>
-                                </li>
-                              );
-                            })}
+                                  onClick={() => onRouterLink(item.path)}
+                                >
+                                  {item.label}
+                                </a>
+                              </li>
+                            ))}
                           </ul>
 
                           <button className="btn-logout" onClick={Logout}>
-                            Salir de la cuenta
+                            {ACCOUNT_LOGOUT_LABEL}
                           </button>
                         </div>
                       </div>

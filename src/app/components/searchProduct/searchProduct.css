@@ -6,16 +6,36 @@
   border: none;
 }
 
-/* Asegurar que el dropdown de sugerencias quede sobre el navbar móvil */
-.MuiAutocomplete-popper {
-  z-index: var(--z-mobile-search) !important;
+.search-clear-adornment {
+  margin-right: 0;
+  background: transparent !important;
 }
 
-.mobile-search-bar .MuiAutocomplete-root {
-  width: 100%;
+.search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  color: #6b7280;
+  box-shadow: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.mobile-search-bar form {
-  width: 100%;
-  min-width: 0;
+.search-clear-btn:hover,
+.search-clear-btn:focus,
+.search-clear-btn:active {
+  background: none;
+  box-shadow: none;
+  outline: none;
+  color: #374151;
 }

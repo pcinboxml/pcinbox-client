@@ -6,23 +6,14 @@ import useService from "@/app/services/useService";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useCard from "./useCard";
 import { Carousel } from "react-responsive-carousel";
-import { Box, Tooltip, styled } from "@mui/material";
-import { useState } from "react";
+import { Box, Tooltip, styled, useMediaQuery } from "@mui/material";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { getTopFeatures } from "./featureIcons";
-import {
-  getAverageRating,
-  getReviewsCount,
-  getStarCount,
-} from "@/app/utils/productRating";
+import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
-  <Tooltip
-    {...props}
-    arrow
-    disableInteractive={false}
-    classes={{ popper: className }}
-  />
+  <Tooltip {...props} arrow classes={{ popper: className }} />
 ))(() => ({
   [`& .MuiTooltip-tooltip`]: {
     backgroundColor: "#fff",
@@ -39,6 +30,7 @@ const StyledTooltip = styled(({ className, ...props }: any) => (
 }));
 
 const Card = ({ product }: { product: ProductI }) => {
+  const isMobile = useMediaQuery("(max-width:768px)");
   const [openTooltip, setOpenTooltip] = useState<boolean>(false);
   const { onRouterLink, formatCurrency } = useService();
   const {
@@ -46,18 +38,20 @@ const Card = ({ product }: { product: ProductI }) => {
     calcPorcentaje,
     CustomNextArrow,
     CustomPrevArrow,
-    loadingAgregar,
+    isAdding,
     ratingProgress,
   } = useCard();
 
-  const reviewsCount = getReviewsCount(product);
-  const ratingTotal = getAverageRating(product);
+  const addingThisProduct = isAdding(product);
 
-  const goToReviews = () => {
-    if (!product.idProduct) return;
-    setOpenTooltip(false);
-    onRouterLink(`/review?idProduct=${product.idProduct}`);
-  };
+  const ratingTotal = useMemo(() => {
+    const promedio =
+      product.reviews.length > 0
+        ? product.reviews.reduce((sum, review) => sum + review.rating, 0) /
+          product.reviews.length
+        : 0;
+    return promedio;
+  }, [product]);
 
   return (
     <div className="mi-card border">
@@ -121,22 +115,11 @@ const Card = ({ product }: { product: ProductI }) => {
           <StyledTooltip
             open={openTooltip}
             onClose={() => setOpenTooltip(false)}
-            disableHoverListener
-            disableFocusListener
-            disableTouchListener
-            slotProps={{
-              popper: {
-                sx: { pointerEvents: "auto", zIndex: 1300 },
-              },
-              tooltip: {
-                sx: { pointerEvents: "auto" },
-              },
-            }}
+            disableHoverListener={isMobile}
+            disableFocusListener={isMobile}
+            disableTouchListener={isMobile}
             title={
-              <div
-                className="w-full flex justify-center"
-                onMouseDown={(e) => e.stopPropagation()}
-              >
+              <div className="w-full  flex justify-center">
                 <Box>
                   <div className="w-full flex items-center">
                     <Rating
@@ -150,7 +133,7 @@ const Card = ({ product }: { product: ProductI }) => {
                     />
 
                     <span className="text-[#666666] font-bold text-[18px] block mx-2">
-                      {reviewsCount.toLocaleString()} Opiniones
+                      {product.reviews.length.toLocaleString()} Opiniones
                     </span>
                   </div>
                   <div className="mt-2">
@@ -203,9 +186,12 @@ const Card = ({ product }: { product: ProductI }) => {
                             <div>
                               <span className="text-[#ccc] text-[13px] mx-1">
                                 (
-                                 {product.starCounts !== undefined
-                                   ? product.starCounts[String(progressRating.rating)] ?? 0
-                                   : getStarCount(product, progressRating.rating)}
+                                {product.reviews.reduce((acc, item) => {
+                                  if (item.rating === progressRating.rating) {
+                                    return acc + 1;
+                                  }
+                                  return acc;
+                                }, 0)}
                                 )
                               </span>
                             </div>
@@ -213,33 +199,22 @@ const Card = ({ product }: { product: ProductI }) => {
                         );
                       })}
 
-                    <button
-                      type="button"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        goToReviews();
-                      }}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
+                    <a
+                      role="button"
+                      onClick={() =>
+                        onRouterLink(`/review?idProduct=${product.idProduct}`)
+                      }
                       style={{
                         display: "block",
-                        width: "100%",
-                        border: "none",
-                        background: "transparent",
                         color: "#BB3D4B",
                         textAlign: "center",
                         fontSize: "17px",
                         textDecoration: "none",
-                        cursor: "pointer",
-                        padding: "8px 0 0",
                       }}
                     >
-                      Ver todas las ({reviewsCount.toLocaleString()})
+                      Ver todas las ({product.reviews.length.toLocaleString()})
                       opiniones
-                    </button>
+                    </a>
                   </div>
                 </Box>
               </div>
@@ -247,8 +222,11 @@ const Card = ({ product }: { product: ProductI }) => {
           >
             <div className="flex">
               <button
-                type="button"
-                onClick={() => setOpenTooltip((prev) => !prev)}
+                onClick={() => {
+                  //if (isMobile) {
+                  setOpenTooltip((prev) => !prev);
+                  //}
+                }}
                 className="flex justify-center items-center border"
                 style={{ marginLeft: "5px", borderRadius: "2px" }}
               >
@@ -256,14 +234,12 @@ const Card = ({ product }: { product: ProductI }) => {
               </button>
             </div>
           </StyledTooltip>
-          <button
-            type="button"
-            className="reviews-count-btn"
-            style={{ marginLeft: "5px", cursor: "pointer" }}
-            onClick={goToReviews}
-          >
-            {reviewsCount.toLocaleString()} opiniones
-          </button>
+          <a style={{ marginLeft: "5px" }}>
+            {product.reviews
+              .filter((item) => item.productId == product.idProduct)
+              .length.toLocaleString()}{" "}
+            opiniones
+          </a>
         </div>
         {/* )} */}
       </div>
@@ -332,10 +308,10 @@ const Card = ({ product }: { product: ProductI }) => {
       <div className="actions-product">
         <div className="buttons relative">
           <button
-            disabled={loadingAgregar || product.stock <= 0}
+            disabled={addingThisProduct || product.stock <= 0}
             onClick={() => handleAddProductCart(product)}
           >
-            {loadingAgregar ? (
+            {addingThisProduct ? (
               <MdAutorenew size={20} className="m-auto the-spinner" />
             ) : product.stock > 0 ? (
               "Agregar"
@@ -350,7 +326,9 @@ const Card = ({ product }: { product: ProductI }) => {
             {formatCurrency(Number(product.price))}
           </span>
           {/* <span className="costoEnvio">Costo de envío desde $155.00.</span> */}
-          <span className="stock">Disponible: {product.stock} pzas.</span>
+          <BranchStockTooltip product={product}>
+            <span className="stock">Disponible: {product.stock} pzas.</span>
+          </BranchStockTooltip>
         </div>
       </div>
     </div>

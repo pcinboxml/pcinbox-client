@@ -13,21 +13,33 @@ import useStorage from "../services/useStorage";
 import useCart from "../components/cart/useCart";
 import ProductI from "../interfaces/products/product.interface";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
+import { useEffect, useState } from "react";
 import {
-  CHECKOUT_STORAGE_KEYS,
-  syncCheckoutProductsSnapshot,
+  clearCheckoutProgressStorage,
+  setCheckoutStep,
+  syncCheckoutFromProducts,
 } from "../utils/checkoutStorage";
 
 const Ordenes = () => {
-  const { dataCart, setDataCart } = useTheContext();
+  // const { rows, columns, subTotal } = useOrdenes();
+  const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
+
+  const { dataCart, setDataCart, buyNowProduct } = useTheContext();
   const {
+    dataCartStorege,
+    handleRemoveStorageDataCart,
     handleWriteStorageDataCart,
-    activateCartCheckout,
-    resetCheckoutProgress,
   } = useStorage();
-  const { formatCurrency, onRouterLink, totalPrice } = useService();
-  const { handleRemoveItemCart, handleConfirmEmptyCart, loadingRmAllCart } =
+  const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
+    useService();
+  const { handleRemoveItemCart, handleRemoveAllCart, loadingRmAllCart, handleConfirmEmptyCart } =
     useCart();
+
+  useEffect(() => {
+    if (!runCheckoutSync) return;
+    syncCheckoutFromProducts(buyNowProduct, dataCart ?? [], productsToShow);
+    setRunCheckoutSync(false);
+  }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
 
   return (
     <section className={styles.section}>
@@ -45,7 +57,14 @@ const Ordenes = () => {
             <button
               className="border flex justify-center items-center p-2"
               disabled={loadingRmAllCart}
-              onClick={() => handleConfirmEmptyCart(dataCart)}
+              onClick={() => {
+                handleConfirmEmptyCart(dataCart, () => {
+                  handleRemoveStorageDataCart();
+                  clearCheckoutProgressStorage();
+                  setCheckoutStep(null);
+                  setRunCheckoutSync(false);
+                });
+              }}
             >
               {loadingRmAllCart ? (
                 <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -169,13 +188,27 @@ const Ordenes = () => {
                               </button>
                               <input
                                 readOnly
-                                value={
-                                  dataCart?.find(
+                                value={(() => {
+                                  // Buscamos primero en storage
+
+                                  const itemStorage = dataCartStorege?.find(
                                     (item) =>
                                       item.idProduct === product.idProduct &&
                                       item.storeId === product.storeId,
-                                  )?.quantity ?? 1
-                                }
+                                  );
+                                  if (itemStorage) return itemStorage.quantity;
+
+                                  // Si no está en storage, buscamos en dataCart
+                                  const itemCart = dataCart?.find(
+                                    (item) =>
+                                      item.idProduct === product.idProduct &&
+                                      item.storeId === product.storeId,
+                                  );
+                                  if (itemCart) return itemCart.quantity;
+
+                                  // Si no está en ninguno, devolvemos 1
+                                  return 1;
+                                })()}
                                 style={{ minWidth: "45px", maxWidth: "55px" }}
                                 className="px-3 py-1 text-sm font-semibold min-w-[40px] text-center"
                               />
@@ -238,15 +271,18 @@ const Ordenes = () => {
                             <div className="flex items-center gap-2">
                               <p className="text-sm font-bold text-gray-800">
                                 {formatCurrency(
-                                  Number(product.price) *
-                                    Number(
-                                      dataCart.find(
-                                        (item) =>
-                                          item.idProduct ===
-                                            product.idProduct &&
-                                          item.storeId === product.storeId,
-                                      )?.quantity ?? product.quantity,
-                                    ),
+                                  Number(
+                                    Number(product.price) *
+                                      Number(
+                                        // primero busco en storage, si no está uso dataCart
+                                        dataCartStorege.find(
+                                          (item) =>
+                                            item.idProduct ===
+                                              product.idProduct &&
+                                            item.storeId === product.storeId,
+                                        )?.quantity ?? product.quantity,
+                                      ),
+                                  ),
                                 )}
                               </p>
 
@@ -302,19 +338,8 @@ const Ordenes = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  activateCartCheckout();
-                  resetCheckoutProgress();
-                  localStorage.setItem(
-                    CHECKOUT_STORAGE_KEYS.CHECKOUT_STEP,
-                    String(CheckoutStep.CONFIRMAR_PRODUCTOS),
-                  );
-                  syncCheckoutProductsSnapshot(
-                    dataCart.map((p) => ({
-                      idProduct: p.idProduct,
-                      quantity: Number(p.quantity),
-                      storeId: p.storeId,
-                    })),
-                  );
+                  setCheckoutStep(CheckoutStep.CONFIRMAR_PRODUCTOS);
+                  syncCheckoutFromProducts(buyNowProduct, dataCart ?? [], productsToShow);
                   onRouterLink("/confirma-productos");
                 }}
                 className="flex-1 py-3 px-4 bg-[#bb3d4b] text-white rounded-lg font-semibold transition-colors"

@@ -9,46 +9,15 @@ import RegisterDomicilio from "../components/registerDomicilio/RegisterDomicilio
 import SelectDomicilio from "../components/selectDomicilio/SelectDomicilio";
 import EliminarDomicilio from "../components/eliminarDomicilio/EliminarDomicilio";
 import { Clock, ExternalLink, MapPin } from "lucide-react";
-import { CHECKOUT_STORAGE_KEYS } from "../utils/checkoutStorage";
-import { sanitizeProgressPay2 } from "../utils/checkoutSanitize";
-import { resolvePurchaseAddressId } from "../utils/checkoutPurchase";
+import { MdLocationOn } from "react-icons/md";
 
-const loadDeliveryUiFromStorage = () => {
-  if (typeof window === "undefined") {
-    return {
-      optionEnvio: {} as Record<string, string>,
-      seguroEnvio: {} as Record<string, { required: string }>,
-      addressByStore: {} as Record<string, number>,
-    };
-  }
-
-  const stored = localStorage.getItem(CHECKOUT_STORAGE_KEYS.PROGRESS_PAY2);
-  if (!stored) {
-    return {
-      optionEnvio: {},
-      seguroEnvio: {},
-      addressByStore: {},
-    };
-  }
-
-  const store = sanitizeProgressPay2(JSON.parse(stored));
-  const optionEnvio: Record<string, string> = {};
-  const seguroEnvio: Record<string, { required: string }> = {};
-  const addressByStore: Record<string, number> = {};
-
-  for (const [key, item] of Object.entries(store.dataPurchase || {})) {
-    optionEnvio[key] = item.shipping_method;
-    seguroEnvio[key] = { required: item.seguroEnvio ? "si" : "no" };
-    if (item.idAddress) {
-      const addressId = resolvePurchaseAddressId(item.idAddress);
-      if (addressId) addressByStore[key] = addressId;
-    }
-  }
-
-  return { optionEnvio, seguroEnvio, addressByStore };
-};
+import { readCheckoutUiSession, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import { getCheckoutDraftCached } from "../utils/checkoutDraftCache";
+import { sumGroupSubtotalForInsurance } from "../utils/checkoutDeliveryHelpers";
 
 const useOpcionesEntrega = () => {
+  const IVA = 0.16;
+
   const {
     dataUserAddress,
     setDataUserAddress,
@@ -72,32 +41,95 @@ const useOpcionesEntrega = () => {
     "Abasolo",
   ];
 
-  const initialDelivery = loadDeliveryUiFromStorage();
-  const [optionEnvio, setOptionEnvio] = useState<Record<string, string>>(
-    () => initialDelivery.optionEnvio,
-  );
-  const [seguroEnvio, setSeguroEnvio] = useState<
-    Record<string, { required: string }>
-  >(() => initialDelivery.seguroEnvio);
-  const [addressByStore, setAddressByStore] = useState<Record<string, number>>(
-    () => initialDelivery.addressByStore,
-  );
+  const [optionEnvio, setOptionEnvioState] = useState<Record<string, string>>({});
 
-  const { requestGet } = useService();
+  const setOptionEnvio = (
+    updater: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>),
+  ) => {
+    setOptionEnvioState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      writeCheckoutUiSession({ optionEnvio: next });
+      return next;
+    });
+  };
+
+  const [seguroEnvio, setSeguroEnvioState] = useState<Record<string, { required?: string; costo?: number }>>({});
+
+  const setSeguroEnvio = (
+    updater:
+      | Record<string, { required?: string; costo?: number }>
+      | ((prev: Record<string, { required?: string; costo?: number }>) => Record<string, { required?: string; costo?: number }>),
+  ) => {
+    setSeguroEnvioState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      const requiredOnly = Object.fromEntries(
+        Object.entries(next).map(([k, v]) => [k, v?.required ?? ""]),
+      ) as Record<string, "si" | "no" | "">;
+      writeCheckoutUiSession({ seguroEnvioRequired: requiredOnly });
+      return next;
+    });
+  };
+
+  const [addressByStore, setAddressByStoreState] = useState<Record<string, number>>({});
+
+  const setAddressByStore = (
+    updater: Record<string, number> | ((prev: Record<string, number>) => Record<string, number>),
+  ) => {
+    setAddressByStoreState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      writeCheckoutUiSession({ addressByStore: next });
+      return next;
+    });
+  };
+
+  const [costoEnvioProductByZone, setCostoEnvioProductByZone] = useState<
+    Record<string, number>
+  >({});
+
+  const { requestGet, requestPost, productsToShow } = useService();
   const { setDataModal } = useTheContext();
 
-  const handleOnChangeSeguroEnvio = (
+  const handleOnChangeSeguroEnvio = async (
     event: ChangeEvent<HTMLInputElement>,
     envioKey: string,
   ) => {
     const { value } = event.target;
 
-    setSeguroEnvio((prev) => ({
-      ...prev,
-      [envioKey]: {
-        required: value,
-      },
-    }));
+    if (productsToShow && productsToShow.length > 0) {
+      const groupProducts = productsToShow.filter(
+        (item) =>
+          `${item.storeId ?? "null"}-${item.providerId}` === envioKey,
+      );
+
+      if (groupProducts.length > 0) {
+        const providerId = groupProducts[0]?.providerId ?? 0;
+        const groupSubtotal = sumGroupSubtotalForInsurance(
+          groupProducts,
+          providerId,
+        );
+
+        let insuranceCost = 0;
+        if (value === "si") {
+          try {
+            const resp = await requestPost(
+              { subtotal: groupSubtotal },
+              "/checkout/calculateInsurance",
+            );
+            insuranceCost = Number(resp?.data?.data?.cost ?? 0);
+          } catch {
+            insuranceCost = 0;
+          }
+        }
+
+        setSeguroEnvio((prev) => ({
+          ...prev,
+          [envioKey]: {
+            required: value,
+            costo: insuranceCost,
+          },
+        }));
+      }
+    }
   };
 
   // En tu hook useOpcionesEntrega
@@ -117,23 +149,16 @@ const useOpcionesEntrega = () => {
       setSeguroEnvio((prev) => ({
         ...prev,
         [envioKey]: {
-          required: "no",
+          required: value,
+          costo: 0,
         },
       }));
 
       setAddressByStore((prev) => ({
         ...prev,
-        [envioKey]: 0,
+        [envioKey]: Number(0),
       }));
-    } else {
-      setAddressByStore((prev) => {
-        const next = { ...prev };
-        if (next[envioKey] === 0) {
-          delete next[envioKey];
-        }
-        return next;
-      });
-
+    } else if (value !== "sucursal") {
       setDataModal({
         isOpen: true,
         title: "Selecciona el domicilio",
@@ -203,11 +228,70 @@ const useOpcionesEntrega = () => {
   //   }
   // };
 
-  const getValuesStorage2 = () => {
-    const loaded = loadDeliveryUiFromStorage();
-    setOptionEnvio(loaded.optionEnvio);
-    setSeguroEnvio(loaded.seguroEnvio);
-    setAddressByStore(loaded.addressByStore);
+  const getValuesStorage2 = async () => {
+    try {
+      const draft = await getCheckoutDraftCached(async () => {
+        const resp = await requestGet("/checkout/getDraft", false);
+        return resp?.data?.data ?? null;
+      });
+      if (!draft?.deliveryGroups) return;
+
+      const newOptionEnvio: Record<string, string> = {};
+      const newSeguroEnvio: Record<string, any> = {};
+      const newAddressByStore: Record<string, number> = {};
+      const newCostoEnvioProductByZone: Record<string, number> = {};
+
+      for (const [key, selection] of Object.entries(draft.deliveryGroups)) {
+        const item = selection as any;
+        newOptionEnvio[key] = item.shipping_method || "";
+        newSeguroEnvio[key] = {
+          required: item.wantsInsurance ?? "",
+          costo: 0,
+        };
+        newAddressByStore[key] = item.idAddress || 0;
+        newCostoEnvioProductByZone[key] = 0;
+      }
+
+      setOptionEnvio(newOptionEnvio);
+      setSeguroEnvio(newSeguroEnvio);
+      setAddressByStore(newAddressByStore);
+      setCostoEnvioProductByZone(newCostoEnvioProductByZone);
+
+      if (productsToShow?.length) {
+        for (const [key, selection] of Object.entries(draft.deliveryGroups)) {
+          const groupProducts = productsToShow.filter(
+            (p) => `${p.storeId ?? "null"}-${p.providerId}` === key,
+          );
+          if (!groupProducts.length) continue;
+
+          const quoteResp = await requestPost(
+            {
+              products: groupProducts,
+              selection,
+            },
+            "/checkout/calculateGroupQuote",
+          );
+          const costs = quoteResp?.data?.data;
+          if (costs) {
+            setCostoEnvioProductByZone((prev) => ({
+              ...prev,
+              [key]: costs.shippingCost,
+            }));
+            if ((selection as any).wantsInsurance === "si") {
+              setSeguroEnvio((prev) => ({
+                ...prev,
+                [key]: {
+                  required: "si",
+                  costo: costs.insuranceCost,
+                },
+              }));
+            }
+          }
+        }
+      }
+    } catch {
+      // sin borrador previo
+    }
   };
 
   // --- FIN DE FUNCIÓN CORREGIDA ---
@@ -278,6 +362,19 @@ const useOpcionesEntrega = () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       },
     });
+  };
+
+  const generateCostoByZone = async (destino: any) => {
+    try {
+      const resp = await requestPost(
+        { idAddress: destino },
+        "/checkout/calculateZoneShipping",
+      );
+      if (resp!.status === 200) {
+        return resp!.data.data?.cost || 0;
+      }
+    } catch (error) {}
+    return 0;
   };
 
   const showUbicationStore = (storeId: string): void => {
@@ -411,7 +508,7 @@ const useOpcionesEntrega = () => {
             }}
             className="w-full mt-6 bg-slate-900 cursor-pointer text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform flex items-center justify-center gap-2 group"
           >
-            <MapPin className="w-4 h-4" />
+            <MdLocationOn className="w-4 h-4" />
             Ver en Google Maps
           </a>
         </div>
@@ -426,6 +523,35 @@ const useOpcionesEntrega = () => {
       },
     });
   };
+
+  function calcPriceEnvio(cantidad: number) {
+    if (cantidad < 1) return 0;
+
+    const bloque = Math.ceil(cantidad / 1000);
+    return bloque * 17.4;
+  }
+
+  useEffect(() => {
+    void getValuesStorage2();
+    const ui = readCheckoutUiSession();
+    if (ui.optionEnvio && Object.keys(ui.optionEnvio).length > 0) {
+      setOptionEnvioState(ui.optionEnvio);
+    }
+    if (ui.addressByStore && Object.keys(ui.addressByStore).length > 0) {
+      setAddressByStoreState(ui.addressByStore);
+    }
+    if (ui.seguroEnvioRequired && Object.keys(ui.seguroEnvioRequired).length > 0) {
+      setSeguroEnvioState(
+        Object.fromEntries(
+          Object.entries(ui.seguroEnvioRequired).map(([k, v]) => [
+            k,
+            { required: v, costo: 0 },
+          ]),
+        ),
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     showUbicationStore,
@@ -442,9 +568,13 @@ const useOpcionesEntrega = () => {
     addressByStore,
     setAddressByStore,
     dataUserAddress,
+    generateCostoByZone,
+    costoEnvioProductByZone,
+    setCostoEnvioProductByZone,
     CIUDADES_ENVIO_PERSONALIZADO,
     handleOnChangeSeguroEnvio,
     seguroEnvio,
+    calcPriceEnvio,
   };
 };
 

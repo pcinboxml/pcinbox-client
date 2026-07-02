@@ -16,14 +16,7 @@ const Failed = ({
   const [loadingRetryPayment, setLoadingRetryPayment] =
     useState<boolean>(false);
 
-  const { progressPay2 } = useStorage();
-
-  const firstDeliveryGroup = progressPay2?.dataPurchase
-    ? (Object.values(progressPay2.dataPurchase).find(
-        (g: any) => g?.idAddress,
-      ) as { idAddress?: number } | undefined)
-    : undefined;
-  const firstDeliveryAddress = firstDeliveryGroup?.idAddress;
+  const { progressPay } = useStorage();
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 fixed top-0 left-0 right-0 bottom-0">
@@ -148,7 +141,7 @@ const Failed = ({
                       {
                         orderId: dataPayOpenPay?.order_id,
                         idUser: localStorage.getItem("idUser"),
-                        idAddress: firstDeliveryAddress ?? 0,
+                        idAddress: progressPay.optionSend?.address,
                       },
                       "/openpay/retryPaymentOpenPay"
                     );

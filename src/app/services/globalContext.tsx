@@ -16,14 +16,18 @@ import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 import { CardI } from "../interfaces/card/card.interface";
 import type { Socket } from "socket.io-client";
 import io from "socket.io-client";
+import {
+  getSocketPagosUrl,
+  getSocketProveedorUrl,
+} from "../utils/socketConfig";
 import { AddressI } from "../interfaces/address/address.interface";
 import { DataSendI } from "../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
 import useService from "./useService";
 import useProveedores from "./proveedores/useProveedores";
-import { ProviderBranchI } from "../interfaces/branches/branch.interface";
 import { usePathname } from "next/navigation";
-import { CartSummary, EMPTY_CART_SUMMARY } from "../utils/cartSummary";
+import { getAuthToken } from "../utils/authStorage";
+import { jwtDecode } from "jwt-decode";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -44,8 +48,6 @@ interface ModalData {
   cancelLabel?: string;
 }
 
-export type { ModalData };
-
 interface NotificationData {
   open: boolean;
   handleClose: () => void;
@@ -62,8 +64,6 @@ interface ContextProps {
   setBuyNowProduct: Dispatch<SetStateAction<ProductI | null>>;
   priceCart: number;
   setPriceCart: Dispatch<SetStateAction<number>>;
-  cartSummary: CartSummary;
-  setCartSummary: Dispatch<SetStateAction<CartSummary>>;
   hasToken: boolean | null;
   setHasToken: Dispatch<SetStateAction<boolean | null>>;
   dataNotification: NotificationData;
@@ -82,6 +82,7 @@ interface ContextProps {
   dataProducts: ProductI[];
   setDataProducts: Dispatch<SetStateAction<ProductI[]>>;
   socketPagos: RefObject<SocketType | null>;
+  socketPagosReady: boolean;
   socketCron: RefObject<SocketType | null>;
   socketServer: RefObject<SocketType | null>;
   showProductsMenu: boolean;
@@ -118,10 +119,6 @@ interface ContextProps {
   >;
   addressByStore: any;
   setAddressByStore: Dispatch<SetStateAction<Record<any, any>>>;
-  /** Contador de peticiones HTTP en vuelo. > 0 === cargando */
-  httpLoadingCount: number;
-  setHttpLoadingCount: Dispatch<SetStateAction<number>>;
-  dicotechBranches: ProviderBranchI[];
 }
 
 const CreateContext = createContext<ContextProps>({
@@ -142,8 +139,6 @@ const CreateContext = createContext<ContextProps>({
   setBuyNowProduct: () => {},
   priceCart: 0,
   setPriceCart: () => {},
-  cartSummary: EMPTY_CART_SUMMARY,
-  setCartSummary: () => {},
   hasToken: null,
   setHasToken: () => {},
   dataNotification: {
@@ -165,6 +160,7 @@ const CreateContext = createContext<ContextProps>({
   dataProducts: [],
   setDataProducts: () => {},
   socketPagos: { current: null },
+  socketPagosReady: false,
   socketServer: { current: null },
   socketCron: { current: null },
   showProductsMenu: false,
@@ -197,9 +193,8 @@ const CreateContext = createContext<ContextProps>({
   setAddressByStore: () => {},
   totalFavorites: 0,
   setTotalFavorites: () => {},
-  httpLoadingCount: 0,
-  setHttpLoadingCount: () => {},
-  dicotechBranches: [],
+
+  // idAddressEnvio: 0,
   // setIdAddressEnvio: () => {},
 });
 
@@ -226,7 +221,6 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   const [buyNowProduct, setBuyNowProduct] = useState<ProductI | null>(null);
   const [dataFavorites, setDataFavorites] = useState<FavoritesI[]>([]);
   const [priceCart, setPriceCart] = useState<number>(0);
-  const [cartSummary, setCartSummary] = useState<CartSummary>(EMPTY_CART_SUMMARY);
   const [dataNotification, setDataNotification] = useState<NotificationData>({
     open: false,
     handleClose: () => {},
@@ -246,6 +240,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   const socketServer = useRef<SocketType | null>(null);
   const socketPagos = useRef<SocketType | null>(null);
   const socketCron = useRef<SocketType | null>(null);
+  const [socketPagosReady, setSocketPagosReady] = useState(false);
 
   const [showProductsMenu, setShowProductsMenu] = useState(false);
   const [dataUserAddress, setDataUserAddress] = useState<AddressI[]>([]);
@@ -278,10 +273,6 @@ export const GlobalProvider = ({ children }: { children: any }) => {
 
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [totalFavorites, setTotalFavorites] = useState<number>(0);
-  const [httpLoadingCount, setHttpLoadingCount] = useState<number>(0);
-  const [dicotechBranches, setDicotechBranches] = useState<ProviderBranchI[]>(
-    [],
-  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -341,54 +332,82 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     };
 
     getDataCategories();
-
-    const loadDicotechBranches = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL_PROVEEDOR}/getBranchesByProvider/3`,
-        );
-        const json = await res.json();
-        if (json?.data) {
-          setDicotechBranches(json.data);
-        }
-      } catch {
-        setDicotechBranches([]);
-      }
-    };
-
-    loadDicotechBranches();
   }, []);
 
   useEffect(() => {
-    socketServer.current = io(process.env.NEXT_PUBLIC_SOCKET_PROVEEDOR || "", {
+    const isDev = process.env.NODE_ENV === "development";
+    const socketOptions = {
       reconnection: true,
-      reconnectionAttempts: Infinity, // intenta siempre
-      reconnectionDelay: 1000, // empieza con 1s
-      reconnectionDelayMax: 5000, // máximo 5s
-      timeout: 20000,
-    });
-    socketPagos.current = io(process.env.NEXT_PUBLIC_SOCKET_PAGOS || "", {
-      reconnection: true,
-      reconnectionAttempts: Infinity, // intenta siempre
-      reconnectionDelay: 1000, // empieza con 1s
-      reconnectionDelayMax: 5000, // máximo 5s
-      timeout: 20000,
-    });
+      reconnectionAttempts: isDev ? 3 : Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 8000,
+      timeout: 15000,
+    };
 
-    // socketCron.current = io(process.env.NEXT_PUBLIC_SOCKET_CRON || "", {
-    //   reconnection: true,
-    //   reconnectionAttempts: Infinity, // intenta siempre
-    //   reconnectionDelay: 1000, // empieza con 1s
-    //   reconnectionDelayMax: 5000, // máximo 5s
-    //   timeout: 20000,
-    // });
+    const proveedorUrl = getSocketProveedorUrl();
+    if (proveedorUrl) {
+      socketServer.current?.disconnect();
+      socketServer.current = io(proveedorUrl, socketOptions);
+    }
 
     return () => {
       socketServer.current?.disconnect();
-      socketPagos.current?.disconnect();
-      // socketCron?.current?.disconnect();
+      socketServer.current = null;
     };
   }, []);
+
+  // Pasarela (8009): solo con sesión activa — evita ERR_CONNECTION_REFUSED al navegar sin login.
+  useEffect(() => {
+    const isDev = process.env.NODE_ENV === "development";
+    const pagosUrl = getSocketPagosUrl();
+
+    if (!hasToken || !pagosUrl) {
+      socketPagos.current?.disconnect();
+      socketPagos.current = null;
+      setSocketPagosReady(false);
+      return;
+    }
+
+    const socketOptions = {
+      reconnection: true,
+      reconnectionAttempts: isDev ? 3 : Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 8000,
+      timeout: 15000,
+    };
+
+    socketPagos.current?.disconnect();
+    const socket = io(pagosUrl, socketOptions);
+    socketPagos.current = socket;
+
+    const joinUserRoom = () => {
+      const token = getAuthToken();
+      if (!token) return;
+
+      try {
+        const payload = jwtDecode<{ idUser?: number | string }>(token);
+        if (payload?.idUser != null) {
+          socket.emit("idUser", `user-${payload.idUser}`);
+        }
+      } catch {
+        // token inválido
+      }
+    };
+
+    socket.on("connect", joinUserRoom);
+    if (socket.connected) {
+      joinUserRoom();
+    }
+
+    setSocketPagosReady(true);
+
+    return () => {
+      socket.off("connect", joinUserRoom);
+      socket.disconnect();
+      socketPagos.current = null;
+      setSocketPagosReady(false);
+    };
+  }, [hasToken]);
   return (
     <CreateContext.Provider
       value={{
@@ -398,8 +417,6 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         setDataCart,
         priceCart,
         setPriceCart,
-        cartSummary,
-        setCartSummary,
         hasToken,
         setHasToken,
         dataNotification,
@@ -418,6 +435,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         dataProducts,
         setDataProducts,
         socketPagos,
+        socketPagosReady,
         socketServer,
         socketCron,
         showProductsMenu,
@@ -436,9 +454,6 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         setAddressByStore,
         totalFavorites,
         setTotalFavorites,
-        httpLoadingCount,
-        setHttpLoadingCount,
-        dicotechBranches,
       }}
     >
       {children}

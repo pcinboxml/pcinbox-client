@@ -5,46 +5,52 @@ import { useMediaQuery } from "@mui/material";
 import useService from "../services/useService";
 import { useEffect, useState } from "react";
 import GridConfirmaProductos from "./gridConfirmaProductos";
-import axios from "axios";
-import useStorage from "../services/useStorage";
-import useCartSync from "../hooks/useCartSync";
 import { pdf } from "@react-pdf/renderer";
 import CotizacionPDF from "../components/UI/Cotizacion/Cotizacion";
 import ProductI from "../interfaces/products/product.interface";
+import useCheckoutSession from "../hooks/useCheckoutSession";
+import useStorage from "../services/useStorage";
+import useConfirmEmptyCart from "../hooks/useConfirmEmptyCart";
+import useCheckoutDraft from "../hooks/useCheckoutDraft";
+import useCartSync from "../hooks/useCartSync";
+import {
+  clearCheckoutLocalStorage,
+  isBuyNowCheckoutLine,
+  normalizeStoreId,
+  productIdsMatch,
+  resolveCheckoutMode,
+  resolveCheckoutProducts,
+} from "../utils/checkoutStorage";
 
 const useConfirmaProductos = () => {
-  const {
-    dataCart,
-    setDataCart,
-    setDataModal,
-    buyNowProduct,
-  } = useTheContext();
-  const { requestPost, formatCurrency } = useService();
-  const { clearCheckoutState, clearBuyNow, handleWriteStorageDataCart } =
+  const { dataCart, setDataCart, setDataModal, buyNowProduct, hasToken } =
+    useTheContext();
+  const { requestPost, formatCurrency, onRouterLink } = useService();
+  const { handleRemoveStorageDataCart, handleWriteStorageDataCart, checkoutMode } =
     useStorage();
-  const { refreshCartFromServer } = useCartSync();
+  const { abandonBuyNow, updateBuyNowStore } = useCheckoutSession();
+  const { refreshCartFromServer, clearCartEverywhere } = useCartSync();
+  const { confirmEmptyCart } = useConfirmEmptyCart();
+  const { clearDraft } = useCheckoutDraft();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
 
-  const [loadingClearCar, setLoadingClearCar] = useState<boolean>(false);
-  const [loadingRemoveProduct, setLoadingRemoveProduct] =
-    useState<boolean>(false);
-  const [loadingCotizacion, setLoadingCotizacion] = useState<boolean>(false);
-
+  const [loadingClearCar, setLoadingClearCar] = useState(false);
+  const [loadingRemoveProduct, setLoadingRemoveProduct] = useState(false);
+  const [loadingCotizacion, setLoadingCotizacion] = useState(false);
   const [rowsConfirmProducts, setRowsConfirmProducts] = useState<any[]>([]);
 
-  // ---------- Manejo automático de productos a mostrar ----------
-  useEffect(() => {
-    const sourceProducts =
-      buyNowProduct && buyNowProduct != null
-        ? [buyNowProduct]
-        : dataCart && dataCart.length > 0
-          ? dataCart
-          : [];
+  const activeMode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
+  const isBuyNowFlow = activeMode === "buy_now" && buyNowProduct != null;
 
-    if (sourceProducts?.length === 0) {
-      localStorage.removeItem("checkout_step");
-      localStorage.removeItem("checkout_mode");
-      localStorage.removeItem("checkout_products_snapshot");
+  useEffect(() => {
+    const sourceProducts = resolveCheckoutProducts(
+      activeMode,
+      buyNowProduct,
+      dataCart,
+    );
+
+    if (sourceProducts.length === 0) {
+      clearCheckoutLocalStorage({ clearProgress: false, clearBuyNow: false });
     }
 
     setRowsConfirmProducts(
@@ -55,79 +61,122 @@ const useConfirmaProductos = () => {
         sucursal: itemCart.product_stock,
         storeId: itemCart?.storeId,
         totalConIva: Number(itemCart.price),
-        total: Number(itemCart.lineTotal ?? itemCart.price),
+        total: Number(itemCart.price) * Number(itemCart.quantity),
         action: 1,
       })),
     );
-  }, [buyNowProduct, dataCart]);
+  }, [buyNowProduct, dataCart, activeMode]);
 
-  // ---------- Eliminar producto ----------
-  const handleRemoveProduct = async (idProduct: string) => {
-    if (buyNowProduct == null) {
+  const handleRemoveProduct = async (
+    idProduct: string | number,
+    storeId?: number | null,
+  ) => {
+    const isBuyNowLine = isBuyNowCheckoutLine(
+      idProduct,
+      activeMode,
+      buyNowProduct,
+    );
+
+    if (isBuyNowLine) {
+      setLoadingRemoveProduct(true);
       try {
-        setLoadingRemoveProduct(true);
-
-        const item = dataCart.find((i) => i.idProduct === idProduct);
-        const resp = await requestPost(
-          {
-            idProduct,
-            storeId: item?.storeId ?? null,
-          },
-          "/cart/removeProduct",
-        );
-
-        if (resp?.status === 200) {
-          const items = await refreshCartFromServer();
-          if (!items?.length) {
-            handleWriteStorageDataCart([]);
-          } else {
-            handleWriteStorageDataCart(items);
-          }
+        const { restoredCart } = abandonBuyNow();
+        if (!restoredCart) {
+          onRouterLink("/principal");
         }
-      } catch (error) {
-        setDataModal({
-          isOpen: true,
-          type: "error",
-          title: "Error",
-          message: "Error al eliminar el producto",
-          showActions: true,
-          onClose: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-          onConfirm: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-        });
       } finally {
         setLoadingRemoveProduct(false);
       }
-    } else {
-      clearBuyNow();
+      return;
+    }
+
+    const cartLine = (dataCart ?? []).find(
+      (item) =>
+        productIdsMatch(item.idProduct, idProduct) &&
+        (storeId == null ||
+          normalizeStoreId(item.storeId) === normalizeStoreId(storeId)),
+    );
+    const resolvedStoreId = normalizeStoreId(storeId ?? cartLine?.storeId);
+
+    const matchesLine = (item: ProductI) =>
+      productIdsMatch(item.idProduct, idProduct) &&
+      normalizeStoreId(item.storeId) === resolvedStoreId;
+
+    try {
+      setLoadingRemoveProduct(true);
+
+      if (!hasToken) {
+        const remaining = (dataCart ?? []).filter((item) => !matchesLine(item));
+        setDataCart(remaining);
+        handleWriteStorageDataCart(remaining);
+
+        if (remaining.length === 0) {
+          onRouterLink("/principal");
+        }
+        return;
+      }
+
+      const resp = await requestPost(
+        { idProduct, storeId: resolvedStoreId },
+        "/cart/removeProduct",
+      );
+
+      if (resp?.status === 200) {
+        const remaining = await refreshCartFromServer();
+
+        if (remaining.length === 0) {
+          onRouterLink("/principal");
+        }
+      }
+    } catch {
+      setDataModal({
+        isOpen: true,
+        type: "error",
+        title: "Error",
+        message: "Error al eliminar el producto",
+        showActions: true,
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+    } finally {
       setLoadingRemoveProduct(false);
     }
   };
 
-  // ---------- Vaciar carrito ----------
   const handleShowModalVaciarCarrito = () => {
-    setDataModal({
-      isOpen: true,
-      message: "¿Estás seguro de eliminar todo lo del carrito de compras?",
-      title: "Vaciar carrito",
-      type: "warning",
-      showActions: true,
-      confirmLabel: "Sí",
-      cancelLabel: "No",
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: async () => {
+    if (isBuyNowFlow) {
+      confirmEmptyCart({
+        title: "Cancelar compra inmediata",
+        message:
+          "Se abandonará esta compra. Si tienes productos en tu carrito guardado, no se eliminarán.",
+        onConfirmEmpty: async () => {
+          try {
+            setLoadingClearCar(true);
+            const { restoredCart } = abandonBuyNow();
+            if (!restoredCart) {
+              onRouterLink("/principal");
+            }
+          } finally {
+            setLoadingClearCar(false);
+          }
+        },
+      });
+      return;
+    }
+
+    confirmEmptyCart({
+      onConfirmEmpty: async () => {
         try {
           setLoadingClearCar(true);
-          const resp = await requestPost({ dataCart }, "/cart/removeAllCart");
-
-          if (resp?.status === 200) {
-            clearCheckoutState();
-            setDataCart([]);
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          }
+          await clearCartEverywhere();
+          handleRemoveStorageDataCart();
+          clearCheckoutLocalStorage({ clearProgress: true, clearBuyNow: true });
+          await clearDraft();
+          onRouterLink("/principal");
         } catch (error) {
           console.error(error);
         } finally {
@@ -137,7 +186,6 @@ const useConfirmaProductos = () => {
     });
   };
 
-  // ---------- Generar cotización ----------
   const handleGenerateCotizacion = async (
     products: ProductI[] | ProductI | null,
   ) => {
@@ -155,16 +203,11 @@ const useConfirmaProductos = () => {
         />,
       ).toBlob();
 
-      // crear url temporal
       const url = URL.createObjectURL(blob);
-
-      // descargar automáticamente
       const link = document.createElement("a");
       link.href = url;
       link.download = `cotización-${new Date().getTime().toString()}.pdf`;
       link.click();
-
-      // liberar memoria
       URL.revokeObjectURL(url);
 
       setDataModal({
@@ -175,7 +218,6 @@ const useConfirmaProductos = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
-      // }
     } catch (error) {
       console.log(error);
       setDataModal({
@@ -199,6 +241,10 @@ const useConfirmaProductos = () => {
     handleRemoveProduct,
     rowsConfirmProducts,
     setRowsConfirmProducts,
+    isBuyNowFlow,
+    updateBuyNowStore,
+    refreshCartFromServer,
+    requestPost,
   });
 
   return {
@@ -206,6 +252,7 @@ const useConfirmaProductos = () => {
     columns,
     loadingClearCar,
     loadingCotizacion,
+    isBuyNowFlow,
     handleShowModalVaciarCarrito,
     handleGenerateCotizacion,
   };
