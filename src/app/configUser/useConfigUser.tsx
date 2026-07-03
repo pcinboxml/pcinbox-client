@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
-import { clearCheckoutStorageLocal } from "../utils/checkoutStorage";
+import { clearCheckoutLocalStorage } from "../utils/checkoutStorage";
 
 const useConfigUser = () => {
   const { setDataModal } = useTheContext();
@@ -61,7 +61,7 @@ const useConfigUser = () => {
           keysToKeep.forEach((key) => {
             preserved[key] = localStorage.getItem(key);
           });
-          clearCheckoutStorageLocal();
+          clearCheckoutLocalStorage();
           localStorage.removeItem("viewMode");
           localStorage.removeItem("search_history");
           localStorage.removeItem("product");

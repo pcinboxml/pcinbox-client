@@ -8,7 +8,8 @@ import useAddToCart from "@/app/hooks/useAddToCart";
 
 const useDetailsProduct = () => {
   const [quantity, setQuantity] = useState<number | string>(1);
-  const { requestGetProveedor, onRouterLink } = useService();
+  const { onRouterLink } = useService();
+  const { requestGetProveedor } = useProveedores();
   const [loadingAddProduct, setLoadingAddProduct] = useState<boolean>(false);
   const [openModal, setOpenModal] = useState<boolean>(false);
   const [changeImg, setChangeImg] = useState<string>("");

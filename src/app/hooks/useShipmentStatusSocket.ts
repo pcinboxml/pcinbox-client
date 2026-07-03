@@ -2,27 +2,20 @@
 
 import { useEffect } from "react";
 import { useTheContext } from "../services/globalContext";
+import {
+  subscribeShipmentStatus,
+  type ShipmentStatusPayload,
+} from "../utils/shipmentStatusBus";
 
-export type ShipmentStatusPayload = {
-  idShipment: number;
-  idOrder: number;
-  status: string;
-};
+export type { ShipmentStatusPayload };
 
 export default function useShipmentStatusSocket(
   onUpdate: (data: ShipmentStatusPayload) => void,
 ) {
-  const { socketPagos, hasToken, socketPagosReady } = useTheContext();
+  const { hasToken } = useTheContext();
 
   useEffect(() => {
-    if (!hasToken || !socketPagosReady || !socketPagos.current) return;
-
-    const socket = socketPagos.current;
-    const handler = (data: ShipmentStatusPayload) => onUpdate(data);
-
-    socket.on("changeStatusShipment", handler);
-    return () => {
-      socket.off("changeStatusShipment", handler);
-    };
-  }, [hasToken, socketPagosReady, onUpdate, socketPagos]);
+    if (!hasToken) return;
+    return subscribeShipmentStatus(onUpdate);
+  }, [hasToken, onUpdate]);
 }

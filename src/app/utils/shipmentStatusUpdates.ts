@@ -1,6 +1,6 @@
 import { HistoryComprasI } from "../interfaces/compras/historyCompras.interface";
 import { SalesByUserI } from "../interfaces/compras/salesByUser.interface";
-import type { ShipmentStatusPayload } from "../hooks/useShipmentStatusSocket";
+import type { ShipmentStatusPayload } from "../utils/shipmentStatusBus";
 
 export function applyShipmentStatusToHistory(
   orders: HistoryComprasI[],
@@ -9,15 +9,26 @@ export function applyShipmentStatusToHistory(
   return orders.map((item) => {
     if (Number(item.idOrder) !== Number(data.idOrder)) return item;
 
+    const products = item.products ?? [];
+    const hasShipmentMatch = products.some(
+      (product) =>
+        product?.idShipment != null &&
+        Number(product.idShipment) === Number(data.idShipment),
+    );
+
     return {
       ...item,
-      products: item.products?.map((product) => {
+      products: products.map((product) => {
         const matchesShipment =
           product?.idShipment != null &&
           Number(product.idShipment) === Number(data.idShipment);
-        const singleProductOrder = item.products?.length === 1;
+        const singleProductOrder = products.length === 1;
+        const shouldUpdate =
+          matchesShipment ||
+          singleProductOrder ||
+          (!hasShipmentMatch && product?.idShipment == null);
 
-        if (matchesShipment || singleProductOrder) {
+        if (shouldUpdate) {
           return { ...product, statusShip: data.status };
         }
 

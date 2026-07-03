@@ -86,7 +86,7 @@ const useFavorites = () => {
       await addToCart(
         {
           ...(product.products as ProductI),
-          idProduct: product.products?.idProduct ?? product.productId,
+          idProduct: String(product.products?.idProduct ?? product.productId),
         },
         { quantity: 1, quantityMode: "increment" },
       );

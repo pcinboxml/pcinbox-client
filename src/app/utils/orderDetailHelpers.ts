@@ -18,6 +18,11 @@ const COMPLETED_SHIPMENT_STATUSES = new Set([
 
 const PICKUP_SHIPPING_METHODS = new Set(["sucursal", "sucursalext"]);
 
+export function shouldShowShipmentTracking(status?: string | null): boolean {
+  const normalized = String(status ?? "").toLowerCase();
+  return normalized !== "entregado" && normalized !== "cancelado";
+}
+
 const HOME_DELIVERY_SHIPPING_METHODS = new Set([
   "estafeta",
   "paqueteexpress",
@@ -214,6 +219,7 @@ export type OrderDeliveryAddress = {
   address: NonNullable<SalesByUserI["shipments"][number]["addresses"]>;
   shippingMethod?: string | null;
   trackingNumber?: string | null;
+  status?: string | null;
   products: OrderDeliveryProduct[];
 };
 
@@ -242,6 +248,9 @@ export function getOrderDeliveryAddresses(
       if (!existing.trackingNumber && shipment.trackingNumber) {
         existing.trackingNumber = shipment.trackingNumber;
       }
+      if (!existing.status && shipment.status) {
+        existing.status = shipment.status;
+      }
       continue;
     }
 
@@ -253,6 +262,7 @@ export function getOrderDeliveryAddresses(
       address,
       shippingMethod: shipment.shipping_method ?? null,
       trackingNumber: shipment.trackingNumber ?? null,
+      status: shipment.status ?? null,
       products,
     });
   }

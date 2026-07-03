@@ -439,6 +439,16 @@ const useReview = () => {
 
 
 
+  const calcPorcentaje = (product: ProductI, rating: number) => {
+    const reviews = product.reviews ?? [];
+    const totalReviews = reviews.length;
+    const ratingCount = reviews.filter((item) => item.rating === rating).length;
+    const percentage =
+      totalReviews > 0 ? (ratingCount / totalReviews) * 100 : 0;
+
+    return { percentage, ratingCount };
+  };
+
   return {
 
     handleGetProduct,
@@ -446,6 +456,8 @@ const useReview = () => {
     handleAddProductCart,
 
     handleChangeOrdenar,
+
+    calcPorcentaje,
 
     handleChangeReviewPage,
 

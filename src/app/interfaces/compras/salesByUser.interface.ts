@@ -25,6 +25,9 @@ export interface SalesByUserI {
     shipping_method?: string | null;
     storeId?: number | null;
     createdAt: string;
+    shippingCost?: number;
+    insuranceCost?: number;
+    requireInsurance?: number | null;
     branch?: {
       idBranche: number;
       name: string | null;

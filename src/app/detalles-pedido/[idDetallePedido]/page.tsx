@@ -23,11 +23,13 @@ import {
   getOrderDeliverySummary,
   getOrderPickupLocations,
   resolveOrderDetailMode,
+  shouldShowShipmentTracking,
 } from "../../utils/orderDetailHelpers";
 import {
   formatPaymentMethodLabel,
   getCancelRefundMessage,
 } from "../../utils/historyPaymentMessages";
+import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
 
 const DetallesPedido = () => {
   const { formatCurrency, onRouterLink } = useService();
@@ -49,11 +51,9 @@ const DetallesPedido = () => {
     : null;
   const isCancelled = detailMode === "cancelled";
 
-  const orderTotal =
-    dataSalesByUser?.sales?.reduce(
-      (acc, sale) => acc + Number(sale.quantity) * Number(sale.total),
-      0,
-    ) ?? 0;
+  const costBreakdown = dataSalesByUser
+    ? getSalesByUserCostBreakdown(dataSalesByUser)
+    : null;
 
   if (loading) {
     return (
@@ -208,7 +208,8 @@ const DetallesPedido = () => {
                             <p className={styles.addressCardLineMuted}>
                               {secondary}
                             </p>
-                            {item.trackingNumber ? (
+                            {item.trackingNumber &&
+                            shouldShowShipmentTracking(item.status) ? (
                               <p className={styles.addressCardTracking}>
                                 Guía {item.trackingNumber}
                               </p>
@@ -429,11 +430,39 @@ const DetallesPedido = () => {
                 </div>
 
                 <div className={styles.totalSection}>
+                  {costBreakdown &&
+                  (costBreakdown.shippingTotal > 0 ||
+                    costBreakdown.insuranceTotal > 0) ? (
+                    <div className={styles.costBreakdownList}>
+                      <div className={styles.costBreakdownRow}>
+                        <span>Subtotal productos</span>
+                        <span>
+                          {formatCurrency(costBreakdown.productsSubtotal)}
+                        </span>
+                      </div>
+                      {costBreakdown.shippingTotal > 0 ? (
+                        <div className={styles.costBreakdownRow}>
+                          <span>Costo Envío</span>
+                          <span>
+                            {formatCurrency(costBreakdown.shippingTotal)}
+                          </span>
+                        </div>
+                      ) : null}
+                      {costBreakdown.insuranceTotal > 0 ? (
+                        <div className={styles.costBreakdownRow}>
+                          <span>Costo Seguro</span>
+                          <span>
+                            {formatCurrency(costBreakdown.insuranceTotal)}
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <div className={styles.totalBox}>
                     <div>
                       <p className={styles.totalLabel}>Total pagado</p>
                       <p className={styles.totalValue}>
-                        {formatCurrency(orderTotal)}
+                        {formatCurrency(costBreakdown?.grandTotal ?? 0)}
                       </p>
                     </div>
                     <span className={styles.totalEmoji} aria-hidden>

@@ -9,6 +9,8 @@ export interface HistoryComprasI {
   cancelReason?: string | null;
   cancelDeadline?: string | null;
   hoursRemaining?: number | null;
+  shippingTotal?: number;
+  insuranceTotal?: number;
   hasTechsmartProducts?: boolean;
   techsmartOrder?: {
     folioPedido?: string | null;
@@ -31,6 +33,8 @@ export interface HistoryComprasI {
     image_url: string[];
     trackingNumber: any;
     shippingType: any;
+    shippingCost?: number;
+    insuranceCost?: number;
     address: {
       idAddress: number;
       userId: number;

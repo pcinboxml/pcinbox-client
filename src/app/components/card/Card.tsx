@@ -315,7 +315,7 @@ const Card = ({ product }: { product: ProductI }) => {
             onClick={() => {
               if (
                 (product?.isPC == 0 || product?.isPc == 0) &&
-                product?.product_stock?.length > 0 &&
+                (product?.product_stock?.length ?? 0) > 0 &&
                 Number(product?.providerId) !== 1
               ) {
                 setDataModal({

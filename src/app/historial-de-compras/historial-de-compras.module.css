@@ -443,6 +443,25 @@
   color: #2c5530;
 }
 
+.orderCostBreakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: flex-end;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.itemShippingCosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.82rem;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
 .orderItems {
   padding: 0;
 }

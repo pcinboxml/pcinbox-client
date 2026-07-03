@@ -20,6 +20,7 @@ import {
   getSocketPagosUrl,
   getSocketProveedorUrl,
 } from "../utils/socketConfig";
+import { notifyShipmentStatusUpdate } from "../utils/shipmentStatusBus";
 import { AddressI } from "../interfaces/address/address.interface";
 import { DataSendI } from "../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
@@ -28,6 +29,10 @@ import useProveedores from "./proveedores/useProveedores";
 import { usePathname } from "next/navigation";
 import { getAuthToken } from "../utils/authStorage";
 import { jwtDecode } from "jwt-decode";
+import {
+  CartSummary,
+  EMPTY_CART_SUMMARY,
+} from "../utils/cartSummary";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -35,7 +40,7 @@ type NotificationType = "success" | "error" | "warning" | "info";
 
 type SocketType = ReturnType<typeof io>;
 
-interface ModalData {
+export interface ModalData {
   isOpen: boolean;
   onClose: () => void;
   type: ModalType;
@@ -53,6 +58,23 @@ interface NotificationData {
   handleClose: () => void;
   type: NotificationType;
   message: string;
+}
+
+type DicotechBranch = { idStore: number; name: string };
+
+function resolveDicotechBranches(): DicotechBranch[] {
+  if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
+    return [
+      { idStore: 4, name: "Arboledas" },
+      { idStore: 26, name: "dicoags2" },
+      { idStore: 16, name: "gdl" },
+    ];
+  }
+
+  return [
+    { idStore: 34, name: "santafe" },
+    { idStore: 30, name: "leon2" },
+  ];
 }
 
 interface ContextProps {
@@ -119,6 +141,12 @@ interface ContextProps {
   >;
   addressByStore: any;
   setAddressByStore: Dispatch<SetStateAction<Record<any, any>>>;
+  httpLoadingCount: number;
+  setHttpLoadingCount: Dispatch<SetStateAction<number>>;
+  cartSummary: CartSummary;
+  setCartSummary: Dispatch<SetStateAction<CartSummary>>;
+  dicotechBranches: DicotechBranch[];
+  setDicotechBranches: Dispatch<SetStateAction<DicotechBranch[]>>;
 }
 
 const CreateContext = createContext<ContextProps>({
@@ -193,6 +221,12 @@ const CreateContext = createContext<ContextProps>({
   setAddressByStore: () => {},
   totalFavorites: 0,
   setTotalFavorites: () => {},
+  httpLoadingCount: 0,
+  setHttpLoadingCount: () => {},
+  cartSummary: EMPTY_CART_SUMMARY,
+  setCartSummary: () => {},
+  dicotechBranches: [],
+  setDicotechBranches: () => {},
 
   // idAddressEnvio: 0,
   // setIdAddressEnvio: () => {},
@@ -273,6 +307,12 @@ export const GlobalProvider = ({ children }: { children: any }) => {
 
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [totalFavorites, setTotalFavorites] = useState<number>(0);
+  const [httpLoadingCount, setHttpLoadingCount] = useState(0);
+  const [cartSummary, setCartSummary] =
+    useState<CartSummary>(EMPTY_CART_SUMMARY);
+  const [dicotechBranches, setDicotechBranches] = useState<DicotechBranch[]>(
+    () => resolveDicotechBranches(),
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -394,7 +434,16 @@ export const GlobalProvider = ({ children }: { children: any }) => {
       }
     };
 
+    const handleShipmentStatus = (data: {
+      idShipment: number;
+      idOrder: number;
+      status: string;
+    }) => {
+      notifyShipmentStatusUpdate(data);
+    };
+
     socket.on("connect", joinUserRoom);
+    socket.on("changeStatusShipment", handleShipmentStatus);
     if (socket.connected) {
       joinUserRoom();
     }
@@ -403,6 +452,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
 
     return () => {
       socket.off("connect", joinUserRoom);
+      socket.off("changeStatusShipment", handleShipmentStatus);
       socket.disconnect();
       socketPagos.current = null;
       setSocketPagosReady(false);
@@ -454,6 +504,12 @@ export const GlobalProvider = ({ children }: { children: any }) => {
         setAddressByStore,
         totalFavorites,
         setTotalFavorites,
+        httpLoadingCount,
+        setHttpLoadingCount,
+        cartSummary,
+        setCartSummary,
+        dicotechBranches,
+        setDicotechBranches,
       }}
     >
       {children}

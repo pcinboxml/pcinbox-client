@@ -79,13 +79,13 @@ const EstatusMPContent = () => {
 
   switch (dataMpPay.status) {
     case "rejected":
-      return <FailedMP />;
+      return <FailedMP dataMpPay={dataMpPay} preferenceId={preferenceId} />;
     case "approved":
       return <SuccessMP dataMpPay={dataMpPay} />;
     case "charge_pending":
     case "in_progress":
     case "pending":
-      return <PendingMP />;
+      return <PendingMP dataMpPay={dataMpPay} preferenceId={preferenceId} />;
     default:
       return (
         <NotFound

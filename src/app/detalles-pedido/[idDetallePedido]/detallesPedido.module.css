@@ -669,6 +669,20 @@
   border-top: 2px solid #e5e7eb;
 }
 
+.costBreakdownList {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.costBreakdownRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
 .totalBox {
   display: flex;
   justify-content: space-between;

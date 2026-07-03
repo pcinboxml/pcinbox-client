@@ -33,7 +33,7 @@ export function resolveCartStoreId(
 
 export function findCartLine(
   cart: ProductI[] | undefined,
-  product: Pick<ProductI, "idProduct" | "storeId" | "product_stock">,
+  product: Pick<ProductI, "idProduct" | "storeId" | "product_stock" | "providerId">,
 ) {
   const storeId = resolveCartStoreId(product);
 

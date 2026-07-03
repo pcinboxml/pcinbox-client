@@ -41,6 +41,9 @@ export type ProgressPay2State = {
     id?: unknown;
     name?: unknown;
   };
+  meta?: {
+    storeIdDico?: number;
+  };
 };
 
 function safeParse<T>(raw: string | null): T | null {
@@ -155,6 +158,7 @@ const useStorage = () => {
     setProgressPay2((prev) => ({
       dataPurchase: { ...prev.dataPurchase, ...obj.dataPurchase },
       pay: { ...prev.pay, ...obj.pay },
+      meta: { ...prev.meta, ...obj.meta },
     }));
   };
 

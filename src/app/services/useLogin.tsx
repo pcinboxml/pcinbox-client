@@ -12,7 +12,12 @@ import {
   getPostLoginRedirectPath,
 } from "@/app/utils/postLoginRedirect";
 
-const useLogin = () => {
+type UseLoginOptions = {
+  returnUrl?: string;
+};
+
+const useLogin = (options: UseLoginOptions = {}) => {
+  const { returnUrl } = options;
   const [formData, setFormData] = useState<LoginI>({
     email: "",
     password: "",
@@ -77,7 +82,7 @@ const useLogin = () => {
           // La foto se cargará en el siguiente render vía useProfilePhotoSync
         }
 
-        window.location.href = getPostLoginRedirectPath();
+        window.location.href = returnUrl || getPostLoginRedirectPath();
       }
     } catch (error: any) {
       console.log(error);

@@ -204,7 +204,7 @@ const Reviews = () => {
             <select
               defaultValue={""}
               className="form-select ml-2"
-              onChange={handleChangeOrdenar}
+              onChange={(event) => handleChangeOrdenar(event.target.value)}
             >
               <option value="1">Mas reciente</option>
               <option value="2">Más antiguo</option>

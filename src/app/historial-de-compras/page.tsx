@@ -16,7 +16,8 @@ import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
 import PaginationComponent from "../components/pagination/PaginationComponent";
-import { canViewOrderDetails } from "../utils/orderDetailHelpers";
+import { canViewOrderDetails, shouldShowShipmentTracking } from "../utils/orderDetailHelpers";
+import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 
 function HistoryPaginationBar({
   count,
@@ -97,6 +98,7 @@ const HistoryShop = () => {
 
   const renderOrderCard = (historyCompra: (typeof dataHistoryCompras)[0]) => {
     const cancelled = isOrderCancelled(historyCompra);
+    const costBreakdown = getHistoryOrderCostBreakdown(historyCompra);
 
     return (
       <article className={style.orderCard} key={historyCompra.idOrder}>
@@ -140,8 +142,23 @@ const HistoryShop = () => {
               ) : null}
 
               <div className={style.orderTotal}>
-                Total: {formatCurrency(getOrderTotal(historyCompra))}
+                Total: {formatCurrency(costBreakdown.grandTotal)}
               </div>
+              {(costBreakdown.shippingTotal > 0 ||
+                costBreakdown.insuranceTotal > 0) && (
+                <div className={style.orderCostBreakdown}>
+                  {costBreakdown.shippingTotal > 0 ? (
+                    <span>
+                      Costo Envío: {formatCurrency(costBreakdown.shippingTotal)}
+                    </span>
+                  ) : null}
+                  {costBreakdown.insuranceTotal > 0 ? (
+                    <span>
+                      Costo Seguro: {formatCurrency(costBreakdown.insuranceTotal)}
+                    </span>
+                  ) : null}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -216,6 +233,22 @@ const HistoryShop = () => {
                     </div>
                   </div>
 
+                  {(Number(d.shippingCost) > 0 ||
+                    Number(d.insuranceCost) > 0) && (
+                    <div className={style.itemShippingCosts}>
+                      {Number(d.shippingCost) > 0 ? (
+                        <span>
+                          Costo Envío: {formatCurrency(Number(d.shippingCost))}
+                        </span>
+                      ) : null}
+                      {Number(d.insuranceCost) > 0 ? (
+                        <span>
+                          Costo Seguro: {formatCurrency(Number(d.insuranceCost))}
+                        </span>
+                      ) : null}
+                    </div>
+                  )}
+
                   <div className={style.itemMeta}>
                     <span
                       className={`${style.status} ${getStatusClass(d.statusShip)}`}
@@ -225,6 +258,7 @@ const HistoryShop = () => {
                   </div>
 
                   {d.status === "paid" &&
+                    shouldShowShipmentTracking(d.statusShip) &&
                     (d.shipping_method === "paqueteexpress" ||
                       d.shipping_method === "estafeta") &&
                     d.trackingNumber && (
