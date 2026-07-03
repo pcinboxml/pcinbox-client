@@ -224,6 +224,7 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
       <SearchAutocomplete
         disablePortal
         forcePopupIcon
+        clearOnBlur={false}
         open={dropdownOpen}
         options={options}
         getOptionKey={getOptionKey}
@@ -260,8 +261,13 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
         }}
         inputValue={inputValue}
         onInputChange={(_: SyntheticEvent, value: string, reason: string) => {
-          if (reason === "clear" || reason === "reset") {
+          if (reason === "clear") {
             clearSearchInput();
+            return;
+          }
+
+          // MUI dispara "reset" al hacer blur sin seleccionar opción; no borrar el texto.
+          if (reason === "reset") {
             return;
           }
 

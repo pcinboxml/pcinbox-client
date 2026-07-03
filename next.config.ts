@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
       "upload.wikimedia.org",
     ],
   },
+  typescript: {
+    ignoreBuildErrors: false,
+  },
 
   env: {
     NEXT_PUBLIC_API_URL: env("NEXT_PUBLIC_API_URL"),
