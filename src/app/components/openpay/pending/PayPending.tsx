@@ -12,6 +12,7 @@ import { MdAutorenew } from "react-icons/md";
 import {
   markCheckoutOrderPendingCleanup,
 } from "@/app/utils/checkoutOrderCleanup";
+import styles from "./payPending.module.css";
 
 function isBankTransferMethod(data: ChargesOpenPay | null) {
   const type = data?.payment_method?.type ?? data?.method;
