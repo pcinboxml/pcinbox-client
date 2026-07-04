@@ -8,7 +8,6 @@ import {
   clearCheckoutSnapshot,
   clearBuyNowSession,
   clearPostPurchaseStorage,
-  getCheckoutMode,
   persistBuyNowSession,
   setCheckoutMode,
   setCheckoutStep,
@@ -20,6 +19,11 @@ import { toCheckoutSnapshot } from "../utils/checkoutValidation";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import useCartSync from "./useCartSync";
 import useCheckoutDraft from "./useCheckoutDraft";
+import {
+  completeCartCleanupForOrder,
+  isCartAlreadyCleanedForOrder,
+  shouldClearCartForOrder,
+} from "../utils/checkoutOrderCleanup";
 
 export type AbandonBuyNowResult = {
   restoredCart: boolean;
@@ -164,27 +168,71 @@ export default function useCheckoutSession() {
   };
 
   /**
-   * Vacía carrito + progreso de checkout.
-   * Usar únicamente cuando el pago está confirmado (socket removeStorageProgressPay2).
+   * Vacía carrito + buy now + progreso de checkout cuando el pedido ya fue creado
+   * (transferencia OpenPay, efectivo en sucursal, OXXO, comprar ahora, etc.).
    */
-  const clearCartAfterPaymentConfirmed = async () => {
-    const mode = getCheckoutMode();
-    resetCheckoutProgress();
-
-    if (mode === "buy_now") {
-      return;
+  const clearCartAfterOrderPlaced = async (
+    orderId?: number | string | null,
+  ): Promise<boolean> => {
+    const decision = shouldClearCartForOrder(orderId);
+    if (!decision.allowed) {
+      return false;
     }
+
+    resetCheckoutProgress();
+    setCheckoutModeState("cart");
 
     if (!hasToken) {
       handleRemoveStorageDataCart();
+      completeCartCleanupForOrder(decision.orderId);
+      return true;
+    }
+
+    try {
+      await clearCartEverywhere();
+    } catch (error) {
+      console.error(
+        "[checkout] Error al vaciar carrito tras crear pedido:",
+        error,
+      );
+      handleRemoveStorageDataCart();
+    }
+
+    completeCartCleanupForOrder(decision.orderId);
+    return true;
+  };
+
+  /**
+   * Vacía carrito + progreso de checkout cuando el pago queda confirmado.
+   * El socket de pago confirmado es evento en vivo; no aplica guard de historial.
+   */
+  const clearCartAfterPaymentConfirmed = async (
+    orderId?: number | string | null,
+  ) => {
+    if (orderId != null && isCartAlreadyCleanedForOrder(orderId)) {
+      return;
+    }
+
+    resetCheckoutProgress();
+    setCheckoutModeState("cart");
+
+    if (!hasToken) {
+      handleRemoveStorageDataCart();
+      if (orderId != null) {
+        completeCartCleanupForOrder(orderId);
+      }
       return;
     }
 
     try {
       await clearCartEverywhere();
-      handleRemoveStorageDataCart();
     } catch (error) {
       console.error("[cart] Error al vaciar carrito tras pago confirmado:", error);
+      handleRemoveStorageDataCart();
+    }
+
+    if (orderId != null) {
+      completeCartCleanupForOrder(orderId);
     }
   };
 
@@ -195,6 +243,7 @@ export default function useCheckoutSession() {
     updateBuyNowStore,
     enterCartCheckout,
     resetCheckoutProgress,
+    clearCartAfterOrderPlaced,
     clearCartAfterPaymentConfirmed,
   };
 }

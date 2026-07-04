@@ -476,11 +476,9 @@ const SearchCategoryContent = () => {
   useEffect(() => {
     const pageParam = Number(get("page")) || 1;
     const marcaParam = get("marca");
-    const searchParam = get("search") || "";
     const orderParam = get("order") || "";
     setPage(pageParam);
     setMarca(marcaParam ? Number(marcaParam) : "");
-    setSearchText(searchParam);
     setFilterValue(orderParam);
     setOrderBy(orderParam);
   }, []);
@@ -571,6 +569,7 @@ const SearchCategoryContent = () => {
     setMarca("");
     setOrderBy("");
     setFilterValue("");
+    setSearchText("");
     // *** SOLUCIÓN 1: Reiniciar la página a 1 al resetear ***
     setPage(1);
     prevFiltersRef.current = {

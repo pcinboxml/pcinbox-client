@@ -227,10 +227,14 @@ const useHistorialDeCompras = () => {
     Boolean(dataFilter.endDate) ||
     Boolean(searchInput.trim());
 
-  const showCancellationBlockedModal = (message: string, title = "No es posible cancelar") => {
+  const showCancellationBlockedModal = (
+    message: string,
+    title = "No es posible cancelar",
+    type: "error" | "warning" = "error",
+  ) => {
     setDataModal({
       isOpen: true,
-      type: "error",
+      type,
       title,
       message,
       showActions: true,
@@ -248,26 +252,29 @@ const useHistorialDeCompras = () => {
     }
 
     if (!isOrderWithinCancellationWindow(historyCompra)) {
-      showCancellationBlockedModal(ORDER_CANCELLATION_EXPIRED_MESSAGE);
+      showCancellationBlockedModal(
+        ORDER_CANCELLATION_EXPIRED_MESSAGE,
+        "Plazo de cancelación vencido",
+        "warning",
+      );
       return;
     }
 
     setDataModal({
       isOpen: true,
-      message: (
-        <CancelledCompra
-          handleCancelPedido={handleCancelPedido}
-          historyCompra={historyCompra}
-        />
-      ),
+      message: <CancelledCompra historyCompra={historyCompra} />,
       type: "info",
       title: "Cancelar compra",
-      showActions: false,
+      showActions: true,
+      cancelLabel: "Cerrar",
+      confirmLabel: "Cancelar compra",
+      confirmLoading: false,
+      compact: true,
       onClose: () => {
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
+        setDataModal((prev) => ({ ...prev, isOpen: false, confirmLoading: false }));
       },
       onConfirm: async () => {
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
+        await handleCancelPedido(historyCompra);
       },
     });
   };
@@ -409,12 +416,14 @@ const useHistorialDeCompras = () => {
         ...prev,
         [historyCompra?.idOrder]: true,
       }));
+      setDataModal((prev) => ({ ...prev, confirmLoading: true }));
 
       if (!canCancelOrder(historyCompra)) {
         setLoadingCancelledCompra((prev) => ({
           ...prev,
           [historyCompra?.idOrder]: false,
         }));
+        setDataModal((prev) => ({ ...prev, isOpen: false, confirmLoading: false }));
         showCancellationBlockedModal(
           "Esta compra ya no puede cancelarse por su estado de envío.",
         );
@@ -426,7 +435,12 @@ const useHistorialDeCompras = () => {
           ...prev,
           [historyCompra?.idOrder]: false,
         }));
-        showCancellationBlockedModal(ORDER_CANCELLATION_EXPIRED_MESSAGE);
+        setDataModal((prev) => ({ ...prev, isOpen: false, confirmLoading: false }));
+        showCancellationBlockedModal(
+          ORDER_CANCELLATION_EXPIRED_MESSAGE,
+          "Plazo de cancelación vencido",
+          "warning",
+        );
         return;
       }
 
@@ -439,6 +453,7 @@ const useHistorialDeCompras = () => {
         ...prev,
         [historyCompra?.idOrder]: false,
       }));
+      setDataModal((prev) => ({ ...prev, confirmLoading: false }));
 
       if (resp.status == 200) {
         setDataHistoryCompras((prev) =>
@@ -477,14 +492,15 @@ const useHistorialDeCompras = () => {
         ...prev,
         [historyCompra?.idOrder]: false,
       }));
+      setDataModal((prev) => ({ ...prev, confirmLoading: false }));
 
       const apiMessage = error?.response?.data?.message as string | undefined;
       const expired = isCancellationExpiredMessage(apiMessage);
 
       setDataModal({
         isOpen: true,
-        type: "error",
-        title: expired ? "No es posible cancelar" : "Error al cancelar",
+        type: expired ? "warning" : "error",
+        title: expired ? "Plazo de cancelación vencido" : "Error al cancelar",
         message:
           apiMessage ||
           "No se pudo cancelar la compra. Intenta de nuevo.",

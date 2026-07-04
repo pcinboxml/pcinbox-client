@@ -114,9 +114,7 @@ const HistoryShop = () => {
               </div>
               <div className={style.orderDate}>
                 Compra realizada el{" "}
-                {new Date(
-                  historyCompra?.updatedAt || historyCompra?.createdAt,
-                ).toLocaleString("es-MX", {
+                {new Date(historyCompra?.createdAt).toLocaleString("es-MX", {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}

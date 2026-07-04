@@ -334,6 +334,8 @@ export default function AppWrapper({
             showActions={dataModal.showActions}
             confirmLabel={dataModal.confirmLabel}
             cancelLabel={dataModal.cancelLabel}
+            confirmLoading={dataModal.confirmLoading}
+            compact={dataModal.compact}
           />
 
           <Notification dataNotification={dataNotification} />

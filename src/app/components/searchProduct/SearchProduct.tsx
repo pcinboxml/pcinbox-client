@@ -47,7 +47,6 @@ const buildResultsUrl = (params: {
   idProduct?: string | number;
   name?: string;
   categoryId?: string | number;
-  search?: string;
   single?: boolean;
 }) => {
   const query = new URLSearchParams();
@@ -55,7 +54,6 @@ const buildResultsUrl = (params: {
   if (params.idProduct) query.set("idProduct", String(params.idProduct));
   if (params.name) query.set("name", params.name);
   if (params.categoryId) query.set("categoryId", String(params.categoryId));
-  if (params.search) query.set("search", params.search);
   if (params.single) query.set("single", "1");
 
   return `/result-search-category?${query.toString()}`;
@@ -131,10 +129,9 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
   });
 
   useEffect(() => {
-    const fromUrl =
-      pathname.startsWith("/result-search-category")
-        ? searchParams.get("search") || searchParams.get("name") || ""
-        : "";
+    const fromUrl = pathname.startsWith("/result-search-category")
+      ? searchParams.get("name") || ""
+      : "";
     const draft = fromUrl || getSearchDraft();
     if (draft) {
       setInputValue(draft);
@@ -165,7 +162,6 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
           idProduct: singleProduct.idProduct,
           name: singleProduct.name,
           categoryId: singleProduct.categoryId,
-          search: term,
           single: true,
         }),
       );
@@ -175,7 +171,6 @@ const SearchProduct = ({ setIsFocusedSearch }: SearchProductProps) => {
     onRouterLink(
       buildResultsUrl({
         name: term,
-        search: term,
       }),
     );
   };

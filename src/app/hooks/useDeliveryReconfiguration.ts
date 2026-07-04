@@ -20,6 +20,7 @@ import {
 import {
   CheckoutUiSession,
   readCheckoutUiSession,
+  writeCheckoutUiSession,
 } from "../utils/checkoutSessionStorage";
 import {
   getUnconfiguredDeliveryGroupKeys,
@@ -28,6 +29,11 @@ import {
   snapshotToConfiguredGroupKeys,
   toCheckoutSnapshot,
 } from "../utils/checkoutValidation";
+import {
+  buildInvalidShippingWarningMessage,
+  computeShippingMethodAdjustments,
+  findInvalidShippingSelections,
+} from "../utils/checkoutShippingEligibility";
 
 export function extractConfiguredDeliveryKeys(
   draft: CheckoutDraft | null,
@@ -57,9 +63,45 @@ export function extractConfiguredDeliveryKeys(
 export type DeliveryReconfigState = {
   needsWarning: boolean;
   unconfiguredKeys: string[];
+  invalidShippingKeys: string[];
+  shippingWarningMessage: string | null;
   checkoutStep: CheckoutStep;
   isPastDeliveryStep: boolean;
 };
+
+function buildShippingSelections(
+  draft: CheckoutDraft | null,
+  uiSession: CheckoutUiSession,
+): Record<string, string> {
+  const selections: Record<string, string> = {};
+
+  if (draft?.deliveryGroups) {
+    for (const [key, selection] of Object.entries(draft.deliveryGroups)) {
+      if (selection?.shipping_method) {
+        selections[key] = selection.shipping_method;
+      }
+    }
+  }
+
+  if (uiSession.optionEnvio) {
+    for (const [key, method] of Object.entries(uiSession.optionEnvio)) {
+      if (method) {
+        selections[key] = method;
+      }
+    }
+  }
+
+  return selections;
+}
+
+function findInvalidShippingForProducts(
+  products: ProductI[],
+  draft: CheckoutDraft | null,
+  uiSession: CheckoutUiSession,
+) {
+  const selections = buildShippingSelections(draft, uiSession);
+  return findInvalidShippingSelections(products, selections);
+}
 
 export function evaluateDeliveryReconfigState(
   products: ProductI[] | null | undefined,
@@ -80,6 +122,8 @@ export function evaluateDeliveryReconfigState(
   const empty: DeliveryReconfigState = {
     needsWarning: false,
     unconfiguredKeys: [],
+    invalidShippingKeys: [],
+    shippingWarningMessage: null,
     checkoutStep,
     isPastDeliveryStep,
   };
@@ -90,6 +134,22 @@ export function evaluateDeliveryReconfigState(
 
   const uiSession = options.uiSession ?? readCheckoutUiSession();
   const configured = extractConfiguredDeliveryKeys(options.draft, uiSession);
+  const invalidShipping = findInvalidShippingForProducts(
+    products,
+    options.draft,
+    uiSession,
+  );
+
+  if (invalidShipping.length > 0) {
+    return {
+      needsWarning: true,
+      unconfiguredKeys: [],
+      invalidShippingKeys: invalidShipping.map((item) => item.groupKey),
+      shippingWarningMessage: buildInvalidShippingWarningMessage(invalidShipping),
+      checkoutStep,
+      isPastDeliveryStep,
+    };
+  }
 
   // Ya pasó por opciones-entrega: solo importan grupos sin configurar (otro proveedor/sucursal)
   if (isAtOrPastDelivery && configured.size > 0) {
@@ -97,6 +157,8 @@ export function evaluateDeliveryReconfigState(
     return {
       needsWarning: unconfigured.length > 0,
       unconfiguredKeys: unconfigured,
+      invalidShippingKeys: [],
+      shippingWarningMessage: null,
       checkoutStep,
       isPastDeliveryStep,
     };
@@ -116,6 +178,8 @@ export function evaluateDeliveryReconfigState(
     return {
       needsWarning: unconfigured.length > 0,
       unconfiguredKeys: unconfigured,
+      invalidShippingKeys: [],
+      shippingWarningMessage: null,
       checkoutStep,
       isPastDeliveryStep,
     };
@@ -128,7 +192,7 @@ export default function useDeliveryReconfiguration() {
   const { hasToken } = useTheContext();
   const { productsToShow, onRouterLink } = useService();
   const { checkoutMode } = useStorage();
-  const { getDraft } = useCheckoutDraft();
+  const { getDraft, saveDraft } = useCheckoutDraft();
 
   const productsKey = useMemo(
     () =>
@@ -144,6 +208,8 @@ export default function useDeliveryReconfiguration() {
   const [state, setState] = useState<DeliveryReconfigState>({
     needsWarning: false,
     unconfiguredKeys: [],
+    invalidShippingKeys: [],
+    shippingWarningMessage: null,
     checkoutStep: CheckoutStep.CONFIRMAR_PRODUCTOS,
     isPastDeliveryStep: false,
   });
@@ -159,6 +225,56 @@ export default function useDeliveryReconfiguration() {
       }
     }
 
+    let uiSession = readCheckoutUiSession();
+
+    if (productsToShow?.length) {
+      const currentSelections =
+        uiSession.optionEnvio ??
+        buildShippingSelections(draft, uiSession);
+      const adjustment = computeShippingMethodAdjustments(
+        productsToShow,
+        currentSelections,
+      );
+
+      if (adjustment.changed) {
+        writeCheckoutUiSession({ optionEnvio: adjustment.nextSelections });
+        uiSession = readCheckoutUiSession();
+
+        if (draft?.deliveryGroups) {
+          const deliveryGroups = { ...draft.deliveryGroups };
+
+          for (const [key, method] of Object.entries(adjustment.nextSelections)) {
+            if (!deliveryGroups[key] || !method) {
+              continue;
+            }
+            deliveryGroups[key] = {
+              ...deliveryGroups[key],
+              shipping_method: method,
+            };
+          }
+
+          for (const key of adjustment.clearedKeys) {
+            if (!deliveryGroups[key]) {
+              continue;
+            }
+            deliveryGroups[key] = {
+              ...deliveryGroups[key],
+              shipping_method: "",
+            };
+          }
+
+          try {
+            const saved = await saveDraft({ deliveryGroups });
+            if (saved) {
+              draft = { ...draft, deliveryGroups: saved.deliveryGroups ?? deliveryGroups };
+            }
+          } catch {
+            // si falla el borrador, la UI seguirá mostrando advertencia
+          }
+        }
+      }
+    }
+
     const step =
       getCheckoutStep() ??
       (typeof draft?.checkoutStep === "number"
@@ -169,6 +285,7 @@ export default function useDeliveryReconfiguration() {
       draft,
       checkoutStep: step,
       checkoutMode,
+      uiSession,
     });
 
     if (!next.needsWarning && productsToShow?.length) {
@@ -177,7 +294,7 @@ export default function useDeliveryReconfiguration() {
 
     setState(next);
     return next;
-  }, [checkoutMode, getDraft, hasToken, productsKey, productsToShow]);
+  }, [checkoutMode, getDraft, hasToken, productsKey, productsToShow, saveDraft]);
 
   useEffect(() => {
     void refresh();
@@ -188,9 +305,11 @@ export default function useDeliveryReconfiguration() {
     onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
   }, [onRouterLink]);
 
-  const warningMessage = state.isPastDeliveryStep
-    ? "Agregaste productos de otro proveedor o sucursal sin opción de entrega configurada. Debes configurar la entrega antes de continuar."
-    : "Tu carrito incluye productos de otro proveedor o sucursal. Configura la opción de entrega antes de continuar.";
+  const warningMessage =
+    state.shippingWarningMessage ??
+    (state.isPastDeliveryStep
+      ? "Agregaste productos de otro proveedor o sucursal sin opción de entrega configurada. Debes configurar la entrega antes de continuar."
+      : "Tu carrito incluye productos de otro proveedor o sucursal. Configura la opción de entrega antes de continuar.");
 
   return {
     ...state,

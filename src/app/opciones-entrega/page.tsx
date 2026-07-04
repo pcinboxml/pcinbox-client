@@ -21,8 +21,13 @@ import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import {
   supportsCourierShipping,
-  sumGroupSubtotalForInsurance,
 } from "../utils/checkoutDeliveryHelpers";
+import {
+  calculateCarrierInsuranceForGroup,
+  calculateCarrierShippingForGroup,
+  isEstafetaAvailableForGroup,
+  isPaqueteExpressAvailableForGroup,
+} from "../utils/techsmartGabineteShipping";
 import style from "./opciones-entrega.module.css";
 
 const OpcionesEntrega = () => {
@@ -37,7 +42,6 @@ const OpcionesEntrega = () => {
     tarifasPaqueteExpress,
     totalPrice,
     calcPesoPaquete,
-    calcularPrecioPorVolumen,
     productsToShow,
   } = useService();
   const {
@@ -60,7 +64,7 @@ const OpcionesEntrega = () => {
     handleOnChangeSeguroEnvio,
     seguroEnvio,
     showUbicationStore,
-    calcPriceEnvio,
+    shippingAdjustNotice,
   } = useOpcionesEntrega();
 
   const { checkoutMode } = useStorage();
@@ -80,72 +84,131 @@ const OpcionesEntrega = () => {
   //     ? [buyNowProduct]
   //     : dataCart;
 
-  useEffect(() => {
-    if (!addressByStore || !optionEnvio) return;
-    // if (!dataCart || dataCart.length === 0 || !addressByStore || !optionEnvio)
-    //   return;
+  const productsShippingKey = useMemo(
+    () =>
+      productsToShow
+        ?.map(
+          (p) =>
+            `${p.idProduct}:${p.quantity}:${p.storeId ?? "null"}:${p.providerId}:${p.largo}:${p.width}:${p.height}`,
+        )
+        .join("|") ?? "",
+    [productsToShow],
+  );
 
-    const fetchCostos = async () => {
-      const nuevosCostos: Record<string, number> = {};
+  const optionEnvioKey = useMemo(
+    () => JSON.stringify(optionEnvio ?? {}),
+    [optionEnvio],
+  );
 
-      // 🔹 Calculamos paquete express UNA VEZ
-      const sumaPorStore = pesoPaqueteExpress.reduce(
-        (acc, producto) => {
-          const key = producto.storeId;
-          if (!acc[key]) acc[key] = 0;
-          acc[key] += producto.pesoVolumetrico;
-          return acc;
-        },
-        {} as Record<string, number>,
-      );
+  const addressByStoreKey = useMemo(
+    () => JSON.stringify(addressByStore ?? {}),
+    [addressByStore],
+  );
 
-      for (const [storeId, envio] of Object.entries(optionEnvio)) {
-        if (envio == "sucursal") {
-          nuevosCostos[storeId] = 0;
-        }
+  const productGroups = useMemo(() => {
+    const groups: Record<
+      string,
+      { products: NonNullable<typeof productsToShow> }
+    > = {};
 
-        // 👉 ENVÍO LEÓN
-        if (envio === "envioLeon") {
-          const addressId = addressByStore[storeId];
-          if (addressId) {
-            const costo = await generateCostoByZone(Number(addressId));
-            nuevosCostos[storeId] = costo;
-          }
-        }
+    if (!productsToShow?.length) {
+      return groups;
+    }
 
-        // 👉 PAQUETE EXPRESS
-        if (envio === "paqueteexpress") {
-          let storeIdSplit = storeId.split("-");
+    for (const product of productsToShow) {
+      const groupKey = `${product.storeId ?? "null"}-${product.providerId}`;
+      if (!groups[groupKey]) {
+        groups[groupKey] = { products: [] };
+      }
+      groups[groupKey].products.push(product);
+    }
 
-          if (storeIdSplit.length > 0) {
-            const volumenTotal = sumaPorStore[storeIdSplit[0]];
+    return groups;
+  }, [productsShippingKey, productsToShow]);
 
-            if (volumenTotal !== undefined && volumenTotal !== null) {
-              const tarifa = tarifasPaqueteExpress.find(
-                (t) => volumenTotal <= t.max,
-              );
+  const syncShippingCosts = useMemo(() => {
+    if (!optionEnvio || !productsToShow?.length) {
+      return {} as Record<string, number>;
+    }
 
-              if (tarifa) {
-                nuevosCostos[storeId] = Number(tarifa.price);
-              }
-            }
-          }
-        }
+    const costs: Record<string, number> = {};
 
-        if (envio === "estafeta") {
-          nuevosCostos[storeId] = Number(17.4);
-        }
+    for (const [groupKey, envio] of Object.entries(optionEnvio)) {
+      if (envio === "sucursal") {
+        costs[groupKey] = 0;
+        continue;
       }
 
-      // 🔥 UN SOLO SET
-      setCostoEnvioProductByZone((prev) => ({
-        ...prev,
-        ...nuevosCostos,
-      }));
+      if (envio === "paqueteexpress" || envio === "estafeta") {
+        const group = productGroups[groupKey];
+        if (group) {
+          costs[groupKey] = calculateCarrierShippingForGroup(
+            group.products,
+            envio,
+          );
+        }
+      }
+    }
+
+    return costs;
+  }, [optionEnvioKey, productGroups, productsToShow?.length, optionEnvio]);
+
+  useEffect(() => {
+    if (!optionEnvio) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchCostos = async () => {
+      const nuevosCostos: Record<string, number> = { ...syncShippingCosts };
+
+      for (const [groupKey, envio] of Object.entries(optionEnvio)) {
+        if (envio !== "envioLeon") {
+          continue;
+        }
+
+        const addressId = addressByStore[groupKey];
+        if (!addressId) {
+          continue;
+        }
+
+        nuevosCostos[groupKey] = await generateCostoByZone(Number(addressId));
+      }
+
+      if (cancelled) {
+        return;
+      }
+
+      setCostoEnvioProductByZone((prev) => {
+        const keys = new Set([
+          ...Object.keys(prev),
+          ...Object.keys(nuevosCostos),
+        ]);
+
+        for (const key of keys) {
+          if (prev[key] !== nuevosCostos[key]) {
+            return { ...prev, ...nuevosCostos };
+          }
+        }
+
+        return prev;
+      });
     };
 
-    fetchCostos();
-  }, [addressByStore, optionEnvio, productsToShow]);
+    void fetchCostos();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    syncShippingCosts,
+    optionEnvioKey,
+    addressByStoreKey,
+    generateCostoByZone,
+    optionEnvio,
+    addressByStore,
+  ]);
 
   // Agrupar productos por storeId y providerId
   const groupedProducts: any = useMemo(() => {
@@ -235,6 +298,11 @@ const OpcionesEntrega = () => {
             <TimelineComponent activeStep={1} />
           ) : null}
           <DeliveryReconfigAlert />
+          {shippingAdjustNotice ? (
+            <Alert severity="info" className="w-[90%] mx-auto my-3">
+              {shippingAdjustNotice}
+            </Alert>
+          ) : null}
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             groupedProducts.map((group: any) => {
               // Crear una clave única para el grupo
@@ -429,25 +497,21 @@ const OpcionesEntrega = () => {
                           supportsCourierShipping(group.providerId) && (
                             <>
                               {(() => {
-                                const findVolement = group.products.reduce(
-                                  (total: any, item: any) => {
-                                    const volume =
-                                      item.width * item.height * item.largo;
-                                    return (
-                                      total + volume * Number(item.quantity)
-                                    );
-                                  },
-                                  0,
-                                );
-
-                                const { tarifa, pesoVolumetrico, excede } =
-                                  calcularPrecioPorVolumen(
-                                    Number(findVolement),
+                                const peAvailable =
+                                  isPaqueteExpressAvailableForGroup(
+                                    group.products,
+                                  );
+                                const estafetaAvailable =
+                                  isEstafetaAvailableForGroup(group.products);
+                                const peShippingCost =
+                                  calculateCarrierShippingForGroup(
+                                    group.products,
+                                    "paqueteexpress",
                                   );
 
                                 return (
                                   <>
-                                    {!excede && tarifa && tarifa.max < 21 && (
+                                    {peAvailable && (
                                       <div className="flex items-center relative">
                                         <input
                                           type="radio"
@@ -497,29 +561,21 @@ const OpcionesEntrega = () => {
                                             </span>
 
                                             <span>
-                                              {(() => {
-                                                return formatCurrency(
-                                                  calcularPrecioPorVolumen(
-                                                    Number(findVolement),
-                                                  )?.tarifa?.price!,
-                                                );
-                                              })()}
+                                              {formatCurrency(peShippingCost)}
                                             </span>
                                           </div>
                                         </label>
                                       </div>
                                     )}
-                                    {excede && (
+                                    {!peAvailable && (
                                       <Alert severity="warning">
-                                        El volumen ({pesoVolumetrico} kg) excede
-                                        el límite de Paquete Express
+                                        El volumen de algún paquete excede el
+                                        límite de Paquete Express
                                       </Alert>
                                     )}
                                     {optionEnvio[groupKey] ===
                                       "paqueteexpress" &&
-                                      !excede &&
-                                      tarifa &&
-                                      tarifa.max < 20 && (
+                                      peAvailable && (
                                         <Alert
                                           severity="info"
                                           className="flex justify-center relative"
@@ -527,43 +583,22 @@ const OpcionesEntrega = () => {
                                           <div className="flex items-center mx-2 absolute top-2 right-2">
                                             <span className="font-bold text-black">
                                               {(() => {
-                                                let findDataProductsStoreId =
-                                                  productsToShow?.filter(
-                                                    (d) => {
-                                                      if (d.storeId) {
-                                                        if (
-                                                          Number(d.storeId) ===
-                                                          Number(group.storeId)
-                                                        ) {
-                                                          return d;
-                                                        }
-                                                      }
-                                                    },
-                                                  );
-
-                                                const totalPriceGroup =
-                                                  sumGroupSubtotalForInsurance(
-                                                    findDataProductsStoreId ??
-                                                      [],
-                                                    group.providerId,
-                                                  );
-
                                                 if (
                                                   seguroEnvio[groupKey]
-                                                    ?.required == "no"
+                                                    ?.required === "no"
                                                 ) {
-                                                  return formatCurrency(
-                                                    Number(0),
-                                                  );
-                                                } else {
-                                                  return formatCurrency(
-                                                    Number(
-                                                      calcPriceEnvio(
-                                                        totalPriceGroup,
-                                                      ),
-                                                    ),
-                                                  );
+                                                  return formatCurrency(0);
                                                 }
+
+                                                const insuranceCost =
+                                                  seguroEnvio[groupKey]?.costo ??
+                                                  calculateCarrierInsuranceForGroup(
+                                                    group.products,
+                                                  );
+
+                                                return formatCurrency(
+                                                  insuranceCost,
+                                                );
                                               })()}
                                             </span>
                                           </div>
@@ -649,7 +684,7 @@ const OpcionesEntrega = () => {
                                           </div>
                                         </Alert>
                                       )}
-                                    {!excede && tarifa && tarifa.max < 6 && (
+                                    {estafetaAvailable && (
                                       <>
                                         <div className="flex items-center relative ">
                                           <input
@@ -701,11 +736,12 @@ const OpcionesEntrega = () => {
                                               </span>
 
                                               <span>
-                                                {(() => {
-                                                  return formatCurrency(
-                                                    Number(178.0),
-                                                  );
-                                                })()}
+                                                {formatCurrency(
+                                                  calculateCarrierShippingForGroup(
+                                                    group.products,
+                                                    "estafeta",
+                                                  ),
+                                                )}
                                               </span>
                                             </div>
                                           </label>
@@ -720,47 +756,23 @@ const OpcionesEntrega = () => {
                                             <div className="flex items-center mx-2 absolute top-2 right-2">
                                               <span className="font-bold text-black">
                                                 {(() => {
-                                                  let findDataProductsStoreId =
-                                                    productsToShow?.filter(
-                                                      (d) => {
-                                                        if (d.storeId) {
-                                                          if (
-                                                            Number(
-                                                              d.storeId,
-                                                            ) ===
-                                                            Number(
-                                                              group.storeId,
-                                                            )
-                                                          ) {
-                                                            return d;
-                                                          }
-                                                        }
-                                                      },
-                                                    );
-
-                                                  const totalPriceGroup =
-                                                    sumGroupSubtotalForInsurance(
-                                                      findDataProductsStoreId ??
-                                                        [],
-                                                      group.providerId,
-                                                    );
-
                                                   if (
                                                     seguroEnvio[groupKey]
-                                                      ?.required == "no"
+                                                      ?.required === "no"
                                                   ) {
-                                                    return formatCurrency(
-                                                      Number(0),
-                                                    );
-                                                  } else {
-                                                    return formatCurrency(
-                                                      Number(
-                                                        calcPriceEnvio(
-                                                          totalPriceGroup,
-                                                        ),
-                                                      ),
-                                                    );
+                                                    return formatCurrency(0);
                                                   }
+
+                                                  const insuranceCost =
+                                                    seguroEnvio[groupKey]
+                                                      ?.costo ??
+                                                    calculateCarrierInsuranceForGroup(
+                                                      group.products,
+                                                    );
+
+                                                  return formatCurrency(
+                                                    insuranceCost,
+                                                  );
                                                 })()}
                                               </span>
                                             </div>

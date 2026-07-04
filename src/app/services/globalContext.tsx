@@ -46,11 +46,13 @@ export interface ModalData {
   type: ModalType;
   title: string;
   message: string | React.ReactNode;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   children?: any;
   showActions?: boolean;
   confirmLabel?: string;
   cancelLabel?: string;
+  confirmLoading?: boolean;
+  compact?: boolean;
 }
 
 interface NotificationData {

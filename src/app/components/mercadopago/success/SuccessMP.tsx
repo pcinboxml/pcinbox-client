@@ -13,8 +13,8 @@ const SuccessMP = ({ dataMpPay }: { dataMpPay: any }) => {
   useEffect(() => {
     if (cartClearedRef.current) return;
     cartClearedRef.current = true;
-    void clearCartAfterPaymentConfirmed();
-  }, [clearCartAfterPaymentConfirmed]);
+    void clearCartAfterPaymentConfirmed(orderIdFromMeta || undefined);
+  }, [clearCartAfterPaymentConfirmed, orderIdFromMeta]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("es-MX", {

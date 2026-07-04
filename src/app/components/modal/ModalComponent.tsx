@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from "lucide-react";
-import { MdCheckCircle, MdError, MdInfo, MdWarningAmber } from "react-icons/md";
+import { MdAutorenew, MdCheckCircle, MdError, MdInfo, MdWarningAmber } from "react-icons/md";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -17,6 +17,8 @@ const ModalComponent = ({
   showActions = true,
   confirmLabel = "Aceptar",
   cancelLabel = "Cancelar",
+  confirmLoading = false,
+  compact = false,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -24,10 +26,12 @@ const ModalComponent = ({
   title: string;
   message: any;
   children?: React.ReactNode;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   showActions?: boolean;
   confirmLabel?: string;
   cancelLabel?: string;
+  confirmLoading?: boolean;
+  compact?: boolean;
 }) => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -74,9 +78,9 @@ const ModalComponent = ({
     }, 200); // duración animación
   };
 
-  const handleConfirm = () => {
-    if (onConfirm) onConfirm();
-    handleClose();
+  const handleConfirm = async () => {
+    if (confirmLoading) return;
+    await onConfirm?.();
   };
 
   const getTypeConfig = () => {
@@ -118,7 +122,19 @@ const ModalComponent = ({
   };
 
   const config = getTypeConfig();
-  const IconComponent = config.icon;
+  const isCustomBody = typeof message !== "string";
+  const useCompactLayout = compact || isCustomBody;
+  const iconSize = useCompactLayout ? 44 : 52;
+  const modalActionButtonStyle: React.CSSProperties = {
+    padding: "14px 28px",
+    minHeight: "48px",
+    minWidth: "120px",
+    borderRadius: "10px",
+  };
+  const modalConfirmButtonStyle: React.CSSProperties = {
+    ...modalActionButtonStyle,
+    minWidth: "160px",
+  };
 
   if (!isOpen) return null;
 
@@ -152,34 +168,44 @@ const ModalComponent = ({
           <X className="w-5 h-5 text-[white] font-bold" />
         </button>
 
-        <div className="bg-[#E6E6E6] w-full p-2 sm:p-3 mt-8 relative rounded">
+        <div
+          className={`bg-[#E6E6E6] w-full p-2 sm:p-3 relative rounded ${
+            useCompactLayout ? "mt-5" : "mt-8"
+          }`}
+        >
           <div className="bg-[white] w-full rounded flex flex-col max-h-[min(70vh,640px)] min-w-[min(100%,320px)]">
             <div
-              className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 pt-8 ${
-                showActions ? "pb-4" : "pb-5 sm:pb-6"
+              className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 ${
+                useCompactLayout ? "pt-4 pb-3" : "pt-6 pb-4"
               }`}
             >
-              <div className="flex flex-col items-center w-full">
-                <div className="mb-5 flex shrink-0 justify-center">
+              <div
+                className={`flex flex-col items-center w-full ${
+                  useCompactLayout ? "gap-2" : "gap-3"
+                }`}
+              >
+                <div
+                  className={`flex shrink-0 justify-center ${
+                    useCompactLayout ? "mb-1" : "mb-3"
+                  }`}
+                >
                   {config.type == "info" ? (
-                    <MdInfo size={52} color="#bb3d4b" />
+                    <MdInfo size={iconSize} color="#bb3d4b" />
                   ) : config.type == "success" ? (
-                    <MdCheckCircle size={52} />
+                    <MdCheckCircle size={iconSize} />
                   ) : config.type == "warning" ? (
-                    <MdWarningAmber size={52} color="#bb3d4b" />
+                    <MdWarningAmber size={iconSize} color="#bb3d4b" />
                   ) : config.type == "error" ? (
-                    <MdError size={52} color="#bb3d4b" />
+                    <MdError size={iconSize} color="#bb3d4b" />
                   ) : null}
                 </div>
 
                 {title && (
                   <h3
                     id="modal-title"
-                    className="text-2xl text-center font-bold text-[#606060] mb-4 px-2 w-full"
-                    style={{
-                      color: "#606060",
-                      fontWeight: "bold",
-                    }}
+                    className={`text-center font-bold text-[#606060] px-2 w-full ${
+                      useCompactLayout ? "text-xl mb-1" : "text-2xl mb-2"
+                    }`}
                   >
                     {title}
                   </h3>
@@ -188,31 +214,41 @@ const ModalComponent = ({
                 {typeof message == "string" ? (
                   <p
                     id="modal-description"
-                    className="text-[#808080] text-center leading-relaxed text-base max-w-[420px] mx-auto px-2"
+                    className="text-[#808080] text-center leading-relaxed text-base max-w-[420px] mx-auto px-2 m-0"
                   >
                     {message}
                   </p>
                 ) : (
-                  <div className="w-full px-2 sm:px-4">{message}</div>
+                  <div className="w-full">{message}</div>
                 )}
                 {children}
               </div>
             </div>
 
-            {showActions && showActions == true && (
-              <div className="shrink-0 flex gap-4 justify-center px-4 sm:px-6 py-4 border-t border-[#ececec] bg-white rounded-b w-full">
+            {showActions && (
+              <div className="sticky bottom-0 z-10 shrink-0 flex gap-3 sm:gap-4 justify-center px-4 sm:px-6 py-4 sm:py-5 border-t border-[#ececec] bg-white rounded-b w-full shadow-[0_-8px_20px_rgba(15,23,42,0.06)]">
                 <button
+                  type="button"
                   onClick={handleClose}
-                  className="border text-[#808080] rounded px-3 py-1.5 min-w-[96px]"
+                  disabled={confirmLoading}
+                  className="border text-[#808080] disabled:opacity-60"
+                  style={modalActionButtonStyle}
                 >
                   {cancelLabel}
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleConfirm}
-                  className="text-white font-bold bg-[#bb3d4b] px-3 py-1.5 rounded min-w-[96px]"
+                  disabled={confirmLoading}
+                  className="text-white font-bold bg-[#bb3d4b] disabled:opacity-70 inline-flex items-center justify-center gap-2"
+                  style={modalConfirmButtonStyle}
                 >
-                  {confirmLabel}
+                  {confirmLoading ? (
+                    <MdAutorenew size={18} className="the-spinner" />
+                  ) : (
+                    confirmLabel
+                  )}
                 </button>
               </div>
             )}

@@ -10,6 +10,7 @@ import PayPending from "../components/openpay/pending/PayPending";
 import Failed from "../components/openpay/failed/Failed";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import useCheckoutSession from "../hooks/useCheckoutSession";
+import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
 import { ChargesOpenPay } from "../interfaces/openpay/charges.interface";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 
@@ -19,7 +20,7 @@ const EstatusPayContent = () => {
   const id = get("id");
 
   const { requestPostPagos } = usePasarelaDePagos();
-  const { resetCheckoutProgress } = useCheckoutSession();
+  const { clearCartAfterOrderPlaced } = useCheckoutSession();
 
   const [dataPayOpenPay, setDataPayOpenPay] = useState<ChargesOpenPay | null>(
     null,
@@ -59,7 +60,9 @@ const EstatusPayContent = () => {
               offlineType === "bank");
 
           if (isOfflinePending) {
-            resetCheckoutProgress();
+            const orderId = paymentData?.order_id;
+            markCheckoutOrderPendingCleanup(orderId);
+            void clearCartAfterOrderPlaced(orderId);
           }
         } else {
           setError(true);

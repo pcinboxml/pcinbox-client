@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import useService from "../services/useService";
 import { AddressI } from "../interfaces/address/address.interface";
 import { useTheContext } from "../services/globalContext";
@@ -13,7 +13,16 @@ import { MdLocationOn } from "react-icons/md";
 
 import { readCheckoutUiSession, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { getCheckoutDraftCached } from "../utils/checkoutDraftCache";
-import { sumGroupSubtotalForInsurance } from "../utils/checkoutDeliveryHelpers";
+import {
+  calculateCarrierInsuranceForGroup,
+  calculateCarrierShippingForGroup,
+} from "../utils/techsmartGabineteShipping";
+import {
+  buildInvalidShippingWarningMessage,
+  computeShippingMethodAdjustments,
+  findInvalidShippingSelections,
+  groupProductsByDeliveryKey,
+} from "../utils/checkoutShippingEligibility";
 
 const useOpcionesEntrega = () => {
   const IVA = 0.16;
@@ -85,9 +94,97 @@ const useOpcionesEntrega = () => {
   const [costoEnvioProductByZone, setCostoEnvioProductByZone] = useState<
     Record<string, number>
   >({});
+  const [shippingAdjustNotice, setShippingAdjustNotice] = useState<string | null>(
+    null,
+  );
 
   const { requestGet, requestPost, productsToShow } = useService();
   const { setDataModal } = useTheContext();
+
+  const productsShippingKey = useMemo(
+    () =>
+      productsToShow
+        ?.map(
+          (p) =>
+            `${p.idProduct}:${p.quantity}:${p.storeId ?? "null"}:${p.providerId}:${p.largo}:${p.width}:${p.height}`,
+        )
+        .join("|") ?? "",
+    [productsToShow],
+  );
+
+  const optionEnvioKey = useMemo(
+    () => JSON.stringify(optionEnvio ?? {}),
+    [optionEnvio],
+  );
+
+  useEffect(() => {
+    if (!productsToShow?.length || !Object.keys(optionEnvio).length) {
+      return;
+    }
+
+    const invalidBefore = findInvalidShippingSelections(
+      productsToShow,
+      optionEnvio,
+    );
+    if (!invalidBefore.length) {
+      return;
+    }
+
+    const adjustment = computeShippingMethodAdjustments(
+      productsToShow,
+      optionEnvio,
+    );
+
+    setShippingAdjustNotice(
+      buildInvalidShippingWarningMessage(invalidBefore),
+    );
+
+    if (!adjustment.changed) {
+      return;
+    }
+
+    setOptionEnvio(adjustment.nextSelections);
+
+    const groups = groupProductsByDeliveryKey(productsToShow);
+
+    setCostoEnvioProductByZone((prev) => {
+      const next = { ...prev };
+      for (const [key, method] of Object.entries(adjustment.nextSelections)) {
+        const groupProducts = groups[key];
+        if (
+          groupProducts &&
+          (method === "paqueteexpress" || method === "estafeta")
+        ) {
+          next[key] = calculateCarrierShippingForGroup(groupProducts, method);
+        }
+      }
+      for (const key of adjustment.clearedKeys) {
+        delete next[key];
+      }
+      return next;
+    });
+
+    setSeguroEnvio((prev) => {
+      const next = { ...prev };
+      for (const [key, method] of Object.entries(adjustment.nextSelections)) {
+        const groupProducts = groups[key];
+        if (
+          groupProducts &&
+          (method === "paqueteexpress" || method === "estafeta") &&
+          next[key]?.required === "si"
+        ) {
+          next[key] = {
+            required: "si",
+            costo: calculateCarrierInsuranceForGroup(groupProducts),
+          };
+        }
+      }
+      for (const key of adjustment.clearedKeys) {
+        next[key] = { required: "", costo: 0 };
+      }
+      return next;
+    });
+  }, [productsShippingKey, optionEnvioKey, productsToShow]);
 
   const handleOnChangeSeguroEnvio = async (
     event: ChangeEvent<HTMLInputElement>,
@@ -102,23 +199,9 @@ const useOpcionesEntrega = () => {
       );
 
       if (groupProducts.length > 0) {
-        const providerId = groupProducts[0]?.providerId ?? 0;
-        const groupSubtotal = sumGroupSubtotalForInsurance(
-          groupProducts,
-          providerId,
-        );
-
         let insuranceCost = 0;
         if (value === "si") {
-          try {
-            const resp = await requestPost(
-              { subtotal: groupSubtotal },
-              "/checkout/calculateInsurance",
-            );
-            insuranceCost = Number(resp?.data?.data?.cost ?? 0);
-          } catch {
-            insuranceCost = 0;
-          }
+          insuranceCost = calculateCarrierInsuranceForGroup(groupProducts);
         }
 
         setSeguroEnvio((prev) => ({
@@ -264,30 +347,38 @@ const useOpcionesEntrega = () => {
           );
           if (!groupProducts.length) continue;
 
-          const quoteResp = await requestPost(
-            {
-              products: groupProducts,
-              selection,
-            },
-            "/checkout/calculateGroupQuote",
+          const groupSelection = selection as {
+            shipping_method?: string;
+            wantsInsurance?: string;
+          };
+          if (!groupSelection.shipping_method) continue;
+
+          const shippingCost = calculateCarrierShippingForGroup(
+            groupProducts,
+            groupSelection.shipping_method,
           );
-          const costs = quoteResp?.data?.data;
-          if (costs) {
-            setCostoEnvioProductByZone((prev) => ({
-              ...prev,
-              [key]: costs.shippingCost,
-            }));
-            if ((selection as any).wantsInsurance === "si") {
-              setSeguroEnvio((prev) => ({
-                ...prev,
-                [key]: {
-                  required: "si",
-                  costo: costs.insuranceCost,
-                },
-              }));
-            }
+          const insuranceCost =
+            groupSelection.wantsInsurance === "si"
+              ? calculateCarrierInsuranceForGroup(groupProducts)
+              : 0;
+
+          newCostoEnvioProductByZone[key] = shippingCost;
+          if (groupSelection.wantsInsurance === "si") {
+            newSeguroEnvio[key] = {
+              required: "si",
+              costo: insuranceCost,
+            };
           }
         }
+
+        setCostoEnvioProductByZone((prev) => ({
+          ...prev,
+          ...newCostoEnvioProductByZone,
+        }));
+        setSeguroEnvio((prev) => ({
+          ...prev,
+          ...newSeguroEnvio,
+        }));
       }
     } catch {
       // sin borrador previo
@@ -364,18 +455,21 @@ const useOpcionesEntrega = () => {
     });
   };
 
-  const generateCostoByZone = async (destino: any) => {
-    try {
-      const resp = await requestPost(
-        { idAddress: destino },
-        "/checkout/calculateZoneShipping",
-      );
-      if (resp!.status === 200) {
-        return resp!.data.data?.cost || 0;
-      }
-    } catch (error) {}
-    return 0;
-  };
+  const generateCostoByZone = useCallback(
+    async (destino: number) => {
+      try {
+        const resp = await requestPost(
+          { idAddress: destino },
+          "/checkout/calculateZoneShipping",
+        );
+        if (resp!.status === 200) {
+          return resp!.data.data?.cost || 0;
+        }
+      } catch (error) {}
+      return 0;
+    },
+    [requestPost],
+  );
 
   const showUbicationStore = (storeId: string): void => {
     let horarios: { horarios: { dia: any; hora: any }[]; storeId: string }[] = [
@@ -575,6 +669,7 @@ const useOpcionesEntrega = () => {
     handleOnChangeSeguroEnvio,
     seguroEnvio,
     calcPriceEnvio,
+    shippingAdjustNotice,
   };
 };
 

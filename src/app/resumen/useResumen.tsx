@@ -8,6 +8,8 @@ import useService from "../services/useService";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import FormFactura from "../components/formFactura/FormFactura";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
+import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
+import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
 
 const useResumen = () => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
@@ -22,6 +24,7 @@ const useResumen = () => {
   const { requestGet, totalPrice, productsToShow } = useService();
   const { fetchSummary, summary, buildPaymentPayload } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
+  const { refresh: refreshDeliveryState } = useDeliveryReconfiguration();
 
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
@@ -41,10 +44,13 @@ const useResumen = () => {
 
   useEffect(() => {
     if (!productsKey || !productsToShow?.length) return;
-    void fetchSummary(productsToShow);
+    void (async () => {
+      await refreshDeliveryState();
+      await fetchSummary(productsToShow);
+    })();
     // Solo recargar cuando cambian los productos del checkout (productsKey).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productsKey, fetchSummary]);
+  }, [productsKey, fetchSummary, refreshDeliveryState]);
 
   const costoTotalEnvio = Number(summary?.shippingTotal) || 0;
 
@@ -69,6 +75,23 @@ const useResumen = () => {
     setLoadingCreateOrder(true);
 
     try {
+      const deliveryState = await refreshDeliveryState();
+      if (deliveryState.needsWarning) {
+        setLoadingCreateOrder(false);
+        setDataModal({
+          isOpen: true,
+          type: "info",
+          title: "Revisa la entrega",
+          message:
+            deliveryState.shippingWarningMessage ??
+            "Debes actualizar la opción de entrega antes de pagar.",
+          showActions: true,
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+        return;
+      }
+
       const payload = await buildPaymentPayload({
         requiredFactura: selectedFactura,
         products: productsToShow ?? undefined,
@@ -117,8 +140,13 @@ const useResumen = () => {
         const checkoutLink =
           resp?.data?.data?.data?.checkout_link ??
           resp?.data?.data?.checkout_link;
+        const openPayOrderId =
+          resp?.data?.data?.data?.idOrder ?? resp?.data?.data?.idOrder;
 
         if (resp?.status === 200 && checkoutLink) {
+          if (openPayOrderId != null) {
+            markCheckoutOrderPendingCleanup(openPayOrderId);
+          }
           window.location.assign(checkoutLink);
           return;
         }

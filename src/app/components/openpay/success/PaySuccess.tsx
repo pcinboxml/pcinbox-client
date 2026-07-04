@@ -20,8 +20,8 @@ const PaySuccess = ({
   useEffect(() => {
     if (cartClearedRef.current) return;
     cartClearedRef.current = true;
-    void clearCartAfterPaymentConfirmed();
-  }, [clearCartAfterPaymentConfirmed]);
+    void clearCartAfterPaymentConfirmed(dataPayOpenPay?.order_id);
+  }, [clearCartAfterPaymentConfirmed, dataPayOpenPay?.order_id]);
 
   useEffect(() => {
     const timer = setTimeout(() => setCheckmarkComplete(true), 400);

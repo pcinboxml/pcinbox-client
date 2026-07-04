@@ -1,61 +1,29 @@
 "use client";
 
-import { useTheContext } from "@/app/services/globalContext";
-import { useEffect, useState } from "react";
-import { MdAutorenew } from "react-icons/md";
+import { getHoursRemainingToCancel } from "@/app/utils/orderCancellationWindow";
+import { HistoryComprasI } from "@/app/interfaces/compras/historyCompras.interface";
+import "./cancelledCompra.css";
 
 const CancelledCompra = ({
-  handleCancelPedido,
   historyCompra,
 }: {
-  handleCancelPedido?: any;
-  historyCompra?: any;
+  historyCompra?: HistoryComprasI;
 }) => {
-  const [loadingCancelledCompra, setLoadingCancelledCompra] =
-    useState<boolean>(false);
-
-  const { setDataModal } = useTheContext();
+  const hoursRemaining = getHoursRemainingToCancel(historyCompra);
 
   return (
-    <div>
-      <span className="block text-center my-2 text-[17px]">
+    <div className="cancel-compra-modal">
+      <p className="cancel-compra-modal__question">
         ¿Seguro que deseas cancelar la compra{" "}
-        <span className="text-black font-bold">#{historyCompra?.idOrder}</span>{" "}
-        ?
-      </span>
+        <strong>#{historyCompra?.idOrder}</strong>?
+      </p>
 
-      <div className="flex justify-around">
-        <button
-          type="button"
-          className="border text-[#808080] rounded px-2 py-1"
-          onClick={() => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          }}
-        >
-          Cerrar
-        </button>
-        <button
-          className={` text-white font-bold bg-[#bb3d4b] px-2 py-1 rounded`}
-          disabled={loadingCancelledCompra}
-          type="button"
-          onClick={async () => {
-            setLoadingCancelledCompra(true); // activamos el spinner
-            try {
-              await handleCancelPedido(historyCompra); // llamamos a la función
-            } catch (error) {
-              console.error("Error al cancelar la compra:", error);
-            } finally {
-              setLoadingCancelledCompra(false); // desactivamos el spinner siempre
-            }
-          }}
-        >
-          {loadingCancelledCompra ? (
-            <MdAutorenew size={20} className="m-auto the-spinner" />
-          ) : (
-            <>Cancelar compra</>
-          )}
-        </button>
-      </div>
+      {hoursRemaining != null && hoursRemaining > 0 ? (
+        <p className="cancel-compra-modal__hint">
+          Tienes {hoursRemaining} hora{hoursRemaining === 1 ? "" : "s"} para
+          cancelar esta compra desde la fecha de tu pedido.
+        </p>
+      ) : null}
     </div>
   );
 };
