@@ -25,8 +25,10 @@ export function resolveOrderPaidAt(
 }
 
 export function getHoursRemainingToCancel(
-  historyCompra: HistoryComprasI,
+  historyCompra: HistoryComprasI | null | undefined,
 ): number | null {
+  if (!historyCompra) return null;
+
   const paidAt = resolveOrderPaidAt(historyCompra);
   if (!paidAt) return null;
 
