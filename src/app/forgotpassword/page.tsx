@@ -53,12 +53,14 @@ const ForgotPassword = () => {
                         onKeyUp={handleKeyup}
                         onChange={handleInputChange}
                         value={emailR}
+                        data-cy="forgot-password-email"
                       />
                     </div>
                     <button
                       className={styles.button}
                       onClick={handleClick}
                       disabled={loading || !emailR}
+                      data-cy="forgot-password-submit"
                     >
                       {loading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto"></div>

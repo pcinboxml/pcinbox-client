@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "idProduct": 1001,
+      "name": "Gabinete E2E Test",
+      "sku": "GAB-E2E-001",
+      "price": 1500,
+      "quantity": 1,
+      "stock": 10,
+      "providerId": 2,
+      "storeId": 1,
+      "width": 40,
+      "height": 50,
+      "largo": 60
+    }
+  ]
+}

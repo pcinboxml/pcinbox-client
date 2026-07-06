@@ -1,9 +1,10 @@
 "use client";
 
 import { Dispatch, SetStateAction } from "react";
-import { clearAuthSession } from "./authStorage";
+import { clearAuthSession, getAuthToken } from "./authStorage";
 import { invalidateCheckoutDraftCache } from "./checkoutDraftCache";
 import type { ModalData } from "../services/globalContext";
+import { isJwtExpired } from "./jwt.utils";
 import { openSessionExpiredModal } from "./sessionExpiredModal";
 import {
   isSessionExpiredHandled,
@@ -12,6 +13,19 @@ import {
 } from "./sessionExpiredState";
 
 export { resetSessionExpiredGuard, isSessionExpiredHandled };
+
+const AUTH_PUBLIC_ENDPOINTS = [
+  "/user/login",
+  "/user/register",
+  "/user/forgotpassword",
+  "/user/resetpassword",
+  "/auth/",
+] as const;
+
+export function isAuthPublicEndpoint(endPoint: string): boolean {
+  const normalized = endPoint.toLowerCase();
+  return AUTH_PUBLIC_ENDPOINTS.some((path) => normalized.includes(path));
+}
 
 type HandleSessionExpiredOptions = {
   setDataModal: Dispatch<SetStateAction<ModalData>>;
@@ -26,6 +40,14 @@ export function handleSessionExpired({
   showModal = true,
 }: HandleSessionExpiredOptions) {
   if (isSessionExpiredHandled()) return;
+
+  const token = getAuthToken();
+  if (token && !isJwtExpired(token)) {
+    resetSessionExpiredGuard();
+    setHasToken?.(true);
+    return;
+  }
+
   markSessionExpiredHandled();
 
   clearAuthSession();

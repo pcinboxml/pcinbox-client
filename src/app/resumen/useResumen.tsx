@@ -9,6 +9,8 @@ import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos
 import FormFactura from "../components/formFactura/FormFactura";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
+import { checkoutLineStockSignature } from "../utils/catalogLiveSync.utils";
+import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
 
 const useResumen = () => {
@@ -34,10 +36,7 @@ const useResumen = () => {
   const productsKey = useMemo(
     () =>
       productsToShow
-        ?.map(
-          (p) =>
-            `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
-        )
+        ?.map((p) => checkoutLineStockSignature(p))
         .join("|") ?? "",
     [productsToShow],
   );
@@ -71,6 +70,10 @@ const useResumen = () => {
 
   const handleCreateOrder = async () => {
     if (loadingCreateOrder) return;
+
+    if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
+      return;
+    }
 
     setLoadingCreateOrder(true);
 

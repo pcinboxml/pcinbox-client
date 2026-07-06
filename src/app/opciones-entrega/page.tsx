@@ -17,7 +17,10 @@ import { CheckCircle } from "lucide-react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
+import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
+import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import {
   supportsCourierShipping,
@@ -69,6 +72,7 @@ const OpcionesEntrega = () => {
 
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
+  const { canPay } = useCheckoutAvailability();
 
   const {
     dataCart,
@@ -298,6 +302,7 @@ const OpcionesEntrega = () => {
             <TimelineComponent activeStep={1} />
           ) : null}
           <DeliveryReconfigAlert />
+          <CheckoutAvailabilityAlert />
           {shippingAdjustNotice ? (
             <Alert severity="info" className="w-[90%] mx-auto my-3">
               {shippingAdjustNotice}
@@ -1004,12 +1009,19 @@ const OpcionesEntrega = () => {
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
                 className="border py-2 px-5 text-black rounded"
+                data-cy="checkout-back"
               >
                 Atrás
               </button>
               <button
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded"
+                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                data-cy="checkout-delivery-continue"
+                disabled={!canPay}
                 onClick={async () => {
+                  if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
+                    return;
+                  }
+
                   if (!hasToken) {
                     setDataModal({
                       isOpen: true,

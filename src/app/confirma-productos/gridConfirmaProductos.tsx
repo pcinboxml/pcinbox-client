@@ -35,15 +35,22 @@ const GridConfirmaProductos = ({
       flex: 2, // ocupa más espacio
       minWidth: 150, // mínimo en móvil
       renderCell: (params: any) => (
-        <div className="flex justify-center items-center min-h-[100%] p-1">
+        <div className="flex flex-col justify-center items-center min-h-[100%] p-1 gap-1">
           <span
             title={params.value}
-            className="text-sm md:text-base text-[#808080] text-center break-words"
+            className={`text-sm md:text-base text-center break-words ${
+              params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#808080]"
+            }`}
           >
             {params?.value?.length > 150
               ? `${params.value.slice(0, 150)}...`
               : params.value}
           </span>
+          {params.row.availabilityMessage ? (
+            <span className="text-xs font-semibold text-[#B92B3D]">
+              {params.row.availabilityMessage}
+            </span>
+          ) : null}
         </div>
       ),
     },

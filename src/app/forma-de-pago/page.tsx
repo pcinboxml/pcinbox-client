@@ -12,7 +12,10 @@ import { Alert } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
+import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
+import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import style from "./forma-de-pago.module.css";
 
 const FormaDePago = () => {
@@ -38,6 +41,7 @@ const FormaDePago = () => {
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
   const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const { canPay } = useCheckoutAvailability();
 
   // const { requestPostPagos } = usePasarelaDePagos();
 
@@ -61,6 +65,7 @@ const FormaDePago = () => {
         <>
           <TimelineComponent activeStep={2} />
           <DeliveryReconfigAlert />
+          <CheckoutAvailabilityAlert />
           <div className="container-tabla  w-[90%] mx-auto mt-2">
             <div
               className="header-container-tabla w-[100%] p-2 bg-[#666666]"
@@ -132,6 +137,7 @@ const FormaDePago = () => {
                               name="pago"
                               id={pag_.value}
                               className="mx-2"
+                              data-cy={`payment-method-${pag_.value}`}
                               checked={idMethodPay == pag_.id}
                               onChange={handleSelectOptionPay}
                               onClick={(e) => e.stopPropagation()}
@@ -243,12 +249,19 @@ const FormaDePago = () => {
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
                   className="border py-2 px-5 text-black rounded"
+                  data-cy="checkout-back"
                 >
                   Atrás
                 </button>
                 <button
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded"
+                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-cy="checkout-payment-continue"
+                  disabled={!canPay}
                   onClick={async () => {
+                    if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
+                      return;
+                    }
+
                     if (needsWarning) {
                       goToDeliveryOptions();
                       return;

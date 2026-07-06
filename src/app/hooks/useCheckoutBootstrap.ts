@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
 import useStorage from "../services/useStorage";
 import useCheckoutDraft from "./useCheckoutDraft";
+import useCartSync from "./useCartSync";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 
@@ -29,13 +30,24 @@ export default function useCheckoutBootstrap() {
   const { hasToken, buyNowProduct, setBuyNowProduct } = useTheContext();
   const { setCheckoutMode } = useStorage();
   const { getDraft, fetchSummary } = useCheckoutDraft();
+  const { refreshCartFromServer } = useCartSync();
   const hydratedForPathRef = useRef<string | null>(null);
+  const cartSyncedForPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasToken) {
       hydratedForPathRef.current = null;
+      cartSyncedForPathRef.current = null;
     }
   }, [hasToken]);
+
+  useEffect(() => {
+    if (!hasToken || !isCheckoutPath(pathname)) return;
+    if (cartSyncedForPathRef.current === pathname) return;
+
+    cartSyncedForPathRef.current = pathname;
+    void refreshCartFromServer({ force: true });
+  }, [hasToken, pathname, refreshCartFromServer]);
 
   useEffect(() => {
     if (!hasToken || !isCheckoutPath(pathname)) return;

@@ -20,7 +20,9 @@ import { CheckoutStep } from "../components/timeline/checkoutSteps";
 
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
+import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 
 import style from "./resumen.module.css";
 
@@ -36,6 +38,7 @@ const Resumen = () => {
 
   const { onRouterLink, formatCurrency, productsToShow } = useService();
   const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const { canPay } = useCheckoutAvailability();
 
   const {
 
@@ -76,6 +79,7 @@ const Resumen = () => {
           <TimelineComponent activeStep={3} />
 
           <DeliveryReconfigAlert />
+          <CheckoutAvailabilityAlert />
 
           <div className="container-tabla  w-[90%] mx-auto my-3">
 
@@ -258,6 +262,7 @@ const Resumen = () => {
                     <Checkbox
                       checked={selectedFactura}
                       disabled={loadingCreateOrder}
+                      data-cy="checkout-invoice-checkbox"
                     />
                   }
 
@@ -277,6 +282,7 @@ const Resumen = () => {
                     onRouterLink("/forma-de-pago");
                   }}
                   className="border py-2 px-5 text-black rounded disabled:cursor-not-allowed"
+                  data-cy="checkout-back"
                 >
 
                   Atrás
@@ -285,10 +291,11 @@ const Resumen = () => {
 
                 <button
                   type="button"
-                  disabled={loadingCreateOrder}
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px]"
+                  disabled={loadingCreateOrder || !canPay}
+                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px] disabled:opacity-50"
+                  data-cy="checkout-confirm-purchase"
                   onClick={() => {
-                    if (loadingCreateOrder) return;
+                    if (loadingCreateOrder || !canPay) return;
 
                     if (needsWarning) {
                       goToDeliveryOptions();

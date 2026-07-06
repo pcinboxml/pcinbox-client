@@ -139,6 +139,10 @@ export default function useCheckoutDraft() {
 
   const fetchSummary = useCallback(
     async (products?: ProductI[]) => {
+      if (isSessionExpiredHandled() || !getAuthToken()) {
+        return null;
+      }
+
       const key =
         products
           ?.map(
@@ -163,6 +167,7 @@ export default function useCheckoutDraft() {
           const resp = await requestPost(
             products ? { products } : {},
             "/checkout/summary",
+            { suppressErrorModal: true },
           );
           if (resp?.status === 200) {
             const data = resp.data.data as CheckoutSummary;

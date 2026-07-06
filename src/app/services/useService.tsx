@@ -15,26 +15,25 @@ import {
 } from "react";
 import useStorage from "./useStorage";
 import { resolveCheckoutProducts, resolveCheckoutMode, setCheckoutMode as persistCheckoutMode } from "../utils/checkoutStorage";
+import { checkoutLineStockSignature } from "../utils/catalogLiveSync.utils";
+import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { readCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
 import { clearCachedProfilePhotoUrl } from "../utils/profilePhoto";
 import { publicEnv } from "../config/env";
 import {
   handleSessionExpired,
+  isAuthPublicEndpoint,
   isSessionExpiredHandled,
 } from "../utils/authSessionGuard";
+import { isJwtExpired } from "../utils/jwt.utils";
 
 type ApiRequestConfig = {
   suppressErrorModal?: boolean;
 };
 
 function checkoutProductsSignature(products: ProductI[]): string {
-  return products
-    .map(
-      (p) =>
-        `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
-    )
-    .join("|");
+  return products.map((p) => checkoutLineStockSignature(p)).join("|");
 }
 
 const useService = () => {
@@ -151,8 +150,14 @@ const useService = () => {
   const router = useRouter();
 
   const requestPost = useCallback(
-    async (data: any, endPoint: string) => {
-      if (isSessionExpiredHandled()) {
+    async (
+      data: any,
+      endPoint: string,
+      options: ApiRequestConfig = {},
+    ) => {
+      const isPublic = isAuthPublicEndpoint(endPoint);
+
+      if (isSessionExpiredHandled() && !isPublic) {
         throw new Error("Sesión expirada");
       }
 
@@ -161,12 +166,16 @@ const useService = () => {
           headers: {
             Authorization: `Bearer ${getAuthToken() ?? ""}`,
           },
-        });
+          suppressErrorModal: options.suppressErrorModal,
+        } as ApiRequestConfig & { headers: Record<string, string> });
         return res;
       } catch (error: any) {
         if (error?.response?.status === 401) {
-          handleSessionExpired({ setDataModal, setHasToken });
-        } else {
+          const token = getAuthToken();
+          if (!isPublic && (!token || isJwtExpired(token))) {
+            handleSessionExpired({ setDataModal, setHasToken });
+          }
+        } else if (!options.suppressErrorModal) {
           setDataModal({
             isOpen: true,
             message:
@@ -218,7 +227,10 @@ const useService = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        handleSessionExpired({ setDataModal, setHasToken });
+        const token = getAuthToken();
+        if (!token || isJwtExpired(token)) {
+          handleSessionExpired({ setDataModal, setHasToken });
+        }
       } else if (showErrorModal) {
         setDataModal({
           isOpen: true,
@@ -263,7 +275,10 @@ const useService = () => {
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
-        handleSessionExpired({ setDataModal, setHasToken });
+        const token = getAuthToken();
+        if (!token || isJwtExpired(token)) {
+          handleSessionExpired({ setDataModal, setHasToken });
+        }
       } else {
         setDataModal({
           isOpen: true,
@@ -522,7 +537,7 @@ const useService = () => {
   const totalPrice = useMemo(() => {
     const total = cartItems
       ? cartItems
-          .filter((itemF) => itemF.stock != 0)
+          .filter((itemF) => resolveProductMaxStock(itemF) > 0)
           .map((item) => Number(item.price) * item.quantity)
           .reduce((sum, current) => sum + current, 0)
       : 0;
@@ -553,13 +568,8 @@ const useService = () => {
   useEffect(() => {
     const mode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
     const products = resolveCheckoutProducts(mode, buyNowProduct, dataCart);
-    const signature = products.length ? checkoutProductsSignature(products) : "";
 
-    setProductsToShow((prev) => {
-      const prevSignature = prev?.length ? checkoutProductsSignature(prev) : "";
-      if (prevSignature === signature) return prev;
-      return products.length ? products : null;
-    });
+    setProductsToShow(products.length ? products : null);
 
     if (checkoutMode !== mode) {
       setCheckoutMode(mode);

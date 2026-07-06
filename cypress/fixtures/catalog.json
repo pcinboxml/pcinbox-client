@@ -1,0 +1,41 @@
+{
+  "categories": {
+    "data": [
+      { "idCategory": 1, "name": "Gabinetes", "active": 1 },
+      { "idCategory": 2, "name": "Tarjetas de video", "active": 1 }
+    ]
+  },
+  "products": {
+    "data": [
+      {
+        "idProduct": 1001,
+        "name": "Gabinete E2E Test",
+        "sku": "GAB-E2E-001",
+        "price": 1500,
+        "stock": 10,
+        "providerId": 2,
+        "storeId": 1,
+        "width": 40,
+        "height": 50,
+        "largo": 60
+      },
+      {
+        "idProduct": 1002,
+        "name": "GPU E2E Test",
+        "sku": "GPU-E2E-001",
+        "price": 8000,
+        "stock": 5,
+        "providerId": 2,
+        "storeId": 1,
+        "width": 30,
+        "height": 10,
+        "largo": 40
+      }
+    ]
+  },
+  "searchSuggestions": {
+    "data": [
+      { "idProduct": 1001, "name": "Gabinete E2E Test", "sku": "GAB-E2E-001" }
+    ]
+  }
+}

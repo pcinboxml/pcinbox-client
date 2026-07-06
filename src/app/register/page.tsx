@@ -143,7 +143,7 @@ const Register = () => {
           <div
             className={`${styles.btnRegisterActions} flex flex-col items-center justify-center mt-3`}
           >
-            <button type="submit" disabled={loadingRegister}>
+            <button type="submit" disabled={loadingRegister} data-cy="register-submit">
               {loadingRegister ? (
                 <MdAutorenew size={20} className="m-auto the-spinner" />
               ) : (
@@ -155,6 +155,7 @@ const Register = () => {
               className="border"
               onClick={handleRegisterGoogle}
               disabled={loadingRegisterGoogle}
+              data-cy="register-google"
             >
               {loadingRegisterGoogle ? (
                 <MdAutorenew size={20} className="m-auto the-spinner" />

@@ -11,6 +11,7 @@ const DEV_DEFAULTS = {
   API_URL_PAGOS: "http://localhost:8009/api/v1",
   SOCKET_PROVEEDOR: "http://localhost:8001",
   SOCKET_PAGOS: "http://localhost:8009",
+  SOCKET_CRON: "http://localhost:9000",
   NEXTAUTH_URL: "http://localhost:3000",
   NODE_ENV_LABEL: "local",
 } as const;
@@ -60,6 +61,10 @@ export const publicEnv = {
   socketPagos: withDevDefault(
     "NEXT_PUBLIC_SOCKET_PAGOS",
     DEV_DEFAULTS.SOCKET_PAGOS,
+  ),
+  socketCron: withDevDefault(
+    "NEXT_PUBLIC_SOCKET_CRON",
+    DEV_DEFAULTS.SOCKET_CRON,
   ),
   nodeEnvLabel: readEnv("NEXT_PUBLIC_NODE_ENV") || (IS_DEV ? DEV_DEFAULTS.NODE_ENV_LABEL : "prod"),
   keyJwt: readEnv("NEXT_PUBLIC_KEY_JWT"),

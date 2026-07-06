@@ -17,6 +17,7 @@ import { CardI } from "../interfaces/card/card.interface";
 import type { Socket } from "socket.io-client";
 import io from "socket.io-client";
 import {
+  getSocketCronUrl,
   getSocketPagosUrl,
   getSocketProveedorUrl,
 } from "../utils/socketConfig";
@@ -395,6 +396,28 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     return () => {
       socketServer.current?.disconnect();
       socketServer.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const isDev = process.env.NODE_ENV === "development";
+    const cronUrl = getSocketCronUrl();
+    if (!cronUrl) return;
+
+    const socketOptions = {
+      reconnection: true,
+      reconnectionAttempts: isDev ? 3 : Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 8000,
+      timeout: 15000,
+    };
+
+    socketCron.current?.disconnect();
+    socketCron.current = io(cronUrl, socketOptions);
+
+    return () => {
+      socketCron.current?.disconnect();
+      socketCron.current = null;
     };
   }, []);
 

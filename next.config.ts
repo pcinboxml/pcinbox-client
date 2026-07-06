@@ -13,6 +13,7 @@ const devDefaults = isDev
       NEXT_PUBLIC_API_URL_PAGOS: "http://localhost:8009/api/v1",
       NEXT_PUBLIC_SOCKET_PROVEEDOR: "http://localhost:8001",
       NEXT_PUBLIC_SOCKET_PAGOS: "http://localhost:8009",
+      NEXT_PUBLIC_SOCKET_CRON: "http://localhost:9000",
       NEXT_PUBLIC_NODE_ENV: "local",
       NEXTAUTH_URL: "http://localhost:3000",
     }

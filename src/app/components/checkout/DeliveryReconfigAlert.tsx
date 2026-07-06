@@ -19,8 +19,14 @@ export default function DeliveryReconfigAlert({
     <Alert
       severity="warning"
       className={className}
+      data-cy="delivery-reconfig-alert"
       action={
-        <Button color="inherit" size="small" onClick={goToDeliveryOptions}>
+        <Button
+          color="inherit"
+          size="small"
+          onClick={goToDeliveryOptions}
+          data-cy="delivery-reconfig-action"
+        >
           Configurar entrega
         </Button>
       }

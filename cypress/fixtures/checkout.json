@@ -1,0 +1,52 @@
+{
+  "draft": {
+    "checkoutMode": "cart",
+    "checkoutStep": 1,
+    "deliveryGroups": {
+      "1-2": {
+        "shipping_method": "sucursal",
+        "idAddress": null,
+        "wantsInsurance": "no"
+      }
+    },
+    "paymentMethod": {
+      "id": 6,
+      "name": "Mercado Pago",
+      "typeMethod": "mercadopago"
+    }
+  },
+  "addresses": [
+    {
+      "idAddress": 1,
+      "street": "Av. Test",
+      "noExt": "123",
+      "city": "León de los Aldama",
+      "state": "Guanajuato",
+      "codePostal": 37000,
+      "active": 1
+    }
+  ],
+  "summary": {
+    "subtotal": 1500,
+    "shippingTotal": 0,
+    "total": 1500,
+    "dataPurchase": {
+      "1-2": {
+        "shipping_method": "sucursal",
+        "costoEnvioProductByZone": 0,
+        "costoSeguroEnvio": 0
+      }
+    },
+    "products": [],
+    "paymentMethod": {
+      "id": 6,
+      "name": "Mercado Pago",
+      "typeMethod": "mercadopago"
+    }
+  },
+  "paymentPayload": {
+    "payName": "mercadopago",
+    "dataProduct": [],
+    "dataPurchase": {}
+  }
+}

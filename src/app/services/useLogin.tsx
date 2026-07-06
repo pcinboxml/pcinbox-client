@@ -28,7 +28,7 @@ const useLogin = (options: UseLoginOptions = {}) => {
   const { requestPost, requestGet } = useService();
   const [showAlert, setShowAlert] = useState<boolean>(false);
   const [messageError, setMessageError] = useState<string>("");
-  const { setTotalFavorites } = useTheContext();
+  const { setTotalFavorites, setDataModal, setHasToken } = useTheContext();
 
   const onSubmit = async (e: any) => {
     e.preventDefault();
@@ -71,6 +71,12 @@ const useLogin = (options: UseLoginOptions = {}) => {
           authGoogle: false,
         });
         setTotalFavorites(data?.data?.totalFavorites);
+        setHasToken(true);
+        setDataModal((prev) => ({
+          ...prev,
+          isOpen: false,
+          children: undefined,
+        }));
 
         try {
           const photoResp = await requestGet("/user/getPhotoUser", true);

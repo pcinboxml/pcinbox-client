@@ -25,6 +25,8 @@ import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTool
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 import { Heart, Share2, LayoutGrid, Rows } from "lucide-react";
 import { getShareProductUrl } from "../lib/getSiteUrl";
+import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
+import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -35,7 +37,6 @@ const SearchCategoryContent = () => {
     socketServer,
     setDataFavorites,
     dataCategories,
-    socketCron,
   } = useTheContext();
 
   const [loadingData, setLoadingData] = useState<boolean>(false);
@@ -303,42 +304,12 @@ const SearchCategoryContent = () => {
   }, [page]);
 
   useEffect(() => {
-    if (!socketCron?.current) return;
-
-    socketCron?.current?.on("updatedStockCron", (dataSocketCron: any) => {
-      if (Array.isArray(dataSocketCron)) {
-        const updateFn = (prevData: any) =>
-          prevData.map((pdp: any) => {
-            const findIdProduct = dataSocketCron?.find(
-              (dsc) => Number(dsc?.idProduct) === Number(pdp?.idProduct),
-            );
-            if (!findIdProduct) return pdp;
-            const branchesEntries = findIdProduct?.branches
-              ? Object.entries(findIdProduct.branches)
-              : [];
-            return {
-              ...pdp,
-              stock: Number(findIdProduct.stock),
-              product_stock: pdp.product_stock?.map((xx: any) => {
-                if (!xx) return xx;
-                const branchStock = branchesEntries.find(
-                  ([nameBranch]) => nameBranch === xx.branches?.name,
-                );
-                return {
-                  ...xx,
-                  stock: branchStock ? Number(branchStock[1]) : xx.stock,
-                };
-              }),
-            };
-          });
-        setDataCopy(updateFn);
-      }
+    return subscribeCatalogLiveSync(({ updates }) => {
+      const applyList = (prev: ProductI[]) =>
+        prev.map((item) => applyCatalogLiveUpdates(item, updates));
+      setDataCopy(applyList);
     });
-
-    return () => {
-      socketCron?.current?.off("updatedStockCron");
-    };
-  }, [socketCron?.current]);
+  }, []);
 
   useEffect(() => {
     if (!socketServer.current) return;

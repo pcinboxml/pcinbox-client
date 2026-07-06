@@ -68,17 +68,50 @@ export function findCartLine(
   return undefined;
 }
 
-export function resolveProductMaxStock(product: ProductI): number {
-  const storeId = resolveCartStoreId(product);
-  const stockByStore = getPurchasableStocks(product).find(
-    (branch) => Number(branch?.branchId) === Number(storeId),
-  )?.stock;
+function matchesBranchStoreId(
+  row: {
+    branchId?: number | string | null;
+    branches?: { idBranche?: number | null };
+  },
+  storeId: number | null,
+): boolean {
+  if (storeId == null) return false;
+  return (
+    Number(row.branchId) === Number(storeId) ||
+    Number(row.branches?.idBranche) === Number(storeId)
+  );
+}
 
-  if (Number(product.providerId) !== 1 && stockByStore != null) {
-    return Math.max(0, Number(stockByStore));
+export function resolveProductMaxStock(product: ProductI): number {
+  const aggregateStock = Math.max(0, Number(product.stock ?? 0));
+  const storeId = resolveCartStoreId(product);
+  const purchasable = getPurchasableStocks(product);
+
+  if (Number(product.providerId) === 1 || !purchasable.length) {
+    return aggregateStock;
   }
 
-  return Math.max(0, Number(product.stock ?? 0));
+  const stockRow =
+    storeId != null
+      ? purchasable.find((branch) => matchesBranchStoreId(branch, storeId))
+      : purchasable.find((branch) => Number(branch?.stock) > 0) ?? purchasable[0];
+
+  if (!stockRow) {
+    return aggregateStock;
+  }
+
+  const branchStock = Math.max(0, Number(stockRow.stock ?? 0));
+
+  if (branchStock === 0 && aggregateStock > 0 && storeId != null) {
+    const anyBranchWithStock = purchasable.some(
+      (branch) => Number(branch.stock) > 0,
+    );
+    if (!anyBranchWithStock) {
+      return aggregateStock;
+    }
+  }
+
+  return branchStock;
 }
 
 export type AddToCartApiData = {

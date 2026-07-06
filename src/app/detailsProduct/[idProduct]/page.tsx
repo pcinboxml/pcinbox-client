@@ -26,6 +26,7 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
 import { Share2 } from "lucide-react";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 
 const DetailsProduct = () => {
@@ -60,7 +61,10 @@ const DetailsProduct = () => {
   const { setDataModal, hasToken } = useTheContext();
   const { startBuyNow } = useCheckoutSession();
   const router = useParams();
-  const { idProduct } = router;
+  const { idProduct: idProductParam } = router;
+  const idProduct = Array.isArray(idProductParam)
+    ? idProductParam[0]
+    : idProductParam;
   const { handleAddFavorites, loadingFavorite } = useFavorites();
 
   const dateCurrent = new Date();
@@ -84,6 +88,8 @@ const DetailsProduct = () => {
       fnGetDataProduct();
     }
   }, [idProduct]);
+
+  useProductLiveSync(idProduct, setDataProduct);
 
   useEffect(() => {
     if (dataProduct?.imageUrl) {

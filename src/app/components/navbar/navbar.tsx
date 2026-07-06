@@ -330,7 +330,7 @@ const Navbar = () => {
                 onMouseEnter={() => onMouseEnterSubmenu("1")}
                 onMouseLeave={() => onMouseLeaveSubMenu("1")}
               >
-                <a href="#">
+                <a href="#" data-cy="nav-account-toggle">
                   {hasToken ? "Mi cuenta" : "Ingresar"}
                   <MdArrowDropDown size={22} color="gray" />
                 </a>
@@ -343,13 +343,14 @@ const Navbar = () => {
                   <ul className="list-options-cuenta cursor-default">
                     {!hasToken ? (
                       <>
-                        <form className="formLogin" onSubmit={onSubmit}>
+                        <form className="formLogin" onSubmit={onSubmit} data-cy="login-form">
                           <div className="form-group">
                             <label htmlFor="1">Email</label>
                             <input
                               type="email"
                               placeholder="Email"
                               className="border"
+                              data-cy="login-email"
                               value={formData.email}
                               onChange={(
                                 event: ChangeEvent<HTMLInputElement>,
@@ -368,6 +369,7 @@ const Navbar = () => {
                               type="password"
                               placeholder="Contraseña"
                               className="border"
+                              data-cy="login-password"
                               value={formData.password}
                               onChange={(
                                 event: ChangeEvent<HTMLInputElement>,
@@ -403,13 +405,14 @@ const Navbar = () => {
 
                           <div className="linea"></div>
                           <br />
-                          <a href="/forgotpassword">Olvidé mi contraseña</a>
+                          <a href="/forgotpassword" data-cy="login-forgot-password">Olvidé mi contraseña</a>
                           <br />
                           <div className="group-btn">
                             <button
                               type="submit"
                               className="cursor-pointer"
                               disabled={loadingLogin}
+                              data-cy="login-submit"
                             >
                               {loadingLogin ? (
                                 <MdAutorenew
@@ -424,6 +427,7 @@ const Navbar = () => {
                               type="button"
                               className="cursor-pointer"
                               onClick={() => onRouterLink("/register")}
+                              data-cy="login-register"
                             >
                               Registrarse
                             </button>

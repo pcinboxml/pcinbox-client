@@ -57,6 +57,7 @@ const Ordenes = () => {
             <button
               className="border flex justify-center items-center p-2"
               disabled={loadingRmAllCart}
+              data-cy="checkout-empty-cart"
               onClick={() => {
                 handleConfirmEmptyCart(dataCart, () => {
                   handleRemoveStorageDataCart();

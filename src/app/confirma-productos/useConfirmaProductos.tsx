@@ -21,6 +21,7 @@ import {
   resolveCheckoutMode,
   resolveCheckoutProducts,
 } from "../utils/checkoutStorage";
+import { getCheckoutLineAvailabilityIssue } from "../utils/checkoutAvailability.utils";
 
 const useConfirmaProductos = () => {
   const { dataCart, setDataCart, setDataModal, buyNowProduct, hasToken } =
@@ -54,16 +55,26 @@ const useConfirmaProductos = () => {
     }
 
     setRowsConfirmProducts(
-      sourceProducts.map((itemCart) => ({
-        id: itemCart.idProduct,
-        products: `${itemCart.name} ${itemCart.description}`,
-        quantity: Number(itemCart.quantity),
-        sucursal: itemCart.product_stock,
-        storeId: itemCart?.storeId,
-        totalConIva: Number(itemCart.price),
-        total: Number(itemCart.price) * Number(itemCart.quantity),
-        action: 1,
-      })),
+      sourceProducts.map((itemCart) => {
+        const issue = getCheckoutLineAvailabilityIssue(itemCart);
+
+        return {
+          id: itemCart.idProduct,
+          products: `${itemCart.name} ${itemCart.description}`,
+          quantity: Number(itemCart.quantity),
+          sucursal: itemCart.product_stock,
+          storeId: itemCart?.storeId,
+          totalConIva: Number(itemCart.price),
+          total: Number(itemCart.price) * Number(itemCart.quantity),
+          action: 1,
+          isUnavailable: Boolean(issue),
+          availabilityMessage: issue
+            ? issue.kind === "out_of_stock"
+              ? "Sin stock en la sucursal seleccionada"
+              : `Solo hay ${issue.available} disponible(s)`
+            : null,
+        };
+      }),
     );
   }, [buyNowProduct, dataCart, activeMode]);
 

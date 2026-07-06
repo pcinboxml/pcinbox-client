@@ -18,6 +18,7 @@ import {
   resolveCartStoreId,
   resolveProductMaxStock,
 } from "@/app/utils/cartLineHelpers";
+import { isCheckoutLineUnavailable } from "@/app/utils/catalogLiveSync.utils";
 import {
   clearCheckoutProgressStorage,
   setCheckoutStep,
@@ -71,6 +72,11 @@ export const ModalCart = ({
   const itemCount = useMemo(
     () =>
       dataCart?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) ?? 0,
+    [dataCart],
+  );
+
+  const hasAvailableLines = useMemo(
+    () => dataCart?.some((item) => !isCheckoutLineUnavailable(item)) ?? false,
     [dataCart],
   );
 
@@ -322,13 +328,9 @@ export const ModalCart = ({
           ) : (
             <div className="cart-items-list">
               {dataCart.map((product: ProductI) => {
-                if (product.stock == 0) return null;
-
                 const qty = getItemQuantity(product);
-                const stockByStore =
-                  product?.product_stock?.find(
-                    (branch) => branch?.branchId == product?.storeId,
-                  )?.stock ?? product?.stock ?? 0;
+                const stockByStore = resolveProductMaxStock(product);
+                const unavailable = isCheckoutLineUnavailable(product);
                 const imageSrc =
                   (product as any).image_url?.[0] ||
                   (product as any).imageUrl?.[0];
@@ -336,7 +338,8 @@ export const ModalCart = ({
                 return (
                   <article
                     key={`${product.idProduct}-${product.storeId}`}
-                    className="cart-item-card"
+                    className={`cart-item-card${unavailable ? " cart-item-card--unavailable" : ""}`}
+                    aria-disabled={unavailable}
                   >
                     {imageSrc ? (
                       <Image
@@ -361,7 +364,10 @@ export const ModalCart = ({
                     <div className="cart-item-body">
                       <h3 className="cart-item-name">{product.name}</h3>
                       <p className="cart-item-meta">
-                        Disponibles: {stockByStore} piezas · SKU: {product.sku}
+                        {unavailable
+                          ? "Sin stock en la sucursal seleccionada"
+                          : `Disponibles: ${stockByStore} piezas`}{" "}
+                        · SKU: {product.sku}
                       </p>
                       <p className="cart-item-unit-price">
                         {formatCurrency(Number(product.price))} c/u
@@ -372,6 +378,7 @@ export const ModalCart = ({
                           <button
                             type="button"
                             className="cart-qty-btn"
+                            disabled={unavailable || updatingQtyKey === `${product.idProduct}-${product.storeId}`}
                             onClick={() => updateQuantity(product, -1)}
                             aria-label="Disminuir cantidad"
                           >
@@ -382,9 +389,11 @@ export const ModalCart = ({
                             type="button"
                             className="cart-qty-btn"
                             disabled={
-                              Number(product?.providerId) !== 1
+                              unavailable ||
+                              updatingQtyKey === `${product.idProduct}-${product.storeId}` ||
+                              (Number(product?.providerId) !== 1
                                 ? qty >= Number(stockByStore)
-                                : qty >= Number(product?.stock)
+                                : qty >= Number(product?.stock))
                             }
                             onClick={() => updateQuantity(product, 1)}
                             aria-label="Aumentar cantidad"
@@ -434,13 +443,17 @@ export const ModalCart = ({
                 type="button"
                 className="cart-btn-secondary"
                 onClick={closeCartNow}
+                data-cy="cart-continue-shopping"
               >
                 Seguir comprando
               </button>
               <button
                 type="button"
                 className="cart-btn-primary"
+                data-cy="cart-checkout"
+                disabled={!hasAvailableLines}
                 onClick={() => {
+                  if (!hasAvailableLines) return;
                   enterCartCheckout(dataCart ?? []);
                   onRouterLink("/confirma-productos");
                   closeCartNow();

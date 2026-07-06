@@ -162,6 +162,17 @@
   gap: 8px;
 }
 
+.cart-item-card--unavailable {
+  opacity: 0.72;
+  background: #f9fafb;
+  border-color: #fecaca;
+}
+
+.cart-item-card--unavailable .cart-item-name,
+.cart-item-card--unavailable .cart-item-total {
+  color: #9ca3af;
+}
+
 .cart-item-card {
   display: flex;
   gap: 10px;

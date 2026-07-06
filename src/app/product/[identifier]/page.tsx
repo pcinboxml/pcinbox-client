@@ -12,6 +12,9 @@ import { getAverageRating } from "@/app/utils/productRating";
 import useService from "@/app/services/useService";
 import useStorage from "@/app/services/useStorage";
 import useCartSync from "@/app/hooks/useCartSync";
+import useProductLiveSync from "@/app/hooks/useProductLiveSync";
+import ProductI from "@/app/interfaces/products/product.interface";
+import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
 import { Carousel } from "react-responsive-carousel";
 
 interface ProductPageProps {
@@ -68,6 +71,12 @@ export default function ProductPage({ params }: ProductPageProps) {
     fetchProduct();
   }, [identifier]);
 
+  useProductLiveSync(product?.idProduct, setProduct);
+
+  const maxStock = product
+    ? resolveProductMaxStock(product as ProductI)
+    : 0;
+
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("es-MX", {
       style: "currency",
@@ -80,7 +89,7 @@ export default function ProductPage({ params }: ProductPageProps) {
         (item) => Number(item.idProduct) === Number(productProp.idProduct),
       );
 
-      if (productInCart && productInCart.quantity >= (productProp.stock || 0))
+      if (productInCart && productInCart.quantity >= maxStock)
         return;
 
       setLoading(true);
@@ -241,16 +250,16 @@ export default function ProductPage({ params }: ProductPageProps) {
                   </span>
                   <br />
                   <BranchStockTooltip product={product}>
-                    <span>Disponibles: {product.stock} piezas</span>
+                    <span>
+                      Disponibles: {maxStock} pieza{maxStock === 1 ? "" : "s"}
+                    </span>
                   </BranchStockTooltip>
                 </div>
 
                 {/* Botón */}
                 <div>
                   <button
-                    disabled={
-                      loading || product.stock == 0 || product.stock == "0"
-                    }
+                    disabled={loading || maxStock <= 0}
                     className="bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2"
                     onClick={() => {
                       if (!hasToken) {
@@ -310,7 +319,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                       loading &&
                       Number(product?.providerId) === 3 ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
-                    ) : product.stock == "0" || product.stock == 0 ? (
+                    ) : maxStock <= 0 ? (
                       "No disponible"
                     ) : (
                       <>

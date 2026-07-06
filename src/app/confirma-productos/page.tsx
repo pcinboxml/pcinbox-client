@@ -11,7 +11,9 @@ import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useStorage from "../services/useStorage";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
+import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
+import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import style from "./confirma-productos.module.css";
 import { useEffect, useMemo } from "react";
 import { useTheContext } from "../services/globalContext";
@@ -26,6 +28,8 @@ import {
   toCheckoutSnapshot,
 } from "../utils/checkoutValidation";
 import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
+import { resolveProductMaxStock } from "../utils/cartLineHelpers";
+import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -44,6 +48,7 @@ const ConfirmaProducts = () => {
   } = useConfirmaProductos();
 
   const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const { canPay } = useCheckoutAvailability();
 
   useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
 
@@ -64,6 +69,10 @@ const ConfirmaProducts = () => {
 
   const handleNextStep = () => {
     if (!productsToShow?.length) return;
+
+    if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
+      return;
+    }
 
     const techSmartBranchError = validateTechSmartCartBranches(productsToShow);
     if (techSmartBranchError) {
@@ -159,7 +168,7 @@ const ConfirmaProducts = () => {
     if (!productsToShow) return 0;
 
     const total = productsToShow
-      .filter((item) => item.stock !== 0)
+      .filter((item) => resolveProductMaxStock(item) > 0)
       .map((item) => Number(item.price) * item.quantity)
       .reduce((sum, current) => sum + current, 0);
 
@@ -176,6 +185,7 @@ const ConfirmaProducts = () => {
           <TimelineComponent activeStep={0} />
 
           <DeliveryReconfigAlert />
+          <CheckoutAvailabilityAlert />
 
           <div className="container-tabla w-[90%] mx-auto my-3">
             <div className="header-container-tabla w-full p-2 bg-[#666666] rounded-t-lg">
@@ -219,6 +229,7 @@ const ConfirmaProducts = () => {
                 className="border py-2 px-3 rounded"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar}
+                data-cy="checkout-empty-cart"
               >
                 {loadingClearCar ? (
                   <MdAutorenew className="m-auto animate-spin" />
@@ -243,7 +254,9 @@ const ConfirmaProducts = () => {
 
               <button
                 onClick={handleNextStep}
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded"
+                disabled={!canPay}
+                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                data-cy="checkout-next-step"
               >
                 Siguiente paso
               </button>

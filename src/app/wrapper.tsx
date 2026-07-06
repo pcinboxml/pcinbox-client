@@ -9,11 +9,13 @@ import { SessionProvider } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
-import ProductI from "./interfaces/products/product.interface";
 import useStorage from "./services/useStorage";
 import useCartSync from "./hooks/useCartSync";
 import useCheckoutSession from "./hooks/useCheckoutSession";
 import useCheckoutBootstrap from "./hooks/useCheckoutBootstrap";
+import useCatalogLiveSync from "./hooks/useCatalogLiveSync";
+import useCheckoutLiveSync from "./hooks/useCheckoutLiveSync";
+import useCheckoutLiveAvailability from "./hooks/useCheckoutLiveAvailability";
 import { ProfilePhotoLoader } from "./hooks/useProfilePhotoSync";
 import useProtectedRoute from "./middleware/protectedRoute";
 import NavbarResponsive from "./components/navbarMobile/NavbarMobile";
@@ -41,20 +43,18 @@ export default function AppWrapper({
     dataModal,
     dataNotification,
     hasToken,
-    dataCart,
-    setDataCart,
     setBuyNowProduct,
-    //setDataProducts,
-    setDataFavorites,
-    socketServer,
     socketPagos,
-    // socketCron,
+    setDataCart,
   } = useTheContext();
 
   const { dataCartStorege } = useStorage();
   const { syncCartOnAuth } = useCartSync();
   const { clearCartAfterPaymentConfirmed } = useCheckoutSession();
   useCheckoutBootstrap();
+  useCatalogLiveSync();
+  useCheckoutLiveSync();
+  useCheckoutLiveAvailability();
   const lastAuthUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -76,142 +76,21 @@ export default function AppWrapper({
   }, [hasToken]);
 
   useEffect(() => {
-    if (!socketServer.current) return;
     if (!socketPagos.current) return;
-
-    const socket = socketServer.current;
-
-    const handlerUpdateProduct = (data: ProductI) => {
-      setDataFavorites((prevFavorites) => {
-        return prevFavorites.map((item: any) => {
-          const match = Number(item.idProduct) === Number(data.idProduct);
-
-          return match
-            ? {
-                ...item,
-                products: {
-                  ...item.products,
-                  name: data.name,
-                  description: data.description,
-                  caracteristicas: data.caracteristicas,
-                  price: Number(data.price).toString(),
-                  stock: Number(data.stock),
-                  sku: data.sku,
-                },
-              }
-            : item;
-        });
-      });
-    };
-
-    const handleUpdateCart = (dataSocketCart: any) => {
-      setDataCart((prevCart) => {
-        return prevCart.map((item) => {
-          const match =
-            Number(item.idProduct) === Number(dataSocketCart?.idProduct);
-
-          return match
-            ? {
-                ...item,
-                stock: Number(dataSocketCart?.stock),
-                price: Number(dataSocketCart?.price).toString(),
-              }
-            : item;
-        });
-      });
-    };
-
-    const handlerUpdateProductComponent = (dataSocket: ProductI) => {
-      setDataFavorites((prevFavorites) => {
-        return prevFavorites.map((item: any) => {
-          const match = Number(item.productId) == Number(dataSocket.idProduct);
-
-          return match
-            ? {
-                ...item,
-                products: {
-                  ...item.products,
-                  stock: Number(dataSocket.stock),
-                  price: Number(dataSocket.price).toString(),
-                },
-              }
-            : item;
-        });
-      });
-    };
-
-    const handleUpdatedStock = (
-      dataSocket: { idProduct: number; stock: Number }[],
-    ) => {
-      setDataFavorites((prevFavorites) => {
-        return prevFavorites.map((item: any) => {
-          let findIdProduct = dataSocket.find(
-            (dSocket) => Number(dSocket.idProduct) === Number(item.productId),
-          );
-
-          if (findIdProduct) {
-            return {
-              ...item,
-              products: {
-                ...item.products,
-                stock:
-                  item?.stock == 0
-                    ? 0
-                    : Number(item?.stock - Number(findIdProduct.stock)),
-              },
-            };
-          } else {
-            return item;
-          }
-        });
-      });
-
-      setDataCart((prevCart) => {
-        return prevCart.map((item) => {
-          let findIdProduct = dataSocket.find(
-            (dSocket) => Number(dSocket.idProduct) === Number(item.idProduct),
-          );
-
-          if (findIdProduct) {
-            return {
-              ...item,
-              stock:
-                item?.stock == 0
-                  ? 0
-                  : Number(item?.stock - Number(findIdProduct.stock)),
-            };
-          } else {
-            return item;
-          }
-        });
-      });
-    };
-
-    socket.on("updateProductComponent", handlerUpdateProductComponent);
-
-    socket.on("updateProduct", handlerUpdateProduct);
-
-    socket.on("updateCart", handleUpdateCart);
-
-    socketPagos?.current?.on("updatedStock", handleUpdatedStock);
 
     const handlePostPurchaseCleanup = () => {
       void clearCartAfterPaymentConfirmed();
     };
 
-    socketPagos?.current?.on("removeStorageProgressPay2", handlePostPurchaseCleanup);
+    socketPagos.current.on("removeStorageProgressPay2", handlePostPurchaseCleanup);
 
     return () => {
-      socket.off("updateProduct", handlerUpdateProduct);
-      socket.off("updateCart", handleUpdateCart);
-      socket.off("updateProductComponent", handlerUpdateProductComponent);
-      socketPagos?.current?.off("updatedStock", handleUpdatedStock);
       socketPagos?.current?.off(
         "removeStorageProgressPay2",
         handlePostPurchaseCleanup,
       );
     };
-  }, [socketServer.current, socketPagos?.current]);
+  }, [socketPagos?.current, clearCartAfterPaymentConfirmed]);
 
   const pathname = usePathname();
   const storageKey = "scroll-/result-search-category";
