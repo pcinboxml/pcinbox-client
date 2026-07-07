@@ -1,7 +1,6 @@
 "use client";
 
 import { AddressI } from "@/app/interfaces/address/address.interface";
-import PostalCodeLookupI from "@/app/interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
 import { DataSendI } from "@/app/interfaces/perfil/perfil.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
@@ -63,6 +62,7 @@ const RegisterDomicilio = () => {
               : "Tu domicilio se actualizó correctamente",
           title: "Correcto",
           type: "success",
+          children: undefined,
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         });
@@ -79,8 +79,6 @@ const RegisterDomicilio = () => {
           street: "",
           noInt: "",
         });
-
-        return;
       }
     } catch (error: any) {
       setLoadingRegisterAddress(false);
@@ -89,10 +87,10 @@ const RegisterDomicilio = () => {
         message: error.response?.data?.message || "Ocurrió un error",
         title: "Error",
         type: "error",
+        children: undefined,
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
-      return;
     }
   };
 
@@ -130,7 +128,6 @@ const RegisterDomicilio = () => {
     event: SyntheticEvent<HTMLSelectElement, Event>,
   ) => {
     const { name, value } = event.currentTarget;
-
     setDataAddress((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -153,95 +150,97 @@ const RegisterDomicilio = () => {
   }, [dataAddress]);
 
   return (
-    <div className="w-full">
-      <div className="px-3 w-full max-w-3xl">
-        <form className="w-full my-3 mx-auto">
-          {/* Calle */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right">
-              Calle:
+    <form className="flex flex-col flex-1 min-h-0 w-full">
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+        <div className="mb-3">
+          <label htmlFor="street" className="block text-sm font-semibold text-gray-600 mb-1">
+            Calle
+          </label>
+          <input
+            id="street"
+            type="text"
+            className="form-control w-full"
+            name="street"
+            value={dataAddress?.street}
+            onChange={handleOnChange}
+            placeholder="Nombre de la calle"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label htmlFor="noExt" className="block text-sm font-semibold text-gray-600 mb-1">
+              Número exterior
             </label>
             <input
+              id="noExt"
               type="text"
               className="form-control w-full"
-              name="street"
-              value={dataAddress?.street}
+              name="noExt"
+              value={dataAddress?.noExt}
               onChange={handleOnChange}
+              placeholder="Ej. 310"
             />
           </div>
-
-          {/* Número exterior / interior */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-            <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
-              <label className="text-[#808080] text-base text-right">
-                Número Ext:
-              </label>
-              <input
-                type="text"
-                className="form-control w-full"
-                name="noExt"
-                value={dataAddress?.noExt}
-                onChange={handleOnChange}
-              />
-            </div>
-
-            <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
-              <label className="text-[#808080] text-base text-right whitespace-normal">
-                Interior (opcional):
-              </label>
-              <input
-                type="text"
-                className="form-control w-full"
-                name="noInt"
-                value={dataAddress?.noInt}
-                onChange={handleOnChange}
-              />
-            </div>
-          </div>
-
-          {/* Código Postal */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right">
-              Código Postal:
+          <div>
+            <label htmlFor="noInt" className="block text-sm font-semibold text-gray-600 mb-1">
+              Interior <span className="font-normal text-gray-400">(opcional)</span>
             </label>
             <input
-              type="number"
-              name="codePostal"
+              id="noInt"
+              type="text"
               className="form-control w-full"
+              name="noInt"
+              value={dataAddress?.noInt}
               onChange={handleOnChange}
-              value={
-                dataAddress?.codePostal === 0 ? "" : dataAddress?.codePostal
-              }
+              placeholder="Ej. 4B"
             />
           </div>
+        </div>
 
-          {/* Colonia */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right">
-              Colonia:
+        <div className="mb-3">
+          <label htmlFor="codePostal" className="block text-sm font-semibold text-gray-600 mb-1">
+            Código postal
+          </label>
+          <input
+            id="codePostal"
+            type="number"
+            name="codePostal"
+            className="form-control w-full"
+            onChange={handleOnChange}
+            value={dataAddress?.codePostal === 0 ? "" : dataAddress?.codePostal}
+            placeholder="5 dígitos"
+          />
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="cologne" className="block text-sm font-semibold text-gray-600 mb-1">
+            Colonia
+          </label>
+          <select
+            id="cologne"
+            name="cologne"
+            className="form-select w-full"
+            disabled={postalCodes.length === 0}
+            onChange={handleOnSelect}
+            value={dataAddress.cologne ?? ""}
+          >
+            <option value="">Selecciona una colonia</option>
+            {postalCodes.map((pCodes) => (
+              <option key={pCodes.placeName} value={pCodes.placeName}>
+                {pCodes.placeName}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label htmlFor="state" className="block text-sm font-semibold text-gray-600 mb-1">
+              Estado
             </label>
             <select
-              name="cologne"
-              className="form-select w-full"
-              disabled={postalCodes.length === 0}
-              onChange={handleOnSelect}
-              value={dataAddress.cologne ?? ""}
-            >
-              <option value="">Selecciona una colonia</option>
-              {postalCodes.map((pCodes) => (
-                <option key={pCodes.placeName} value={pCodes.placeName}>
-                  {pCodes.placeName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Estado */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right">
-              Estado:
-            </label>
-            <select
+              id="state"
               name="state"
               className="form-select w-full"
               disabled={postalCodes.length === 0}
@@ -257,13 +256,12 @@ const RegisterDomicilio = () => {
               )}
             </select>
           </div>
-
-          {/* Ciudad */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right">
-              Ciudad:
+          <div>
+            <label htmlFor="city" className="block text-sm font-semibold text-gray-600 mb-1">
+              Ciudad
             </label>
             <select
+              id="city"
               name="city"
               className="form-select w-full"
               disabled={postalCodes.length === 0}
@@ -283,63 +281,62 @@ const RegisterDomicilio = () => {
               )}
             </select>
           </div>
+        </div>
 
-          {/* Teléfono 1 */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right">
-              Teléfono 1:
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
+          <div>
+            <label htmlFor="phone1" className="block text-sm font-semibold text-gray-600 mb-1">
+              Teléfono 1
             </label>
             <input
+              id="phone1"
               type="text"
               className="form-control w-full"
               name="phone1"
               onChange={handleOnChange}
               value={dataAddress?.phone1}
+              placeholder="10 dígitos"
             />
           </div>
-
-          {/* Teléfono 2 */}
-          <div className="grid grid-cols-1 md:grid-cols-[100px_1fr] gap-2 items-center my-2">
-            <label className="text-[#808080] text-base text-right whitespace-normal">
-              Teléfono 2 (opcional):
+          <div>
+            <label htmlFor="phone2" className="block text-sm font-semibold text-gray-600 mb-1">
+              Teléfono 2 <span className="font-normal text-gray-400">(opcional)</span>
             </label>
             <input
+              id="phone2"
               type="text"
               className="form-control w-full"
               name="phone2"
               onChange={handleOnChange}
               value={dataAddress?.phone2}
+              placeholder="Opcional"
             />
           </div>
-
-          {/* Botones */}
-          <div className="grid grid-cols-2 gap-4 pt-4">
-            <button
-              type="button"
-              className="border rounded p-2 font-bold"
-              onClick={() =>
-                setDataModal((prev) => ({ ...prev, isOpen: false }))
-              }
-            >
-              Cancelar
-            </button>
-
-            <button
-              type="button"
-              onClick={() => registerAddress(dataAddress)}
-              disabled={loadingRegisterAddress}
-              className="p-2 bg-[#BB3D4B] text-white font-bold rounded"
-            >
-              {loadingRegisterAddress ? (
-                <MdAutorenew size={20} className="m-auto animate-spin" />
-              ) : (
-                "Guardar"
-              )}
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
-    </div>
+
+      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
+        <button
+          type="button"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+          onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onClick={() => registerAddress(dataAddress)}
+          disabled={loadingRegisterAddress}
+          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60"
+        >
+          {loadingRegisterAddress ? (
+            <MdAutorenew size={20} className="mx-auto animate-spin" />
+          ) : (
+            "Guardar"
+          )}
+        </button>
+      </div>
+    </form>
   );
 };
 

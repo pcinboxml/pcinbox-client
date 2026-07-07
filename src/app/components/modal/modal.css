@@ -1,0 +1,365 @@
+/* Prefijo pcx- para evitar conflicto con Bootstrap (.modal-header, .modal-body, etc.) */
+
+.pcx-modal-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  overflow: hidden;
+}
+
+.pcx-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #ececec;
+  background: #fff;
+}
+
+.pcx-modal-toolbar .pcx-modal-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #333;
+  letter-spacing: normal;
+}
+
+.pcx-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: #bb3d4b;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.pcx-modal-close:hover {
+  background: #a32d39;
+}
+
+.pcx-modal-close--floating {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+}
+
+.pcx-modal-header {
+  flex-shrink: 0;
+  padding: 1.25rem 3rem 0.85rem 1.25rem;
+  text-align: center;
+}
+
+.pcx-modal-header--compact {
+  padding-top: 1.1rem;
+  padding-bottom: 0.65rem;
+}
+
+.pcx-modal-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.4rem;
+}
+
+.pcx-modal-title {
+  margin: 0;
+  color: #404040;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.pcx-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 1.25rem 1rem;
+}
+
+.pcx-modal-body--nested {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.pcx-modal-message {
+  margin: 0 auto;
+  max-width: 26rem;
+  color: #808080;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+
+.pcx-modal-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.25rem 1.1rem;
+  border-top: 1px solid #ececec;
+  background: #fff;
+}
+
+.pcx-modal-btn {
+  min-height: 42px;
+  min-width: 112px;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.pcx-modal-btn--cancel {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #666;
+}
+
+.pcx-modal-btn--cancel:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.pcx-modal-btn--confirm {
+  border: none;
+  background: #bb3d4b;
+  color: #fff;
+  font-weight: 700;
+  min-width: 140px;
+}
+
+.pcx-modal-btn--confirm:hover:not(:disabled) {
+  background: #a32d39;
+}
+
+.pcx-modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pcx-modal-custom-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+/* ── Formularios dentro del modal ── */
+.pcx-modal-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.pcx-modal-form-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.25rem 0.5rem;
+}
+
+.pcx-modal-form-footer {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem 1.1rem;
+  border-top: 1px solid #ececec;
+  background: #fff;
+}
+
+.pcx-modal-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.pcx-modal-form-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #555;
+  line-height: 1.3;
+}
+
+.pcx-modal-form-field label span {
+  font-weight: 400;
+  color: #888;
+  font-size: 0.8rem;
+}
+
+.pcx-modal-form-input,
+.pcx-modal-form-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pcx-modal-form-input:focus,
+.pcx-modal-form-select:focus {
+  outline: none;
+  border-color: #bb3d4b;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+}
+
+.pcx-modal-form-input:disabled,
+.pcx-modal-form-select:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.pcx-modal-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .pcx-modal-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Lista de domicilios ── */
+.pcx-modal-address-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.pcx-modal-address-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pcx-modal-address-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pcx-modal-address-card:hover {
+  border-color: #d1d5db;
+  background: #fafafa;
+}
+
+.pcx-modal-address-card--selected {
+  border-color: #bb3d4b;
+  background: #fef2f2;
+  box-shadow: 0 0 0 1px rgba(187, 61, 75, 0.15);
+}
+
+.pcx-modal-address-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pcx-modal-address-card__inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pcx-modal-address-card__radio {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  border: 2px solid #d1d5db;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pcx-modal-address-card--selected .pcx-modal-address-card__radio {
+  border-color: #bb3d4b;
+  background: #bb3d4b;
+}
+
+.pcx-modal-address-card__radio-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.pcx-modal-address-card__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.pcx-modal-address-card__street {
+  margin: 0 0 0.2rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.35;
+}
+
+.pcx-modal-address-card__line {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  line-height: 1.45;
+}
+
+.pcx-modal-address-card__check {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  color: #bb3d4b;
+}
+
+.pcx-modal-address-empty {
+  margin: 0.5rem 1.25rem 1rem;
+}

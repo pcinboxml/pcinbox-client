@@ -160,7 +160,7 @@ const CreateContext = createContext<ContextProps>({
     title: "",
     message: "",
     onConfirm: () => {},
-    children: "",
+    children: undefined,
     showActions: true,
   },
   setDataModal: () => {},
@@ -246,7 +246,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     title: "",
     message: "",
     onConfirm: () => {},
-    children: "",
+    children: undefined,
     showActions: true,
   });
 
@@ -434,8 +434,8 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     }
 
     const socketOptions = {
-      reconnection: true,
-      reconnectionAttempts: isDev ? 3 : Infinity,
+      reconnection: !isDev,
+      reconnectionAttempts: isDev ? 0 : Infinity,
       reconnectionDelay: 2000,
       reconnectionDelayMax: 8000,
       timeout: 15000,
@@ -444,6 +444,16 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     socketPagos.current?.disconnect();
     const socket = io(pagosUrl, socketOptions);
     socketPagos.current = socket;
+
+    const handleConnectError = () => {
+      if (!isDev) return;
+      console.warn(
+        "[pcinbox] Socket pasarela no disponible en",
+        pagosUrl,
+        "— levanta server-pasarela-de-pagos si lo necesitas.",
+      );
+      socket.disconnect();
+    };
 
     const joinUserRoom = () => {
       const token = getAuthToken();
@@ -468,6 +478,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     };
 
     socket.on("connect", joinUserRoom);
+    socket.on("connect_error", handleConnectError);
     socket.on("changeStatusShipment", handleShipmentStatus);
     if (socket.connected) {
       joinUserRoom();
@@ -477,6 +488,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
 
     return () => {
       socket.off("connect", joinUserRoom);
+      socket.off("connect_error", handleConnectError);
       socket.off("changeStatusShipment", handleShipmentStatus);
       socket.disconnect();
       socketPagos.current = null;

@@ -28,9 +28,11 @@ import {
 import {
   calculateCarrierInsuranceForGroup,
   calculateCarrierShippingForGroup,
+  countTechSmartGabineteUnits,
   isEstafetaAvailableForGroup,
   isPaqueteExpressAvailableForGroup,
 } from "../utils/techsmartGabineteShipping";
+import { TECHSMART_PROVIDER_ID } from "../utils/checkoutProviders";
 import style from "./opciones-entrega.module.css";
 
 const OpcionesEntrega = () => {
@@ -312,6 +314,12 @@ const OpcionesEntrega = () => {
             groupedProducts.map((group: any) => {
               // Crear una clave única para el grupo
               const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+              const techSmartGabineteCount = countTechSmartGabineteUnits(
+                group.products,
+              );
+              const showTechSmartGabineteNotice =
+                Number(group.providerId) === TECHSMART_PROVIDER_ID &&
+                techSmartGabineteCount > 0;
 
               return (
                 <div
@@ -490,6 +498,23 @@ const OpcionesEntrega = () => {
                                 </div>
                               </label>
                             </div>
+                          )}
+
+                        {showTechSmartGabineteNotice && (
+                            <Alert severity="info" className="my-3">
+                              <strong>Importante — gabinetes TechSmart:</strong>{" "}
+                              en este grupo tienes{" "}
+                              <strong>{techSmartGabineteCount}</strong> gabinete
+                              {techSmartGabineteCount === 1 ? "" : "s"}. Si
+                              eliges <strong>Paquete Express</strong> o{" "}
+                              <strong>Estafeta</strong>, se cobra un{" "}
+                              <strong>envío por cada gabinete</strong>. Si
+                              contratas <strong>seguro de envío</strong>, también
+                              se calcula{" "}
+                              <strong>por separado para cada gabinete</strong>;
+                              el resto de productos del grupo comparten un solo
+                              envío y un solo seguro.
+                            </Alert>
                           )}
 
                         {

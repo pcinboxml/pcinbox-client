@@ -3,7 +3,6 @@
 import { AddressI } from "@/app/interfaces/address/address.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { CheckCircle } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
@@ -20,31 +19,26 @@ const EliminarDomicilio = ({
     useState<boolean>(false);
 
   return (
-    <div className="flex flex-col p-1 items-center justify-center w-full">
-      <span className="text-[#808080] text-[20px] font-bold block text-center w-full">
-        ¿Seguro que deseas eliminar el domicilio?
-      </span>
-
-      <div
-        className="flex items-center justify-center gap-2 w-full"
-        style={{
-          marginTop: "15px",
-        }}
-      >
-        <div className="text-sm">
-          <p className="font-semibold text-gray-800">
+    <div className="flex flex-col flex-1 min-h-0 w-full">
+      <div className="px-5 py-4 text-center">
+        <p className="m-0 mb-4 text-base font-semibold text-gray-700">
+          ¿Seguro que deseas eliminar el domicilio?
+        </p>
+        <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left">
+          <p className="m-0 text-[0.9375rem] font-semibold text-gray-800">
             {address.street} #{address.noExt}
             {address.noInt && ` Int. ${address.noInt}`}
           </p>
-          <p className="text-gray-600 text-xs mt-1">
-            {address.cologne}, {address.city} • CP {address.postalCode}
+          <p className="m-0 mt-1 text-[0.8125rem] text-gray-500">
+            {address.cologne}, {address.city} · CP {address.postalCode}
           </p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4 pt-4">
+
+      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
         <button
           type="button"
-          className="border rounded p-2 font-bold"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
           onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
         >
           Cancelar
@@ -56,9 +50,7 @@ const EliminarDomicilio = ({
             try {
               setLoadingRemoveAddress(true);
               const resp = await requestPost(
-                {
-                  idAddress: address.idAddress,
-                },
+                { idAddress: address.idAddress },
                 "/address/removeAddress",
               );
               setLoadingRemoveAddress(false);
@@ -80,6 +72,7 @@ const EliminarDomicilio = ({
                   title: "Correcto",
                   type: "success",
                   showActions: true,
+                  children: undefined,
                   onClose: () => {
                     setDataModal((prev) => ({ ...prev, isOpen: false }));
                   },
@@ -91,12 +84,12 @@ const EliminarDomicilio = ({
             } catch (error) {}
           }}
           disabled={loadingRemoveAddress}
-          className="p-2 bg-[#BB3D4B] text-white font-bold rounded"
+          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60"
         >
           {loadingRemoveAddress ? (
-            <MdAutorenew size={20} className="m-auto animate-spin" />
+            <MdAutorenew size={20} className="mx-auto animate-spin" />
           ) : (
-            "Eliminar domicilio"
+            "Eliminar"
           )}
         </button>
       </div>

@@ -202,21 +202,6 @@ export default function AppWrapper({
         >
           {children}
 
-          <ModalComponent
-            isOpen={dataModal.isOpen}
-            title={dataModal.title}
-            message={dataModal.message}
-            onConfirm={() => dataModal.onConfirm()}
-            onClose={() => dataModal.onClose()}
-            type={dataModal.type}
-            children={dataModal.children}
-            showActions={dataModal.showActions}
-            confirmLabel={dataModal.confirmLabel}
-            cancelLabel={dataModal.cancelLabel}
-            confirmLoading={dataModal.confirmLoading}
-            compact={dataModal.compact}
-          />
-
           <Notification dataNotification={dataNotification} />
 
           {!isFullBleedRoute && <Footer />}
@@ -244,6 +229,22 @@ export default function AppWrapper({
           <FaWhatsapp className="fab-icon" />
         </a> */}
       </div>
+
+      <ModalComponent
+        isOpen={dataModal.isOpen}
+        title={dataModal.title}
+        message={dataModal.message}
+        onConfirm={() => dataModal.onConfirm()}
+        onClose={() => dataModal.onClose()}
+        type={dataModal.type}
+        children={dataModal.children}
+        showActions={dataModal.showActions}
+        confirmLabel={dataModal.confirmLabel}
+        cancelLabel={dataModal.cancelLabel}
+        confirmLoading={dataModal.confirmLoading}
+        compact={dataModal.compact}
+      />
+
       {showFab && <FabDock />}
     </SessionProvider>
   );

@@ -247,6 +247,17 @@ const useOpcionesEntrega = () => {
         title: "Selecciona el domicilio",
         type: "info",
         showActions: false,
+        message: (
+          <SelectDomicilio
+            key={`${envioKey}-${addressByStore[envioKey] || "empty"}`}
+            addressByStore={addressByStore}
+            setAddressByStore={setAddressByStore}
+            envioKey={envioKey}
+            selectedOption={optionEnvio[envioKey]}
+            setOptionEnvio={setOptionEnvio}
+          />
+        ),
+        children: undefined,
         onClose: () => {
           setOptionEnvio((prev) => ({
             ...prev,
@@ -257,18 +268,6 @@ const useOpcionesEntrega = () => {
         onConfirm: () => {
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
-        message: (
-          <SelectDomicilio
-            // --- CAMBIO IMPORTANTE ---
-            key={`${envioKey}-${addressByStore[envioKey] || "empty"}`}
-            // --- FIN DEL CAMBIO ---
-            addressByStore={addressByStore}
-            setAddressByStore={setAddressByStore}
-            envioKey={envioKey}
-            selectedOption={optionEnvio[envioKey]}
-            setOptionEnvio={setOptionEnvio}
-          />
-        ),
       });
     }
   };
@@ -280,6 +279,7 @@ const useOpcionesEntrega = () => {
       message: (
         <EliminarDomicilio address={address} setOptionEnvio={setOptionEnvio} />
       ),
+      children: undefined,
       showActions: false,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -608,6 +608,7 @@ const useOpcionesEntrega = () => {
         </div>
       ),
       title: "",
+      children: undefined,
       showActions: true,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));

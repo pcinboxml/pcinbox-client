@@ -49,6 +49,47 @@ export function splitProductsByTechSmartGabinete<T extends ProductLike>(
   return { gabineteUnits, otherProducts };
 }
 
+export function countTechSmartGabineteUnits(products: ProductLike[]): number {
+  return splitProductsByTechSmartGabinete(products).gabineteUnits.length;
+}
+
+export function groupHasTechSmartGabinetes(products: ProductLike[]): boolean {
+  return countTechSmartGabineteUnits(products) > 0;
+}
+
+const CARRIER_SHIPPING_METHODS = new Set(["paqueteexpress", "estafeta"]);
+
+/** Aviso en checkout/resumen: gabinetes TechSmart con envío por paquetería. */
+export function resolveTechSmartGabineteShippingNotice(
+  products: ProductLike[],
+  dataPurchase?: Record<
+    string,
+    { shipping_method?: string; seguroEnvio?: boolean }
+  > | null,
+): { gabineteCount: number } | null {
+  const techSmartProducts = products.filter(
+    (p) => Number(p.providerId) === TECHSMART_PROVIDER_ID,
+  );
+  const gabineteCount = countTechSmartGabineteUnits(techSmartProducts);
+  if (gabineteCount === 0 || !dataPurchase) {
+    return null;
+  }
+
+  const usesCarrierForTechSmart = Object.entries(dataPurchase).some(
+    ([groupKey, entry]) => {
+      const providerId = Number(String(groupKey).split("-").pop());
+      if (providerId !== TECHSMART_PROVIDER_ID) return false;
+      return CARRIER_SHIPPING_METHODS.has(String(entry?.shipping_method ?? ""));
+    },
+  );
+
+  if (!usesCarrierForTechSmart) {
+    return null;
+  }
+
+  return { gabineteCount };
+}
+
 function calcPaqueteExpressShipping(products: ProductLike[]): number {
   let totalVolWeight = 0;
 

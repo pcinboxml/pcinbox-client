@@ -1,7 +1,6 @@
 "use client";
 
-
-
+import { useMemo } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 import Table from "../components/table/Table";
@@ -23,6 +22,7 @@ import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert"
 import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
+import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabineteShipping";
 
 import style from "./resumen.module.css";
 
@@ -66,7 +66,16 @@ const Resumen = () => {
 
   } = useResumen();
 
-
+  const techSmartGabineteNotice = useMemo(
+    () =>
+      productsToShow?.length
+        ? resolveTechSmartGabineteShippingNotice(
+            productsToShow,
+            summary?.dataPurchase,
+          )
+        : null,
+    [productsToShow, summary?.dataPurchase],
+  );
 
   return (
 
@@ -125,7 +134,30 @@ const Resumen = () => {
 
             </div>
 
-
+            {techSmartGabineteNotice && (
+              <Alert severity="info" className="mx-4 my-3">
+                <strong>Importante — gabinetes TechSmart:</strong> tu pedido
+                incluye <strong>{techSmartGabineteNotice.gabineteCount}</strong>{" "}
+                gabinete
+                {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"} con envío
+                por paquetería. Se cobra un{" "}
+                <strong>envío por cada gabinete</strong>
+                {Number(costoSeguro) > 0 ? (
+                  <>
+                    {" "}
+                    y el <strong>seguro de envío</strong> también se calculó{" "}
+                    <strong>por separado para cada gabinete</strong>
+                  </>
+                ) : (
+                  <>
+                    ; si contratas <strong>seguro de envío</strong>, también se
+                    calcula <strong>por separado para cada gabinete</strong>
+                  </>
+                )}
+                . El resto de productos del mismo grupo comparten un solo envío
+                {Number(costoSeguro) > 0 ? " y un solo seguro" : ""}.
+              </Alert>
+            )}
 
             <div className="w-full mt-2 grid grid-cols-[4fr_1fr]">
 
