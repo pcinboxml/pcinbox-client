@@ -136,26 +136,43 @@ const Resumen = () => {
 
             {techSmartGabineteNotice && (
               <Alert severity="info" className="mx-4 my-3">
-                <strong>Importante — gabinetes TechSmart:</strong> tu pedido
-                incluye <strong>{techSmartGabineteNotice.gabineteCount}</strong>{" "}
-                gabinete
-                {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"} con envío
-                por paquetería. Se cobra un{" "}
-                <strong>envío por cada gabinete</strong>
-                {Number(costoSeguro) > 0 ? (
+                <strong>Importante — gabinetes TechSmart:</strong> entre los
+                productos de tu pedido hay{" "}
+                <strong>{techSmartGabineteNotice.gabineteCount}</strong> gabinete
+                {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"} de
+                TechSmart
+                {techSmartGabineteNotice.usesCarrierShipping ? (
                   <>
                     {" "}
-                    y el <strong>seguro de envío</strong> también se calculó{" "}
-                    <strong>por separado para cada gabinete</strong>
+                    con envío por paquetería. Se cobra un{" "}
+                    <strong>envío por cada gabinete</strong>
+                    {Number(costoSeguro) > 0 ? (
+                      <>
+                        {" "}
+                        y el <strong>seguro de envío</strong> también se calculó{" "}
+                        <strong>por separado para cada gabinete</strong>
+                      </>
+                    ) : (
+                      <>
+                        ; si contratas <strong>seguro de envío</strong>, también
+                        se calcula{" "}
+                        <strong>por separado para cada gabinete</strong>
+                      </>
+                    )}
+                    . El resto de productos del mismo grupo comparten un solo
+                    envío
+                    {Number(costoSeguro) > 0 ? " y un solo seguro" : ""}.
                   </>
                 ) : (
                   <>
-                    ; si contratas <strong>seguro de envío</strong>, también se
-                    calcula <strong>por separado para cada gabinete</strong>
+                    . Si eliges <strong>Paquete Express</strong> o{" "}
+                    <strong>Estafeta</strong>, se cobra un{" "}
+                    <strong>envío por cada gabinete</strong> y el seguro de
+                    envío, si lo contratas, también se calcula por separado para
+                    cada gabinete; el resto de productos del grupo comparten un
+                    solo envío y un solo seguro.
                   </>
                 )}
-                . El resto de productos del mismo grupo comparten un solo envío
-                {Number(costoSeguro) > 0 ? " y un solo seguro" : ""}.
               </Alert>
             )}
 

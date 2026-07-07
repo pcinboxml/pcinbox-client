@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useCallback, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
@@ -10,7 +10,11 @@ import {
   MdInfo,
   MdWarningAmber,
 } from "react-icons/md";
-import { lockPageScroll } from "./modalScrollLock";
+import {
+  getActiveLockScrollTop,
+  lockPageScroll,
+  restorePageScrollPosition,
+} from "./modalScrollLock";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -46,6 +50,21 @@ const ModalComponent = ({
     return lockPageScroll();
   }, [isOpen]);
 
+  const handleClose = useCallback(() => {
+    const savedScroll =
+      getActiveLockScrollTop() ??
+      document.getElementById("scroll-container")?.scrollTop ??
+      window.scrollY;
+
+    onClose();
+
+    requestAnimationFrame(() => {
+      restorePageScrollPosition(savedScroll);
+      requestAnimationFrame(() => restorePageScrollPosition(savedScroll));
+    });
+    window.setTimeout(() => restorePageScrollPosition(savedScroll), 0);
+  }, [onClose]);
+
   if (!isOpen || typeof document === "undefined") return null;
 
   const isCustomBody = typeof message !== "string";
@@ -54,14 +73,20 @@ const ModalComponent = ({
   const iconSize = useCompactLayout ? 36 : 44;
   const isFormModal =
     Boolean(children) || /domicilio|sucursal/i.test(String(title || ""));
+  const isContentModal = hasNestedContent && !showActions;
+  const useOuterFrameClose = isContentModal && !title;
+  const useToolbarHeader =
+    Boolean(title) && (isFormModal || hasNestedContent) && !useOuterFrameClose;
 
   const panelWidth = isFormModal
     ? "max-w-[540px]"
     : hasNestedContent && !showActions
-      ? "max-w-[500px]"
+      ? "max-w-[560px]"
       : "max-w-[440px]";
 
-  const useToolbarHeader = Boolean(title) && (isFormModal || hasNestedContent);
+  const closeButtonClassName = useOuterFrameClose
+    ? "flex items-center justify-center w-7 h-7 shrink-0 rounded-md text-gray-600 border-0 bg-transparent cursor-pointer hover:bg-black/10 hover:text-gray-900"
+    : "flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-[#bb3d4b] text-white border-0 cursor-pointer hover:bg-[#a32d39]";
 
   const modalNode = (
     <div
@@ -70,7 +95,14 @@ const ModalComponent = ({
     >
       <div
         className="absolute inset-0 bg-black/50"
-        onClick={onClose}
+        onMouseDown={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+        onClick={(event) => {
+          event.stopPropagation();
+          handleClose();
+        }}
         aria-hidden="true"
       />
 
@@ -79,13 +111,25 @@ const ModalComponent = ({
         style={{
           background: "#E6E6E6",
           borderRadius: "12px",
-          padding: "10px 14px",
+          padding: useOuterFrameClose ? "36px 14px 10px" : "10px 14px",
           border: "1px solid #d4d4d4",
           boxShadow: "0 24px 48px rgba(15, 23, 42, 0.18)",
         }}
         role="dialog"
         aria-modal="true"
       >
+        {useOuterFrameClose ? (
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={handleClose}
+            className={`absolute top-2 right-2 z-20 ${closeButtonClassName}`}
+            aria-label="Cerrar modal"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        ) : null}
+
         <div className="relative flex flex-col flex-1 min-h-0 bg-white rounded-lg overflow-hidden">
         {useToolbarHeader ? (
           <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-200 shrink-0">
@@ -94,8 +138,9 @@ const ModalComponent = ({
             </h2>
             <button
               type="button"
-              onClick={onClose}
-              className="flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-[#bb3d4b] text-white border-0 cursor-pointer hover:bg-[#a32d39]"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={handleClose}
+              className={closeButtonClassName}
               aria-label="Cerrar modal"
             >
               <X className="w-4 h-4" />
@@ -103,14 +148,17 @@ const ModalComponent = ({
           </div>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-3 right-3 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-[#bb3d4b] text-white border-0 cursor-pointer hover:bg-[#a32d39]"
-              aria-label="Cerrar modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {!useOuterFrameClose ? (
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={handleClose}
+                className={`absolute top-3 right-3 z-10 ${closeButtonClassName}`}
+                aria-label="Cerrar modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : null}
 
             {(title || !hasNestedContent) && (
               <div
@@ -160,7 +208,7 @@ const ModalComponent = ({
           <div className="shrink-0 flex flex-wrap justify-center gap-3 px-5 py-4 border-t border-gray-200">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={confirmLoading}
               className="min-h-[42px] min-w-[112px] px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
             >

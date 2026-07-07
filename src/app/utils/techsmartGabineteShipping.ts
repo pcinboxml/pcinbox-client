@@ -59,35 +59,49 @@ export function groupHasTechSmartGabinetes(products: ProductLike[]): boolean {
 
 const CARRIER_SHIPPING_METHODS = new Set(["paqueteexpress", "estafeta"]);
 
-/** Aviso en checkout/resumen: gabinetes TechSmart con envío por paquetería. */
+function techSmartGroupUsesCarrierShipping(
+  dataPurchase?: Record<
+    string,
+    { shipping_method?: string; seguroEnvio?: boolean }
+  > | null,
+): boolean {
+  if (!dataPurchase) {
+    return false;
+  }
+
+  return Object.entries(dataPurchase).some(([groupKey, entry]) => {
+    const providerId = Number(String(groupKey).split("-").pop());
+    if (providerId !== TECHSMART_PROVIDER_ID) return false;
+    return CARRIER_SHIPPING_METHODS.has(String(entry?.shipping_method ?? ""));
+  });
+}
+
+export type TechSmartGabineteShippingNotice = {
+  gabineteCount: number;
+  usesCarrierShipping: boolean;
+};
+
+/** Aviso en checkout/resumen: al menos 1 gabinete TechSmart (puede haber más productos). */
 export function resolveTechSmartGabineteShippingNotice(
   products: ProductLike[],
   dataPurchase?: Record<
     string,
     { shipping_method?: string; seguroEnvio?: boolean }
   > | null,
-): { gabineteCount: number } | null {
-  const techSmartProducts = products.filter(
-    (p) => Number(p.providerId) === TECHSMART_PROVIDER_ID,
-  );
-  const gabineteCount = countTechSmartGabineteUnits(techSmartProducts);
-  if (gabineteCount === 0 || !dataPurchase) {
+  options?: { requireCarrierShipping?: boolean },
+): TechSmartGabineteShippingNotice | null {
+  const gabineteCount = countTechSmartGabineteUnits(products);
+  if (gabineteCount === 0) {
     return null;
   }
 
-  const usesCarrierForTechSmart = Object.entries(dataPurchase).some(
-    ([groupKey, entry]) => {
-      const providerId = Number(String(groupKey).split("-").pop());
-      if (providerId !== TECHSMART_PROVIDER_ID) return false;
-      return CARRIER_SHIPPING_METHODS.has(String(entry?.shipping_method ?? ""));
-    },
-  );
+  const usesCarrierShipping = techSmartGroupUsesCarrierShipping(dataPurchase);
 
-  if (!usesCarrierForTechSmart) {
+  if (options?.requireCarrierShipping && !usesCarrierShipping) {
     return null;
   }
 
-  return { gabineteCount };
+  return { gabineteCount, usesCarrierShipping };
 }
 
 function calcPaqueteExpressShipping(products: ProductLike[]): number {
