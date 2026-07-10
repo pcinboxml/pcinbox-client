@@ -115,7 +115,7 @@ const useLogin = (options: UseLoginOptions = {}) => {
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
     if (typeof window !== "undefined") {
-      sessionStorage.setItem("authGoogle", "true");
+      localStorage.setItem("authGoogle", "true");
     }
 
     const callbackUrl = callbackUrlParam ?? getGoogleSignInCallbackUrl();

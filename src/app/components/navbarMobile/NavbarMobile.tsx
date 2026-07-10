@@ -423,6 +423,14 @@ const NavbarResponsive = () => {
                                   path: "/historial-de-compras",
                                   name: "Mis compras",
                                 },
+                                {
+                                  path: "/reservas/mantenimiento",
+                                  name: "Mantenimiento de PC/Laptops",
+                                },
+                                {
+                                  path: "/reservas/historial",
+                                  name: "Historial de reservas",
+                                },
                               ].map((item: any) => (
                                 <li key={item.path}>
                                   <a
@@ -526,7 +534,9 @@ const NavbarResponsive = () => {
                             width: "100%",
                           }}
                         >
-                          No tienes productos favoritos
+                          {hasToken
+                            ? "No tienes productos favoritos"
+                            : "Inicia sesión para ver tus favoritos"}
                           <MdFavorite
                             size={20}
                             color="#bb3d4b"

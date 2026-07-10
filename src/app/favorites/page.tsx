@@ -8,7 +8,7 @@ import {
 } from "react-icons/md";
 import { LayoutGrid, Rows, Trash2 } from "lucide-react";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
 import useFavorites from "../services/useFavorites";
 import useConfirmRemoveFavorite from "../hooks/useConfirmRemoveFavorite";
 import { useTheContext } from "../services/globalContext";
@@ -20,6 +20,7 @@ import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTool
 import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
+import PaginationComponent from "../components/pagination/PaginationComponent";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -94,14 +95,58 @@ const Favorites = () => {
   const [searchText, setSearchText] = useState("");
   const [sortValue, setSortValue] = useState("date");
   const [isReady, setIsReady] = useState(false);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 20;
+
+  const isRestoringRef = useRef(true);
 
   useEffect(() => {
-    const savedMode = localStorage.getItem("favoritesViewMode");
-    if (savedMode === "square" || savedMode === "rectangular") {
-      setViewMode(savedMode);
+    if (typeof window !== "undefined") {
+      const savedMode = localStorage.getItem("favoritesViewMode");
+      if (savedMode === "square" || savedMode === "rectangular") {
+        setViewMode(savedMode);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const searchParam = params.get("search");
+      if (searchParam) setSearchText(searchParam);
+
+      const pageParam = params.get("page");
+      if (pageParam) setPage(parseInt(pageParam, 10));
+
+      const sortParam = params.get("sort");
+      if (sortParam) {
+        setSortValue(sortParam);
+      }
     }
     setIsReady(true);
   }, []);
+
+  useEffect(() => {
+    if (isReady && dataFavorites?.length > 0 && isRestoringRef.current) {
+      isRestoringRef.current = false;
+      if (sortValue !== "date") {
+        handleSelectOrden({ target: { value: sortValue } } as ChangeEvent<HTMLSelectElement>);
+      }
+    }
+  }, [isReady, dataFavorites, sortValue, handleSelectOrden]);
+
+  useEffect(() => {
+    if (!isReady || isRestoringRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    
+    if (searchText) params.set("search", searchText);
+    else params.delete("search");
+    
+    if (sortValue !== "date") params.set("sort", sortValue);
+    else params.delete("sort");
+    
+    if (page > 1) params.set("page", String(page));
+    else params.delete("page");
+    
+    const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
+    window.history.replaceState(null, "", newUrl);
+  }, [searchText, sortValue, page, isReady]);
 
   const filteredFavorites = useMemo(() => {
     if (!dataFavorites?.length) return [];
@@ -118,8 +163,14 @@ const Favorites = () => {
     });
   }, [dataFavorites, searchText]);
 
+  const paginatedFavorites = useMemo(() => {
+    const startIndex = (page - 1) * itemsPerPage;
+    return filteredFavorites.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredFavorites, page]);
+
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setSortValue(event.target.value);
+    setPage(1);
     handleSelectOrden(event);
   };
 
@@ -584,7 +635,10 @@ const Favorites = () => {
                 placeholder="Buscar..."
                 className={styles.searchInput}
                 value={searchText}
-                onChange={(event) => setSearchText(event.currentTarget.value)}
+                onChange={(event) => {
+                  setSearchText(event.currentTarget.value);
+                  setPage(1);
+                }}
               />
 
               <div className={styles.searchActions}>
@@ -633,15 +687,27 @@ const Favorites = () => {
             <hr />
 
             {filteredFavorites.length > 0 ? (
-              viewMode === "square" ? (
-                <div className={styles.productsGrid}>
-                  {filteredFavorites.map(renderSquareCard)}
-                </div>
-              ) : (
-                <div className={styles.productsList}>
-                  {filteredFavorites.map(renderListCard)}
-                </div>
-              )
+              <>
+                {viewMode === "square" ? (
+                  <div className={styles.productsGrid}>
+                    {paginatedFavorites.map(renderSquareCard)}
+                  </div>
+                ) : (
+                  <div className={styles.productsList}>
+                    {paginatedFavorites.map(renderListCard)}
+                  </div>
+                )}
+                
+                {filteredFavorites.length > itemsPerPage && (
+                  <div style={{ marginTop: "2rem", display: "flex", justifyContent: "center" }}>
+                    <PaginationComponent
+                      count={Math.ceil(filteredFavorites.length / itemsPerPage)}
+                      page={page}
+                      onChange={(_, value) => setPage(value)}
+                    />
+                  </div>
+                )}
+              </>
             ) : (
               <Alert severity="info">No se encontraron favoritos con ese criterio</Alert>
             )}
