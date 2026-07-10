@@ -171,6 +171,14 @@ function ReservationDetailContent() {
   const [busySlots, setBusySlots] = useState<string[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const updateViewport = () => setIsDesktop(window.innerWidth >= 1024);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   const availableDates = useMemo(() => generateAvailableDates(), []);
 
@@ -216,6 +224,7 @@ function ReservationDetailContent() {
             ...prev,
             status: data.status,
             cancelReason: data.cancelReason !== undefined ? data.cancelReason : prev.cancelReason,
+            statusReason: data.statusReason !== undefined ? data.statusReason : prev.statusReason,
           };
         });
       }
@@ -266,7 +275,7 @@ function ReservationDetailContent() {
     action: "crear" | "reprogramar" | "cancelar" = "crear"
   ) => {
     if (!reservation) return;
-    const deviceStr = `${reservation.deviceType === "PC" ? "PC" : "Laptop"} (${reservation.brand} ${reservation.model})`;
+    const deviceStr = `${reservation.deviceType === "PC" ? "PC" : "Laptop"} (${reservation.brand}${reservation.model?.trim() ? ` ${reservation.model.trim()}` : ""})`;
 
     let titleText = "Me gustaría agendar una cita de mantenimiento.";
     let headerText = "*Detalles de la Reserva (Nueva Cita):*";
@@ -441,147 +450,321 @@ ${timeLabel} ${timeStr}
   const dateFormattedText = formatDateFull(reservationDateObj);
 
   // Configuración de visualización basada en estatus
-  let ticketHeaderGradient = "from-[#BB3D4B] to-[#b32b39]";
   let ticketTitle = "¡Reserva Confirmada!";
   let ticketSubtitle = "Cita registrada correctamente en nuestro sistema";
   let statusBadgeBg = "bg-yellow-100 text-yellow-800";
   let statusBadgeLabel = "Pendiente";
 
   if (reservation.status === "cancelled") {
-    ticketHeaderGradient = "from-zinc-500 to-zinc-600";
     ticketTitle = "Reserva Cancelada";
     ticketSubtitle = "Esta cita ha sido cancelada";
     statusBadgeBg = "bg-red-100 text-red-800 dark:bg-red-950/30 dark:text-red-400";
     statusBadgeLabel = "Cancelada";
   } else if (reservation.status === "completed") {
-    ticketHeaderGradient = "from-emerald-600 to-emerald-700";
     ticketTitle = "Servicio Completado";
     ticketSubtitle = "El mantenimiento ha concluido con éxito";
     statusBadgeBg = "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400";
     statusBadgeLabel = "Completada";
   } else if (reservation.status === "in_process") {
-    ticketHeaderGradient = "from-blue-600 to-blue-700";
     ticketTitle = "Equipo en Proceso";
     ticketSubtitle = "Nuestros técnicos están trabajando en tu equipo";
     statusBadgeBg = "bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-400";
     statusBadgeLabel = "En Proceso";
   }
 
+  const ticketHeaderBackground =
+    reservation.status === "cancelled"
+      ? "linear-gradient(to right, #71717a, #52525b)"
+      : reservation.status === "completed"
+        ? "linear-gradient(to right, #059669, #047857)"
+        : reservation.status === "in_process"
+          ? "linear-gradient(to right, #2563eb, #1d4ed8)"
+          : "linear-gradient(to right, #BB3D4B, #b32b39)";
+
+  const pageSectionStyle: React.CSSProperties = {
+    width: "100%",
+    display: "flex",
+    flexDirection: isDesktop ? "row" : "column",
+    alignItems: "stretch",
+    background: "#fafafa",
+    paddingBottom: isDesktop ? "48px" : "32px",
+    boxSizing: "border-box",
+  };
+
+  const contentAreaStyle: React.CSSProperties = {
+    width: "100%",
+    flex: 1,
+    paddingTop: isDesktop ? "16px" : "12px",
+    paddingRight: isDesktop ? "40px" : "16px",
+    paddingBottom: isDesktop ? "24px" : "16px",
+    paddingLeft: isDesktop ? "40px" : "16px",
+    display: "flex",
+    flexDirection: "column",
+    boxSizing: "border-box",
+  };
+
+  const pageHeaderStyle: React.CSSProperties = {
+    borderBottom: "1px solid #f4f4f5",
+    paddingBottom: "14px",
+    marginTop: isDesktop ? "8px" : "4px",
+    marginBottom: isDesktop ? "16px" : "20px",
+  };
+
+  const ticketCardStyle: React.CSSProperties = {
+    width: "100%",
+    maxWidth: isDesktop ? "920px" : "100%",
+    marginLeft: "auto",
+    marginRight: "auto",
+    background: "#ffffff",
+    borderRadius: isDesktop ? "16px" : "24px",
+    border: "1px solid #e4e4e7",
+    boxShadow: "0 16px 40px rgba(0, 0, 0, 0.08)",
+    overflow: "hidden",
+    display: "flex",
+    flexDirection: isDesktop ? "row" : "column",
+    alignItems: "stretch",
+  };
+
+  const ticketHeaderStyle: React.CSSProperties = {
+    background: ticketHeaderBackground,
+    color: "#ffffff",
+    textAlign: "center",
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    width: isDesktop ? "240px" : "100%",
+    paddingTop: isDesktop ? "20px" : "28px",
+    paddingRight: isDesktop ? "18px" : "24px",
+    paddingBottom: isDesktop ? "20px" : "28px",
+    paddingLeft: isDesktop ? "18px" : "24px",
+    boxSizing: "border-box",
+  };
+
+  const ticketDividerStyle: React.CSSProperties = isDesktop
+    ? {
+        width: "0",
+        borderLeft: "2px dashed #e4e4e7",
+        alignSelf: "stretch",
+        flexShrink: 0,
+      }
+    : {
+        borderTop: "2px dashed #e4e4e7",
+        marginTop: "8px",
+        marginRight: "24px",
+        marginBottom: "8px",
+        marginLeft: "24px",
+      };
+
+  const ticketBodyStyle: React.CSSProperties = {
+    flex: 1,
+    minWidth: 0,
+    paddingTop: isDesktop ? "16px" : "24px",
+    paddingRight: isDesktop ? "20px" : "24px",
+    paddingBottom: isDesktop ? "16px" : "24px",
+    paddingLeft: isDesktop ? "20px" : "24px",
+    display: "flex",
+    flexDirection: "column",
+    gap: isDesktop ? "12px" : "22px",
+    color: "#3f3f46",
+    boxSizing: "border-box",
+  };
+
+  const detailsGridStyle: React.CSSProperties = {
+    display: "grid",
+    gridTemplateColumns: isDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr",
+    columnGap: isDesktop ? "14px" : "16px",
+    rowGap: isDesktop ? "10px" : "16px",
+    fontSize: isDesktop ? "12px" : "14px",
+  };
+
+  const fieldLabelStyle: React.CSSProperties = {
+    fontSize: isDesktop ? "9px" : "11px",
+    color: "#a1a1aa",
+    textTransform: "uppercase",
+    display: "block",
+    fontWeight: 600,
+    marginBottom: "3px",
+  };
+
+  const fieldValueStyle: React.CSSProperties = {
+    fontWeight: 600,
+    color: "#18181b",
+    lineHeight: 1.35,
+  };
+
+
   return (
-    <section className="w-full flex flex-col lg:flex-row min-h-screen bg-[#fafafa] dark:bg-zinc-950">
+    <section style={pageSectionStyle}>
       {/* Sidebar de Cuenta */}
       <div
-        className="hidden lg:block w-[280px] shrink-0"
         style={{
+          display: isDesktop ? "block" : "none",
+          width: "280px",
+          flexShrink: 0,
           border: "1px solid #e4e4e7",
-          paddingRight: "16px"
+          paddingRight: "16px",
+          boxSizing: "border-box",
         }}
       >
         <SidebarMiCuenta />
       </div>
 
       {/* Sección de Contenido */}
-      <div
-        className="w-full lg:flex-grow px-4 py-6 md:px-10 md:py-8"
-        style={{
-          display: "flex",
-          flexDirection: "column"
-        }}
-      >
+      <div style={contentAreaStyle}>
         {/* Encabezado */}
-        <div
-          style={{
-            borderBottom: "1px solid #f4f4f5",
-            paddingBottom: "16px",
-            marginBottom: "24px",
-            marginTop: "20px"
-          }}
-        >
-          <span className="text-[#BB3D4B] font-bold text-sm tracking-wider uppercase block" style={{ marginBottom: "4px" }}>
+        <div style={pageHeaderStyle}>
+          <span
+            style={{
+              color: "#BB3D4B",
+              fontWeight: 700,
+              fontSize: isDesktop ? "12px" : "13px",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              display: "block",
+              marginBottom: "6px",
+            }}
+          >
             Detalle de Cita
           </span>
-          <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
+          <h2
+            style={{
+              fontSize: isDesktop ? "22px" : "20px",
+              fontWeight: 700,
+              color: "#09090b",
+              margin: 0,
+            }}
+          >
             Comprobante de Mantenimiento
           </h2>
         </div>
 
         {/* Alertas */}
         {errorMsg && (
-          <div className="bg-red-50 dark:bg-red-950/30 border-l-4 border-red-500 rounded-md text-red-700 dark:text-red-400 flex items-center mb-6 p-4 gap-2 text-xs">
+          <div
+            style={{
+              background: "#fef2f2",
+              borderLeft: "4px solid #ef4444",
+              borderRadius: "8px",
+              color: "#b91c1c",
+              display: "flex",
+              alignItems: "center",
+              marginBottom: "16px",
+              padding: "12px 14px",
+              gap: "8px",
+              fontSize: "12px",
+            }}
+          >
             <MdInfoOutline className="flex-shrink-0" size={18} />
             <span className="font-medium">{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 rounded-md text-emerald-700 dark:text-emerald-400 flex items-center mb-6 p-4 gap-2 text-xs">
+          <div
+            style={{
+              background: "#ecfdf5",
+              borderLeft: "4px solid #10b981",
+              borderRadius: "8px",
+              color: "#047857",
+              display: "flex",
+              alignItems: "center",
+              marginBottom: "16px",
+              padding: "12px 14px",
+              gap: "8px",
+              fontSize: "12px",
+            }}
+          >
             <MdCheckCircle className="flex-shrink-0 text-emerald-500" size={18} />
             <span className="font-medium">{successMsg}</span>
           </div>
         )}
 
         {/* Ticket */}
-        <div
-          className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden transform animate-fadeIn transition-all"
-          style={{
-            maxWidth: "36rem",
-            marginLeft: "auto",
-            marginRight: "auto",
-            width: "100%"
-          }}
-        >
+        <div style={ticketCardStyle}>
           {/* Cabecera del Ticket */}
-          <div
-            className={`bg-gradient-to-r ${ticketHeaderGradient} text-center text-white relative`}
-            style={{
-              padding: "32px"
-            }}
-          >
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 backdrop-blur-md mb-4">
-              <MdCheckCircle size={36} className="text-white" />
-            </div>
-            <h2 className="text-2xl font-bold">{ticketTitle}</h2>
-            <p className="text-white/80 text-sm mt-1">{ticketSubtitle}</p>
-
-            {/* Código de Cita */}
+          <div style={ticketHeaderStyle}>
             <div
-              className="inline-block bg-white/10 backdrop-blur-md rounded-xl text-lg font-mono tracking-wider font-semibold mt-4"
               style={{
-                paddingLeft: "16px",
-                paddingRight: "16px",
-                paddingTop: "8px",
-                paddingBottom: "8px"
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: isDesktop ? "44px" : "64px",
+                height: isDesktop ? "44px" : "64px",
+                borderRadius: "9999px",
+                background: "rgba(255,255,255,0.2)",
+                marginBottom: isDesktop ? "10px" : "16px",
+              }}
+            >
+              <MdCheckCircle size={isDesktop ? 26 : 36} color="#ffffff" />
+            </div>
+            <h2 style={{ fontSize: isDesktop ? "20px" : "24px", fontWeight: 700, margin: 0 }}>
+              {ticketTitle}
+            </h2>
+            <p
+              style={{
+                color: "rgba(255,255,255,0.85)",
+                fontSize: isDesktop ? "12px" : "14px",
+                marginTop: "6px",
+                marginBottom: 0,
+              }}
+            >
+              {ticketSubtitle}
+            </p>
+
+            <div
+              style={{
+                display: "inline-block",
+                background: "rgba(255,255,255,0.12)",
+                borderRadius: "12px",
+                fontSize: isDesktop ? "13px" : "18px",
+                fontFamily: "monospace",
+                letterSpacing: "0.08em",
+                fontWeight: 600,
+                marginTop: isDesktop ? "10px" : "16px",
+                padding: isDesktop ? "5px 12px" : "8px 16px",
               }}
             >
               {id}
             </div>
 
-            {/* Círculos laterales del ticket */}
-            <div className="absolute w-8 h-8 rounded-full bg-[#fafafa] dark:bg-zinc-950" style={{ bottom: "-16px", left: "-16px", zIndex: 20 }}></div>
-            <div className="absolute w-8 h-8 rounded-full bg-[#fafafa] dark:bg-zinc-950" style={{ bottom: "-16px", right: "-16px", zIndex: 20 }}></div>
+            {!isDesktop && (
+              <>
+                <div
+                  style={{
+                    position: "absolute",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "9999px",
+                    background: "#fafafa",
+                    bottom: "-16px",
+                    left: "-16px",
+                    zIndex: 20,
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "9999px",
+                    background: "#fafafa",
+                    bottom: "-16px",
+                    right: "-16px",
+                    zIndex: 20,
+                  }}
+                />
+              </>
+            )}
           </div>
 
           {/* Separación troquelada */}
-          <div
-            className="relative border-t-2 border-dashed border-zinc-200 dark:border-zinc-800"
-            style={{
-              marginLeft: "24px",
-              marginRight: "24px",
-              marginTop: "8px",
-              marginBottom: "8px"
-            }}
-          ></div>
+          <div style={ticketDividerStyle}></div>
 
           {/* Detalles o Formulario de Reprogramación */}
-          <div
-            className="text-zinc-700 dark:text-zinc-300"
-            style={{
-              padding: "32px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "24px"
-            }}
-          >
+          <div style={ticketBodyStyle}>
             {isRescheduling ? (
               /* Rescheduling Form inline */
               <form onSubmit={handleRescheduleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -697,63 +880,64 @@ ${timeLabel} ${timeStr}
               </form>
             ) : (
               /* Ticket Details */
-              <>
-                <div className="grid grid-cols-2 text-sm" style={{ gap: "16px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: isDesktop ? "12px" : "22px" }}>
+                <div style={detailsGridStyle}>
                   <div>
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500 uppercase block font-semibold mb-1">
-                      Servicio
-                    </span>
-                    <span className="font-semibold text-zinc-900 dark:text-white">{reservation.service}</span>
+                    <span style={fieldLabelStyle}>Servicio</span>
+                    <span style={fieldValueStyle}>{reservation.service}</span>
                   </div>
                   <div>
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500 uppercase block font-semibold mb-1">
-                      Estado
-                    </span>
+                    <span style={fieldLabelStyle}>Estado</span>
                     <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${statusBadgeBg}`}>
                       {statusBadgeLabel}
                     </span>
                   </div>
                   <div>
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500 uppercase block font-semibold mb-1">
-                      Dispositivo
-                    </span>
-                    <span className="font-semibold text-zinc-900 dark:text-white">
-                      {reservation.deviceType === "PC" ? "PC de Escritorio" : "Laptop"} ({reservation.brand} {reservation.model})
-                    </span>
+                    <span style={fieldLabelStyle}>Horario</span>
+                    <span style={fieldValueStyle}>{reservation.time}</span>
                   </div>
                   <div>
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500 uppercase block font-semibold mb-1">
-                      Horario
-                    </span>
-                    <span className="font-semibold text-zinc-900 dark:text-white">{reservation.time}</span>
+                    <span style={fieldLabelStyle}>Fecha de Cita</span>
+                    <span style={fieldValueStyle}>{dateFormattedText}</span>
                   </div>
-                  <div className="col-span-2">
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500 uppercase block font-semibold mb-1">
-                      Fecha de Cita
+                  <div style={{ gridColumn: isDesktop ? "span 2" : "span 2" }}>
+                    <span style={fieldLabelStyle}>Dispositivo</span>
+                    <span style={fieldValueStyle}>
+                      {reservation.deviceType === "PC" ? "PC de Escritorio" : "Laptop"} ({reservation.brand}{reservation.model?.trim() ? ` ${reservation.model.trim()}` : ""})
                     </span>
-                    <span className="font-semibold text-zinc-900 dark:text-white">{dateFormattedText}</span>
                   </div>
-                  <div className="col-span-2">
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500 uppercase block font-semibold mb-1">
-                      Contacto
+                  <div style={{ gridColumn: isDesktop ? "span 2" : "span 2" }}>
+                    <span style={fieldLabelStyle}>Contacto</span>
+                    <span style={{ ...fieldValueStyle, display: "block" }}>
+                      {reservation.contactName}
                     </span>
-                    <span className="font-semibold text-zinc-900 dark:text-white block">{reservation.contactName}</span>
-                    <span className="text-xs text-zinc-500 block mt-0.5">
+                    <span style={{ fontSize: isDesktop ? "11px" : "12px", color: "#71717a", display: "block", marginTop: "2px" }}>
                       {reservation.contactEmail} | {reservation.contactPhone}
                     </span>
                   </div>
                 </div>
 
                 {/* Motivo de Cancelación */}
-                {reservation.status === "cancelled" && reservation.cancelReason && (
-                  <div className="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-xl flex items-start p-4 gap-3">
+                {reservation.status === "cancelled" &&
+                  (reservation.cancelReason || reservation.statusReason) && (
+                  <div
+                    style={{
+                      background: "#fef2f2",
+                      border: "1px solid #fee2e2",
+                      borderRadius: "12px",
+                      display: "flex",
+                      alignItems: "flex-start",
+                      padding: isDesktop ? "12px" : "16px",
+                      gap: "12px",
+                    }}
+                  >
                     <MdInfoOutline className="text-red-500 flex-shrink-0 mt-0.5" size={18} />
                     <div className="text-xs flex flex-col gap-1">
                       <p className="font-semibold text-red-950 dark:text-red-200 mb-1">
                         Motivo de Cancelación:
                       </p>
                       <p className="text-red-700 dark:text-red-400 whitespace-pre-line leading-relaxed">
-                        {reservation.cancelReason}
+                        {reservation.cancelReason || reservation.statusReason}
                       </p>
                     </div>
                   </div>
@@ -761,56 +945,127 @@ ${timeLabel} ${timeStr}
 
                 {/* Caja de instrucciones */}
                 {reservation.status !== "cancelled" && (
-                  <div className="bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800 flex items-start p-4 gap-3">
-                    <MdInfoOutline className="text-[#BB3D4B] flex-shrink-0 mt-0.5" size={18} />
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400 flex flex-col gap-1">
-                      <p className="font-semibold text-zinc-950 dark:text-zinc-200 mb-1">
-                        Instrucciones de Entrega:
-                      </p>
-                      <p>• Tu cita está agendada en el sistema. En breve te contactaremos.</p>
-                      <p>• Acude a nuestra sucursal 10 minutos antes de la hora acordada.</p>
-                      {reservation.deviceType === "Laptop" && <p>• Trae tu Laptop junto con su cargador oficial.</p>}
+                  <div
+                    style={{
+                      background: "#fafafa",
+                      borderRadius: "10px",
+                      border: "1px solid #f4f4f5",
+                      display: "flex",
+                      alignItems: "flex-start",
+                      padding: isDesktop ? "10px 12px" : "16px",
+                      gap: "10px",
+                    }}
+                  >
+                    <MdInfoOutline color="#BB3D4B" style={{ flexShrink: 0, marginTop: "1px" }} size={isDesktop ? 16 : 18} />
+                    <div
+                      style={{
+                        fontSize: isDesktop ? "10px" : "12px",
+                        color: "#52525b",
+                        display: "flex",
+                        flexDirection: isDesktop ? "row" : "column",
+                        flexWrap: isDesktop ? "wrap" : "nowrap",
+                        gap: isDesktop ? "6px 14px" : "4px",
+                      }}
+                    >
+                      <span style={{ fontWeight: 600, color: "#18181b", width: isDesktop ? "100%" : "auto", margin: 0 }}>
+                        Instrucciones:
+                      </span>
+                      <span style={{ margin: 0 }}>Te contactaremos pronto.</span>
+                      <span style={{ margin: 0 }}>Llega 10 min antes.</span>
+                      {reservation.deviceType === "Laptop" && (
+                        <span style={{ margin: 0 }}>Trae cargador oficial.</span>
+                      )}
                     </div>
                   </div>
                 )}
 
                 {/* Botones de acción */}
-                <div className="flex flex-col gap-3 pt-2">
-                  {/* Botón principal de WhatsApp para enviar confirmación */}
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: isDesktop ? "row" : "column",
+                    gap: isDesktop ? "8px" : "12px",
+                    alignItems: "stretch",
+                  }}
+                >
                   <button
                     type="button"
                     onClick={() => {
                       sendWhatsAppNotification(id, dateFormattedText, reservation.time, reservation.service, "crear");
                     }}
-                    className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 text-sm cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-emerald-500/10 border-none"
+                    style={{
+                      flex: isDesktop ? 1.2 : undefined,
+                      width: isDesktop ? "auto" : "100%",
+                      borderRadius: "10px",
+                      background: "#059669",
+                      color: "#ffffff",
+                      fontWeight: 700,
+                      padding: isDesktop ? "10px 12px" : "14px 16px",
+                      fontSize: isDesktop ? "11px" : "14px",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "6px",
+                      border: "none",
+                      whiteSpace: isDesktop ? "nowrap" : "normal",
+                    }}
                   >
-                    <FaWhatsapp size={18} />
-                    <span>Enviar confirmación por WhatsApp</span>
+                    <FaWhatsapp size={isDesktop ? 15 : 18} />
+                    <span>{isDesktop ? "WhatsApp" : "Enviar confirmación por WhatsApp"}</span>
                   </button>
 
                   {reservation.status === "pending" && (
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      {/* 1. Reprogramar cita */}
+                    <>
                       <button
                         onClick={() => setIsRescheduling(true)}
-                        className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold py-3 text-sm cursor-pointer flex items-center justify-center gap-1.5"
+                        style={{
+                          flex: 1,
+                          borderRadius: "10px",
+                          border: "1px solid #e4e4e7",
+                          background: "#ffffff",
+                          color: "#3f3f46",
+                          fontWeight: 700,
+                          padding: isDesktop ? "10px 12px" : "14px 16px",
+                          fontSize: isDesktop ? "11px" : "14px",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "5px",
+                          whiteSpace: "nowrap",
+                        }}
                       >
-                        <MdRefresh size={18} />
-                        <span>Reprogramar cita</span>
+                        <MdRefresh size={isDesktop ? 15 : 18} />
+                        <span>Reprogramar</span>
                       </button>
 
-                      {/* 2. Cancelar cita */}
                       <button
                         onClick={handleCancelBooking}
-                        className="flex-1 rounded-xl border border-red-200 hover:bg-red-50 dark:hover:bg-red-950/20 text-red-600 font-bold py-3 text-sm cursor-pointer flex items-center justify-center gap-1.5"
+                        style={{
+                          flex: 1,
+                          borderRadius: "10px",
+                          border: "1px solid #fecaca",
+                          background: "#ffffff",
+                          color: "#dc2626",
+                          fontWeight: 700,
+                          padding: isDesktop ? "10px 12px" : "14px 16px",
+                          fontSize: isDesktop ? "11px" : "14px",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "5px",
+                          whiteSpace: "nowrap",
+                        }}
                       >
-                        <MdClose size={18} />
-                        <span>Cancelar cita</span>
+                        <MdClose size={isDesktop ? 15 : 18} />
+                        <span>Cancelar</span>
                       </button>
-                    </div>
+                    </>
                   )}
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>

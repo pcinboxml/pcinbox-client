@@ -20,24 +20,18 @@ import {
 } from "react-icons/md";
 import useNavbar from "./../navbar/useNavbar";
 import useService from "@/app/services/useService";
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
 import { FcGoogle } from "react-icons/fc";
 import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
+import usePerfil from "@/app/perfil/usePerfil";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
-import { getAuthProfile, getAuthUserId, isAuthGoogle, setAuthSession } from "@/app/utils/authStorage";
-import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
-import {
-  ACCOUNT_LOGOUT_LABEL,
-  ACCOUNT_NAV_LINKS,
-  ACCOUNT_SECTION_TITLE,
-} from "@/app/utils/accountNavLinks";
 import Image from "next/image";
 
 const NavbarResponsive = () => {
@@ -80,20 +74,17 @@ const NavbarResponsive = () => {
   } = useTheContext();
 
   const [totalItems, setTotalItems] = useState<number>(0);
-  const { onMouseEnterCart, onMouseLeaveCart, closeCartNow, showDivCart, cartOpenMode, cancelCloseCart, toggleCart } = useCart();
-  const cartAnchorRef = useRef<HTMLDivElement>(null);
+  const {
+    onMouseEnterCart,
+    onMouseLeaveCart,
+    showDivCart,
+    closeCartNow,
+    cartOpenMode,
+    cancelCloseCart,
+  } = useCart();
   // const { totalPrice } = useService();
   const { data: session, status } = useSession();
-  const authProfile = useMemo(() => getAuthProfile(), [hasToken, status]);
-  const profilePhotoUrl = useMemo(
-    () =>
-      resolveProfilePhotoUrl(rutaImgPerfil, {
-        googleImageUrl: isAuthGoogle() ? session?.user?.image : null,
-        sessionEmail: session?.user?.email,
-        userId: getAuthUserId(),
-      }),
-    [rutaImgPerfil, session?.user?.image, session?.user?.email, hasToken],
-  );
+  const { getPhotoUser } = usePerfil();
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
 
   // Mobile state
@@ -113,39 +104,38 @@ const NavbarResponsive = () => {
   }, []);
 
   useEffect(() => {
-    if (session && status === "authenticated" && (session as any)?.token) {
-      const token = (session as any).token;
-      const idUser = (session as any).idUser;
-      const isValidToken = (session as any).isValidToken;
+    const authGoogle = localStorage.getItem("authGoogle");
+    if (session && status === "authenticated" && authGoogle === "true") {
+      const token = (session as any)?.token;
+      const idUser = (session as any)?.idUser;
+      const isValidToken = (session as any)?.isValidToken;
+      const totalFavoritesSession = (session as any)?.totalFavorites;
+      console.log(totalFavoritesSession);
 
       if (token && token !== "undefined" && token !== "null" && token != null) {
-        setAuthSession({
-          token,
-          idUser: String(idUser),
-          email: session.user?.email ?? "",
-          name: session.user?.name ?? "",
-          lastname: "",
-          authGoogle: true,
-        });
-
+        localStorage.setItem("token", token);
+        localStorage.setItem("email", session.user?.email!);
+        localStorage.setItem("name", session.user?.name!);
+        localStorage.setItem("idUser", idUser);
+        localStorage.setItem("lastname", "");
         if (isValidToken?.idUser) {
           const now = Math.floor(Date.now() / 1000);
-          setHasToken(isValidToken.exp >= now);
+          setHasToken(isValidToken?.exp < now ? false : true);
         }
       }
-      return;
-    }
-
-    if (localStorage.getItem("authGoogle") === "false") {
-      const token = localStorage.getItem("token");
-      if (token) {
-        const validToken = isTokenExpired(token);
-        setHasToken(validToken !== true);
+    } else if (authGoogle === "false") {
+      if (localStorage.getItem("token")) {
+        const validToken = isTokenExpired(localStorage.getItem("token")!);
+        setHasToken(validToken === true ? false : true);
       } else {
         setHasToken(false);
       }
     }
   }, [session, status]);
+
+  useEffect(() => {
+    if (hasToken) getPhotoUser();
+  }, [hasToken]);
 
   useEffect(() => {
     const total = dataCart
@@ -157,6 +147,23 @@ const NavbarResponsive = () => {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
     setMobileView("main");
+  };
+
+  const goToLaptopsCategory = () => {
+    const findIdCategory = dataCategories.find(
+      (category) => category.name === "LAPTOPS",
+    );
+    if (findIdCategory) {
+      onRouterLink(
+        `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
+      );
+      closeMobileMenu();
+    }
+  };
+
+  const goToReservasMantenimiento = () => {
+    onRouterLink("/reservas/mantenimiento");
+    closeMobileMenu();
   };
 
   const totalPrice = useMemo(() => {
@@ -194,22 +201,17 @@ const NavbarResponsive = () => {
             <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
           </div>
           <div className="container-car container-car-first">
-            <div
-              ref={cartAnchorRef}
-              className="icon-car relative cursor-pointer"
-              onMouseEnter={onMouseEnterCart}
-              onMouseLeave={onMouseLeaveCart}
-            >
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={toggleCart}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") toggleCart();
-                }}
-              >
+            <div className="icon-car relative cursor-pointer">
+              <div onMouseEnter={onMouseEnterCart}>
                 <Cart />
               </div>
+              <ModalCart
+                showDivCart={showDivCart}
+                onMouseLeaveCart={onMouseLeaveCart}
+                closeCartNow={closeCartNow}
+                cartOpenMode={cartOpenMode}
+                cancelCloseCart={cancelCloseCart}
+              />
               {totalItems > 0 && (
                 <span
                   className="absolute badge badge-car"
@@ -223,48 +225,42 @@ const NavbarResponsive = () => {
               <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
             </div>
           </div>
-          <ModalCart
-            showDivCart={showDivCart}
-            cartOpenMode={cartOpenMode}
-            onMouseLeaveCart={onMouseLeaveCart}
-            closeCartNow={closeCartNow}
-            cancelCloseCart={cancelCloseCart}
-            anchorRef={cartAnchorRef}
-          />
         </div>
-        <div className="flex container">
-          <div className="container-products">
+        <div className="navbar-secondary-row">
+          <div className="navbar-secondary-inner">
+          <div className="navbar-secondary-actions">
+          <div
+            className="container-products"
+            onMouseEnter={onMouseEnterProducts}
+            onMouseLeave={onMouseLeaveProducts}
+          >
             <button
-              className="btn-products"
-              onMouseEnter={onMouseEnterProducts}
-              onMouseLeave={onMouseLeaveProducts}
+              className="btn-products navbar-action-btn"
             >
               Productos
-              {showProductsMenu && <SubMenuProductos forceVisible={false} />}
             </button>
+            <SubMenuProductos forceVisible={false} />
           </div>
-          <div>
+          <div className="navbar-promo-actions">
             <button
-              className="bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-2 px-3 py-2 whitespace-nowrap"
-              style={{
-                marginLeft: "-10px",
-              }}
-              onClick={() => {
-                let findIdCategory = dataCategories.find(
-                  (category) => category.name === "LAPTOPS",
-                );
-                if (findIdCategory) {
-                  onRouterLink(
-                    `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
-                  );
-                  closeMobileMenu();
-                }
-              }}
+              className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+              onClick={goToLaptopsCategory}
             >
-              Gama de Laptops 2026 <MdLaptop size={26} />
+              <span className="navbar-promo-btn-text--long">Gama de Laptops 2026</span>
+              <span className="navbar-promo-btn-text--short">Gama Laptops</span>
+              <MdLaptop size={18} />
+            </button>
+            <button
+              className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+              onClick={goToReservasMantenimiento}
+            >
+              <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
+              <span className="navbar-promo-btn-text--short">Reservar</span>
+              <MdBuild size={18} />
             </button>
           </div>
-          <div className="container-submenu">
+          </div>
+          <div className="container-submenu navbar-secondary-right">
             <div className="submenu">
               <ul>
                 <li
@@ -280,19 +276,18 @@ const NavbarResponsive = () => {
                     id="1"
                     style={{
                       display: openSubmenu === "1" ? "block" : "none",
-                      left: "-50px",
                     }}
                     className="absolute bg-white container-sub-menu shadow"
                   >
-                    <ul className="list-options-cuenta cursor-default">
+                    <div className="list-options-cuenta cursor-default">
                       {!hasToken ? (
                         <form className="formLogin" onSubmit={onSubmit}>
                           <div className="form-group">
-                            <label>Email</label>
+                            <label htmlFor="navbar-email-mobile">Email</label>
                             <input
+                              id="navbar-email-mobile"
                               type="email"
                               placeholder="Email"
-                              className="border"
                               value={formData.email}
                               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 setFormData((prev) => ({
@@ -303,11 +298,11 @@ const NavbarResponsive = () => {
                             />
                           </div>
                           <div className="form-group">
-                            <label>Contraseña</label>
+                            <label htmlFor="navbar-password-mobile">Contraseña</label>
                             <input
+                              id="navbar-password-mobile"
                               type="password"
                               placeholder="Contraseña"
-                              className="border"
                               value={formData.password}
                               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 setFormData((prev) => ({
@@ -317,7 +312,7 @@ const NavbarResponsive = () => {
                               }
                             />
                           </div>
-                          <br />
+
                           {showAlert && (
                             <Alert
                               color="error"
@@ -337,14 +332,16 @@ const NavbarResponsive = () => {
                               <span>{messageError}</span>
                             </Alert>
                           )}
-                          <div className="linea"></div>
-                          <br />
-                          <a href="/forgotpassword">Olvidé mi contraseña</a>
-                          <br />
+
+                          <div className="formLogin-divider" />
+                          <a href="/forgotpassword" className="formLogin-forgot">
+                            Olvidé mi contraseña
+                          </a>
+
                           <div className="group-btn">
                             <button
                               type="submit"
-                              className="cursor-pointer"
+                              className="btn-login-primary"
                               disabled={loadingLogin}
                             >
                               {loadingLogin ? (
@@ -358,109 +355,88 @@ const NavbarResponsive = () => {
                             </button>
                             <button
                               type="button"
-                              className="cursor-pointer"
+                              className="btn-login-secondary"
                               onClick={() => onRouterLink("/register")}
                             >
                               Registrarse
                             </button>
                           </div>
-                          <div className="containerLineaDivisora flex w-full mt-3 justify-center items-center gap-2">
-                            <div
-                              style={{
-                                width: "40%",
-                                height: "4px",
-                                background: "#ccc",
-                                border: "1px solid #ccc",
-                              }}
-                            ></div>
-                            <span style={{ color: "gray", fontSize: "18px" }}>
-                              o
-                            </span>
-                            <div
-                              style={{
-                                width: "40%",
-                                height: "4px",
-                                border: "1px solid #ccc",
-                                background: "#ccc",
-                              }}
-                            ></div>
+
+                          <div className="formLogin-or">
+                            <span className="formLogin-or-line" />
+                            <span className="formLogin-or-text">o</span>
+                            <span className="formLogin-or-line" />
                           </div>
-                          <div className="mt-2 flex w-full justify-center p-1">
-                            <button
-                              type="button"
-                              className="border w-full flex justify-center gap-2 items-center p-2"
-                              onClick={() => {
-                                onLoginGoogle();
-                              }}
-                            >
-                              {loadingLoginGoogle ? (
-                                <MdAutorenew
-                                  size={20}
-                                  className="m-auto the-spinner"
-                                />
-                              ) : (
-                                <>
-                                  <FcGoogle size={22} />
-                                  Iniciar Sesion con Google
-                                </>
-                              )}
-                            </button>
-                          </div>
+
+                          <button
+                            type="button"
+                            className="btn-login-google"
+                            onClick={() => {
+                              onLoginGoogle();
+                            }}
+                          >
+                            {loadingLoginGoogle ? (
+                              <MdAutorenew
+                                size={20}
+                                className="m-auto the-spinner"
+                              />
+                            ) : (
+                              <>
+                                <FcGoogle size={22} />
+                                Iniciar Sesion con Google
+                              </>
+                            )}
+                          </button>
                         </form>
                       ) : (
-                        <div
-                          className="flex w-auto container-mi-cuenta"
-                          style={{ zIndex: "120" }}
-                        >
-                          <div className="containerImageUser min-w-[180px] min-h-[200px] mt-2 flex flex-col">
+                        <div className="container-mi-cuenta">
+                          <div className="containerImageUser">
                             <Image
                               alt="Foto de perfil"
                               width={120}
                               height={120}
                               src={
-                                profilePhotoUrl
+                                rutaImgPerfil === ""
+                                  ? "/user.jpeg"
+                                  : rutaImgPerfil
                               }
-                              style={{
-                                width: "120px",
-                                height: "120px",
-                                objectFit: "contain",
-                                margin: "auto",
-                              }}
-
                               priority={true}
                             />
-                            <span
-                              className="text-[#A67845] text-center"
-                              style={{
-                                fontSize: "18px",
-                                fontWeight: "600",
-                                marginTop: "10px",
-                              }}
-                            >
-                              {`${authProfile.name || ""} ${authProfile.lastname || ""}`}
+                            <span className="user-name">
+                              {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`}
                             </span>
                           </div>
-                          <div className="ml-2 flex flex-col justify-center min-w-[150px]">
-                            <ul className="pl-0 pr-2">
-                              {ACCOUNT_NAV_LINKS.map((item) => (
+                          <div className="menu-cuenta-col">
+                            <ul className="menu-cuenta-links">
+                              {[
+                                { path: "/perfil", name: "Mi perfil" },
+                                {
+                                  path: "/cambiar-contrasena",
+                                  name: "Cambiar contraseña",
+                                },
+                                { path: "/ordenes", name: "Carrito" },
+                                {
+                                  path: "/historial-de-compras",
+                                  name: "Mis compras",
+                                },
+                              ].map((item: any) => (
                                 <li key={item.path}>
                                   <a
                                     role="button"
-                                    className="hover:!text-[#bb3d4b] hover:!font-semibold hover:!underline hover:!decoration-[#a67845] hover:!decoration-[3px]"
                                     onClick={() => onRouterLink(item.path)}
                                   >
-                                    {item.label}
+                                    {item.name}
                                   </a>
                                 </li>
                               ))}
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
-                              {ACCOUNT_LOGOUT_LABEL}
+                              Salir de la cuenta
                             </button>
                           </div>
                         </div>
                       )}
-                    </ul>
+                    </div>
                   </div>
                 </li>
                 <li
@@ -495,6 +471,7 @@ const NavbarResponsive = () => {
                             className="text-[#606060] text-sm text-center"
                             style={{
                               fontSize: "10px",
+                              color: "black",
                               borderBottom: "3px solid #a67845",
                             }}
                           >
@@ -581,20 +558,20 @@ const NavbarResponsive = () => {
                           <a
                             role="button"
                             className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm"
-                            style={{ padding: "8px" }}
+                            style={{ padding: "8px", textDecoration: "none" }}
                             onClick={() => onRouterLink("/reservas/mantenimiento")}
                           >
                             <MdBuild size={18} color="#bb3d4b" />
-                            <span>Mantenimiento de PC/Laptops</span>
+                            <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
                           </a>
                           <a
                             role="button"
                             className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm border-t pt-2 mt-1"
-                            style={{ padding: "8px" }}
+                            style={{ padding: "8px", textDecoration: "none" }}
                             onClick={() => onRouterLink("/reservas/historial")}
                           >
                             <MdHistory size={18} color="#bb3d4b" />
-                            <span>Historial de reservas</span>
+                            <span style={{ color: "black" }}>Historial de reservas</span>
                           </a>
                         </div>
                     </div>
@@ -613,6 +590,7 @@ const NavbarResponsive = () => {
                 )}
               </ul>
             </div>
+          </div>
           </div>
         </div>
       </header>
@@ -697,16 +675,16 @@ const NavbarResponsive = () => {
                 {hasToken && (
                   <div className="drawer-user-card">
                     <img
-                      src={profilePhotoUrl}
+                      src={rutaImgPerfil === "" ? "/user.jpeg" : rutaImgPerfil}
                       alt="perfil"
                       className="drawer-user-avatar"
                     />
                     <div>
                       <p className="drawer-user-name">
-                        {`${authProfile.name || ""} ${authProfile.lastname || ""}`.trim()}
+                        {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()}
                       </p>
                       <p className="drawer-user-email">
-                        {authProfile.email || ""}
+                        {localStorage.getItem("email") || ""}
                       </p>
                     </div>
                   </div>
@@ -769,7 +747,7 @@ const NavbarResponsive = () => {
                         }}
                       >
                         <MdBuild size={20} color="#bb3d4b" />
-                        <span>Mantenimiento de PC/Laptops</span>
+                        <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
                         <MdChevronRight
                           size={18}
                           color="#ccc"
@@ -828,25 +806,20 @@ const NavbarResponsive = () => {
                     />
                   </button>
 
+                  <div className="drawer-promo-actions">
                   <button
-                    className="bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-2 px-3 py-2 whitespace-nowrap"
-                    style={{
-                      marginLeft: "-10px",
-                    }}
-                    onClick={() => {
-                      let findIdCategory = dataCategories.find(
-                        (category) => category.name === "LAPTOPS",
-                      );
-                      if (findIdCategory) {
-                        onRouterLink(
-                          `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
-                        );
-                        closeMobileMenu();
-                      }
-                    }}
+                    className="drawer-promo-btn drawer-promo-btn--primary"
+                    onClick={goToLaptopsCategory}
                   >
                     Gama de Laptops 2026 <MdLaptop size={26} />
                   </button>
+                  <button
+                    className="drawer-promo-btn drawer-promo-btn--outline box-border"
+                    onClick={goToReservasMantenimiento}
+                  >
+                    Reservar mantenimiento <MdBuild size={26} />
+                  </button>
+                  </div>
                 </nav>
 
                 {!hasToken && (
@@ -1026,9 +999,14 @@ const NavbarResponsive = () => {
                 >
                   ← Atrás
                 </button>
-                <h3 className="drawer-section-title">{ACCOUNT_SECTION_TITLE}</h3>
+                <h3 className="drawer-section-title">Mi Cuenta</h3>
                 <nav className="drawer-nav">
-                  {ACCOUNT_NAV_LINKS.map((item) => (
+                  {[
+                    { path: "/perfil", name: "Mi perfil" },
+                    { path: "/cambiar-contrasena", name: "Cambiar contraseña" },
+                    { path: "/ordenes", name: "Carrito" },
+                    { path: "/historial-de-compras", name: "Mis compras" },
+                  ].map((item) => (
                     <button
                       key={item.path}
                       className="drawer-nav-item"
@@ -1037,7 +1015,7 @@ const NavbarResponsive = () => {
                         closeMobileMenu();
                       }}
                     >
-                      <span>{item.label}</span>
+                      <span>{item.name}</span>
                       <MdChevronRight
                         size={18}
                         color="#ccc"
@@ -1053,7 +1031,7 @@ const NavbarResponsive = () => {
                     closeMobileMenu();
                   }}
                 >
-                  {ACCOUNT_LOGOUT_LABEL}
+                  Salir de la cuenta
                 </button>
               </div>
             )}

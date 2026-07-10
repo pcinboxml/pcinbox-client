@@ -198,6 +198,15 @@ function MaintenanceBookingPageContent() {
   const searchParams = useSearchParams();
   const { requestPost, requestGet } = useService();
   const { setDataModal } = useTheContext();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const updateViewport = () => setIsDesktop(window.innerWidth >= 1024);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   // Estados del Formulario (Todos los campos de contacto están vacíos por defecto)
   const [selectedService, setSelectedService] = useState("");
@@ -226,15 +235,29 @@ function MaintenanceBookingPageContent() {
   const [busySlots, setBusySlots] = useState<string[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
-  // Proteger ruta para usuarios no autenticados
+  // Precargar datos si el usuario ya inició sesión (reserva mixta: invitado o logueado)
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        router.push("/principal");
-      }
+    if (typeof window === "undefined") return;
+
+    const token = localStorage.getItem("token");
+    const loggedIn = Boolean(token && token !== "null" && token !== "undefined");
+    setIsLoggedIn(loggedIn);
+
+    if (!loggedIn) return;
+
+    const storedName = [
+      localStorage.getItem("name"),
+      localStorage.getItem("lastname"),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+
+    if (storedName) setContactName(storedName);
+    if (localStorage.getItem("email")) {
+      setContactEmail(localStorage.getItem("email") || "");
     }
-  }, [router]);
+  }, []);
 
   // Si viene con el parámetro reschedule, redirigir a la subruta dinámica
   useEffect(() => {
@@ -280,7 +303,7 @@ function MaintenanceBookingPageContent() {
 
   // Generar y enviar mensaje por WhatsApp
   const sendWhatsAppNotification = (refCode: string, dateStr: string, timeStr: string, serviceName: string, action: "crear" | "reprogramar" | "cancelar" = "crear") => {
-    const deviceStr = `${deviceType === "pc" ? "PC" : "Laptop"} (${brand} ${model})`;
+    const deviceStr = `${deviceType === "pc" ? "PC" : "Laptop"} (${brand}${model.trim() ? ` ${model.trim()}` : ""})`;
     const textMessage = `¡Hola PCINBOX! Me gustaría agendar una cita de mantenimiento.
 
 *Detalles de la Reserva (Nueva Cita):*
@@ -361,7 +384,7 @@ function MaintenanceBookingPageContent() {
         service: serviceDetails?.name || "",
         deviceType: deviceType === "pc" ? "PC" : "Laptop",
         brand,
-        model,
+        model: model.trim(),
         description,
         date: dateFormattedStr,
         time: selectedTime,
@@ -375,8 +398,11 @@ function MaintenanceBookingPageContent() {
         sendWhatsAppNotification(randomRef, dateFormatted, selectedTime, serviceDetails?.name || "", "crear");
         router.push(`/reservas/mantenimiento/${randomRef}`);
       }
-    } catch (error) {
-      setErrorMsg("Error al conectar con el servidor para agendar la cita.");
+    } catch (error: any) {
+      setErrorMsg(
+        error?.response?.data?.message ||
+          "Error al conectar con el servidor para agendar la cita.",
+      );
       console.error(error);
     } finally {
       setIsSubmitting(false);
@@ -386,25 +412,44 @@ function MaintenanceBookingPageContent() {
   const selectedServiceDetails = SERVICES.find(s => s.id === selectedService);
 
   return (
-    <section className="w-full flex flex-col lg:flex-row">
-      {/* Sidebar de Cuenta */}
-      <div
-        className="hidden lg:block w-[280px] shrink-0"
-        style={{
-          border: "1px solid #e4e4e7",
-          paddingRight: "16px"
-        }}
-      >
-        <SidebarMiCuenta />
-      </div>
+    <section
+      style={{
+        width: "100%",
+        display: "flex",
+        flexDirection: isDesktop ? "row" : "column",
+        paddingBottom: isDesktop ? "40px" : "32px",
+        boxSizing: "border-box",
+      }}
+    >
+      {/* Sidebar de cuenta (solo si hay sesión) */}
+      {isLoggedIn ? (
+        <div
+          style={{
+            display: isDesktop ? "block" : "none",
+            width: "280px",
+            flexShrink: 0,
+            border: "1px solid #e4e4e7",
+            paddingRight: "16px",
+            boxSizing: "border-box",
+          }}
+        >
+          <SidebarMiCuenta />
+        </div>
+      ) : null}
 
       {/* Sección de Contenido */}
       <div
-        className="w-full lg:flex-grow px-4 py-6 md:px-10 md:py-8"
         style={{
+          width: "100%",
+          flex: 1,
           minHeight: "500px",
           display: "flex",
-          flexDirection: "column"
+          flexDirection: "column",
+          paddingTop: isDesktop ? "16px" : "12px",
+          paddingRight: isDesktop ? "40px" : "16px",
+          paddingBottom: isDesktop ? "24px" : "16px",
+          paddingLeft: isDesktop ? "40px" : "16px",
+          boxSizing: "border-box",
         }}
       >
 
@@ -413,7 +458,8 @@ function MaintenanceBookingPageContent() {
           style={{
             borderBottom: "1px solid #f4f4f5",
             paddingBottom: "16px",
-            marginBottom: "24px"
+            marginTop: "8px",
+            marginBottom: "24px",
           }}
         >
           <span
@@ -433,7 +479,9 @@ function MaintenanceBookingPageContent() {
               marginTop: "4px"
             }}
           >
-            Agenda el servicio técnico para tu equipo en pocos pasos.
+            {isLoggedIn
+              ? "Tu reservación quedará vinculada a tu cuenta. También puedes agendar sin registrarte."
+              : "No necesitas iniciar sesión. Guarda tu referencia para consultar o reprogramar tu cita."}
           </p>
         </div>
 
@@ -761,11 +809,11 @@ function MaintenanceBookingPageContent() {
                       marginBottom: "6px"
                     }}
                   >
-                    Modelo (opcional)
+                    Modelo <span className="font-normal normal-case text-zinc-400">(opcional)</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. ROG Strix, Pavilion"
+                    placeholder="Ej. ROG Strix, Pavilion (opcional)"
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"

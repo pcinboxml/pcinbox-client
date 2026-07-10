@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
@@ -11,7 +11,6 @@ import {
   MdWarningAmber,
 } from "react-icons/md";
 import {
-  getActiveLockScrollTop,
   lockPageScroll,
   restorePageScrollPosition,
 } from "./modalScrollLock";
@@ -45,24 +44,34 @@ const ModalComponent = ({
   confirmLoading?: boolean;
   compact?: boolean;
 }) => {
+  const scrollBeforeOpenRef = useRef(0);
+  const wasOpenRef = useRef(false);
+
   useLayoutEffect(() => {
-    if (!isOpen) return;
-    return lockPageScroll();
+    if (isOpen) {
+      const container = document.getElementById("scroll-container");
+      scrollBeforeOpenRef.current = container?.scrollTop ?? window.scrollY;
+      wasOpenRef.current = true;
+      return lockPageScroll();
+    }
+
+    if (!wasOpenRef.current) return;
+
+    const scrollTop = scrollBeforeOpenRef.current;
+    const restore = () => restorePageScrollPosition(scrollTop);
+
+    restore();
+    requestAnimationFrame(() => {
+      restore();
+      requestAnimationFrame(restore);
+    });
+    window.setTimeout(restore, 0);
+
+    return undefined;
   }, [isOpen]);
 
   const handleClose = useCallback(() => {
-    const savedScroll =
-      getActiveLockScrollTop() ??
-      document.getElementById("scroll-container")?.scrollTop ??
-      window.scrollY;
-
     onClose();
-
-    requestAnimationFrame(() => {
-      restorePageScrollPosition(savedScroll);
-      requestAnimationFrame(() => restorePageScrollPosition(savedScroll));
-    });
-    window.setTimeout(() => restorePageScrollPosition(savedScroll), 0);
   }, [onClose]);
 
   if (!isOpen || typeof document === "undefined") return null;

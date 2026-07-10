@@ -74,8 +74,8 @@ export function lockPageScroll(): () => void {
       container.style.overflow = saved.overflow;
       container.style.paddingRight = saved.paddingRight;
 
-      activeLockScrollTop = null;
       restoreScrollPosition(container, scrollTop);
+      activeLockScrollTop = null;
     };
   }
 
@@ -109,7 +109,7 @@ export function lockPageScroll(): () => void {
     document.documentElement.style.overflow = savedBody.overflow;
     document.body.style.overflow = savedBody.bodyOverflow;
 
-    activeLockScrollTop = null;
     restoreScrollPosition(null, scrollY);
+    activeLockScrollTop = null;
   };
 }

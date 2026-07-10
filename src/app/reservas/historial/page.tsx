@@ -34,6 +34,7 @@ interface Reservation {
   contactPhone: string;
   status: string;
   cancelReason?: string;
+  statusReason?: string;
   createdAt: string;
 }
 
@@ -87,6 +88,14 @@ export default function BookingHistoryPage() {
   const [status, setStatus] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const updateViewport = () => setIsDesktop(window.innerWidth >= 1024);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   const hasActiveFilters = search.trim() !== "" || status !== "all" || startDate !== "" || endDate !== "";
 
@@ -122,6 +131,7 @@ export default function BookingHistoryPage() {
                 ...res,
                 status: data.status,
                 cancelReason: data.cancelReason !== undefined ? data.cancelReason : res.cancelReason,
+                statusReason: data.statusReason !== undefined ? data.statusReason : res.statusReason,
               }
               : res
           )
@@ -244,13 +254,24 @@ export default function BookingHistoryPage() {
   };
 
   return (
-    <section className="w-full flex flex-col lg:flex-row">
+    <section
+      style={{
+        width: "100%",
+        display: "flex",
+        flexDirection: isDesktop ? "row" : "column",
+        paddingBottom: isDesktop ? "40px" : "32px",
+        boxSizing: "border-box",
+      }}
+    >
       {/* Sidebar de Cuenta */}
       <div
-        className="hidden lg:block w-[280px] shrink-0"
         style={{
+          display: isDesktop ? "block" : "none",
+          width: "280px",
+          flexShrink: 0,
           border: "1px solid #e4e4e7",
-          paddingRight: "16px"
+          paddingRight: "16px",
+          boxSizing: "border-box",
         }}
       >
         <SidebarMiCuenta />
@@ -258,12 +279,18 @@ export default function BookingHistoryPage() {
 
       {/* Sección de Contenido */}
       <div
-        className="w-full lg:flex-grow px-4 py-6 md:px-10 md:py-8"
         style={{
+          width: "100%",
+          flex: 1,
           minHeight: "500px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between"
+          justifyContent: "space-between",
+          paddingTop: isDesktop ? "16px" : "12px",
+          paddingRight: isDesktop ? "40px" : "16px",
+          paddingBottom: isDesktop ? "24px" : "16px",
+          paddingLeft: isDesktop ? "40px" : "16px",
+          boxSizing: "border-box",
         }}
       >
         <div>
@@ -274,7 +301,8 @@ export default function BookingHistoryPage() {
               gap: "8px",
               borderBottom: "1px solid #f4f4f5",
               paddingBottom: "16px",
-              marginBottom: "24px"
+              marginTop: "8px",
+              marginBottom: "24px",
             }}
           >
             <MdHistory size={26} className="text-[#BB3D4B]" />
@@ -674,7 +702,7 @@ export default function BookingHistoryPage() {
                           {res.service}
                         </h4>
                         <p className="text-sm text-zinc-600 dark:text-zinc-400" style={{ margin: "0px" }}>
-                          Equipo: <span className="font-semibold text-zinc-800 dark:text-zinc-200">{res.brand} {res.model}</span>
+                          Equipo: <span className="font-semibold text-zinc-800 dark:text-zinc-200">{res.brand}{res.model?.trim() ? ` ${res.model.trim()}` : ""}</span>
                         </p>
                         <p
                           className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed italic bg-zinc-50 dark:bg-zinc-800/30 border border-zinc-100 dark:border-zinc-800/40"
@@ -689,13 +717,14 @@ export default function BookingHistoryPage() {
                           &quot;{res.description}&quot;
                         </p>
 
-                        {isCancelled && res.cancelReason && (
+                        {isCancelled && (res.cancelReason || res.statusReason) && (
                           <div
                             className="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-xl max-w-[480px] mt-2"
                             style={{ padding: "10px 14px" }}
                           >
                             <p className="text-xs text-red-800 dark:text-red-300 leading-relaxed whitespace-pre-line">
-                              <strong className="text-red-900 dark:text-red-200 font-bold">Motivo de cancelación:</strong> {res.cancelReason}
+                              <strong className="text-red-900 dark:text-red-200 font-bold">Motivo de cancelación:</strong>{" "}
+                              {res.cancelReason || res.statusReason}
                             </p>
                           </div>
                         )}
@@ -801,7 +830,7 @@ export default function BookingHistoryPage() {
           <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "center",
               alignItems: "center",
               gap: "8px",
               marginTop: "32px",

@@ -1,7 +1,15 @@
 "use client";
+import { useEffect, useMemo, useState } from "react";
 import { useTheContext } from "@/app/services/globalContext";
-import { usePathname } from "next/navigation";
 import style from "./submenuproducts.module.css";
+import { usePathname } from "next/navigation";
+
+const EXCLUDED_CATEGORIES = new Set([
+  "MOTHERBOARDS",
+  "MINI PCS Y PORTATILES",
+  "REFACCIONES",
+  "MONITORES",
+]);
 
 const SubMenuProductos = ({
   forceVisible,
@@ -12,11 +20,28 @@ const SubMenuProductos = ({
 }) => {
   const { showProductsMenu, dataCategories } = useTheContext();
   const pathname = usePathname();
+  const [isMounted, setIsMounted] = useState(false);
 
-  // const [subMenus, setSubMenus] = useState<{ content: any }[]>([]);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
-  const isVisible =
-    forceVisible || pathname === "/principal" || showProductsMenu;
+  const categories = useMemo(() => {
+    if (!isMounted || !dataCategories?.length) return [];
+
+    return dataCategories
+      .filter(
+        (categoria) =>
+          categoria.name &&
+          categoria.name !== "" &&
+          !EXCLUDED_CATEGORIES.has(categoria.name),
+      )
+      .sort((a, b) =>
+        a.name.localeCompare(b.name, "es", { sensitivity: "base" }),
+      );
+  }, [isMounted, dataCategories]);
+
+  const isVisible = forceVisible || showProductsMenu;
 
   return (
     <div
@@ -44,34 +69,29 @@ const SubMenuProductos = ({
           }}
         >
           <ul>
-            {dataCategories && dataCategories.length > 0
-              ? dataCategories
-                  .filter(
-                    (categoriaFilter) =>
-                      categoriaFilter.name != "" &&
-                      categoriaFilter.name != null &&
-                      categoriaFilter.name != "MOTHERBOARDS" &&
-                      categoriaFilter.name != "MINI PCS Y PORTATILES" &&
-                      categoriaFilter.name != "REFACCIONES" &&
-                      categoriaFilter?.name != "MONITORES",
-                  )
-                  .sort((a, b) =>
-                    a.name.localeCompare(b.name, "es", { sensitivity: "base" }),
-                  )
-                  .map((categoria) => {
-                    return (
-                      <li key={categoria.idCategorie} className={style.categoryItem}>
-                        <a
-                          href={`/result-search-category?categoryId=${categoria.idCategorie}`}
-                          className={style.categoryLink}
-                        >
-                          {categoria.name}
-                        </a>
-                      </li>
-                    );
-                    //   }
-                  })
-              : null}
+            {categories.map((categoria) => (
+              <li
+                key={categoria.idCategorie}
+                className="flex justify-items-start"
+              >
+                <a
+                  href={`/result-search-category?categoryId=${categoria.idCategorie}`}
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                    whiteSpace: "normal",
+                    display: "inline-block",
+                    maxWidth: "150px",
+                    textAlign: "start",
+                    color: "white",
+                    fontSize: "12px",
+                    fontWeight: "500",
+                  }}
+                >
+                  {categoria.name}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
         {/* {subMenus && subMenus.map((mSubMenu) => mSubMenu.content)} */}

@@ -19,6 +19,10 @@ import {
   setCheckoutStep,
   syncCheckoutFromProducts,
 } from "../utils/checkoutStorage";
+import {
+  formatCartAvailabilityMeta,
+  resolveProductBranchDisplayStock,
+} from "../utils/cartLineHelpers";
 
 const Ordenes = () => {
   // const { rows, columns, subTotal } = useOrdenes();
@@ -141,19 +145,7 @@ const Ordenes = () => {
                               {product.name}
                             </h3>
                             <p className="text-xs text-gray-500 mt-1">
-                              Disponibles:{" "}
-                              {(() => {
-                                let findStockStore =
-                                  product?.product_stock?.find(
-                                    (branch) =>
-                                      branch?.branchId == product?.storeId,
-                                  );
-
-                                return (
-                                  findStockStore?.stock || product?.stock || 0
-                                );
-                              })()}{" "}
-                              piezas.
+                              {formatCartAvailabilityMeta(product)}.
                             </p>
                             <p className="text-xs text-gray-500 mt-1">
                               SKU: {product.sku}
@@ -217,40 +209,20 @@ const Ordenes = () => {
                               {/*Boton de mas quantity*/}
                               <button
                                 disabled={
-                                  Number(product?.providerId) !== 1
-                                    ? product.quantity >=
-                                      (product?.product_stock?.find(
-                                        (branch) =>
-                                          branch?.branchId === product?.storeId,
-                                      )?.stock || 0)
-                                    : Number(product?.stock) === 0
+                                  product.quantity >=
+                                  resolveProductBranchDisplayStock(product)
                                 }
                                 onClick={() => {
                                   const stockByStore =
-                                    product?.product_stock?.find(
-                                      (branch) =>
-                                        branch?.branchId === product?.storeId,
-                                    )?.stock || 0;
+                                    resolveProductBranchDisplayStock(product);
 
                                   const updateItems = dataCart.map((item) => {
                                     if (
-                                      Number(item?.providerId) !== 1 &&
                                       item.idProduct === product.idProduct &&
                                       item.storeId === product.storeId
                                     ) {
                                       const newQuantity =
-                                        Number(item.quantity) + 1 <=
-                                        stockByStore
-                                          ? Number(item.quantity) + 1
-                                          : stockByStore;
-
-                                      return { ...item, quantity: newQuantity };
-                                    } else if (
-                                      Number(item?.providerId) === 1 &&
-                                      item.idProduct === product.idProduct
-                                    ) {
-                                      const newQuantity =
-                                        Number(item.quantity) + 1 <= item.stock
+                                        Number(item.quantity) + 1 <= stockByStore
                                           ? Number(item.quantity) + 1
                                           : stockByStore;
 

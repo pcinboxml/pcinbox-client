@@ -16,7 +16,8 @@ import useStorage from "@/app/services/useStorage";
 import {
   findCartLine,
   resolveCartStoreId,
-  resolveProductMaxStock,
+  resolveProductBranchDisplayStock,
+  formatCartAvailabilityMeta,
 } from "@/app/utils/cartLineHelpers";
 import { isCheckoutLineUnavailable } from "@/app/utils/catalogLiveSync.utils";
 import {
@@ -189,15 +190,7 @@ export const ModalCart = ({
     const currentItem = findCartLine(dataCart, cartProduct);
     if (!currentItem) return;
 
-    const stockByStore =
-      cartProduct?.product_stock?.find(
-        (branch) => Number(branch?.branchId) === Number(storeId),
-      )?.stock ?? Number(cartProduct?.stock ?? 0);
-
-    const maxStock =
-      Number(currentItem.providerId) !== 1
-        ? Number(stockByStore)
-        : Number(currentItem.stock);
+    const maxStock = resolveProductBranchDisplayStock(cartProduct);
     const nextQty = Math.max(
       1,
       Math.min(maxStock, Number(currentItem.quantity) + delta),
@@ -329,7 +322,6 @@ export const ModalCart = ({
             <div className="cart-items-list">
               {dataCart.map((product: ProductI) => {
                 const qty = getItemQuantity(product);
-                const stockByStore = resolveProductMaxStock(product);
                 const unavailable = isCheckoutLineUnavailable(product);
                 const imageSrc =
                   (product as any).image_url?.[0] ||
@@ -364,9 +356,7 @@ export const ModalCart = ({
                     <div className="cart-item-body">
                       <h3 className="cart-item-name">{product.name}</h3>
                       <p className="cart-item-meta">
-                        {unavailable
-                          ? "Sin stock en la sucursal seleccionada"
-                          : `Disponibles: ${stockByStore} piezas`}{" "}
+                        {formatCartAvailabilityMeta(product, { unavailable })}{" "}
                         · SKU: {product.sku}
                       </p>
                       <p className="cart-item-unit-price">
@@ -391,9 +381,7 @@ export const ModalCart = ({
                             disabled={
                               unavailable ||
                               updatingQtyKey === `${product.idProduct}-${product.storeId}` ||
-                              (Number(product?.providerId) !== 1
-                                ? qty >= Number(stockByStore)
-                                : qty >= Number(product?.stock))
+                              qty >= resolveProductBranchDisplayStock(product)
                             }
                             onClick={() => updateQuantity(product, 1)}
                             aria-label="Aumentar cantidad"

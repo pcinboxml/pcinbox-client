@@ -11,19 +11,19 @@
   display: none;
 }
 
-/* Show mobile on ≤ 996px */
-@media (max-width: 996px) {
+/* Show mobile/tablet navbar on ≤ 1200px */
+@media (max-width: 1200px) {
   .desktop-only {
     display: none !important;
   }
 
   .mobile-navbar {
     display: block;
-    position: fixed;
+    position: sticky;
     top: 0;
     left: 0;
     width: 100%;
-    z-index: var(--z-navbar);
+    z-index: 9999;
     background: #fff;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
   }
@@ -125,6 +125,61 @@
   line-height: 1;
 }
 
+/* Botones Gama laptops + Reservar (siempre visibles en móvil/tablet) */
+.mobile-cta-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.mobile-cta-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-cta-btn {
+  flex: 1 1 0;
+  min-width: 148px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 10px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+}
+
+.mobile-cta-btn--primary {
+  background: #bb3d4b;
+  color: #fff;
+}
+
+.mobile-cta-btn--outline {
+  background: #fff;
+  color: #bb3d4b;
+  border: 2px solid #bb3d4b;
+}
+
+@media (max-width: 380px) {
+  .mobile-cta-btn {
+    min-width: 132px;
+    font-size: 11px;
+    padding: 9px 10px;
+  }
+}
+
 /* ---- Expandable search bar ---- */
 .mobile-search-bar {
   display: flex;
@@ -134,8 +189,6 @@
   background: #fff;
   border-top: 1px solid #eee;
   animation: slideDown 0.18s ease-out;
-  position: relative;
-  z-index: var(--z-mobile-search);
 }
 
 .mobile-search-bar > *:first-child {
@@ -165,7 +218,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: var(--z-mobile-drawer);
+  z-index: 10000;
   animation: fadeIn 0.2s ease-out;
 }
 
@@ -305,6 +358,40 @@
 .drawer-nav-item:active {
   background: #fff5f6;
   color: #bb3d4b;
+}
+
+.drawer-promo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 4px 4px;
+}
+
+.drawer-promo-btn {
+  width: 100%;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 10px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.drawer-promo-btn--outline {
+  background: #fff;
+  color: #bb3d4b;
+  border: 2px solid #bb3d4b;
+}
+
+.drawer-promo-btn--primary {
+  background: #bb3d4b;
+  color: #fff;
+  border: none;
 }
 
 /* ---- Badge in drawer ---- */
@@ -513,9 +600,14 @@
 }
 
 /* ============================================================
-   TABLET adjustments (768px – 996px)
+   TABLET adjustments (768px – 1200px)
+   En tablet: sin barra de CTA; botones solo en el sidebar
    ============================================================ */
-@media (min-width: 768px) and (max-width: 996px) {
+@media (min-width: 768px) and (max-width: 1200px) {
+  .mobile-cta-bar {
+    display: none !important;
+  }
+
   .mobile-drawer {
     width: min(380px, 60vw);
   }

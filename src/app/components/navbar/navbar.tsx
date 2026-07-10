@@ -13,24 +13,18 @@ import {
 } from "react-icons/md";
 import useNavbar from "./useNavbar";
 import useService from "@/app/services/useService";
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
 import { FcGoogle } from "react-icons/fc";
 import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
+import usePerfil from "@/app/perfil/usePerfil";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
-import { usePathname } from "next/navigation";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
-import { getAuthProfile, getAuthUserId, isAuthGoogle, setAuthSession } from "@/app/utils/authStorage";
-import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
-import {
-  ACCOUNT_LOGOUT_LABEL,
-  ACCOUNT_NAV_LINKS,
-} from "@/app/utils/accountNavLinks";
 
 const Navbar = () => {
   const {
@@ -74,20 +68,17 @@ const Navbar = () => {
     dataCategories,
   } = useTheContext();
   const [totalItems, setTotalItems] = useState<number>(0);
-  const { onMouseEnterCart, onMouseLeaveCart, closeCartNow, showDivCart, cartOpenMode, cancelCloseCart, toggleCart } = useCart();
-  const cartAnchorRef = useRef<HTMLDivElement>(null);
+  const {
+    onMouseEnterCart,
+    onMouseLeaveCart,
+    showDivCart,
+    closeCartNow,
+    cartOpenMode,
+    cancelCloseCart,
+  } = useCart();
   const { totalPrice } = useService();
   const { data: session, status } = useSession();
-  const authProfile = useMemo(() => getAuthProfile(), [hasToken, status]);
-  const profilePhotoUrl = useMemo(
-    () =>
-      resolveProfilePhotoUrl(rutaImgPerfil, {
-        googleImageUrl: isAuthGoogle() ? session?.user?.image : null,
-        sessionEmail: session?.user?.email,
-        userId: getAuthUserId(),
-      }),
-    [rutaImgPerfil, session?.user?.image, session?.user?.email, hasToken],
-  );
+  const { getPhotoUser } = usePerfil();
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
   const { handleWriteStorageDataCart } = useStorage();
 
@@ -101,39 +92,47 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    if (session && status === "authenticated" && (session as any)?.token) {
-      const token = (session as any).token;
-      const idUser = (session as any).idUser;
-      const isValidToken = (session as any).isValidToken;
+    const authGoogle = localStorage.getItem("authGoogle");
 
+    if (session && status == "authenticated" && authGoogle == "true") {
+      const token = (session as any)?.token;
+      const idUser = (session as any)?.idUser;
+      const isValidToken = (session as any)?.isValidToken;
       if (token && token !== "undefined" && token !== "null" && token != null) {
-        setAuthSession({
-          token,
-          idUser: String(idUser),
-          email: session.user?.email ?? "",
-          name: session.user?.name ?? "",
-          lastname: "",
-          authGoogle: true,
-        });
+        localStorage.setItem("token", token);
+        localStorage.setItem("email", session.user?.email!);
+        localStorage.setItem("name", session.user?.name!);
+        localStorage.setItem("idUser", idUser);
+        localStorage.setItem("lastname", "");
 
         if (isValidToken?.idUser) {
           const now = Math.floor(Date.now() / 1000);
-          setHasToken(isValidToken.exp >= now);
+
+          // validar
+          if (isValidToken?.exp < now) {
+            setHasToken(false);
+          } else {
+            setHasToken(true);
+          }
         }
       }
-      return;
-    }
+    } else if (authGoogle == "false") {
+      if (localStorage.getItem("token")) {
+        const validToken = isTokenExpired(localStorage.getItem("token")!);
 
-    if (localStorage.getItem("authGoogle") === "false") {
-      const token = localStorage.getItem("token");
-      if (token) {
-        const validToken = isTokenExpired(token);
-        setHasToken(validToken !== true);
+        setHasToken(validToken == true ? false : true);
+        // setHasToken(true);
       } else {
         setHasToken(false);
       }
     }
   }, [session, status]);
+
+  useEffect(() => {
+    if (hasToken) {
+      getPhotoUser();
+    }
+  }, [hasToken]);
 
   // useEffect(() => {
   //   if (dataCart.length === 0 && dataCartStorege.length > 0) {
@@ -180,22 +179,18 @@ const Navbar = () => {
           <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
         </div>
         <div className="container-car container-car-first">
-          <div
-            ref={cartAnchorRef}
-            className="icon-car relative cursor-pointer"
-            onMouseEnter={onMouseEnterCart}
-            onMouseLeave={onMouseLeaveCart}
-          >
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={toggleCart}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") toggleCart();
-              }}
-            >
+          <div className="icon-car relative cursor-pointer">
+            <div onMouseEnter={onMouseEnterCart}>
               <Cart />
             </div>
+
+            <ModalCart
+              showDivCart={showDivCart}
+              onMouseLeaveCart={onMouseLeaveCart}
+              closeCartNow={closeCartNow}
+              cartOpenMode={cartOpenMode}
+              cancelCloseCart={cancelCloseCart}
+            />
 
             {totalItems > 0 && (
               <span
@@ -211,118 +206,52 @@ const Navbar = () => {
             <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
           </div>
         </div>
-
-        <ModalCart
-          showDivCart={showDivCart}
-          cartOpenMode={cartOpenMode}
-          onMouseLeaveCart={onMouseLeaveCart}
-          closeCartNow={closeCartNow}
-          cancelCloseCart={cancelCloseCart}
-          anchorRef={cartAnchorRef}
-        />
       </div>
-      <div className="flex container">
+      <div className="navbar-secondary-row">
+        <div className="navbar-secondary-inner">
+        <div className="navbar-secondary-actions">
         <div
           className="container-products"
-          // onMouseLeave={
-          //   pathname == "/principal" || pathname == "/"
-          //     ? () => {}
-          //     : onMouseLeaveProducts
-          // }
-          // onMouseEnter={
-          //   pathname == "/principal" || pathname == "/"
-          //     ? () => {}
-          //     : onMouseEnterProducts
-          // }
+          onMouseEnter={onMouseEnterProducts}
+          onMouseLeave={onMouseLeaveProducts}
         >
           <button
-            className="btn-products"
-            onMouseEnter={onMouseEnterProducts}
-            onMouseLeave={onMouseLeaveProducts}
+            className="btn-products navbar-action-btn"
           >
             Productos
-            {/* {showProductsMenu && <SubMenuProductos  />} */}
           </button>
-
-          {/* <div
-            // ref={showProductsMenu}
-            className="container-list-products absolute bg-white shadow"
-            style={{
-              display:
-                pathname == "/principal" || pathname == "/" ? "block" : "none",
+          <SubMenuProductos forceVisible={false} />
+          </div>
+          <div className="navbar-promo-actions">
+          <button
+            className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+            onClick={() => {
+              let findIdCategory = dataCategories.find(
+                (category) => category.name === "LAPTOPS",
+              );
+              if (findIdCategory) {
+                onRouterLink(
+                  `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
+                );
+              }
             }}
           >
-            <SubMenuProductos />
-            {/* <ul>
-              <li>
-                <a href="#">Procesadores</a>
-              </li>
-              <li>
-                <a href="#">Tarjetas de video</a>
-              </li>
-              <li>
-                <a href="#">Placas madre</a>
-              </li>
-              <li>
-                <a href="#">Memoria Ram</a>
-              </li>
-              <li>
-                <a href="#">Almacenamiento</a>
-              </li>
-              <li>
-                <a href="#">Gabinetes para PC</a>
-              </li>
-              <li>
-                <a href="#">Fuentes de Poder</a>
-              </li>
-              <li>
-                <a href="#">Enfriamientos</a>
-              </li>
-              <li>
-                <a href="#">Monitores</a>
-              </li>
-              <li>
-                <a href="#">Teclados</a>
-              </li>
-              <li>
-                <a href="#">Mouse</a>
-              </li>
-              <li>
-                <a href="#">Energia</a>
-              </li>
-              <li>
-                <a href="#">Redes</a>
-              </li>
-            </ul> 
-          </div> */}
+            <span className="navbar-promo-btn-text--long">Gama de Laptops 2026</span>
+            <span className="navbar-promo-btn-text--short">Gama Laptops</span>
+            <MdLaptop size={18} />
+          </button>
+          <button
+            className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+            onClick={() => onRouterLink("/reservas/mantenimiento")}
+          >
+            <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
+            <span className="navbar-promo-btn-text--short">Reservar</span>
+            <MdBuild size={18} />
+          </button>
         </div>
-        <button
-          className="bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-2 px-3 py-2 whitespace-nowrap"
-          style={{
-            marginLeft: "-10px",
-          }}
-          onClick={() => {
-            let findIdCategory = dataCategories.find(
-              (category) => category.name === "LAPTOPS",
-            );
-            if (findIdCategory) {
-              onRouterLink(
-                `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
-              );
-            }
-          }}
-        >
-          Gama de Laptops 2026 <MdLaptop size={26} />
-        </button>
+        </div>
 
-        {/* <div
-          className="container-products"
-          style={{ position: "relative", zIndex: 100 }} // Asegúrate del zIndex
-        >
-          <SubMenuProductos />
-        </div> */}
-
-        <div className="container-submenu">
+        <div className="container-submenu navbar-secondary-right">
           <div className="submenu">
             <ul>
               <li
@@ -330,27 +259,26 @@ const Navbar = () => {
                 onMouseEnter={() => onMouseEnterSubmenu("1")}
                 onMouseLeave={() => onMouseLeaveSubMenu("1")}
               >
-                <a href="#" data-cy="nav-account-toggle">
+                <a href="#">
                   {hasToken ? "Mi cuenta" : "Ingresar"}
                   <MdArrowDropDown size={22} color="gray" />
                 </a>
 
                 <div
                   id="1"
-                  style={{ display: openSubmenu === "1" ? "block" : "none", left: "-50px" }}
+                  style={{ display: openSubmenu === "1" ? "block" : "none" }}
                   className="absolute bg-white container-sub-menu shadow"
                 >
-                  <ul className="list-options-cuenta cursor-default">
+                  <div className="list-options-cuenta cursor-default">
                     {!hasToken ? (
                       <>
-                        <form className="formLogin" onSubmit={onSubmit} data-cy="login-form">
+                        <form className="formLogin" onSubmit={onSubmit}>
                           <div className="form-group">
-                            <label htmlFor="1">Email</label>
+                            <label htmlFor="navbar-email">Email</label>
                             <input
+                              id="navbar-email"
                               type="email"
                               placeholder="Email"
-                              className="border"
-                              data-cy="login-email"
                               value={formData.email}
                               onChange={(
                                 event: ChangeEvent<HTMLInputElement>,
@@ -364,12 +292,11 @@ const Navbar = () => {
                           </div>
 
                           <div className="form-group">
-                            <label htmlFor="2">Contraseña</label>
+                            <label htmlFor="navbar-password">Contraseña</label>
                             <input
+                              id="navbar-password"
                               type="password"
                               placeholder="Contraseña"
-                              className="border"
-                              data-cy="login-password"
                               value={formData.password}
                               onChange={(
                                 event: ChangeEvent<HTMLInputElement>,
@@ -381,7 +308,7 @@ const Navbar = () => {
                               }
                             />
                           </div>
-                          <br />
+
                           {showAlert ? (
                             <Alert
                               color="error"
@@ -394,7 +321,6 @@ const Navbar = () => {
                                     closeAlert(),
                                   ]}
                                 >
-                                  {" "}
                                   <MdClose />
                                 </button>
                               }
@@ -403,16 +329,16 @@ const Navbar = () => {
                             </Alert>
                           ) : null}
 
-                          <div className="linea"></div>
-                          <br />
-                          <a href="/forgotpassword" data-cy="login-forgot-password">Olvidé mi contraseña</a>
-                          <br />
+                          <div className="formLogin-divider" />
+                          <a href="/forgotpassword" className="formLogin-forgot">
+                            Olvidé mi contraseña
+                          </a>
+
                           <div className="group-btn">
                             <button
                               type="submit"
-                              className="cursor-pointer"
+                              className="btn-login-primary"
                               disabled={loadingLogin}
-                              data-cy="login-submit"
                             >
                               {loadingLogin ? (
                                 <MdAutorenew
@@ -425,115 +351,104 @@ const Navbar = () => {
                             </button>
                             <button
                               type="button"
-                              className="cursor-pointer"
+                              className="btn-login-secondary"
                               onClick={() => onRouterLink("/register")}
-                              data-cy="login-register"
                             >
                               Registrarse
                             </button>
                           </div>
 
-                          <div className="containerLineaDivisora flex w-full mt-3 justify-center items-center gap-2">
-                            <div
-                              style={{
-                                width: "40%",
-                                height: "4px",
-                                background: "#ccc",
-                                border: "1px solid #ccc",
-                              }}
-                            ></div>
-                            <span style={{ color: "gray", fontSize: "18px" }}>
-                              o
-                            </span>
-                            <div
-                              style={{
-                                width: "40%",
-                                height: "4px",
-                                border: "1px solid #ccc",
-                                background: "#ccc",
-                              }}
-                            ></div>
+                          <div className="formLogin-or">
+                            <span className="formLogin-or-line" />
+                            <span className="formLogin-or-text">o</span>
+                            <span className="formLogin-or-line" />
                           </div>
 
-                          <div className="mt-2 flex w-full justify-center p-1">
-                            <button
-                              type="button"
-                              className="border w-full flex justify-center gap-2 items-center p-2"
-                              onClick={() => {
-                                onLoginGoogle();
-                              }}
-                            >
-                              {loadingLoginGoogle ? (
-                                <MdAutorenew
-                                  size={20}
-                                  className="m-auto the-spinner"
-                                />
-                              ) : (
-                                <>
-                                  <FcGoogle size={22} />
-                                  Iniciar Sesion con Google
-                                </>
-                              )}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            className="btn-login-google"
+                            onClick={() => {
+                              onLoginGoogle();
+                            }}
+                          >
+                            {loadingLoginGoogle ? (
+                              <MdAutorenew
+                                size={20}
+                                className="m-auto the-spinner"
+                              />
+                            ) : (
+                              <>
+                                <FcGoogle size={22} />
+                                Iniciar Sesion con Google
+                              </>
+                            )}
+                          </button>
                         </form>
                       </>
                     ) : (
-                      <div
-                        className="flex w-auto container-mi-cuenta"
-                        style={{ zIndex: "120" }}
-                      >
-                        <div className="containerImageUser min-w-[180px] min-h-[200px] mt-2 flex flex-col">
-                        <img
-                            src={profilePhotoUrl}
-                            style={{
-                              width: "120px",
-                              height: "120px",
-                              objectFit: "contain",
-                              margin: "auto",
-                            }}
+                      <div className="container-mi-cuenta">
+                        <div className="containerImageUser">
+                          <img
+                            src={
+                              rutaImgPerfil == "" ? "/user.jpeg" : rutaImgPerfil
+                            }
+                            alt="Foto de perfil"
                             loading="lazy"
                           />
 
-                          <span
-                            className="text-[#A67845] text-center"
-                            style={{
-                              fontSize: "18px",
-                              fontWeight: "600",
-                              marginTop: "10px",
-                            }}
-                          >
-                            {`${authProfile.name || ""} ${authProfile.lastname || ""}`}
+                          <span className="user-name">
+                            {`${
+                              localStorage.getItem("name")
+                                ? localStorage.getItem("name")
+                                : ""
+                            } ${
+                              localStorage.getItem("lastname")
+                                ? localStorage.getItem("lastname")
+                                : ""
+                            }`}
                           </span>
                         </div>
 
-                        <div className="ml-2 flex flex-col justify-center min-w-[150px]">
-                          <ul className="pl-0 pr-2">
-                            {ACCOUNT_NAV_LINKS.map((item) => (
-                              <li key={item.path}>
-                                <a
-                                  role="button"
-                                  className="
-                              hover:!text-[#bb3d4b] 
-                              hover:!font-semibold 
-                              hover:!underline 
-                              hover:!decoration-[#a67845] 
-                              hover:!decoration-[3px]"
-                                  onClick={() => onRouterLink(item.path)}
-                                >
-                                  {item.label}
-                                </a>
-                              </li>
-                            ))}
+                        <div className="menu-cuenta-col">
+                          <ul className="menu-cuenta-links">
+                            {[
+                              {
+                                path: "/perfil",
+                                name: "Mi perfil",
+                              },
+                              {
+                                path: "/cambiar-contrasena",
+                                name: "Cambiar contraseña",
+                              },
+                              {
+                                path: "/ordenes",
+                                name: "Carrito",
+                              },
+                              {
+                                path: "/historial-de-compras",
+                                name: "Mis compras",
+                              },
+                            ].map((item: any) => {
+                              return (
+                                <li key={item.path}>
+                                  <a
+                                    role="button"
+                                    onClick={() => onRouterLink(item.path)}
+                                  >
+                                    {item.name}
+                                  </a>
+                                </li>
+                              );
+                            })}
                           </ul>
 
                           <button className="btn-logout" onClick={Logout}>
-                            {ACCOUNT_LOGOUT_LABEL}
+                            Salir de la cuenta
                           </button>
                         </div>
                       </div>
                     )}
-                  </ul>
+                  </div>
                 </div>
               </li>
               <li
@@ -568,6 +483,7 @@ const Navbar = () => {
                           className="text-[#606060] text-sm text-center underline decoration-[#a67845] decoration-[3px]"
                           style={{
                             fontSize: "10px",
+                            color: "black",
                             borderBottom: "3px solid #a67845",
                           }}
                         >
@@ -660,20 +576,20 @@ const Navbar = () => {
                       <a
                         role="button"
                         className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm"
-                        style={{ padding: "8px" }}
+                        style={{ padding: "8px", textDecoration: "none" }}
                         onClick={() => onRouterLink("/reservas/mantenimiento")}
                       >
                         <MdBuild size={18} color="#bb3d4b" />
-                        <span>Mantenimiento de PC/Laptops</span>
+                        <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
                       </a>
                       <a
                         role="button"
                         className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm border-t pt-2 mt-1"
-                        style={{ padding: "8px" }}
+                        style={{ padding: "8px", textDecoration: "none" }}
                         onClick={() => onRouterLink("/reservas/historial")}
                       >
                         <MdHistory size={18} color="#bb3d4b" />
-                        <span>Historial de reservas</span>
+                        <span style={{ color: "black" }}>Historial de reservas</span>
                       </a>
                     </div>
                   </div>
@@ -688,13 +604,15 @@ const Navbar = () => {
                     }}
                     style={{ color: "#BB3D4B", fontWeight: "600" }}
                   >
-                    ¿Eres nuevo? ¡Registrate!
+                    <span className="navbar-register-text--long">¿Eres nuevo? ¡Registrate!</span>
+                    <span className="navbar-register-text--short">¡Registrate!</span>
                   </a>
                 </li>
               ) : null}
             </ul>
           </div>
           {/* // ) : null} */}
+        </div>
         </div>
       </div>
     </header>
