@@ -428,27 +428,29 @@ const DetailsProduct = () => {
               </div>
 
               {/* Quantity selector */}
-              <div className="dp-qty-section">
-                <label className="dp-qty-label">Cantidad</label>
-                <div className="dp-qty-control">
-                  <button className="dp-qty-btn" onClick={handleSubstract}>
-                    −
-                  </button>
-                  <input
-                    type="number"
-                    className="dp-qty-input"
-                    value={quantity}
-                    onChange={handleOnChange}
-                    onKeyUp={(event) => handleKeyBoard(event, dataProduct!)}
-                  />
-                  <button
-                    className="dp-qty-btn"
-                    onClick={() => handleAdd(dataProduct!.stock)}
-                  >
-                    +
-                  </button>
+              {Number(dataProduct?.providerId) === 1 && (
+                <div className="dp-qty-section">
+                  <label className="dp-qty-label">Cantidad</label>
+                  <div className="dp-qty-control">
+                    <button className="dp-qty-btn" onClick={handleSubstract}>
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      className="dp-qty-input"
+                      value={quantity}
+                      onChange={handleOnChange}
+                      onKeyUp={(event) => handleKeyBoard(event, dataProduct!)}
+                    />
+                    <button
+                      className="dp-qty-btn"
+                      onClick={() => handleAdd(dataProduct!.stock)}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* CTA Buttons */}
               <div className="dp-cta-group">

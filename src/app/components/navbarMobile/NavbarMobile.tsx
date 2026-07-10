@@ -289,6 +289,7 @@ const NavbarResponsive = () => {
                               type="email"
                               placeholder="Email"
                               value={formData.email}
+                              disabled={loadingLogin || loadingLoginGoogle}
                               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 setFormData((prev) => ({
                                   ...prev,
@@ -304,6 +305,7 @@ const NavbarResponsive = () => {
                               type="password"
                               placeholder="Contraseña"
                               value={formData.password}
+                              disabled={loadingLogin || loadingLoginGoogle}
                               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 setFormData((prev) => ({
                                   ...prev,
@@ -342,7 +344,7 @@ const NavbarResponsive = () => {
                             <button
                               type="submit"
                               className="btn-login-primary"
-                              disabled={loadingLogin}
+                              disabled={loadingLogin || loadingLoginGoogle}
                             >
                               {loadingLogin ? (
                                 <MdAutorenew
@@ -356,6 +358,7 @@ const NavbarResponsive = () => {
                             <button
                               type="button"
                               className="btn-login-secondary"
+                              disabled={loadingLogin || loadingLoginGoogle}
                               onClick={() => onRouterLink("/register")}
                             >
                               Registrarse
@@ -371,6 +374,7 @@ const NavbarResponsive = () => {
                           <button
                             type="button"
                             className="btn-login-google"
+                            disabled={loadingLogin || loadingLoginGoogle}
                             onClick={() => {
                               onLoginGoogle();
                             }}
@@ -896,6 +900,7 @@ const NavbarResponsive = () => {
                       placeholder="tucorreo@ejemplo.com"
                       className="drawer-input"
                       value={formData.email}
+                      disabled={loadingLogin || loadingLoginGoogle}
                       onChange={(e: ChangeEvent<HTMLInputElement>) =>
                         setFormData((prev) => ({
                           ...prev,
@@ -911,6 +916,7 @@ const NavbarResponsive = () => {
                       placeholder="••••••••"
                       className="drawer-input"
                       value={formData.password}
+                      disabled={loadingLogin || loadingLoginGoogle}
                       onChange={(e: ChangeEvent<HTMLInputElement>) =>
                         setFormData((prev) => ({
                           ...prev,
@@ -947,7 +953,7 @@ const NavbarResponsive = () => {
                   <button
                     type="submit"
                     className="drawer-submit-btn"
-                    disabled={loadingLogin}
+                    disabled={loadingLogin || loadingLoginGoogle}
                   >
                     {loadingLogin ? (
                       <MdAutorenew size={20} className="the-spinner" />
@@ -963,6 +969,7 @@ const NavbarResponsive = () => {
                   <button
                     type="button"
                     className="drawer-google-btn"
+                    disabled={loadingLogin || loadingLoginGoogle}
                     onClick={() => {
                       onLoginGoogle();
                     }}
@@ -979,6 +986,7 @@ const NavbarResponsive = () => {
                   <button
                     type="button"
                     className="drawer-register-secondary"
+                    disabled={loadingLogin || loadingLoginGoogle}
                     onClick={() => {
                       onRouterLink("/register");
                       closeMobileMenu();

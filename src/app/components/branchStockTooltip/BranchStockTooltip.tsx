@@ -6,6 +6,7 @@ import {
   PCINBOX_PROVIDER_ID,
   shouldShowBranchStockTooltip,
 } from "@/app/utils/branchDisplay";
+import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { Tooltip, styled } from "@mui/material";
 import { MdStore } from "react-icons/md";
 import { ReactNode } from "react";
@@ -73,8 +74,9 @@ const BranchStockTooltipContent = ({
 
       <div style={{ padding: "8px 10px 10px" }}>
         {branches.map((branch) => {
-          const hasStock = branch.stock > 0;
-          const isLow = branch.stock > 0 && branch.stock <= 10;
+          const isTechSmartDisabled = Number(product.providerId) === 2 && isTechSmartBranchDisabled(branch.rawName);
+          const hasStock = branch.stock > 0 && !isTechSmartDisabled;
+          const isLow = branch.stock > 0 && branch.stock <= 10 && !isTechSmartDisabled;
 
           return (
             <div
@@ -89,17 +91,29 @@ const BranchStockTooltipContent = ({
                 transition: "background 0.15s ease",
               }}
             >
-              <span
-                style={{
-                  fontSize: 12,
-                  color: "rgba(255,255,255,0.88)",
-                  fontWeight: 500,
-                  flex: 1,
-                  lineHeight: 1.3,
-                }}
-              >
-                {branch.name}
-              </span>
+              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: isTechSmartDisabled ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.88)",
+                    fontWeight: 500,
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {branch.name}
+                </span>
+                {isTechSmartDisabled && (
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: "#f87171",
+                      marginTop: 2,
+                    }}
+                  >
+                    Sucursal no disponible
+                  </span>
+                )}
+              </div>
               <span
                 style={{
                   fontSize: 11,
@@ -107,26 +121,32 @@ const BranchStockTooltipContent = ({
                   padding: "4px 10px",
                   borderRadius: 20,
                   whiteSpace: "nowrap",
-                  background: hasStock
-                    ? isLow
-                      ? "rgba(251, 191, 36, 0.18)"
-                      : "rgba(52, 211, 153, 0.18)"
-                    : "rgba(239, 68, 68, 0.15)",
-                  color: hasStock
-                    ? isLow
-                      ? "#fbbf24"
-                      : "#34d399"
-                    : "#f87171",
-                  border: `1px solid ${
-                    hasStock
+                  background: isTechSmartDisabled
+                    ? "rgba(107, 114, 128, 0.15)"
+                    : hasStock
                       ? isLow
-                        ? "rgba(251, 191, 36, 0.35)"
-                        : "rgba(52, 211, 153, 0.35)"
-                      : "rgba(239, 68, 68, 0.3)"
+                        ? "rgba(251, 191, 36, 0.18)"
+                        : "rgba(52, 211, 153, 0.18)"
+                      : "rgba(239, 68, 68, 0.15)",
+                  color: isTechSmartDisabled
+                    ? "#9ca3af"
+                    : hasStock
+                      ? isLow
+                        ? "#fbbf24"
+                        : "#34d399"
+                      : "#f87171",
+                  border: `1px solid ${
+                    isTechSmartDisabled
+                      ? "rgba(107, 114, 128, 0.3)"
+                      : hasStock
+                        ? isLow
+                          ? "rgba(251, 191, 36, 0.35)"
+                          : "rgba(52, 211, 153, 0.35)"
+                        : "rgba(239, 68, 68, 0.3)"
                   }`,
                 }}
               >
-                {hasStock ? `${branch.stock} pzas.` : "Agotado"}
+                {branch.stock > 0 ? `${branch.stock} pzas.` : "Agotado"}
               </span>
             </div>
           );

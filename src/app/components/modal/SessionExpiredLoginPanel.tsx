@@ -39,6 +39,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
           placeholder="Email"
           className="border w-full"
           value={formData.email}
+          disabled={loadingLogin || loadingLoginGoogle}
           onChange={(event: ChangeEvent<HTMLInputElement>) =>
             setFormData((prev) => ({ ...prev, email: event.target.value }))
           }
@@ -53,6 +54,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
           placeholder="Contraseña"
           className="border w-full"
           value={formData.password}
+          disabled={loadingLogin || loadingLoginGoogle}
           onChange={(event: ChangeEvent<HTMLInputElement>) =>
             setFormData((prev) => ({ ...prev, password: event.target.value }))
           }
@@ -78,7 +80,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
         <button
           type="submit"
           className="cursor-pointer flex-1 bg-[#bb3d4b] text-white rounded px-3 py-2 font-semibold disabled:opacity-60"
-          disabled={loadingLogin}
+          disabled={loadingLogin || loadingLoginGoogle}
         >
           {loadingLogin ? (
             <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -90,6 +92,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
           <button
             type="button"
             className="cursor-pointer border rounded px-3 py-2 text-[#808080]"
+            disabled={loadingLogin || loadingLoginGoogle}
             onClick={onClose}
           >
             Cerrar
@@ -107,7 +110,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
         <button
           type="button"
           className="border w-full flex justify-center gap-2 items-center p-2 rounded disabled:opacity-60"
-          disabled={loadingLoginGoogle}
+          disabled={loadingLogin || loadingLoginGoogle}
           onClick={() => onLoginGoogle(buildAbsoluteReturnUrl(returnUrl))}
         >
           {loadingLoginGoogle ? (

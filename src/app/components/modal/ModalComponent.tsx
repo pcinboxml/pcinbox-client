@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
@@ -10,10 +10,7 @@ import {
   MdInfo,
   MdWarningAmber,
 } from "react-icons/md";
-import {
-  lockPageScroll,
-  restorePageScrollPosition,
-} from "./modalScrollLock";
+import { lockPageScroll } from "./modalScrollLock";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -44,30 +41,14 @@ const ModalComponent = ({
   confirmLoading?: boolean;
   compact?: boolean;
 }) => {
-  const scrollBeforeOpenRef = useRef(0);
-  const wasOpenRef = useRef(false);
-
+  // Al abrir el modal: bloquea el scroll y guarda la función de cleanup.
+  // Al cerrar (isOpen → false): React ejecuta el cleanup de forma sincrónica
+  // dentro del mismo commit, antes del siguiente paint — sin condición de
+  // carrera ni llamadas duplicadas a restorePageScrollPosition.
   useLayoutEffect(() => {
-    if (isOpen) {
-      const container = document.getElementById("scroll-container");
-      scrollBeforeOpenRef.current = container?.scrollTop ?? window.scrollY;
-      wasOpenRef.current = true;
-      return lockPageScroll();
-    }
-
-    if (!wasOpenRef.current) return;
-
-    const scrollTop = scrollBeforeOpenRef.current;
-    const restore = () => restorePageScrollPosition(scrollTop);
-
-    restore();
-    requestAnimationFrame(() => {
-      restore();
-      requestAnimationFrame(restore);
-    });
-    window.setTimeout(restore, 0);
-
-    return undefined;
+    if (!isOpen) return;
+    const unlock = lockPageScroll();
+    return unlock;
   }, [isOpen]);
 
   const handleClose = useCallback(() => {
@@ -214,12 +195,12 @@ const ModalComponent = ({
         </div>
 
         {showActions && (
-          <div className="shrink-0 flex flex-wrap justify-center gap-3 px-5 py-4 border-t border-gray-200">
+          <div className="shrink-0 flex flex-nowrap justify-center gap-2 sm:gap-3 px-4 sm:px-5 py-4 border-t border-gray-200">
             <button
               type="button"
               onClick={handleClose}
               disabled={confirmLoading}
-              className="min-h-[42px] min-w-[112px] px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
+              className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
             >
               {cancelLabel}
             </button>
@@ -227,7 +208,7 @@ const ModalComponent = ({
               type="button"
               onClick={() => void onConfirm?.()}
               disabled={confirmLoading}
-              className="min-h-[42px] min-w-[140px] px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
               {confirmLoading ? (
                 <MdAutorenew size={18} className="the-spinner" />

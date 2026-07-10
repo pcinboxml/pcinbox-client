@@ -33,6 +33,10 @@ const useLogin = (options: UseLoginOptions = {}) => {
   const onSubmit = async (e: any) => {
     e.preventDefault();
 
+    if (loadingLogin || loadingLoginGoogle) {
+      return;
+    }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (
@@ -104,6 +108,10 @@ const useLogin = (options: UseLoginOptions = {}) => {
   };
 
   const onLoginGoogle = async (callbackUrlParam?: string) => {
+    if (loadingLogin || loadingLoginGoogle) {
+      return;
+    }
+
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
     if (typeof window !== "undefined") {

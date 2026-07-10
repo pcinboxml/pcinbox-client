@@ -44,7 +44,7 @@ const SearchCategoryContent = () => {
     Record<number, boolean>
   >({});
   const [filterValue, setFilterValue] = useState<any>("");
-  const [viewMode, setViewMode] = useState<"rectangular" | "square">("rectangular");
+  const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -112,6 +112,16 @@ const SearchCategoryContent = () => {
     searchText,
     orderBy,
   });
+
+  /**
+   * isRestoringRef — true durante el primer ciclo de efectos tras el montaje.
+   * Evita que el efecto "filtros cambiaron → page=1" y el efecto
+   * "page cambió → scrollIntoView" se activen cuando el init effect restaura
+   * el estado desde los searchParams de la URL (navegación atrás/adelante).
+   * Se pone en false al final del init effect, por lo que cualquier cambio
+   * posterior es considerado acción del usuario y sí dispara esos efectos.
+   */
+  const isRestoringRef = useRef(true);
 
   useEffect(() => {
     if (idProduct || name || categoryId) {
@@ -268,6 +278,9 @@ const SearchCategoryContent = () => {
     [visibleProducts, startIndex, endIndex],
   );
 
+  // Detectar cambios de filtro INICIADOS POR EL USUARIO y resetear la página.
+  // Se omite durante la restauración desde URL (isRestoringRef=true) para evitar
+  // que los filtros restaurados al navegar atrás/adelante fuercen page=1.
   useEffect(() => {
     const currentFilters = {
       marca,
@@ -277,6 +290,15 @@ const SearchCategoryContent = () => {
       searchText,
       orderBy,
     };
+
+    // Durante la fase de restauración el ref ya tiene los valores correctos
+    // (se actualizan en el init effect), así que JSON.stringify los compara
+    // iguales y filtersChanged es false — pero por seguridad también
+    // revisamos isRestoringRef para hacer el skip explícito.
+    if (isRestoringRef.current) {
+      prevFiltersRef.current = currentFilters;
+      return;
+    }
 
     const filtersChanged =
       JSON.stringify(currentFilters) !== JSON.stringify(prevFiltersRef.current);
@@ -294,7 +316,14 @@ const SearchCategoryContent = () => {
     orderBy,
   ]);
 
+  // Cuando el usuario cambia de página (paginación), hacer scroll al inicio
+  // de los resultados. Se omite durante la restauración desde URL para no
+  // interrumpir la posición de scroll que el sistema de restauración recuperará.
   useEffect(() => {
+    if (isRestoringRef.current) {
+      prevPageRef.current = page;
+      return;
+    }
     if (prevPageRef.current !== page) {
       if (titleRef.current) {
         titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -432,29 +461,90 @@ const SearchCategoryContent = () => {
     { id: 5, rating: 1 },
   ];
 
+  // ── Serializar TODOS los filtros activos en la URL ───────────────────────
+  // Esto permite que las flechas del navegador (atrás/adelante) restauren el
+  // estado completo de la página: página, marca, orden, filtros especiales y
+  // texto de búsqueda. `updateURL` usa `router.replace` con `scroll:false`
+  // para no interrumpir la posición de scroll del usuario.
   useEffect(() => {
     updateURL("/result-search-category", {
-      page,
-      marca,
-      order: filterValue,
+      // Contexto de búsqueda (claves base — siempre presentes)
       idProduct,
       name,
       categoryId,
       single,
+      // Filtros de UX
+      page: page > 1 ? page : undefined,
+      marca: marca || undefined,
+      order: filterValue || undefined,
+      processorBrand: processorBrand || undefined,
+      tipoMemoria: processorTipoMemoria || undefined,
+      socketProcesador: processorSocketProcesador || undefined,
+      search: searchText || undefined,
     });
-  }, [page, marca, filterValue, idProduct, name, categoryId, single]);
+  }, [
+    page,
+    marca,
+    filterValue,
+    processorBrand,
+    processorTipoMemoria,
+    processorSocketProcesador,
+    searchText,
+    idProduct,
+    name,
+    categoryId,
+    single,
+  ]);
 
+  // ── Restaurar estado desde URL al montar (o al navegar atrás/adelante) ───
+  // Solo se ejecuta UNA VEZ al montar. Lee todos los searchParams de la URL
+  // y restaura el estado de filtros, paginación y ordenamiento.
+  //
+  // IMPORTANTE: Actualiza prevFiltersRef y prevPageRef con los valores
+  // restaurados ANTES de que React procese el siguiente ciclo de efectos.
+  // Esto evita que los efectos de "filtro cambiado" y "página cambiada"
+  // interpreten la restauración como una acción del usuario y reseten el estado.
   useEffect(() => {
-    const pageParam = Number(get("page")) || 1;
-    const marcaParam = get("marca");
-    const orderParam = get("order") || "";
+    const pageParam    = Number(get("page")) || 1;
+    const marcaParam   = get("marca");
+    const orderParam   = get("order") || "";
+    const processorBrandParam      = get("processorBrand") as "INTEL" | "AMD" | null;
+    const tipoMemoriaParam         = get("tipoMemoria") as "DDR4" | "DDR5" | null;
+    const socketProcesadorParam    = get("socketProcesador") as "AM4" | "AM5" | null;
+    const searchParam  = get("search") || "";
+
+    // ── 1. Restaurar state ─────────────────────────────────────────────────
     setPage(pageParam);
     setMarca(marcaParam ? Number(marcaParam) : "");
     setFilterValue(orderParam);
     setOrderBy(orderParam);
-  }, []);
+    if (processorBrandParam) setProcessorBrand(processorBrandParam);
+    if (tipoMemoriaParam)    setProcessorTipoMemoria(tipoMemoriaParam);
+    if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
+    if (searchParam)         setSearchText(searchParam);
 
-  useEffect(() => {
+    // ── 2. Sincronizar refs de comparación ─────────────────────────────────
+    // Los refs se actualizan sincrónicamente aquí. Cuando React dispare el
+    // siguiente ciclo de efectos (tras el setState de arriba), los efectos de
+    // filtro y paginación verán que los valores NO cambiaron respecto a los
+    // refs → no resetean la página ni hacen scrollIntoView.
+    const restoredFilters = {
+      marca:                  marcaParam ? Number(marcaParam) : "",
+      processorBrand:         processorBrandParam ?? null,
+      processorTipoMemoria:   tipoMemoriaParam ?? null,
+      processorSocketProcesador: socketProcesadorParam ?? null,
+      searchText:             searchParam,
+      orderBy:                orderParam,
+    };
+    prevFiltersRef.current = restoredFilters;
+    prevPageRef.current    = pageParam;
+
+    // ── 3. Finalizar fase de restauración ──────────────────────────────────
+    // Marcar como "ya no estamos restaurando" para que los efectos de
+    // filtro/paginación actúen normalmente desde ahora en adelante.
+    isRestoringRef.current = false;
+
+    // Evitar que el browser interfiera con nuestra restauración manual de scroll.
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
     }

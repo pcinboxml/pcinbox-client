@@ -545,18 +545,18 @@ ${timeLabel} ${timeStr}
 
   const ticketDividerStyle: React.CSSProperties = isDesktop
     ? {
-        width: "0",
-        borderLeft: "2px dashed #e4e4e7",
-        alignSelf: "stretch",
-        flexShrink: 0,
-      }
+      width: "0",
+      borderLeft: "2px dashed #e4e4e7",
+      alignSelf: "stretch",
+      flexShrink: 0,
+    }
     : {
-        borderTop: "2px dashed #e4e4e7",
-        marginTop: "8px",
-        marginRight: "24px",
-        marginBottom: "8px",
-        marginLeft: "24px",
-      };
+      borderTop: "2px dashed #e4e4e7",
+      marginTop: "8px",
+      marginRight: "24px",
+      marginBottom: "8px",
+      marginLeft: "24px",
+    };
 
   const ticketBodyStyle: React.CSSProperties = {
     flex: 1,
@@ -920,28 +920,28 @@ ${timeLabel} ${timeStr}
                 {/* Motivo de Cancelación */}
                 {reservation.status === "cancelled" &&
                   (reservation.cancelReason || reservation.statusReason) && (
-                  <div
-                    style={{
-                      background: "#fef2f2",
-                      border: "1px solid #fee2e2",
-                      borderRadius: "12px",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      padding: isDesktop ? "12px" : "16px",
-                      gap: "12px",
-                    }}
-                  >
-                    <MdInfoOutline className="text-red-500 flex-shrink-0 mt-0.5" size={18} />
-                    <div className="text-xs flex flex-col gap-1">
-                      <p className="font-semibold text-red-950 dark:text-red-200 mb-1">
-                        Motivo de Cancelación:
-                      </p>
-                      <p className="text-red-700 dark:text-red-400 whitespace-pre-line leading-relaxed">
-                        {reservation.cancelReason || reservation.statusReason}
-                      </p>
+                    <div
+                      style={{
+                        background: "#fef2f2",
+                        border: "1px solid #fee2e2",
+                        borderRadius: "12px",
+                        display: "flex",
+                        alignItems: "flex-start",
+                        padding: isDesktop ? "12px" : "16px",
+                        gap: "12px",
+                      }}
+                    >
+                      <MdInfoOutline className="text-red-500 flex-shrink-0 mt-0.5" size={18} />
+                      <div className="text-xs flex flex-col gap-1">
+                        <p className="font-semibold text-red-950 dark:text-red-200 mb-1">
+                          Motivo de Cancelación:
+                        </p>
+                        <p className="text-red-700 dark:text-red-400 whitespace-pre-line leading-relaxed">
+                          {reservation.cancelReason || reservation.statusReason}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {/* Caja de instrucciones */}
                 {reservation.status !== "cancelled" && (

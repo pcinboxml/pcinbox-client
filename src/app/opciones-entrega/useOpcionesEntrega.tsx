@@ -263,6 +263,10 @@ const useOpcionesEntrega = () => {
             ...prev,
             [envioKey]: "",
           }));
+          setAddressByStore((prev) => ({
+            ...prev,
+            [envioKey]: 0,
+          }));
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
         onConfirm: () => {

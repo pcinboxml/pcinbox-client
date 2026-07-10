@@ -545,24 +545,41 @@ const useService = () => {
     return Math.round((total + Number.EPSILON) * 100) / 100;
   }, [cartItems]);
 
-  const updateURL = (routeProp: string, params: any) => {
-    const query = new URLSearchParams({
-      page: params.page?.toString() || "1",
-      marca: params.marca || "",
-      order: params.order || "",
-      idProduct: params?.idProduct || "",
-      name: params?.name || "",
-      categoryId: params?.categoryId || "",
-      single: params?.single || "",
+  const updateURL = (routeProp: string, params: Record<string, any>) => {
+    if (!routeProp.startsWith("/result-search-category")) return;
+
+    // Solo serializar claves con valor no-vacío para mantener URLs limpias.
+    // Las claves base de la ruta (idProduct, name, categoryId, single) se
+    // incluyen siempre para preservar el contexto de búsqueda.
+    const baseKeys: (keyof typeof params)[] = [
+      "idProduct",
+      "name",
+      "categoryId",
+      "single",
+    ];
+
+    const query = new URLSearchParams();
+
+    // Agregar claves base (siempre presentes aunque estén vacías, para evitar
+    // que desaparezcan al reemplazar la URL)
+    baseKeys.forEach((key) => {
+      if (params[key] != null && params[key] !== "") {
+        query.set(key, String(params[key]));
+      }
     });
 
-    if (routeProp.startsWith("/result-search-category")) {
-      const nextQuery = `?${query.toString()}`;
-      if (typeof window !== "undefined" && window.location.search === nextQuery) {
-        return;
-      }
-      router.replace(nextQuery, { scroll: false });
+    // Agregar el resto de parámetros solo si tienen valor significativo
+    Object.entries(params).forEach(([key, value]) => {
+      if (baseKeys.includes(key)) return; // ya procesada arriba
+      if (value == null || value === "" || value === 0 || value === "0") return;
+      query.set(key, String(value));
+    });
+
+    const nextQuery = `?${query.toString()}`;
+    if (typeof window !== "undefined" && window.location.search === nextQuery) {
+      return;
     }
+    router.replace(nextQuery, { scroll: false });
   };
 
   useEffect(() => {

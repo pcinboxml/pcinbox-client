@@ -280,6 +280,7 @@ const Navbar = () => {
                               type="email"
                               placeholder="Email"
                               value={formData.email}
+                              disabled={loadingLogin || loadingLoginGoogle}
                               onChange={(
                                 event: ChangeEvent<HTMLInputElement>,
                               ) =>
@@ -298,6 +299,7 @@ const Navbar = () => {
                               type="password"
                               placeholder="Contraseña"
                               value={formData.password}
+                              disabled={loadingLogin || loadingLoginGoogle}
                               onChange={(
                                 event: ChangeEvent<HTMLInputElement>,
                               ) =>
@@ -338,7 +340,7 @@ const Navbar = () => {
                             <button
                               type="submit"
                               className="btn-login-primary"
-                              disabled={loadingLogin}
+                              disabled={loadingLogin || loadingLoginGoogle}
                             >
                               {loadingLogin ? (
                                 <MdAutorenew
@@ -352,6 +354,7 @@ const Navbar = () => {
                             <button
                               type="button"
                               className="btn-login-secondary"
+                              disabled={loadingLogin || loadingLoginGoogle}
                               onClick={() => onRouterLink("/register")}
                             >
                               Registrarse
@@ -367,6 +370,7 @@ const Navbar = () => {
                           <button
                             type="button"
                             className="btn-login-google"
+                            disabled={loadingLogin || loadingLoginGoogle}
                             onClick={() => {
                               onLoginGoogle();
                             }}
@@ -540,7 +544,9 @@ const Navbar = () => {
                           width: "100%",
                         }}
                       >
-                        No tienes productos favoritos
+                        {hasToken
+                          ? "No tienes productos favoritos"
+                          : "Inicia sesión para ver tus favoritos"}
                         <MdFavorite
                           size={20}
                           color="#bb3d4b"

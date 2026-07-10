@@ -110,13 +110,6 @@ export function filterPurchasableBranchStocks<
       return false;
     }
 
-    if (
-      normalizedProviderId === TECHSMART_PROVIDER_ID &&
-      isTechSmartBranchDisabled(row.branches?.name)
-    ) {
-      return false;
-    }
-
     return true;
   });
 }

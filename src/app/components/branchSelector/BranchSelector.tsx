@@ -10,6 +10,7 @@ import useStorage from "@/app/services/useStorage";
 import { useTheContext } from "@/app/services/globalContext";
 import {
   filterPurchasableBranchStocks,
+  isTechSmartBranchDisabled,
 } from "@/app/utils/checkoutProviders";
 
 const BranchSelector = ({
@@ -95,7 +96,12 @@ const BranchSelector = ({
     });
   }, [branches, productSelected, dicotechBranches]);
 
-  const isBranchPurchaseDisabled = (_sucursal: any) => false;
+  const isBranchPurchaseDisabled = (sucursal: any) => {
+    if (Number(sucursal?.branches?.providerId) === 2) {
+      return isTechSmartBranchDisabled(sucursal?.branches?.name);
+    }
+    return false;
+  };
 
   const handleAddToCart = (sucursal: any) => {
     if (isBranchPurchaseDisabled(sucursal)) {
@@ -177,7 +183,6 @@ const BranchSelector = ({
                     key={sucursal.id + indexBranches}
                     style={{
                       borderBottom: "1px solid #e9ecef",
-                      opacity: branchDisabled ? 0.55 : 1,
                       backgroundColor: branchDisabled ? "#f8f9fa" : undefined,
                     }}
                   >
@@ -194,18 +199,19 @@ const BranchSelector = ({
                           style={{
                             display: "block",
                             fontSize: "12px",
-                            color: "#868e96",
+                            fontWeight: 600,
+                            color: "#bb3d4b",
                             marginTop: "4px",
                           }}
                         >
-                          No disponible
+                          {`Sucursal ${getBranchDisplayName(sucursal)} no disponible`}
                         </span>
                       )}
                     </td>
                     <td
                       style={{
                         padding: "12px",
-                        color: "black",
+                        color: branchDisabled ? "#adb5bd" : "black",
                         fontWeight: 600,
                         textAlign: "center",
                       }}
@@ -215,7 +221,7 @@ const BranchSelector = ({
                     <td
                       style={{
                         padding: "12px",
-                        color: "#4a5568",
+                        color: branchDisabled ? "#adb5bd" : "#4a5568",
                         fontSize: "16px",
                         textAlign: "center",
                       }}
@@ -251,7 +257,6 @@ const BranchSelector = ({
                     borderRadius: "8px",
                     padding: "14px",
                     backgroundColor: branchDisabled ? "#f8f9fa" : "#fff",
-                    opacity: branchDisabled ? 0.55 : 1,
                   }}
                 >
                   {/* Nombre de sucursal */}
@@ -269,12 +274,12 @@ const BranchSelector = ({
                         style={{
                           display: "block",
                           fontSize: "12px",
-                          fontWeight: 500,
-                          color: "#868e96",
+                          fontWeight: 600,
+                          color: "#bb3d4b",
                           marginTop: "4px",
                         }}
                       >
-                        No disponible
+                        {`Sucursal ${getBranchDisplayName(sucursal)} no disponible`}
                       </span>
                     )}
                   </p>
@@ -291,7 +296,7 @@ const BranchSelector = ({
                       <span style={{ color: "#6c757d", fontSize: "14px" }}>
                         Stock:
                       </span>
-                      <span style={{ fontWeight: "bold", marginLeft: "8px" }}>
+                      <span style={{ fontWeight: "bold", marginLeft: "8px", color: branchDisabled ? "#adb5bd" : "inherit" }}>
                         {sucursal.stock}
                       </span>
                     </div>
@@ -299,7 +304,7 @@ const BranchSelector = ({
                       <span style={{ color: "#6c757d", fontSize: "14px" }}>
                         Precio:
                       </span>
-                      <span style={{ fontWeight: "bold", marginLeft: "8px" }}>
+                      <span style={{ fontWeight: "bold", marginLeft: "8px", color: branchDisabled ? "#adb5bd" : "inherit" }}>
                         {formatCurrency(Number(sucursal?.price))}
                       </span>
                     </div>

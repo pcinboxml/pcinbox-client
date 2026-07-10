@@ -120,9 +120,7 @@ export function getFilteredBranchStocks(product: ProductI): BranchStockRow[] {
   }
 
   if (Number(product.providerId) === TECHSMART_PROVIDER_ID) {
-    return branches.filter(
-      (branch) => !isTechSmartBranchDisabled(branch.rawName),
-    );
+    return branches;
   }
 
   return branches;
