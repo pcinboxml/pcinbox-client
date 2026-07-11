@@ -12,6 +12,7 @@ import Skeleton from "../components/skeleton/Skeleton";
 import LinearProgressComponent from "../components/linearProgress/LinearProgressComponent";
 import { useTheContext } from "../services/globalContext";
 import { FcGoogle } from "react-icons/fc";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const MiCuenta = () => {
   const {
@@ -122,7 +123,7 @@ const MiCuenta = () => {
                   />
                 </label>
               </div>
-              <img
+              <ImgWithFallback
                 src={profilePhotoUrl}
                 alt={fullName || "Foto de perfil"}
                 className={styles.photoImage}

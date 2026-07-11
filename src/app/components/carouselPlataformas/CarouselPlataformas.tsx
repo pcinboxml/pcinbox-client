@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import styles from "./carousel_plataformas.module.css";
 
 type Props = {
@@ -25,7 +25,7 @@ export default function CarouselPlataforma() {
       <div className={styles.track}>
         {LOOP_IMAGES2.map((src, i) => (
           <div className={styles.slide} key={i}>
-            <Image
+            <ImageWithFallback
               src={src}
               alt={`img-${i}`}
               width={90}

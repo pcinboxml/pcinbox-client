@@ -1,10 +1,12 @@
 "use client";
+
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./principal.css";
 import Carousel from "../components/carousel/Carousel";
 import { useTheContext } from "../services/globalContext";
 import { useEffect, useState } from "react";
 import GoogleReviewsCarousel from "../components/GoogleReviewsCarousel/GoogleReviewsCarousel";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { useRouter } from "next/navigation";
 import { getPrincipalBannerUrls } from "@/app/lib/imageKit";
 
@@ -41,9 +43,9 @@ const PrincipalComponent = () => {
     <section className="mb-4">
       <div className="content-main">
         <div className="list-products">
-          <img src="/banner0.png" className="banner0" loading="lazy" />
-          <img src="/banner1.png" className="banner1" loading="lazy" />
-          <img src="/banner2.png" className="banner2" loading="lazy" />
+          <ImgWithFallback src="/banner0.png" className="banner0" loading="lazy" />
+          <ImgWithFallback src="/banner1.png" className="banner1" loading="lazy" />
+          <ImgWithFallback src="/banner2.png" className="banner2" loading="lazy" />
         </div>
 
         <div className="content-index relative">
@@ -58,7 +60,7 @@ const PrincipalComponent = () => {
               className="group relative cursor-pointer overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] w-full md:w-1/2"
             >
               <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl" />
-              <Image
+              <ImageWithFallback
                 src={"/dual_products_banners/boton_pc_gamer.png"}
                 alt="Boton PC Gamer"
                 width={850}
@@ -79,7 +81,7 @@ const PrincipalComponent = () => {
               className="group relative cursor-pointer overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] w-full md:w-1/2"
             >
               <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl" />
-              <Image
+              <ImageWithFallback
                 src={"/dual_products_banners/boton_ws.png"}
                 alt="Boton WS"
                 width={850}

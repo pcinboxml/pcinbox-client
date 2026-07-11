@@ -1,5 +1,6 @@
 "use client";
 
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./navbar.css";
 import {
   MdArrowDropDown,
@@ -166,7 +167,7 @@ const Navbar = () => {
       </div>
       <div className="container-header container flex w-full justify-center p-2 items-center">
         <div className="logo" onClick={() => onRouterLink("/principal")}>
-          <img src="/logo.png" loading="lazy" />
+          <ImgWithFallback src="/logo.png" loading="lazy" />
         </div>
         <div className="search">
           {isFocusedSearch && (
@@ -392,7 +393,7 @@ const Navbar = () => {
                     ) : (
                       <div className="container-mi-cuenta">
                         <div className="containerImageUser">
-                          <img
+                          <ImgWithFallback
                             src={
                               rutaImgPerfil == "" ? "/user.jpeg" : rutaImgPerfil
                             }
@@ -508,7 +509,7 @@ const Navbar = () => {
                             dataFavorites.length > 0 &&
                             dataFavorites.slice(0, 3).map((item, index) => {
                               return (
-                                <img
+                                <ImgWithFallback
                                   key={index}
                                   src={item.image_url[0]}
                                   width={50}

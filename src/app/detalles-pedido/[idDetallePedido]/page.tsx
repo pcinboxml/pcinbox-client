@@ -30,6 +30,7 @@ import {
   getCancelRefundMessage,
 } from "../../utils/historyPaymentMessages";
 import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const DetallesPedido = () => {
   const { formatCurrency, onRouterLink } = useService();
@@ -307,7 +308,7 @@ const DetallesPedido = () => {
                 >
                   <div className={styles.productRow}>
                     <div className={styles.productImageWrap}>
-                      <img
+                      <ImgWithFallback
                         src={
                           product.products?.image_url?.length > 0
                             ? product.products.image_url[0]

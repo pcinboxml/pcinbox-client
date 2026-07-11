@@ -5,6 +5,7 @@ import PasswordStrengthBar from "../components/password-strength-bar/PasswordStr
 import { FcGoogle } from "react-icons/fc";
 import { Eye, EyeClosed } from "lucide-react";
 import { MdAutorenew } from "react-icons/md";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const Register = () => {
   const {
@@ -29,7 +30,7 @@ const Register = () => {
       }}
     >
       <div className={`w-[50%] ${styles.containerImg}`}>
-        <img
+        <ImgWithFallback
           className={styles.img}
           src="/pc_gamer.jpeg"
           alt=""

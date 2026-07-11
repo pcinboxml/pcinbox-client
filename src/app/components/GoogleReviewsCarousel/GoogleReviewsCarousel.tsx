@@ -2,6 +2,7 @@
 
 import { GoogleReviewItem } from "@/app/interfaces/googleReviews.interface";
 import React, { useRef, useEffect, useState } from "react";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 // ─── Star Component ───────────────────────────────────────────────────────────
 
@@ -39,7 +40,7 @@ const ReviewCard = ({ review }: { review: GoogleReviewItem }) => {
         >
           {imgSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <ImgWithFallback
               src={imgSrc}
               className="w-full h-full object-cover absolute inset-0 z-10"
               alt={review.author_name}

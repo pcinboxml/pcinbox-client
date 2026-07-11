@@ -1,5 +1,6 @@
 "use client";
 
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { Alert } from "@mui/material";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import Table from "../components/table/Table";
@@ -104,7 +105,7 @@ const Ordenes = () => {
                           className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg bg-gray-50 mt-3"
                         >
                           {(product as any).image_url ? (
-                            <img
+                            <ImgWithFallback
                               src={(product as any).image_url[0]}
                               loading="lazy"
                               alt={"Imagen"}
@@ -120,7 +121,7 @@ const Ordenes = () => {
                               }}
                             />
                           ) : (
-                            <img
+                            <ImgWithFallback
                               src={(product as any).imageUrl[0]}
                               alt={"Imagen"}
                               loading="lazy"

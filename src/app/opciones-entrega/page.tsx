@@ -34,6 +34,7 @@ import {
 } from "../utils/techsmartGabineteShipping";
 import { TECHSMART_PROVIDER_ID } from "../utils/checkoutProviders";
 import style from "./opciones-entrega.module.css";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -333,7 +334,7 @@ const OpcionesEntrega = () => {
                       borderTopRightRadius: "10px",
                     }}
                   >
-                    <img
+                    <ImgWithFallback
                       src="/logo_blanco_pcinbox.png"
                       width={70}
                       height={70}
@@ -422,7 +423,7 @@ const OpcionesEntrega = () => {
                         totalPrice > 1000 &&
                         dataUserAddress ? (
                           <>
-                            <img
+                            <ImgWithFallback
                               src="/compra_segura_gris.png"
                               width="150"
                               height="150"
@@ -568,7 +569,7 @@ const OpcionesEntrega = () => {
                                           htmlFor={`envio-pe-${groupKey}`}
                                         >
                                           <div className="w-full flex items-center">
-                                            <img
+                                            <ImgWithFallback
                                               src="/paqueteexpress.png"
                                               style={{
                                                 width: "50px",
@@ -742,7 +743,7 @@ const OpcionesEntrega = () => {
                                             htmlFor={`envio-e-${groupKey}`}
                                           >
                                             <div className="w-full flex items-center">
-                                              <img
+                                              <ImgWithFallback
                                                 src="/estafeta.png"
                                                 style={{
                                                   width: "50px",

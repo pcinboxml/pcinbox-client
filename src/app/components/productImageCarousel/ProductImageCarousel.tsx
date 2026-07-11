@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { MouseEvent, ReactNode } from "react";
 import { Carousel } from "react-responsive-carousel";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -89,7 +89,7 @@ const ProductImageCarousel = ({
             key={`${img}-${index}`}
             className={slideClassName ?? styles.slide}
           >
-            <Image
+            <ImageWithFallback
               src={`${img}?${imageTransform}`}
               alt="producto"
               width={imageWidth}
@@ -102,8 +102,15 @@ const ProductImageCarousel = ({
         ))
       : [
           emptyFallback ?? (
-            <div key="no-img" className={styles.emptyState}>
-              Sin imágenes
+            <div key="no-img" className={slideClassName ?? styles.slide}>
+              <ImageWithFallback
+                src="/imagen-no-encontrada.png"
+                alt="Sin imágenes"
+                width={imageWidth}
+                height={imageHeight}
+                className={imageClassName}
+                sizes={imageSizes}
+              />
             </div>
           ),
         ];

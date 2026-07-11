@@ -11,6 +11,7 @@ import BranchSelector from "../components/branchSelector/BranchSelector";
 import { useTheContext } from "../services/globalContext";
 import styles from "./reviews.module.css";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const Reviews = () => {
   const {
@@ -53,7 +54,7 @@ const Reviews = () => {
           </span>
 
           <div className={styles.productCardBody}>
-            <img
+            <ImgWithFallback
               src={
                 dataProduct?.imageUrl &&
                 Array.isArray(dataProduct?.imageUrl) &&

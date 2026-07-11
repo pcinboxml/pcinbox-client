@@ -5,6 +5,7 @@ import { useEffect, useState, type SyntheticEvent } from "react";
 import useWriteReview from "./useWriteReview";
 import { MdAutorenew } from "react-icons/md";
 import styles from "./write-review.module.css";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const WriteReview = () => {
   const { setDataAddReview, handleAddReview, loadingAddReview, dataAddReview } =
@@ -48,7 +49,7 @@ const WriteReview = () => {
 
       {/* Imagen + descripción del producto */}
       <div className={styles.productPreview}>
-        <img
+        <ImgWithFallback
           src={image_url}
           alt=""
           width={200}

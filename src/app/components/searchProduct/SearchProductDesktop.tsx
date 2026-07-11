@@ -1,0 +1,95 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Search, X } from "lucide-react";
+import AdvancedSearchOverlay from "../advancedSearchOverlay/AdvancedSearchOverlay";
+import { usePathname, useSearchParams } from "next/navigation";
+import { getSearchDraft, clearSearchDraft } from "@/app/utils/searchStorage";
+
+interface SearchProductProps {
+  setIsFocusedSearch: (focused: boolean) => void;
+}
+
+const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
+  const [isOverlayOpen, setIsOverlayOpen] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const fromUrl = pathname.startsWith("/result-search-category")
+      ? searchParams.get("name") || ""
+      : "";
+    const draft = fromUrl || getSearchDraft();
+    if (draft) {
+      setInputValue(draft);
+    }
+  }, [pathname, searchParams]);
+
+  const openSearch = () => {
+    setIsOverlayOpen(true);
+    setIsFocusedSearch(true);
+  };
+
+  const closeSearch = () => {
+    setIsOverlayOpen(false);
+    setIsFocusedSearch(false);
+  };
+
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setInputValue("");
+    clearSearchDraft();
+  };
+
+  return (
+    <>
+      <div className="flex w-full relative items-center" style={{ zIndex: 21 }}>
+        <div 
+          className="flex flex-1 relative items-center bg-white border border-gray-300 rounded px-3 cursor-text hover:border-gray-400 transition-colors"
+          onClick={openSearch}
+          style={{ height: "40px" }}
+        >
+          <Search size={20} color="#888" className="mr-2 flex-shrink-0" />
+          <input
+            type="text"
+            className="flex-1 bg-transparent border-none outline-none text-[15px] h-full w-full"
+            placeholder="Buscar producto, marca o código..."
+            value={inputValue}
+            readOnly
+            style={{ cursor: "text", paddingRight: "8px" }}
+          />
+          {inputValue && (
+            <button 
+              onClick={handleClear} 
+              className="flex items-center justify-center text-gray-500 hover:text-gray-800 ml-1 p-1 rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+        
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openSearch();
+          }}
+          className="ml-2 px-4 py-2 bg-[#BB3D4B] text-white rounded transition-colors shadow-sm hover:bg-[#a0323e]"
+          style={{ height: "40px", whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center" }}
+        >
+          Buscar
+        </button>
+      </div>
+
+      {isOverlayOpen && (
+        <AdvancedSearchOverlay 
+          initialValue={inputValue} 
+          onClose={closeSearch} 
+        />
+      )}
+    </>
+  );
+};
+
+export default SearchProductDesktop;

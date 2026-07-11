@@ -18,6 +18,7 @@ import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import { canViewOrderDetails, shouldShowShipmentTracking } from "../utils/orderDetailHelpers";
 import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 function HistoryPaginationBar({
   count,
@@ -176,7 +177,7 @@ const HistoryShop = () => {
                 className={style.item}
                 key={`${historyCompra.idOrder}-${indexD}`}
               >
-                <img
+                <ImgWithFallback
                   src={imageSrc}
                   alt={d?.name || "Producto"}
                   className={style.itemImage}

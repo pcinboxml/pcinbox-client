@@ -1,5 +1,6 @@
 "use client";
 
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { Rating } from "@mui/material";
 import "./footer.css";
 
@@ -33,15 +34,15 @@ const Footer = () => {
           </span>
           <div className="iconos-formas-de-pago">
             <div>
-              <img src="/spei.png" loading="lazy" />
-              <img src="/bbva.png" loading="lazy" />
+              <ImgWithFallback src="/spei.png" loading="lazy" />
+              <ImgWithFallback src="/bbva.png" loading="lazy" />
             </div>
             <div>
-              <img src="/mastercard.png" loading="lazy" />
-              <img src="/visa.png" loading="lazy" />
+              <ImgWithFallback src="/mastercard.png" loading="lazy" />
+              <ImgWithFallback src="/visa.png" loading="lazy" />
             </div>
             <div className="flex">
-              <img
+              <ImgWithFallback
                 src="/mercadopago.jpg"
                 alt=""
                 width="250"
@@ -50,8 +51,8 @@ const Footer = () => {
               />
             </div>
             <div className="flex">
-              <img src="/openpay.png" />
-              <img
+              <ImgWithFallback src="/openpay.png" />
+              <ImgWithFallback
                 width="250"
                 height="250"
                 src="/compra_segura_blanco.jpg"
@@ -74,9 +75,9 @@ const Footer = () => {
             Envíos
           </span>
           <div className="iconos-envios">
-            <img src="/estafeta.png" />
-            <img src="/paqueteexpress.png" />
-            {/* <img src="/dhl.png" /> */}
+            <ImgWithFallback src="/estafeta.png" />
+            <ImgWithFallback src="/paqueteexpress.png" />
+            {/* <ImgWithFallback src="/dhl.png" /> */}
           </div>
         </div>
 
@@ -84,7 +85,7 @@ const Footer = () => {
           <span className="block text-center">Siguenos</span>
 
           <div className="iconos-redes">
-            <img src="/google.jpg" alt="" loading="lazy" />
+            <ImgWithFallback src="/google.jpg" alt="" loading="lazy" />
             <span
               style={{
                 color: "#646464",
@@ -121,16 +122,16 @@ const Footer = () => {
               className="cursor-pointer"
               href="https://www.facebook.com/pcinboxbajio?locale=es_LA"
             >
-              <img src="/facebook.png" loading="lazy" />
+              <ImgWithFallback src="/facebook.png" loading="lazy" />
             </a>
             <a href="https://www.youtube.com/@pcinboxmx" target="_blank">
-              <img src="/youtube.png" loading="lazy" />
+              <ImgWithFallback src="/youtube.png" loading="lazy" />
             </a>
             <a href="https://www.instagram.com/pcinbox_bajio/" target="_blank">
-              <img src="/instagram.png" loading="lazy" />
+              <ImgWithFallback src="/instagram.png" loading="lazy" />
             </a>
             <a href="https://www.tiktok.com/@pcinbox" target="_blank">
-              <img src="/tiktok.png" loading="lazy" />
+              <ImgWithFallback src="/tiktok.png" loading="lazy" />
             </a>
           </div>
         </div>

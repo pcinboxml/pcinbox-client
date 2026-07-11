@@ -16,6 +16,7 @@ import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
 import { Carousel } from "react-responsive-carousel";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 interface ProductPageProps {
   params: Promise<{ identifier: string }>;
@@ -349,7 +350,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               {product.image_url && product.image_url.length > 0
                 ? product.image_url.map((img: string, i: number) => (
                   <div key={i}>
-                    <img
+                    <ImgWithFallback
                       src={img}
                       style={{
                         objectFit: "contain",
@@ -360,7 +361,20 @@ export default function ProductPage({ params }: ProductPageProps) {
                     />
                   </div>
                 ))
-                : [<div key="no-img">Sin imágenes</div>]}
+                : [
+                  <div key="no-img">
+                    <ImgWithFallback
+                      src="/imagen-no-encontrada.png"
+                      alt="Sin imágenes"
+                      style={{
+                        objectFit: "contain",
+                        height: "150px",
+                        marginTop: "12px",
+                      }}
+                      loading="lazy"
+                    />
+                  </div>
+                ]}
             </Carousel>
           </div>
         </div>
@@ -375,7 +389,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             <Carousel showIndicators showThumbs={false} showStatus={false}>
               {(product?.image_url || product?.imageUrl)?.map((img: string, i: number) => (
                 <div key={i}>
-                  <img
+                  <ImgWithFallback
                     src={img}
                     style={{ objectFit: "contain", height: "150px" }}
                   />

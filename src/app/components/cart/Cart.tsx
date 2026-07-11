@@ -1,5 +1,6 @@
 "use client";
 
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./cart.css";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import ProductI from "@/app/interfaces/products/product.interface";
@@ -26,10 +27,10 @@ import {
   syncCheckoutFromProducts,
 } from "@/app/utils/checkoutStorage";
 import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 
 export const Cart = () => {
-  return <img src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
+  return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
 };
 
 export const ModalCart = ({
@@ -334,7 +335,7 @@ export const ModalCart = ({
                     aria-disabled={unavailable}
                   >
                     {imageSrc ? (
-                      <Image
+                      <ImageWithFallback
                         src={imageSrc}
                         loading="lazy"
                         alt={product.name || "Producto"}

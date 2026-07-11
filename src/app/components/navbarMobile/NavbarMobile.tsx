@@ -1,5 +1,6 @@
 "use client";
 
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./../navbar/navbar.css";
 import "./navbarResponsive.css";
 import {
@@ -32,7 +33,7 @@ import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 
 const NavbarResponsive = () => {
   const {
@@ -189,7 +190,7 @@ const NavbarResponsive = () => {
         </div>
         <div className="container-header container flex w-full justify-center p-2 items-center">
           <div className="logo" onClick={() => onRouterLink("/principal")}>
-            <img src="/logo.png" loading="lazy" />
+            <ImgWithFallback src="/logo.png" loading="lazy" />
           </div>
           <div className="search">
             {isFocusedSearch && (
@@ -395,7 +396,7 @@ const NavbarResponsive = () => {
                       ) : (
                         <div className="container-mi-cuenta">
                           <div className="containerImageUser">
-                            <Image
+                            <ImageWithFallback
                               alt="Foto de perfil"
                               width={120}
                               height={120}
@@ -499,7 +500,7 @@ const NavbarResponsive = () => {
                         >
                           {/* <div className="w-full flex justify-center flex-wrap mb-3 mt-3">
                             {dataFavorites.slice(0, 3).map((item, index) => (
-                              <img
+                              <ImgWithFallback
                                 key={index}
                                 src={item.image_url[0]}
                                 width={50}
@@ -635,7 +636,7 @@ const NavbarResponsive = () => {
             className="mobile-logo"
             onClick={() => onRouterLink("/principal")}
           >
-            <img src="/logo.png" loading="lazy" alt="PCINBOX" />
+            <ImgWithFallback src="/logo.png" loading="lazy" alt="PCINBOX" />
           </div>
 
           <div className="mobile-actions">
@@ -677,7 +678,7 @@ const NavbarResponsive = () => {
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             {/* Drawer Header */}
             <div className="drawer-header">
-              <img src="/logo.png" alt="PCINBOX" className="drawer-logo" />
+              <ImgWithFallback src="/logo.png" alt="PCINBOX" className="drawer-logo" />
               <button className="drawer-close" onClick={closeMobileMenu}>
                 <MdClose size={24} />
               </button>
@@ -688,7 +689,7 @@ const NavbarResponsive = () => {
               <div className="drawer-content">
                 {hasToken && (
                   <div className="drawer-user-card">
-                    <img
+                    <ImgWithFallback
                       src={rutaImgPerfil === "" ? "/user.jpeg" : rutaImgPerfil}
                       alt="perfil"
                       className="drawer-user-avatar"

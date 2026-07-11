@@ -3,6 +3,7 @@
 import { useMemo, useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const useOrdenes = () => {
   const { formatCurrency } = useService();
@@ -63,7 +64,7 @@ const useOrdenes = () => {
         if (params.value) {
           return (
             <div className="flex justify-center items-center min-h-[100%] p-1">
-              <img
+              <ImgWithFallback
                 src={params.value}
                 alt="User"
                 width={50}

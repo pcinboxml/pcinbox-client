@@ -10,6 +10,7 @@ import {
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const steps = [
   { label: "Confirma tus productos" },
@@ -57,7 +58,7 @@ const StepIconComponent = ({
       }}
     >
       {/* Aquí va tu icono personalizado */}
-      <img
+      <ImgWithFallback
         src="/caja_blanca_pcinbox.png"
         alt="step"
         width={18}

@@ -10,6 +10,7 @@ import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useCheckoutSession from "../hooks/useCheckoutSession";
 import styles from "./pay-end.module.css";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 function DetailRow({
   label,
@@ -99,7 +100,7 @@ const PayEnd = () => {
                 borderTopRightRadius: "10px",
               }}
             >
-              <img
+              <ImgWithFallback
                 src="/logo_blanco_pcinbox.png"
                 width={70}
                 height={70}

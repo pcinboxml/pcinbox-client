@@ -6,7 +6,8 @@ import {
   MdShoppingCart,
   MdStar,
 } from "react-icons/md";
-import { LayoutGrid, Rows, Trash2 } from "lucide-react";
+import { LayoutGrid, Rows, Trash2, Share2 } from "lucide-react";
+import { getShareProductUrl } from "../lib/getSiteUrl";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
 import useFavorites from "../services/useFavorites";
@@ -89,7 +90,7 @@ const Favorites = () => {
   } = useFavorites();
   const { confirmRemoveFavorite } = useConfirmRemoveFavorite();
   const { dataFavorites, setDataModal } = useTheContext();
-  const { formatCurrency, onRouterLink } = useService();
+  const { formatCurrency, onRouterLink, handleShare } = useService();
 
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("rectangular");
   const [searchText, setSearchText] = useState("");
@@ -225,6 +226,40 @@ const Favorites = () => {
       )}
     </button>
   );
+
+  const renderShareHeaderBtn = (favorite: FavoritesI) => {
+    const product = favorite.products;
+    if (!product) return null;
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleShare(
+            getShareProductUrl(product.idProduct),
+            product.name,
+          );
+        }}
+        aria-label="Compartir"
+        title="Compartir"
+        className="
+          group relative flex h-9 w-9 items-center justify-center
+          rounded-[8px] border-none backdrop-blur-sm
+          bg-slate-900/55 text-yellow-400
+          shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
+          transition-all duration-200
+          hover:bg-blue-800/75 hover:text-white
+          active:scale-95
+        "
+      >
+        <Share2
+          size={16}
+          className="transition-transform duration-150 group-active:scale-90"
+          strokeWidth={1.75}
+        />
+      </button>
+    );
+  };
 
   const renderRatingBlock = (product: ProductI) => {
     const reviews = product.reviews ?? [];
@@ -434,7 +469,10 @@ const Favorites = () => {
     return (
       <div key={favorite.idFavorite} className={styles.productSquareCard}>
         <div className={styles.squareMedia}>
-          <div className={styles.squareCardHeader}>{renderDeleteHeaderBtn(favorite)}</div>
+          <div className={styles.squareCardHeader} style={{ display: "flex", gap: "8px" }}>
+            {renderShareHeaderBtn(favorite)}
+            {renderDeleteHeaderBtn(favorite)}
+          </div>
           <div className={styles.squareCarouselWrapper}>
             <ProductImageCarousel
               images={images}
@@ -525,7 +563,8 @@ const Favorites = () => {
 
     return (
       <div key={favorite.idFavorite} className={styles.productCard}>
-        <div className="flex justify-end" style={{ marginLeft: "auto" }}>
+        <div className="flex justify-end" style={{ marginLeft: "auto", gap: "8px" }}>
+          {renderShareHeaderBtn(favorite)}
           {renderDeleteHeaderBtn(favorite)}
         </div>
 

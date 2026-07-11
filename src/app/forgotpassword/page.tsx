@@ -2,6 +2,7 @@
 
 import styles from "./forgotpassword.module.css";
 import useForgotPassword from "./useForgotPassword";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const ForgotPassword = () => {
   const { emailR, handleInputChange, loading, handleClick, handleKeyup } =
@@ -18,7 +19,7 @@ const ForgotPassword = () => {
               </div>
               <div className={styles.card}>
                 <div className={styles.containerimg}>
-                  <img
+                  <ImgWithFallback
                     alt=""
                     width="30"
                     loading="lazy"

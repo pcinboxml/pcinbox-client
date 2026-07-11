@@ -4,7 +4,7 @@ import "./carousel.css";
 import { useEffect, useRef, useState } from "react";
 import useCarousel from "./useCarousel";
 import CarouselMarcas from "../carouselMarcas/CarouselMarcas";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import CarouselPlataforma from "../carouselPlataformas/CarouselPlataformas";
 import { appendImageKitTransform } from "@/app/lib/imageKit";
 
@@ -79,7 +79,7 @@ const Carousel = ({ banners }: { banners: string[] }) => {
               return (
                 <div className="slide" key={index}>
                   {shouldLoad ? (
-                    <Image
+                    <ImageWithFallback
                       src={appendImageKitTransform(
                         src,
                         "w-1200,q-75,f-auto",

@@ -8,11 +8,12 @@ import useCard from "./useCard";
 import { Carousel } from "react-responsive-carousel";
 import { Box, Tooltip, styled, useMediaQuery } from "@mui/material";
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { getTopFeatures } from "./featureIcons";
 import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
 import BranchSelector from "../branchSelector/BranchSelector";
 import { useTheContext } from "@/app/services/globalContext";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -71,7 +72,7 @@ const Card = ({ product }: { product: ProductI }) => {
           {product.imageUrl && product.imageUrl.length > 0
             ? product.imageUrl.map((img: string, i: number) => (
                 <div key={i}>
-                  <Image
+                  <ImageWithFallback
                     src={`${img}?tr=w-600,q-70,f-auto`}
                     alt="producto"
                     width={150}
@@ -85,7 +86,7 @@ const Card = ({ product }: { product: ProductI }) => {
                     sizes="(max-width: 768px) 100vw, 50vw"
                     priority={i === 0}
                   />
-                  {/* <img
+                  {/* <ImgWithFallback
                     src={img}
                     loading="lazy"
                     style={{
@@ -96,7 +97,20 @@ const Card = ({ product }: { product: ProductI }) => {
                   /> */}
                 </div>
               ))
-            : [<div key="no-img">Sin imágenes</div>]}
+            : [
+                <div key="no-img">
+                  <ImgWithFallback
+                    src="/imagen-no-encontrada.png"
+                    alt="Sin imágenes"
+                    style={{
+                      objectFit: "contain",
+                      height: "150px",
+                      width: "150px",
+                      marginTop: "12px",
+                    }}
+                  />
+                </div>
+              ]}
         </Carousel>
         {/* </div> */}
       </div>
@@ -267,7 +281,7 @@ const Card = ({ product }: { product: ProductI }) => {
               const features = getTopFeatures(parsed, 3);
               return features.map((feat, i) => (
                 <div key={i} className="feat-row">
-                  <Image
+                  <ImageWithFallback
                     src={feat.icon}
                     alt="Imagen de caracteristica"
                     width={18}

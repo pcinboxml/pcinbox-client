@@ -5,6 +5,7 @@ import useService from "@/app/services/useService";
 import { Alert } from "@mui/material";
 import { CheckCircle, Circle, X } from "lucide-react";
 import { MdAutorenew } from "react-icons/md";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 interface Step {
   id: string;
@@ -47,7 +48,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
       return (
         <div className="p-4 bg-white shadow rounded my-5" key={index}>
           <div className="flex gap-4 mb-6  items-center p-3">
-            <img
+            <ImgWithFallback
               src={p.image_url[0]}
               alt={p.name}
               className="w-[150px] h-20 rounded object-cover"

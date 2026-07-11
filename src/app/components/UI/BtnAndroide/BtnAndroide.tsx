@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./brnAndroide.module.css";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const WHATSAPP_URL = "https://wa.me/message/W345O6QEZDJEP1?src=qr";
 
@@ -25,7 +26,7 @@ const BtnAndroide = () => {
         className={styles.btnAndroide}
       >
         <span className={styles.imageClip}>
-          <img
+          <ImgWithFallback
             src="/androide.gif"
             alt=""
             className={styles.image}

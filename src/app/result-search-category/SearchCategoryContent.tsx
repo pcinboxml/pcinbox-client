@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./result-search-category.module.css";
-import Image from "next/image";
+import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import useProveedores from "../services/proveedores/useProveedores";
@@ -16,7 +16,7 @@ import {
 } from "react-icons/md";
 
 import useResultSearchCategory from "./useResultSearchCategory";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
@@ -25,8 +25,10 @@ import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTool
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 import { Heart, Share2, LayoutGrid, Rows } from "lucide-react";
 import { getShareProductUrl } from "../lib/getSiteUrl";
+import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
+
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -149,7 +151,7 @@ const SearchCategoryContent = () => {
     try {
       setLoadingData(true);
       const resp = await requestPostProveedor(
-        { idProduct: idProduct, name: name?.trim(), categoryId },
+        { idProduct: idProduct, name: name ? normalizeSearchTerm(name) : undefined, categoryId },
         "/getProductByCategoryIdAndIdProduct",
       );
       setLoadingData(false);
@@ -691,7 +693,7 @@ const SearchCategoryContent = () => {
                 {/* Glow decorativo */}
                 {/* <div className="absolute inset-0 bg-white/5 pointer-events-none" /> */}
 
-                <Image
+                <ImageWithFallback
                   src={findImg?.pathImg}
                   width={1920}
                   height={470}
@@ -739,22 +741,30 @@ const SearchCategoryContent = () => {
                 <span className={styles.sidebarTitle}>Marcas</span>
                 <ul className={styles.marcaList}>
                   {marcas &&
-                    availableMarcas.map((m: any, indexMarca: number) => (
+                    availableMarcas
+                      .filter((m: any) => m && m.idMarca != null && !isNaN(m.idMarca))
+                      .map((m: any, indexMarca: number) => (
                       <li key={indexMarca}>
                         <label
                           htmlFor={`marca${m.idMarca}`}
                           className={styles.marcaLabel}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setMarca(Number(marca) === m.idMarca ? 0 : m.idMarca);
+                          }}
+                          style={{ display: "flex", alignItems: "center", cursor: "pointer", width: "100%", padding: "6px 0" }}
                         >
                           <input
                             type="radio"
                             id={`marca${m.idMarca}`}
                             name="marca"
-                            value={m.idMarca}
+                            value={m.idMarca ?? ""}
                             checked={Number(marca) === m.idMarca}
-                            onChange={handleOnSelectMarca}
+                            onChange={() => {}}
+                            style={{ cursor: "pointer", pointerEvents: "none" }}
                           />
-                          <span style={{ margin: "0 4px" }}>{m.name}</span>
-                          <span style={{ margin: "0 4px" }}>
+                          <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{m.name}</span>
+                          <span style={{ margin: "0 4px", userSelect: "none" }}>
                             {`(${Number(
                               dataCopy.filter(
                                 (item: any) => item.marcaId == m.idMarca,
@@ -794,6 +804,12 @@ const SearchCategoryContent = () => {
                               <label
                                 htmlFor={`tipo-memoria-${tipoMemoria.toLowerCase()}`}
                                 className={styles.marcaLabel}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  if (lengthBrand === 0) return;
+                                  setProcessorTipoMemoria(processorTipoMemoria === tipoMemoria ? null : tipoMemoria);
+                                }}
+                                style={{ display: "flex", alignItems: "center", cursor: lengthBrand === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthBrand === 0 ? 0.5 : 1 }}
                               >
                                 <input
                                   type="radio"
@@ -802,12 +818,13 @@ const SearchCategoryContent = () => {
                                   checked={processorTipoMemoria === tipoMemoria}
                                   disabled={lengthBrand === 0}
                                   value={tipoMemoria === "DDR4" ? 1 : 2}
-                                  onChange={handleOnSelectTipoMemoria}
+                                  onChange={() => {}}
+                                  style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />
-                                <span style={{ margin: "0 4px" }}>
+                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
                                   {tipoMemoria}
                                 </span>
-                                <span style={{ margin: "0 4px" }}>
+                                <span style={{ margin: "0 4px", userSelect: "none" }}>
                                   {`(${Number(lengthBrand).toLocaleString()})`}
                                 </span>
                               </label>
@@ -846,6 +863,12 @@ const SearchCategoryContent = () => {
                               <label
                                 htmlFor={`marca-procesador-madre-${brand.toLowerCase()}`}
                                 className={styles.marcaLabel}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  if (lengthBrand === 0) return;
+                                  setProcessorBrand(processorBrand === brand ? null : brand);
+                                }}
+                                style={{ display: "flex", alignItems: "center", cursor: lengthBrand === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthBrand === 0 ? 0.5 : 1 }}
                               >
                                 <input
                                   type="radio"
@@ -854,10 +877,11 @@ const SearchCategoryContent = () => {
                                   checked={processorBrand === brand}
                                   disabled={lengthBrand === 0}
                                   value={brand === "INTEL" ? 1 : 2}
-                                  onChange={handleOnSelectMarcaProcesadorMadre}
+                                  onChange={() => {}}
+                                  style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />
-                                <span style={{ margin: "0 4px" }}>{brand}</span>
-                                <span style={{ margin: "0 4px" }}>
+                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{brand}</span>
+                                <span style={{ margin: "0 4px", userSelect: "none" }}>
                                   {`(${Number(lengthBrand).toLocaleString()})`}
                                 </span>
                               </label>
@@ -898,24 +922,31 @@ const SearchCategoryContent = () => {
                           return (
                             <li key={socketProcesador}>
                               <label
-                                htmlFor={`socket-procesador-madre-${socketProcesador.toLowerCase()}`}
+                                htmlFor={`socket-procesador-${socketProcesador.toLowerCase()}`}
                                 className={styles.marcaLabel}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  if (lengthSocketProcesador === 0) return;
+                                  setProcessorSocketProcesador(processorSocketProcesador === socketProcesador ? null : socketProcesador);
+                                }}
+                                style={{ display: "flex", alignItems: "center", cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthSocketProcesador === 0 ? 0.5 : 1 }}
                               >
                                 <input
                                   type="radio"
-                                  id={`socket-procesador-madre-${socketProcesador.toLowerCase()}`}
+                                  id={`socket-procesador-${socketProcesador.toLowerCase()}`}
                                   name="socket-procesador"
                                   checked={
                                     processorSocketProcesador === socketProcesador
                                   }
                                   disabled={lengthSocketProcesador === 0}
                                   value={socketProcesador === "AM4" ? 1 : 2}
-                                  onChange={handleOnSelectSocketProcesador}
+                                  onChange={() => {}}
+                                  style={{ cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />
-                                <span style={{ margin: "0 4px" }}>
+                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
                                   {socketProcesador}
                                 </span>
-                                <span style={{ margin: "0 4px" }}>
+                                <span style={{ margin: "0 4px", userSelect: "none" }}>
                                   {`(${Number(lengthSocketProcesador).toLocaleString()})`}
                                 </span>
                               </label>

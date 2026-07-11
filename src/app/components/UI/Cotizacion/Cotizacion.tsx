@@ -105,7 +105,7 @@ const CotizacionPDF = ({
         {/* ── HEADER ─────────────────────────────────────────────────── */}
         <View style={styles.header} fixed>
           <View style={styles.logoWrap}>
-            <Image src="/logo.png" style={styles.logo} />
+            <ImageWithFallback src="/logo.png" style={styles.logo} />
           </View>
           <View style={styles.headerRight}>
             <Text style={styles.titleLabel}>Cotización</Text>

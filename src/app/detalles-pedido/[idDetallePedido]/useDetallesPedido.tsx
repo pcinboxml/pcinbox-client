@@ -5,6 +5,7 @@ import useService from "../../services/useService";
 import useShipmentStatusSocket from "../../hooks/useShipmentStatusSocket";
 import { applyShipmentStatusToOrderDetail } from "../../utils/shipmentStatusUpdates";
 import { useState, useEffect, useCallback } from "react";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const useDetallesPedido = () => {
   const { formatCurrency, requestPost, onRouterLink } = useService();
@@ -54,7 +55,7 @@ const useDetallesPedido = () => {
   //               {params.value && params.value.length > 0
   //                 ? params.value.map((img: string, i: number) => (
   //                     <div key={i}>
-  //                       <img
+  //                       <ImgWithFallback
   //                         src={img}
   //                         style={{
   //                           objectFit: "contain",
@@ -67,7 +68,7 @@ const useDetallesPedido = () => {
   //                   ))
   //                 : [<div key="no-img">Sin imágenes</div>]}
   //             </Carousel>
-  //             {/* <img
+  //             {/* <ImgWithFallback
   //               src={params.value[0]}
   //               alt="User"
   //               width={50}

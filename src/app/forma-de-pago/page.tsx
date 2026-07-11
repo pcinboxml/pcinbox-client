@@ -17,6 +17,7 @@ import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import style from "./forma-de-pago.module.css";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -74,7 +75,7 @@ const FormaDePago = () => {
                 borderTopRightRadius: "10px",
               }}
             >
-              <img
+              <ImgWithFallback
                 src="/logo_blanco_pcinbox.png"
                 width={70}
                 height={70}

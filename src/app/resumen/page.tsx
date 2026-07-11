@@ -25,6 +25,7 @@ import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabineteShipping";
 
 import style from "./resumen.module.css";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 
 
@@ -106,7 +107,7 @@ const Resumen = () => {
 
             >
 
-              <img
+              <ImgWithFallback
 
                 src="/logo_blanco_pcinbox.png"
 

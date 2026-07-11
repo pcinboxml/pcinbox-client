@@ -1,4 +1,6 @@
 "use client";
+
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./detailsProduct.css";
 import useDetailsProduct from "./useDetailsProducts";
 import { useEffect, useRef, useState } from "react";
@@ -264,7 +266,7 @@ const DetailsProduct = () => {
                   onMouseLeave={() => setLensVisible(false)}
                   onClick={() => setOpenModal(true)}
                 >
-                  <img
+                  <ImgWithFallback
                     src={dataProduct?.imageUrl?.[activeImgIndex] ?? null}
                     alt={dataProduct?.name}
                     className="dp-main-img"
@@ -334,7 +336,7 @@ const DetailsProduct = () => {
                         setChangeImg(img);
                       }}
                     >
-                      <img src={img} alt={`Vista ${i + 1}`} loading="lazy" />
+                      <ImgWithFallback src={img} alt={`Vista ${i + 1}`} loading="lazy" />
                     </div>
                   ))}
                 </div>
@@ -577,7 +579,7 @@ const DetailsProduct = () => {
           </button>
           <div className="dp-modal-grid">
             <div className="dp-modal-main-img">
-              <img src={changeImg} alt="Ampliada" />
+              <ImgWithFallback src={changeImg} alt="Ampliada" />
             </div>
             <div className="dp-modal-thumbs">
               {dataProduct?.imageUrl?.map((img: string, i: number) => (
@@ -586,7 +588,7 @@ const DetailsProduct = () => {
                   className={`dp-modal-thumb ${img === changeImg ? "dp-modal-thumb--active" : ""}`}
                   onClick={() => setChangeImg(img)}
                 >
-                  <img src={img} loading="lazy" alt={`Imagen ${i + 1}`} />
+                  <ImgWithFallback src={img} loading="lazy" alt={`Imagen ${i + 1}`} />
                 </div>
               ))}
             </div>

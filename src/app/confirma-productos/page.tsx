@@ -30,6 +30,7 @@ import {
 import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
 import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -189,7 +190,7 @@ const ConfirmaProducts = () => {
 
           <div className="container-tabla w-[90%] mx-auto my-3">
             <div className="header-container-tabla w-full p-2 bg-[#666666] rounded-t-lg">
-              <img
+              <ImgWithFallback
                 src="/logo_blanco_pcinbox.png"
                 width={70}
                 height={70}
@@ -208,7 +209,7 @@ const ConfirmaProducts = () => {
             {/* SUBTOTAL */}
             <div className="w-full flex justify-end items-center gap-3 py-2">
               <div className="grid grid-cols-[1fr_2fr_1fr]">
-                <img
+                <ImgWithFallback
                   src="compra_segura_gris.png"
                   width="150"
                   height="100"

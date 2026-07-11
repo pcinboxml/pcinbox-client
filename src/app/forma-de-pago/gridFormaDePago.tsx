@@ -1,6 +1,7 @@
 "use client";
 
 import { MdAccountBalance, MdCreditCard, MdStore } from "react-icons/md";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const GridFormaDePago = () => {
   const optionsPago = [
@@ -47,7 +48,7 @@ const GridFormaDePago = () => {
     //   value: "efectivo",
     //   label: "OXXO | Pay",
     //   icon: (
-    //     <img
+    //     <ImgWithFallback
     //       src="/oxxo.png"
     //       style={{
     //         objectFit: "contain",
@@ -65,7 +66,7 @@ const GridFormaDePago = () => {
       label:
         "Pagos con tarjeta de crédito a 3 y 6 meses con/sin intereses, o con saldo en cuenta.",
       icon: (
-        <img
+        <ImgWithFallback
           src="/mercadopago.jpg"
           style={{
             objectFit: "contain",
@@ -83,7 +84,7 @@ const GridFormaDePago = () => {
       label:
         " Pagos con tarjeta de crédito o débito, efectivo y transferencia (únicamente pago de contado).",
       icon: (
-        <img
+        <ImgWithFallback
           src={"openpay.png"}
           style={{
             objectFit: "contain",
