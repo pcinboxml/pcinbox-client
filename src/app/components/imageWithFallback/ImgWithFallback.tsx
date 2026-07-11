@@ -16,7 +16,7 @@ const ImgWithFallback = ({
   onError,
   ...rest
 }: ImgWithFallbackProps) => {
-  const [imgSrc, setImgSrc] = useState<string | undefined>(src);
+  const [imgSrc, setImgSrc] = useState(src);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
