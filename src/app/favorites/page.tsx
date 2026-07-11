@@ -236,8 +236,7 @@ const Favorites = () => {
         onClick={(e) => {
           e.stopPropagation();
           handleShare(
-            getShareProductUrl(product.idProduct),
-            product.name,
+            getShareProductUrl(product.idProduct)
           );
         }}
         aria-label="Compartir"
