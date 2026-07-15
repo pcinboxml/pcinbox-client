@@ -12,7 +12,7 @@ const getBranchDisplayName = (branch: any) => {
   const { name, providerId } = branch.branches;
 
   if (providerId === 3) {
-    if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
+    if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
       switch (name) {
         case "gdl":
           return "PCinBOX-GDL";

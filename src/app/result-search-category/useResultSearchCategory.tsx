@@ -11,7 +11,7 @@ import useAddToCart from "../hooks/useAddToCart";
 const ITEMS_PER_PAGE = 20;
 
 const useResultSearchCategory = () => {
-  const ENV = process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "local" : "prod";
+  const ENV = (process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa") ? "local" : "prod";
 
   const [loadingAddProductCar, setLoadingAddProductCar] = useState<
     Record<any, boolean>

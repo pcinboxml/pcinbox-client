@@ -103,7 +103,7 @@ const GridBranchSelector = () => {
   };
 
   const branchesDico: { idStore: number; name: string }[] =
-    process.env.NEXT_PUBLIC_NODE_ENV === "local"
+    (process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")
       ? [
           {
             idStore: 4,

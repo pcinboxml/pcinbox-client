@@ -2,6 +2,9 @@ export function getSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
     return "http://localhost:3000";
   }
+  if (process.env.NEXT_PUBLIC_NODE_ENV === "qa") {
+    return "https://client-qa.pcinbox.com.mx";
+  }
 
   return "https://www.pcinbox.com.mx";
 }

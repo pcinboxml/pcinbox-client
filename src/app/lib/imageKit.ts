@@ -11,7 +11,7 @@ export function appendImageKitTransform(
 
 export function getPrincipalBannerUrls(): string[] {
   const env =
-    process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "local" : "prod";
+    (process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa") ? "local" : "prod";
   return [1, 2, 3, 4, 5].map(
     (n) =>
       `https://ik.imagekit.io/pcinboxkit/${env}/carrusel-principal/banner_prin_0${n}.png`,

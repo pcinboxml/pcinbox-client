@@ -127,7 +127,7 @@ const GridConfirmaProductos = ({
                 if (Array.isArray(params.value)) {
                   sucursalesValidas = params.value.filter((branch: any) => {
                     if (branch?.branches?.providerId === 3) {
-                      if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
+                      if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
                         return ["Arboledas", "dicoags2", "gdl"].includes(
                           branch?.branches?.name,
                         );
@@ -181,7 +181,7 @@ const GridConfirmaProductos = ({
                         disabled={sucursal.stock === 0}
                       >
                         {(() => {
-                          if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
+                          if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
                             switch (sucursal.branches.name) {
                               case "gdl":
                                 return "PCinBOX-GDL";

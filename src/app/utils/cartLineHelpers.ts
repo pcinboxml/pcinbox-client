@@ -152,7 +152,7 @@ export function formatCartBranchDisplayName(
   const pid = Number(providerId);
 
   if (pid === DICOTECH_PROVIDER_ID) {
-    if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
+    if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
       switch (name) {
         case "gdl":
           return "PCinBOX-GDL";
