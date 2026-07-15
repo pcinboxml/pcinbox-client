@@ -5,9 +5,7 @@ import { verify } from "jsonwebtoken";
 import { getGoogleOAuthConfig } from "@/app/utils/googleAuth";
 import { publicEnv } from "@/app/config/env";
 
-if (process.env.NODE_ENV === "development") {
-  process.env.NEXTAUTH_URL = "http://localhost:3000";
-}
+// Removido el override manual de NEXTAUTH_URL para que respete tu .env
 
 const googleOAuth = getGoogleOAuthConfig();
 
