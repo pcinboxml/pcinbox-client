@@ -3,7 +3,8 @@
  * En desarrollo usa localhost si no hay .env.local / .env.production.
  */
 
-const IS_DEV = process.env.NODE_ENV !== "production";
+const nodeEnvLabel = process.env.NEXT_PUBLIC_NODE_ENV?.trim() || (process.env.NODE_ENV !== "production" ? "local" : "prod");
+const IS_LOCAL = nodeEnvLabel === "local";
 
 const DEV_DEFAULTS = {
   API_URL: "http://localhost:8000/api/v1",
@@ -21,66 +22,59 @@ const PROD_FALLBACKS = {
     "https://server-proveedores-a69933baa01a.herokuapp.com/api/v1",
 } as const;
 
-function readEnv(key: string): string {
-  return process.env[key]?.trim() ?? "";
-}
-
-function withDevDefault(envKey: string, devDefault: string): string {
-  const value = readEnv(envKey);
-  if (value) return value;
-  if (IS_DEV) return devDefault;
+function getEnv(value: string | undefined, devDefault: string): string {
+  if (value && value.trim()) return value.trim();
+  if (IS_LOCAL) return devDefault;
   return "";
 }
 
-function withProdFallback(
-  envKey: string,
+function getEnvWithProdFallback(
+  value: string | undefined,
   devDefault: string,
   prodFallback?: string,
 ): string {
-  const value = readEnv(envKey);
-  if (value) return value;
-  if (IS_DEV) return devDefault;
+  if (value && value.trim()) return value.trim();
+  if (IS_LOCAL) return devDefault;
   return prodFallback ?? "";
 }
 
 export const publicEnv = {
-  apiUrl: withDevDefault("NEXT_PUBLIC_API_URL", DEV_DEFAULTS.API_URL),
-  apiUrlProveedor: withProdFallback(
-    "NEXT_PUBLIC_API_URL_PROVEEDOR",
+  apiUrl: getEnv(process.env.NEXT_PUBLIC_API_URL, DEV_DEFAULTS.API_URL),
+  apiUrlProveedor: getEnvWithProdFallback(
+    process.env.NEXT_PUBLIC_API_URL_PROVEEDOR,
     DEV_DEFAULTS.API_URL_PROVEEDOR,
     PROD_FALLBACKS.API_URL_PROVEEDOR,
   ),
-  apiUrlPagos: withDevDefault(
-    "NEXT_PUBLIC_API_URL_PAGOS",
+  apiUrlPagos: getEnv(
+    process.env.NEXT_PUBLIC_API_URL_PAGOS,
     DEV_DEFAULTS.API_URL_PAGOS,
   ),
-  socketProveedor: withDevDefault(
-    "NEXT_PUBLIC_SOCKET_PROVEEDOR",
+  socketProveedor: getEnv(
+    process.env.NEXT_PUBLIC_SOCKET_PROVEEDOR,
     DEV_DEFAULTS.SOCKET_PROVEEDOR,
   ),
-  socketPagos: withDevDefault(
-    "NEXT_PUBLIC_SOCKET_PAGOS",
+  socketPagos: getEnv(
+    process.env.NEXT_PUBLIC_SOCKET_PAGOS,
     DEV_DEFAULTS.SOCKET_PAGOS,
   ),
-  socketCron: withDevDefault(
-    "NEXT_PUBLIC_SOCKET_CRON",
+  socketCron: getEnv(
+    process.env.NEXT_PUBLIC_SOCKET_CRON,
     DEV_DEFAULTS.SOCKET_CRON,
   ),
-  nodeEnvLabel: readEnv("NEXT_PUBLIC_NODE_ENV") || (IS_DEV ? DEV_DEFAULTS.NODE_ENV_LABEL : "prod"),
-  keyJwt: readEnv("NEXT_PUBLIC_KEY_JWT"),
+  nodeEnvLabel,
+  keyJwt: process.env.NEXT_PUBLIC_KEY_JWT?.trim() || "",
   googleClientId:
-    readEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID") || readEnv("GOOGLE_CLIENT_ID"),
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || process.env.GOOGLE_CLIENT_ID?.trim() || "",
   googleClientSecret:
-    readEnv("NEXT_PUBLIC_GOOGLE_CLIENT_SECRET") ||
-    readEnv("GOOGLE_CLIENT_SECRET"),
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET?.trim() ||
+    process.env.GOOGLE_CLIENT_SECRET?.trim() || "",
   nextAuthSecret:
-    readEnv("NEXTAUTH_SECRET") || readEnv("NEXT_PUBLIC_NEXTAUTH_SECRET"),
-  nextAuthUrl: IS_DEV
+    process.env.NEXTAUTH_SECRET?.trim() || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET?.trim() || "",
+  nextAuthUrl: IS_LOCAL
     ? DEV_DEFAULTS.NEXTAUTH_URL
-    :
-        readEnv("NEXTAUTH_URL") ||
-        readEnv("NEXT_PUBLIC_NEXTAUTH_URL") ||
-        "",
+    : process.env.NEXTAUTH_URL?.trim() ||
+    process.env.NEXT_PUBLIC_NEXTAUTH_URL?.trim() ||
+    "",
 };
 
 export function isGoogleOAuthConfigured(): boolean {
