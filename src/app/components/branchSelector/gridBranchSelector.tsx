@@ -27,7 +27,7 @@ const GridBranchSelector = () => {
       startBuyNow(
         {
           ...productSelected,
-          storeId: productSelected.storeId,
+          storeId: _sucursal?.idBranche ?? _sucursal?.branchId ?? _sucursal?.branches?.idBranche ?? productSelected.storeId,
         },
         quantity,
       );
