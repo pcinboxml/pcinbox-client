@@ -65,7 +65,7 @@ const GridBranchSelector = () => {
       const result = await addToCart(
         {
           ...product,
-          storeId: sucursal?.idBranche ?? product.storeId,
+          storeId: sucursal?.idBranche ?? sucursal?.branchId ?? sucursal?.branches?.idBranche ?? product.storeId,
         },
         {
           quantity,

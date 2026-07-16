@@ -45,7 +45,7 @@ const BranchSelector = ({
       .map((prodStock) => ({
         ...prodStock,
         id: prodStock.idProductStock,
-        idBranche: prodStock?.branchId,
+        idBranche: prodStock?.branches?.idBranche ?? prodStock?.branchId,
         name: prodStock.branches?.name,
         price: productSelected.price,
         stock: prodStock.stock,
