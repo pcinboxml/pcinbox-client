@@ -115,11 +115,31 @@ const useResumen = () => {
       }
 
       const payName = payload.pay?.name;
+      const cleanDataPurchase = Object.fromEntries(
+        Object.entries(payload.dataPurchase || {}).map(([key, value]: [string, any]) => [
+          key,
+          {
+            shipping_method: value.shipping_method,
+            idAddress: value.idAddress,
+            wantsInsurance: value.wantsInsurance,
+            seguroEnvio: value.seguroEnvio,
+          },
+        ])
+      );
+
+      const cleanDataProduct = (payload.dataProduct || []).map((p: any) => ({
+        idProduct: p.idProduct,
+        idProductExt: p.idProductExt,
+        quantity: p.quantity,
+        storeId: p.storeId,
+        providerId: p.providerId,
+      }));
+
       const paymentBody = {
         userId: payload.userId,
         amount: payload.amount,
-        dataPurchase: payload.dataPurchase,
-        dataProduct: payload.dataProduct,
+        dataPurchase: cleanDataPurchase,
+        dataProduct: cleanDataProduct,
         requiredFactura: payload.requiredFactura,
       };
 
