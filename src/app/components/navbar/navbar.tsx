@@ -198,7 +198,13 @@ const Navbar = () => {
                 className="absolute badge badge-car"
                 style={{ background: "#bb3d4b" }}
               >
-                {totalItems}
+                {totalItems > 9 ? (
+                  <>
+                    9<sup style={{ fontSize: "10px", marginLeft: "1px" }}>+</sup>
+                  </>
+                ) : (
+                  totalItems
+                )}
               </span>
             )}
           </div>
