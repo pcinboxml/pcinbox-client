@@ -27,9 +27,8 @@ function DetailRow({
     <div className="flex justify-between items-center py-2 border-b border-gray-200 last:border-0">
       <span className="text-sm text-gray-600">{label}</span>
       <span
-        className={`text-sm text-gray-900 ${mono ? "font-mono" : ""} ${
-          bold ? "font-bold text-base" : "font-semibold"
-        }`}
+        className={`text-sm text-gray-900 ${mono ? "font-mono" : ""} ${bold ? "font-bold text-base" : "font-semibold"
+          }`}
       >
         {value}
       </span>
@@ -79,7 +78,7 @@ const PayEnd = () => {
   }, []);
 
   return (
-    <section className={styles.section}>
+    <section className={styles.section} style={{ marginTop: "50px" }}>
       {idOrder == "" || dataOrderCash == null ? (
         <Alert severity="info">Contenido no disponible</Alert>
       ) : (
@@ -206,7 +205,7 @@ const PayEnd = () => {
                 </div>
 
                 {dataOrderCash?.payment_method?.type == "bank_transfer" ||
-                dataOrderCash?.payment_method.type === "bank_account" ? (
+                  dataOrderCash?.payment_method.type === "bank_account" ? (
                   <div className="space-y-3 mt-3">
                     <span className="text-[20px] text-black font-bold">
                       Datos Bancarios para hacer la transferencia
