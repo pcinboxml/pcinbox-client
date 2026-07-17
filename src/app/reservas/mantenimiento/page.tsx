@@ -309,7 +309,6 @@ function MaintenanceBookingPageContent() {
       type: "warning",
       showActions: true,
       confirmLabel: "Aceptar",
-      cancelLabel: "",
       onConfirm: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
       onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false }))
     });
