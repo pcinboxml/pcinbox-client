@@ -196,14 +196,16 @@ const ModalComponent = ({
 
         {showActions && (
           <div className="shrink-0 flex flex-nowrap justify-center gap-2 sm:gap-3 px-4 sm:px-5 py-4 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={confirmLoading}
-              className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
-            >
-              {cancelLabel}
-            </button>
+            {Boolean(cancelLabel) && (
+              <button
+                type="button"
+                onClick={handleClose}
+                disabled={confirmLoading}
+                className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
+              >
+                {cancelLabel}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void onConfirm?.()}

@@ -5,11 +5,11 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 5px !important;
+    gap: 12px !important;
   }
 
   .rowButtonsActions > * {
-    width: 70%;
+    width: 100%;
   }
 
   .rowButtonsActions > label {

@@ -112,10 +112,7 @@ export default function ErrorClientComponent() {
           <p className="checkout-auth-error__hint">{copy.hint}</p>
         ) : null}
         <div className="checkout-auth-error__actions">
-          <Link href="/login" className="checkout-btn checkout-btn--primary">
-            Ir a iniciar sesión
-          </Link>
-          <Link href="/principal" className="checkout-btn checkout-btn--ghost">
+          <Link href="/principal" className="checkout-btn checkout-btn--primary">
             Volver al inicio
           </Link>
         </div>

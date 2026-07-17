@@ -40,7 +40,7 @@ const PrincipalComponent = () => {
   }, [socketServer.current]);
 
   return (
-    <section className="mb-4">
+    <section className="mb-4 -mt-[50px] lg:mt-0">
       <div className="content-main">
         <div className="list-products">
           <ImgWithFallback src="/banner0.png" className="banner0" loading="lazy" />

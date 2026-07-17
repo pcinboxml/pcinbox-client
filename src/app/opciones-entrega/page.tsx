@@ -1031,16 +1031,16 @@ const OpcionesEntrega = () => {
             <Alert severity="info">No hay datos para mostrar</Alert>
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
-            <div className="w-full flex justify-end items-center  gap-5 mt-4">
+            <div className="w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border py-2 px-5 text-black rounded"
+                className="border py-2 px-5 text-black rounded w-full sm:w-auto text-center"
                 data-cy="checkout-back"
               >
                 Atrás
               </button>
               <button
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-delivery-continue"
                 disabled={!canPay}
                 onClick={async () => {

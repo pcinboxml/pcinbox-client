@@ -301,6 +301,20 @@ function MaintenanceBookingPageContent() {
     fetchAvailability();
   }, [selectedDate]);
 
+  const showErrorModal = (msg: string) => {
+    setDataModal({
+      isOpen: true,
+      title: "Atención",
+      message: msg,
+      type: "warning",
+      showActions: true,
+      confirmLabel: "Aceptar",
+      cancelLabel: "",
+      onConfirm: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
+      onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false }))
+    });
+  };
+
   // Generar y enviar mensaje por WhatsApp
   const sendWhatsAppNotification = (refCode: string, dateStr: string, timeStr: string, serviceName: string, action: "crear" | "reprogramar" | "cancelar" = "crear") => {
     const deviceStr = `${deviceType === "pc" ? "PC" : "Laptop"} (${brand}${model.trim() ? ` ${model.trim()}` : ""})`;
@@ -326,47 +340,46 @@ function MaintenanceBookingPageContent() {
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg("");
     setSuccessMsg("");
 
     if (!selectedService) {
-      setErrorMsg("Por favor, selecciona un servicio de mantenimiento.");
+      showErrorModal("Por favor, selecciona un servicio de mantenimiento.");
       return;
     }
     if (!deviceType) {
-      setErrorMsg("Por favor, selecciona si tu equipo es Laptop o PC de Escritorio.");
+      showErrorModal("Por favor, selecciona si tu equipo es Laptop o PC de Escritorio.");
       return;
     }
     if (!brand.trim()) {
-      setErrorMsg("Por favor, ingresa la marca de tu dispositivo.");
+      showErrorModal("Por favor, ingresa la marca de tu dispositivo.");
       return;
     }
     if (description.trim().length < 10) {
-      setErrorMsg("Por favor, describe la falla o síntomas en al menos 10 caracteres.");
+      showErrorModal("Por favor, describe la falla o síntomas en al menos 10 caracteres.");
       return;
     }
     if (!selectedDate) {
-      setErrorMsg("Por favor, selecciona un día para tu cita.");
+      showErrorModal("Por favor, selecciona un día para tu cita.");
       return;
     }
     if (!selectedTime) {
-      setErrorMsg("Por favor, selecciona un horario disponible.");
+      showErrorModal("Por favor, selecciona un horario disponible.");
       return;
     }
     if (!contactName.trim()) {
-      setErrorMsg("Por favor, ingresa tu nombre completo.");
+      showErrorModal("Por favor, ingresa tu nombre completo.");
       return;
     }
     if (!contactEmail.trim() || !contactEmail.includes("@")) {
-      setErrorMsg("Por favor, ingresa un correo electrónico válido.");
+      showErrorModal("Por favor, ingresa un correo electrónico válido.");
       return;
     }
     if (contactPhone.trim().length < 10) {
-      setErrorMsg("El teléfono celular debe tener al menos 10 dígitos.");
+      showErrorModal("El teléfono celular debe tener al menos 10 dígitos.");
       return;
     }
     if (!isAgreed) {
-      setErrorMsg("Debes aceptar los términos de recepción de equipos para proceder.");
+      showErrorModal("Debes aceptar los términos de recepción de equipos para proceder.");
       return;
     }
 
@@ -399,7 +412,7 @@ function MaintenanceBookingPageContent() {
         router.push(`/reservas/mantenimiento/${randomRef}`);
       }
     } catch (error: any) {
-      setErrorMsg(
+      showErrorModal(
         error?.response?.data?.message ||
           "Error al conectar con el servidor para agendar la cita.",
       );
@@ -486,20 +499,6 @@ function MaintenanceBookingPageContent() {
         </div>
 
         {/* Cajas de Alertas */}
-        {errorMsg && (
-          <div
-            className="bg-red-50 dark:bg-red-950/30 border-l-4 border-red-500 rounded-md text-red-700 dark:text-red-400 flex items-center"
-            style={{
-              marginBottom: "24px",
-              padding: "16px",
-              gap: "8px",
-              fontSize: "12px"
-            }}
-          >
-            <MdInfoOutline className="flex-shrink-0" size={18} />
-            <span className="font-medium">{errorMsg}</span>
-          </div>
-        )}
 
         {successMsg && (
           <div

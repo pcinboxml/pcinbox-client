@@ -30,11 +30,11 @@ const MisPedidos = () => {
 
   return (
     <section className={styles.section}>
-      <div className="w-[280px] border">
+      <div className={styles.sidebarWrap}>
         <SidebarMiCuenta />
       </div>
 
-      <div className="w-[80%] border p-3">
+      <div className={styles.content}>
         <span
           className="text-[#bb3d4b]"
           style={{

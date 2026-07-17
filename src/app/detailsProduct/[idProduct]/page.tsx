@@ -28,6 +28,7 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
 import { Share2 } from "lucide-react";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import ProductReviews from "./ProductReviews";
 import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 
@@ -562,6 +563,17 @@ const DetailsProduct = () => {
             )}
           </div>
         </div>
+      )}
+
+      {dataProduct && (
+        <ProductReviews 
+          reviews={dataProduct.reviews} 
+          productId={idProduct as string} 
+          productName={dataProduct.name} 
+          productImage={dataProduct.imageUrl?.[0] || ""} 
+          averageRating={dataProduct.averageRating}
+          starPercentages={dataProduct.starPercentages}
+        />
       )}
 
       {/* ── LIGHTBOX MODAL ── */}

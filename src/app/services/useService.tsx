@@ -115,7 +115,7 @@ const useService = () => {
           setDataModal({
             isOpen: true,
             message:
-              er.response?.data.message ||
+              er.response?.data?.message ||
               er?.message ||
               "Error interno del servidor",
 
@@ -175,33 +175,7 @@ const useService = () => {
           if (!isPublic && (!token || isJwtExpired(token))) {
             handleSessionExpired({ setDataModal, setHasToken });
           }
-        } else if (!options.suppressErrorModal) {
-          setDataModal({
-            isOpen: true,
-            message:
-              error?.response?.data?.message ||
-              error?.message ||
-              "Error interno del servidor",
-            title: "Error",
-
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "info",
-          });
         }
-
         throw error;
       }
     },

@@ -6,16 +6,41 @@ import useWriteReview from "./useWriteReview";
 import { MdAutorenew } from "react-icons/md";
 import styles from "./write-review.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import { useRouter } from "next/navigation";
+import { useTheContext } from "../services/globalContext";
 
 const WriteReview = () => {
+  const router = useRouter();
+  const { setDataModal } = useTheContext();
   const { setDataAddReview, handleAddReview, loadingAddReview, dataAddReview } =
     useWriteReview();
   const [fullName, setFullName] = useState<string>("");
   const [idProduct, setIdProduct] = useState("");
   const [image_url, setImageUrl] = useState<string>("");
   const [description, setDescription] = useState<string>("");
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setIsAuthenticated(false);
+      setDataModal({
+        isOpen: true,
+        type: "info",
+        title: "Sesión requerida",
+        message: "Debes iniciar sesión para escribir una opinión de un producto.",
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          router.push("/");
+        },
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          router.push("/");
+        },
+      });
+      return;
+    }
+
     const name = localStorage.getItem("name") ?? "";
     const lastname = localStorage.getItem("lastname") ?? "";
 
@@ -39,107 +64,117 @@ const WriteReview = () => {
     if (descrip) {
       setDescription(descrip);
     }
-  }, []);
+  }, [router, setDataAddReview]);
+
+  if (!isAuthenticated) {
+    return null; // O un estado de carga mientras redirige
+  }
 
   return idProduct ? (
-    <section className={styles.section}>
-      <span className={styles.pageTitle}>
-        Escribe tu opinión acerca de este producto:
-      </span>
-
-      {/* Imagen + descripción del producto */}
-      <div className={styles.productPreview}>
-        <ImgWithFallback
-          src={image_url}
-          alt=""
-          width={200}
-          height={200}
-          className={styles.productImg}
-          loading="lazy"
-        />
-        <p className={styles.productDescription}>{description}</p>
-      </div>
-
-      {/* Título de opinión + Rating */}
-      <div className={styles.titleRatingGrid}>
-        <div className="p-1">
-          <label className="text-[#808080] text-[16px]">
-            Título de tu opinión del producto:
-          </label>
-          <input
-            type="text"
-            className="form-control"
-            value={dataAddReview.title}
-            onChange={(event) =>
-              setDataAddReview((prev) => ({
-                ...prev,
-                title: event.target.value,
-              }))
-            }
-          />
+    <div className={styles.page}>
+      <div className={styles.card}>
+        <div className={styles.cardHeader}>
+          <div>
+            <h6 className={styles.headerEyebrow}>Tu opinión nos importa</h6>
+            <h1 className={styles.headerTitle}>Escribe una reseña</h1>
+          </div>
+          
+          <div className={styles.productPreview}>
+            <div className={styles.productImgWrap}>
+              <ImgWithFallback
+                src={image_url}
+                alt=""
+                width={200}
+                height={200}
+                className={styles.productImg}
+                loading="lazy"
+              />
+            </div>
+            <p className={styles.productDescription}>{description}</p>
+          </div>
         </div>
 
-        <div className={styles.ratingBlock}>
-          <label className="text-[#606060] font-bold">
-            Califica el producto de acuerdo al rango
-          </label>
-          <Rating
-            size="large"
-            sx={{ color: "#bb3d4b" }}
-            value={dataAddReview.rating}
-            onChange={(_e: SyntheticEvent, value: number | null) => {
-              if (value) {
-                setDataAddReview((prev) => ({ ...prev, rating: value }));
+        <div className={styles.cardBody}>
+          <div className={styles.ratingBlock}>
+            <label className={styles.ratingHint}>
+              Califica el producto
+            </label>
+            <Rating
+              size="large"
+              sx={{ color: "#bb3d4b" }}
+              value={dataAddReview.rating}
+              onChange={(_e: SyntheticEvent, value: number | null) => {
+                if (value) {
+                  setDataAddReview((prev) => ({ ...prev, rating: value }));
+                }
+              }}
+            />
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel}>
+              Título de tu opinión
+            </label>
+            <input
+              type="text"
+              className={styles.fieldInput}
+              value={dataAddReview.title}
+              placeholder="Ej. Excelente producto, muy recomendado"
+              onChange={(event) =>
+                setDataAddReview((prev) => ({
+                  ...prev,
+                  title: event.target.value,
+                }))
               }
-            }}
-          />
+            />
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel}>
+              Tu opinión detallada
+            </label>
+            <textarea
+              className={styles.fieldTextarea}
+              value={dataAddReview.message}
+              placeholder="Escribe aquí tu experiencia completa con el producto..."
+              onChange={(event) =>
+                setDataAddReview((prev) => ({
+                  ...prev,
+                  message: event.target.value,
+                }))
+              }
+            />
+          </div>
+
+          <div className={styles.authorRow}>
+            <div className={styles.authorAvatar}>
+              {fullName.charAt(0).toUpperCase()}
+            </div>
+            <p className={styles.authorText}>
+              Publicando como <span className={styles.authorName}>{fullName}</span>
+            </p>
+          </div>
+
+          <button
+            disabled={loadingAddReview || !dataAddReview.title || !dataAddReview.message || dataAddReview.rating === 0}
+            onClick={handleAddReview}
+            className={styles.submitBtn}
+          >
+            {loadingAddReview ? (
+              <MdAutorenew size={20} className={styles.spinner} />
+            ) : (
+              "Enviar reseña pública"
+            )}
+          </button>
         </div>
       </div>
-
-      {/* Textarea opinión */}
-      <div className="w-full mt-5">
-        <span className="text-[#808080]">Tu opinión sobre el producto</span>
-        <textarea
-          className="form-control"
-          value={dataAddReview.message}
-          placeholder="Excelente producto"
-          style={{ resize: "none", height: "180px" }}
-          onChange={(event) =>
-            setDataAddReview((prev) => ({
-              ...prev,
-              message: event.target.value,
-            }))
-          }
-        />
-      </div>
-
-      {/* Nombre publicado */}
-      <div className="w-full mt-3">
-        <span className="text-[#606060] font-bold text-[17px]">
-          Tu opinión será publicada como{" "}
-          <span className="text-[#bb3d4b]">{fullName}</span>
-        </span>
-      </div>
-
-      {/* Botón enviar */}
-      <div className="w-full mt-3">
-        <button
-          disabled={loadingAddReview}
-          onClick={handleAddReview}
-          className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
-        >
-          {loadingAddReview ? (
-            <MdAutorenew size={20} className="m-auto the-spinner" />
-          ) : (
-            "Enviar mi opinión"
-          )}
-        </button>
-      </div>
-    </section>
+    </div>
   ) : (
-    <section>
-      <Alert severity="info">Contenido no disponible, intentelo de nuevo</Alert>
-    </section>
+    <div className={styles.page}>
+      <div className={styles.emptyState}>
+        <Alert severity="warning">No se encontró información del producto.</Alert>
+      </div>
+    </div>
   );
 };
 

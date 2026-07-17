@@ -10,10 +10,16 @@
 .imageContainer {
   position: relative;
   width: 100%;
-  /* max-width: 1200px; */
   height: 400px;
   overflow: hidden;
   border-radius: 8px;
+}
+
+@media (max-width: 992px) {
+  .imageContainer {
+    height: auto;
+    aspect-ratio: 1200 / 400; /* Ajusta la altura proporcionalmente para que no queden huecos negros enormes arriba y abajo */
+  }
 }
 
 /* ── Slider track ── */

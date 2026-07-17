@@ -207,27 +207,31 @@ const ConfirmaProducts = () => {
             </div>
 
             {/* SUBTOTAL */}
-            <div className="w-full flex justify-end items-center gap-3 py-2">
-              <div className="grid grid-cols-[1fr_2fr_1fr]">
+            <div className="w-full flex flex-col sm:flex-row justify-center sm:justify-end items-center gap-3 py-2 mt-4">
+              <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
                 <ImgWithFallback
                   src="compra_segura_gris.png"
                   width="150"
                   height="100"
                   style={{ objectFit: "contain" }}
                 />
-                <span className="text-end font-bold text-[#666666]">
-                  Sub total:
-                </span>
-                <span className="mx-1">{formatCurrency(subTotal)}</span>
+                <div className="flex items-center gap-2 border-t sm:border-t-0 border-[#ececec] pt-2 sm:pt-0">
+                  <span className="font-bold text-[#666666] text-lg">
+                    Sub total:
+                  </span>
+                  <span className="font-bold text-[#bb3d4b] text-xl">
+                    {formatCurrency(subTotal)}
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* BOTONES */}
             <div
-              className={`w-full flex justify-end items-center gap-5 mt-4 ${style.containerButtonsActions}`}
+              className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4 ${style.containerButtonsActions}`}
             >
               <button
-                className="border py-2 px-3 rounded"
+                className="border py-2 px-3 rounded w-full sm:w-auto text-center"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar}
                 data-cy="checkout-empty-cart"
@@ -244,7 +248,7 @@ const ConfirmaProducts = () => {
               <button
                 disabled={loadingCotizacion}
                 onClick={() => handleGenerateCotizacion(productsToShow)}
-                className="bg-[#666666] py-2 px-4 text-white rounded"
+                className="bg-[#666666] py-2 px-4 text-white rounded w-full sm:w-auto text-center"
               >
                 {loadingCotizacion ? (
                   <MdAutorenew className="m-auto animate-spin" />
@@ -256,7 +260,7 @@ const ConfirmaProducts = () => {
               <button
                 onClick={handleNextStep}
                 disabled={!canPay}
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-next-step"
               >
                 Siguiente paso

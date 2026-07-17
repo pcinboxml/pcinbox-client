@@ -30,7 +30,7 @@ export default function AppWrapper({
 }: {
   children: React.ReactNode;
 }) {
-  const [marginTop, setMarginTop] = useState("50px");
+  const [marginTop, setMarginTop] = useState("10px");
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -141,15 +141,15 @@ export default function AppWrapper({
             marginTop: isFullBleedRoute ? 0 : marginTop,
             ...(isFullBleedRoute
               ? {
-                  flex: 1,
-                  minHeight: 0,
-                  height: "100%",
-                  padding: 0,
-                  overflow: "hidden",
-                }
+                flex: 1,
+                minHeight: 0,
+                height: "100%",
+                padding: 0,
+                overflow: "hidden",
+              }
               : {}),
           }}
-          className={!isFullBleedRoute ? "container main-content" : ""}
+          className={!isFullBleedRoute ? "w-full max-w-7xl mx-auto px-4 md:px-8 xl:px-12 main-content" : ""}
         >
           {children}
 
@@ -158,13 +158,13 @@ export default function AppWrapper({
           {!isFullBleedRoute && <Footer />}
 
           {!isFullBleedRoute && (
-              <>
-                <span className="block mx-auto my-2 text-center text-[13px]">
-                  © {new Date().getFullYear().toString()} PCinBOX Todos los
-                  derechos reservados, México.
-                </span>
-              </>
-            )}
+            <>
+              <span className="block mx-auto my-2 text-center text-[13px]">
+                © {new Date().getFullYear().toString()} PCinBOX Todos los
+                derechos reservados, México.
+              </span>
+            </>
+          )}
         </main>
         {/* <a
           href="https://wa.me/message/W345O6QEZDJEP1?src=qr"

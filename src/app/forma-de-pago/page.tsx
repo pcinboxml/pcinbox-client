@@ -85,10 +85,10 @@ const FormaDePago = () => {
             </div>
 
             <div
-              className={`grid ${
+              className={`flex flex-col lg:grid ${
                 idMethodPay == 1 || idMethodPay == 2
-                  ? "grid-cols-[2fr_1fr]"
-                  : "grid-cols-[1fr]"
+                  ? "lg:grid-cols-[2fr_1fr]"
+                  : "lg:grid-cols-[1fr]"
               }`}
             >
               <div className="flex items-center flex-col p-3">
@@ -99,12 +99,13 @@ const FormaDePago = () => {
                       fontSize: "17px",
                       color: "#666666",
                     }}
+                    className="text-center"
                   >
                     ¿Cómo deseas pagar tus productos?
                   </h5>
                 </div>
 
-                <div className="border rounded w-[60%]  mt-3">
+                <div className="border rounded w-full md:w-[80%] lg:w-[60%] mt-3">
                   {optionsPago &&
                     optionsPago
                       .filter((f) => {
@@ -246,16 +247,16 @@ const FormaDePago = () => {
             </div>
 
             {productsToShow && ( //Antes de dataCart
-              <div className="w-full flex justify-end items-center gap-5">
+              <div className="w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
-                  className="border py-2 px-5 text-black rounded"
+                  className="border py-2 px-5 text-black rounded w-full sm:w-auto text-center"
                   data-cy="checkout-back"
                 >
                   Atrás
                 </button>
                 <button
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                   data-cy="checkout-payment-continue"
                   disabled={!canPay}
                   onClick={async () => {

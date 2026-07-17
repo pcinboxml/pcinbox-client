@@ -177,119 +177,69 @@ const Resumen = () => {
               </Alert>
             )}
 
-            <div className="w-full mt-2 grid grid-cols-[4fr_1fr]">
-
-              <div className="flex flex-col justify-center items-end pr-2 gap-2">
-
+            <div className="w-full mt-4 flex flex-col sm:grid sm:grid-cols-[4fr_1fr] gap-2 sm:gap-0">
+              <div className="flex flex-col justify-center items-start sm:items-end pr-2 gap-2">
                 {Number(costoEnvio) > 0 && (
-                  <span className="text-[#808080] text-sm">
+                  <span className="text-[#808080] text-sm font-semibold sm:font-normal">
                     Costo de envío:
                   </span>
                 )}
-
                 {Number(costoSeguro) > 0 && (
-                  <span className="text-[#808080] text-sm">
+                  <span className="text-[#808080] text-sm font-semibold sm:font-normal">
                     Costo del seguro de envío:
                   </span>
                 )}
-
-                <span className="text-[#808080] text-sm">Tipo de pago:</span>
-
+                <span className="text-[#808080] text-sm font-semibold sm:font-normal">Tipo de pago:</span>
               </div>
-
-
-
-              <div className="flex flex-col justify-end items-center gap-2">
-
+              <div className="flex flex-col justify-end items-start sm:items-center gap-2 pl-2 sm:pl-0 border-l-2 sm:border-l-0 border-[#bb3d4b]">
                 {Number(costoEnvio) > 0 && (
                   <span className="text-[#808080] text-sm">
-                    {productsToShow
-                      ? formatCurrency(Number(costoEnvio))
-                      : null}
+                    {productsToShow ? formatCurrency(Number(costoEnvio)) : null}
                   </span>
                 )}
-
                 {Number(costoSeguro) > 0 && (
                   <span className="text-[#808080] text-sm">
-                    {productsToShow
-                      ? formatCurrency(Number(costoSeguro))
-                      : null}
+                    {productsToShow ? formatCurrency(Number(costoSeguro)) : null}
                   </span>
                 )}
-
-                <span className="text-[#808080] text-sm">
-
+                <span className="text-[#808080] text-sm font-medium">
                   {summary?.paymentMethod?.name == "tarjeta_debito_credito"
-
                     ? "Tarjeta Crédito/Débito"
-
                     : summary?.paymentMethod?.name == "transferencia"
-
                       ? "Transferencia"
-
                       : summary?.paymentMethod?.name == "efectivo_al_recoger"
-
                         ? "Efectivo en sucursal"
-
                         : summary?.paymentMethod?.name == "tarjeta_al_recoger"
-
                           ? "Tarjeta Crédito/Débito en sucursal"
-
                           : summary?.paymentMethod?.name == "efectivo"
-
                             ? "Efectivo (OXXO)"
-
                             : summary?.paymentMethod?.name == "mercadopago"
-
                               ? "Mercado Pago"
-
                               : summary?.paymentMethod?.name == "openpay"
-
                                 ? "OpenPay"
-
                                 : summary?.paymentMethod?.name ?? "—"}
-
                 </span>
-
               </div>
-
             </div>
 
-            <hr />
+            <hr className="my-4" />
 
-
-
-            <div className="w-full grid grid-cols-[4fr_1fr]">
-
-              <div className="flex flex-col justify-center items-end pr-2 gap-2">
-
-                <span className="text-[#666666]" style={{ fontWeight: "bold" }}>
-
+            <div className="w-full flex flex-col sm:grid sm:grid-cols-[4fr_1fr] gap-2 sm:gap-0">
+              <div className="flex flex-col justify-center items-start sm:items-end pr-2 gap-2">
+                <span className="text-[#666666] font-bold text-lg">
                   Total a pagar:{" "}
-
                 </span>
-
               </div>
-
-
-
-              <div className="flex flex-col justify-center items-center pr-2 gap-2">
-
-                <span className="text-[#666666]" style={{ fontWeight: "bold" }}>
-
+              <div className="flex flex-col justify-center items-start sm:items-center pr-2 gap-2 pl-2 sm:pl-0 border-l-2 sm:border-l-0 border-[#bb3d4b]">
+                <span className="text-[#bb3d4b] font-bold text-xl">
                   {productsToShow
-
                     ? formatCurrency(
                         Number(summary?.total) ||
                           totalPagar + costoTotalEnvio,
                       )
-
                     : null}
-
                 </span>
-
               </div>
-
             </div>
 
 

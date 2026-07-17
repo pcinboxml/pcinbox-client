@@ -72,9 +72,12 @@ const Carousel = ({ banners }: { banners: string[] }) => {
             style={{ transform: `translateX(-${currentIndex * 100}%)` }}
           >
             {banners.map((src, index) => {
+              const prevIndex = (currentIndex - 1 + banners.length) % banners.length;
+              const nextIndex = (currentIndex + 1) % banners.length;
               const shouldLoad =
                 index === currentIndex ||
-                index === (currentIndex + 1) % banners.length;
+                index === nextIndex ||
+                index === prevIndex;
 
               return (
                 <div className="slide" key={index}>

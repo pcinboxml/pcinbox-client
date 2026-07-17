@@ -60,7 +60,11 @@ const CotizacionPDF = ({
   const renderRow = (product: ProductI, index: number) => {
     let caracteristicas: { prop: string; value: string }[] = [];
     try {
-      caracteristicas = JSON.parse(product.caracteristicas || "[]");
+      if (Array.isArray(product.caracteristicas)) {
+        caracteristicas = product.caracteristicas;
+      } else if (typeof product.caracteristicas === "string") {
+        caracteristicas = JSON.parse(product.caracteristicas);
+      }
     } catch {
       /* noop */
     }
