@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { publicEnv } from "@/app/config/env";
 import { getAuthToken } from "@/app/utils/authStorage";
+import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
 
 const usePasarelaDePagos = () => {
   const { setDataModal } = useTheContext();
@@ -51,10 +52,11 @@ const usePasarelaDePagos = () => {
         if (er.response?.status != 401) {
           setDataModal({
             isOpen: true,
-            message:
+            message: sanitizeErrorMessage(
               er.response?.data.message ||
               er?.message ||
-              "Error interno del servidor",
+              "Error interno del servidor"
+            ),
 
             title: "Error",
 

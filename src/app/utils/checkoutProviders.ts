@@ -65,7 +65,7 @@ export function validateTechSmartCartBranches(
 
     const branchName = resolveTechSmartBranchNameFromProduct(product);
     if (branchName && isTechSmartBranchDisabled(branchName)) {
-      return "La sucursal CDMX no está disponible para productos TechSmart. Selecciona GDL.";
+      return "La sucursal CDMX no está disponible para estos productos. Selecciona GDL.";
     }
 
     if (
@@ -79,7 +79,7 @@ export function validateTechSmartCartBranches(
           isTechSmartBranchDisabled(row.branches?.name),
       );
       if (disabledMatch) {
-        return "La sucursal CDMX no está disponible para productos TechSmart. Selecciona GDL.";
+        return "La sucursal CDMX no está disponible para estos productos. Selecciona GDL.";
       }
     }
   }

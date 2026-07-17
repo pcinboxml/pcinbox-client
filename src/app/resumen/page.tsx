@@ -137,11 +137,10 @@ const Resumen = () => {
 
             {techSmartGabineteNotice && (
               <Alert severity="info" className="mx-4 my-3">
-                <strong>Importante — gabinetes TechSmart:</strong> entre los
+                <strong>Importante — Envío de gabinetes:</strong> entre los
                 productos de tu pedido hay{" "}
                 <strong>{techSmartGabineteNotice.gabineteCount}</strong> gabinete
-                {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"} de
-                TechSmart
+                {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"}
                 {techSmartGabineteNotice.usesCarrierShipping ? (
                   <>
                     {" "}
@@ -177,32 +176,32 @@ const Resumen = () => {
               </Alert>
             )}
 
-            <div className="w-full mt-4 flex flex-col sm:grid sm:grid-cols-[4fr_1fr] gap-2 sm:gap-0">
-              <div className="flex flex-col justify-center items-start sm:items-end pr-2 gap-2">
-                {Number(costoEnvio) > 0 && (
-                  <span className="text-[#808080] text-sm font-semibold sm:font-normal">
+            <div className="w-full mt-4 flex flex-col gap-3 sm:gap-2">
+              {Number(costoEnvio) > 0 && (
+                <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
+                  <span className="text-[#808080] text-sm font-semibold sm:font-normal sm:text-right pr-2">
                     Costo de envío:
                   </span>
-                )}
-                {Number(costoSeguro) > 0 && (
-                  <span className="text-[#808080] text-sm font-semibold sm:font-normal">
-                    Costo del seguro de envío:
-                  </span>
-                )}
-                <span className="text-[#808080] text-sm font-semibold sm:font-normal">Tipo de pago:</span>
-              </div>
-              <div className="flex flex-col justify-end items-start sm:items-center gap-2 pl-2 sm:pl-0 border-l-2 sm:border-l-0 border-[#bb3d4b]">
-                {Number(costoEnvio) > 0 && (
-                  <span className="text-[#808080] text-sm">
+                  <span className="text-[#808080] text-sm sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
                     {productsToShow ? formatCurrency(Number(costoEnvio)) : null}
                   </span>
-                )}
-                {Number(costoSeguro) > 0 && (
-                  <span className="text-[#808080] text-sm">
+                </div>
+              )}
+              {Number(costoSeguro) > 0 && (
+                <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
+                  <span className="text-[#808080] text-sm font-semibold sm:font-normal sm:text-right pr-2">
+                    Costo del seguro de envío:
+                  </span>
+                  <span className="text-[#808080] text-sm sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
                     {productsToShow ? formatCurrency(Number(costoSeguro)) : null}
                   </span>
-                )}
-                <span className="text-[#808080] text-sm font-medium">
+                </div>
+              )}
+              <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
+                <span className="text-[#808080] text-sm font-semibold sm:font-normal sm:text-right pr-2">
+                  Tipo de pago:
+                </span>
+                <span className="text-[#808080] text-sm font-medium sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
                   {summary?.paymentMethod?.name == "tarjeta_debito_credito"
                     ? "Tarjeta Crédito/Débito"
                     : summary?.paymentMethod?.name == "transferencia"
@@ -224,22 +223,18 @@ const Resumen = () => {
 
             <hr className="my-4" />
 
-            <div className="w-full flex flex-col sm:grid sm:grid-cols-[4fr_1fr] gap-2 sm:gap-0">
-              <div className="flex flex-col justify-center items-start sm:items-end pr-2 gap-2">
-                <span className="text-[#666666] font-bold text-lg">
-                  Total a pagar:{" "}
-                </span>
-              </div>
-              <div className="flex flex-col justify-center items-start sm:items-center pr-2 gap-2 pl-2 sm:pl-0 border-l-2 sm:border-l-0 border-[#bb3d4b]">
-                <span className="text-[#bb3d4b] font-bold text-xl">
-                  {productsToShow
-                    ? formatCurrency(
-                        Number(summary?.total) ||
-                          totalPagar + costoTotalEnvio,
-                      )
-                    : null}
-                </span>
-              </div>
+            <div className="w-full flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
+              <span className="text-[#666666] font-bold text-lg sm:text-right pr-2">
+                Total a pagar:{" "}
+              </span>
+              <span className="text-[#bb3d4b] font-bold text-xl sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
+                {productsToShow
+                  ? formatCurrency(
+                      Number(summary?.total) ||
+                        totalPagar + costoTotalEnvio,
+                    )
+                  : null}
+              </span>
             </div>
 
 

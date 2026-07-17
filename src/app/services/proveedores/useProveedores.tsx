@@ -4,6 +4,7 @@ import { useTheContext } from "../globalContext";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { publicEnv } from "@/app/config/env";
+import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
 
 const useProveedores = () => {
   const { setDataModal } = useTheContext();
@@ -50,10 +51,11 @@ const useProveedores = () => {
         if (er.response?.status != 401) {
           setDataModal({
             isOpen: true,
-            message:
+            message: sanitizeErrorMessage(
               er.response?.data.message ||
               er?.message ||
-              "Error interno del servidor",
+              "Error interno del servidor"
+            ),
 
             title: "Error",
 

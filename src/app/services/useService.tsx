@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import { useRouter, usePathname } from "next/navigation";
+import { sanitizeErrorMessage } from "../utils/errorSanitizer";
 import { useTheContext } from "./globalContext";
 import { signOut } from "next-auth/react";
 import ProductI from "../interfaces/products/product.interface";
@@ -114,10 +115,11 @@ const useService = () => {
         if (!suppressErrorModal && er.response?.status != 401) {
           setDataModal({
             isOpen: true,
-            message:
+            message: sanitizeErrorMessage(
               er.response?.data?.message ||
               er?.message ||
-              "Error interno del servidor",
+              "Error interno del servidor"
+            ),
 
             title: "Error",
 
@@ -208,10 +210,11 @@ const useService = () => {
       } else if (showErrorModal) {
         setDataModal({
           isOpen: true,
-          message:
+          message: sanitizeErrorMessage(
             error?.response?.data?.message ||
             error?.message ||
-            "Error interno del servidor",
+            "Error interno del servidor"
+          ),
           title: "Error",
 
           onClose: () => {
@@ -256,10 +259,11 @@ const useService = () => {
       } else {
         setDataModal({
           isOpen: true,
-          message:
+          message: sanitizeErrorMessage(
             error?.response?.data?.message ||
             error?.message ||
-            "Error interno del servidor",
+            "Error interno del servidor"
+          ),
           title: "Error",
 
           onClose: () => {
