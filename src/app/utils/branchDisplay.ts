@@ -24,25 +24,6 @@ export function getBranchDisplayName(sucursal: {
   const name = sucursal?.branches?.name;
 
   if (providerId === DICOTECH_PROVIDER_ID) {
-    if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
-      switch (name) {
-        case "gdl":
-          return "PCinBOX-GDL";
-        case "leon2":
-          return "PCinBOX-León";
-        case "dicoags2":
-          return "PCinBOX-AG2D";
-        case "Arboledas":
-          return "PCinBOX-AGD";
-        case "CDMX":
-          return "PCinBOX-CDMX";
-        case "GDL":
-          return "PCinBOX-GDL";
-        default:
-          return name ?? "";
-      }
-    }
-
     switch (name) {
       case "santafe":
         return "PCinBOX-SFD";
@@ -111,10 +92,7 @@ export function getFilteredBranchStocks(product: ProductI): BranchStockRow[] {
     }));
 
   if (Number(product.providerId) === DICOTECH_PROVIDER_ID) {
-    const allowed =
-      (process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")
-        ? ["Arboledas", "dicoags2", "gdl"]
-        : ["santafe", "leon2"];
+    const allowed = ["santafe", "leon2"];
 
     return branches.filter((branch) => allowed.includes(branch.rawName ?? ""));
   }

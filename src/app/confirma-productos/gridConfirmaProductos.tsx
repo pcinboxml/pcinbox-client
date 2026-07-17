@@ -127,15 +127,9 @@ const GridConfirmaProductos = ({
                 if (Array.isArray(params.value)) {
                   sucursalesValidas = params.value.filter((branch: any) => {
                     if (branch?.branches?.providerId === 3) {
-                      if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
-                        return ["Arboledas", "dicoags2", "gdl"].includes(
-                          branch?.branches?.name,
-                        );
-                      } else {
-                        return ["leon2", "santafe"].includes(
-                          branch?.branches?.name,
-                        );
-                      }
+                      return ["leon2", "santafe"].includes(
+                        branch?.branches?.name,
+                      );
                     } else if (branch?.branches?.providerId === 2) {
                       return !isTechSmartBranchDisabled(branch?.branches?.name);
                     } else {
@@ -181,40 +175,21 @@ const GridConfirmaProductos = ({
                         disabled={sucursal.stock === 0}
                       >
                         {(() => {
-                          if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
-                            switch (sucursal.branches.name) {
-                              case "gdl":
-                                return "PCinBOX-GDL";
-                              case "leon2":
-                                return "PCinBOX-León";
-                              case "dicoags2":
-                                return "PCinBOX-AG2D";
-                              case "Arboledas":
-                                return "PCinBOX-AGD";
-                              case "CDMX":
-                                return "PCinBOX-CDMX";
-                              case "GDL":
-                                return "PCinBOX-GDL";
-                              default:
-                                return sucursal.branches.name;
-                            }
-                          } else {
-                            switch (sucursal.branches.name) {
-                              case "santafe":
-                                return "PCinBOX-SFD";
-                              case "leon2":
-                                return "PCinBOX-León";
-                              case "dicoags2":
-                                return "PCinBOX-AG2D";
-                              case "Arboledas":
-                                return "PCinBOX-AGD";
-                              case "CDMX":
-                                return "PCinBOX-CDMX";
-                              case "GDL":
-                                return "PCinBOX-GDL";
-                              default:
-                                return sucursal.branches.name;
-                            }
+                          switch (sucursal.branches.name) {
+                            case "santafe":
+                              return "PCinBOX-SFD";
+                            case "leon2":
+                              return "PCinBOX-León";
+                            case "dicoags2":
+                              return "PCinBOX-AG2D";
+                            case "Arboledas":
+                              return "PCinBOX-AGD";
+                            case "CDMX":
+                              return "PCinBOX-CDMX";
+                            case "GDL":
+                              return "PCinBOX-GDL";
+                            default:
+                              return sucursal.branches.name;
                           }
                         })()}
                       </option>

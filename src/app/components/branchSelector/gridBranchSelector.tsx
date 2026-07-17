@@ -102,32 +102,16 @@ const GridBranchSelector = () => {
     }));
   };
 
-  const branchesDico: { idStore: number; name: string }[] =
-    (process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")
-      ? [
-          {
-            idStore: 4,
-            name: "Arboledas",
-          },
-          {
-            idStore: 26,
-            name: "dicoags2",
-          },
-          {
-            idStore: 16,
-            name: "gdl",
-          },
-        ]
-      : [
-          {
-            idStore: 34,
-            name: "santafe",
-          },
-          {
-            idStore: 30,
-            name: "leon2",
-          },
-        ];
+  const branchesDico: { idStore: number; name: string }[] = [
+    {
+      idStore: 34,
+      name: "santafe",
+    },
+    {
+      idStore: 30,
+      name: "leon2",
+    },
+  ];
 
   return {
     quantities,
