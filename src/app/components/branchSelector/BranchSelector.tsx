@@ -30,8 +30,6 @@ const BranchSelector = ({
     handleBuyNowProduct,
   } = GridBranchSelector();
   const { formatCurrency } = useService();
-  const { dicotechBranches } = useTheContext();
-
   const branches = useMemo(() => {
     return productSelected.product_stock
       ?.filter((productStockFilter) => {

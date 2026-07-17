@@ -152,21 +152,6 @@ export function formatCartBranchDisplayName(
   const pid = Number(providerId);
 
   if (pid === DICOTECH_PROVIDER_ID) {
-    if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
-      switch (name) {
-        case "gdl":
-          return "PCinBOX-GDL";
-        case "leon2":
-          return "PCinBOX-León";
-        case "dicoags2":
-          return "PCinBOX-AG2D";
-        case "Arboledas":
-          return "PCinBOX-AGD";
-        default:
-          return name;
-      }
-    }
-
     switch (name) {
       case "santafe":
         return "PCinBOX-SFD";

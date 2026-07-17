@@ -66,14 +66,6 @@ interface NotificationData {
 type DicotechBranch = { idStore: number; name: string };
 
 function resolveDicotechBranches(): DicotechBranch[] {
-  if ((process.env.NEXT_PUBLIC_NODE_ENV === "local" || process.env.NEXT_PUBLIC_NODE_ENV === "qa")) {
-    return [
-      { idStore: 4, name: "Arboledas" },
-      { idStore: 26, name: "dicoags2" },
-      { idStore: 16, name: "gdl" },
-    ];
-  }
-
   return [
     { idStore: 34, name: "santafe" },
     { idStore: 30, name: "leon2" },
