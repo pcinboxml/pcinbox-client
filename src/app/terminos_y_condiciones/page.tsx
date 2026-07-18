@@ -17,11 +17,7 @@ const TerminosCondiciones = () => {
   }, []);
 
   return (
-    <div
-      style={{
-        marginTop: "-150px",
-      }}
-    >
+    <div>
       <div className="terms-container">
         <header className="terms-header">
           <h1>Términos y Condiciones</h1>

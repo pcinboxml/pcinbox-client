@@ -17,9 +17,7 @@ const AvisoPrivacidad = () => {
 
   return (
     <div
-      style={{
-        marginTop: "-150px",
-      }}
+
     >
       <div className="privacy-container">
         <header className="privacy-header">
