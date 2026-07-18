@@ -345,14 +345,19 @@ const useService = () => {
       title: "Cerrar Sesión",
       onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       onConfirm: async () => {
-        const userId = getAuthUserId();
-        if (userId) clearCachedProfilePhotoUrl(userId);
-        clearAccountCheckoutState();
-        await signOut({ redirect: false });
-        clearAuthSession();
-        setRutaImgPerfil("");
-        window.location.href = "/principal";
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
+        setDataModal((prev) => ({ ...prev, confirmLoading: true }));
+        try {
+          const userId = getAuthUserId();
+          if (userId) clearCachedProfilePhotoUrl(userId);
+          clearAccountCheckoutState();
+          await signOut({ redirect: false });
+          clearAuthSession();
+          setRutaImgPerfil("");
+          window.location.href = "/principal";
+        } catch (error) {
+          console.error("Error al cerrar sesión:", error);
+          setDataModal((prev) => ({ ...prev, confirmLoading: false }));
+        }
       },
       type: "info",
     });
