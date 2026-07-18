@@ -1,12 +1,19 @@
 "use client";
+import React, { useState, useEffect } from "react";
 import "./avisoprivacidad.css";
 
 const AvisoPrivacidad = () => {
-  const lastUpdated = new Date().toLocaleDateString("es-MX", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const [lastUpdated, setLastUpdated] = useState<string>("");
+
+  useEffect(() => {
+    setLastUpdated(
+      new Date().toLocaleDateString("es-MX", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    );
+  }, []);
 
   return (
     <div
@@ -17,7 +24,9 @@ const AvisoPrivacidad = () => {
       <div className="privacy-container">
         <header className="privacy-header">
           <h1>Aviso de Privacidad</h1>
-          <p className="last-updated">Última actualización: {lastUpdated}</p>
+          <p className="last-updated" suppressHydrationWarning>
+            Última actualización: {lastUpdated}
+          </p>
         </header>
 
         <section className="privacy-section">

@@ -1,13 +1,20 @@
 "use client";
+import React, { useState, useEffect } from "react";
 import "./terminoscondiciones.css";
 
 const TerminosCondiciones = () => {
-  const currentDate = new Date().toLocaleDateString("es-MX", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const [currentDate, setCurrentDate] = useState<string>("");
+
+  useEffect(() => {
+    setCurrentDate(
+      new Date().toLocaleDateString("es-MX", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    );
+  }, []);
 
   return (
     <div
@@ -18,7 +25,9 @@ const TerminosCondiciones = () => {
       <div className="terms-container">
         <header className="terms-header">
           <h1>Términos y Condiciones</h1>
-          <p className="last-updated">Última actualización: {currentDate}</p>
+          <p className="last-updated" suppressHydrationWarning>
+            Última actualización: {currentDate}
+          </p>
         </header>
 
         <section className="terms-section">
