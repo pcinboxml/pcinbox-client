@@ -119,6 +119,10 @@ export default function AppWrapper({
     pathName === "/terminos_y_condiciones" ||
     pathName === "/aviso_privacidad";
 
+  const isNoScrollRoute =
+    pathName === "/estatusMP" ||
+    pathName === "/estatusPay";
+
   const showFab = !isFullBleedRoute;
 
   return (
@@ -132,7 +136,7 @@ export default function AppWrapper({
           display: "flex",
           flexDirection: "column",
           height: isFullBleedRoute ? "100dvh" : "100vh",
-          overflowY: isFullBleedRoute ? "hidden" : "auto",
+          overflowY: isNoScrollRoute ? "hidden" : "auto",
         }}
       >
         {!isFullBleedRoute && <NavbarResponsive />}
@@ -145,7 +149,7 @@ export default function AppWrapper({
                 minHeight: 0,
                 height: "100%",
                 padding: 0,
-                overflow: "hidden",
+                overflow: isNoScrollRoute ? "hidden" : "auto",
               }
               : {}),
           }}
