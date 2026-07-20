@@ -164,6 +164,18 @@ function ReservationDetailContent() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
+  const showErrorModal = (msg: string) => {
+    setDataModal({
+      type: "info",
+      isOpen: true,
+      title: "Faltan datos o hay un problema",
+      message: msg,
+      showActions: true,
+      onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
+      onConfirm: () => setDataModal((prev: any) => ({ ...prev, isOpen: false }))
+    });
+  };
+
   // Estados para reprogramación
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -224,7 +236,6 @@ function ReservationDetailContent() {
             ...prev,
             status: data.status,
             cancelReason: data.cancelReason !== undefined ? data.cancelReason : prev.cancelReason,
-            statusReason: data.statusReason !== undefined ? data.statusReason : prev.statusReason,
           };
         });
       }
@@ -320,16 +331,19 @@ ${timeLabel} ${timeStr}
     setSuccessMsg("");
 
     if (!selectedDate) {
-      setErrorMsg("Por favor, selecciona un día para tu cita.");
+      showErrorModal("Por favor, selecciona un día para tu cita.");
       return;
     }
     if (!selectedTime) {
-      setErrorMsg("Por favor, selecciona un horario disponible.");
+      showErrorModal("Por favor, selecciona un horario disponible.");
       return;
     }
 
     setIsSubmitting(true);
-    const dateFormattedStr = selectedDate.toISOString().split("T")[0];
+    const yyyy = selectedDate.getFullYear();
+    const mm = String(selectedDate.getMonth() + 1).padStart(2, "0");
+    const dd = String(selectedDate.getDate()).padStart(2, "0");
+    const dateFormattedStr = `${yyyy}-${mm}-${dd}`;
 
     try {
       const response = await requestPost({
@@ -355,7 +369,7 @@ ${timeLabel} ${timeStr}
       }
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(err?.response?.data?.message || "Error al reprogramar la cita.");
+      showErrorModal(err?.response?.data?.message || "Error al reprogramar la cita.");
     } finally {
       setIsSubmitting(false);
     }
@@ -406,7 +420,7 @@ ${timeLabel} ${timeStr}
       }
     } catch (err: any) {
       console.error(err);
-      setErrorMsg("Ocurrió un error al intentar cancelar la cita.");
+      showErrorModal("Ocurrió un error al intentar cancelar la cita.");
     }
   };
 
@@ -642,25 +656,6 @@ ${timeLabel} ${timeStr}
         </div>
 
         {/* Alertas */}
-        {errorMsg && (
-          <div
-            style={{
-              background: "#fef2f2",
-              borderLeft: "4px solid #ef4444",
-              borderRadius: "8px",
-              color: "#b91c1c",
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "16px",
-              padding: "12px 14px",
-              gap: "8px",
-              fontSize: "12px",
-            }}
-          >
-            <MdInfoOutline className="flex-shrink-0" size={18} />
-            <span className="font-medium">{errorMsg}</span>
-          </div>
-        )}
 
         {successMsg && (
           <div
@@ -915,33 +910,32 @@ ${timeLabel} ${timeStr}
                       {reservation.contactEmail} | {reservation.contactPhone}
                     </span>
                   </div>
-                </div>
-
-                {/* Motivo de Cancelación */}
-                {reservation.status === "cancelled" &&
-                  (reservation.cancelReason || reservation.statusReason) && (
+                  {reservation.status === "cancelled" &&
+                  (reservation.cancelReason) && (
                     <div
                       style={{
                         background: "#fef2f2",
-                        border: "1px solid #fee2e2",
-                        borderRadius: "12px",
+                        borderLeft: "4px solid #ef4444",
+                        borderRadius: "8px",
+                        padding: "12px 16px",
+                        marginBottom: "16px",
                         display: "flex",
                         alignItems: "flex-start",
-                        padding: isDesktop ? "12px" : "16px",
                         gap: "12px",
                       }}
                     >
-                      <MdInfoOutline className="text-red-500 flex-shrink-0 mt-0.5" size={18} />
-                      <div className="text-xs flex flex-col gap-1">
-                        <p className="font-semibold text-red-950 dark:text-red-200 mb-1">
+                      <MdInfoOutline className="text-red-500 mt-1 flex-shrink-0" size={24} />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-red-900 dark:text-red-400 text-sm mb-1">
                           Motivo de Cancelación:
                         </p>
                         <p className="text-red-700 dark:text-red-400 whitespace-pre-line leading-relaxed">
-                          {reservation.cancelReason || reservation.statusReason}
+                          {reservation.cancelReason}
                         </p>
                       </div>
                     </div>
                   )}
+                </div>
 
                 {/* Caja de instrucciones */}
                 {reservation.status !== "cancelled" && (

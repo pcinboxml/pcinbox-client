@@ -24,6 +24,7 @@ import {
   getSearchHistory,
   setSearchDraft,
 } from "@/app/utils/searchStorage";
+import { withPreservedOrder } from "@/app/utils/preserveOrder";
 import "./searchProduct.css";
 
 interface SearchProductProps {
@@ -56,7 +57,7 @@ const buildResultsUrl = (params: {
   if (params.categoryId) query.set("categoryId", String(params.categoryId));
   if (params.single) query.set("single", "1");
 
-  return `/result-search-category?${query.toString()}`;
+  return withPreservedOrder(`/result-search-category?${query.toString()}`);
 };
 
 const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {

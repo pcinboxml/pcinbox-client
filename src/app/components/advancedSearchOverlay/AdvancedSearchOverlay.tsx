@@ -9,6 +9,7 @@ import useService from "@/app/services/useService";
 import { getSearchHistory, addSearchHistory, setSearchDraft } from "@/app/utils/searchStorage";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { highlightMatch } from "@/app/utils/searchHighlight";
+import { withPreservedOrder } from "@/app/utils/preserveOrder";
 
 interface AdvancedSearchOverlayProps {
   initialValue: string;
@@ -26,7 +27,7 @@ const buildResultsUrl = (params: {
   if (params.name) query.set("name", params.name);
   if (params.categoryId) query.set("categoryId", String(params.categoryId));
   if (params.single) query.set("single", "1");
-  return `/result-search-category?${query.toString()}`;
+  return withPreservedOrder(`/result-search-category?${query.toString()}`);
 };
 
 const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({

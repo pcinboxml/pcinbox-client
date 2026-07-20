@@ -22,6 +22,7 @@ import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
 import usePerfil from "@/app/perfil/usePerfil";
+import { withPreservedOrder } from "@/app/utils/preserveOrder";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
@@ -216,416 +217,414 @@ const Navbar = () => {
       </div>
       <div className="navbar-secondary-row">
         <div className="navbar-secondary-inner">
-        <div className="navbar-secondary-actions">
-        <div
-          className="container-products"
-          onMouseEnter={onMouseEnterProducts}
-          onMouseLeave={onMouseLeaveProducts}
-        >
-          <button
-            className="btn-products navbar-action-btn"
-          >
-            Productos
-          </button>
-          <SubMenuProductos forceVisible={false} />
-          </div>
-          <div className="navbar-promo-actions">
-          <button
-            className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
-            onClick={() => {
-              let findIdCategory = dataCategories.find(
-                (category) => category.name === "LAPTOPS",
-              );
-              if (findIdCategory) {
-                onRouterLink(
-                  `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
-                );
-              }
-            }}
-          >
-            <span className="navbar-promo-btn-text--long">Gama de Laptops 2026</span>
-            <span className="navbar-promo-btn-text--short">Gama Laptops</span>
-            <MdLaptop size={18} />
-          </button>
-          <button
-            className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
-            onClick={() => onRouterLink("/reservas/mantenimiento")}
-          >
-            <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
-            <span className="navbar-promo-btn-text--short">Reservar</span>
-            <MdBuild size={18} />
-          </button>
-        </div>
-        </div>
-
-        <div className="container-submenu navbar-secondary-right">
-          <div className="submenu">
-            <ul>
-              <li
-                className="relative"
-                onMouseEnter={() => onMouseEnterSubmenu("1")}
-                onMouseLeave={() => onMouseLeaveSubMenu("1")}
+          <div className="navbar-secondary-actions">
+            <div
+              className="container-products"
+              onMouseEnter={onMouseEnterProducts}
+              onMouseLeave={onMouseLeaveProducts}
+            >
+              <button
+                className="btn-products navbar-action-btn"
               >
-                <a href="#">
-                  {hasToken ? "Mi cuenta" : "Ingresar"}
-                  <MdArrowDropDown size={22} color="gray" />
-                </a>
+                Productos
+              </button>
+              <SubMenuProductos forceVisible={false} />
+            </div>
+            <div className="navbar-promo-actions">
+              <button
+                className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+                onClick={() => {
+                  let findIdCategory = dataCategories.find(
+                    (category) => category.name === "LAPTOPS",
+                  );
+                  if (findIdCategory) {
+                    onRouterLink(
+                      withPreservedOrder(`/result-search-category?categoryId=${findIdCategory?.idCategorie}`),
+                    );
+                  }
+                }}
+              >
+                <span className="navbar-promo-btn-text--long">Gama de Laptops 2026</span>
+                <span className="navbar-promo-btn-text--short">Gama Laptops</span>
+                <MdLaptop size={18} />
+              </button>
+              <button
+                className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+                onClick={() => onRouterLink("/reservas/mantenimiento")}
+              >
+                <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
+                <span className="navbar-promo-btn-text--short">Reservar</span>
+                <MdBuild size={18} />
+              </button>
+            </div>
+          </div>
 
-                <div
-                  id="1"
-                  style={{ display: openSubmenu === "1" ? "block" : "none" }}
-                  className="absolute bg-white container-sub-menu shadow"
+          <div className="container-submenu navbar-secondary-right">
+            <div className="submenu">
+              <ul>
+                <li
+                  className="relative"
+                  onMouseEnter={() => onMouseEnterSubmenu("1")}
+                  onMouseLeave={() => onMouseLeaveSubMenu("1")}
                 >
-                  <div className="list-options-cuenta cursor-default">
-                    {!hasToken ? (
-                      <>
-                        <form className="formLogin" onSubmit={onSubmit}>
-                          <div className="form-group">
-                            <label htmlFor="navbar-email">Email</label>
-                            <input
-                              id="navbar-email"
-                              type="email"
-                              placeholder="Email"
-                              value={formData.email}
-                              disabled={loadingLogin || loadingLoginGoogle}
-                              onChange={(
-                                event: ChangeEvent<HTMLInputElement>,
-                              ) =>
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  email: event.target.value,
-                                }))
-                              }
-                            />
-                          </div>
+                  <a href="#">
+                    {hasToken ? "Mi cuenta" : "Ingresar"}
+                    <MdArrowDropDown size={22} color="gray" />
+                  </a>
 
-                          <div className="form-group">
-                            <label htmlFor="navbar-password">Contraseña</label>
-                            <input
-                              id="navbar-password"
-                              type="password"
-                              placeholder="Contraseña"
-                              value={formData.password}
-                              disabled={loadingLogin || loadingLoginGoogle}
-                              onChange={(
-                                event: ChangeEvent<HTMLInputElement>,
-                              ) =>
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  password: event.target.value,
-                                }))
-                              }
-                            />
-                          </div>
+                  <div
+                    id="1"
+                    style={{ display: openSubmenu === "1" ? "block" : "none" }}
+                    className="absolute bg-white container-sub-menu shadow"
+                  >
+                    <div className="list-options-cuenta cursor-default">
+                      {!hasToken ? (
+                        <>
+                          <form className="formLogin" onSubmit={onSubmit}>
+                            <div className="form-group">
+                              <label htmlFor="navbar-email">Email</label>
+                              <input
+                                id="navbar-email"
+                                type="email"
+                                placeholder="Email"
+                                value={formData.email}
+                                disabled={loadingLogin || loadingLoginGoogle}
+                                onChange={(
+                                  event: ChangeEvent<HTMLInputElement>,
+                                ) =>
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    email: event.target.value,
+                                  }))
+                                }
+                              />
+                            </div>
 
-                          {showAlert ? (
-                            <Alert
-                              color="error"
-                              icon
-                              className="mb-1 mt-1"
-                              action={
-                                <button
-                                  onClick={(e) => [
-                                    e.preventDefault(),
-                                    closeAlert(),
-                                  ]}
-                                >
-                                  <MdClose />
-                                </button>
-                              }
-                            >
-                              <span>{messageError}</span>
-                            </Alert>
-                          ) : null}
+                            <div className="form-group">
+                              <label htmlFor="navbar-password">Contraseña</label>
+                              <input
+                                id="navbar-password"
+                                type="password"
+                                placeholder="Contraseña"
+                                value={formData.password}
+                                disabled={loadingLogin || loadingLoginGoogle}
+                                onChange={(
+                                  event: ChangeEvent<HTMLInputElement>,
+                                ) =>
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    password: event.target.value,
+                                  }))
+                                }
+                              />
+                            </div>
 
-                          <div className="formLogin-divider" />
-                          <a href="/forgotpassword" className="formLogin-forgot">
-                            Olvidé mi contraseña
-                          </a>
+                            {showAlert ? (
+                              <Alert
+                                color="error"
+                                icon
+                                className="mb-1 mt-1"
+                                action={
+                                  <button
+                                    onClick={(e) => [
+                                      e.preventDefault(),
+                                      closeAlert(),
+                                    ]}
+                                  >
+                                    <MdClose />
+                                  </button>
+                                }
+                              >
+                                <span>{messageError}</span>
+                              </Alert>
+                            ) : null}
 
-                          <div className="group-btn">
+                            <div className="formLogin-divider" />
+                            <a href="/forgotpassword" className="formLogin-forgot">
+                              Olvidé mi contraseña
+                            </a>
+
+                            <div className="group-btn">
+                              <button
+                                type="submit"
+                                className="btn-login-primary"
+                                disabled={loadingLogin || loadingLoginGoogle}
+                              >
+                                {loadingLogin ? (
+                                  <MdAutorenew
+                                    size={20}
+                                    className="m-auto the-spinner"
+                                  />
+                                ) : (
+                                  "Iniciar Sesión"
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-login-secondary"
+                                disabled={loadingLogin || loadingLoginGoogle}
+                                onClick={() => onRouterLink("/register")}
+                              >
+                                Registrarse
+                              </button>
+                            </div>
+
+                            <div className="formLogin-or">
+                              <span className="formLogin-or-line" />
+                              <span className="formLogin-or-text">o</span>
+                              <span className="formLogin-or-line" />
+                            </div>
+
                             <button
-                              type="submit"
-                              className="btn-login-primary"
+                              type="button"
+                              className="btn-login-google"
                               disabled={loadingLogin || loadingLoginGoogle}
+                              onClick={() => {
+                                onLoginGoogle();
+                              }}
                             >
-                              {loadingLogin ? (
+                              {loadingLoginGoogle ? (
                                 <MdAutorenew
                                   size={20}
                                   className="m-auto the-spinner"
                                 />
                               ) : (
-                                "Iniciar Sesión"
+                                <>
+                                  <FcGoogle size={22} />
+                                  Iniciar Sesion con Google
+                                </>
                               )}
                             </button>
-                            <button
-                              type="button"
-                              className="btn-login-secondary"
-                              disabled={loadingLogin || loadingLoginGoogle}
-                              onClick={() => onRouterLink("/register")}
-                            >
-                              Registrarse
-                            </button>
-                          </div>
+                          </form>
+                        </>
+                      ) : (
+                        <div className="container-mi-cuenta">
+                          <div className="containerImageUser">
+                            <ImgWithFallback
+                              src={
+                                rutaImgPerfil == "" ? "/user.jpeg" : rutaImgPerfil
+                              }
+                              alt="Foto de perfil"
+                              loading="lazy"
+                            />
 
-                          <div className="formLogin-or">
-                            <span className="formLogin-or-line" />
-                            <span className="formLogin-or-text">o</span>
-                            <span className="formLogin-or-line" />
-                          </div>
-
-                          <button
-                            type="button"
-                            className="btn-login-google"
-                            disabled={loadingLogin || loadingLoginGoogle}
-                            onClick={() => {
-                              onLoginGoogle();
-                            }}
-                          >
-                            {loadingLoginGoogle ? (
-                              <MdAutorenew
-                                size={20}
-                                className="m-auto the-spinner"
-                              />
-                            ) : (
-                              <>
-                                <FcGoogle size={22} />
-                                Iniciar Sesion con Google
-                              </>
-                            )}
-                          </button>
-                        </form>
-                      </>
-                    ) : (
-                      <div className="container-mi-cuenta">
-                        <div className="containerImageUser">
-                          <ImgWithFallback
-                            src={
-                              rutaImgPerfil == "" ? "/user.jpeg" : rutaImgPerfil
-                            }
-                            alt="Foto de perfil"
-                            loading="lazy"
-                          />
-
-                          <span className="user-name">
-                            {`${
-                              localStorage.getItem("name")
+                            <span className="user-name">
+                              {`${localStorage.getItem("name")
                                 ? localStorage.getItem("name")
                                 : ""
-                            } ${
-                              localStorage.getItem("lastname")
-                                ? localStorage.getItem("lastname")
-                                : ""
-                            }`}
-                          </span>
-                        </div>
+                                } ${localStorage.getItem("lastname")
+                                  ? localStorage.getItem("lastname")
+                                  : ""
+                                }`}
+                            </span>
+                          </div>
 
-                        <div className="menu-cuenta-col">
-                          <ul className="menu-cuenta-links">
-                            {[
-                              {
-                                path: "/perfil",
-                                name: "Mi perfil",
-                              },
-                              {
-                                path: "/cambiar-contrasena",
-                                name: "Cambiar contraseña",
-                              },
-                              {
-                                path: "/ordenes",
-                                name: "Carrito",
-                              },
-                              {
-                                path: "/historial-de-compras",
-                                name: "Mis compras",
-                              },
-                            ].map((item: any) => {
-                              return (
-                                <li key={item.path}>
-                                  <a
-                                    role="button"
-                                    onClick={() => onRouterLink(item.path)}
-                                  >
-                                    {item.name}
-                                  </a>
-                                </li>
-                              );
-                            })}
-                          </ul>
+                          <div className="menu-cuenta-col">
+                            <ul className="menu-cuenta-links">
+                              {[
+                                {
+                                  path: "/perfil",
+                                  name: "Mi perfil",
+                                },
+                                {
+                                  path: "/cambiar-contrasena",
+                                  name: "Cambiar contraseña",
+                                },
+                                {
+                                  path: "/ordenes",
+                                  name: "Carrito",
+                                },
+                                {
+                                  path: "/historial-de-compras",
+                                  name: "Mis compras",
+                                },
+                              ].map((item: any) => {
+                                return (
+                                  <li key={item.path}>
+                                    <a
+                                      role="button"
+                                      onClick={() => onRouterLink(item.path)}
+                                    >
+                                      {item.name}
+                                    </a>
+                                  </li>
+                                );
+                              })}
+                            </ul>
 
-                          <button className="btn-logout" onClick={Logout}>
-                            Salir de la cuenta
-                          </button>
+                            <button className="btn-logout" onClick={Logout}>
+                              Salir de la cuenta
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              </li>
-              <li
-                className="relative"
-                onMouseEnter={() => onMouseEnterSubmenu("2")}
-                onMouseLeave={() => onMouseLeaveSubMenu("2")}
-              >
-                <a href="#">
-                  Favoritos ({dataFavorites.length.toLocaleString()})
-                  <MdArrowDropDown size={22} color="gray" />
-                </a>
-
-                <div
-                  id="2"
-                  className="absolute w-auto  bg-white p-1 cursor-default shadow-2xl rounded"
-                  style={{
-                    top: "100%",
-                    zIndex: "60",
-                    display: openSubmenu === "2" ? "block" : "none",
-                  }}
-                >
-                  {dataFavorites && dataFavorites.length > 0 ? (
-                    <div className="grid grid-cols-[1fr_1fr] w-[450px] border">
-                      <div className="p-3 flex flex-col">
-                        <span
-                          className="text-[#bb3d4b] text-center"
-                          style={{ fontSize: "18px", fontWeight: "bold" }}
-                        >
-                          Mis favoritos
-                        </span>
-                        <a
-                          className="text-[#606060] text-sm text-center underline decoration-[#a67845] decoration-[3px]"
-                          style={{
-                            fontSize: "10px",
-                            color: "black",
-                            borderBottom: "3px solid #a67845",
-                          }}
-                        >
-                          {dataFavorites.length.toLocaleString()} Articulos
-                          (predeterminada)
-                        </a>
-                      </div>
-
-                      <div
-                        className="flex flex-col justify-center items-center"
-                        style={{
-                          boxShadow:
-                            "inset 10px 0px 20px -10px rgba(0, 0, 0, 0.3)",
-                        }}
-                      >
-                        <div className="w-full flex justify-center flex-wrap mb-3 mt-3">
-                          {dataFavorites &&
-                            dataFavorites.length > 0 &&
-                            dataFavorites.slice(0, 3).map((item, index) => {
-                              return (
-                                <ImgWithFallback
-                                  key={index}
-                                  src={item.image_url[0]}
-                                  width={50}
-                                  height={50}
-                                  style={{ objectFit: "contain" }}
-                                  loading="lazy"
-                                />
-                              );
-                            })}
-                        </div>
-                        <div className="w-full flex justify-center mb-2">
-                          <button
-                            className="border px-4 py-1 bg-white"
-                            onClick={() => onRouterLink("/favorites")}
-                          >
-                            Ver lista
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div
-                      className="w-[200px] flex justify-center items-center p-2"
-                      style={{ borderRadius: "10px" }}
-                    >
-                      <span
-                        className="text-[#bb3d4b]"
-                        style={{
-                          fontSize: "15px",
-                          fontWeight: "600",
-                          textAlign: "center",
-                          display: "flex",
-                          width: "100%",
-                        }}
-                      >
-                        {hasToken
-                          ? "No tienes productos favoritos"
-                          : "Inicia sesión para ver tus favoritos"}
-                        <MdFavorite
-                          size={20}
-                          color="#bb3d4b"
-                          className="mx-2"
-                        />
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </li>
-              {hasToken && (
+                </li>
                 <li
                   className="relative"
-                  onMouseEnter={() => onMouseEnterSubmenu("3")}
-                  onMouseLeave={() => onMouseLeaveSubMenu("3")}
+                  onMouseEnter={() => onMouseEnterSubmenu("2")}
+                  onMouseLeave={() => onMouseLeaveSubMenu("2")}
                 >
                   <a href="#">
-                    Reservas
+                    Favoritos ({dataFavorites.length.toLocaleString()})
                     <MdArrowDropDown size={22} color="gray" />
                   </a>
+
                   <div
-                    id="3"
-                    className="absolute w-auto bg-white cursor-default shadow-2xl rounded"
+                    id="2"
+                    className="absolute w-auto  bg-white p-1 cursor-default shadow-2xl rounded"
                     style={{
                       top: "100%",
                       zIndex: "60",
-                      display: openSubmenu === "3" ? "block" : "none",
-                      left: "-20px",
-                      padding: "4px",
+                      display: openSubmenu === "2" ? "block" : "none",
                     }}
                   >
-                    <div className="w-[240px] flex flex-col gap-1" style={{ padding: "8px" }}>
-                      <a
-                        role="button"
-                        className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm"
-                        style={{ padding: "8px", textDecoration: "none" }}
-                        onClick={() => onRouterLink("/reservas/mantenimiento")}
+                    {dataFavorites && dataFavorites.length > 0 ? (
+                      <div className="grid grid-cols-[1fr_1fr] w-[450px] border">
+                        <div className="p-3 flex flex-col">
+                          <span
+                            className="text-[#bb3d4b] text-center"
+                            style={{ fontSize: "18px", fontWeight: "bold" }}
+                          >
+                            Mis favoritos
+                          </span>
+                          <a
+                            className="text-[#606060] text-sm text-center underline decoration-[#a67845] decoration-[3px]"
+                            style={{
+                              fontSize: "10px",
+                              color: "black",
+                              borderBottom: "3px solid #a67845",
+                            }}
+                          >
+                            {dataFavorites.length.toLocaleString()} Articulos
+                            (predeterminada)
+                          </a>
+                        </div>
+
+                        <div
+                          className="flex flex-col justify-center items-center"
+                          style={{
+                            boxShadow:
+                              "inset 10px 0px 20px -10px rgba(0, 0, 0, 0.3)",
+                          }}
+                        >
+                          <div className="w-full flex justify-center flex-wrap mb-3 mt-3">
+                            {dataFavorites &&
+                              dataFavorites.length > 0 &&
+                              dataFavorites.slice(0, 3).map((item, index) => {
+                                return (
+                                  <ImgWithFallback
+                                    key={index}
+                                    src={item.image_url[0]}
+                                    width={50}
+                                    height={50}
+                                    style={{ objectFit: "contain" }}
+                                    loading="lazy"
+                                  />
+                                );
+                              })}
+                          </div>
+                          <div className="w-full flex justify-center mb-2">
+                            <button
+                              className="border px-4 py-1 bg-white"
+                              onClick={() => onRouterLink("/favorites")}
+                            >
+                              Ver lista
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className="w-[200px] flex justify-center items-center p-2"
+                        style={{ borderRadius: "10px" }}
                       >
-                        <MdBuild size={18} color="#bb3d4b" />
-                        <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
-                      </a>
-                      <a
-                        role="button"
-                        className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm border-t pt-2 mt-1"
-                        style={{ padding: "8px", textDecoration: "none" }}
-                        onClick={() => onRouterLink("/reservas/historial")}
-                      >
-                        <MdHistory size={18} color="#bb3d4b" />
-                        <span style={{ color: "black" }}>Historial de reservas</span>
-                      </a>
-                    </div>
+                        <span
+                          className="text-[#bb3d4b]"
+                          style={{
+                            fontSize: "15px",
+                            fontWeight: "600",
+                            textAlign: "center",
+                            display: "flex",
+                            width: "100%",
+                          }}
+                        >
+                          {hasToken
+                            ? "No tienes productos favoritos"
+                            : "Inicia sesión para ver tus favoritos"}
+                          <MdFavorite
+                            size={20}
+                            color="#bb3d4b"
+                            className="mx-2"
+                          />
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </li>
-              )}
-              {!hasToken ? (
-                <li>
-                  <a
-                    role="button"
-                    onClick={() => {
-                      onRouterLink("/register");
-                    }}
-                    style={{ color: "#BB3D4B", fontWeight: "600" }}
+                {hasToken && (
+                  <li
+                    className="relative"
+                    onMouseEnter={() => onMouseEnterSubmenu("3")}
+                    onMouseLeave={() => onMouseLeaveSubMenu("3")}
                   >
-                    <span className="navbar-register-text--long">¿Eres nuevo? ¡Registrate!</span>
-                    <span className="navbar-register-text--short">¡Registrate!</span>
-                  </a>
-                </li>
-              ) : null}
-            </ul>
+                    <a href="#">
+                      Reservas
+                      <MdArrowDropDown size={22} color="gray" />
+                    </a>
+                    <div
+                      id="3"
+                      className="absolute w-auto bg-white cursor-default shadow-2xl rounded"
+                      style={{
+                        top: "100%",
+                        zIndex: "60",
+                        display: openSubmenu === "3" ? "block" : "none",
+                        left: "-20px",
+                        padding: "4px",
+                      }}
+                    >
+                      <div className="w-[240px] flex flex-col gap-1" style={{ padding: "8px" }}>
+                        <a
+                          role="button"
+                          className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm"
+                          style={{ padding: "8px", textDecoration: "none" }}
+                          onClick={() => onRouterLink("/reservas/mantenimiento")}
+                        >
+                          <MdBuild size={18} color="#bb3d4b" />
+                          <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
+                        </a>
+                        <a
+                          role="button"
+                          className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm border-t pt-2 mt-1"
+                          style={{ padding: "8px", textDecoration: "none" }}
+                          onClick={() => onRouterLink("/reservas/historial")}
+                        >
+                          <MdHistory size={18} color="#bb3d4b" />
+                          <span style={{ color: "black" }}>Historial de reservas</span>
+                        </a>
+                      </div>
+                    </div>
+                  </li>
+                )}
+                {!hasToken ? (
+                  <li>
+                    <a
+                      role="button"
+                      onClick={() => {
+                        onRouterLink("/register");
+                      }}
+                      style={{ color: "#BB3D4B", fontWeight: "600" }}
+                    >
+                      <span className="navbar-register-text--long">¿Eres nuevo? ¡Registrate!</span>
+                      <span className="navbar-register-text--short">¡Registrate!</span>
+                    </a>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+            {/* // ) : null} */}
           </div>
-          {/* // ) : null} */}
-        </div>
         </div>
       </div>
     </header>

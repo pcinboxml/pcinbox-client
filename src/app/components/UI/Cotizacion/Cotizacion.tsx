@@ -37,9 +37,13 @@ const formatDate = (date: Date) => {
 const CotizacionPDF = ({
   noCotizacion,
   products,
+  userName,
+  userEmail,
 }: {
   noCotizacion: string | number;
   products: ProductI[] | ProductI | null;
+  userName?: string | null;
+  userEmail?: string | null;
 }) => {
   const now = new Date();
   const expiry = new Date(now);
@@ -63,7 +67,7 @@ const CotizacionPDF = ({
       if (Array.isArray(product.caracteristicas)) {
         caracteristicas = product.caracteristicas;
       } else if (typeof product.caracteristicas === "string") {
-        caracteristicas = JSON.parse(product.caracteristicas);
+        caracteristicas = JSON.parse(product.caracteristicas || "[]");
       }
     } catch {
       /* noop */
@@ -121,9 +125,15 @@ const CotizacionPDF = ({
 
         {/* ── META ROW ───────────────────────────────────────────────── */}
         <View style={styles.metaRow}>
-          <View style={styles.metaBlock}>
+          <View style={styles.metaBlockClient}>
             <Text style={styles.metaLabel}>Cliente</Text>
-            <Text style={styles.metaValueNormal}>Venta público general</Text>
+            <Text style={styles.metaValueNormal}>
+              {userName && userEmail
+                ? `${userName} - ${userEmail}`
+                : userName
+                  ? userName
+                  : "Venta público general"}
+            </Text>
           </View>
           <View style={styles.metaBlock}>
             <Text style={styles.metaLabel}>No. Cotización</Text>

@@ -4,6 +4,7 @@ import { GridColDef } from "@mui/x-data-grid";
 import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -59,13 +60,46 @@ const GridConfirmaProductos = ({
       headerName: "Cantidad",
       flex: 0.5,
       minWidth: 150,
-      renderCell: (params: any) => (
-        <div className="flex justify-center items-center min-h-[100%] p-1">
-          <span className="text-sm md:text-base font-semibold text-[#808080]">
-            {params.value}
-          </span>
-        </div>
-      ),
+      renderCell: (params: any) => {
+        return (
+          <div className="flex justify-center items-center min-h-[100%] p-1">
+            <CartQtyInput
+              qty={params.value}
+              maxStock={params.row.sucursal || 99}
+              disabled={params.row.isUnavailable}
+              onChange={async (newQty) => {
+                try {
+                  const resp = await requestPost(
+                    { idProduct: params.row.id, quantity: newQty, storeId: params.row.storeId },
+                    "/cart/changeQuantity"
+                  );
+                  if (resp?.status === 200) {
+                    await refreshCartFromServer();
+                    setRowsConfirmProducts((prev) =>
+                      prev.map((row) =>
+                        row.id === params.row.id ? { ...row, quantity: newQty } : row
+                      )
+                    );
+                  }
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
+              style={{
+                width: "45px",
+                textAlign: "center",
+                border: "1px solid #ddd",
+                borderRadius: "4px",
+                padding: "2px",
+                fontSize: "14px",
+                fontWeight: "600",
+                color: "#808080",
+                MozAppearance: "textfield",
+              }}
+            />
+          </div>
+        );
+      },
     },
     {
       field: "sucursal",

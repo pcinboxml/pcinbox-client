@@ -280,6 +280,8 @@ const SearchCategoryContent = () => {
     [visibleProducts, startIndex, endIndex],
   );
 
+  const isFilterChangeRef = useRef(false);
+
   // Detectar cambios de filtro INICIADOS POR EL USUARIO y resetear la página.
   // Se omite durante la restauración desde URL (isRestoringRef=true) para evitar
   // que los filtros restaurados al navegar atrás/adelante fuercen page=1.
@@ -293,10 +295,6 @@ const SearchCategoryContent = () => {
       orderBy,
     };
 
-    // Durante la fase de restauración el ref ya tiene los valores correctos
-    // (se actualizan en el init effect), así que JSON.stringify los compara
-    // iguales y filtersChanged es false — pero por seguridad también
-    // revisamos isRestoringRef para hacer el skip explícito.
     if (isRestoringRef.current) {
       prevFiltersRef.current = currentFilters;
       return;
@@ -306,6 +304,7 @@ const SearchCategoryContent = () => {
       JSON.stringify(currentFilters) !== JSON.stringify(prevFiltersRef.current);
 
     if (filtersChanged) {
+      isFilterChangeRef.current = true;
       setPage(1);
       prevFiltersRef.current = currentFilters;
     }
@@ -327,9 +326,10 @@ const SearchCategoryContent = () => {
       return;
     }
     if (prevPageRef.current !== page) {
-      if (titleRef.current) {
+      if (!isFilterChangeRef.current && titleRef.current) {
         titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      isFilterChangeRef.current = false;
     }
     prevPageRef.current = page;
   }, [page]);

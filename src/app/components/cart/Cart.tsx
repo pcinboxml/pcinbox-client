@@ -28,6 +28,7 @@ import {
 } from "@/app/utils/checkoutStorage";
 import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
+import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 
 export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
@@ -232,6 +233,44 @@ export const ModalCart = ({
     handleWriteStorageDataCart(updateItems);
   };
 
+  const setQuantityExact = async (product: ProductI, nextQty: number) => {
+    const storeId = resolveCartStoreId(product);
+    const cartProduct = { ...product, storeId: storeId ?? undefined };
+    const lineKey = `${cartProduct.idProduct}-${storeId ?? ""}`;
+    if (updatingQtyKey === lineKey) return;
+
+    const currentItem = findCartLine(dataCart, cartProduct);
+    if (!currentItem) return;
+
+    const maxStock = resolveProductBranchDisplayStock(cartProduct);
+    const validQty = Math.max(1, Math.min(maxStock, nextQty));
+
+    if (validQty === Number(currentItem.quantity)) {
+      return;
+    }
+
+    if (hasToken) {
+      setUpdatingQtyKey(lineKey);
+      try {
+        await syncCartLineQuantity(cartProduct, validQty);
+      } finally {
+        setUpdatingQtyKey(null);
+      }
+      return;
+    }
+
+    const updateItems = dataCart.map((item) => {
+      const matches =
+        String(item.idProduct) === String(product.idProduct) &&
+        String(item.storeId ?? "") === String(product.storeId ?? "");
+      if (!matches) return item;
+      return { ...item, quantity: validQty };
+    });
+
+    setDataCart(updateItems);
+    handleWriteStorageDataCart(updateItems);
+  };
+
   if (!showDivCart) return null;
 
   const backdropClickable = isMobile || cartOpenMode === "click";
@@ -375,7 +414,12 @@ export const ModalCart = ({
                           >
                             <Minus size={16} />
                           </button>
-                          <span className="cart-qty-value">{qty}</span>
+                          <CartQtyInput
+                            qty={qty}
+                            maxStock={resolveProductBranchDisplayStock(product)}
+                            disabled={unavailable || updatingQtyKey === `${product.idProduct}-${product.storeId}`}
+                            onChange={(newQty) => setQuantityExact(product, newQty)}
+                          />
                           <button
                             type="button"
                             className="cart-qty-btn"

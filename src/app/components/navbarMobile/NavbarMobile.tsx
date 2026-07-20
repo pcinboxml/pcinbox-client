@@ -3,6 +3,7 @@
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./../navbar/navbar.css";
 import "./navbarResponsive.css";
+import { withPreservedOrder } from "@/app/utils/preserveOrder";
 import {
   MdArrowDropDown,
   MdClose,
@@ -156,7 +157,7 @@ const NavbarResponsive = () => {
     );
     if (findIdCategory) {
       onRouterLink(
-        `/result-search-category?categoryId=${findIdCategory?.idCategorie}`,
+        withPreservedOrder(`/result-search-category?categoryId=${findIdCategory?.idCategorie}`),
       );
       closeMobileMenu();
     }

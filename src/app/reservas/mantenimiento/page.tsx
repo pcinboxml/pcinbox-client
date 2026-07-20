@@ -382,7 +382,10 @@ function MaintenanceBookingPageContent() {
       return;
     }
 
-    const dateFormattedStr = selectedDate.toISOString().split("T")[0];
+    const yyyy = selectedDate.getFullYear();
+    const mm = String(selectedDate.getMonth() + 1).padStart(2, "0");
+    const dd = String(selectedDate.getDate()).padStart(2, "0");
+    const dateFormattedStr = `${yyyy}-${mm}-${dd}`;
     const serviceDetails = SERVICES.find(s => s.id === selectedService);
     const fullPhoneNumber = `${phoneLada} ${contactPhone}`;
 

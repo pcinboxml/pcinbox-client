@@ -122,7 +122,7 @@ const useResultSearchCategory = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", value.toString());
 
-    router.replace(`${pathName}?${params.toString()}`);
+    router.replace(`${pathName}?${params.toString()}`, { scroll: false });
 
     // La llamada manual a window.scrollTo ya no es necesaria.
   };

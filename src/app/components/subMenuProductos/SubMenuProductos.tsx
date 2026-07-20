@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTheContext } from "@/app/services/globalContext";
 import style from "./submenuproducts.module.css";
 import { usePathname } from "next/navigation";
+import { withPreservedOrder } from "@/app/utils/preserveOrder";
 
 const EXCLUDED_CATEGORIES = new Set([
   "MOTHERBOARDS",
@@ -85,7 +86,7 @@ const SubMenuProductos = ({
                   className="flex justify-items-start"
                 >
                   <a
-                    href={`/result-search-category?categoryId=${categoria.idCategorie}`}
+                    href={withPreservedOrder(`/result-search-category?categoryId=${categoria.idCategorie}`)}
                     style={{
                       wordBreak: "break-word",
                       overflowWrap: "break-word",

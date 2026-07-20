@@ -69,6 +69,11 @@ export const styles = StyleSheet.create({
   },
   metaBlock: {
     flexDirection: "column",
+    width: "30%", // Para que se ajusten y no se empalmen
+  },
+  metaBlockClient: {
+    flexDirection: "column",
+    width: "40%", // Un poco más de espacio para el nombre del cliente
   },
   metaLabel: {
     fontSize: 7,

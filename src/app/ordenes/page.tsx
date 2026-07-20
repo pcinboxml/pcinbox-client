@@ -12,6 +12,8 @@ import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { MdAutorenew } from "react-icons/md";
 import useStorage from "../services/useStorage";
 import useCart from "../components/cart/useCart";
+import useCartSync from "../hooks/useCartSync";
+import { CartQtyInput } from "../components/UI/CartQtyInput";
 import ProductI from "../interfaces/products/product.interface";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useEffect, useState } from "react";
@@ -29,7 +31,7 @@ const Ordenes = () => {
   // const { rows, columns, subTotal } = useOrdenes();
   const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
 
-  const { dataCart, setDataCart, buyNowProduct } = useTheContext();
+  const { dataCart, setDataCart, buyNowProduct, hasToken } = useTheContext();
   const {
     dataCartStorege,
     handleRemoveStorageDataCart,
@@ -39,6 +41,7 @@ const Ordenes = () => {
     useService();
   const { handleRemoveItemCart, handleRemoveAllCart, loadingRmAllCart, handleConfirmEmptyCart } =
     useCart();
+  const { syncCartLineQuantity } = useCartSync();
 
   useEffect(() => {
     if (!runCheckoutSync) return;
@@ -180,31 +183,45 @@ const Ordenes = () => {
                               >
                                 <Minus size={16} />
                               </button>
-                              <input
-                                readOnly
-                                value={(() => {
-                                  // Buscamos primero en storage
-
+                              <CartQtyInput
+                                qty={(() => {
                                   const itemStorage = dataCartStorege?.find(
                                     (item) =>
                                       item.idProduct === product.idProduct &&
                                       item.storeId === product.storeId,
                                   );
-                                  if (itemStorage) return itemStorage.quantity;
-
-                                  // Si no está en storage, buscamos en dataCart
+                                  if (itemStorage) return Number(itemStorage.quantity);
                                   const itemCart = dataCart?.find(
                                     (item) =>
                                       item.idProduct === product.idProduct &&
                                       item.storeId === product.storeId,
                                   );
-                                  if (itemCart) return itemCart.quantity;
-
-                                  // Si no está en ninguno, devolvemos 1
+                                  if (itemCart) return Number(itemCart.quantity);
                                   return 1;
                                 })()}
-                                style={{ minWidth: "45px", maxWidth: "55px" }}
+                                maxStock={resolveProductBranchDisplayStock(product)}
+                                disabled={false}
+                                onChange={async (newQty) => {
+                                  const stockByStore = resolveProductBranchDisplayStock(product);
+                                  const validQty = Math.max(1, Math.min(stockByStore, newQty));
+                                  if (hasToken) {
+                                    await syncCartLineQuantity(product, validQty);
+                                  } else {
+                                    const updateItems = dataCart.map((item) => {
+                                      if (
+                                        item.idProduct === product.idProduct &&
+                                        item.storeId === product.storeId
+                                      ) {
+                                        return { ...item, quantity: validQty };
+                                      }
+                                      return item;
+                                    });
+                                    setDataCart(updateItems);
+                                    handleWriteStorageDataCart(updateItems);
+                                  }
+                                }}
                                 className="px-3 py-1 text-sm font-semibold min-w-[40px] text-center"
+                                style={{ minWidth: "45px", maxWidth: "55px", background: "transparent", border: "none", MozAppearance: "textfield" }}
                               />
 
                               {/*Boton de mas quantity*/}
