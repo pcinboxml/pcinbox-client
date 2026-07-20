@@ -69,29 +69,40 @@ const SubMenuProductos = ({
           }}
         >
           <ul>
-            {categories.map((categoria) => (
-              <li
-                key={categoria.idCategorie}
-                className="flex justify-items-start"
-              >
-                <a
-                  href={`/result-search-category?categoryId=${categoria.idCategorie}`}
-                  style={{
-                    wordBreak: "break-word",
-                    overflowWrap: "break-word",
-                    whiteSpace: "normal",
-                    display: "inline-block",
-                    maxWidth: "150px",
-                    textAlign: "start",
-                    color: "white",
-                    fontSize: "12px",
-                    fontWeight: "500",
-                  }}
+            {categories.length === 0 ? (
+              <div className="flex flex-col gap-3 p-2 w-full mt-2">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                  <div 
+                    key={i} 
+                    className="h-3 w-[120px] bg-gray-300 animate-pulse rounded opacity-50"
+                  ></div>
+                ))}
+              </div>
+            ) : (
+              categories.map((categoria) => (
+                <li
+                  key={categoria.idCategorie}
+                  className="flex justify-items-start"
                 >
-                  {categoria.name}
-                </a>
-              </li>
-            ))}
+                  <a
+                    href={`/result-search-category?categoryId=${categoria.idCategorie}`}
+                    style={{
+                      wordBreak: "break-word",
+                      overflowWrap: "break-word",
+                      whiteSpace: "normal",
+                      display: "inline-block",
+                      maxWidth: "150px",
+                      textAlign: "start",
+                      color: "white",
+                      fontSize: "12px",
+                      fontWeight: "500",
+                    }}
+                  >
+                    {categoria.name}
+                  </a>
+                </li>
+              ))
+            )}
           </ul>
         </div>
         {/* {subMenus && subMenus.map((mSubMenu) => mSubMenu.content)} */}
