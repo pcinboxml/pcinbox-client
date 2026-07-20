@@ -492,7 +492,7 @@ export const ModalCart = ({
                   closeCartNow();
                 }}
               >
-                Proceder al pago
+                Ver carrito completo
               </button>
             </div>
           </footer>

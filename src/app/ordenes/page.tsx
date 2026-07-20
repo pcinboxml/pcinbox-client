@@ -335,7 +335,7 @@ const Ordenes = () => {
                 }}
                 className="flex-1 py-3 px-4 bg-[#bb3d4b] text-white rounded-lg font-semibold transition-colors"
               >
-                Proceder al pago
+                Ver carrito completo
               </button>
             </div>
           </div>
