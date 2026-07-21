@@ -70,14 +70,37 @@ const Register = () => {
             />
           </div>
 
-          <div className="input-group mb-3">
-            <input
-              type="number"
-              name="phone"
-              value={formData.phone}
-              placeholder="Teléfono:"
-              className="w-[100%] border p-1"
+          <div className="input-group mb-3 flex items-stretch">
+            <select
+              name="lada"
+              value={formData.lada}
               onChange={handleInputChange}
+              className={`border bg-gray-50 outline-none ${styles.ladaSelect}`}
+              style={{ width: "90px" }}
+            >
+              <option value="+52">+52</option>
+              <option value="+1">+1</option>
+              <option value="+34">+34</option>
+              <option value="+54">+54</option>
+              <option value="+57">+57</option>
+              <option value="+56">+56</option>
+              <option value="+51">+51</option>
+              <option value="+58">+58</option>
+            </select>
+            <input
+              type="tel"
+              name="phone"
+              maxLength={10}
+              value={formData.phone}
+              placeholder="Teléfono (10 dígitos):"
+              className={`w-full border p-1 flex-1 outline-none ${styles.phoneInput}`}
+              onChange={(e) => {
+                const val = e.target.value;
+                // Permitir solo números y máximo 10 caracteres
+                if (/^\d*$/.test(val) && val.length <= 10) {
+                  handleInputChange(e);
+                }
+              }}
             />
           </div>
 

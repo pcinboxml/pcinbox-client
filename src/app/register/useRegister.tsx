@@ -12,6 +12,7 @@ const useRegister = () => {
     name: "",
     lastname: "",
     email: "",
+    lada: "+52",
     phone: "",
     password: "",
     confirmPassword: "",
@@ -120,7 +121,7 @@ const useRegister = () => {
           name: formData.name,
           lastname: formData.lastname,
           email: formData.email,
-          phone: formData.phone,
+          phone: `${formData.lada} ${formData.phone}`,
           password: formData.password,
         },
         "/user/register",
@@ -134,6 +135,7 @@ const useRegister = () => {
           email: "",
           lastname: "",
           password: "",
+          lada: "+52",
           phone: "",
         });
         setDataModal({

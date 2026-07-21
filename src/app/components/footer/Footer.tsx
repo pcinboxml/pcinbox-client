@@ -8,8 +8,8 @@ const Footer = () => {
   return (
     <section className="relative mt-16 md:mt-24 border" style={{ marginTop: "25px" }}>
       <div className="fondo-rojo w-[102%] absolute bottom-0 left-[-10px] right-[-5px] h-[180px] bg-[#BA2B3D]"></div>
-      <footer className="border-t bg-white relative z-10 w-full max-w-7xl mx-auto px-4 md:px-8 xl:px-12 py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <footer className="border-t bg-white relative z-10 w-full max-w-7xl mx-auto px-4 md:px-8 xl:px-12 py-6 md:py-10">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-10">
 
           {/* Horarios */}
           <div className="flex flex-col gap-3 items-center lg:items-start text-center lg:text-left">
@@ -27,7 +27,7 @@ const Footer = () => {
           {/* Formas de Pago */}
           <div className="flex flex-col items-center text-center gap-4">
             <span className="text-[#555555] font-extrabold uppercase text-[13px] tracking-wide">Formas de pago</span>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-4 w-[160px] place-items-center">
+            <div className="grid grid-cols-2 gap-x-2 gap-y-4 w-full max-w-[160px] place-items-center">
               <ImgWithFallback src="/spei.png" className="w-[60px] h-auto object-contain filter grayscale" loading="lazy" />
               <ImgWithFallback src="/mastercard.png" className="w-[55px] h-auto object-contain filter grayscale" loading="lazy" />
               <ImgWithFallback src="/bbva.png" className="w-[60px] h-auto object-contain filter grayscale" loading="lazy" />

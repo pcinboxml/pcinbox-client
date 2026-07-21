@@ -3,6 +3,7 @@ export interface RegisterI {
   lastname: string;
   email: string;
   password: string;
+  lada: string;
   phone: string;
   confirmPassword: string;
 }
