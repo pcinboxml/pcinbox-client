@@ -1,5 +1,18 @@
 import type { NextConfig } from "next";
 
+const originalEmit = process.emit;
+// @ts-expect-error - Override de process.emit para apagar advertencias experimentales de Node
+process.emit = function (name: any, data: any, ...args: any[]): boolean {
+  if (
+    name === "warning" &&
+    typeof data === "object" &&
+    data.name === "ExperimentalWarning" &&
+    data.message.includes("localStorage is not available")
+  ) {
+    return false;
+  }
+  return (originalEmit as any).apply(process, [name, data, ...args]);
+};
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
   enabled: process.env.ANALYZE === "true",
 });

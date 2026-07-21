@@ -65,12 +65,16 @@ const CotizacionPDF = ({
     let caracteristicas: { prop: string; value: string }[] = [];
     try {
       if (Array.isArray(product.caracteristicas)) {
-        caracteristicas = product.caracteristicas;
+        caracteristicas = [...product.caracteristicas];
       } else if (typeof product.caracteristicas === "string") {
         caracteristicas = JSON.parse(product.caracteristicas || "[]");
       }
     } catch {
       /* noop */
+    }
+
+    if (product.upc) {
+      caracteristicas.push({ prop: "UPC", value: String(product.upc) });
     }
 
     const qty = Number(product.quantity ?? 1);
@@ -93,7 +97,7 @@ const CotizacionPDF = ({
           {product.description ? (
             <Text style={styles.productDesc}>{product.description}</Text>
           ) : null}
-          {caracteristicas.slice(0, 3).map((car, i) => (
+          {caracteristicas.slice(0, 4).map((car, i) => (
             <Text key={i} style={styles.productProp}>
               <Text style={styles.productPropBold}>{car.prop}: </Text>
               {car.value}
