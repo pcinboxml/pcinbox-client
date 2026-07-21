@@ -4,6 +4,7 @@ export type CatalogLiveUpdate = {
   idProduct: number;
   price?: number;
   stock?: number;
+  active?: number;
   branches?: Record<string, number>;
   source: "cron" | "proveedor" | "pagos";
 };

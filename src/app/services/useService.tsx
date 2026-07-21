@@ -16,7 +16,7 @@ import {
 } from "react";
 import useStorage from "./useStorage";
 import { resolveCheckoutProducts, resolveCheckoutMode, setCheckoutMode as persistCheckoutMode } from "../utils/checkoutStorage";
-import { checkoutLineStockSignature } from "../utils/catalogLiveSync.utils";
+import { checkoutLineStockSignature, isCheckoutLineUnavailable } from "../utils/catalogLiveSync.utils";
 import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { readCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
@@ -520,7 +520,7 @@ const useService = () => {
   const totalPrice = useMemo(() => {
     const total = cartItems
       ? cartItems
-          .filter((itemF) => resolveProductMaxStock(itemF) > 0)
+          .filter((itemF) => !isCheckoutLineUnavailable(itemF))
           .map((item) => Number(item.price) * item.quantity)
           .reduce((sum, current) => sum + current, 0)
       : 0;

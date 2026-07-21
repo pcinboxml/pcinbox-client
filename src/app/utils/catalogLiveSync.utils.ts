@@ -9,6 +9,7 @@ export type CronStockPayload = {
   price?: number;
   providerPrice?: number;
   stock?: number;
+  active?: number;
   branches?: Record<string, number>;
 };
 
@@ -22,6 +23,7 @@ export function normalizeCronPayload(
       idProduct: Number(row.idProduct),
       price: row.price != null ? Number(row.price) : undefined,
       stock: row.stock != null ? Number(row.stock) : undefined,
+      active: row.active != null ? Number(row.active) : undefined,
       branches: row.branches,
       source: "cron" as const,
     }));
@@ -110,8 +112,12 @@ export function applyCatalogLiveUpdate(
   if (update.branches && Object.keys(update.branches).length > 0) {
     next = applyBranchStockMap(next, update.branches);
     next.stock = sumProductBranchStock(next);
-  } else if (update.stock != null && Number.isFinite(update.stock)) {
-    next.stock = Math.max(0, Number(update.stock));
+  } else if (update.stock != null) {
+    next.stock = Math.max(0, Number(update.stock) || 0);
+  }
+
+  if (update.active != null) {
+    next.active = Number(update.active);
   }
 
   const maxStock = resolveProductMaxStock(next);

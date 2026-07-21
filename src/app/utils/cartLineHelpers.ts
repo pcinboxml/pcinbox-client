@@ -212,6 +212,10 @@ export function formatCartAvailabilityMeta(
   product: ProductI,
   options?: { unavailable?: boolean; stock?: number },
 ): string {
+  if (product.active === 0) {
+    return "Producto no disponible";
+  }
+
   if (options?.unavailable) {
     return "Sin stock en la sucursal seleccionada";
   }

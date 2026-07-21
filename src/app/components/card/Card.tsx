@@ -76,13 +76,7 @@ const Card = ({ product }: { product: ProductI }) => {
                     src={`${img}?tr=w-600,q-70,f-auto`}
                     alt="producto"
                     width={150}
-                    height={150}
-                    style={{
-                      objectFit: "contain",
-                      height: "140px",
-                      width: "100%",
-                      margin: "0 auto",
-                    }}
+                    className="card-product-img"
                     sizes="(max-width: 768px) 100vw, 50vw"
                     priority={i === 0}
                   />
@@ -101,13 +95,7 @@ const Card = ({ product }: { product: ProductI }) => {
                 <div key="no-img">
                   <ImgWithFallback
                     src="/imagen-no-encontrada.png"
-                    alt="Sin imágenes"
-                    style={{
-                      objectFit: "contain",
-                      height: "140px",
-                      width: "100%",
-                      margin: "0 auto",
-                    }}
+                    className="card-product-img"
                   />
                 </div>
               ]}

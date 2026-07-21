@@ -13,6 +13,51 @@
   overflow: hidden;
 }
 
+
+.mi-card .carousel-root,
+.mi-card .carousel.carousel-slider,
+.mi-card .carousel .slider-wrapper,
+.mi-card .carousel .slider-wrapper .slider {
+  height: 100%;
+}
+
+.mi-card .carousel .slide {
+  height: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 20px;
+  /* Espacio para los puntitos */
+}
+
+.mi-card .carousel .slide>div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Wrapper de la imagen */
+div.card-product-img {
+  width: 100%;
+  height: 100%;
+  max-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Imagen real */
+img.card-product-img {
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 140px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
 .mi-card .container-rating {
   width: 100%;
   margin-top: 20px;

@@ -5,7 +5,7 @@ import { resolveProductMaxStock } from "./cartLineHelpers";
 
 export type CheckoutLineAvailabilityIssue = {
   product: ProductI;
-  kind: "out_of_stock" | "insufficient_stock";
+  kind: "out_of_stock" | "insufficient_stock" | "inactive";
   requested: number;
   available: number;
 };
@@ -15,6 +15,10 @@ export function getCheckoutLineAvailabilityIssue(
 ): CheckoutLineAvailabilityIssue | null {
   const available = resolveProductMaxStock(product);
   const requested = Number(product.quantity ?? 1);
+
+  if (product.active === 0) {
+    return { product, kind: "inactive", requested, available: 0 };
+  }
 
   if (available <= 0) {
     return { product, kind: "out_of_stock", requested, available: 0 };
@@ -53,6 +57,10 @@ export function describeCheckoutLineIssue(
   issue: CheckoutLineAvailabilityIssue,
 ): string {
   const name = issue.product.name || `Producto #${issue.product.idProduct}`;
+
+  if (issue.kind === "inactive") {
+    return `${name}: actualmente no se encuentra disponible`;
+  }
 
   if (issue.kind === "out_of_stock") {
     return `${name}: ya no tiene stock en la sucursal o proveedor seleccionado`;

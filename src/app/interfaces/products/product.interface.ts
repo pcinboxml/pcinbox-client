@@ -10,6 +10,7 @@ export default interface ProductI {
   providerId: string;
   stock: number;
   quantity: number;
+  active?: number;
   lineTotal?: number;
   rating: number;
   sku: string;

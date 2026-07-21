@@ -69,9 +69,11 @@ const useConfirmaProductos = () => {
           action: 1,
           isUnavailable: Boolean(issue),
           availabilityMessage: issue
-            ? issue.kind === "out_of_stock"
-              ? "Sin stock en la sucursal seleccionada"
-              : `Solo hay ${issue.available} disponible(s)`
+            ? issue.kind === "inactive"
+              ? "Producto no disponible"
+              : issue.kind === "out_of_stock"
+                ? "Sin stock en la sucursal seleccionada"
+                : `Solo hay ${issue.available} disponible(s)`
             : null,
         };
       }),
