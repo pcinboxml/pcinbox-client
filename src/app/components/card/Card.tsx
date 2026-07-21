@@ -79,9 +79,9 @@ const Card = ({ product }: { product: ProductI }) => {
                     height={150}
                     style={{
                       objectFit: "contain",
-                      height: "150px",
-                      width: "150px",
-                      marginTop: "12px",
+                      height: "140px",
+                      width: "100%",
+                      margin: "0 auto",
                     }}
                     sizes="(max-width: 768px) 100vw, 50vw"
                     priority={i === 0}
@@ -104,9 +104,9 @@ const Card = ({ product }: { product: ProductI }) => {
                     alt="Sin imágenes"
                     style={{
                       objectFit: "contain",
-                      height: "150px",
-                      width: "150px",
-                      marginTop: "12px",
+                      height: "140px",
+                      width: "100%",
+                      margin: "0 auto",
                     }}
                   />
                 </div>
