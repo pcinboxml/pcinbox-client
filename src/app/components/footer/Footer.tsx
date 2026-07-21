@@ -51,7 +51,7 @@ const Footer = () => {
             <span className="text-[#555555] font-extrabold uppercase text-[13px] tracking-wide">Síguenos</span>
 
             <div className="flex flex-col items-center mt-2">
-              <ImgWithFallback src="/google.jpg" alt="Google" className="h-[25px] object-contain mb-1" loading="lazy" />
+              <ImgWithFallback src="/google.jpg" alt="Google" className="h-[55px] w-auto object-contain mb-1" loading="lazy" />
               <span className="text-[#555555] font-extrabold text-[11px] uppercase mt-2 tracking-wide">Verified Reviews</span>
             </div>
 
