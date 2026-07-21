@@ -15,6 +15,8 @@ import {
   getCheckoutMode,
   getCheckoutStep,
   setCheckoutStep,
+  toCheckoutSnapshot,
+  writeCheckoutSnapshot,
 } from "../utils/checkoutStorage";
 import { isSessionExpiredHandled } from "../utils/authSessionGuard";
 import { evaluateDeliveryReconfigState } from "./useDeliveryReconfiguration";
@@ -111,6 +113,9 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
         showActions: true,
         onConfirm: () => {
           setDataModal((prev) => ({ ...prev, isOpen: false }));
+          if (productsToShow?.length) {
+            writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
+          }
           setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
           onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
         },

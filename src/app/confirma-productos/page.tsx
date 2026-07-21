@@ -89,25 +89,6 @@ const ConfirmaProducts = () => {
       return;
     }
 
-    if (needsWarning) {
-      setDataModal({
-        isOpen: true,
-        type: "info",
-        title: "Configura tu entrega",
-        message:
-          "Tu carrito incluye productos de otro proveedor o sucursal. Debes configurar la opción de entrega antes de continuar.",
-        showActions: true,
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          goToDeliveryOptions();
-        },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-      });
-      return;
-    }
-
     const previousSnapshot = readCheckoutSnapshot();
     const currentSnapshot = toCheckoutSnapshot(productsToShow);
     const { needsDeliveryWarning, cartChanged } = evaluateCheckoutProceed(
@@ -136,6 +117,27 @@ const ConfirmaProducts = () => {
 
       onRouterLink("/opciones-entrega");
     };
+
+    if (needsWarning) {
+      setDataModal({
+        isOpen: true,
+        type: "info",
+        title: "Configura tu entrega",
+        message:
+          "Tu carrito incluye productos de otro proveedor o sucursal. Debes configurar la opción de entrega antes de continuar.",
+        showActions: true,
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          goToDelivery();
+        },
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+      return;
+    }
+
+
 
     if (needsDeliveryWarning && cartChanged) {
       setDataModal({
