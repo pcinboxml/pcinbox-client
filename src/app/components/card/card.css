@@ -5,12 +5,12 @@
 
 .mi-card .container-img {
   width: 100%;
-  height: 150px;
+  height: auto;
+  min-height: 170px;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 5px;
-  overflow: hidden;
 }
 
 .mi-card .container-rating {
@@ -200,7 +200,8 @@
   }
 
   .mi-card .container-img {
-    height: 110px;
+    height: auto;
+    min-height: 120px;
     padding: 4px;
   }
 
