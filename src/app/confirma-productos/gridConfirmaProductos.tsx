@@ -109,15 +109,30 @@ const GridConfirmaProductos = ({
       renderCell: (params: any) => {
         const handleChangeSucursal = async (newStoreId: number) => {
           try {
+            const sucursalesValidas = Array.isArray(params.row.sucursal) ? params.row.sucursal : [];
+            const newBranchInfo = sucursalesValidas.find((s: any) => s.branchId === newStoreId);
+            const newStockMax = newBranchInfo ? newBranchInfo.stock : 999;
+            
+            let finalQuantity = params.row.quantity;
+            let showQuantityAlert = false;
+            
+            if (finalQuantity > newStockMax) {
+              finalQuantity = newStockMax;
+              showQuantityAlert = true;
+            }
+
             if (isBuyNowFlow) {
               updateBuyNowStore(newStoreId);
               setRowsConfirmProducts((prevRowsConfirmProducts) =>
                 prevRowsConfirmProducts.map((row) =>
                   row.id === params.row.id
-                    ? { ...row, storeId: Number(newStoreId) }
+                    ? { ...row, storeId: Number(newStoreId), quantity: finalQuantity }
                     : row,
                 ),
               );
+              if (showQuantityAlert) {
+                alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
+              }
               return;
             }
 
@@ -131,10 +146,14 @@ const GridConfirmaProductos = ({
               setRowsConfirmProducts((prevRowsConfirmProducts) =>
                 prevRowsConfirmProducts.map((row) =>
                   row.id === params.row.id
-                    ? { ...row, storeId: Number(newStoreId) }
+                    ? { ...row, storeId: Number(newStoreId), quantity: finalQuantity }
                     : row,
                 ),
               );
+              
+              if (showQuantityAlert) {
+                alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
+              }
             }
           } catch (error) {
             console.error("Error al actualizar sucursal:", error);
@@ -209,22 +228,43 @@ const GridConfirmaProductos = ({
                         disabled={sucursal.stock === 0}
                       >
                         {(() => {
-                          switch (sucursal.branches.name) {
-                            case "santafe":
-                              return "PCinBOX-SFD";
-                            case "leon2":
-                              return "PCinBOX-León";
-                            case "dicoags2":
-                              return "PCinBOX-AG2D";
-                            case "Arboledas":
-                              return "PCinBOX-AGD";
-                            case "CDMX":
-                              return "PCinBOX-CDMX";
-                            case "GDL":
-                              return "PCinBOX-GDL";
-                            default:
-                              return sucursal.branches.name;
+                          let branchName = "";
+                          if (process.env.NEXT_PUBLIC_NODE_ENV === "local") {
+                            switch (sucursal.branches.name) {
+                              case "gdl":
+                                branchName = "PCinBOX-GDL"; break;
+                              case "leon2":
+                                branchName = "PCinBOX-León"; break;
+                              case "dicoags2":
+                                branchName = "PCinBOX-AG2D"; break;
+                              case "Arboledas":
+                                branchName = "PCinBOX-AGD"; break;
+                              case "CDMX":
+                                branchName = "PCinBOX-CDMX"; break;
+                              case "GDL":
+                                branchName = "PCinBOX-GDL"; break;
+                              default:
+                                branchName = sucursal.branches.name; break;
+                            }
+                          } else {
+                            switch (sucursal.branches.name) {
+                              case "santafe":
+                                branchName = "PCinBOX-SFD"; break;
+                              case "leon2":
+                                branchName = "PCinBOX-León"; break;
+                              case "dicoags2":
+                                branchName = "PCinBOX-AG2D"; break;
+                              case "Arboledas":
+                                branchName = "PCinBOX-AGD"; break;
+                              case "CDMX":
+                                branchName = "PCinBOX-CDMX"; break;
+                              case "GDL":
+                                branchName = "PCinBOX-GDL"; break;
+                              default:
+                                branchName = sucursal.branches.name; break;
+                            }
                           }
+                          return `${branchName} (${sucursal.stock})`;
                         })()}
                       </option>
                     ))}
@@ -234,13 +274,18 @@ const GridConfirmaProductos = ({
             </div>
           );
         } else {
+          let stockProvider1 = 999;
+          if (params.row.stock !== undefined && params.row.stock !== null && !isNaN(params.row.stock)) {
+            stockProvider1 = params.row.stock;
+          }
+          
           return (
             <div className="flex justify-center items-center min-h-[100%]">
               <span
                 className="text-[#808080] block text-center"
                 style={{ fontSize: "18px", fontWeight: "600" }}
               >
-                León
+                León ({stockProvider1 === 999 ? "N/A" : stockProvider1})
               </span>
             </div>
           );

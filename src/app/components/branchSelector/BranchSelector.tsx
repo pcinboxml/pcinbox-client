@@ -54,28 +54,23 @@ const BranchSelector = ({
   }, [productSelected]);
 
   const getBranchDisplayName = (sucursal: any) => {
+    let name = sucursal?.name ?? "";
     if (sucursal?.branches?.providerId === 3) {
       switch (sucursal?.branches.name) {
-        case "santafe":
-          return "PCinBOX-SFD";
-        case "leon2":
-          return "PCinBOX-León";
-        case "dicoags2":
-          return "PCinBOX-AG2D";
-        case "Arboledas":
-          return "PCinBOX-AGD";
-        case "gdl":
-          return "PCinBOX-GDL";
-        default:
-          return sucursal?.branches.name;
+        case "santafe": name = "PCinBOX-SFD"; break;
+        case "leon2": name = "PCinBOX-León"; break;
+        case "dicoags2": name = "PCinBOX-AG2D"; break;
+        case "Arboledas": name = "PCinBOX-AGD"; break;
+        case "gdl": name = "PCinBOX-GDL"; break;
+        default: name = sucursal?.branches.name; break;
       }
     } else if (sucursal?.branches?.providerId === 2) {
       const branchName = sucursal?.branches?.name || sucursal?.name || "";
-      if (branchName.toUpperCase() === "GDL") return "PC-GDL";
-      if (branchName.toUpperCase() === "CDMX") return "PC-CDMX";
-      return `PC-${branchName}`;
+      if (branchName.toUpperCase() === "GDL") name = "PC-GDL";
+      else if (branchName.toUpperCase() === "CDMX") name = "PC-CDMX";
+      else name = `PC-${branchName}`;
     }
-    return sucursal?.name ?? "";
+    return `${name} (${sucursal.stock})`;
   };
 
   const filteredBranches = useMemo(() => {
