@@ -180,7 +180,12 @@ const OpcionesEntrega = () => {
           continue;
         }
 
-        nuevosCostos[groupKey] = await generateCostoByZone(Number(addressId));
+        const cost = await generateCostoByZone(Number(addressId));
+        if (cost === null) {
+          setOptionEnvio((prev) => ({ ...prev, [groupKey]: "" }));
+          continue;
+        }
+        nuevosCostos[groupKey] = cost;
       }
 
       if (cancelled) {
@@ -215,6 +220,7 @@ const OpcionesEntrega = () => {
     generateCostoByZone,
     optionEnvio,
     addressByStore,
+    dataUserAddress,
   ]);
 
   // Agrupar productos por storeId y providerId
@@ -241,25 +247,6 @@ const OpcionesEntrega = () => {
 
       return Object.values(groups);
     }
-
-    // dataCart.forEach((product) => {
-    //   // Crear una clave única basada en storeId y providerId
-    //   const groupKey = `${product.storeId || "null"}-${product.providerId}`;
-
-    //   if (!groups[groupKey]) {
-    //     groups[groupKey] = {
-    //       storeId: product.storeId,
-    //       providerId: product.providerId,
-    //       products: [],
-    //       total: 0,
-    //     };
-    //   }
-
-    //   groups[groupKey].products.push(product);
-    //   groups[groupKey].total += Number(product.price) * product.quantity;
-    // });
-
-    // return Object.values(groups);
   }, [productsToShow]);
 
   useEffect(() => {
@@ -277,11 +264,8 @@ const OpcionesEntrega = () => {
         const allPesos: any[] = [];
 
         for (let group of groupedProducts) {
-          // if (group?.storeId != null) {
           const result = await calcPesoPaquete(group.products, group.storeId);
-          // result es un array de {idProduct, pesoVolumetrico}
           allPesos.push(...result);
-          // }
         }
 
         setPesoPaqueteExpress(allPesos); // Guardar TODOS los pesos por producto
@@ -375,7 +359,6 @@ const OpcionesEntrega = () => {
                       </div>
 
                       <div className="opcion-de-envio p-3">
-                        {/* {!group.storeId && ( */}
                         <div className="flex">
                           <input
                             type="radio"
@@ -455,10 +438,10 @@ const OpcionesEntrega = () => {
                           </Alert>
                         ) : null}
                         {totalPrice >= 1000 &&
-                          // dataUserAddress &&
-                          // dataUserAddress.some((d) =>
-                          //   CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),
-                          // ) &&
+                          dataUserAddress &&
+                          dataUserAddress.some((d) =>
+                            CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),
+                          ) &&
                           Number(group.providerId) === 1 && (
                             <div className="flex items-center relative my-4">
                               <input
@@ -518,13 +501,12 @@ const OpcionesEntrega = () => {
                             </Alert>
                           )}
 
-                        {
-                          // dataUserAddress &&
-                          //   dataUserAddress.some((d) =>
-                          //     CIUDADES_ENVIO_PERSONALIZADO.filter(
-                          //       (df) => df !== d.city,
-                          //     ),
-                          //   ) &&
+                        {dataUserAddress &&
+                          dataUserAddress.some((d) =>
+                            CIUDADES_ENVIO_PERSONALIZADO.filter(
+                              (df) => df !== d.city,
+                            ),
+                          ) &&
                           supportsCourierShipping(group.providerId) && (
                             <>
                               {(() => {

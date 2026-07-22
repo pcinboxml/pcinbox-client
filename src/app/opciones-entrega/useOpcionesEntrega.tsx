@@ -469,7 +469,9 @@ const useOpcionesEntrega = () => {
         if (resp!.status === 200) {
           return resp!.data.data?.cost || 0;
         }
-      } catch (error) {}
+      } catch (error) {
+        return null;
+      }
       return 0;
     },
     [requestPost],
