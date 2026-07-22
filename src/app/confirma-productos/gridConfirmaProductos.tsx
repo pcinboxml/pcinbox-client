@@ -5,6 +5,7 @@ import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
+import Link from "next/link";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -37,16 +38,18 @@ const GridConfirmaProductos = ({
       minWidth: 150, // mínimo en móvil
       renderCell: (params: any) => (
         <div className="flex flex-col justify-center items-center min-h-[100%] p-1 gap-1">
-          <span
-            title={params.value}
-            className={`text-sm md:text-base text-center break-words ${
-              params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#808080]"
-            }`}
-          >
-            {params?.value?.length > 150
-              ? `${params.value.slice(0, 150)}...`
-              : params.value}
-          </span>
+          <Link href={`/product/${params.row.idProductExt}`} passHref>
+            <span
+              title={params.value}
+              className={`text-sm md:text-base text-center break-words hover:underline hover:text-blue-600 transition-colors cursor-pointer ${
+                params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#808080]"
+              }`}
+            >
+              {params?.value?.length > 150
+                ? `${params.value.slice(0, 150)}...`
+                : params.value}
+            </span>
+          </Link>
           {params.row.availabilityMessage ? (
             <span className="text-xs font-semibold text-[#B92B3D]">
               {params.row.availabilityMessage}

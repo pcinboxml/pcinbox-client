@@ -60,6 +60,7 @@ const useConfirmaProductos = () => {
 
         return {
           id: itemCart.idProduct,
+          idProductExt: itemCart.idProductExt,
           products: `${itemCart.name} ${itemCart.description}`,
           quantity: Number(itemCart.quantity),
           sucursal: itemCart.product_stock,
