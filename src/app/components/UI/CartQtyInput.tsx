@@ -8,6 +8,7 @@ export const CartQtyInput = ({
   maxStock,
   disabled,
   onChange,
+  onEnter,
   className = "cart-qty-value-input",
   style = {
     width: "40px",
