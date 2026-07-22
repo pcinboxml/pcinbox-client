@@ -38,7 +38,7 @@ const GridConfirmaProductos = ({
       minWidth: 150, // mínimo en móvil
       renderCell: (params: any) => (
         <div className="flex flex-col justify-center items-center min-h-[100%] p-1 gap-1">
-          <Link href={`/product/${params.row.idProductExt}`} passHref>
+          <Link href={`/detailsProduct/${params.row.id}`} passHref>
             <span
               title={params.value}
               className={`text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer ${
