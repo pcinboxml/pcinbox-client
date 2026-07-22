@@ -296,7 +296,7 @@ const GridConfirmaProductos = ({
                 className="text-[#808080] block text-center"
                 style={{ fontSize: "18px", fontWeight: "600" }}
               >
-                León ({stockProvider1 === 999 ? "N/A" : stockProvider1})
+                {stockProvider1 === 999 ? "León" : `León (${stockProvider1})`}
               </span>
             </div>
           );
