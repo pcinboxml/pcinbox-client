@@ -360,6 +360,11 @@ const QuantityCartRow = ({
         maxStock={sucursal.stock}
         disabled={outOfStock || branchDisabled}
         onChange={(newQty) => handleChangeQuantity(sucursal.id, newQty.toString())}
+        onEnter={() => {
+          if (!outOfStock && !branchDisabled && !isLoading) {
+            onAddToCart(sucursal);
+          }
+        }}
         className=""
         style={{
           width: "40px",

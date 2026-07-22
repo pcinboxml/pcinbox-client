@@ -23,6 +23,7 @@ export const CartQtyInput = ({
   maxStock: number;
   disabled: boolean;
   onChange: (newQty: number) => void;
+  onEnter?: () => void;
   className?: string;
   style?: React.CSSProperties;
 }) => {
@@ -84,7 +85,11 @@ export const CartQtyInput = ({
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
+            let num = Number(localVal);
+            if (localVal === "" || num < 1) num = 1;
+            commitChange(num);
             (e.target as HTMLElement).blur();
+            if (onEnter) onEnter();
           }
         }}
         className={className}
