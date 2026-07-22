@@ -41,8 +41,8 @@ const GridConfirmaProductos = ({
           <Link href={`/product/${params.row.idProductExt}`} passHref>
             <span
               title={params.value}
-              className={`text-sm md:text-base text-center break-words hover:underline hover:text-blue-600 transition-colors cursor-pointer ${
-                params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#808080]"
+              className={`text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer ${
+                params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#B92B3D]"
               }`}
             >
               {params?.value?.length > 150
