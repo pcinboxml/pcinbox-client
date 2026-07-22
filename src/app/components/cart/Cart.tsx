@@ -405,34 +405,12 @@ export const ModalCart = ({
 
                       <div className="cart-item-footer">
                         <div className="cart-qty-control">
-                          <button
-                            type="button"
-                            className="cart-qty-btn"
-                            disabled={unavailable || updatingQtyKey === `${product.idProduct}-${product.storeId}`}
-                            onClick={() => updateQuantity(product, -1)}
-                            aria-label="Disminuir cantidad"
-                          >
-                            <Minus size={16} />
-                          </button>
                           <CartQtyInput
                             qty={qty}
                             maxStock={resolveProductBranchDisplayStock(product)}
                             disabled={unavailable || updatingQtyKey === `${product.idProduct}-${product.storeId}`}
                             onChange={(newQty) => setQuantityExact(product, newQty)}
                           />
-                          <button
-                            type="button"
-                            className="cart-qty-btn"
-                            disabled={
-                              unavailable ||
-                              updatingQtyKey === `${product.idProduct}-${product.storeId}` ||
-                              qty >= resolveProductBranchDisplayStock(product)
-                            }
-                            onClick={() => updateQuantity(product, 1)}
-                            aria-label="Aumentar cantidad"
-                          >
-                            <Plus size={16} />
-                          </button>
                         </div>
 
                         <div className="cart-item-price-row">

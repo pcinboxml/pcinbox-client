@@ -12,6 +12,7 @@ import {
   filterPurchasableBranchStocks,
   isTechSmartBranchDisabled,
 } from "@/app/utils/checkoutProviders";
+import { CartQtyInput } from "../UI/CartQtyInput";
 
 const BranchSelector = ({
   productSelected,
@@ -354,18 +355,14 @@ const QuantityCartRow = ({
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-      <input
-        type="number"
-        min="1"
-        max={sucursal.stock}
-        value={quantities[sucursal.id] ?? 1}
-        onChange={(e) => handleChangeQuantity(sucursal.id, e.target.value)}
+      <CartQtyInput
+        qty={Number(quantities[sucursal.id] ?? 1)}
+        maxStock={sucursal.stock}
         disabled={outOfStock || branchDisabled}
+        onChange={(newQty) => handleChangeQuantity(sucursal.id, newQty.toString())}
+        className=""
         style={{
-          width: "64px",
-          padding: "8px",
-          border: "2px solid #dee2e6",
-          borderRadius: "4px",
+          width: "40px",
           textAlign: "center",
           opacity: outOfStock || branchDisabled ? 0.5 : 1,
           flexShrink: 0,

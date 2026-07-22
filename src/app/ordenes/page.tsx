@@ -157,32 +157,6 @@ const Ordenes = () => {
                           </div>
 
                           <div className="flex flex-col items-end gap-2">
-                            <div className="flex items-center border border-gray-300 rounded">
-                              {/*Boton de menos quantity*/}
-                              <button
-                                onClick={() => {
-                                  const updateItems = dataCart.map((item) => {
-                                    if (
-                                      item.idProduct === product.idProduct &&
-                                      item.storeId === product?.storeId
-                                    ) {
-                                      const newQuantity =
-                                        Number(item.quantity) > 1
-                                          ? Number(item.quantity) - Number(1)
-                                          : 1;
-
-                                      return { ...item, quantity: newQuantity };
-                                    }
-                                    return { ...item };
-                                  });
-
-                                  setDataCart(updateItems);
-                                  handleWriteStorageDataCart(updateItems);
-                                }}
-                                className="p-1 hover:bg-gray-100 text-gray-600"
-                              >
-                                <Minus size={16} />
-                              </button>
                               <CartQtyInput
                                 qty={(() => {
                                   const itemStorage = dataCartStorege?.find(
@@ -223,41 +197,6 @@ const Ordenes = () => {
                                 className="px-3 py-1 text-sm font-semibold min-w-[40px] text-center"
                                 style={{ minWidth: "45px", maxWidth: "55px", background: "transparent", border: "none", MozAppearance: "textfield" }}
                               />
-
-                              {/*Boton de mas quantity*/}
-                              <button
-                                disabled={
-                                  product.quantity >=
-                                  resolveProductBranchDisplayStock(product)
-                                }
-                                onClick={() => {
-                                  const stockByStore =
-                                    resolveProductBranchDisplayStock(product);
-
-                                  const updateItems = dataCart.map((item) => {
-                                    if (
-                                      item.idProduct === product.idProduct &&
-                                      item.storeId === product.storeId
-                                    ) {
-                                      const newQuantity =
-                                        Number(item.quantity) + 1 <= stockByStore
-                                          ? Number(item.quantity) + 1
-                                          : stockByStore;
-
-                                      return { ...item, quantity: newQuantity };
-                                    }
-
-                                    return item;
-                                  });
-
-                                  setDataCart(updateItems);
-                                  handleWriteStorageDataCart(updateItems);
-                                }}
-                                className="p-1 hover:bg-gray-100 text-gray-600"
-                              >
-                                <Plus size={16} />
-                              </button>
-                            </div>
 
                             <div className="flex items-center gap-2">
                               <p className="text-sm font-bold text-gray-800">

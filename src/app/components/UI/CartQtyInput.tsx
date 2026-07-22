@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 
 export const CartQtyInput = ({
   qty,
@@ -9,11 +10,11 @@ export const CartQtyInput = ({
   onChange,
   className = "cart-qty-value-input",
   style = {
-    width: "35px",
+    width: "40px",
     textAlign: "center",
     border: "none",
     background: "transparent",
-    fontSize: "13px",
+    fontSize: "14px",
     fontWeight: "600",
     MozAppearance: "textfield",
   }
@@ -37,35 +38,66 @@ export const CartQtyInput = ({
     if (num !== qty) onChange(num);
   };
 
+  const handleMinus = () => {
+    let num = typeof localVal === "number" ? localVal : Number(localVal);
+    if (isNaN(num) || num < 2) return;
+    commitChange(num - 1);
+  };
+
+  const handlePlus = () => {
+    let num = typeof localVal === "number" ? localVal : Number(localVal);
+    if (isNaN(num)) num = 0;
+    if (num >= maxStock) return;
+    commitChange(num + 1);
+  };
+
   return (
-    <input
-      type="number"
-      min={1}
-      max={maxStock}
-      disabled={disabled}
-      value={localVal}
-      onChange={(e) => {
-        let val = e.target.value;
-        if (val === "") {
-          setLocalVal("");
-          return;
-        }
-        let num = Number(val);
-        if (num > maxStock) num = maxStock;
-        setLocalVal(num);
-      }}
-      onBlur={() => {
-        let num = Number(localVal);
-        if (localVal === "" || num < 1) num = 1;
-        commitChange(num);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          (e.target as HTMLElement).blur();
-        }
-      }}
-      className={className}
-      style={style}
-    />
+    <div className="flex items-center border border-gray-300 rounded overflow-hidden bg-[#f8f9fa] w-fit">
+      <button
+        type="button"
+        onClick={handleMinus}
+        disabled={disabled || (typeof localVal === "number" ? localVal : Number(localVal)) <= 1}
+        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <Minus size={16} />
+      </button>
+      <input
+        type="number"
+        min={1}
+        max={maxStock}
+        disabled={disabled}
+        value={localVal}
+        onChange={(e) => {
+          let val = e.target.value;
+          if (val === "") {
+            setLocalVal("");
+            return;
+          }
+          let num = Number(val);
+          if (num > maxStock) num = maxStock;
+          setLocalVal(num);
+        }}
+        onBlur={() => {
+          let num = Number(localVal);
+          if (localVal === "" || num < 1) num = 1;
+          commitChange(num);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            (e.target as HTMLElement).blur();
+          }
+        }}
+        className={className}
+        style={{ ...style, outline: "none" }}
+      />
+      <button
+        type="button"
+        onClick={handlePlus}
+        disabled={disabled || (typeof localVal === "number" ? localVal : Number(localVal)) >= maxStock}
+        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <Plus size={16} />
+      </button>
+    </div>
   );
 };
