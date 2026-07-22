@@ -73,7 +73,11 @@ const CotizacionPDF = ({
       /* noop */
     }
 
-    // SKU and UPC are now rendered explicitly in the layout
+    if (product.upc) {
+      caracteristicas.unshift({ prop: "UPC", value: String(product.upc) });
+    }
+
+
     const qty = Number(product.quantity ?? 1);
     const price = Number(product.price ?? 0);
     const subtotal = qty * price;
@@ -91,21 +95,6 @@ const CotizacionPDF = ({
 
         <View style={styles.tdDesc}>
           <Text style={styles.productName}>{product.name}</Text>
-          
-          <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 4, marginTop: 2 }}>
-            {product.sku ? (
-              <Text style={styles.productProp}>
-                <Text style={styles.productPropBold}>SKU: </Text>
-                {product.sku}{"    "}
-              </Text>
-            ) : null}
-            {product.upc ? (
-              <Text style={styles.productProp}>
-                <Text style={styles.productPropBold}>UPC: </Text>
-                {product.upc}
-              </Text>
-            ) : null}
-          </View>
 
           {product.description ? (
             <Text style={styles.productDesc}>{product.description}</Text>
