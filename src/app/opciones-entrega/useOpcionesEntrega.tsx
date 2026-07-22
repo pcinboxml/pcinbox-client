@@ -241,7 +241,22 @@ const useOpcionesEntrega = () => {
         ...prev,
         [envioKey]: Number(0),
       }));
-    } else if (value !== "sucursal") {
+      setCostoEnvioProductByZone((prev) => {
+        const next = { ...prev };
+        delete next[envioKey];
+        return next;
+      });
+    } else {
+      setAddressByStore((prev) => {
+        const next = { ...prev };
+        delete next[envioKey];
+        return next;
+      });
+      setCostoEnvioProductByZone((prev) => {
+        const next = { ...prev };
+        delete next[envioKey];
+        return next;
+      });
       setDataModal({
         isOpen: true,
         title: "Selecciona el domicilio",
