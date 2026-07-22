@@ -73,10 +73,18 @@ const CotizacionPDF = ({
       /* noop */
     }
 
-    if (product.upc) {
-      caracteristicas.unshift({ prop: "UPC", value: String(product.upc) });
-    }
+    let foundUpc = String(product.upc || "");
+    const filteredCaracteristicas = caracteristicas.filter(car => {
+      if (car.prop.toUpperCase() === "UPC") {
+        if (!foundUpc) foundUpc = String(car.value || "");
+        return false; // Remove it from the list so we can unshift it cleanly later
+      }
+      return true;
+    });
 
+    if (foundUpc) {
+      filteredCaracteristicas.unshift({ prop: "UPC", value: foundUpc });
+    }
 
     const qty = Number(product.quantity ?? 1);
     const price = Number(product.price ?? 0);
@@ -99,7 +107,7 @@ const CotizacionPDF = ({
           {product.description ? (
             <Text style={styles.productDesc}>{product.description}</Text>
           ) : null}
-          {caracteristicas.slice(0, 4).map((car, i) => (
+          {filteredCaracteristicas.slice(0, 4).map((car, i) => (
             <Text key={i} style={styles.productProp}>
               <Text style={styles.productPropBold}>{car.prop}: </Text>
               {car.value}

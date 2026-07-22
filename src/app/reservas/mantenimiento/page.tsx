@@ -279,7 +279,7 @@ function MaintenanceBookingPageContent() {
 
       setIsLoadingSlots(true);
       try {
-        const dateString = selectedDate.toISOString().split("T")[0];
+        const dateString = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`;
         const response = await requestGet(`/reservas/availability?date=${dateString}`);
         if (response && response.status === 200 && response.data && response.data.slots) {
           // Filtrar los slots ocupados (available = false)
