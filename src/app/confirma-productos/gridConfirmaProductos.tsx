@@ -65,7 +65,15 @@ const GridConfirmaProductos = ({
           <div className="flex justify-center items-center min-h-[100%] p-1">
             <CartQtyInput
               qty={params.value}
-              maxStock={params.row.sucursal || 99}
+              maxStock={(() => {
+                const sucursales = Array.isArray(params.row.sucursal) ? params.row.sucursal : [];
+                const currentBranch = sucursales.find((s: any) => s.branchId === params.row.storeId);
+                if (currentBranch) return currentBranch.stock;
+                if (params.row.stock !== undefined && params.row.stock !== null && !isNaN(params.row.stock)) {
+                  return params.row.stock;
+                }
+                return 999;
+              })()}
               disabled={params.row.isUnavailable}
               onChange={async (newQty) => {
                 try {
