@@ -182,7 +182,21 @@ const OpcionesEntrega = () => {
 
         const cost = await generateCostoByZone(Number(addressId));
         if (cost === null) {
-          setOptionEnvio((prev) => ({ ...prev, [groupKey]: "" }));
+          setOptionEnvio((prev) => {
+            const newState = { ...prev };
+            delete newState[groupKey];
+            return newState;
+          });
+          setAddressByStore((prev) => {
+            const newState = { ...prev };
+            delete newState[groupKey];
+            return newState;
+          });
+          setCostoEnvioProductByZone((prev) => {
+            const newState = { ...prev };
+            delete newState[groupKey];
+            return newState;
+          });
           continue;
         }
         nuevosCostos[groupKey] = cost;

@@ -33,6 +33,17 @@ const ImageWithFallback = ({
     }
   }, [src]);
 
+  const isFill = rest.fill || (!rest.width && !rest.height);
+  const imageProps = { ...rest };
+  if (isFill) {
+    delete imageProps.width;
+    delete imageProps.height;
+    imageProps.fill = true;
+  } else {
+    imageProps.width = rest.width || rest.height || 800;
+    imageProps.height = rest.height || rest.width || 800;
+  }
+
   return (
     <div 
       className={`image-fallback-wrapper ${className}`} 
@@ -42,7 +53,7 @@ const ImageWithFallback = ({
         <div className="image-spinner" />
       )}
       <Image
-        {...rest}
+        {...imageProps}
         ref={imgRef}
         src={imgSrc}
         className={className}
@@ -51,6 +62,7 @@ const ImageWithFallback = ({
           opacity: isLoading ? 0 : 1, 
           transition: 'opacity 0.3s ease',
           margin: 0,
+          ...(isFill ? { objectFit: 'contain' } : {})
         }}
         onLoad={(e) => {
           setIsLoading(false);

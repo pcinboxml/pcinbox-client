@@ -24,9 +24,15 @@ const RegisterDomicilio = () => {
   const { requestPost } = useService();
 
   const registerAddress = async (dataAddress: DataSendI) => {
+    let finalAddress = { ...dataAddress };
+    // Limpiar phone2 si solo contiene la lada sin el número
+    if (finalAddress.phone2 && finalAddress.phone2.length <= 4) {
+      finalAddress.phone2 = "";
+    }
+
     const excludeKeys = ["noInt", "phone2"];
 
-    const emptyFields = Object.entries(dataAddress)
+    const emptyFields = Object.entries(finalAddress)
       .filter(
         ([key, value]) =>
           !excludeKeys.includes(key) &&
@@ -41,8 +47,8 @@ const RegisterDomicilio = () => {
     try {
       const resp = await requestPost(
         isEditAddress.edit === false
-          ? dataAddress
-          : { ...dataAddress, idAddress: isEditAddress.idAddress },
+          ? finalAddress
+          : { ...finalAddress, idAddress: isEditAddress.idAddress },
         isEditAddress.edit === false
           ? "/address/registerAddress"
           : "/address/updatedAddress",
@@ -131,23 +137,56 @@ const RegisterDomicilio = () => {
     setDataAddress((prev) => ({ ...prev, [name]: value }));
   };
 
+  const getLadaAndNum = (phone: string = "") => {
+    if (phone.startsWith("+")) {
+      const ladaMatch = phone.match(/^(\+\d{1,3})/);
+      if (ladaMatch) {
+        return { lada: ladaMatch[1], num: phone.slice(ladaMatch[1].length) };
+      }
+    }
+    return { lada: "+52", num: phone };
+  };
+
+  const handlePhonePartChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    field: "phone1" | "phone2"
+  ) => {
+    const { name, value } = e.target;
+    const current = getLadaAndNum(dataAddress?.[field] as string);
+    
+    if (name === "lada") {
+      setDataAddress(prev => ({ ...prev, [field]: `${value}${current.num}` }));
+    } else {
+      const cleanNum = value.replace(/\D/g, "");
+      setDataAddress(prev => ({ ...prev, [field]: `${current.lada}${cleanNum}` }));
+    }
+  };
+
+  const p1 = getLadaAndNum(dataAddress?.phone1 as string);
+  const p2 = getLadaAndNum(dataAddress?.phone2 as string);
+
   useEffect(() => {
     const getDataCP = async () => {
+      // Evitar petición si no hay CP o si no está completo
+      if (!dataAddress?.codePostal || String(dataAddress.codePostal).length < 5) return;
+
       const resp = await requestPost(
-        { postalCode: dataAddress?.codePostal },
+        { postalCode: dataAddress.codePostal },
         "/geonames/getAddressWithPostalCode",
       );
 
-      if (resp.status === 200) {
+      if (resp?.status === 200) {
         const dataResp = await resp.data.data;
         setPostalCodes(dataResp.postalcodes);
       }
     };
 
-    if (dataAddress && isEditAddress?.edit === true) {
+    // Solo queremos cargar los CP iniciales al abrir el modal de edición
+    if (isEditAddress?.edit === true) {
       getDataCP();
     }
-  }, [dataAddress]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <form className="flex flex-col flex-1 min-h-0 w-full">
@@ -288,29 +327,67 @@ const RegisterDomicilio = () => {
             <label htmlFor="phone1" className="block text-sm font-semibold text-gray-600 mb-1">
               Teléfono 1
             </label>
-            <input
-              id="phone1"
-              type="text"
-              className="form-control w-full"
-              name="phone1"
-              onChange={handleOnChange}
-              value={dataAddress?.phone1}
-              placeholder="10 dígitos"
-            />
+            <div className="input-group flex items-stretch">
+              <select
+                name="lada"
+                value={p1.lada}
+                onChange={(e) => handlePhonePartChange(e, "phone1")}
+                className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
+                style={{ width: "70px" }}
+              >
+                <option value="+52">+52</option>
+                <option value="+1">+1</option>
+                <option value="+34">+34</option>
+                <option value="+54">+54</option>
+                <option value="+57">+57</option>
+                <option value="+56">+56</option>
+                <option value="+51">+51</option>
+                <option value="+58">+58</option>
+              </select>
+              <input
+                id="phone1"
+                type="tel"
+                maxLength={10}
+                className="form-control w-full rounded-l-none"
+                name="num"
+                onChange={(e) => handlePhonePartChange(e, "phone1")}
+                value={p1.num}
+                placeholder="10 dígitos"
+              />
+            </div>
           </div>
           <div>
             <label htmlFor="phone2" className="block text-sm font-semibold text-gray-600 mb-1">
               Teléfono 2 <span className="font-normal text-gray-400">(opcional)</span>
             </label>
-            <input
-              id="phone2"
-              type="text"
-              className="form-control w-full"
-              name="phone2"
-              onChange={handleOnChange}
-              value={dataAddress?.phone2}
-              placeholder="Opcional"
-            />
+            <div className="input-group flex items-stretch">
+              <select
+                name="lada"
+                value={p2.lada}
+                onChange={(e) => handlePhonePartChange(e, "phone2")}
+                className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
+                style={{ width: "70px" }}
+              >
+                <option value="+52">+52</option>
+                <option value="+1">+1</option>
+                <option value="+34">+34</option>
+                <option value="+54">+54</option>
+                <option value="+57">+57</option>
+                <option value="+56">+56</option>
+                <option value="+51">+51</option>
+                <option value="+58">+58</option>
+              </select>
+              <input
+                id="phone2"
+                type="tel"
+                maxLength={10}
+                className="form-control w-full rounded-l-none"
+                name="num"
+                onChange={(e) => handlePhonePartChange(e, "phone2")}
+                value={p2.num}
+                placeholder="Opcional"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -318,8 +395,9 @@ const RegisterDomicilio = () => {
       <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
         <button
           type="button"
-          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
           onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
+          disabled={loadingRegisterAddress}
         >
           Cancelar
         </button>
@@ -327,7 +405,7 @@ const RegisterDomicilio = () => {
           type="button"
           onClick={() => registerAddress(dataAddress)}
           disabled={loadingRegisterAddress}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60"
+          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loadingRegisterAddress ? (
             <MdAutorenew size={20} className="mx-auto animate-spin" />
