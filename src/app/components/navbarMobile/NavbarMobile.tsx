@@ -751,7 +751,7 @@ const NavbarResponsive = () => {
                   >
                     <MdFavorite size={20} color="#bb3d4b" />
                     <span>Favoritos</span>
-                    <span className="drawer-badge">{dataFavorites.length}</span>
+                    <span className="drawer-badge">{totalFavorites ?? 0}</span>
                     <MdChevronRight
                       size={18}
                       color="#ccc"

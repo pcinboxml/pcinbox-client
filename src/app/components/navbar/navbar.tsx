@@ -66,6 +66,7 @@ const Navbar = () => {
     hasToken,
     rutaImgPerfil,
     dataFavorites,
+    totalFavorites,
     socketPagos,
     dataCategories,
   } = useTheContext();
@@ -467,7 +468,7 @@ const Navbar = () => {
                   onMouseLeave={() => onMouseLeaveSubMenu("2")}
                 >
                   <a href="#">
-                    Favoritos ({dataFavorites.length.toLocaleString()})
+                    Favoritos ({(totalFavorites ?? 0).toLocaleString()})
                     <MdArrowDropDown size={22} color="gray" />
                   </a>
 
@@ -497,7 +498,7 @@ const Navbar = () => {
                               borderBottom: "3px solid #a67845",
                             }}
                           >
-                            {dataFavorites.length.toLocaleString()} Articulos
+                            {(totalFavorites ?? 0).toLocaleString()} Articulos
                             (predeterminada)
                           </a>
                         </div>

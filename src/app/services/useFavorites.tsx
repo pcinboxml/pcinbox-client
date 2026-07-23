@@ -58,6 +58,7 @@ const useFavorites = () => {
         const data = await resp.data;
 
         setDataFavorites(data.data.data);
+        setTotalFavorites((prev) => prev + 1);
 
         setDataNotification({
           open: true,
