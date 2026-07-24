@@ -196,23 +196,34 @@ const Reviews = () => {
 
       {/* Lista de opiniones */}
       <div className={styles.listOpiniones}>
-        <div className={styles.listOpinionesHeader}>
-          <span className={styles.opinionesCount}>
-            {dataProduct?.reviews.length.toLocaleString()} opiniones
-          </span>
-          <div className={styles.ordenarWrapper}>
-            <label className={styles.ordenarLabel}>Ordenar por:</label>
-            <select
-              defaultValue={""}
-              className="form-select ml-2"
-              onChange={(event) => handleChangeOrdenar(event.target.value)}
-            >
-              <option value="1">Mas reciente</option>
-              <option value="2">Más antiguo</option>
-              <option value="3">Mejor calificación</option>
-              <option value="4">Peor calificación</option>
-            </select>
+        <div className={styles.listOpinionesHeader} style={{ flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <span className={styles.opinionesCount}>
+              {dataProduct?.reviews.length.toLocaleString()} opiniones
+            </span>
+            <div className={styles.ordenarWrapper}>
+              <label className={styles.ordenarLabel}>Ordenar por:</label>
+              <select
+                defaultValue={""}
+                className="form-select ml-2"
+                onChange={(event) => handleChangeOrdenar(event.target.value)}
+              >
+                <option value="1">Mas reciente</option>
+                <option value="2">Más antiguo</option>
+                <option value="3">Mejor calificación</option>
+                <option value="4">Peor calificación</option>
+              </select>
+            </div>
           </div>
+          {dataProduct?.reviews && Math.ceil(dataProduct.reviews.length / 4) > 1 && (
+            <div style={{ marginLeft: 'auto' }}>
+              <PaginationComponent
+                onChange={handleChangePage}
+                page={page}
+                count={Math.ceil(dataProduct.reviews.length / 4)}
+              />
+            </div>
+          )}
         </div>
         <hr />
 

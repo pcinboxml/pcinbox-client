@@ -469,6 +469,8 @@ const SearchCategoryContent = () => {
   // texto de búsqueda. `updateURL` usa `router.replace` con `scroll:false`
   // para no interrumpir la posición de scroll del usuario.
   useEffect(() => {
+    if (isRestoringRef.current) return;
+
     updateURL("/result-search-category", {
       // Contexto de búsqueda (claves base — siempre presentes)
       idProduct,

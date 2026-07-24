@@ -90,14 +90,19 @@ const Favorites = () => {
   } = useFavorites();
   const { confirmRemoveFavorite } = useConfirmRemoveFavorite();
   const { dataFavorites, setDataModal } = useTheContext();
-  const { formatCurrency, onRouterLink, handleShare } = useService();
+  const { formatCurrency, onRouterLink, handleShare, requestGet } = useService();
 
-  const [viewMode, setViewMode] = useState<"rectangular" | "square">("rectangular");
+  const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [searchText, setSearchText] = useState("");
   const [sortValue, setSortValue] = useState("date");
   const [isReady, setIsReady] = useState(false);
   const [page, setPage] = useState(1);
   const itemsPerPage = 20;
+
+  const [paginatedFavorites, setPaginatedFavorites] = useState<FavoritesI[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadingFavorites, setLoadingFavorites] = useState(false);
+  const [totalItems, setTotalItems] = useState(0);
 
   const isRestoringRef = useRef(true);
 
@@ -124,55 +129,58 @@ const Favorites = () => {
   }, []);
 
   useEffect(() => {
-    if (isReady && dataFavorites?.length > 0 && isRestoringRef.current) {
-      isRestoringRef.current = false;
-      if (sortValue !== "date") {
-        handleSelectOrden({ target: { value: sortValue } } as ChangeEvent<HTMLSelectElement>);
-      }
-    }
-  }, [isReady, dataFavorites, sortValue, handleSelectOrden]);
-
-  useEffect(() => {
     if (!isReady || isRestoringRef.current) return;
     const params = new URLSearchParams(window.location.search);
-    
+
     if (searchText) params.set("search", searchText);
     else params.delete("search");
-    
+
     if (sortValue !== "date") params.set("sort", sortValue);
     else params.delete("sort");
-    
+
     if (page > 1) params.set("page", String(page));
     else params.delete("page");
-    
+
     const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
     window.history.replaceState(null, "", newUrl);
   }, [searchText, sortValue, page, isReady]);
 
-  const filteredFavorites = useMemo(() => {
-    if (!dataFavorites?.length) return [];
-    const query = searchText.trim().toLowerCase();
-    if (!query) return dataFavorites;
+  useEffect(() => {
+    if (!isReady) return;
 
-    return dataFavorites.filter((favorite) => {
-      const product = favorite.products;
-      return (
-        product?.name?.toLowerCase().includes(query) ||
-        product?.sku?.toLowerCase().includes(query) ||
-        product?.upc?.toLowerCase().includes(query)
-      );
-    });
-  }, [dataFavorites, searchText]);
+    const fetchFavorites = async () => {
+      setLoadingFavorites(true);
+      try {
+        const queryParams = new URLSearchParams();
+        queryParams.append("page", String(page));
+        queryParams.append("limit", String(itemsPerPage));
+        if (searchText) queryParams.append("search", searchText);
+        if (sortValue && sortValue !== "date") queryParams.append("sort", sortValue);
 
-  const paginatedFavorites = useMemo(() => {
-    const startIndex = (page - 1) * itemsPerPage;
-    return filteredFavorites.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredFavorites, page]);
+        const response = await requestGet(`/favorites/getFavoritesUser?${queryParams.toString()}`);
+        if (response.status === 200) {
+          setPaginatedFavorites(response.data.data.data || []);
+          setTotalPages(response.data.data.totalPages || 1);
+          setTotalItems(response.data.data.totalItems || 0);
+        }
+      } catch (error) {
+        console.error("Error fetching favorites:", error);
+        setPaginatedFavorites([]);
+      } finally {
+        setLoadingFavorites(false);
+        isRestoringRef.current = false;
+      }
+    };
+
+    const timeoutId = setTimeout(() => {
+      fetchFavorites();
+    }, 300);
+    return () => clearTimeout(timeoutId);
+  }, [page, searchText, sortValue, isReady]);
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setSortValue(event.target.value);
     setPage(1);
-    handleSelectOrden(event);
   };
 
   const handleAddToCart = (favorite: FavoritesI) => {
@@ -427,15 +435,14 @@ const Favorites = () => {
     return (
       <div className={compact ? styles.squareStockRow : styles.stockRow}>
         <span
-          className={`${styles.stockDot} ${
-            stock === undefined
+          className={`${styles.stockDot} ${stock === undefined
               ? styles.stockDotOut
               : stock > 10
                 ? styles.stockDotHigh
                 : stock > 0
                   ? styles.stockDotLow
                   : styles.stockDotOut
-          }`}
+            }`}
         />
         <BranchStockTooltip product={product}>
           <span className={compact ? styles.squareStockText : styles.stockText}>
@@ -665,7 +672,7 @@ const Favorites = () => {
 
         {!isReady ? (
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />
-        ) : dataFavorites && dataFavorites.length > 0 ? (
+        ) : totalItems > 0 || searchText || loadingFavorites ? (
           <>
             <div className={styles.searchBar}>
               <input
@@ -724,8 +731,22 @@ const Favorites = () => {
 
             <hr />
 
-            {filteredFavorites.length > 0 ? (
+            {loadingFavorites ? (
+              <div style={{ display: "flex", justifyContent: "center", padding: "3rem" }}>
+                <MdAutorenew size={40} className="the-spinner" />
+              </div>
+            ) : totalItems > 0 ? (
               <>
+                {totalPages > 1 && (
+                  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
+                    <PaginationComponent
+                      count={totalPages}
+                      page={page}
+                      onChange={(_, value) => setPage(value)}
+                    />
+                  </div>
+                )}
+
                 {viewMode === "square" ? (
                   <div className={styles.productsGrid}>
                     {paginatedFavorites.map(renderSquareCard)}
@@ -735,11 +756,11 @@ const Favorites = () => {
                     {paginatedFavorites.map(renderListCard)}
                   </div>
                 )}
-                
-                {filteredFavorites.length > itemsPerPage && (
-                  <div style={{ marginTop: "2rem", display: "flex", justifyContent: "center" }}>
+
+                {totalPages > 1 && (
+                  <div style={{ marginTop: "2rem", display: "flex", justifyContent: "flex-end" }}>
                     <PaginationComponent
-                      count={Math.ceil(filteredFavorites.length / itemsPerPage)}
+                      count={totalPages}
                       page={page}
                       onChange={(_, value) => setPage(value)}
                     />
