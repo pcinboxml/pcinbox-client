@@ -1027,22 +1027,20 @@ const SearchCategoryContent = () => {
               </>
             )}
 
-            {/* 
             <div
               className="w-full mt-2 flex justify-end"
               style={{ padding: "2px" }}
             >
-              {data && data?.length > 0 && (
+              {visibleProducts && visibleProducts?.length > 0 && (
                 <div className={styles.paginationWrapper}>
                   <PaginationComponent
                     onChange={handleChangePage}
                     page={page}
-                    count={Math.ceil(data.length / itemsPerPage)}
+                    count={Math.ceil(visibleProducts.length / itemsPerPage)}
                   />
                 </div>
               )}
             </div>
-             */}
 
             <hr />
 
