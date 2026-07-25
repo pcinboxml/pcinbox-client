@@ -429,7 +429,7 @@ const HistoryShop = () => {
         </aside>
         {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
 
-        <div className={`${style.filtersCard} hidden md:block`}>
+        <div className={`${style.filtersCard} ${style.desktopOnlyFilters}`}>
           <div className={style.filtersHeader}>
             <h2 className={style.filtersTitle}>Búsqueda avanzada</h2>
             {hasActiveFilters ? (

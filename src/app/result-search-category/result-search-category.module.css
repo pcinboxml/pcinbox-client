@@ -205,8 +205,9 @@
 }
 
 .productCard:hover {
+  transform: translateY(-4px);
   border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
 
 :global(.dark) .productCard:hover {
@@ -521,8 +522,9 @@
 }
 
 .productSquareCard:hover {
+  transform: translateY(-4px);
   border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
 
 :global(.dark) .productSquareCard:hover {

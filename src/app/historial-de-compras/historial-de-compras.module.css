@@ -542,6 +542,12 @@
 
 /* Media Queries para responsividad */
 
+@media (max-width: 1199px) {
+  .desktopOnlyFilters {
+    display: none !important;
+  }
+}
+
 @media (max-width: 996px) {
   .section {
     flex-direction: column;

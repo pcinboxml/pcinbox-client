@@ -14,6 +14,13 @@ const PaginationComponent = ({
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     event.preventDefault();
     onChange(event, value);
+    // Añadir un pequeño retraso asegura que el navegador scrollee 
+    // DESPUÉS de que React haya actualizado el DOM con los nuevos resultados.
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.documentElement?.scrollTo({ top: 0, behavior: "smooth" });
+      document.body?.scrollTo({ top: 0, behavior: "smooth" });
+    }, 150);
   };
 
   return (

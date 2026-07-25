@@ -129,7 +129,7 @@ const ModalComponent = ({
 
       <div
         ref={boxRef}
-        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(90vh,720px)]`}
+        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(90vh,720px)] animate-modal-scale`}
         style={{
           background: "#E6E6E6",
           borderRadius: "12px",
