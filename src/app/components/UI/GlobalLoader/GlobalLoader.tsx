@@ -98,18 +98,45 @@ function GlobalLoaderInner() {
     }
   }, [httpLoadingCount, visible, startProgress, finishProgress]);
 
+  useEffect(() => {
+    if (!visible) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Tab") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [visible]);
+
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   if (!visible) return null;
 
   return (
-    <div
-      className={`global-loader-bar${completing ? " global-loader-bar--done" : ""}`}
-      style={{ width: `${progress}%` }}
-      role="progressbar"
-      aria-label="Cargando..."
-      aria-hidden="true"
-    />
+    <>
+      <div
+        className={`global-loader-bar${completing ? " global-loader-bar--done" : ""}`}
+        style={{ width: `${progress}%` }}
+        role="progressbar"
+        aria-label="Cargando..."
+        aria-hidden="true"
+      />
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          backgroundColor: "transparent",
+          zIndex: 999999,
+          cursor: "wait",
+        }}
+      />
+    </>
   );
 }
 
