@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
+import sharedStyles from "../result-search-category/result-search-category.module.css";
 import useHistorialDeCompras, {
   canCancelOrder,
   formatPaymentMethod,
@@ -11,7 +12,8 @@ import useHistorialDeCompras, {
 } from "./useHistorialCompras";
 import { Alert } from "@mui/material";
 import useService from "../services/useService";
-import { MdAutorenew, MdLocationOn } from "react-icons/md";
+import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
+import { X } from "lucide-react";
 import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
@@ -58,8 +60,9 @@ const HistoryShop = () => {
     totalPages,
     totalItems,
     handleChangePage,
-    getCancelRefundMessage,
+    getCancelRefundMessage
   } = useHistorialDeCompras();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const { formatCurrency, onRouterLink } = useService();
   const { hasToken } = useTheContext();
 
@@ -145,19 +148,19 @@ const HistoryShop = () => {
               </div>
               {(costBreakdown.shippingTotal > 0 ||
                 costBreakdown.insuranceTotal > 0) && (
-                <div className={style.orderCostBreakdown}>
-                  {costBreakdown.shippingTotal > 0 ? (
-                    <span>
-                      Costo Envío: {formatCurrency(costBreakdown.shippingTotal)}
-                    </span>
-                  ) : null}
-                  {costBreakdown.insuranceTotal > 0 ? (
-                    <span>
-                      Costo Seguro: {formatCurrency(costBreakdown.insuranceTotal)}
-                    </span>
-                  ) : null}
-                </div>
-              )}
+                  <div className={style.orderCostBreakdown}>
+                    {costBreakdown.shippingTotal > 0 ? (
+                      <span>
+                        Costo Envío: {formatCurrency(costBreakdown.shippingTotal)}
+                      </span>
+                    ) : null}
+                    {costBreakdown.insuranceTotal > 0 ? (
+                      <span>
+                        Costo Seguro: {formatCurrency(costBreakdown.insuranceTotal)}
+                      </span>
+                    ) : null}
+                  </div>
+                )}
             </div>
           </div>
         </div>
@@ -234,19 +237,19 @@ const HistoryShop = () => {
 
                   {(Number(d.shippingCost) > 0 ||
                     Number(d.insuranceCost) > 0) && (
-                    <div className={style.itemShippingCosts}>
-                      {Number(d.shippingCost) > 0 ? (
-                        <span>
-                          Costo Envío: {formatCurrency(Number(d.shippingCost))}
-                        </span>
-                      ) : null}
-                      {Number(d.insuranceCost) > 0 ? (
-                        <span>
-                          Costo Seguro: {formatCurrency(Number(d.insuranceCost))}
-                        </span>
-                      ) : null}
-                    </div>
-                  )}
+                      <div className={style.itemShippingCosts}>
+                        {Number(d.shippingCost) > 0 ? (
+                          <span>
+                            Costo Envío: {formatCurrency(Number(d.shippingCost))}
+                          </span>
+                        ) : null}
+                        {Number(d.insuranceCost) > 0 ? (
+                          <span>
+                            Costo Seguro: {formatCurrency(Number(d.insuranceCost))}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
 
                   <div className={style.itemMeta}>
                     <span
@@ -321,7 +324,112 @@ const HistoryShop = () => {
           </p>
         </header>
 
-        <div className={style.filtersCard}>
+        {/* --- INICIO DE BARRA MÓVIL Y OVERLAYS --- */}
+        <div className={sharedStyles.mobileBottomBar} style={{ gridTemplateColumns: '1fr' }}>
+          <button
+            className={sharedStyles.mobileBottomBtn}
+            onClick={() => setSidebarOpen(true)}
+          >
+            <MdFilterList size={24} />
+            <span>Búsqueda avanzada y Filtros</span>
+          </button>
+        </div>
+
+        <div
+          className={`${sharedStyles.sidebarOverlay} ${sidebarOpen ? sharedStyles.overlayOpen : ""}`}
+          onClick={() => setSidebarOpen(false)}
+        />
+        <aside
+          className={`${sharedStyles.sidebar} ${sidebarOpen ? sharedStyles.sidebarOpen : ""}`}
+        >
+          <div className={sharedStyles.sidebarMobileOnlyContent}>
+            <div className={sharedStyles.sidebarMobileHeader}>
+              <h4 className={sharedStyles.sidebarMobileTitle}>Filtros</h4>
+              <button
+                className={sharedStyles.sidebarMobileCloseBtn}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div style={{ padding: 16 }}>
+              {/* Contenido duplicado para móvil */}
+              <div className={style.filtersGrid} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div className={`${style.filterGroup} ${style.filterGroupSearch}`}>
+                  <label htmlFor="searchProductMobile" className={style.filterLabel}>Buscar</label>
+                  <div className={style.searchInputWrap}>
+                    <input
+                      id="searchProductMobile"
+                      type="search"
+                      className={style.filterControl}
+                      placeholder="Producto o #orden..."
+                      value={searchInput}
+                      onChange={(e) => handleSearchInputChange(e.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    {isSearching ? <MdAutorenew size={18} className={`${style.searchSpinner} the-spinner`} aria-hidden /> : null}
+                  </div>
+                </div>
+
+                <div className={`${style.filterGroup} ${style.filterGroupStatus}`}>
+                  <label htmlFor="stateMobile" className={style.filterLabel}>Estado del pedido</label>
+                  <select
+                    className={style.filterControl}
+                    id="stateMobile"
+                    value={dataFilter.status}
+                    onChange={(event) => updateFilter({ status: event.target.value })}
+                  >
+                    <option value="allState">Todos los estados</option>
+                    <option value="entregado">Entregado</option>
+                    <option value="enviado">Enviado</option>
+                    <option value="procesando">Procesando</option>
+                    <option value="cancelado">Cancelado</option>
+                    <option value="disponible">Disponible</option>
+                  </select>
+                </div>
+
+                <div className={`${style.filterGroup} ${style.filterGroupPeriod}`}>
+                  <span className={style.filterLabel}>Período</span>
+                  <div className={style.dateRange}>
+                    <input
+                      type="date"
+                      className={style.filterControl}
+                      aria-label="Fecha desde"
+                      value={dataFilter.startDate || ""}
+                      onChange={(e) => updateFilter({ startDate: e.target.value })}
+                    />
+                    <span className={style.dateSeparator} aria-hidden="true">a</span>
+                    <input
+                      type="date"
+                      className={style.filterControl}
+                      aria-label="Fecha hasta"
+                      value={dataFilter.endDate || ""}
+                      onChange={(e) => updateFilter({ endDate: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                {hasActiveFilters ? (
+                  <button type="button" className={style.clearFiltersBtn} style={{ marginTop: 16 }} onClick={clearFilters}>
+                    Limpiar filtros
+                  </button>
+                ) : null}
+
+                <button
+                  type="button"
+                  style={{ width: "100%", padding: "12px", background: "#BB3D4B", color: "white", borderRadius: "8px", marginTop: "8px", fontWeight: "bold" }}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  Aplicar
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+        {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
+
+        <div className={`${style.filtersCard} hidden md:block`}>
           <div className={style.filtersHeader}>
             <h2 className={style.filtersTitle}>Búsqueda avanzada</h2>
             {hasActiveFilters ? (

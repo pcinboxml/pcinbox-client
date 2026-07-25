@@ -35,7 +35,7 @@ const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
   searchProduct: "",
 };
 
-export const HISTORY_ITEMS_PER_PAGE = 10;
+export const HISTORY_ITEMS_PER_PAGE = 4;
 const SEARCH_DEBOUNCE_MS = 350;
 
 export function getOrderTotal(historyCompra: HistoryComprasI): number {

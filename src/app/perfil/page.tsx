@@ -13,6 +13,7 @@ import LinearProgressComponent from "../components/linearProgress/LinearProgress
 import { useTheContext } from "../services/globalContext";
 import { FcGoogle } from "react-icons/fc";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import ProfileCropperModal from "../components/profileCropperModal/ProfileCropperModal";
 
 const MiCuenta = () => {
   const {
@@ -34,6 +35,10 @@ const MiCuenta = () => {
     onSubmit2,
     setDataAddress,
     onChangeUploadPhoto,
+    handleUploadCroppedImage,
+    cancelCropImage,
+    handleDeletePhoto,
+    selectedImageToCrop,
     getPhotoUser,
     handleOnChange2,
     getCatalagoCfdi,
@@ -112,6 +117,12 @@ const MiCuenta = () => {
         ) : (
           <div className={styles.profileCard}>
             <div className={styles.photoWrap}>
+              <ImgWithFallback
+                src={profilePhotoUrl}
+                alt={fullName || "Foto de perfil"}
+                className={styles.photoImage}
+                loading="lazy"
+              />
               <div className={styles.photoOverlay}>
                 <label className={styles.photoBtn}>
                   Cambiar
@@ -122,13 +133,12 @@ const MiCuenta = () => {
                     className={styles.photoInput}
                   />
                 </label>
+                {rutaImgPerfil && (
+                  <button type="button" onClick={handleDeletePhoto} className={styles.photoBtnDelete}>
+                    Eliminar
+                  </button>
+                )}
               </div>
-              <ImgWithFallback
-                src={profilePhotoUrl}
-                alt={fullName || "Foto de perfil"}
-                className={styles.photoImage}
-                loading="lazy"
-              />
             </div>
 
             <div className={styles.profileInfo}>
@@ -146,10 +156,19 @@ const MiCuenta = () => {
         )}
 
         {showLineaProgress ? (
-          <div className={styles.progressWrap}>
-            <LinearProgressComponent />
+          <div className={styles.fullScreenOverlay}>
+            <MdAutorenew size={60} className="the-spinner" style={{ color: "#bb3d4b", marginBottom: "1rem" }} />
+            <p style={{ color: "#fff", fontSize: "1.25rem", fontWeight: "600", letterSpacing: "0.5px" }}>Actualizando foto de perfil...</p>
           </div>
         ) : null}
+
+        {selectedImageToCrop && (
+          <ProfileCropperModal
+            imageSrc={selectedImageToCrop}
+            onClose={cancelCropImage}
+            onComplete={handleUploadCroppedImage}
+          />
+        )}
 
         <section className={styles.sectionCard}>
           <span className={styles.sectionTitle}>Datos personales</span>

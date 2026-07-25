@@ -43,6 +43,25 @@ const useFavorites = () => {
 
   const handleAddFavorites = async (favorite: ProductI) => {
     try {
+      const existInFavorites = dataFavorites.some(
+        (item: FavoritesI) => Number(item.productId) === Number(favorite.idProduct)
+      );
+
+      if (existInFavorites) {
+        setDataNotification({
+          open: true,
+
+          handleClose: () =>
+            setDataNotification((prevNoti) => ({
+              ...prevNoti,
+              open: false,
+            })),
+          message: "Este producto ya está en tus favoritos",
+          type: "warning",
+        });
+        return;
+      }
+
       setLoadingFavorite(true);
 
       const resp = await requestPost(
@@ -123,8 +142,8 @@ const useFavorites = () => {
         return nameComparison !== 0
           ? nameComparison
           : descriptionB.localeCompare(descriptionA, undefined, {
-              sensitivity: "base",
-            });
+            sensitivity: "base",
+          });
       });
 
       setDataFavorites([...orderByNameDescription]);
@@ -142,8 +161,8 @@ const useFavorites = () => {
         return nameComparison !== 0
           ? nameComparison
           : descriptionA.localeCompare(descriptionB, undefined, {
-              sensitivity: "base",
-            });
+            sensitivity: "base",
+          });
       });
 
       setDataFavorites([...orderByNameDescription]);

@@ -1,8 +1,8 @@
 "use client";
 
 import { Rating } from "@mui/material";
-import { useEffect } from "react";
-import { MdAutorenew, MdShoppingCart, MdStar } from "react-icons/md";
+import { useEffect, useState } from "react";
+import { MdAutorenew, MdShoppingCart, MdStar, MdArrowDropDown, MdClose } from "react-icons/md";
 import useReview from "./useReview";
 import useService from "../services/useService";
 import usePaginationComponent from "../components/pagination/usePaginationComponent";
@@ -10,6 +10,7 @@ import PaginationComponent from "../components/pagination/PaginationComponent";
 import BranchSelector from "../components/branchSelector/BranchSelector";
 import { useTheContext } from "../services/globalContext";
 import styles from "./reviews.module.css";
+import sharedStyles from "../result-search-category/result-search-category.module.css";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -29,6 +30,9 @@ const Reviews = () => {
   const { formatCurrency, onRouterLink } = useService();
   const { startIndex, endIndex, page, handleChangePage } =
     usePaginationComponent();
+
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const [sortValue, setSortValue] = useState("1");
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -201,12 +205,15 @@ const Reviews = () => {
             <span className={styles.opinionesCount}>
               {dataProduct?.reviews.length.toLocaleString()} opiniones
             </span>
-            <div className={styles.ordenarWrapper}>
+            <div className={`${styles.ordenarWrapper} hidden md:flex`}>
               <label className={styles.ordenarLabel}>Ordenar por:</label>
               <select
-                defaultValue={""}
+                defaultValue={"1"}
                 className="form-select ml-2"
-                onChange={(event) => handleChangeOrdenar(event.target.value)}
+                onChange={(event) => {
+                  handleChangeOrdenar(event.target.value);
+                  setSortValue(event.target.value);
+                }}
               >
                 <option value="1">Mas reciente</option>
                 <option value="2">Más antiguo</option>
@@ -215,6 +222,70 @@ const Reviews = () => {
               </select>
             </div>
           </div>
+
+          {/* --- INICIO BARRA MÓVIL Y MENÚ DE ORDENAR --- */}
+          <div className={sharedStyles.mobileBottomBar} style={{ gridTemplateColumns: '1fr', position: 'relative', top: 'auto', marginBottom: 16 }}>
+            <button
+              className={sharedStyles.mobileBottomBtn}
+              onClick={() => setSortMenuOpen(true)}
+            >
+              <MdArrowDropDown size={24} />
+              <span>Ordenar</span>
+            </button>
+          </div>
+
+          {sortMenuOpen && (
+            <>
+              <div
+                className={`${sharedStyles.sidebarOverlay} ${sharedStyles.overlayOpen}`}
+                onClick={() => setSortMenuOpen(false)}
+              />
+              <div className={`${sharedStyles.mobileSortMenu} ${sharedStyles.menuOpen}`}>
+                <div className={sharedStyles.mobileSortMenuHeader}>
+                  <h4>Ordenar por</h4>
+                  <button
+                    className={sharedStyles.mobileSortMenuClose}
+                    onClick={() => setSortMenuOpen(false)}
+                  >
+                    <MdClose size={24} />
+                  </button>
+                </div>
+                <div className={sharedStyles.mobileSortOptions}>
+                  {[
+                    { value: "1", label: "Más reciente" },
+                    { value: "2", label: "Más antiguo" },
+                    { value: "3", label: "Mejor calificación" },
+                    { value: "4", label: "Peor calificación" },
+                  ].map((opt) => (
+                    <div
+                      key={opt.value}
+                      className={sharedStyles.mobileSortOptionItem}
+                      onClick={() => {
+                        handleChangeOrdenar(opt.value);
+                        setSortValue(opt.value);
+                        setSortMenuOpen(false);
+                      }}
+                    >
+                      <span
+                        className={
+                          sortValue === opt.value
+                            ? sharedStyles.mobileSortOptionTextActive
+                            : sharedStyles.mobileSortOptionText
+                        }
+                      >
+                        {opt.label}
+                      </span>
+                      {sortValue === opt.value && (
+                        <div className={sharedStyles.mobileSortOptionIndicator} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+          {/* --- FIN BARRA MÓVIL Y MENÚ DE ORDENAR --- */}
+
           {dataProduct?.reviews && Math.ceil(dataProduct.reviews.length / 4) > 1 && (
             <div style={{ marginLeft: 'auto' }}>
               <PaginationComponent

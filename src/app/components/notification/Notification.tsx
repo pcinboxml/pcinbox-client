@@ -24,7 +24,11 @@ const Notification = ({ dataNotification }: { dataNotification: any }) => {
           py: 1.5,
           fontSize: "0.95rem",
           "& .MuiAlert-icon": {
-            color: dataNotification.type == "success" ? "#2e7d32" : "#0288d1",
+            color: 
+              dataNotification.type === "success" ? "#16a34a" : 
+              dataNotification.type === "warning" ? "#eab308" : 
+              dataNotification.type === "error" ? "#ef4444" : 
+              "#3b82f6",
           },
         }}
         variant="outlined"

@@ -76,6 +76,7 @@ const SearchCategoryContent = () => {
 
   const [searchText, setSearchText] = useState<string>("");
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
+  const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
   const [orderBy, setOrderBy] = useState<any>("");
   const {
     formatCurrency,
@@ -657,6 +658,26 @@ const SearchCategoryContent = () => {
 
   return (
     <section className={styles.section}>
+      {!loadingData && hasSidebar && (
+        <div className={styles.mobileBottomBar}>
+          <button
+            className={styles.mobileBottomBtn}
+            onClick={() => setSortMenuOpen(true)}
+          >
+            <MdArrowDropDown size={24} className={styles.mobileSortIcon} />
+            <span className={styles.mobileSortLabel}>Ordenar</span>
+          </button>
+          <div className={styles.mobileBottomDivider} />
+          <button
+            className={styles.mobileBottomBtn}
+            onClick={() => setSidebarOpen(true)}
+          >
+            <MdFilterList size={24} />
+            <span>Filtrar</span>
+          </button>
+        </div>
+      )}
+
       {(() => {
         let findNameCategory = dataCategories.find(
           (categorie) => Number(categorie?.idCategorie) === Number(categoryId),
@@ -719,19 +740,84 @@ const SearchCategoryContent = () => {
         <div className={`mt-2 w-full ${hasSidebar ? styles.mainGrid : ""}`}>
           {hasSidebar && (
             <>
-              <button
-                className={styles.filterToggle}
-                onClick={() => setSidebarOpen((prev) => !prev)}
-              >
-                <MdFilterList size={20} />
-                <span>
-                  {sidebarOpen ? "Ocultar filtros" : "Mostrar filtros"}
-                </span>
-              </button>
+              <div
+                className={`${styles.sidebarOverlay} ${sidebarOpen ? styles.overlayOpen : ""}`}
+                onClick={() => setSidebarOpen(false)}
+              />
+              {sortMenuOpen && (
+                <>
+                  <div
+                    className={styles.sidebarOverlay}
+                    style={{ opacity: 1, visibility: 'visible', zIndex: 10002 }}
+                    onClick={() => setSortMenuOpen(false)}
+                  />
+                  <div className={styles.mobileSortMenu}>
+                    <div className={styles.mobileSortMenuHeader}>
+                      <span>Ordenar por</span>
+                      <button onClick={() => setSortMenuOpen(false)}>✕</button>
+                    </div>
+                    <ul className={styles.mobileSortMenuList}>
+                      {[
+                        { label: 'Mayor Precio', value: '3' },
+                        { label: 'Menor Precio', value: '4' },
+                      ].map(opt => (
+                        <li key={opt.value}>
+                          <button
+                            className={`${styles.mobileSortMenuOption} ${orderBy === opt.value ? styles.mobileSortMenuOptionActive : ''}`}
+                            onClick={() => {
+                              setFilterValue(opt.value);
+                              setOrderBy(opt.value);
+                              setSortMenuOpen(false);
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              )}
 
               <aside
                 className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
               >
+                <div className={styles.sidebarMobileOnlyContent}>
+                  <div className={styles.searchBarMobile}>
+                    <input
+                      type="text"
+                      placeholder="Buscar..."
+                      className={styles.searchInput}
+                      onChange={(event) => setSearchText(event.currentTarget.value)}
+                      value={searchText}
+                    />
+                    <div className={styles.viewModeToggle} style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                      <button
+                        type="button"
+                        className={`${styles.toggleBtn} ${viewMode === "square" ? styles.toggleBtnActive : ""}`}
+                        onClick={() => {
+                          setViewMode("square");
+                          localStorage.setItem("viewMode", "square");
+                        }}
+                        aria-label="Vista cuadrícula"
+                      >
+                        <LayoutGrid size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.toggleBtn} ${viewMode === "rectangular" ? styles.toggleBtnActive : ""}`}
+                        onClick={() => {
+                          setViewMode("rectangular");
+                          localStorage.setItem("viewMode", "rectangular");
+                        }}
+                        aria-label="Vista lista"
+                      >
+                        <Rows size={18} />
+                      </button>
+                    </div>
+                  </div>
+                  <hr style={{ margin: '16px 0' }} />
+                </div>
                 <button
                   className={styles.resetFilterBtn}
                   onClick={handleResetFilters}

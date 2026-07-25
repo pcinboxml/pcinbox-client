@@ -84,12 +84,29 @@ const BranchSelector = ({
       branches ?? [],
     );
 
-    return providerBranches.filter((branch) => {
+    const result = providerBranches.filter((branch) => {
       if (Number(productSelected?.providerId) === 3) {
         return allowedNames.has(branch?.branches?.name || "");
       }
       return true;
     });
+
+    if (Number(productSelected?.providerId) === 3) {
+      result.sort((a, b) => {
+        const nameA = (a?.branches?.name || "").toLowerCase();
+        const nameB = (b?.branches?.name || "").toLowerCase();
+
+        const rank = (name: string) => {
+          if (name === "leon2") return 1;
+          if (name === "santafe") return 2;
+          return 3;
+        };
+
+        return rank(nameA) - rank(nameB);
+      });
+    }
+
+    return result;
   }, [branches, productSelected, dicotechBranches]);
 
   const isBranchPurchaseDisabled = (sucursal: any) => {

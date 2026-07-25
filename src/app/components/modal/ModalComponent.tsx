@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect } from "react";
+import { useCallback, useLayoutEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
@@ -41,6 +41,9 @@ const ModalComponent = ({
   confirmLoading?: boolean;
   compact?: boolean;
 }) => {
+  const [showConfirmClose, setShowConfirmClose] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
   // Al abrir el modal: bloquea el scroll y guarda la función de cleanup.
   // Al cerrar (isOpen → false): React ejecuta el cleanup de forma sincrónica
   // dentro del mismo commit, antes del siguiente paint — sin condición de
@@ -52,6 +55,34 @@ const ModalComponent = ({
   }, [isOpen]);
 
   const handleClose = useCallback(() => {
+    if (boxRef.current) {
+      const inputs = boxRef.current.querySelectorAll("input, textarea");
+      let hasData = false;
+      inputs.forEach((input: any) => {
+        if (
+          input.type !== "hidden" &&
+          input.type !== "submit" &&
+          input.type !== "button" &&
+          input.type !== "checkbox" &&
+          input.type !== "radio" &&
+          input.type !== "file"
+        ) {
+          if (input.value && input.value.trim() !== "") {
+            hasData = true;
+          }
+        }
+      });
+
+      if (hasData) {
+        setShowConfirmClose(true);
+        return;
+      }
+    }
+    forceClose();
+  }, [onClose]);
+
+  const forceClose = useCallback(() => {
+    setShowConfirmClose(false);
     onClose();
   }, [onClose]);
 
@@ -84,7 +115,7 @@ const ModalComponent = ({
       role="presentation"
     >
       <div
-        className="absolute inset-0 bg-black/50"
+        className="absolute inset-0 bg-black/50 animate-fade-in-overlay"
         onMouseDown={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -97,6 +128,7 @@ const ModalComponent = ({
       />
 
       <div
+        ref={boxRef}
         className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(90vh,720px)]`}
         style={{
           background: "#E6E6E6",
@@ -222,6 +254,43 @@ const ModalComponent = ({
         )}
         </div>
       </div>
+
+      {/* Modal de confirmacin de cierre secundario */}
+      {showConfirmClose && (
+        <div
+          className="fixed inset-0 z-[12000] flex items-center justify-center p-4 bg-black/60 animate-fade-in-overlay"
+          role="presentation"
+        >
+          <div
+            className="bg-white rounded-xl p-6 shadow-2xl flex flex-col items-center text-center max-w-[360px] animate-in fade-in zoom-in-95"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MdWarningAmber size={48} color="#eab308" className="mb-4" />
+            <h3 className="text-xl font-bold text-gray-800 m-0 mb-2">
+              ¿Descartar cambios?
+            </h3>
+            <p className="text-gray-600 m-0 mb-6 text-sm leading-relaxed">
+              Tienes datos sin guardar. ¿Estás seguro de que deseas cerrar y perder la información?
+            </p>
+            <div className="flex gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => setShowConfirmClose(false)}
+                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-lg border-0 cursor-pointer transition-colors"
+              >
+                No, volver
+              </button>
+              <button
+                type="button"
+                onClick={forceClose}
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg border-0 cursor-pointer transition-colors shadow-sm"
+              >
+                Sí, cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 

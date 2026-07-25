@@ -1,12 +1,15 @@
 "use client";
 
 import {
+  MdAccessTime,
   MdArrowDropDown,
   MdAutorenew,
   MdShoppingCart,
   MdStar,
+  MdFilterList,
+  MdClose,
 } from "react-icons/md";
-import { LayoutGrid, Rows, Trash2, Share2 } from "lucide-react";
+import { LayoutGrid, Rows, Trash2, Share2, X } from "lucide-react";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
@@ -87,6 +90,7 @@ const Favorites = () => {
     handleRemoveFavorite,
     loadingAddId,
     loadingRemoveId,
+
   } = useFavorites();
   const { confirmRemoveFavorite } = useConfirmRemoveFavorite();
   const { dataFavorites, setDataModal } = useTheContext();
@@ -103,6 +107,9 @@ const Favorites = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [loadingFavorites, setLoadingFavorites] = useState(false);
   const [totalItems, setTotalItems] = useState(0);
+
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isRestoringRef = useRef(true);
 
@@ -178,9 +185,11 @@ const Favorites = () => {
     return () => clearTimeout(timeoutId);
   }, [page, searchText, sortValue, isReady]);
 
-  const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setSortValue(event.target.value);
+  const handleSortChange = (event: ChangeEvent<HTMLSelectElement> | string) => {
+    const val = typeof event === "string" ? event : event.target.value;
+    setSortValue(val);
     setPage(1);
+    setSortMenuOpen(false);
   };
 
   const handleAddToCart = (favorite: FavoritesI) => {
@@ -436,12 +445,12 @@ const Favorites = () => {
       <div className={compact ? styles.squareStockRow : styles.stockRow}>
         <span
           className={`${styles.stockDot} ${stock === undefined
-              ? styles.stockDotOut
-              : stock > 10
-                ? styles.stockDotHigh
-                : stock > 0
-                  ? styles.stockDotLow
-                  : styles.stockDotOut
+            ? styles.stockDotOut
+            : stock > 10
+              ? styles.stockDotHigh
+              : stock > 0
+                ? styles.stockDotLow
+                : styles.stockDotOut
             }`}
         />
         <BranchStockTooltip product={product}>
@@ -674,7 +683,129 @@ const Favorites = () => {
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />
         ) : totalItems > 0 || searchText || loadingFavorites ? (
           <>
-            <div className={styles.searchBar}>
+            {/* --- INICIO DE BARRA MÓVIL Y OVERLAYS --- */}
+            <div className={styles.mobileBottomBar}>
+              <button
+                className={styles.mobileBottomBtn}
+                onClick={() => setSortMenuOpen(true)}
+              >
+                <MdArrowDropDown size={24} />
+                <span>Ordenar</span>
+              </button>
+              <div className={styles.mobileBottomDivider} />
+              <button
+                className={styles.mobileBottomBtn}
+                onClick={() => setSidebarOpen(true)}
+              >
+                <MdFilterList size={24} />
+                <span>Filtrar</span>
+              </button>
+            </div>
+
+            {/* Menú inferior para Ordenar */}
+            {sortMenuOpen && (
+              <>
+                <div
+                  className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+                  onClick={() => setSortMenuOpen(false)}
+                />
+                <div className={`${styles.mobileSortMenu} ${styles.menuOpen}`}>
+                  <div className={styles.mobileSortMenuHeader}>
+                    <h4>Ordenar por</h4>
+                    <button
+                      className={styles.mobileSortMenuClose}
+                      onClick={() => setSortMenuOpen(false)}
+                    >
+                      <MdClose size={24} />
+                    </button>
+                  </div>
+                  <div className={styles.mobileSortOptions}>
+                    {[
+                      { value: "date", label: "Fecha" },
+                      { value: "a_z", label: "Nombre A-Z" },
+                      { value: "z_a", label: "Nombre Z-A" },
+                      { value: "menor_precio", label: "Menor precio" },
+                      { value: "mayor_precio", label: "Mayor precio" },
+                    ].map((opt) => (
+                      <div
+                        key={opt.value}
+                        className={styles.mobileSortOptionItem}
+                        onClick={() => handleSortChange(opt.value)}
+                      >
+                        <span
+                          className={
+                            sortValue === opt.value
+                              ? styles.mobileSortOptionTextActive
+                              : styles.mobileSortOptionText
+                          }
+                        >
+                          {opt.label}
+                        </span>
+                        {sortValue === opt.value && (
+                          <div className={styles.mobileSortOptionIndicator} />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Drawer lateral para Filtrar */}
+            <div
+              className={`${styles.sidebarOverlay} ${sidebarOpen ? styles.overlayOpen : ""}`}
+              onClick={() => setSidebarOpen(false)}
+            />
+            <aside
+              className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
+            >
+              <div className={styles.sidebarMobileOnlyContent}>
+                <div className={styles.sidebarMobileHeader}>
+                  <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
+                  <button
+                    className={styles.sidebarMobileCloseBtn}
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+
+                {/* Búsqueda en el sidebar */}
+                <div style={{ padding: "16px" }}>
+                  <span className={styles.sidebarTitle}>Buscar en favoritos</span>
+                  <input
+                    type="text"
+                    placeholder="Buscar producto..."
+                    className={styles.searchInput}
+                    value={searchText}
+                    onChange={(event) => {
+                      setSearchText(event.currentTarget.value);
+                      setPage(1);
+                    }}
+                    style={{ width: "100%", marginTop: 8 }}
+                  />
+                  
+                  <button
+                    type="button"
+                    style={{
+                      width: "100%",
+                      padding: "12px",
+                      background: "#BB3D4B",
+                      color: "white",
+                      borderRadius: "8px",
+                      marginTop: "24px",
+                      fontWeight: "bold",
+                    }}
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    Mostrar resultados
+                  </button>
+                </div>
+              </div>
+            </aside>
+            {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
+
+            <div className={`${styles.searchBar} hidden md:flex`}>
               <input
                 type="text"
                 placeholder="Buscar..."

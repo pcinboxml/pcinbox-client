@@ -20,7 +20,7 @@ import {
 
 const usePerfil = () => {
   const { setDataModal, setRutaImgPerfil } = useTheContext();
-  const { requestPost, requestGet } = useService();
+  const { requestPost, requestGet, requestDelete } = useService();
 
   const [showLoader, setShowLoader] = useState<boolean>(false);
   const [dataPerfil, setDataPerfil] = useState<{
@@ -29,6 +29,7 @@ const usePerfil = () => {
     lastname: string;
   }>({ email: "", name: "", lastname: "" });
   const [showLineaProgress, setShowLinearProgress] = useState<boolean>(false);
+  const [selectedImageToCrop, setSelectedImageToCrop] = useState<string | null>(null);
 
   const [dataAddress, setDataAddress] = useState<DataSendI>({
     street: "",
@@ -75,7 +76,6 @@ const usePerfil = () => {
   const [loadingDataAddress, setLoadingDataAddress] = useState<boolean>(false);
   const [loadingDataFacturacion, setLoadingDataFacturacion] =
     useState<boolean>(false);
-
   const onChangeUploadPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
 
@@ -89,7 +89,7 @@ const usePerfil = () => {
           isOpen: true,
           type: "error",
           title: `Archivo no permitido`,
-          message: `El archivo ${file.name} no está permitido para usarlo como foto de perfil`,
+          message: `El archivo ${file.name} no estǭ permitido para usarlo como foto de perfil`,
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onConfirm: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -97,43 +97,36 @@ const usePerfil = () => {
         });
         return;
       }
+      
+      const objectUrl = URL.createObjectURL(file);
+      setSelectedImageToCrop(objectUrl);
+      event.target.value = ""; // clear input
+    }
+  };
 
-      const formData = new FormData();
-      formData.append("file", file);
+  const handleUploadCroppedImage = async (file: File) => {
+    setSelectedImageToCrop(null); // close cropper
+    const formData = new FormData();
+    formData.append("file", file);
 
-      try {
-        setShowLinearProgress(true);
-        setShowLoader(true);
-        const resp = await requestPost(formData, "/user/uploadPhotoUser");
-        setShowLoader(false);
-        setShowLinearProgress(false);
-        if (resp.status == 200) {
-          const uploadedUrl = String(resp.data.data.rutaImg || "").trim();
-          setRutaImgPerfil(uploadedUrl);
-          const userId = getAuthUserId();
-          if (userId && uploadedUrl) {
-            setCachedProfilePhotoUrl(userId, uploadedUrl);
-          }
-          setDataModal({
-            isOpen: true,
-            type: "success",
-            title: `Correcto`,
-            message: "Foto actualizada correctamente",
-            onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-            onConfirm: () => {
-              setDataModal((prev) => ({ ...prev, isOpen: false }));
-            },
-          });
-          return;
+    try {
+      setShowLinearProgress(true);
+      setShowLoader(true);
+      const resp = await requestPost(formData, "/user/uploadPhotoUser");
+      setShowLoader(false);
+      setShowLinearProgress(false);
+      if (resp.status == 200) {
+        const uploadedUrl = String(resp.data.data.rutaImg || "").trim();
+        setRutaImgPerfil(uploadedUrl);
+        const userId = getAuthUserId();
+        if (userId && uploadedUrl) {
+          setCachedProfilePhotoUrl(userId, uploadedUrl);
         }
-      } catch (error: any) {
-        setShowLoader(false);
-        setShowLinearProgress(false);
         setDataModal({
           isOpen: true,
-          type: "error",
-          title: `Error`,
-          message: error?.response?.data?.message || error?.message || "Error al subir la foto",
+          type: "success",
+          title: `Correcto`,
+          message: "Foto actualizada correctamente",
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onConfirm: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -141,7 +134,72 @@ const usePerfil = () => {
         });
         return;
       }
+    } catch (error: any) {
+      setShowLoader(false);
+      setShowLinearProgress(false);
+      setDataModal({
+        isOpen: true,
+        type: "error",
+        title: `Error`,
+        message: error?.response?.data?.message || error?.message || "Error al subir la foto",
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+      return;
     }
+  };
+
+  const cancelCropImage = () => {
+    setSelectedImageToCrop(null);
+  };
+
+  const handleDeletePhoto = async () => {
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: "¿Eliminar foto de perfil?",
+      message: "¿Estás seguro de que deseas eliminar tu foto de perfil actual?",
+      onClose: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+      onConfirm: async () => {
+        setDataModal(prev => ({ ...prev, isOpen: false }));
+        try {
+          setShowLinearProgress(true);
+          setShowLoader(true);
+          const resp = await requestDelete("/user/deletePhotoUser");
+          setShowLoader(false);
+          setShowLinearProgress(false);
+
+          if (resp.status == 200) {
+            setRutaImgPerfil("");
+            const userId = getAuthUserId();
+            if (userId) {
+              setCachedProfilePhotoUrl(userId, "");
+            }
+            setDataModal({
+              isOpen: true,
+              type: "success",
+              title: "Correcto",
+              message: "Foto eliminada correctamente",
+              onClose: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+              onConfirm: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+            });
+          }
+        } catch (error: any) {
+          setShowLoader(false);
+          setShowLinearProgress(false);
+          setDataModal({
+            isOpen: true,
+            type: "error",
+            title: "Error",
+            message: error?.response?.data?.message || error?.message || "Error al eliminar la foto",
+            onClose: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+            onConfirm: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+          });
+        }
+      }
+    });
   };
 
   const getPhotoUser = async () => {
@@ -533,6 +591,10 @@ const usePerfil = () => {
     onRemoveAccount,
     setDataPerfil,
     onChangeUploadPhoto,
+    handleUploadCroppedImage,
+    cancelCropImage,
+    handleDeletePhoto,
+    selectedImageToCrop,
     getPhotoUser,
     handleOnChange,
     handleOnChange2,
