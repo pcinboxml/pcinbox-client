@@ -4,6 +4,10 @@
   pointer-events: none;
 }
 
+.dock :global(.fab-dock-item) {
+  pointer-events: auto;
+}
+
 /* Móvil y tablet: columna en esquina inferior derecha */
 @media (max-width: 1199px) {
   .dock {
@@ -21,7 +25,6 @@
     right: auto !important;
     bottom: auto !important;
     top: auto !important;
-    pointer-events: auto;
     flex-shrink: 0;
   }
 }

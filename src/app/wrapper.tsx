@@ -171,7 +171,7 @@ export default function AppWrapper({
           )}
         </main>
         {/* <a
-          href="https://wa.me/message/W345O6QEZDJEP1?src=qr"
+          href="https://wa.me/524775334127"
           target="_blank"
           rel="noopener noreferrer"
           className="fab-whatsapp"

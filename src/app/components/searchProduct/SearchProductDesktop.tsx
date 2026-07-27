@@ -4,13 +4,15 @@ import React, { useState, useEffect } from "react";
 import { Search, X } from "lucide-react";
 import AdvancedSearchOverlay from "../advancedSearchOverlay/AdvancedSearchOverlay";
 import { usePathname, useSearchParams } from "next/navigation";
-import { getSearchDraft, clearSearchDraft } from "@/app/utils/searchStorage";
+import { getSearchDraft, clearSearchDraft, addSearchHistory } from "@/app/utils/searchStorage";
+import useService from "@/app/services/useService";
 
 interface SearchProductProps {
   setIsFocusedSearch: (focused: boolean) => void;
 }
 
 const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
+  const { onRouterLink } = useService();
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const pathname = usePathname();
@@ -73,7 +75,13 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            openSearch();
+            if (inputValue.trim()) {
+              addSearchHistory(inputValue.trim());
+              import("@/app/utils/preserveOrder").then(({ withPreservedOrder }) => {
+                onRouterLink(withPreservedOrder(`/result-search-category?name=${encodeURIComponent(inputValue.trim())}`));
+                closeSearch();
+              });
+            }
           }}
           className="ml-2 px-4 py-2 bg-[#BB3D4B] text-white rounded transition-colors shadow-sm hover:bg-[#a0323e]"
           style={{ height: "40px", whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center" }}

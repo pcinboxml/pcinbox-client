@@ -158,7 +158,7 @@ export default function ShippingNotice() {
                 ¿Tienes dudas?{" "}
                 <a
                   target="_blank"
-                  href="https://wa.me/message/W345O6QEZDJEP1?src=qr"
+                  href="https://wa.me/524775334127"
                   className="text-indigo-600 font-medium hover:text-indigo-700 underline"
                 >
                   Comunícate aquí

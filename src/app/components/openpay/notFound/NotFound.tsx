@@ -54,7 +54,7 @@ const NotFound = ({
           <div className="text-center text-sm text-gray-600">
             ¿Necesitas ayuda?{" "}
             <a
-              href="https://wa.me/message/W345O6QEZDJEP1?src=qr"
+              href="https://wa.me/524775334127"
               //   onClick={onContactSupport}
               className="text-purple-600 font-semibold hover:text-purple-700 hover:underline transition-colors"
             >

@@ -167,6 +167,7 @@ const useHistorialDeCompras = () => {
       setDataFilter(nextFilters);
       setPage(targetPage);
       void fetchHistory(targetPage, nextFilters);
+      import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
     },
     [fetchHistory],
   );
@@ -191,6 +192,7 @@ const useHistorialDeCompras = () => {
       setDataFilter(nextFilters);
       setPage(1);
       void fetchHistory(1, nextFilters);
+      import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
     }, SEARCH_DEBOUNCE_MS);
   };
 

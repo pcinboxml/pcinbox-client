@@ -12,7 +12,7 @@ const BtnFloat = () => {
       type="button"
       aria-label="Contactar por WhatsApp"
       onClick={() => {
-        onRouterHref("https://wa.me/message/W345O6QEZDJEP1?src=qr", true);
+        onRouterHref("https://wa.me/524775334127", true);
       }}
       className={`${styles.fab} fab-dock-item`}
     >

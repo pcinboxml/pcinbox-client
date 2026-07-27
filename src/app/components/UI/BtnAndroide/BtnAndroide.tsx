@@ -3,7 +3,7 @@
 import styles from "./brnAndroide.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
-const WHATSAPP_URL = "https://wa.me/message/W345O6QEZDJEP1?src=qr";
+const WHATSAPP_URL = "https://wa.me/524775334127";
 
 const BtnAndroide = () => {
   return (

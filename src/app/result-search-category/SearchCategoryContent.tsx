@@ -179,6 +179,7 @@ const SearchCategoryContent = () => {
 
   const handleOnSelectMarca = (event: ChangeEvent<HTMLInputElement>) => {
     setMarca(Number(event.target.value));
+    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const handleOnSelectMarcaProcesadorMadre = (
@@ -186,11 +187,13 @@ const SearchCategoryContent = () => {
   ) => {
     const type = event.target.value === "1" ? "INTEL" : "AMD";
     setProcessorBrand(type);
+    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const handleOnSelectTipoMemoria = (event: ChangeEvent<HTMLInputElement>) => {
     const type = event?.target?.value === "1" ? "DDR4" : "DDR5";
     setProcessorTipoMemoria(type);
+    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const handleOnSelectSocketProcesador = (
@@ -198,6 +201,7 @@ const SearchCategoryContent = () => {
   ) => {
     const type = event?.target?.value === "1" ? "AM4" : "AM5";
     setProcessorSocketProcesador(type);
+    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const visibleProducts = useMemo(() => {

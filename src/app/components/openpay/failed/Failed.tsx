@@ -169,7 +169,7 @@ const Failed = ({
 
               <button
                 onClick={() => {
-                  location.href = "https://wa.me/message/W345O6QEZDJEP1?src=qr";
+                  location.href = "https://wa.me/524775334127";
                 }}
                 className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-lg transition-colors"
               >
