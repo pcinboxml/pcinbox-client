@@ -8,6 +8,7 @@
     "build:dev": "next build",
     "start:qa": "npx dotenv -e .env.prod -- next dev",
     "build:prod": "npx dotenv -e .env.prod -- next build",
+    "build:qa": "dotenv -e .env.local next build",
     "start": "npx dotenv -e .env.prod -- next start -p 3004",
     "lint": "next lint",
     "export": "next export",
