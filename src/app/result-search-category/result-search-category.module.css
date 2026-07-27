@@ -5,7 +5,6 @@
 .section {
   width: 100%;
   max-width: 100%;
-  overflow-x: clip;
   box-sizing: border-box;
 }
 
@@ -733,6 +732,11 @@
 
   .sidebar {
     display: block;
+    position: sticky;
+    top: 180px;
+    align-self: start;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
   }
 
   .mainGrid {

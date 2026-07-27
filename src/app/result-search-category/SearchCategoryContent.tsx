@@ -630,6 +630,7 @@ const SearchCategoryContent = () => {
       );
       if (findCategory && findCategory.name === "TARJETAS MADRE") {
         setProcessorBrand(null);
+        setProcessorSocketProcesador(null);
       }
 
       if (findCategory && findCategory?.name === "MEMORIAS RAM Y FLASH") {

@@ -417,7 +417,7 @@ const OpcionesEntrega = () => {
                         </div>
 
                         {Number(group?.providerId) === 1 &&
-                        totalPrice > 1000 &&
+                        totalPrice > 5000 &&
                         dataUserAddress ? (
                           <>
                             <ImgWithFallback
@@ -431,7 +431,7 @@ const OpcionesEntrega = () => {
                             />
                           </>
                         ) : null}
-                        {totalPrice < 1000 &&
+                        {totalPrice < 5000 &&
                         Number(group?.providerId) === 1 ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
@@ -445,13 +445,13 @@ const OpcionesEntrega = () => {
                             <span
                               style={{ fontWeight: "bold", color: "black" }}
                             >
-                              $1,000 pesos
+                              $5,000 pesos
                             </span>
                             . Este servicio aplica únicamente para León y zonas
                             específicas.
                           </Alert>
                         ) : null}
-                        {totalPrice >= 1000 &&
+                        {totalPrice >= 5000 &&
                           dataUserAddress &&
                           dataUserAddress.some((d) =>
                             CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),

@@ -258,32 +258,84 @@ const ModalComponent = ({
       {/* Modal de confirmacin de cierre secundario */}
       {showConfirmClose && (
         <div
-          className="fixed inset-0 z-[12000] flex items-center justify-center p-4 bg-black/60 animate-fade-in-overlay"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 12000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "1rem",
+            backgroundColor: "rgba(0, 0, 0, 0.6)",
+          }}
           role="presentation"
         >
           <div
-            className="bg-white rounded-xl p-6 shadow-2xl flex flex-col items-center text-center max-w-[360px] animate-in fade-in zoom-in-95"
+            style={{
+              backgroundColor: "#ffffff",
+              borderRadius: "16px",
+              padding: "24px",
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              textAlign: "center",
+              width: "100%",
+              maxWidth: "360px",
+            }}
             onClick={(e) => e.stopPropagation()}
           >
-            <MdWarningAmber size={48} color="#eab308" className="mb-4" />
-            <h3 className="text-xl font-bold text-gray-800 m-0 mb-2">
+            <MdWarningAmber size={48} color="#eab308" style={{ marginBottom: "16px" }} />
+            <h3 style={{ fontSize: "20px", fontWeight: "bold", color: "#1f2937", margin: "0 0 8px 0", fontFamily: "inherit" }}>
               ¿Descartar cambios?
             </h3>
-            <p className="text-gray-600 m-0 mb-6 text-sm leading-relaxed">
+            <p style={{ color: "#4b5563", margin: "0 0 24px 0", fontSize: "14px", lineHeight: "1.5", fontFamily: "inherit" }}>
               Tienes datos sin guardar. ¿Estás seguro de que deseas cerrar y perder la información?
             </p>
-            <div className="flex gap-3 w-full">
+            <div style={{ display: "flex", gap: "12px", width: "100%", flexDirection: "row" }}>
               <button
                 type="button"
                 onClick={() => setShowConfirmClose(false)}
-                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-lg border-0 cursor-pointer transition-colors"
+                style={{
+                  flex: 1,
+                  backgroundColor: "#f3f4f6",
+                  color: "#374151",
+                  fontWeight: "600",
+                  padding: "10px 16px",
+                  borderRadius: "8px",
+                  border: "none",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  fontSize: "14px",
+                  transition: "background-color 0.2s"
+                }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#e5e7eb"}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
               >
                 No, volver
               </button>
               <button
                 type="button"
                 onClick={forceClose}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg border-0 cursor-pointer transition-colors shadow-sm"
+                style={{
+                  flex: 1,
+                  backgroundColor: "#dc2626",
+                  color: "#ffffff",
+                  fontWeight: "600",
+                  padding: "10px 16px",
+                  borderRadius: "8px",
+                  border: "none",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  fontSize: "14px",
+                  transition: "background-color 0.2s",
+                  boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+                }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#b91c1c"}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#dc2626"}
               >
                 Sí, cerrar
               </button>
