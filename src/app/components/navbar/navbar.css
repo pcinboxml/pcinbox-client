@@ -384,7 +384,7 @@
 .submenu .container-sub-menu {
   position: absolute;
   top: 100%;
-  left: 50%;
+  left: -150%;
   right: auto;
   transform: translateX(-50%);
   border-radius: 10px;
