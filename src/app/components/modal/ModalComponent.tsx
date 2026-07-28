@@ -65,7 +65,8 @@ const ModalComponent = ({
           input.type !== "button" &&
           input.type !== "checkbox" &&
           input.type !== "radio" &&
-          input.type !== "file"
+          input.type !== "file" &&
+          !input.hasAttribute("data-ignore-confirm")
         ) {
           if (input.value && input.value.trim() !== "") {
             hasData = true;

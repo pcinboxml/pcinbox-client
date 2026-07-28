@@ -69,6 +69,7 @@ export const CartQtyInput = ({
         max={maxStock}
         disabled={disabled}
         value={localVal}
+        data-ignore-confirm="true"
         onChange={(e) => {
           let val = e.target.value;
           if (val === "") {
