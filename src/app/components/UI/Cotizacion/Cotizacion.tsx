@@ -57,8 +57,13 @@ const CotizacionPDF = ({
 
   const total = productsArr.reduce((acc, p) => {
     const price = Number(p?.price ?? 0);
-    const qty = Number(p?.quantity ?? 0);
+    const qty = Number(p?.quantity ?? 1); // Defaults to 1 if missing
     return isNaN(price) || isNaN(qty) ? acc : acc + price * qty;
+  }, 0);
+
+  const totalQty = productsArr.reduce((acc, p) => {
+    const qty = Number(p?.quantity ?? 1); // Defaults to 1 if missing
+    return isNaN(qty) ? acc : acc + qty;
   }, 0);
 
   const renderRow = (product: ProductI, index: number) => {
@@ -174,6 +179,10 @@ const CotizacionPDF = ({
 
         {/* ── TOTALES Y NOTAS (Fuera del fixed para que salgan solo al final) ── */}
         <View style={styles.totalsSection}>
+          <View style={[styles.totalRow, { borderTopWidth: 0, marginTop: 4, paddingTop: 4 }]}>
+            <Text style={styles.totalLabel}>TOTAL PRODUCTOS</Text>
+            <Text style={styles.totalValue}>{totalQty}</Text>
+          </View>
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>TOTAL</Text>
             <Text style={styles.totalValue}>{formatCurrency(total)}</Text>

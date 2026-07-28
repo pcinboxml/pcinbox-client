@@ -218,9 +218,7 @@ const useHistorialDeCompras = () => {
   ) => {
     setPage(value);
     void fetchHistory(value, filtersRef.current);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const hasActiveFilters =

@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const ITEMS_PER_PAGE = 4;
 
 const usePaginationComponent = () => {
   const [page, setPage] = useState<number>(1);
 
-  // useEffect(() => {
-  //   const scrollContainer = document.getElementById("scroll-container");
-  //   console.log(scrollContainer);
-  //   if (scrollContainer) {
-  //     scrollContainer.scrollTo({ top: 0, behavior: "smooth" });
-  //   } else {
-  //     window?.scrollTo({ top: 0, behavior: "smooth" });
-  //   }
-  // }, [page]);
+  const isInitialMount = useRef(true);
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    import("@/app/utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
+  }, [page]);
 
   const handleChangePage = (
     event: React.ChangeEvent<unknown>,
