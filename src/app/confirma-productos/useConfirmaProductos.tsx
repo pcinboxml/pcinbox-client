@@ -210,10 +210,17 @@ const useConfirmaProductos = () => {
     try {
       setLoadingCotizacion(true);
 
+      const name = typeof localStorage !== "undefined" ? localStorage.getItem("name") || "" : "";
+      const lastname = typeof localStorage !== "undefined" ? localStorage.getItem("lastname") || "" : "";
+      const email = typeof localStorage !== "undefined" ? localStorage.getItem("email") || "" : "";
+      const fullName = `${name} ${lastname}`.trim() || undefined;
+
       const blob = await pdf(
         <CotizacionPDF
           noCotizacion={`#${new Date().getTime()}`}
           products={products}
+          userName={fullName}
+          userEmail={email || undefined}
         />,
       ).toBlob();
 

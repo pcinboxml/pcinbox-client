@@ -101,8 +101,8 @@ const CotizacionPDF = ({
         key={product.idProduct}
         style={styles.tableRow}
         wrap={false}
-        // wrap={true}
-        // minPresenceAhead={isLast ? 180 : 20}
+      // wrap={true}
+      // minPresenceAhead={isLast ? 180 : 20}
       >
         <Text style={styles.tdQty}>{qty}</Text>
 
@@ -147,11 +147,9 @@ const CotizacionPDF = ({
           <View style={styles.metaBlockClient}>
             <Text style={styles.metaLabel}>Cliente</Text>
             <Text style={styles.metaValueNormal}>
-              {userName && userEmail
-                ? `${userName} - ${userEmail}`
-                : userName
-                  ? userName
-                  : "Venta público general"}
+              {userName
+                ? `${userName}${userEmail ? `\n${userEmail}` : ""}`
+                : "Venta público general"}
             </Text>
           </View>
           <View style={styles.metaBlock}>
@@ -178,16 +176,19 @@ const CotizacionPDF = ({
         {productsArr.map(renderRow)}
 
         {/* ── TOTALES Y NOTAS (Fuera del fixed para que salgan solo al final) ── */}
-        <View style={styles.totalsSection}>
-          <View style={[styles.totalRow, { borderTopWidth: 0, marginTop: 4, paddingTop: 4 }]}>
-            <Text style={styles.totalLabel}>TOTAL PRODUCTOS</Text>
-            <Text style={styles.totalValue}>{totalQty}</Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8, alignItems: "flex-end" }}>
+          <View style={{ paddingBottom: 16 }}>
+            <Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold", color: "#000" }}>
+              TOTAL PRODUCTOS: {totalQty} Productos
+            </Text>
           </View>
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>TOTAL</Text>
-            <Text style={styles.totalValue}>{formatCurrency(total)}</Text>
+          <View style={{ alignItems: "flex-end" }}>
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>TOTAL</Text>
+              <Text style={styles.totalValue}>{formatCurrency(total)}</Text>
+            </View>
+            <Text style={styles.ivaNote}>Precios incluyen I.V.A.</Text>
           </View>
-          <Text style={styles.ivaNote}>Precios incluyen I.V.A.</Text>
         </View>
 
         <View style={styles.noteBox}>
