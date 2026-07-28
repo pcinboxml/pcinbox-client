@@ -176,7 +176,7 @@ const CotizacionPDF = ({
         {productsArr.map(renderRow)}
 
         {/* ── TOTALES Y NOTAS (Fuera del fixed para que salgan solo al final) ── */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8, alignItems: "flex-end" }}>
+        <View wrap={false} style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8, alignItems: "flex-end" }}>
           <View style={{ paddingBottom: 16 }}>
             <Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold", color: "#000" }}>
               TOTAL PRODUCTOS: {totalQty} Productos
