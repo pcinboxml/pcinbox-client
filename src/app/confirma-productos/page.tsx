@@ -107,10 +107,10 @@ const ConfirmaProducts = () => {
           buyNow:
             checkoutMode === "buy_now" && buyNowProduct
               ? {
-                  idProduct: buyNowProduct.idProduct,
-                  quantity: Number(buyNowProduct.quantity),
-                  storeId: buyNowProduct.storeId ?? null,
-                }
+                idProduct: buyNowProduct.idProduct,
+                quantity: Number(buyNowProduct.quantity),
+                storeId: buyNowProduct.storeId ?? null,
+              }
               : null,
         });
       }
@@ -210,9 +210,7 @@ const ConfirmaProducts = () => {
 
             {/* SUBTOTAL */}
             <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-3 py-2 mt-4">
-              <div className="text-[#666666] font-bold text-lg">
-                Total de productos: {productsToShow.reduce((sum, item) => sum + (item.quantity || 1), 0)} productos
-              </div>
+
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
                 <ImgWithFallback
                   src="compra_segura_gris.png"
