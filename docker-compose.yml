@@ -1,0 +1,39 @@
+﻿version: '3.8'
+
+services:
+  pcinbox-client-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - .env.local
+
+  pcinbox-client-qa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_CMD: build:qa
+    command: npm run start:qa
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+
+  pcinbox-client-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_CMD: build:prod
+    command: npm start
+    ports:
+      - "3004:3004"
+    env_file:
+      - .env.prod
