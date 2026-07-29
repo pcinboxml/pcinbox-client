@@ -247,6 +247,29 @@ const useOpcionesEntrega = () => {
         return next;
       });
     } else {
+      const currentAddressId = addressByStore[envioKey];
+      let isValidCurrentAddress = false;
+
+      if (currentAddressId && dataUserAddress) {
+        const address = dataUserAddress.find(
+          (a) => Number(a.idAddress) === Number(currentAddressId)
+        );
+        if (address) {
+          if (value === "envioLeon") {
+            isValidCurrentAddress = CIUDADES_ENVIO_PERSONALIZADO.includes(
+              address.city
+            );
+          } else {
+            isValidCurrentAddress = true;
+          }
+        }
+      }
+
+      if (isValidCurrentAddress) {
+        // Si el domicilio actual es válido para esta paquetería, no abrimos el modal
+        return;
+      }
+
       setAddressByStore((prev) => {
         const next = { ...prev };
         delete next[envioKey];
@@ -290,6 +313,35 @@ const useOpcionesEntrega = () => {
       });
     }
   };
+
+  const handleChangeAddress = (envioKey: string) => {
+    setDataModal({
+      isOpen: true,
+      title: "Selecciona otro domicilio",
+      type: "info",
+      showActions: false,
+      message: (
+        <SelectDomicilio
+          key={`${envioKey}-${addressByStore[envioKey] || "empty"}-change`}
+          addressByStore={addressByStore}
+          setAddressByStore={setAddressByStore}
+          envioKey={envioKey}
+          selectedOption={optionEnvio[envioKey]}
+          setOptionEnvio={setOptionEnvio}
+          isChangeMode={true}
+        />
+      ),
+      children: undefined,
+      onClose: () => {
+        // En modo cambio, si se cierra no borramos nada
+        setDataModal((prev) => ({ ...prev, isOpen: false }));
+      },
+      onConfirm: () => {
+        setDataModal((prev) => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
+
   const handleRemoveAddress = async (address: AddressI) => {
     setDataModal({
       isOpen: true,
@@ -673,6 +725,7 @@ const useOpcionesEntrega = () => {
     showUbicationStore,
     handleOnChangeOptionEnvio,
     handleRemoveAddress,
+    handleChangeAddress,
     setIsEditAddress,
     // getValuesStorage,
     getValuesStorage2,

@@ -53,6 +53,7 @@ const OpcionesEntrega = () => {
   const {
     handleOnChangeOptionEnvio,
     handleRemoveAddress,
+    handleChangeAddress,
     handleFormRegisterAddress,
     setIsEditAddress,
     // getValuesStorage,
@@ -1004,6 +1005,22 @@ const OpcionesEntrega = () => {
                                 style={{
                                   display: "inline-block",
                                   marginLeft: "10px",
+                                  color: "#0056b3",
+                                  fontWeight: "bold",
+                                  textDecoration: "none",
+                                }}
+                                onClick={() =>
+                                  handleChangeAddress(groupKey)
+                                }
+                              >
+                                Cambiar a otro domicilio
+                              </a>
+
+                              <a
+                                role="button"
+                                style={{
+                                  display: "inline-block",
+                                  marginLeft: "10px",
                                   color: "#BB3D4B",
                                   fontWeight: "bold",
                                   textDecoration: "none",
@@ -1012,7 +1029,7 @@ const OpcionesEntrega = () => {
                                   handleRemoveAddress(selectedAddress)
                                 }
                               >
-                                Eliminar
+                                Eliminar del sistema
                               </a>
                             </div>
                           </div>

@@ -27,6 +27,7 @@ type Props = {
   addressByStore: Record<string, number>;
   setAddressByStore: Dispatch<SetStateAction<Record<string, number>>>;
   setOptionEnvio: Dispatch<SetStateAction<Record<string, string>>>;
+  isChangeMode?: boolean;
 };
 
 const SelectDomicilio = ({
@@ -35,6 +36,7 @@ const SelectDomicilio = ({
   addressByStore,
   setAddressByStore,
   setOptionEnvio,
+  isChangeMode = false,
 }: Props) => {
   const { dataUserAddress, setDataModal } = useTheContext();
 
@@ -164,18 +166,20 @@ const SelectDomicilio = ({
             <button
               type="button"
               onClick={() => {
-                setLocalAddressByStore((prev) => ({
-                  ...prev,
-                  [envioKey]: 0,
-                }));
-                setAddressByStore((prev) => ({
-                  ...prev,
-                  [envioKey]: 0,
-                }));
-                setOptionEnvio((prev) => ({
-                  ...prev,
-                  [envioKey]: "",
-                }));
+                if (!isChangeMode) {
+                  setLocalAddressByStore((prev) => ({
+                    ...prev,
+                    [envioKey]: 0,
+                  }));
+                  setAddressByStore((prev) => ({
+                    ...prev,
+                    [envioKey]: 0,
+                  }));
+                  setOptionEnvio((prev) => ({
+                    ...prev,
+                    [envioKey]: "",
+                  }));
+                }
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
               className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
