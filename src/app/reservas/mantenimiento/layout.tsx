@@ -6,13 +6,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Mantenimiento de Equipos - PCINBOX",
     description: "Agenda el mantenimiento de tus equipos con nosotros.",
-    url: `https://${process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "localhost:3001" : process.env.NEXT_PUBLIC_NODE_ENV === "qa" ? "client-qa.pcinbox.com" : "www.pcinbox.com"}/reservas/mantenimiento`,
+    url: `https://${process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "localhost:3001" : process.env.NEXT_PUBLIC_NODE_ENV === "qa" ? "client-qa.pcinbox.com.mx" : "www.pcinbox.com.mx"}/reservas/mantenimiento`,
     images: [
       {
         url: process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "https://d0f8-177-245-245-25.ngrok-free.app/og-reservas-v5.jpg" :
           process.env.NEXT_PUBLIC_NODE_ENV === "qa" ?
-            "https://client-qa.pcinbox.com/og-reservas-v5.jpg" :
-            "https://www.pcinbox.com/og-reservas-v5.jpg",
+            "https://client-qa.pcinbox.com.mx/og-reservas-v5.jpg" :
+            "https://www.pcinbox.com.mx/og-reservas-v5.jpg",
         width: 800,
         height: 800,
         alt: "Mantenimiento PCINBOX",
