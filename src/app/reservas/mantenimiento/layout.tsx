@@ -1,17 +1,20 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mantenimiento | Reservas - PCINBOX",
-  description: "Agenda el mantenimiento de tus equipos con nosotros. Servicio profesional, rápido y seguro.",
+  title: "Mantenimiento | Diagnóstico | Actualización - PCINBOX",
+  description: "Agenda el mantenimiento de tus equipos con nosotros.",
   openGraph: {
     title: "Mantenimiento de Equipos - PCINBOX",
-    description: "Agenda el mantenimiento de tus equipos con nosotros. Servicio profesional, rápido y seguro.",
-    url: "https://pcinbox.com/reservas/mantenimiento",
+    description: "Agenda el mantenimiento de tus equipos con nosotros.",
+    url: "https://www.pcinbox.com/reservas/mantenimiento",
     images: [
       {
-        url: "/open-graph-image-reservas.jpg",
-        width: 1200,
-        height: 630,
+        url: process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "https://d0f8-177-245-245-25.ngrok-free.app/og-reservas-v5.jpg" :
+          process.env.NEXT_PUBLIC_NODE_ENV === "qa" ?
+            "https://client-qa.pcinbox.com/og-reservas-v5.jpg" :
+            "https://www.pcinbox.com/og-reservas-v5.jpg",
+        width: 800,
+        height: 800,
         alt: "Mantenimiento PCINBOX",
       },
     ],
@@ -21,8 +24,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Mantenimiento de Equipos - PCINBOX",
-    description: "Agenda el mantenimiento de tus equipos con nosotros. Servicio profesional, rápido y seguro.",
-    images: ["/open-graph-image-reservas.jpg"],
+    description: "Agenda el mantenimiento de tus equipos con nosotros.",
+    images: ["/og-reservas-v5.jpg"],
   },
 };
 
