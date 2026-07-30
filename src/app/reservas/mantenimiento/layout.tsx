@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Mantenimiento de Equipos - PCINBOX",
     description: "Agenda el mantenimiento de tus equipos con nosotros.",
-    url: "https://www.pcinbox.com/reservas/mantenimiento",
+    url: `https://${process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "localhost:3001" : process.env.NEXT_PUBLIC_NODE_ENV === "qa" ? "client-qa.pcinbox.com" : "www.pcinbox.com"}/reservas/mantenimiento`,
     images: [
       {
         url: process.env.NEXT_PUBLIC_NODE_ENV === "local" ? "https://d0f8-177-245-245-25.ngrok-free.app/og-reservas-v5.jpg" :
