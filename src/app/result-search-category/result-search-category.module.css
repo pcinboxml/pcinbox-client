@@ -810,16 +810,18 @@
 
   .mobileBottomBar {
     position: sticky;
-    top: 80px;
+    top: 70px; /* Debajo del navbar principal aprox */
     left: 0;
     width: 100%;
-    height: 60px;
-    background: white;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-    z-index: 99;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    z-index: 100;
     display: flex;
-    border-bottom: 1px solid #e0e0e0;
-    margin-bottom: 0;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 8px;
     margin-top: 0;
   }
 
@@ -831,10 +833,11 @@
     justify-content: center;
     background: transparent;
     border: none;
-    color: #333;
-    font-size: 15px;
+    color: #4b5563;
+    font-size: 14px;
     font-weight: 600;
     gap: 8px;
+    transition: all 0.2s ease;
   }
 
   .mobileBottomBtn:active {
@@ -871,8 +874,9 @@
 
   .mobileBottomDivider {
     width: 1px;
-    background: #e0e0e0;
-    height: 100%;
+    background: #e5e7eb;
+    height: 60%;
+    align-self: center;
   }
 
   .filterToggle {
@@ -898,19 +902,18 @@
   left: 0;
   width: 100%;
   background: white;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
   z-index: 10003;
-  padding: 16px 16px 80px 16px;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-  animation: slideUp 0.3s ease;
+  padding: 20px 20px 40px 20px;
+  box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.15);
+  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes slideUp {
   from {
     transform: translateY(100%);
   }
-
   to {
     transform: translateY(0);
   }
@@ -920,25 +923,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: bold;
-  font-size: 16px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #eee;
-}
-
-.mobileSortMenuHeader button {
-  background: none;
-  border: none;
-  font-size: 20px;
-  color: #666;
-  cursor: pointer;
+  margin-bottom: 20px;
 }
 
 .mobileSortMenuList {
   list-style: none;
-  margin: 0;
   padding: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -946,21 +937,23 @@
 
 .mobileSortMenuOption {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   text-align: left;
-  background: #f9f9f9;
-  border: 1px solid #eee;
-  border-radius: 8px;
-  font-size: 14px;
-  color: #333;
+  background: #f9fafb;
+  border: 1px solid #f3f4f6;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #4b5563;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
 .mobileSortMenuOptionActive {
-  background: #bb3d4b;
-  color: white;
-  border-color: #bb3d4b;
+  background: #fdf2f2;
+  color: #bb3d4b;
+  border-color: #f8b4b4;
+  font-weight: 600;
 }
 
 @media (max-width: 1199px) {
@@ -968,8 +961,18 @@
     display: none !important;
   }
 
+  .sidebarMobileHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 16px;
+  }
+
   .sidebarMobileOnlyContent {
     display: block;
+    padding: 0 20px;
   }
 
   .searchBarMobile {

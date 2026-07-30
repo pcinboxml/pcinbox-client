@@ -112,6 +112,21 @@ const Favorites = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isRestoringRef = useRef(true);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const prevPageRef = useRef(page);
+
+  useEffect(() => {
+    if (isRestoringRef.current) {
+      prevPageRef.current = page;
+      return;
+    }
+    if (prevPageRef.current !== page) {
+      if (titleRef.current) {
+        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    prevPageRef.current = page;
+  }, [page]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -677,7 +692,7 @@ const Favorites = () => {
   return (
     <section className={styles.section}>
       <div className={styles.mainContent}>
-        <h3 className={styles.categoryTitle}>Mis Favoritos</h3>
+        <h3 className={styles.categoryTitle} ref={titleRef}>Mis Favoritos</h3>
 
         {!isReady ? (
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />
@@ -727,24 +742,17 @@ const Favorites = () => {
                       { value: "menor_precio", label: "Menor precio" },
                       { value: "mayor_precio", label: "Mayor precio" },
                     ].map((opt) => (
-                      <div
-                        key={opt.value}
-                        className={styles.mobileSortOptionItem}
-                        onClick={() => handleSortChange(opt.value)}
-                      >
-                        <span
-                          className={
-                            sortValue === opt.value
-                              ? styles.mobileSortOptionTextActive
-                              : styles.mobileSortOptionText
-                          }
+                      <li key={opt.value} style={{ listStyle: "none" }}>
+                        <button
+                          className={`${styles.mobileSortMenuOption} ${sortValue === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
+                          onClick={() => {
+                            handleSortChange(opt.value);
+                            setSortMenuOpen(false);
+                          }}
                         >
                           {opt.label}
-                        </span>
-                        {sortValue === opt.value && (
-                          <div className={styles.mobileSortOptionIndicator} />
-                        )}
-                      </div>
+                        </button>
+                      </li>
                     ))}
                   </div>
                 </div>

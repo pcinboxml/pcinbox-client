@@ -126,9 +126,6 @@ const useOpcionesEntrega = () => {
       productsToShow,
       optionEnvio,
     );
-    if (!invalidBefore.length) {
-      return;
-    }
 
     const adjustment = computeShippingMethodAdjustments(
       productsToShow,
@@ -139,17 +136,19 @@ const useOpcionesEntrega = () => {
       buildInvalidShippingWarningMessage(invalidBefore),
     );
 
-    if (!adjustment.changed) {
-      return;
+    if (adjustment.changed) {
+      setOptionEnvio(adjustment.nextSelections);
     }
 
-    setOptionEnvio(adjustment.nextSelections);
+    const effectiveSelections = adjustment.changed
+      ? adjustment.nextSelections
+      : optionEnvio;
 
     const groups = groupProductsByDeliveryKey(productsToShow);
 
     setCostoEnvioProductByZone((prev) => {
       const next = { ...prev };
-      for (const [key, method] of Object.entries(adjustment.nextSelections)) {
+      for (const [key, method] of Object.entries(effectiveSelections)) {
         const groupProducts = groups[key];
         if (
           groupProducts &&
@@ -158,15 +157,17 @@ const useOpcionesEntrega = () => {
           next[key] = calculateCarrierShippingForGroup(groupProducts, method);
         }
       }
-      for (const key of adjustment.clearedKeys) {
-        delete next[key];
+      if (adjustment.changed) {
+        for (const key of adjustment.clearedKeys) {
+          delete next[key];
+        }
       }
       return next;
     });
 
     setSeguroEnvio((prev) => {
       const next = { ...prev };
-      for (const [key, method] of Object.entries(adjustment.nextSelections)) {
+      for (const [key, method] of Object.entries(effectiveSelections)) {
         const groupProducts = groups[key];
         if (
           groupProducts &&
@@ -179,8 +180,10 @@ const useOpcionesEntrega = () => {
           };
         }
       }
-      for (const key of adjustment.clearedKeys) {
-        next[key] = { required: "", costo: 0 };
+      if (adjustment.changed) {
+        for (const key of adjustment.clearedKeys) {
+          next[key] = { required: "", costo: 0 };
+        }
       }
       return next;
     });

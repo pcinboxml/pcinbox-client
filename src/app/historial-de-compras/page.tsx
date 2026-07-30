@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import sharedStyles from "../result-search-category/result-search-category.module.css";
@@ -71,6 +71,18 @@ const HistoryShop = () => {
       initDataHistory();
     }
   }, [hasToken]);
+
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const prevPageRef = useRef(page);
+
+  useEffect(() => {
+    if (prevPageRef.current !== page) {
+      if (titleRef.current) {
+        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    prevPageRef.current = page;
+  }, [page]);
 
   const handleShipmentStatusChange = useCallback(
     (data: { idShipment: number; idOrder: number; status: string }) => {
@@ -318,7 +330,7 @@ const HistoryShop = () => {
 
       <div className={style.content}>
         <header className={style.pageHeader}>
-          <h1 className={style.pageTitle}>Mis compras</h1>
+          <h1 className={style.pageTitle} ref={titleRef}>Mis compras</h1>
           <p className={style.pageSubtitle}>
             Consulta el historial de tus pedidos y su estado de envío
           </p>
@@ -340,7 +352,7 @@ const HistoryShop = () => {
           onClick={() => setSidebarOpen(false)}
         />
         <aside
-          className={`${sharedStyles.sidebar} ${sidebarOpen ? sharedStyles.sidebarOpen : ""}`}
+          className={`${sharedStyles.sidebar} ${sidebarOpen ? sharedStyles.sidebarOpen : ""} ${style.hideOnDesktop}`}
         >
           <div className={sharedStyles.sidebarMobileOnlyContent}>
             <div className={sharedStyles.sidebarMobileHeader}>

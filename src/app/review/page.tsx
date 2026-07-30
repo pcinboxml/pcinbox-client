@@ -1,7 +1,7 @@
 "use client";
 
 import { Rating } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { MdAutorenew, MdShoppingCart, MdStar, MdArrowDropDown, MdClose } from "react-icons/md";
 import useReview from "./useReview";
 import useService from "../services/useService";
@@ -39,10 +39,22 @@ const Reviews = () => {
     handleGetProduct(Number(urlParams.get("idProduct")));
   }, []);
 
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const prevPageRef = useRef(page);
+
+  useEffect(() => {
+    if (prevPageRef.current !== page) {
+      if (titleRef.current) {
+        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    prevPageRef.current = page;
+  }, [page]);
+
   return (
     <section className={styles.section}>
       {/* Título */}
-      <span className={styles.pageTitle}>
+      <span className={styles.pageTitle} ref={titleRef}>
         Opiniones de clientes sobre <br />
         <span style={{ fontStyle: "italic" }}>
           {dataProduct?.description || dataProduct?.name}
@@ -257,28 +269,18 @@ const Reviews = () => {
                     { value: "3", label: "Mejor calificación" },
                     { value: "4", label: "Peor calificación" },
                   ].map((opt) => (
-                    <div
-                      key={opt.value}
-                      className={sharedStyles.mobileSortOptionItem}
-                      onClick={() => {
-                        handleChangeOrdenar(opt.value);
-                        setSortValue(opt.value);
-                        setSortMenuOpen(false);
-                      }}
-                    >
-                      <span
-                        className={
-                          sortValue === opt.value
-                            ? sharedStyles.mobileSortOptionTextActive
-                            : sharedStyles.mobileSortOptionText
-                        }
+                    <li key={opt.value} style={{ listStyle: "none" }}>
+                      <button
+                        className={`${sharedStyles.mobileSortMenuOption} ${sortValue === opt.value ? sharedStyles.mobileSortMenuOptionActive : ""}`}
+                        onClick={() => {
+                          handleChangeOrdenar(opt.value);
+                          setSortValue(opt.value);
+                          setSortMenuOpen(false);
+                        }}
                       >
                         {opt.label}
-                      </span>
-                      {sortValue === opt.value && (
-                        <div className={sharedStyles.mobileSortOptionIndicator} />
-                      )}
-                    </div>
+                      </button>
+                    </li>
                   ))}
                 </div>
               </div>

@@ -753,3 +753,12 @@
     padding: 6px 12px !important;
   } */
 }
+
+.hideOnDesktop {
+  display: block;
+}
+@media (min-width: 1200px) {
+  .hideOnDesktop {
+    display: none !important;
+  }
+}

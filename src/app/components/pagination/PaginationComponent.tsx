@@ -12,10 +12,9 @@ const PaginationComponent = ({
   onChange: (event: React.ChangeEvent<unknown>, value: number) => void;
 }) => {
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    event.preventDefault();
     onChange(event, value);
-    // Añadir un pequeño retraso asegura que el navegador scrollee 
-    // DESPUÉS de que React haya actualizado el DOM con los nuevos resultados.
+
+    // Scroll al inicio asegurando un pequeo retraso para el DOM
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: "smooth" });
       document.documentElement?.scrollTo({ top: 0, behavior: "smooth" });
@@ -34,9 +33,16 @@ const PaginationComponent = ({
       onChange={handleChange}
       sx={{
         display: "flex",
-        justifyContent: "flex-end",
+        justifyContent: { xs: "center", md: "flex-end" },
         width: "100%",
+        flexWrap: "wrap",
+        "& .MuiPagination-ul": {
+          justifyContent: { xs: "center", md: "flex-end" },
+        }
       }}
+      size="medium"
+      siblingCount={typeof window !== 'undefined' && window.innerWidth < 600 ? 0 : 1}
+      boundaryCount={typeof window !== 'undefined' && window.innerWidth < 600 ? 1 : 1}
     />
   );
 };

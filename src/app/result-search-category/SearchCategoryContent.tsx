@@ -758,13 +758,19 @@ const SearchCategoryContent = () => {
                   />
                   <div className={styles.mobileSortMenu}>
                     <div className={styles.mobileSortMenuHeader}>
-                      <span>Ordenar por</span>
-                      <button onClick={() => setSortMenuOpen(false)}>✕</button>
+                      <span style={{ fontWeight: 600, fontSize: '18px', color: '#1f2937' }}>Ordenar por</span>
+                      <button 
+                        onClick={() => setSortMenuOpen(false)}
+                        style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280' }}
+                        aria-label="Cerrar"
+                      >
+                        &times;
+                      </button>
                     </div>
                     <ul className={styles.mobileSortMenuList}>
                       {[
-                        { label: 'Mayor Precio', value: '3' },
-                        { label: 'Menor Precio', value: '4' },
+                        { label: 'Mayor Precio', value: '1' },
+                        { label: 'Menor Precio', value: '2' },
                       ].map(opt => (
                         <li key={opt.value}>
                           <button
@@ -787,6 +793,16 @@ const SearchCategoryContent = () => {
               <aside
                 className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
               >
+                <div className={styles.sidebarMobileHeader}>
+                  <span style={{ fontWeight: 600, fontSize: '18px', color: '#1f2937' }}>Filtros</span>
+                  <button 
+                    onClick={() => setSidebarOpen(false)}
+                    style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280' }}
+                    aria-label="Cerrar"
+                  >
+                    &times;
+                  </button>
+                </div>
                 <div className={styles.sidebarMobileOnlyContent}>
                   <div className={styles.searchBarMobile}>
                     <input
