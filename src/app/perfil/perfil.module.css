@@ -69,15 +69,23 @@
   gap: 6px;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.7);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, background 0.2s ease;
   z-index: 10;
 }
 
 .photoWrap:hover .photoOverlay,
 .photoWrap:focus-within .photoOverlay {
   opacity: 1;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+@media (hover: none) {
+  .photoOverlay {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.5);
+  }
 }
 
 .photoBtn {
