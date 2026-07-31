@@ -11,7 +11,7 @@ import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
 import { Alert } from "@mui/material";
 import useOpcionesEntrega from "./useOpcionesEntrega";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import useStorage from "../services/useStorage";
 import { CheckCircle } from "lucide-react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
@@ -41,6 +41,21 @@ const OpcionesEntrega = () => {
 
   const [pesoPaqueteExpress, setPesoPaqueteExpress] = useState<any[]>([]);
   const [showContent, setShowContent] = useState<boolean>(false);
+  const [isAtBottom, setIsAtBottom] = useState(false);
+  const bottomSentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsAtBottom(entry.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+    if (bottomSentinelRef.current) {
+      observer.observe(bottomSentinelRef.current);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const {
     onRouterLink,
@@ -356,9 +371,9 @@ const OpcionesEntrega = () => {
                               {`${product?.name} ${product?.description}`
                                 .length > 100
                                 ? `${product?.name} ${product?.description}...`.slice(
-                                    0,
-                                    100,
-                                  )
+                                  0,
+                                  100,
+                                )
                                 : `${product?.name} ${product?.description}`}
                             </span>
                             <span
@@ -420,8 +435,8 @@ const OpcionesEntrega = () => {
                         </div>
 
                         {Number(group?.providerId) === 1 &&
-                        groupTotal > 5000 &&
-                        dataUserAddress ? (
+                          groupTotal > 5000 &&
+                          dataUserAddress ? (
                           <>
                             <ImgWithFallback
                               src="/compra_segura_gris.png"
@@ -435,7 +450,7 @@ const OpcionesEntrega = () => {
                           </>
                         ) : null}
                         {groupTotal < 5000 &&
-                        Number(group?.providerId) === 1 ? (
+                          Number(group?.providerId) === 1 ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
                             <span
@@ -490,7 +505,7 @@ const OpcionesEntrega = () => {
                                   </span>
                                   <span>
                                     {optionEnvio[groupKey] === "envioLeon" &&
-                                    costoEnvioProductByZone[groupKey] !==
+                                      costoEnvioProductByZone[groupKey] !==
                                       undefined
                                       ? costoEnvioProductByZone[groupKey] === 0
                                         ? "Envío: Gratis"
@@ -503,57 +518,226 @@ const OpcionesEntrega = () => {
                           )}
 
                         {showTechSmartGabineteNotice && (
-                            <Alert severity="info" className="my-3">
-                              <strong>Importante — gabinetes TechSmart:</strong>{" "}
-                              en este grupo tienes{" "}
-                              <strong>{techSmartGabineteCount}</strong> gabinete
-                              {techSmartGabineteCount === 1 ? "" : "s"}. Si
-                              eliges <strong>Paquete Express</strong> o{" "}
-                              <strong>Estafeta</strong>, se cobra un{" "}
-                              <strong>envío por cada gabinete</strong>. Si
-                              contratas <strong>seguro de envío</strong>, también
-                              se calcula{" "}
-                              <strong>por separado para cada gabinete</strong>;
-                              el resto de productos del grupo comparten un solo
-                              envío y un solo seguro.
-                            </Alert>
-                          )}
+                          <Alert severity="info" className="my-3">
+                            <strong>Importante</strong>{" "}
+                            en este grupo tienes{" "}
+                            <strong>{techSmartGabineteCount}</strong> gabinete(s)
+                            {techSmartGabineteCount === 1 ? "" : "s"}. Si
+                            eliges <strong>Paquete Express</strong> o{" "}
+                            <strong>Estafeta</strong>, se cobra un{" "}
+                            <strong>envío por cada gabinete</strong>. Si
+                            contratas <strong>seguro de envío</strong>, también
+                            se calcula{" "}
+                            <strong>por separado para cada gabinete</strong>;
+                            el resto de productos del grupo comparten un solo
+                            envío y un solo seguro.
+                          </Alert>
+                        )}
 
-                        {(!dataUserAddress ||
-                          dataUserAddress.length === 0 ||
-                          dataUserAddress.some(
-                            (d) => !CIUDADES_ENVIO_PERSONALIZADO.includes(d.city)
-                          )) &&
-                          supportsCourierShipping(group.providerId) && (
-                            <>
-                              {(() => {
-                                const peAvailable =
-                                  isPaqueteExpressAvailableForGroup(
-                                    group.products,
-                                  );
-                                const estafetaAvailable =
-                                  isEstafetaAvailableForGroup(group.products);
-                                const peShippingCost =
-                                  calculateCarrierShippingForGroup(
-                                    group.products,
-                                    "paqueteexpress",
-                                  );
+                        {supportsCourierShipping(group.providerId) && (
+                          <>
+                            {(() => {
+                              const peAvailable =
+                                isPaqueteExpressAvailableForGroup(
+                                  group.products,
+                                );
+                              const estafetaAvailable =
+                                isEstafetaAvailableForGroup(group.products);
+                              const peShippingCost =
+                                calculateCarrierShippingForGroup(
+                                  group.products,
+                                  "paqueteexpress",
+                                );
 
-                                return (
-                                  <>
-                                    {peAvailable && (
-                                      <div className="flex items-center relative">
+                              return (
+                                <>
+                                  {peAvailable && (
+                                    <div className="flex items-center relative">
+                                      <input
+                                        type="radio"
+                                        style={{
+                                          marginRight: "10px",
+                                        }}
+                                        name={`envio-pe-${groupKey}`}
+                                        id={`envio-pe-${groupKey}`}
+                                        value="paqueteexpress"
+                                        checked={
+                                          optionEnvio[groupKey] ===
+                                          "paqueteexpress"
+                                        }
+                                        onChange={(event) =>
+                                          handleOnChangeOptionEnvio(
+                                            event,
+                                            groupKey,
+                                          )
+                                        }
+                                      />
+
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor={`envio-pe-${groupKey}`}
+                                      >
+                                        <div className="w-full flex items-center">
+                                          <ImgWithFallback
+                                            src="/paqueteexpress.png"
+                                            style={{
+                                              width: "50px",
+                                              height: "50px",
+                                              objectFit: "contain",
+                                              filter: "grayscale(100%)",
+                                            }}
+                                            loading="lazy"
+                                          />
+                                          <span
+                                            className="text-[#666666] text-sm mx-2"
+                                            style={{ fontWeight: "bold" }}
+                                          >
+                                            <span
+                                              style={{ fontWeight: "bold" }}
+                                            >
+                                              |
+                                            </span>{" "}
+                                            Paquete Express
+                                          </span>
+
+                                          <span>
+                                            {formatCurrency(peShippingCost)}
+                                          </span>
+                                        </div>
+                                      </label>
+                                    </div>
+                                  )}
+                                  {!peAvailable && (
+                                    <Alert severity="warning">
+                                      El volumen de algún paquete excede el
+                                      límite de Paquete Express
+                                    </Alert>
+                                  )}
+                                  {optionEnvio[groupKey] ===
+                                    "paqueteexpress" &&
+                                    peAvailable && (
+                                      <Alert
+                                        severity="info"
+                                        className="flex justify-center relative"
+                                      >
+                                        <div className="flex items-center mx-2 absolute top-2 right-2">
+                                          <span className="font-bold text-black">
+                                            {(() => {
+                                              if (
+                                                seguroEnvio[groupKey]
+                                                  ?.required === "no"
+                                              ) {
+                                                return formatCurrency(0);
+                                              }
+
+                                              const insuranceCost =
+                                                seguroEnvio[groupKey]?.costo ??
+                                                calculateCarrierInsuranceForGroup(
+                                                  group.products,
+                                                );
+
+                                              return formatCurrency(
+                                                insuranceCost,
+                                              );
+                                            })()}
+                                          </span>
+                                        </div>
+                                        <div className="flex relative flex-col">
+                                          <span className="font-bold text-black text-center">
+                                            ¿Deseas seguro de envío?
+                                          </span>
+
+                                          <div className="flex justify-center">
+                                            <div className="flex items-center relative">
+                                              <input
+                                                type="radio"
+                                                style={{
+                                                  marginRight: "5px",
+                                                }}
+                                                name={`seguro-${groupKey}`}
+                                                id={`seguro-si-${groupKey}`}
+                                                value="si"
+                                                checked={
+                                                  seguroEnvio[groupKey]
+                                                    ?.required === "si"
+                                                }
+                                                onChange={(event) => {
+                                                  handleOnChangeSeguroEnvio(
+                                                    event,
+                                                    groupKey,
+                                                  );
+                                                }}
+                                              />
+                                              <label
+                                                htmlFor={`seguro-si-${groupKey}`}
+                                              >
+                                                SI
+                                              </label>
+                                            </div>
+                                            <span
+                                              style={{
+                                                marginLeft: "5px",
+                                                display: "inline-block",
+                                                marginRight: "5px",
+                                                color: "black",
+                                                fontWeight: "bold",
+                                              }}
+                                            >
+                                              |
+                                            </span>
+
+                                            <div className="flex items-center relative">
+                                              <input
+                                                type="radio"
+                                                style={{
+                                                  marginRight: "5px",
+                                                }}
+                                                name={`seguro-${groupKey}`}
+                                                id={`seguro-no-${groupKey}`}
+                                                value="no"
+                                                checked={
+                                                  seguroEnvio[groupKey]
+                                                    ?.required === "no"
+                                                }
+                                                onChange={(event) => {
+                                                  //const { value } = event.target;
+
+                                                  handleOnChangeSeguroEnvio(
+                                                    event,
+                                                    groupKey,
+                                                  );
+                                                  // handleWriteStorageProgressPay2({
+                                                  //   seguroEnvio: {
+                                                  //     ...seguroEnvio,
+                                                  //     [groupKey]: 0,
+                                                  //   },
+                                                  // });
+                                                }}
+                                              />
+                                              <label
+                                                htmlFor={`seguro-no-${groupKey}`}
+                                              >
+                                                NO
+                                              </label>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </Alert>
+                                    )}
+                                  {estafetaAvailable && (
+                                    <>
+                                      <div className="flex items-center relative ">
                                         <input
                                           type="radio"
                                           style={{
                                             marginRight: "10px",
                                           }}
-                                          name={`envio-pe-${groupKey}`}
-                                          id={`envio-pe-${groupKey}`}
-                                          value="paqueteexpress"
+                                          name={`envio-e-${groupKey}`}
+                                          id={`envio-e-${groupKey}`}
+                                          value="estafeta"
                                           checked={
                                             optionEnvio[groupKey] ===
-                                            "paqueteexpress"
+                                            "estafeta"
                                           }
                                           onChange={(event) =>
                                             handleOnChangeOptionEnvio(
@@ -565,11 +749,11 @@ const OpcionesEntrega = () => {
 
                                         <label
                                           className="form-check-label"
-                                          htmlFor={`envio-pe-${groupKey}`}
+                                          htmlFor={`envio-e-${groupKey}`}
                                         >
                                           <div className="w-full flex items-center">
                                             <ImgWithFallback
-                                              src="/paqueteexpress.png"
+                                              src="/estafeta.png"
                                               style={{
                                                 width: "50px",
                                                 height: "50px",
@@ -578,6 +762,7 @@ const OpcionesEntrega = () => {
                                               }}
                                               loading="lazy"
                                             />
+
                                             <span
                                               className="text-[#666666] text-sm mx-2"
                                               style={{ fontWeight: "bold" }}
@@ -587,198 +772,23 @@ const OpcionesEntrega = () => {
                                               >
                                                 |
                                               </span>{" "}
-                                              Paquete Express
+                                              Estafeta
                                             </span>
 
                                             <span>
-                                              {formatCurrency(peShippingCost)}
+                                              {formatCurrency(
+                                                calculateCarrierShippingForGroup(
+                                                  group.products,
+                                                  "estafeta",
+                                                ),
+                                              )}
                                             </span>
                                           </div>
                                         </label>
                                       </div>
-                                    )}
-                                    {!peAvailable && (
-                                      <Alert severity="warning">
-                                        El volumen de algún paquete excede el
-                                        límite de Paquete Express
-                                      </Alert>
-                                    )}
-                                    {optionEnvio[groupKey] ===
-                                      "paqueteexpress" &&
-                                      peAvailable && (
-                                        <Alert
-                                          severity="info"
-                                          className="flex justify-center relative"
-                                        >
-                                          <div className="flex items-center mx-2 absolute top-2 right-2">
-                                            <span className="font-bold text-black">
-                                              {(() => {
-                                                if (
-                                                  seguroEnvio[groupKey]
-                                                    ?.required === "no"
-                                                ) {
-                                                  return formatCurrency(0);
-                                                }
 
-                                                const insuranceCost =
-                                                  seguroEnvio[groupKey]?.costo ??
-                                                  calculateCarrierInsuranceForGroup(
-                                                    group.products,
-                                                  );
-
-                                                return formatCurrency(
-                                                  insuranceCost,
-                                                );
-                                              })()}
-                                            </span>
-                                          </div>
-                                          <div className="flex relative flex-col">
-                                            <span className="font-bold text-black text-center">
-                                              ¿Deseas seguro de envío?
-                                            </span>
-
-                                            <div className="flex justify-center">
-                                              <div className="flex items-center relative">
-                                                <input
-                                                  type="radio"
-                                                  style={{
-                                                    marginRight: "5px",
-                                                  }}
-                                                  name={`seguro-${groupKey}`}
-                                                  id={`seguro-si-${groupKey}`}
-                                                  value="si"
-                                                  checked={
-                                                    seguroEnvio[groupKey]
-                                                      ?.required === "si"
-                                                  }
-                                                  onChange={(event) => {
-                                                    handleOnChangeSeguroEnvio(
-                                                      event,
-                                                      groupKey,
-                                                    );
-                                                  }}
-                                                />
-                                                <label
-                                                  htmlFor={`seguro-si-${groupKey}`}
-                                                >
-                                                  SI
-                                                </label>
-                                              </div>
-                                              <span
-                                                style={{
-                                                  marginLeft: "5px",
-                                                  display: "inline-block",
-                                                  marginRight: "5px",
-                                                  color: "black",
-                                                  fontWeight: "bold",
-                                                }}
-                                              >
-                                                |
-                                              </span>
-
-                                              <div className="flex items-center relative">
-                                                <input
-                                                  type="radio"
-                                                  style={{
-                                                    marginRight: "5px",
-                                                  }}
-                                                  name={`seguro-${groupKey}`}
-                                                  id={`seguro-no-${groupKey}`}
-                                                  value="no"
-                                                  checked={
-                                                    seguroEnvio[groupKey]
-                                                      ?.required === "no"
-                                                  }
-                                                  onChange={(event) => {
-                                                    //const { value } = event.target;
-
-                                                    handleOnChangeSeguroEnvio(
-                                                      event,
-                                                      groupKey,
-                                                    );
-                                                    // handleWriteStorageProgressPay2({
-                                                    //   seguroEnvio: {
-                                                    //     ...seguroEnvio,
-                                                    //     [groupKey]: 0,
-                                                    //   },
-                                                    // });
-                                                  }}
-                                                />
-                                                <label
-                                                  htmlFor={`seguro-no-${groupKey}`}
-                                                >
-                                                  NO
-                                                </label>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </Alert>
-                                      )}
-                                    {estafetaAvailable && (
-                                      <>
-                                        <div className="flex items-center relative ">
-                                          <input
-                                            type="radio"
-                                            style={{
-                                              marginRight: "10px",
-                                            }}
-                                            name={`envio-e-${groupKey}`}
-                                            id={`envio-e-${groupKey}`}
-                                            value="estafeta"
-                                            checked={
-                                              optionEnvio[groupKey] ===
-                                              "estafeta"
-                                            }
-                                            onChange={(event) =>
-                                              handleOnChangeOptionEnvio(
-                                                event,
-                                                groupKey,
-                                              )
-                                            }
-                                          />
-
-                                          <label
-                                            className="form-check-label"
-                                            htmlFor={`envio-e-${groupKey}`}
-                                          >
-                                            <div className="w-full flex items-center">
-                                              <ImgWithFallback
-                                                src="/estafeta.png"
-                                                style={{
-                                                  width: "50px",
-                                                  height: "50px",
-                                                  objectFit: "contain",
-                                                  filter: "grayscale(100%)",
-                                                }}
-                                                loading="lazy"
-                                              />
-
-                                              <span
-                                                className="text-[#666666] text-sm mx-2"
-                                                style={{ fontWeight: "bold" }}
-                                              >
-                                                <span
-                                                  style={{ fontWeight: "bold" }}
-                                                >
-                                                  |
-                                                </span>{" "}
-                                                Estafeta
-                                              </span>
-
-                                              <span>
-                                                {formatCurrency(
-                                                  calculateCarrierShippingForGroup(
-                                                    group.products,
-                                                    "estafeta",
-                                                  ),
-                                                )}
-                                              </span>
-                                            </div>
-                                          </label>
-                                        </div>
-
-                                        {optionEnvio[groupKey] ===
-                                          "estafeta" && (
+                                      {optionEnvio[groupKey] ===
+                                        "estafeta" && (
                                           <Alert
                                             severity="info"
                                             className="flex justify-center relative"
@@ -880,13 +890,13 @@ const OpcionesEntrega = () => {
                                             </div>
                                           </Alert>
                                         )}
-                                      </>
-                                    )}
-                                  </>
-                                );
-                              })()}
-                            </>
-                          )
+                                    </>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </>
+                        )
                         }
 
                         <hr />
@@ -1046,7 +1056,7 @@ const OpcionesEntrega = () => {
             <Alert severity="info">No hay datos para mostrar</Alert>
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
-            <div className="w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
+            <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 sticky bottom-0 bg-white p-4 z-50 mt-4 rounded-t-xl transition-shadow ${!isAtBottom ? 'shadow-[0_-4px_10px_rgba(0,0,0,0.05)] border-t border-gray-200' : ''}`}>
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
                 className="border py-2 px-5 text-black rounded w-full sm:w-auto text-center"
@@ -1181,10 +1191,10 @@ const OpcionesEntrega = () => {
                     buyNow:
                       checkoutMode === "buy_now" && buyNowProduct
                         ? {
-                            idProduct: buyNowProduct.idProduct,
-                            quantity: Number(buyNowProduct.quantity),
-                            storeId: buyNowProduct.storeId ?? null,
-                          }
+                          idProduct: buyNowProduct.idProduct,
+                          quantity: Number(buyNowProduct.quantity),
+                          storeId: buyNowProduct.storeId ?? null,
+                        }
                         : null,
                   });
 
@@ -1192,140 +1202,140 @@ const OpcionesEntrega = () => {
 
                   onRouterLink("/forma-de-pago");
                 }}
-                // onClick={() => {
-                //   if (!hasToken) {
-                //     setDataModal({
-                //       isOpen: true,
-                //       message:
-                //         "Tu sesión expiró, debes iniciar sesión nuevamente.",
-                //       title: "Sesión expirada",
+              // onClick={() => {
+              //   if (!hasToken) {
+              //     setDataModal({
+              //       isOpen: true,
+              //       message:
+              //         "Tu sesión expiró, debes iniciar sesión nuevamente.",
+              //       title: "Sesión expirada",
 
-                //       onClose: () => {
-                //         setDataModal((prev) => ({
-                //           ...prev,
-                //           isOpen: false,
-                //         }));
-                //       },
+              //       onClose: () => {
+              //         setDataModal((prev) => ({
+              //           ...prev,
+              //           isOpen: false,
+              //         }));
+              //       },
 
-                //       onConfirm: async () => {
-                //         setDataModal((prev) => ({
-                //           ...prev,
-                //           isOpen: false,
-                //         }));
-                //       },
+              //       onConfirm: async () => {
+              //         setDataModal((prev) => ({
+              //           ...prev,
+              //           isOpen: false,
+              //         }));
+              //       },
 
-                //       type: "info",
-                //     });
-                //     return;
-                //   }
-                //   console.log(groupedProducts);
-                //   console.log(Object.entries(optionEnvio));
-                //   console.log(productsToShow);
-                //   if (
-                //     groupedProducts.length !==
-                //     Object.entries(optionEnvio).length
-                //   ) {
-                //     setDataModal({
-                //       isOpen: true,
-                //       type: "error",
-                //       message: "Seleccione los metodos de entrega faltantes",
-                //       title: "Error",
-                //       onClose: () => {
-                //         setDataModal((prev) => ({ ...prev, isOpen: false }));
-                //       },
-                //       onConfirm: () => {
-                //         setDataModal((prev) => ({ ...prev, isOpen: false }));
-                //       },
-                //     });
-                //     return;
-                //   }
-                //   for (const [key, shippingMethod] of Object.entries(
-                //     optionEnvio,
-                //   )) {
-                //     if (shippingMethod === "") {
-                //       setDataModal({
-                //         isOpen: true,
-                //         type: "error",
-                //         message: "Seleccione los metodos de entrega faltantes",
-                //         title: "Error",
-                //         onClose: () => {
-                //           setDataModal((prev) => ({ ...prev, isOpen: false }));
-                //         },
-                //         onConfirm: () => {
-                //           setDataModal((prev) => ({ ...prev, isOpen: false }));
-                //         },
-                //       });
-                //       return;
-                //     } else {
-                //       if (
-                //         shippingMethod === "paqueteexpress" ||
-                //         shippingMethod === "estafeta"
-                //       ) {
-                //         const seguro = seguroEnvio[key];
+              //       type: "info",
+              //     });
+              //     return;
+              //   }
+              //   console.log(groupedProducts);
+              //   console.log(Object.entries(optionEnvio));
+              //   console.log(productsToShow);
+              //   if (
+              //     groupedProducts.length !==
+              //     Object.entries(optionEnvio).length
+              //   ) {
+              //     setDataModal({
+              //       isOpen: true,
+              //       type: "error",
+              //       message: "Seleccione los metodos de entrega faltantes",
+              //       title: "Error",
+              //       onClose: () => {
+              //         setDataModal((prev) => ({ ...prev, isOpen: false }));
+              //       },
+              //       onConfirm: () => {
+              //         setDataModal((prev) => ({ ...prev, isOpen: false }));
+              //       },
+              //     });
+              //     return;
+              //   }
+              //   for (const [key, shippingMethod] of Object.entries(
+              //     optionEnvio,
+              //   )) {
+              //     if (shippingMethod === "") {
+              //       setDataModal({
+              //         isOpen: true,
+              //         type: "error",
+              //         message: "Seleccione los metodos de entrega faltantes",
+              //         title: "Error",
+              //         onClose: () => {
+              //           setDataModal((prev) => ({ ...prev, isOpen: false }));
+              //         },
+              //         onConfirm: () => {
+              //           setDataModal((prev) => ({ ...prev, isOpen: false }));
+              //         },
+              //       });
+              //       return;
+              //     } else {
+              //       if (
+              //         shippingMethod === "paqueteexpress" ||
+              //         shippingMethod === "estafeta"
+              //       ) {
+              //         const seguro = seguroEnvio[key];
 
-                //         if (!seguro) {
-                //           setDataModal({
-                //             isOpen: true,
-                //             type: "error",
-                //             message:
-                //               "Seleccione si desea agregar seguro o no a su envío de " +
-                //               shippingMethod,
-                //             title: "Error",
-                //             onClose: () => {
-                //               setDataModal((prev) => ({
-                //                 ...prev,
-                //                 isOpen: false,
-                //               }));
-                //             },
-                //             onConfirm: () => {
-                //               setDataModal((prev) => ({
-                //                 ...prev,
-                //                 isOpen: false,
-                //               }));
-                //             },
-                //           });
+              //         if (!seguro) {
+              //           setDataModal({
+              //             isOpen: true,
+              //             type: "error",
+              //             message:
+              //               "Seleccione si desea agregar seguro o no a su envío de " +
+              //               shippingMethod,
+              //             title: "Error",
+              //             onClose: () => {
+              //               setDataModal((prev) => ({
+              //                 ...prev,
+              //                 isOpen: false,
+              //               }));
+              //             },
+              //             onConfirm: () => {
+              //               setDataModal((prev) => ({
+              //                 ...prev,
+              //                 isOpen: false,
+              //               }));
+              //             },
+              //           });
 
-                //           return; // Esto ahora sí detiene la ejecución de la función externa
-                //         }
-                //       }
-                //     }
-                //   }
+              //           return; // Esto ahora sí detiene la ejecución de la función externa
+              //         }
+              //       }
+              //     }
+              //   }
 
-                //   // Aquí puedes poner código que solo se ejecute si todos los seguros están correctos
+              //   // Aquí puedes poner código que solo se ejecute si todos los seguros están correctos
 
-                //   let dataPurchase: any = {};
+              //   let dataPurchase: any = {};
 
-                //   Object.entries(optionEnvio).forEach(
-                //     ([key, shippingMethod]) => {
-                //       const seguro = seguroEnvio[key];
+              //   Object.entries(optionEnvio).forEach(
+              //     ([key, shippingMethod]) => {
+              //       const seguro = seguroEnvio[key];
 
-                //       const theAddressByStore = addressByStore[key];
-                //       const theCostoEnvioProductByZone =
-                //         costoEnvioProductByZone[key];
+              //       const theAddressByStore = addressByStore[key];
+              //       const theCostoEnvioProductByZone =
+              //         costoEnvioProductByZone[key];
 
-                //       dataPurchase[key] = {
-                //         shipping_method: shippingMethod,
-                //         costoSeguroEnvio: seguro ? seguro.costo : null,
-                //         idAddress: theAddressByStore || null,
-                //         costoEnvioProductByZone:
-                //           shippingMethod == "estafeta"
-                //             ? 178.0
-                //             : theCostoEnvioProductByZone || null,
-                //       };
-                //     },
-                //   );
+              //       dataPurchase[key] = {
+              //         shipping_method: shippingMethod,
+              //         costoSeguroEnvio: seguro ? seguro.costo : null,
+              //         idAddress: theAddressByStore || null,
+              //         costoEnvioProductByZone:
+              //           shippingMethod == "estafeta"
+              //             ? 178.0
+              //             : theCostoEnvioProductByZone || null,
+              //       };
+              //     },
+              //   );
 
-                //   handleWriteStorageProgressPay2({
-                //     dataPurchase,
-                //   });
+              //   handleWriteStorageProgressPay2({
+              //     dataPurchase,
+              //   });
 
-                //   localStorage.setItem(
-                //     "checkout_step",
-                //     String(CheckoutStep.FORMA_DE_PAGO),
-                //   );
+              //   localStorage.setItem(
+              //     "checkout_step",
+              //     String(CheckoutStep.FORMA_DE_PAGO),
+              //   );
 
-                //   onRouterLink("/forma-de-pago");
-                // }}
+              //   onRouterLink("/forma-de-pago");
+              // }}
               >
                 Continuar
               </button>
@@ -1333,6 +1343,8 @@ const OpcionesEntrega = () => {
           ) : (
             ""
           )}
+          {/* Elemento fantasma al final para detectar cuando el scroll llega al final */}
+          <div ref={bottomSentinelRef} style={{ height: "1px", width: "100%" }} />
         </>
       ) : (
         <Alert severity="info">No hay datos para mostrar</Alert>
