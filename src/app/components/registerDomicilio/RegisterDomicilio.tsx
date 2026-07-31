@@ -11,6 +11,7 @@ const RegisterDomicilio = () => {
   const {
     setDataModal,
     setDataUserAddress,
+    dataUserAddress,
     setDataAddress,
     dataAddress,
     isEditAddress,
@@ -28,9 +29,7 @@ const RegisterDomicilio = () => {
     // Limpiar phone2 si solo contiene la lada sin el número
     if (finalAddress.phone2 && finalAddress.phone2.length <= 4) {
       finalAddress.phone2 = "";
-    }
-
-    const excludeKeys = ["noInt", "phone2"];
+const excludeKeys = ["noInt", "phone2"];
 
     const emptyFields = Object.entries(finalAddress)
       .filter(
@@ -41,6 +40,38 @@ const RegisterDomicilio = () => {
       .map(([key]) => key);
 
     if (emptyFields.length > 0) return;
+
+    const isDuplicate = dataUserAddress.some((addr) => {
+      if (isEditAddress.edit && addr.idAddress === isEditAddress.idAddress) {
+        return false;
+      }
+      
+      const normalize = (str: any) => String(str || "").trim().toLowerCase();
+      
+      return (
+        normalize(addr.street) === normalize(finalAddress.street) &&
+        normalize(addr.noExt) === normalize(finalAddress.noExt) &&
+        normalize(addr.noInt) === normalize(finalAddress.noInt) &&
+        Number(addr.codePostal) === Number(finalAddress.codePostal) &&
+        normalize(addr.cologne) === normalize(finalAddress.cologne) &&
+        normalize(addr.city) === normalize(finalAddress.city) &&
+        normalize(addr.state) === normalize(finalAddress.state)
+      );
+    });
+
+    if (isDuplicate) {
+      setDataModal({
+        isOpen: true,
+        type: "warning",
+        title: "Domicilio duplicado",
+        message: "Ya tienes registrado un domicilio con estos mismos datos. Por favor, verifica la información.",
+        showActions: false,
+        children: undefined,
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
+      return;
+    }
 
     setLoadingRegisterAddress(true);
 

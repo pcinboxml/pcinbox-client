@@ -284,9 +284,68 @@ const OpcionesEntrega = () => {
       return;
     }
     loadingAddressUser();
-    // getValuesStorage();
     getValuesStorage2();
   }, [hasToken]);
+
+  // ✅ Auto-limpiar opciones de envío y domicilios si el domicilio guardado ya no existe (fue eliminado)
+  useEffect(() => {
+    if (!dataUserAddress || !addressByStore || Object.keys(addressByStore).length === 0) return;
+    
+    let hasChanges = false;
+    let showWarning = false;
+    const newAddressByStore = { ...addressByStore };
+    const newOptionEnvio = { ...optionEnvio };
+
+    for (const [groupKey, addressId] of Object.entries(newAddressByStore)) {
+      if (addressId && addressId !== 0) {
+        const address = dataUserAddress.find((addr) => addr.idAddress === addressId);
+        
+        let isValid = !!address;
+        let wasEnvioLeonInvalidated = false;
+        
+        if (address && newOptionEnvio[groupKey] === "envioLeon") {
+           // Si editaron el domicilio y le cambiaron la ciudad, ya no es válido para envío personalizado
+           isValid = CIUDADES_ENVIO_PERSONALIZADO.includes(address.city);
+           if (!isValid) {
+             wasEnvioLeonInvalidated = true;
+           }
+        }
+
+        if (!isValid) {
+          if (wasEnvioLeonInvalidated) {
+             showWarning = true;
+          }
+          newAddressByStore[groupKey] = 0;
+          if (
+            newOptionEnvio[groupKey] === "paqueteexpress" ||
+            newOptionEnvio[groupKey] === "estafeta" ||
+            newOptionEnvio[groupKey] === "envioLeon"
+          ) {
+            newOptionEnvio[groupKey] = "";
+          }
+          hasChanges = true;
+        }
+      }
+    }
+
+    if (hasChanges) {
+      if (showWarning) {
+        setDataModal({
+          isOpen: true,
+          type: "warning",
+          title: "Domicilio no válido",
+          message: "El domicilio que editaste ya no se encuentra en una zona válida para el Envío Personalizado. Se ha desmarcado esta opción.",
+          showActions: false,
+          children: undefined,
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+      }
+      setAddressByStore(newAddressByStore);
+      setOptionEnvio(newOptionEnvio);
+    }
+  }, [dataUserAddress, addressByStore, optionEnvio]);
+
 
   useEffect(() => {
     async function fetchCalcPesoPaqueteExpress() {
@@ -470,11 +529,6 @@ const OpcionesEntrega = () => {
                           </Alert>
                         ) : null}
                         {groupTotal >= 5000 &&
-                          (!dataUserAddress ||
-                            dataUserAddress.length === 0 ||
-                            dataUserAddress.some((d) =>
-                              CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),
-                            )) &&
                           Number(group.providerId) === 1 && (
                             <div className="flex items-center relative my-4">
                               <input
@@ -486,6 +540,11 @@ const OpcionesEntrega = () => {
                                 onChange={(event) =>
                                   handleOnChangeOptionEnvio(event, groupKey)
                                 }
+                                onClick={(event) => {
+                                  if (optionEnvio[groupKey] === "envioLeon") {
+                                    handleOnChangeOptionEnvio(event as any, groupKey);
+                                  }
+                                }}
                               />
 
                               <label
@@ -571,6 +630,11 @@ const OpcionesEntrega = () => {
                                             groupKey,
                                           )
                                         }
+                                        onClick={(event) => {
+                                          if (optionEnvio[groupKey] === "paqueteexpress") {
+                                            handleOnChangeOptionEnvio(event as any, groupKey);
+                                          }
+                                        }}
                                       />
 
                                       <label
@@ -745,6 +809,11 @@ const OpcionesEntrega = () => {
                                               groupKey,
                                             )
                                           }
+                                          onClick={(event) => {
+                                            if (optionEnvio[groupKey] === "estafeta") {
+                                              handleOnChangeOptionEnvio(event as any, groupKey);
+                                            }
+                                          }}
                                         />
 
                                         <label
@@ -1041,7 +1110,7 @@ const OpcionesEntrega = () => {
                                   handleRemoveAddress(selectedAddress)
                                 }
                               >
-                                Eliminar del sistema
+                                Eliminar domicilio del sistema
                               </a>
                             </div>
                           </div>
@@ -1168,6 +1237,35 @@ const OpcionesEntrega = () => {
                       }
                     }
                   }
+
+                  // ✅ Verificar que haya un domicilio seleccionado si el método lo requiere
+                  for (const group of groupedProducts) {
+                    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                    const shippingMethod = optionEnvio[groupKey];
+                    const addressId = addressByStore[groupKey];
+
+                    if (
+                      shippingMethod === "paqueteexpress" ||
+                      shippingMethod === "estafeta" ||
+                      shippingMethod === "envioLeon"
+                    ) {
+                      const isValidAddress = dataUserAddress && dataUserAddress.some((addr: any) => addr.idAddress === addressId);
+
+                      if (!addressId || addressId === 0 || !isValidAddress) {
+                        const productName = group.products[0]?.name || "Producto";
+                        setDataModal({
+                          isOpen: true,
+                          type: "error",
+                          message: `Debe tener un domicilio seleccionado para enviar: ${productName}`,
+                          title: "Domicilio faltante",
+                          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+                          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+                        });
+                        return;
+                      }
+                    }
+                  }
+
 
                   const deliveryGroups: Record<string, any> = {};
 
