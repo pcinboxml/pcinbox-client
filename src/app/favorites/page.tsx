@@ -17,6 +17,7 @@ import useFavorites from "../services/useFavorites";
 import useConfirmRemoveFavorite from "../hooks/useConfirmRemoveFavorite";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
+import useProveedores from "../services/proveedores/useProveedores";
 import ProductI from "../interfaces/products/product.interface";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 import BranchSelector from "../components/branchSelector/BranchSelector";
@@ -95,18 +96,48 @@ const Favorites = () => {
   const { confirmRemoveFavorite } = useConfirmRemoveFavorite();
   const { dataFavorites, setDataModal } = useTheContext();
   const { formatCurrency, onRouterLink, handleShare, requestGet } = useService();
+  const { requestGetProveedor } = useProveedores();
 
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [searchText, setSearchText] = useState("");
+  const [localFetchingStockId, setLocalFetchingStockId] = useState<string | null>(null);
   const [sortValue, setSortValue] = useState("date");
   const [isReady, setIsReady] = useState(false);
   const [page, setPage] = useState(1);
   const itemsPerPage = 20;
 
-  const [paginatedFavorites, setPaginatedFavorites] = useState<FavoritesI[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loadingFavorites, setLoadingFavorites] = useState(false);
-  const [totalItems, setTotalItems] = useState(0);
+  const filteredFavorites = useMemo(() => {
+    let list = [...dataFavorites];
+    if (searchText) {
+      list = list.filter((fav) =>
+        fav.products?.name?.toLowerCase().includes(searchText.toLowerCase()) ||
+        fav.products?.sku?.toLowerCase().includes(searchText.toLowerCase())
+      );
+    }
+    
+    if (sortValue === "date") {
+      list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+    } else if (sortValue === "name_asc") {
+      list.sort((a, b) => (a.products?.name || "").localeCompare(b.products?.name || ""));
+    } else if (sortValue === "name_desc") {
+      list.sort((a, b) => (b.products?.name || "").localeCompare(a.products?.name || ""));
+    } else if (sortValue === "price_desc") {
+      list.sort((a, b) => Number(b.products?.price || 0) - Number(a.products?.price || 0));
+    } else if (sortValue === "price_asc") {
+      list.sort((a, b) => Number(a.products?.price || 0) - Number(b.products?.price || 0));
+    }
+    return list;
+  }, [dataFavorites, searchText, sortValue]);
+
+  const totalItems = filteredFavorites.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+  
+  const paginatedFavorites = useMemo(() => {
+    const start = (page - 1) * itemsPerPage;
+    return filteredFavorites.slice(start, start + itemsPerPage);
+  }, [filteredFavorites, page, itemsPerPage]);
+
+  const loadingFavorites = false;
 
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -169,34 +200,10 @@ const Favorites = () => {
 
   useEffect(() => {
     if (!isReady) return;
-
-    const fetchFavorites = async () => {
-      setLoadingFavorites(true);
-      try {
-        const queryParams = new URLSearchParams();
-        queryParams.append("page", String(page));
-        queryParams.append("limit", String(itemsPerPage));
-        if (searchText) queryParams.append("search", searchText);
-        if (sortValue && sortValue !== "date") queryParams.append("sort", sortValue);
-
-        const response = await requestGet(`/favorites/getFavoritesUser?${queryParams.toString()}`);
-        if (response.status === 200) {
-          setPaginatedFavorites(response.data.data.data || []);
-          setTotalPages(response.data.data.totalPages || 1);
-          setTotalItems(response.data.data.totalItems || 0);
-        }
-      } catch (error) {
-        console.error("Error fetching favorites:", error);
-        setPaginatedFavorites([]);
-      } finally {
-        setLoadingFavorites(false);
-        isRestoringRef.current = false;
-      }
-    };
-
+    
     const timeoutId = setTimeout(() => {
-      fetchFavorites();
-    }, 300);
+      isRestoringRef.current = false;
+    }, 100);
     return () => clearTimeout(timeoutId);
   }, [page, searchText, sortValue, isReady]);
 
@@ -207,32 +214,46 @@ const Favorites = () => {
     setSortMenuOpen(false);
   };
 
-  const handleAddToCart = (favorite: FavoritesI) => {
-    const product = favorite.products;
+  const handleAddToCart = async (favorite: FavoritesI) => {
+    let product: any = favorite.products;
     if (!product) return;
 
-    if (
-      (product.isPC == 0 || product.isPc == 0) &&
-      product.product_stock!.length > 0 &&
-      Number(product.providerId) != 1
-    ) {
-      setDataModal({
-        isOpen: true,
-        message: (
-          <div className={favStyles.branchSelectorWrapper}>
-            <BranchSelector productSelected={product} />
-          </div>
-        ),
-        title: "",
-        type: "success",
-        showActions: false,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
-      return;
+    if (Number(product.providerId) != 1) {
+      if (!product.product_stock || product.product_stock.length === 0) {
+        setLocalFetchingStockId(product.idProduct);
+        try {
+          const resp = await requestGetProveedor(`/getProduct/${product.idProduct}`);
+          if (resp.status === 200 && resp.data?.data?.data) {
+            product = { ...product, product_stock: resp.data.data.data.product_stock };
+          }
+        } catch (err) {
+          console.error("Failed to fetch product stock", err);
+        }
+        setLocalFetchingStockId(null);
+      }
+
+      if (
+        (product.isPC == 0 || product.isPc == 0) &&
+        (product.product_stock?.length ?? 0) > 0
+      ) {
+        setDataModal({
+          isOpen: true,
+          message: (
+            <div className={favStyles.branchSelectorWrapper}>
+              <BranchSelector productSelected={product} />
+            </div>
+          ),
+          title: "",
+          type: "success",
+          showActions: false,
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+        return;
+      }
     }
 
-    handleAddFavoriteCart(favorite);
+    handleAddFavoriteCart({ ...favorite, products: product });
   };
 
   const requestRemoveFavorite = (favorite: FavoritesI) => {
@@ -550,12 +571,12 @@ const Favorites = () => {
             <button
               type="button"
               disabled={
-                loadingAddId == product.idProduct || product.stock == 0
+                loadingAddId == product.idProduct || localFetchingStockId == product.idProduct || product.stock == 0
               }
               className={styles.squareAddToCartBtn}
               onClick={() => handleAddToCart(favorite)}
             >
-              {loadingAddId == product.idProduct ? (
+              {loadingAddId == product.idProduct || localFetchingStockId == product.idProduct ? (
                 <MdAutorenew size={16} className="m-auto the-spinner" />
               ) : product.stock == 0 ? (
                 "No disponible"
@@ -640,12 +661,12 @@ const Favorites = () => {
                   <button
                     type="button"
                     disabled={
-                      loadingAddId == product.idProduct || product.stock == 0
+                      loadingAddId == product.idProduct || localFetchingStockId == product.idProduct || product.stock == 0
                     }
                     className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
                     onClick={() => handleAddToCart(favorite)}
                   >
-                    {loadingAddId == product.idProduct ? (
+                    {loadingAddId == product.idProduct || localFetchingStockId == product.idProduct ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
                     ) : product.stock == 0 ? (
                       "No disponible"
