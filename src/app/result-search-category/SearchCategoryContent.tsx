@@ -222,28 +222,28 @@ const SearchCategoryContent = () => {
 
         const matchBrand = processorBrand
           ? caract.some(
-              (c) =>
-                c.prop === "Fabricante de procesador" &&
-                c.value?.toLowerCase() === processorBrand.toLowerCase(),
-            )
+            (c) =>
+              c.prop === "Fabricante de procesador" &&
+              c.value?.toLowerCase() === processorBrand.toLowerCase(),
+          )
           : true;
 
         const matchMemory = processorTipoMemoria
           ? caract.some(
-              (c) =>
-                c.prop === "Tipo de memoria interna" &&
-                c.value?.toLowerCase() === processorTipoMemoria.toLowerCase(),
-            )
+            (c) =>
+              c.prop === "Tipo de memoria interna" &&
+              c.value?.toLowerCase() === processorTipoMemoria.toLowerCase(),
+          )
           : true;
 
         const matchSocket = processorSocketProcesador
           ? caract.some(
-              (c) =>
-                c.prop === "Socket de procesador" &&
-                c.value
-                  ?.toLowerCase()
-                  .includes(processorSocketProcesador.toLowerCase()),
-            )
+            (c) =>
+              c.prop === "Socket de procesador" &&
+              c.value
+                ?.toLowerCase()
+                .includes(processorSocketProcesador.toLowerCase()),
+          )
           : true;
 
         return matchBrand && matchMemory && matchSocket;
@@ -514,13 +514,13 @@ const SearchCategoryContent = () => {
   // Esto evita que los efectos de "filtro cambiado" y "página cambiada"
   // interpreten la restauración como una acción del usuario y reseten el estado.
   useEffect(() => {
-    const pageParam    = Number(get("page")) || 1;
-    const marcaParam   = get("marca");
-    const orderParam   = get("order") || "";
-    const processorBrandParam      = get("processorBrand") as "INTEL" | "AMD" | null;
-    const tipoMemoriaParam         = get("tipoMemoria") as "DDR4" | "DDR5" | null;
-    const socketProcesadorParam    = get("socketProcesador") as "AM4" | "AM5" | null;
-    const searchParam  = get("search") || "";
+    const pageParam = Number(get("page")) || 1;
+    const marcaParam = get("marca");
+    const orderParam = get("order") || "";
+    const processorBrandParam = get("processorBrand") as "INTEL" | "AMD" | null;
+    const tipoMemoriaParam = get("tipoMemoria") as "DDR4" | "DDR5" | null;
+    const socketProcesadorParam = get("socketProcesador") as "AM4" | "AM5" | null;
+    const searchParam = get("search") || "";
 
     // ── 1. Restaurar state ─────────────────────────────────────────────────
     setPage(pageParam);
@@ -528,9 +528,9 @@ const SearchCategoryContent = () => {
     setFilterValue(orderParam);
     setOrderBy(orderParam);
     if (processorBrandParam) setProcessorBrand(processorBrandParam);
-    if (tipoMemoriaParam)    setProcessorTipoMemoria(tipoMemoriaParam);
+    if (tipoMemoriaParam) setProcessorTipoMemoria(tipoMemoriaParam);
     if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
-    if (searchParam)         setSearchText(searchParam);
+    if (searchParam) setSearchText(searchParam);
 
     // ── 2. Sincronizar refs de comparación ─────────────────────────────────
     // Los refs se actualizan sincrónicamente aquí. Cuando React dispare el
@@ -538,15 +538,15 @@ const SearchCategoryContent = () => {
     // filtro y paginación verán que los valores NO cambiaron respecto a los
     // refs → no resetean la página ni hacen scrollIntoView.
     const restoredFilters = {
-      marca:                  marcaParam ? Number(marcaParam) : "",
-      processorBrand:         processorBrandParam ?? null,
-      processorTipoMemoria:   tipoMemoriaParam ?? null,
+      marca: marcaParam ? Number(marcaParam) : "",
+      processorBrand: processorBrandParam ?? null,
+      processorTipoMemoria: tipoMemoriaParam ?? null,
       processorSocketProcesador: socketProcesadorParam ?? null,
-      searchText:             searchParam,
-      orderBy:                orderParam,
+      searchText: searchParam,
+      orderBy: orderParam,
     };
     prevFiltersRef.current = restoredFilters;
-    prevPageRef.current    = pageParam;
+    prevPageRef.current = pageParam;
 
     // ── 3. Finalizar fase de restauración ──────────────────────────────────
     // Marcar como "ya no estamos restaurando" para que los efectos de
@@ -759,7 +759,7 @@ const SearchCategoryContent = () => {
                   <div className={styles.mobileSortMenu}>
                     <div className={styles.mobileSortMenuHeader}>
                       <span style={{ fontWeight: 600, fontSize: '18px', color: '#1f2937' }}>Ordenar por</span>
-                      <button 
+                      <button
                         onClick={() => setSortMenuOpen(false)}
                         style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280' }}
                         aria-label="Cerrar"
@@ -793,16 +793,7 @@ const SearchCategoryContent = () => {
               <aside
                 className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
               >
-                <div className={styles.sidebarMobileHeader}>
-                  <span style={{ fontWeight: 600, fontSize: '18px', color: '#1f2937' }}>Filtros</span>
-                  <button 
-                    onClick={() => setSidebarOpen(false)}
-                    style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280' }}
-                    aria-label="Cerrar"
-                  >
-                    &times;
-                  </button>
-                </div>
+
                 <div className={styles.sidebarMobileOnlyContent}>
                   <div style={{ position: 'relative', width: '100%', marginBottom: '16px' }}>
                     <input
@@ -850,30 +841,30 @@ const SearchCategoryContent = () => {
                       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                   </div>
-                    <div className={styles.viewModeToggle} style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-                      <button
-                        type="button"
-                        className={`${styles.toggleBtn} ${viewMode === "square" ? styles.toggleBtnActive : ""}`}
-                        onClick={() => {
-                          setViewMode("square");
-                          localStorage.setItem("viewMode", "square");
-                        }}
-                        aria-label="Vista cuadrícula"
-                      >
-                        <LayoutGrid size={18} />
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.toggleBtn} ${viewMode === "rectangular" ? styles.toggleBtnActive : ""}`}
-                        onClick={() => {
-                          setViewMode("rectangular");
-                          localStorage.setItem("viewMode", "rectangular");
-                        }}
-                        aria-label="Vista lista"
-                      >
-                        <Rows size={18} />
-                      </button>
-                    </div>
+                  <div className={styles.viewModeToggle} style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className={`${styles.toggleBtn} ${viewMode === "square" ? styles.toggleBtnActive : ""}`}
+                      onClick={() => {
+                        setViewMode("square");
+                        localStorage.setItem("viewMode", "square");
+                      }}
+                      aria-label="Vista cuadrícula"
+                    >
+                      <LayoutGrid size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.toggleBtn} ${viewMode === "rectangular" ? styles.toggleBtnActive : ""}`}
+                      onClick={() => {
+                        setViewMode("rectangular");
+                        localStorage.setItem("viewMode", "rectangular");
+                      }}
+                      aria-label="Vista lista"
+                    >
+                      <Rows size={18} />
+                    </button>
+                  </div>
                   <hr style={{ margin: '16px 0' }} />
                 </div>
                 <button
@@ -890,36 +881,36 @@ const SearchCategoryContent = () => {
                     availableMarcas
                       .filter((m: any) => m && m.idMarca != null && !isNaN(m.idMarca))
                       .map((m: any, indexMarca: number) => (
-                      <li key={indexMarca}>
-                        <label
-                          htmlFor={`marca${m.idMarca}`}
-                          className={styles.marcaLabel}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setMarca(Number(marca) === m.idMarca ? 0 : m.idMarca);
-                          }}
-                          style={{ display: "flex", alignItems: "center", cursor: "pointer", width: "100%", padding: "6px 0" }}
-                        >
-                          <input
-                            type="radio"
-                            id={`marca${m.idMarca}`}
-                            name="marca"
-                            value={m.idMarca ?? ""}
-                            checked={Number(marca) === m.idMarca}
-                            onChange={() => {}}
-                            style={{ cursor: "pointer", pointerEvents: "none" }}
-                          />
-                          <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{m.name}</span>
-                          <span style={{ margin: "0 4px", userSelect: "none" }}>
-                            {`(${Number(
-                              dataCopy.filter(
-                                (item: any) => item.marcaId == m.idMarca,
-                              ).length,
-                            ).toLocaleString()})`}
-                          </span>
-                        </label>
-                      </li>
-                    ))}
+                        <li key={indexMarca}>
+                          <label
+                            htmlFor={`marca${m.idMarca}`}
+                            className={styles.marcaLabel}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setMarca(Number(marca) === m.idMarca ? 0 : m.idMarca);
+                            }}
+                            style={{ display: "flex", alignItems: "center", cursor: "pointer", width: "100%", padding: "6px 0" }}
+                          >
+                            <input
+                              type="radio"
+                              id={`marca${m.idMarca}`}
+                              name="marca"
+                              value={m.idMarca ?? ""}
+                              checked={Number(marca) === m.idMarca}
+                              onChange={() => { }}
+                              style={{ cursor: "pointer", pointerEvents: "none" }}
+                            />
+                            <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{m.name}</span>
+                            <span style={{ margin: "0 4px", userSelect: "none" }}>
+                              {`(${Number(
+                                dataCopy.filter(
+                                  (item: any) => item.marcaId == m.idMarca,
+                                ).length,
+                              ).toLocaleString()})`}
+                            </span>
+                          </label>
+                        </li>
+                      ))}
                 </ul>
                 {dataCategories.find(
                   (categorie) =>
@@ -964,7 +955,7 @@ const SearchCategoryContent = () => {
                                   checked={processorTipoMemoria === tipoMemoria}
                                   disabled={lengthBrand === 0}
                                   value={tipoMemoria === "DDR4" ? 1 : 2}
-                                  onChange={() => {}}
+                                  onChange={() => { }}
                                   style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />
                                 <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
@@ -1023,7 +1014,7 @@ const SearchCategoryContent = () => {
                                   checked={processorBrand === brand}
                                   disabled={lengthBrand === 0}
                                   value={brand === "INTEL" ? 1 : 2}
-                                  onChange={() => {}}
+                                  onChange={() => { }}
                                   style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />
                                 <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{brand}</span>
@@ -1086,7 +1077,7 @@ const SearchCategoryContent = () => {
                                   }
                                   disabled={lengthSocketProcesador === 0}
                                   value={socketProcesador === "AM4" ? 1 : 2}
-                                  onChange={() => {}}
+                                  onChange={() => { }}
                                   style={{ cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />
                                 <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
@@ -1193,9 +1184,9 @@ const SearchCategoryContent = () => {
                 viewMode === "square" ? (
                   <div className={styles.productsGrid}>
                     {paginatedProducts.map((item) => (
-                        <div key={item.idProduct} className={styles.productSquareCard}>
-                          <div className={styles.squareMedia}>
-                            <div className={styles.squareCardHeader}>
+                      <div key={item.idProduct} className={styles.productSquareCard}>
+                        <div className={styles.squareMedia}>
+                          <div className={styles.squareCardHeader}>
                             {/* Favorito */}
                             <div>
                               <button
@@ -1284,145 +1275,145 @@ const SearchCategoryContent = () => {
                               }
                             />
                           </div>
+                        </div>
+
+                        <div className={styles.squareCardBody}>
+                          <a
+                            role="button"
+                            onClick={() =>
+                              onRouterLink(`/detailsProduct/${item.idProduct}`)
+                            }
+                            className={styles.squareProductName}
+                            title={item.name}
+                          >
+                            {item.name}
+                          </a>
+
+                          <div className={styles.squareSkuRating}>
+                            <span className={styles.squareSku}>SKU: {item.sku}</span>
+                            {(() => {
+                              const promedioRating =
+                                item.reviews.length > 0
+                                  ? item.reviews.reduce(
+                                    (sum: any, review: any) =>
+                                      sum + review.rating,
+                                    0,
+                                  ) / item.reviews.length
+                                  : 0;
+                              return (
+                                <div className={styles.squareRatingRow}>
+                                  <Rating
+                                    name="simple-controlled-square"
+                                    max={5}
+                                    readOnly
+                                    value={promedioRating}
+                                    size="small"
+                                    sx={{ color: "#BB3D4B" }}
+                                  />
+                                  <span className={styles.squareReviewCount}>
+                                    ({item.reviews.length})
+                                  </span>
+                                </div>
+                              );
+                            })()}
                           </div>
 
-                          <div className={styles.squareCardBody}>
-                            <a
-                              role="button"
-                              onClick={() =>
-                                onRouterLink(`/detailsProduct/${item.idProduct}`)
+                          <div className={styles.squarePriceStockRow}>
+                            <span className={styles.squarePrice}>
+                              {formatCurrency(Number(item.price))}
+                            </span>
+                            <div className={styles.squareStockRow}>
+                              <span
+                                className={`${styles.stockDot} ${item?.stock === undefined
+                                  ? styles.stockDotOut
+                                  : item.stock > 10
+                                    ? styles.stockDotHigh
+                                    : item.stock > 0
+                                      ? styles.stockDotLow
+                                      : styles.stockDotOut
+                                  }`}
+                              />
+                              <BranchStockTooltip product={item}>
+                                <span className={styles.squareStockText}>
+                                  {item.stock === 0
+                                    ? "Sin stock"
+                                    : item.stock < 10
+                                      ? `¡Solo ${item?.stock} pzas!`
+                                      : `${item?.stock} pzas.`}
+                                </span>
+                              </BranchStockTooltip>
+                            </div>
+                          </div>
+
+                          <div className={styles.squareActions}>
+                            <button
+                              disabled={
+                                loadingAddProductCar[item.idProduct] ||
+                                item.stock == 0
                               }
-                              className={styles.squareProductName}
-                              title={item.name}
-                            >
-                              {item.name}
-                            </a>
-
-                            <div className={styles.squareSkuRating}>
-                              <span className={styles.squareSku}>SKU: {item.sku}</span>
-                              {(() => {
-                                const promedioRating =
-                                  item.reviews.length > 0
-                                    ? item.reviews.reduce(
-                                      (sum: any, review: any) =>
-                                        sum + review.rating,
-                                      0,
-                                    ) / item.reviews.length
-                                    : 0;
-                                return (
-                                  <div className={styles.squareRatingRow}>
-                                    <Rating
-                                      name="simple-controlled-square"
-                                      max={5}
-                                      readOnly
-                                      value={promedioRating}
-                                      size="small"
-                                      sx={{ color: "#BB3D4B" }}
-                                    />
-                                    <span className={styles.squareReviewCount}>
-                                      ({item.reviews.length})
-                                    </span>
-                                  </div>
-                                );
-                              })()}
-                            </div>
-
-                            <div className={styles.squarePriceStockRow}>
-                              <span className={styles.squarePrice}>
-                                {formatCurrency(Number(item.price))}
-                              </span>
-                              <div className={styles.squareStockRow}>
-                                <span
-                                  className={`${styles.stockDot} ${item?.stock === undefined
-                                    ? styles.stockDotOut
-                                    : item.stock > 10
-                                      ? styles.stockDotHigh
-                                      : item.stock > 0
-                                        ? styles.stockDotLow
-                                        : styles.stockDotOut
-                                    }`}
-                                />
-                                <BranchStockTooltip product={item}>
-                                  <span className={styles.squareStockText}>
-                                    {item.stock === 0
-                                      ? "Sin stock"
-                                      : item.stock < 10
-                                        ? `¡Solo ${item?.stock} pzas!`
-                                        : `${item?.stock} pzas.`}
-                                  </span>
-                                </BranchStockTooltip>
-                              </div>
-                            </div>
-
-                            <div className={styles.squareActions}>
-                              <button
-                                disabled={
-                                  loadingAddProductCar[item.idProduct] ||
-                                  item.stock == 0
+                              className={styles.squareAddToCartBtn}
+                              onClick={() => {
+                                if (
+                                  (item?.isPC == 0 || item?.isPc == 0) &&
+                                  item?.product_stock!.length > 0 &&
+                                  Number(item?.providerId) != 1
+                                ) {
+                                  setDataModal({
+                                    isOpen: true,
+                                    message: (
+                                      <div className="border">
+                                        <BranchSelector
+                                          productSelected={item}
+                                        />
+                                      </div>
+                                    ),
+                                    title: "",
+                                    type: "success",
+                                    showActions: false,
+                                    onClose: () =>
+                                      setDataModal((prev) => ({
+                                        ...prev,
+                                        isOpen: false,
+                                      })),
+                                    onConfirm: () =>
+                                      setDataModal((prev) => ({
+                                        ...prev,
+                                        isOpen: false,
+                                      })),
+                                  });
+                                } else {
+                                  handleAddProductCart(item);
                                 }
-                                className={styles.squareAddToCartBtn}
-                                onClick={() => {
-                                  if (
-                                    (item?.isPC == 0 || item?.isPc == 0) &&
-                                    item?.product_stock!.length > 0 &&
-                                    Number(item?.providerId) != 1
-                                  ) {
-                                    setDataModal({
-                                      isOpen: true,
-                                      message: (
-                                        <div className="border">
-                                          <BranchSelector
-                                            productSelected={item}
-                                          />
-                                        </div>
-                                      ),
-                                      title: "",
-                                      type: "success",
-                                      showActions: false,
-                                      onClose: () =>
-                                        setDataModal((prev) => ({
-                                          ...prev,
-                                          isOpen: false,
-                                        })),
-                                      onConfirm: () =>
-                                        setDataModal((prev) => ({
-                                          ...prev,
-                                          isOpen: false,
-                                        })),
-                                    });
-                                  } else {
-                                    handleAddProductCart(item);
-                                  }
-                                }}
-                              >
-                                {item?.isPC == 0 &&
-                                  loadingAddProductCar[item.idProduct] &&
-                                  Number(item?.providerId) != 1 ? (
-                                  <MdAutorenew
-                                    size={16}
-                                    className="m-auto the-spinner"
-                                  />
-                                ) : item.stock == 0 ? (
-                                  "No disponible"
-                                ) : (
-                                  <>
-                                    Agregar
-                                    <MdShoppingCart size={14} color="white" />
-                                  </>
-                                )}
-                              </button>
+                              }}
+                            >
+                              {item?.isPC == 0 &&
+                                loadingAddProductCar[item.idProduct] &&
+                                Number(item?.providerId) != 1 ? (
+                                <MdAutorenew
+                                  size={16}
+                                  className="m-auto the-spinner"
+                                />
+                              ) : item.stock == 0 ? (
+                                "No disponible"
+                              ) : (
+                                <>
+                                  Agregar
+                                  <MdShoppingCart size={14} color="white" />
+                                </>
+                              )}
+                            </button>
 
-                              <button
-                                className={styles.squareBuyNowBtn}
-                                disabled={item?.stock === 0}
-                                onClick={() => handleComprarAhora(item)}
-                              >
-                                {item?.stock !== 0 ? "Comprar" : "No disponible"}
-                              </button>
-                            </div>
+                            <button
+                              className={styles.squareBuyNowBtn}
+                              disabled={item?.stock === 0}
+                              onClick={() => handleComprarAhora(item)}
+                            >
+                              {item?.stock !== 0 ? "Comprar" : "No disponible"}
+                            </button>
                           </div>
                         </div>
-                      ))}
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className={styles.productsList}>
