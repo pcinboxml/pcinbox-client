@@ -765,7 +765,7 @@ const Favorites = () => {
               onClick={() => setSidebarOpen(false)}
             />
             <aside
-              className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
+              className={`${styles.sidebar} ${styles.mobileOnlySidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
             >
               <div className={styles.sidebarMobileOnlyContent}>
                 <div className={styles.sidebarMobileHeader}>

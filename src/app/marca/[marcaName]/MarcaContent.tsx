@@ -788,16 +788,64 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
               <aside
                 className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
               >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }} className={styles.sidebarMobileOnlyContent}>
+                  <span style={{ fontWeight: 'bold', fontSize: '1.1rem', color: '#333' }}>Filtros</span>
+                  <button 
+                    onClick={() => setSidebarOpen(false)}
+                    style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280', padding: 0 }}
+                    aria-label="Cerrar"
+                  >
+                    &times;
+                  </button>
+                </div>
 
                 <div className={styles.sidebarMobileOnlyContent}>
-                  <div className={styles.searchBarMobile}>
+                  <div style={{ position: 'relative', width: '100%', marginBottom: '16px' }}>
                     <input
                       type="text"
-                      placeholder="Buscar..."
-                      className={styles.searchInput}
+                      placeholder="Buscar en resultados..."
                       onChange={(event) => setSearchText(event.currentTarget.value)}
                       value={searchText}
+                      style={{
+                        width: '100%',
+                        height: '42px',
+                        padding: '0 16px 0 38px',
+                        borderRadius: '21px',
+                        border: '1px solid #e5e7eb',
+                        backgroundColor: '#f9fafb',
+                        fontSize: '14px',
+                        outline: 'none',
+                        color: '#374151',
+                        transition: 'all 0.2s',
+                        boxSizing: 'border-box'
+                      }}
+                      onFocus={(e) => {
+                        e.currentTarget.style.borderColor = '#bb3d4b';
+                        e.currentTarget.style.backgroundColor = '#fff';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(187, 61, 75, 0.1)';
+                      }}
+                      onBlur={(e) => {
+                        e.currentTarget.style.borderColor = '#e5e7eb';
+                        e.currentTarget.style.backgroundColor = '#f9fafb';
+                        e.currentTarget.style.boxShadow = 'none';
+                      }}
                     />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#9ca3af"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                    >
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                  </div>
                     <div className={styles.viewModeToggle} style={{ marginTop: 8, display: 'flex', gap: 8 }}>
                       <button
                         type="button"
@@ -822,7 +870,6 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         <Rows size={18} />
                       </button>
                     </div>
-                  </div>
                   <hr style={{ margin: '16px 0' }} />
                 </div>
                 <button

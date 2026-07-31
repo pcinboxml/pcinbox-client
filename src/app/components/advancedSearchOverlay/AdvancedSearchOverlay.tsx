@@ -189,17 +189,18 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
                 </div>
                 <div className={styles.recentSearchesPills}>
                   {recentSearches.map((term, idx) => (
-                    <button 
+                    <div 
                       key={idx} 
                       className={styles.pillBtn} 
                       onClick={() => handleNavigate(term)}
                     >
-                      {term} <X size={14} className={styles.pillClose} onClick={(e) => {
+                      {term} <button className={styles.pillCloseWrapper} onClick={(e) => {
+                         e.preventDefault();
                          e.stopPropagation();
                          removeSearchHistory(term);
                          setHistoryCounter((c) => c + 1);
-                      }} />
-                    </button>
+                      }}><X size={14} className={styles.pillClose} /></button>
+                    </div>
                   ))}
                   {recentSearches.length > 0 && (
                     <button className={styles.clearAllBtn} onClick={(e) => {
