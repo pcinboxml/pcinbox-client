@@ -6,13 +6,14 @@ import styles from "./advancedSearchOverlay.module.css";
 import useEnterpriseSearch from "@/app/hooks/useEnterpriseSearch";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useService from "@/app/services/useService";
-import { getSearchHistory, addSearchHistory, setSearchDraft } from "@/app/utils/searchStorage";
+import { getSearchHistory, addSearchHistory, setSearchDraft, removeSearchHistory, clearSearchHistory } from "@/app/utils/searchStorage";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { highlightMatch } from "@/app/utils/searchHighlight";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
 
 interface AdvancedSearchOverlayProps {
-  initialValue: string;
+  inputValue: string;
+  setInputValue: (val: string) => void;
   onClose: () => void;
 }
 
@@ -31,20 +32,16 @@ const buildResultsUrl = (params: {
 };
 
 const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
-  initialValue,
+  inputValue,
+  setInputValue,
   onClose,
 }) => {
   const { onRouterLink, formatCurrency } = useService();
-  const [inputValue, setInputValue] = useState(initialValue);
-  const [debouncedInput, setDebouncedInput] = useState(initialValue);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [debouncedInput, setDebouncedInput] = useState(inputValue);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<"relevance" | "price_asc" | "price_desc">("relevance");
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  const [historyCounter, setHistoryCounter] = useState(0);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -55,6 +52,9 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
   }, [inputValue]);
 
   const { data: searchResultsRaw = [], isLoading } = useEnterpriseSearch(debouncedInput);
+  
+  // Fake recommended products to show in empty state
+  const { data: recommendedProductsRaw = [], isLoading: isLoadingRec } = useEnterpriseSearch("pc");
 
   const searchResults = useMemo(() => {
     const seen = new Set<string>();
@@ -68,7 +68,19 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
       });
   }, [searchResultsRaw]);
 
-  // Extract unique brands and categories from results
+  const recommendedProducts = useMemo(() => {
+    const seen = new Set<string>();
+    return recommendedProductsRaw
+      .filter((item: ProductI) => Number(item.stock) > 0)
+      .filter((item: ProductI) => {
+        const id = String(item.idProduct);
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      })
+      .slice(0, 4); // Only show top 4 recommended
+  }, [recommendedProductsRaw]);
+
   const availableBrands = useMemo(() => {
     const brandsMap = new Map<string, { id: string; name: string; count: number }>();
     searchResults.forEach((p: any) => {
@@ -97,7 +109,6 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
     return Array.from(catMap.values()).sort((a, b) => b.count - a.count);
   }, [searchResults]);
 
-  // Apply frontend filters
   const filteredResults = useMemo(() => {
     let results = searchResults;
 
@@ -120,8 +131,10 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
 
   const recentSearches = useMemo(() => {
     const term = debouncedInput.trim().toLowerCase();
-    return getSearchHistory().filter((item) => !term || item.toLowerCase().includes(term));
-  }, [debouncedInput]);
+    return getSearchHistory().filter((item) => !term || item.toLowerCase().includes(term)).slice(0, 10);
+  }, [debouncedInput, historyCounter]);
+
+  const popularSearches = ["gabinete", "monitor", "ssd", "rtx 4060", "micro sd", "disco duro", "imou", "laptop", "teclado", "fuente de poder"];
 
   const handleNavigate = (term: string, singleProduct?: ProductI) => {
     if (term.trim()) addSearchHistory(term.trim());
@@ -141,23 +154,6 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const term = inputValue.trim();
-      if (!term) return;
-      const exactMatch = searchResults.find(
-        (item: ProductI) =>
-          item.upc?.toLowerCase() === term.toLowerCase() ||
-          item.sku?.toLowerCase() === term.toLowerCase(),
-      );
-      if (exactMatch) handleNavigate(term, exactMatch);
-      else handleNavigate(term);
-    } else if (e.key === "Escape") {
-      onClose();
-    }
-  };
-
   const toggleBrand = (id: string) => {
     setSelectedBrands((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -171,155 +167,194 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modalContainer} onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className={styles.header}>
-          <div className={styles.searchBox}>
-            <Search size={20} color="#888" />
-            <input
-              ref={inputRef}
-              className={styles.searchInput}
-              placeholder="Buscar producto, marca o código..."
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-            />
-            {inputValue && (
-              <button
-                className={styles.closeButton}
-                onClick={() => {
-                  setInputValue("");
-                  inputRef.current?.focus();
-                }}
-              >
-                <X size={18} />
-              </button>
-            )}
-          </div>
-          <button className={styles.closeButton} onClick={onClose} aria-label="Cerrar búsqueda">
-            <X size={24} />
-          </button>
-        </div>
-
-        {/* Content Area */}
-        <div className={styles.content}>
-          {debouncedInput.trim().length < 3 && recentSearches.length > 0 ? (
-            <div className={styles.recentSearches}>
-              <h4 className={styles.recentSearchesTitle}>Búsquedas recientes</h4>
-              <div className={styles.recentSearchesList}>
-                {recentSearches.map((term, idx) => (
-                  <div key={idx} className={styles.recentSearchItem} onClick={() => handleNavigate(term)}>
-                    <History size={16} />
-                    <span>{term}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : debouncedInput.trim().length >= 3 ? (
-            <>
-              {/* Sidebar Filters */}
-              <div className={styles.sidebar}>
-                {availableCategories.length > 0 && (
-                  <div className={styles.filterSection}>
-                    <h4 className={styles.filterTitle}>Categorías</h4>
-                    <ul className={styles.filterList}>
-                      {availableCategories.slice(0, 8).map((cat) => (
-                        <li key={cat.id} className={styles.filterItem}>
-                          <label className={styles.filterLabel}>
-                            <input
-                              type="checkbox"
-                              checked={selectedCategories.includes(cat.id)}
-                              onChange={() => toggleCategory(cat.id)}
-                            />
-                            <span style={{ textTransform: "lowercase", display: "inline-block" }}>
-                              {cat.name}
-                            </span>
-                          </label>
-                          <span className={styles.filterCount}>{cat.count}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {availableBrands.length > 0 && (
-                  <div className={styles.filterSection}>
-                    <h4 className={styles.filterTitle}>Marcas</h4>
-                    <ul className={styles.filterList}>
-                      {availableBrands.slice(0, 8).map((brand) => (
-                        <li key={brand.id} className={styles.filterItem}>
-                          <label className={styles.filterLabel}>
-                            <input
-                              type="checkbox"
-                              checked={selectedBrands.includes(brand.id)}
-                              onChange={() => toggleBrand(brand.id)}
-                            />
-                            <span>{brand.name}</span>
-                          </label>
-                          <span className={styles.filterCount}>{brand.count}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              {/* Main Results Area */}
-              <div className={styles.mainArea}>
-                <div className={styles.resultsHeader}>
-                  <span className={styles.resultsCount}>
-                    <strong>{filteredResults.length}</strong> resultados
-                  </span>
-                  <select
-                    className={styles.sortSelect}
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                  >
-                    <option value="relevance">Ordenados por: Relevancia</option>
-                    <option value="price_asc">Menor precio</option>
-                    <option value="price_desc">Mayor precio</option>
-                  </select>
+    <div className={styles.dropdownContainer}>
+      <button 
+        className={styles.closeDropdownBtn} 
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+        aria-label="Cerrar búsqueda"
+      >
+        <X size={20} />
+      </button>
+      <div className={styles.content}>
+        {debouncedInput.trim().length < 3 ? (
+          <div className={styles.defaultView}>
+            {/* Header: Últimas búsquedas */}
+            {recentSearches.length > 0 && (
+              <div className={styles.recentSearchesWrapper}>
+                <div className={styles.recentSearchesHeader}>
+                  <span className={styles.sectionTitle}>Últimas búsquedas:</span>
                 </div>
-
-                <div className={styles.resultsGridWrapper}>
-                  {isLoading ? (
-                    <div className={styles.loadingWrapper}>
-                      <span className="the-spinner block mx-auto w-8 h-8 rounded-full border-4 border-[#bb3d4b] border-t-transparent animate-spin"></span>
-                      <span>Buscando...</span>
-                    </div>
-                  ) : filteredResults.length > 0 ? (
-                    <div className={styles.resultsGrid}>
-                      {filteredResults.map((product: ProductI) => (
-                        <div
-                          key={product.idProduct}
-                          className={styles.productCard}
-                          onClick={() => handleNavigate(product.name, product)}
-                        >
-                          <ImgWithFallback
-                            src={(product as any).image_url?.[0] ?? product.imageUrl?.[0] ?? "/imagen-no-encontrada.png"}
-                            alt={product.name}
-                            className={styles.productImage}
-                          />
-                          <h5 className={styles.productName}>{product.name}</h5>
-                          <span className={styles.productPrice}>{formatCurrency(Number(product.price))}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className={styles.loadingWrapper}>
-                      <span>No se encontraron resultados.</span>
-                    </div>
+                <div className={styles.recentSearchesPills}>
+                  {recentSearches.map((term, idx) => (
+                    <button 
+                      key={idx} 
+                      className={styles.pillBtn} 
+                      onClick={() => handleNavigate(term)}
+                    >
+                      {term} <X size={14} className={styles.pillClose} onClick={(e) => {
+                         e.stopPropagation();
+                         removeSearchHistory(term);
+                         setHistoryCounter((c) => c + 1);
+                      }} />
+                    </button>
+                  ))}
+                  {recentSearches.length > 0 && (
+                    <button className={styles.clearAllBtn} onClick={(e) => {
+                         e.stopPropagation();
+                         clearSearchHistory();
+                         setHistoryCounter((c) => c + 1);
+                    }}>
+                      Eliminar todas
+                    </button>
                   )}
                 </div>
               </div>
-            </>
-          ) : (
-            <div className={styles.loadingWrapper} style={{ width: "100%", textAlign: "center" }}>
-              <span>Escribe al menos 3 caracteres para buscar...</span>
+            )}
+            
+            <div className={styles.twoColumnLayout}>
+              {/* Columna Izquierda: Búsquedas Populares */}
+              <div className={styles.popularSearchesCol}>
+                <h4 className={styles.sectionTitle}>Búsquedas populares</h4>
+                <ul className={styles.popularList}>
+                  {popularSearches.map((term, idx) => (
+                    <li key={idx} onClick={() => handleNavigate(term)}>
+                      {term}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Columna Derecha: Productos Recomendados */}
+              <div className={styles.recommendedProductsCol}>
+                <h4 className={styles.sectionTitle}>Productos recomendados</h4>
+                {isLoadingRec ? (
+                  <div className={styles.loadingWrapper}>
+                     <span className="the-spinner block mx-auto w-6 h-6 rounded-full border-4 border-[#bb3d4b] border-t-transparent animate-spin"></span>
+                  </div>
+                ) : (
+                  <div className={styles.recommendedGrid}>
+                    {recommendedProducts.map((product: ProductI) => (
+                      <div
+                        key={product.idProduct}
+                        className={styles.productCardRec}
+                        onClick={() => handleNavigate(product.name, product)}
+                      >
+                        <ImgWithFallback
+                          src={(product as any).image_url?.[0] ?? product.imageUrl?.[0] ?? "/imagen-no-encontrada.png"}
+                          alt={product.name}
+                          className={styles.productImageRec}
+                        />
+                        <h5 className={styles.productName}>{product.name}</h5>
+                        <span className={styles.productPrice}>{formatCurrency(Number(product.price))}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className={styles.searchResultsView}>
+            {/* Sidebar Filters */}
+            <div className={styles.sidebar}>
+              {availableCategories.length > 0 && (
+                <div className={styles.filterSection}>
+                  <h4 className={styles.filterTitle}>Categorías</h4>
+                  <ul className={styles.filterList}>
+                    {availableCategories.slice(0, 8).map((cat) => (
+                      <li key={cat.id} className={styles.filterItem}>
+                        <label className={styles.filterLabel}>
+                          <input
+                            type="checkbox"
+                            checked={selectedCategories.includes(cat.id)}
+                            onChange={() => toggleCategory(cat.id)}
+                          />
+                          <span style={{ textTransform: "lowercase", display: "inline-block" }}>
+                            {cat.name}
+                          </span>
+                        </label>
+                        <span className={styles.filterCount}>{cat.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {availableBrands.length > 0 && (
+                <div className={styles.filterSection}>
+                  <h4 className={styles.filterTitle}>Marcas</h4>
+                  <ul className={styles.filterList}>
+                    {availableBrands.slice(0, 8).map((brand) => (
+                      <li key={brand.id} className={styles.filterItem}>
+                        <label className={styles.filterLabel}>
+                          <input
+                            type="checkbox"
+                            checked={selectedBrands.includes(brand.id)}
+                            onChange={() => toggleBrand(brand.id)}
+                          />
+                          <span>{brand.name}</span>
+                        </label>
+                        <span className={styles.filterCount}>{brand.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Main Results Area */}
+            <div className={styles.mainArea}>
+              <div className={styles.resultsHeader}>
+                <span className={styles.resultsCount}>
+                  <strong>{filteredResults.length}</strong> resultados
+                </span>
+                <select
+                  className={styles.sortSelect}
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                >
+                  <option value="relevance">Ordenados por: Relevancia</option>
+                  <option value="price_asc">Menor precio</option>
+                  <option value="price_desc">Mayor precio</option>
+                </select>
+              </div>
+
+              <div className={styles.resultsGridWrapper}>
+                {isLoading ? (
+                  <div className={styles.loadingWrapper}>
+                    <span className="the-spinner block mx-auto w-8 h-8 rounded-full border-4 border-[#bb3d4b] border-t-transparent animate-spin"></span>
+                    <span>Buscando...</span>
+                  </div>
+                ) : filteredResults.length > 0 ? (
+                  <div className={styles.resultsGrid}>
+                    {filteredResults.map((product: ProductI) => (
+                      <div
+                        key={product.idProduct}
+                        className={styles.productCard}
+                        onClick={() => handleNavigate(product.name, product)}
+                      >
+                        <ImgWithFallback
+                          src={(product as any).image_url?.[0] ?? product.imageUrl?.[0] ?? "/imagen-no-encontrada.png"}
+                          alt={product.name}
+                          className={styles.productImage}
+                        />
+                        <h5 className={styles.productName}>{product.name}</h5>
+                        <span className={styles.productPrice}>{formatCurrency(Number(product.price))}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className={styles.loadingWrapper}>
+                    <span>No se encontraron resultados.</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

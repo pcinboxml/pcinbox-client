@@ -67,3 +67,12 @@ export function removeSearchHistory(term: string): void {
   );
   writeStorage(HISTORY_KEY, JSON.stringify(next));
 }
+
+export function clearSearchHistory(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(HISTORY_KEY);
+  } catch {
+    // ignore
+  }
+}
