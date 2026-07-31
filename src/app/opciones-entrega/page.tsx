@@ -321,6 +321,8 @@ const OpcionesEntrega = () => {
                 Number(group.providerId) === TECHSMART_PROVIDER_ID &&
                 techSmartGabineteCount > 0;
 
+              const groupTotal = group.products.reduce((sum: number, p: any) => sum + (Number(p.price) * (p.quantity || 1)), 0);
+
               return (
                 <div
                   key={groupKey}
@@ -418,7 +420,7 @@ const OpcionesEntrega = () => {
                         </div>
 
                         {Number(group?.providerId) === 1 &&
-                        totalPrice > 5000 &&
+                        groupTotal > 5000 &&
                         dataUserAddress ? (
                           <>
                             <ImgWithFallback
@@ -432,7 +434,7 @@ const OpcionesEntrega = () => {
                             />
                           </>
                         ) : null}
-                        {totalPrice < 5000 &&
+                        {groupTotal < 5000 &&
                         Number(group?.providerId) === 1 ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
@@ -452,11 +454,12 @@ const OpcionesEntrega = () => {
                             específicas.
                           </Alert>
                         ) : null}
-                        {totalPrice >= 5000 &&
-                          dataUserAddress &&
-                          dataUserAddress.some((d) =>
-                            CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),
-                          ) &&
+                        {groupTotal >= 5000 &&
+                          (!dataUserAddress ||
+                            dataUserAddress.length === 0 ||
+                            dataUserAddress.some((d) =>
+                              CIUDADES_ENVIO_PERSONALIZADO.includes(d.city),
+                            )) &&
                           Number(group.providerId) === 1 && (
                             <div className="flex items-center relative my-4">
                               <input
@@ -516,12 +519,11 @@ const OpcionesEntrega = () => {
                             </Alert>
                           )}
 
-                        {dataUserAddress &&
-                          dataUserAddress.some((d) =>
-                            CIUDADES_ENVIO_PERSONALIZADO.filter(
-                              (df) => df !== d.city,
-                            ),
-                          ) &&
+                        {(!dataUserAddress ||
+                          dataUserAddress.length === 0 ||
+                          dataUserAddress.some(
+                            (d) => !CIUDADES_ENVIO_PERSONALIZADO.includes(d.city)
+                          )) &&
                           supportsCourierShipping(group.providerId) && (
                             <>
                               {(() => {
