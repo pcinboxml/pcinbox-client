@@ -6,14 +6,15 @@ const LoadingSpinner = () => {
 };
 
 type Props = {
-  params: {
+  params: Promise<{
     marcaName: string;
-  };
+  }>;
 };
 
-export default function MarcaPage({ params }: Props) {
+export default async function MarcaPage({ params }: Props) {
   // `params.marcaName` is URL encoded, so decode it just in case
-  const marcaName = decodeURIComponent(params.marcaName);
+  const resolvedParams = await params;
+  const marcaName = decodeURIComponent(resolvedParams.marcaName);
 
   return (
     <Suspense fallback={<LoadingSpinner />}>
