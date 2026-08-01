@@ -46,6 +46,7 @@ export default function useAddToCart() {
 
   const showToast = useCallback(
     (message: string, type: "success" | "info" | "warning" = "success") => {
+      /*
       setDataNotification({
         open: true,
         type,
@@ -56,6 +57,7 @@ export default function useAddToCart() {
             open: false,
           })),
       });
+      */
     },
     [setDataNotification],
   );

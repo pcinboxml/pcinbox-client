@@ -200,6 +200,7 @@ export const ModalCart = ({
 
     if (nextQty === Number(currentItem.quantity)) {
       if (delta > 0) {
+        /*
         setDataNotification({
           open: true,
           type: "info",
@@ -207,6 +208,7 @@ export const ModalCart = ({
           handleClose: () =>
             setDataNotification((prev) => ({ ...prev, open: false })),
         });
+        */
       }
       return;
     }

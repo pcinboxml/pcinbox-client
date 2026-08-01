@@ -48,6 +48,7 @@ const useFavorites = () => {
       );
 
       if (existInFavorites) {
+        /*
         setDataNotification({
           open: true,
 
@@ -59,6 +60,7 @@ const useFavorites = () => {
           message: "Este producto ya está en tus favoritos",
           type: "warning",
         });
+        */
         return;
       }
 
@@ -79,6 +81,7 @@ const useFavorites = () => {
         setDataFavorites(data.data.data);
         setTotalFavorites((prev) => prev + 1);
 
+        /*
         setDataNotification({
           open: true,
           handleClose: () =>
@@ -89,6 +92,7 @@ const useFavorites = () => {
           message: "Producto agregado a favoritos correctamente",
           type: "success",
         });
+        */
       }
     } catch (error) {
       setLoadingFavorite(false);
@@ -198,6 +202,7 @@ const useFavorites = () => {
         setDataFavorites(data.data.data);
         setLoadingRemoveFavorite(false);
         setTotalFavorites((prev) => prev - 1);
+        /*
         setDataNotification({
           open: true,
           handleClose: () =>
@@ -208,6 +213,7 @@ const useFavorites = () => {
           message: `${favorite.products?.name} eliminado de favoritos correctamente`,
           type: "success",
         });
+        */
       }
     } catch (error) {
       setLoadingRemoveFavorite(false);
