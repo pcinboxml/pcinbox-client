@@ -14,6 +14,7 @@ const useNavbar = () => {
     useTheContext();
 
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+  const [isLoginLocked, setIsLoginLocked] = useState(false);
 
   useEffect(() => {
     setShowProductsMenu(false);
@@ -24,6 +25,7 @@ const useNavbar = () => {
   };
 
   const onMouseLeaveSubMenu = (idSubmenu: string) => {
+    if (isLoginLocked) return;
     if (openSubmenu === idSubmenu) setOpenSubmenu(null);
   };
 
@@ -46,6 +48,20 @@ const useNavbar = () => {
     ) {
       setNavRefResponsive(false);
     }
+
+    if (!e.target.closest(".navbar-secondary-right")) {
+      // Ignore simulated clicks from native autofill popups
+      if (e.target.tagName === "HTML" || e.target.tagName === "BODY") {
+        return;
+      }
+      // If user is focused on the input, don't close (e.g. clicking autofill dropdown)
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.tagName === "INPUT" && activeEl.closest(".formLogin")) {
+        return;
+      }
+      setOpenSubmenu(null);
+      setIsLoginLocked(false);
+    }
   };
 
   const handleGetDataCart = async () => {
@@ -55,11 +71,11 @@ const useNavbar = () => {
         const data = await resp.data;
         setDataCart(data.data);
       }
-    } catch (error: any) {}
+    } catch (error: any) { }
   };
 
   const handleDetectedScroll = () => {
-    //const scrollY = window.scrollY;
+    //const scrollY = window.scrollY;   
     // if (scrollY > 120) {
     //   if (navRef.current) {
     //     navRef.current.style.position = "fixed";
@@ -93,8 +109,10 @@ const useNavbar = () => {
     onMouseLeaveProducts,
     showProductsMenu,
     setNavRefResponsive,
+    setOpenSubmenu,
     handleGetDataCart,
     handleClickTopScroll,
+    setIsLoginLocked,
   };
 };
 

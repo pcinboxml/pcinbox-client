@@ -39,6 +39,8 @@ import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallb
 const NavbarResponsive = () => {
   const {
     openSubmenu,
+    setOpenSubmenu,
+    setIsLoginLocked,
     navRef,
     showProductsMenu,
     onMouseEnterSubmenu,
@@ -97,10 +99,10 @@ const NavbarResponsive = () => {
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    document.addEventListener("click", handleDOM);
+    document.addEventListener("mousedown", handleDOM);
     document.addEventListener("scroll", handleDetectedScroll);
     return () => {
-      document.removeEventListener("click", handleDOM);
+      document.removeEventListener("mousedown", handleDOM);
       document.removeEventListener("scroll", handleDetectedScroll);
     };
   }, []);
@@ -274,7 +276,17 @@ const NavbarResponsive = () => {
                 <li
                   className="relative"
                   onMouseEnter={() => onMouseEnterSubmenu("1")}
-                  onMouseLeave={() => onMouseLeaveSubMenu("1")}
+                  onMouseLeave={() => {
+                    const activeEl = document.activeElement;
+                    if (
+                      activeEl &&
+                      activeEl.tagName === "INPUT" &&
+                      activeEl.closest(".formLogin")
+                    ) {
+                      return;
+                    }
+                    onMouseLeaveSubMenu("1");
+                  }}
                 >
                   <a href="#">
                     {hasToken ? "Mi cuenta" : "Ingresar"}
@@ -287,7 +299,17 @@ const NavbarResponsive = () => {
                     }}
                     className="absolute bg-white container-sub-menu shadow"
                   >
-                    <div className="list-options-cuenta cursor-default">
+                    <button
+                      onClick={() => {
+                        setOpenSubmenu(null);
+                        setIsLoginLocked(false);
+                      }}
+                      className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 transition-colors"
+                      aria-label="Cerrar"
+                    >
+                      <MdClose size={24} />
+                    </button>
+                    <div className="list-options-cuenta cursor-default pt-4">
                       {!hasToken ? (
                         <form className="formLogin" onSubmit={onSubmit}>
                           <div className="form-group">

@@ -43,6 +43,8 @@ const Navbar = () => {
     onMouseLeaveProducts,
     setNavRefResponsive,
     openSubmenu,
+    setOpenSubmenu,
+    setIsLoginLocked,
   } = useNavbar();
 
   const { onRouterLink, formatCurrency, Logout, isTokenExpired } = useService();
@@ -86,11 +88,11 @@ const Navbar = () => {
   const { handleWriteStorageDataCart } = useStorage();
 
   useEffect(() => {
-    document.addEventListener("click", handleDOM);
+    document.addEventListener("mousedown", handleDOM);
     document.addEventListener("scroll", handleDetectedScroll);
     return () => {
-      (document.removeEventListener("click", handleDOM),
-        document.removeEventListener("scroll", handleDetectedScroll));
+      document.removeEventListener("mousedown", handleDOM);
+      document.removeEventListener("scroll", handleDetectedScroll);
     };
   }, []);
 
@@ -266,7 +268,19 @@ const Navbar = () => {
                 <li
                   className="relative"
                   onMouseEnter={() => onMouseEnterSubmenu("1")}
-                  onMouseLeave={() => onMouseLeaveSubMenu("1")}
+                  onMouseLeave={() => {
+                    const activeEl = document.activeElement;
+                    if (
+                      activeEl &&
+                      activeEl.tagName === "INPUT" &&
+                      activeEl.closest(".formLogin")
+                    ) {
+                      // Do not close on hover-out if the user is focused on the input 
+                      // (e.g. they are moving mouse to autofill dropdown)
+                      return;
+                    }
+                    onMouseLeaveSubMenu("1");
+                  }}
                 >
                   <a href="#">
                     {hasToken ? "Mi cuenta" : "Ingresar"}
@@ -278,7 +292,17 @@ const Navbar = () => {
                     style={{ display: openSubmenu === "1" ? "block" : "none" }}
                     className="absolute bg-white container-sub-menu shadow"
                   >
-                    <div className="list-options-cuenta cursor-default">
+                    <button
+                      onClick={() => {
+                        setOpenSubmenu(null);
+                        setIsLoginLocked(false);
+                      }}
+                      className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 transition-colors"
+                      aria-label="Cerrar"
+                    >
+                      <MdClose size={24} />
+                    </button>
+                    <div className="list-options-cuenta cursor-default pt-4">
                       {!hasToken ? (
                         <>
                           <form className="formLogin" onSubmit={onSubmit}>
@@ -290,6 +314,7 @@ const Navbar = () => {
                                 placeholder="Email"
                                 value={formData.email}
                                 disabled={loadingLogin || loadingLoginGoogle}
+                                onFocus={() => setIsLoginLocked(true)}
                                 onChange={(
                                   event: ChangeEvent<HTMLInputElement>,
                                 ) =>
@@ -309,6 +334,7 @@ const Navbar = () => {
                                 placeholder="Contraseña"
                                 value={formData.password}
                                 disabled={loadingLogin || loadingLoginGoogle}
+                                onFocus={() => setIsLoginLocked(true)}
                                 onChange={(
                                   event: ChangeEvent<HTMLInputElement>,
                                 ) =>
