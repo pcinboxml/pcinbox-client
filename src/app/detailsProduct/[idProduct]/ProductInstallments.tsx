@@ -57,7 +57,7 @@ const ProductInstallments: React.FC<ProductInstallmentsProps> = ({ amount }) => 
       <div className="w-full mt-4 mb-4 rounded-xl overflow-hidden shadow-sm border border-gray-200">
         <div className="flex items-center justify-between p-4 bg-gray-200 animate-pulse">
           <div className="flex items-center gap-4 w-full">
-            <div className="w-8 h-8 bg-gray-300 rounded-md"></div>
+            <div className="w-8 h-8 bg-gray-300 rounded-md shrink-0"></div>
             <div className="flex flex-col gap-2 w-full">
               <div className="h-4 bg-gray-300 rounded w-3/4 sm:w-1/2"></div>
               <div className="h-3 bg-gray-300 rounded w-1/2 sm:w-1/3"></div>
@@ -84,7 +84,7 @@ const ProductInstallments: React.FC<ProductInstallmentsProps> = ({ amount }) => 
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="flex items-start gap-4">
-          <div className="mt-1 opacity-90">
+          <div className="mt-1 opacity-90 shrink-0">
             <MdCreditCard size={28} />
           </div>
           <div className="flex flex-col">
@@ -120,11 +120,11 @@ const ProductInstallments: React.FC<ProductInstallmentsProps> = ({ amount }) => 
               return (
                 <div 
                   key={plan.installments} 
-                  className={`flex flex-col sm:flex-row justify-between sm:items-center py-4 border-b border-gray-100 last:border-0 ${isOnePayment ? "bg-green-50/50 px-2 rounded-lg" : "px-2"}`}
+                  className={`flex flex-col sm:flex-row justify-between sm:items-center py-3 gap-2 sm:gap-0 border-b border-gray-100 last:border-0 ${isOnePayment ? "bg-green-50/50 px-3 rounded-lg my-1" : "px-3"}`}
                 >
                   {/* Left Side: Month count & monthly price */}
-                  <div className="flex items-center gap-4">
-                    <span className="font-bold text-[14px] text-gray-800 w-[70px]">
+                  <div className="flex items-center justify-between sm:justify-start gap-4 w-full sm:w-auto">
+                    <span className="font-bold text-[14px] text-gray-800">
                       {plan.installments} {plan.installments === 1 ? "pago" : "meses"}
                     </span>
                     <span className="font-bold text-[15px] text-gray-900">
@@ -134,7 +134,7 @@ const ProductInstallments: React.FC<ProductInstallmentsProps> = ({ amount }) => 
                   </div>
 
                   {/* Right Side: Total or Badges */}
-                  <div className="mt-1 sm:mt-0 flex flex-col items-start sm:items-end ml-auto">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
                     {isOnePayment ? (
                       <span className="bg-[#e6f4ea] text-[#1e8e3e] font-bold text-[11px] px-2 py-1 rounded tracking-wide uppercase">
                         De Contado • Sin Intereses
@@ -144,7 +144,7 @@ const ProductInstallments: React.FC<ProductInstallmentsProps> = ({ amount }) => 
                         Sin Intereses
                       </span>
                     ) : (
-                      <div className="flex items-center gap-3">
+                      <>
                         <span className="bg-orange-50 text-orange-600 font-bold text-[10px] px-2 py-0.5 rounded tracking-wide uppercase">
                           Con Intereses
                         </span>
@@ -156,7 +156,7 @@ const ProductInstallments: React.FC<ProductInstallmentsProps> = ({ amount }) => 
                             Total a pagar
                           </span>
                         </div>
-                      </div>
+                      </>
                     )}
                   </div>
                 </div>
