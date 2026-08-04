@@ -31,6 +31,7 @@ import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import ProductReviews from "./ProductReviews";
 import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
+import ProductInstallments from "./ProductInstallments";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
@@ -380,11 +381,19 @@ const DetailsProduct = () => {
                 </span>
               </div>
 
-              <div className="dp-trust-row">
-                <p>
-                  <b>UPC</b>: {dataProduct?.upc}
-                </p>
-              </div>
+              {/* Mercadopago Installments */}
+              {dataProduct?.price && Number(dataProduct.price) > 0 && (
+                <ProductInstallments amount={Number(dataProduct.price)} />
+              )}
+
+              {
+                dataProduct?.upc && <div className="dp-trust-row">
+                  <p>
+                    <b>UPC</b>: {dataProduct?.upc}
+                  </p>
+                </div>
+              }
+
 
               {/* Description */}
               {dataProduct?.description && (
@@ -566,11 +575,11 @@ const DetailsProduct = () => {
       )}
 
       {dataProduct && (
-        <ProductReviews 
-          reviews={dataProduct.reviews} 
-          productId={idProduct as string} 
-          productName={dataProduct.name} 
-          productImage={dataProduct.imageUrl?.[0] || ""} 
+        <ProductReviews
+          reviews={dataProduct.reviews}
+          productId={idProduct as string}
+          productName={dataProduct.name}
+          productImage={dataProduct.imageUrl?.[0] || ""}
           averageRating={dataProduct.averageRating}
           starPercentages={dataProduct.starPercentages}
         />
