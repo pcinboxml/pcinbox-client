@@ -39,6 +39,7 @@ const CotizacionPDF = ({
   products,
   userName,
   userEmail,
+  includeAssemblyService,
 }: {
   noCotizacion: string | number;
   products: ProductI[] | ProductI | null;
