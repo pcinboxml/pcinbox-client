@@ -44,6 +44,7 @@ const CotizacionPDF = ({
   products: ProductI[] | ProductI | null;
   userName?: string | null;
   userEmail?: string | null;
+  includeAssemblyService?: boolean;
 }) => {
   const now = new Date();
   const expiry = new Date(now);
@@ -200,6 +201,17 @@ const CotizacionPDF = ({
             ampliamente contar con regulador y supresor de picos integrado.
           </Text>
         </View>
+
+        {includeAssemblyService && (
+          <View style={[styles.noteBox, { marginTop: 8, backgroundColor: "#e6f4ea", borderColor: "#1e8e3e" }]}>
+            <Text style={[styles.noteText, { color: "#1e8e3e" }]}>
+              <Text style={{ fontFamily: "Helvetica-Bold" }}>
+                Servicio Adicional:{" "}
+              </Text>
+              Servicio de ensamble incluido
+            </Text>
+          </View>
+        )}
 
         <View style={styles.validityBox}>
           <Text style={styles.validityText}>

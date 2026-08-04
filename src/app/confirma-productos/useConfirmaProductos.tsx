@@ -207,12 +207,55 @@ const useConfirmaProductos = () => {
       return;
     }
 
+    let includeAssemblyService = false;
+
     try {
+      let email = "";
+      try {
+        const token = typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+        if (token) {
+          const payloadBase64 = token.split(".")[1];
+          const decodedPayload = atob(payloadBase64);
+          const payload = JSON.parse(decodedPayload);
+          email = payload.email || "";
+        }
+      } catch (e) {
+        console.log("No se pudo decodificar el token");
+      }
+
+      const authorizedEmail = process.env.NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL;
+      const assemblyPassword = process.env.NEXT_PUBLIC_ASSEMBLY_PASSWORD;
+
+      if (email === authorizedEmail) {
+        const productsArr = Array.isArray(products) ? products : [products];
+        const hasComponent = (keywords: string[]) => productsArr.some(p => {
+          const textToSearch = `${p.name || ''} ${p.description || ''} ${JSON.stringify(p.caracteristicas || '')}`.toLowerCase();
+          return keywords.some(k => textToSearch.includes(k));
+        });
+
+        const hasProcesador = hasComponent(["procesador", "cpu", "ryzen", "core i", "intel core"]);
+        const hasMotherboard = hasComponent(["madre", "motherboard", "placa base", "tarjeta madre"]);
+        const hasRAM = hasComponent(["ram", "memoria"]);
+        const hasStorage = hasComponent(["ssd", "disco", "hdd", "estado solido", "nvme"]);
+        const hasCase = hasComponent(["gabinete", "case", "chasis", "torre"]);
+        const hasPSU = hasComponent(["fuente", "psu", "power supply"]);
+
+        if (hasProcesador && hasMotherboard && hasRAM && hasStorage && hasCase && hasPSU) {
+          const pwd = window.prompt("Componentes de ensamble detectados.\n\nIngresa la contraseña especial para incluir el texto 'Servicio de ensamble incluido' en el PDF:\n(Si la dejas en blanco o cancelas, se generará la cotización normal)");
+          if (pwd !== null && pwd !== "") {
+            if (pwd === assemblyPassword) {
+              includeAssemblyService = true;
+            } else {
+              alert("Contraseña incorrecta. Se generará la cotización normal.");
+            }
+          }
+        }
+      }
+
       setLoadingCotizacion(true);
 
       const name = typeof localStorage !== "undefined" ? localStorage.getItem("name") || "" : "";
       const lastname = typeof localStorage !== "undefined" ? localStorage.getItem("lastname") || "" : "";
-      const email = typeof localStorage !== "undefined" ? localStorage.getItem("email") || "" : "";
       const fullName = `${name} ${lastname}`.trim() || undefined;
 
       const blob = await pdf(
@@ -221,6 +264,7 @@ const useConfirmaProductos = () => {
           products={products}
           userName={fullName}
           userEmail={email || undefined}
+          includeAssemblyService={includeAssemblyService}
         />,
       ).toBlob();
 
