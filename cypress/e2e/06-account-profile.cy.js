@@ -4,7 +4,29 @@
  */
 describe("Cuenta de usuario", () => {
   beforeEach(() => {
-    cy.setAuthSession();
+    const payload = Cypress.Buffer.from(
+      JSON.stringify({
+        idUser: "1",
+        rol: "customer",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }),
+    ).toString("base64");
+    cy.setAuthSession({ token: `e30.${payload}.signature` });
+    cy.intercept("GET", "**/user/getPhone*", {
+      statusCode: 200,
+      body: {
+        ok: true,
+        data: { phone: "+52 4771234567", isGoogleAccount: false },
+      },
+    }).as("userPhone");
+    cy.intercept("GET", "**/user/getPhotoUser*", {
+      statusCode: 200,
+      body: { data: { rutaImg: "" } },
+    });
+    cy.intercept("GET", "**/favorites/getTotalFavorites*", {
+      statusCode: 200,
+      body: { data: { totalFavorites: 0 } },
+    });
   });
 
   describe("Perfil", () => {
@@ -21,6 +43,89 @@ describe("Cuenta de usuario", () => {
 
       cy.visit("/perfil");
       cy.url().should("include", "/perfil");
+    });
+
+    it("actualiza el teléfono de users desde /perfil", () => {
+      cy.intercept("POST", "**/user/updatePhone*", (request) => {
+        expect(request.body).to.deep.equal({ phone: "+52 4777654321" });
+        request.reply({
+          statusCode: 200,
+          body: {
+            ok: true,
+            data: { phone: "+52 4777654321" },
+          },
+        });
+      }).as("updatePhone");
+
+      cy.visit("/perfil");
+      cy.get('[data-cy="user-phone-input"]')
+        .should("have.value", "4771234567")
+        .clear()
+        .type("4777654321");
+      cy.get('[data-cy="save-user-phone"]').click();
+
+      cy.wait("@updatePhone");
+      cy.contains("Teléfono actualizado correctamente.").should("be.visible");
+    });
+
+    it("solicita el teléfono a una cuenta Google y lo guarda desde el modal", () => {
+      cy.intercept("GET", "**/user/getPhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: { phone: null, isGoogleAccount: true },
+        },
+      }).as("missingGooglePhone");
+      cy.intercept("POST", "**/user/updatePhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: { phone: "+52 4771234567" },
+        },
+      }).as("saveGooglePhone");
+
+      cy.visit("/principal");
+      cy.contains("Agrega tu teléfono").should("be.visible");
+      cy.get('[data-cy="user-phone-input"]').type("4771234567");
+      cy.get('[data-cy="save-user-phone"]').click();
+
+      cy.wait("@saveGooglePhone");
+      cy.contains("Agrega tu teléfono").should("not.exist");
+    });
+
+    it("pospone durante 24 horas el modal descartado", () => {
+      cy.intercept("GET", "**/user/getPhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: { phone: null, isGoogleAccount: true },
+        },
+      });
+
+      cy.visit("/principal");
+      cy.contains("Agrega tu teléfono").should("be.visible");
+      cy.contains("Ahora no").click();
+      cy.window().then((win) => {
+        expect(
+          win.localStorage.getItem("pcinbox:missing-phone-dismissed:1"),
+        ).to.not.equal(null);
+      });
+
+      cy.reload();
+      cy.contains("Agrega tu teléfono").should("not.exist");
+    });
+
+    it("no muestra el modal a una cuenta tradicional sin teléfono", () => {
+      cy.intercept("GET", "**/user/getPhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: { phone: null, isGoogleAccount: false },
+        },
+      });
+
+      cy.visit("/principal");
+      cy.contains("Agrega tu teléfono").should("not.exist");
     });
   });
 
@@ -42,7 +147,7 @@ describe("Cuenta de usuario", () => {
   describe("Menú cuenta navbar", () => {
     it("enlaces de cuenta visibles con sesión", () => {
       cy.visit("/principal");
-      cy.get('[data-cy="nav-account-toggle"]').trigger("mouseover");
+      cy.contains("Mi cuenta").trigger("mouseover");
       cy.contains(/Mi perfil|perfil/i).should("exist");
       cy.contains(/Mis compras|historial/i).should("exist");
     });

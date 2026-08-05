@@ -14,6 +14,7 @@ import { useTheContext } from "../services/globalContext";
 import { FcGoogle } from "react-icons/fc";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ProfileCropperModal from "../components/profileCropperModal/ProfileCropperModal";
+import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 
 const MiCuenta = () => {
   const {
@@ -172,7 +173,7 @@ const MiCuenta = () => {
 
         <section className={styles.sectionCard}>
           <span className={styles.sectionTitle}>Datos personales</span>
-          <form className={styles.form}>
+          <div className={styles.form}>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="profile-name">
                 Nombre(s)
@@ -214,7 +215,11 @@ const MiCuenta = () => {
                 disabled
               />
             </div>
-          </form>
+
+            <div className={styles.profilePhone}>
+              <PhoneNumberForm />
+            </div>
+          </div>
         </section>
 
         <div className={styles.formsGrid}>

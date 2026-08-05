@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 import Table from "../components/table/Table";
@@ -26,6 +26,7 @@ import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabine
 
 import style from "./resumen.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 
 
 
@@ -37,9 +38,10 @@ const Resumen = () => {
 
   const { hasToken, setDataModal } = useTheContext();
 
-  const { onRouterLink, formatCurrency, productsToShow } = useService();
+  const { onRouterLink, formatCurrency, productsToShow, requestGet } = useService();
   const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
+  const [validatingPhone, setValidatingPhone] = useState(false);
 
   const {
 
@@ -77,6 +79,63 @@ const Resumen = () => {
         : null,
     [productsToShow, summary?.dataPurchase],
   );
+
+  const requirePhoneAndCreateOrder = async () => {
+    if (validatingPhone || loadingCreateOrder) return;
+    setValidatingPhone(true);
+
+    try {
+      const response = await requestGet("/user/getPhone", false);
+      const phone = response?.data?.data?.phone;
+
+      if (typeof phone === "string" && phone.trim()) {
+        await handleCreateOrder();
+        return;
+      }
+
+      const closePhoneModal = () => {
+        setDataModal((previous) => ({ ...previous, isOpen: false }));
+      };
+
+      setDataModal({
+        isOpen: true,
+        type: "warning",
+        title: "Teléfono requerido",
+        message: (
+          <div className="px-5 py-4">
+            <PhoneNumberForm
+              initialPhone={null}
+              autoFocus
+              showSuccessMessage={false}
+              onSaved={async () => {
+                closePhoneModal();
+                await handleCreateOrder();
+              }}
+            />
+          </div>
+        ),
+        showActions: false,
+        compact: true,
+        onClose: closePhoneModal,
+        onConfirm: async () => {},
+      });
+    } catch (error: any) {
+      setDataModal({
+        isOpen: true,
+        type: "error",
+        title: "No se pudo validar el teléfono",
+        message:
+          error?.response?.data?.message ||
+          "Intenta nuevamente antes de confirmar tu compra.",
+        onClose: () =>
+          setDataModal((previous) => ({ ...previous, isOpen: false })),
+        onConfirm: () =>
+          setDataModal((previous) => ({ ...previous, isOpen: false })),
+      });
+    } finally {
+      setValidatingPhone(false);
+    }
+  };
 
   return (
 
@@ -286,7 +345,7 @@ const Resumen = () => {
 
                 <button
                   type="button"
-                  disabled={loadingCreateOrder || !canPay}
+                  disabled={loadingCreateOrder || validatingPhone || !canPay}
                   className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px] disabled:opacity-50"
                   data-cy="checkout-confirm-purchase"
                   onClick={() => {
@@ -339,7 +398,7 @@ const Resumen = () => {
 
                     } else {
 
-                      void handleCreateOrder();
+                      void requirePhoneAndCreateOrder();
 
                     }
 
@@ -347,10 +406,10 @@ const Resumen = () => {
 
                 >
 
-                  {loadingCreateOrder ? (
+                  {loadingCreateOrder || validatingPhone ? (
                     <span className="flex items-center justify-center gap-2">
                       <MdAutorenew size={20} className="the-spinner" />
-                      Redirigiendo...
+                      {validatingPhone ? "Validando..." : "Redirigiendo..."}
                     </span>
                   ) : (
                     <>Confirmar compra</>
