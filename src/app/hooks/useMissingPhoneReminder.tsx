@@ -91,25 +91,29 @@ export default function useMissingPhoneReminder() {
           setDataModal((previous) => ({ ...previous, isOpen: false }));
         };
 
-        setDataModal({
-          isOpen: true,
-          type: "info",
-          title: "Agrega tu teléfono",
-          message: (
-            <div className="px-5 py-4">
-              <PhoneNumberForm
-                initialPhone={null}
-                autoFocus
-                showSuccessMessage={false}
-                onCancel={closeReminder}
-                onSaved={completeReminder}
-              />
-            </div>
-          ),
-          showActions: false,
-          compact: true,
-          onClose: closeReminder,
-          onConfirm: async () => {},
+        setDataModal((previous) => {
+          if (previous.isOpen) return previous;
+
+          return {
+            isOpen: true,
+            type: "info",
+            title: "Agrega tu teléfono",
+            message: (
+              <div className="px-5 py-4">
+                <PhoneNumberForm
+                  initialPhone={null}
+                  autoFocus
+                  showSuccessMessage={false}
+                  onCancel={closeReminder}
+                  onSaved={completeReminder}
+                />
+              </div>
+            ),
+            showActions: false,
+            compact: true,
+            onClose: closeReminder,
+            onConfirm: async () => {},
+          };
         });
       } catch {
         checkedUserRef.current = userId;
