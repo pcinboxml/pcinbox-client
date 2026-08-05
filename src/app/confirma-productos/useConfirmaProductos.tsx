@@ -313,7 +313,7 @@ const useConfirmaProductos = () => {
             if (pwd === assemblyPassword) {
               buildPdf(true);
             } else {
-              alert("Contraseña incorrecta. Se generará la cotización normal sin el servicio de ensamble.");
+              alert("Contraseña incorrecta. Se generará la cotización normal");
               buildPdf(false);
             }
           };
