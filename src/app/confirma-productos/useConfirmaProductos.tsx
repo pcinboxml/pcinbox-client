@@ -22,6 +22,39 @@ import {
   resolveCheckoutProducts,
 } from "../utils/checkoutStorage";
 import { getCheckoutLineAvailabilityIssue } from "../utils/checkoutAvailability.utils";
+import { Eye, EyeOff } from "lucide-react";
+
+const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <div className="relative mt-4">
+      <input
+        type={showPassword ? "text" : "password"}
+        id="assembly-pwd-input"
+        className="w-full rounded border border-gray-300 p-2 pr-11 text-black outline-none focus:border-blue-500"
+        placeholder="Contraseña..."
+        data-ignore-confirm="true"
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onConfirm();
+          }
+        }}
+        autoFocus
+      />
+      <button
+        type="button"
+        onClick={() => setShowPassword((current) => !current)}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 hover:text-gray-700"
+        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+        aria-pressed={showPassword}
+      >
+        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+      </button>
+    </div>
+  );
+};
 
 const useConfirmaProductos = () => {
   const { dataCart, setDataCart, setDataModal, buyNowProduct, hasToken } =
@@ -308,39 +341,38 @@ const useConfirmaProductos = () => {
           const handleConfirm = () => {
             const input = document.getElementById("assembly-pwd-input") as HTMLInputElement;
             const pwd = input?.value || "";
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
             
             if (pwd === assemblyPassword) {
+              setDataModal((prev) => ({ ...prev, isOpen: false }));
               buildPdf(true);
             } else {
-              alert("Contraseña incorrecta. Se generará la cotización normal");
-              buildPdf(false);
+              const continueWithoutAssembly = () => {
+                setDataModal((prev) => ({ ...prev, isOpen: false }));
+                buildPdf(false);
+              };
+
+              setDataModal({
+                isOpen: true,
+                title: "Contraseña incorrecta",
+                type: "warning",
+                message:
+                  "La cotización se generará sin incluir el servicio de ensamble.",
+                confirmLabel: "Continuar",
+                cancelLabel: "",
+                onConfirm: continueWithoutAssembly,
+                onClose: continueWithoutAssembly,
+              });
             }
           };
 
           setDataModal({
             isOpen: true,
-            title: "Servicio de Ensamble",
+            title: "Información",
             type: "info",
-            message: "Se detectaron componentes para ensamble. Si deseas incluir la leyenda 'Servicio de ensamble incluido' en el PDF, ingresa la contraseña especial:",
+            message: "Ingresa la contraseña especial",
             showActions: true,
             children: (
-              <div style={{ marginTop: "15px" }}>
-                <input 
-                  type="password" 
-                  id="assembly-pwd-input" 
-                  className="w-full border border-gray-300 rounded p-2 text-black outline-none focus:border-blue-500" 
-                  placeholder="Contraseña..." 
-                  data-ignore-confirm="true"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleConfirm();
-                    }
-                  }}
-                  autoFocus
-                />
-              </div>
+              <AssemblyPasswordInput onConfirm={handleConfirm} />
             ),
             onConfirm: handleConfirm,
             onClose: () => {
