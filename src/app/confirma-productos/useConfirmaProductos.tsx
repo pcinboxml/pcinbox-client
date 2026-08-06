@@ -13,6 +13,7 @@ import useStorage from "../services/useStorage";
 import useConfirmEmptyCart from "../hooks/useConfirmEmptyCart";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCartSync from "../hooks/useCartSync";
+import { Eye, EyeOff } from "lucide-react";
 import {
   clearCheckoutLocalStorage,
   isBuyNowCheckoutLine,
@@ -23,6 +24,38 @@ import {
 } from "../utils/checkoutStorage";
 import { getCheckoutLineAvailabilityIssue } from "../utils/checkoutAvailability.utils";
 import { Eye, EyeOff } from "lucide-react";
+
+const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <div className="relative mt-4">
+      <input
+        type={showPassword ? "text" : "password"}
+        id="assembly-pwd-input"
+        className="w-full rounded border border-gray-300 p-2 pr-11 text-black outline-none focus:border-blue-500"
+        placeholder="Contraseña..."
+        data-ignore-confirm="true"
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onConfirm();
+          }
+        }}
+        autoFocus
+      />
+      <button
+        type="button"
+        onClick={() => setShowPassword((current) => !current)}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 hover:text-gray-700"
+        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+        aria-pressed={showPassword}
+      >
+        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+      </button>
+    </div>
+  );
+};
 
 const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -371,9 +404,7 @@ const useConfirmaProductos = () => {
             type: "info",
             message: "Ingresa la contraseña especial",
             showActions: true,
-            children: (
-              <AssemblyPasswordInput onConfirm={handleConfirm} />
-            ),
+            children: <AssemblyPasswordInput onConfirm={handleConfirm} />,
             onConfirm: handleConfirm,
             onClose: () => {
               setDataModal((prev) => ({ ...prev, isOpen: false }));
