@@ -207,51 +207,154 @@ const useConfirmaProductos = () => {
       return;
     }
 
+    const buildPdf = async (includeAssemblyService: boolean) => {
+      try {
+        setLoadingCotizacion(true);
+
+        const name = typeof localStorage !== "undefined" ? localStorage.getItem("name") || "" : "";
+        const lastname = typeof localStorage !== "undefined" ? localStorage.getItem("lastname") || "" : "";
+        const fullName = `${name} ${lastname}`.trim() || undefined;
+
+        let email = "";
+        try {
+          const token = typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+          if (token) {
+            const payloadBase64 = token.split(".")[1];
+            const decodedPayload = atob(payloadBase64);
+            const payload = JSON.parse(decodedPayload);
+            email = payload.email || "";
+          }
+        } catch (e) {
+          console.log("No se pudo decodificar el token");
+        }
+        
+        if (!email) {
+          email = typeof localStorage !== "undefined" ? localStorage.getItem("email") || "" : "";
+        }
+
+        const blob = await pdf(
+          <CotizacionPDF
+            noCotizacion={`#${new Date().getTime()}`}
+            products={products}
+            userName={fullName}
+            userEmail={email || undefined}
+            includeAssemblyService={includeAssemblyService}
+          />,
+        ).toBlob();
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `cotización-${new Date().getTime().toString()}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+
+        setDataModal({
+          isOpen: true,
+          type: "success",
+          message: "Descarga completada",
+          title: "Cotización",
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+      } catch (error) {
+        console.log(error);
+        setDataModal({
+          isOpen: true,
+          type: "error",
+          message:
+            "Ocurrió un error al intentar descargar el archivo, intenta de nuevo",
+          title: "Error",
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+      } finally {
+        setLoadingCotizacion(false);
+      }
+    };
+
     try {
-      setLoadingCotizacion(true);
+      let currentEmail = "";
+      try {
+        const token = typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+        if (token) {
+          const payloadBase64 = token.split(".")[1];
+          const decodedPayload = atob(payloadBase64);
+          const payload = JSON.parse(decodedPayload);
+          currentEmail = payload.email || "";
+        }
+      } catch (e) {
+        console.log("No se pudo decodificar el token para ensamble");
+      }
 
-      const name = typeof localStorage !== "undefined" ? localStorage.getItem("name") || "" : "";
-      const lastname = typeof localStorage !== "undefined" ? localStorage.getItem("lastname") || "" : "";
-      const email = typeof localStorage !== "undefined" ? localStorage.getItem("email") || "" : "";
-      const fullName = `${name} ${lastname}`.trim() || undefined;
+      const authorizedEmail = process.env.NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL;
+      const assemblyPassword = process.env.NEXT_PUBLIC_ASSEMBLY_PASSWORD;
 
-      const blob = await pdf(
-        <CotizacionPDF
-          noCotizacion={`#${new Date().getTime()}`}
-          products={products}
-          userName={fullName}
-          userEmail={email || undefined}
-        />,
-      ).toBlob();
+      if (currentEmail && currentEmail === authorizedEmail) {
+        const productsArr = Array.isArray(products) ? products : [products];
+        const hasComponent = (keywords: string[]) => productsArr.some(p => {
+          const textToSearch = `${p.name || ''} ${p.description || ''} ${JSON.stringify(p.caracteristicas || '')}`.toLowerCase();
+          return keywords.some(k => textToSearch.includes(k));
+        });
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `cotización-${new Date().getTime().toString()}.pdf`;
-      link.click();
-      URL.revokeObjectURL(url);
+        const hasProcesador = hasComponent(["procesador", "cpu", "ryzen", "core i", "intel core"]);
+        const hasMotherboard = hasComponent(["madre", "motherboard", "placa base", "tarjeta madre"]);
+        const hasRAM = hasComponent(["ram", "memoria"]);
+        const hasStorage = hasComponent(["ssd", "disco", "hdd", "estado solido", "nvme"]);
+        const hasCase = hasComponent(["gabinete", "case", "chasis", "torre"]);
+        const hasPSU = hasComponent(["fuente", "psu", "power supply"]);
 
-      setDataModal({
-        isOpen: true,
-        type: "success",
-        message: "Descarga completada",
-        title: "Cotización",
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
-    } catch (error) {
-      console.log(error);
-      setDataModal({
-        isOpen: true,
-        type: "error",
-        message:
-          "Ocurrió un error al intentar descargar el archivo, intenta de nuevo",
-        title: "Error",
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
-    } finally {
-      setLoadingCotizacion(false);
+        if (hasProcesador && hasMotherboard && hasRAM && hasStorage && hasCase && hasPSU) {
+          const handleConfirm = () => {
+            const input = document.getElementById("assembly-pwd-input") as HTMLInputElement;
+            const pwd = input?.value || "";
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+            
+            if (pwd === assemblyPassword) {
+              buildPdf(true);
+            } else {
+              alert("Contraseña incorrecta. Se generará la cotización normal");
+              buildPdf(false);
+            }
+          };
+
+          setDataModal({
+            isOpen: true,
+            title: "Servicio de Ensamble",
+            type: "info",
+            message: "Se detectaron componentes para ensamble. Si deseas incluir la leyenda 'Servicio de ensamble incluido' en el PDF, ingresa la contraseña especial:",
+            showActions: true,
+            children: (
+              <div style={{ marginTop: "15px" }}>
+                <input 
+                  type="password" 
+                  id="assembly-pwd-input" 
+                  className="w-full border border-gray-300 rounded p-2 text-black outline-none focus:border-blue-500" 
+                  placeholder="Contraseña..." 
+                  data-ignore-confirm="true"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleConfirm();
+                    }
+                  }}
+                  autoFocus
+                />
+              </div>
+            ),
+            onConfirm: handleConfirm,
+            onClose: () => {
+              setDataModal((prev) => ({ ...prev, isOpen: false }));
+              buildPdf(false);
+            }
+          });
+          return;
+        }
+      }
+      
+      buildPdf(false);
+    } catch (e) {
+      buildPdf(false);
     }
   };
 
