@@ -56,21 +56,43 @@ function visitQuotePage({ authenticated = true, mode = "cart" } = {}) {
   cy.get('[data-cy="checkout-generate-quote"]', { timeout: 30000 }).should(
     "be.enabled",
   );
+  cy.get("body").then(($body) => {
+    if ($body.text().includes("Network Error")) {
+      cy.contains("button", "Aceptar").click();
+    }
+  });
 }
 
 describe("Persistencia obligatoria de cotizaciones", () => {
   beforeEach(() => {
+    cy.intercept("GET", "**/user/**", {
+      statusCode: 200,
+      body: { ok: true, data: { phone: "5555555555" } },
+    });
     cy.stubCatalogApis();
     cy.stubCartApis();
     cy.stubCheckoutDraftApis();
   });
 
-  it("permite a un invitado guardar el PDF antes de descargarlo", () => {
+  it("impide generar cotizaciones sin iniciar sesión", () => {
+    cy.intercept("POST", "**/cotizaciones").as("saveQuote");
+    visitQuotePage({ authenticated: false, mode: "buy_now" });
+
+    cy.get('[data-cy="checkout-generate-quote"]').click();
+    cy.contains("Sesión requerida").should("be.visible");
+    cy.contains("Inicia sesión para generar y guardar una cotización.").should(
+      "be.visible",
+    );
+    cy.get("@saveQuote.all").should("have.length", 0);
+    cy.contains("button", "Aceptar").click();
+  });
+
+  it("guarda el PDF de un usuario autenticado antes de descargarlo", () => {
     cy.intercept("POST", "**/cotizaciones", {
       statusCode: 201,
       body: { ok: true },
     }).as("saveQuote");
-    visitQuotePage({ authenticated: false, mode: "buy_now" });
+    visitQuotePage({ mode: "buy_now" });
     cy.window().then((win) => {
       cy.stub(win.HTMLAnchorElement.prototype, "click").as("downloadQuote");
     });
@@ -79,12 +101,9 @@ describe("Persistencia obligatoria de cotizaciones", () => {
 
     cy.wait("@saveQuote", { timeout: 30000 }).then(({ request }) => {
       expect(request.headers["idempotency-key"]).to.match(
-        /^COT-\d{13}-[A-Z0-9]{8}$/,
+        /^\d{13}$/,
       );
       expect(request.headers["content-type"]).to.include("multipart/form-data");
-      expect(request.headers["x-quote-guest-id"]).to.match(
-        /^[0-9a-f-]{36}$/i,
-      );
     });
     cy.get("@downloadQuote").should("have.been.calledOnce");
     cy.contains("Descarga completada").should("be.visible");
@@ -140,17 +159,13 @@ describe("Persistencia obligatoria de cotizaciones", () => {
         quota: { limit: 3, remaining: 2, resetAt: new Date().toISOString() },
       },
     }).as("saveBuyNowQuote");
-    visitQuotePage({ authenticated: false, mode: "buy_now" });
+    visitQuotePage({ mode: "buy_now" });
     cy.window().then((win) => {
       cy.stub(win.HTMLAnchorElement.prototype, "click");
     });
 
     cy.get('[data-cy="checkout-generate-quote"]').click();
-    cy.wait("@saveBuyNowQuote", { timeout: 30000 }).then(({ request }) => {
-      expect(request.headers["x-quote-guest-id"]).to.match(
-        /^[0-9a-f-]{36}$/i,
-      );
-    });
+    cy.wait("@saveBuyNowQuote", { timeout: 30000 });
     cy.contains("Descarga completada").should("be.visible");
   });
 
@@ -184,7 +199,7 @@ describe("Persistencia obligatoria de cotizaciones", () => {
             },
       );
     }).as("limitedQuote");
-    visitQuotePage({ authenticated: false, mode: "buy_now" });
+    visitQuotePage({ mode: "buy_now" });
     cy.window().then((win) => {
       cy.stub(win.HTMLAnchorElement.prototype, "click").as("downloadQuote");
     });

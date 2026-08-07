@@ -2,7 +2,6 @@
 
 import { useCallback, useRef, useState } from "react";
 import useService from "../services/useService";
-import { getOrCreateQuoteGuestId } from "../utils/quoteGuestIdentity";
 
 export interface QuoteCheckoutContext {
   mode: "cart" | "buy_now";
@@ -66,10 +65,7 @@ export default function useQuotePersistence() {
       try {
         const response = await requestPost(formData, "/cotizaciones", {
           suppressErrorModal: true,
-          headers: {
-            "Idempotency-Key": quote.quoteNumber,
-            "X-Quote-Guest-Id": getOrCreateQuoteGuestId(),
-          },
+          headers: { "Idempotency-Key": quote.quoteNumber },
         });
         setPendingQuote(null);
         return response.data as QuoteSaveResult;

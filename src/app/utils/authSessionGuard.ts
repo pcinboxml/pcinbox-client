@@ -20,7 +20,6 @@ const AUTH_PUBLIC_ENDPOINTS = [
   "/user/forgotpassword",
   "/user/resetpassword",
   "/auth/",
-  "/cotizaciones",
 ] as const;
 
 export function isAuthPublicEndpoint(endPoint: string): boolean {

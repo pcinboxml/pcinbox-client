@@ -26,6 +26,8 @@ import { getCheckoutLineAvailabilityIssue } from "../utils/checkoutAvailability.
 import useQuotePersistence, {
   PersistedQuoteFile,
 } from "../hooks/useQuotePersistence";
+import { getAuthToken } from "../utils/authStorage";
+import { isJwtExpired } from "../utils/jwt.utils";
 
 const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -333,6 +335,22 @@ const useConfirmaProductos = () => {
       return;
     }
 
+    const authToken = getAuthToken();
+    if (!authToken || isJwtExpired(authToken)) {
+      setDataModal({
+        isOpen: true,
+        type: "info",
+        title: "Sesión requerida",
+        message: "Inicia sesión para generar y guardar una cotización.",
+        showActions: true,
+        confirmLabel: "Aceptar",
+        cancelLabel: "",
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
+      return;
+    }
+
     const buildPdf = async (includeAssemblyService: boolean) => {
       if (generatingQuoteRef.current) return;
 
@@ -372,11 +390,7 @@ const useConfirmaProductos = () => {
               : "";
         }
 
-        const randomSuffix =
-          typeof crypto !== "undefined" && "randomUUID" in crypto
-            ? crypto.randomUUID().slice(0, 8).toUpperCase()
-            : Math.random().toString(36).slice(2, 10).toUpperCase();
-        const quoteNumber = `COT-${Date.now()}-${randomSuffix}`;
+        const quoteNumber = String(new Date().getTime());
         const productsArray = Array.isArray(products) ? products : [products];
         const totalAmount = productsArray.reduce(
           (total, product) =>
