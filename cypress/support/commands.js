@@ -27,7 +27,7 @@ const sel = {
  */
 Cypress.Commands.add("setAuthSession", (session = {}) => {
   const {
-    token = "cypress-mock-token",
+    token,
     idUser = "1",
     email = "e2e@test.pcinbox.com",
     name = "E2E",
@@ -36,7 +36,16 @@ Cypress.Commands.add("setAuthSession", (session = {}) => {
   } = session;
 
   cy.window().then((win) => {
-    win.localStorage.setItem("token", token);
+    const resolvedToken =
+      token ||
+      `header.${win.btoa(
+        JSON.stringify({
+          idUser,
+          email,
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      )}.signature`;
+    win.localStorage.setItem("token", resolvedToken);
     win.localStorage.setItem("idUser", String(idUser));
     win.localStorage.setItem("email", email);
     win.localStorage.setItem("name", name);

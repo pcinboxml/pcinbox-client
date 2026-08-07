@@ -3,7 +3,7 @@
 import { useTheContext } from "../services/globalContext";
 import { useMediaQuery } from "@mui/material";
 import useService from "../services/useService";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import GridConfirmaProductos from "./gridConfirmaProductos";
 import { pdf } from "@react-pdf/renderer";
 import CotizacionPDF from "../components/UI/Cotizacion/Cotizacion";
@@ -23,6 +23,9 @@ import {
   resolveCheckoutProducts,
 } from "../utils/checkoutStorage";
 import { getCheckoutLineAvailabilityIssue } from "../utils/checkoutAvailability.utils";
+import useQuotePersistence, {
+  PersistedQuoteFile,
+} from "../hooks/useQuotePersistence";
 
 const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -72,8 +75,10 @@ const useConfirmaProductos = () => {
 
   const [loadingClearCar, setLoadingClearCar] = useState(false);
   const [loadingRemoveProduct, setLoadingRemoveProduct] = useState(false);
-  const [loadingCotizacion, setLoadingCotizacion] = useState(false);
+  const [isGeneratingQuote, setIsGeneratingQuote] = useState(false);
   const [rowsConfirmProducts, setRowsConfirmProducts] = useState<any[]>([]);
+  const generatingQuoteRef = useRef(false);
+  const { isSaving, saveQuote, clearPendingQuote } = useQuotePersistence();
 
   const activeMode = resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart);
   const isBuyNowFlow = activeMode === "buy_now" && buyNowProduct != null;
@@ -235,41 +240,156 @@ const useConfirmaProductos = () => {
     });
   };
 
+  const downloadQuote = (quote: PersistedQuoteFile) => {
+    const url = URL.createObjectURL(quote.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `cotización-${quote.quoteNumber}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  };
+
+  const showQuoteSaveFailure = (quote: PersistedQuoteFile) => {
+    setDataModal({
+      isOpen: true,
+      type: "error",
+      title: "No se pudo guardar la cotización",
+      message:
+        "La cotización no se descargó. Puedes reintentar guardarla sin generar un PDF nuevo.",
+      confirmLabel: "Reintentar",
+      cancelLabel: "Cerrar",
+      onConfirm: async () => {
+        setDataModal((prev) => ({ ...prev, confirmLoading: true }));
+        await persistAndDownloadQuote(quote);
+      },
+      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+    });
+  };
+
+  const showQuoteLimit = (resetAt?: string) => {
+    clearPendingQuote();
+    const resetDate = resetAt ? new Date(resetAt) : null;
+    const resetLabel =
+      resetDate && !Number.isNaN(resetDate.getTime())
+        ? resetDate.toLocaleString("es-MX", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })
+        : "dentro de las próximas 24 horas";
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: "Límite de cotizaciones alcanzado",
+      message: `Ya generaste 3 cotizaciones para esta misma configuración. Podrás volver a generarla ${resetLabel}. También puedes modificar productos, cantidades o sucursal.`,
+      confirmLabel: "Entendido",
+      cancelLabel: "",
+      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+    });
+  };
+
+  const persistAndDownloadQuote = async (quote: PersistedQuoteFile) => {
+    try {
+      const saved = await saveQuote(quote);
+      if (!saved) return;
+
+      downloadQuote(quote);
+      const remaining = saved.quota?.remaining;
+      setDataModal({
+        isOpen: true,
+        type: "success",
+        message:
+          typeof remaining === "number"
+            ? `Descarga completada. Puedes generar ${remaining} cotización${
+                remaining === 1 ? "" : "es"
+              } más con esta misma configuración durante las próximas 24 horas.`
+            : "Descarga completada",
+        title: "Cotización",
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
+    } catch (error) {
+      const quoteError = error as {
+        response?: {
+          status?: number;
+          data?: { quota?: { resetAt?: string } };
+        };
+      };
+      if (quoteError.response?.status === 429) {
+        showQuoteLimit(quoteError.response.data?.quota?.resetAt);
+        return;
+      }
+      console.error("No se pudo guardar la cotización", error);
+      showQuoteSaveFailure(quote);
+    }
+  };
+
   const handleGenerateCotizacion = async (
     products: ProductI[] | ProductI | null,
   ) => {
-    if (products === null) {
+    if (products === null || generatingQuoteRef.current || isSaving) {
       return;
     }
 
     const buildPdf = async (includeAssemblyService: boolean) => {
-      try {
-        setLoadingCotizacion(true);
+      if (generatingQuoteRef.current) return;
 
-        const name = typeof localStorage !== "undefined" ? localStorage.getItem("name") || "" : "";
-        const lastname = typeof localStorage !== "undefined" ? localStorage.getItem("lastname") || "" : "";
+      generatingQuoteRef.current = true;
+      setIsGeneratingQuote(true);
+      try {
+        const name =
+          typeof localStorage !== "undefined"
+            ? localStorage.getItem("name") || ""
+            : "";
+        const lastname =
+          typeof localStorage !== "undefined"
+            ? localStorage.getItem("lastname") || ""
+            : "";
         const fullName = `${name} ${lastname}`.trim() || undefined;
 
         let email = "";
         try {
-          const token = typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+          const token =
+            typeof localStorage !== "undefined"
+              ? localStorage.getItem("token")
+              : null;
           if (token) {
             const payloadBase64 = token.split(".")[1];
             const decodedPayload = atob(payloadBase64);
             const payload = JSON.parse(decodedPayload);
             email = payload.email || "";
           }
-        } catch (e) {
+        } catch {
           console.log("No se pudo decodificar el token");
         }
-        
+
         if (!email) {
-          email = typeof localStorage !== "undefined" ? localStorage.getItem("email") || "" : "";
+          email =
+            typeof localStorage !== "undefined"
+              ? localStorage.getItem("email") || ""
+              : "";
         }
 
+        const randomSuffix =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID().slice(0, 8).toUpperCase()
+            : Math.random().toString(36).slice(2, 10).toUpperCase();
+        const quoteNumber = `COT-${Date.now()}-${randomSuffix}`;
+        const productsArray = Array.isArray(products) ? products : [products];
+        const totalAmount = productsArray.reduce(
+          (total, product) =>
+            total + Number(product.price ?? 0) * Number(product.quantity ?? 1),
+          0,
+        );
+        const itemCount = productsArray.reduce(
+          (total, product) => total + Number(product.quantity ?? 1),
+          0,
+        );
         const blob = await pdf(
           <CotizacionPDF
-            noCotizacion={`#${new Date().getTime()}`}
+            noCotizacion={`#${quoteNumber}`}
             products={products}
             userName={fullName}
             userEmail={email || undefined}
@@ -277,34 +397,35 @@ const useConfirmaProductos = () => {
           />,
         ).toBlob();
 
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `cotización-${new Date().getTime().toString()}.pdf`;
-        link.click();
-        URL.revokeObjectURL(url);
-
-        setDataModal({
-          isOpen: true,
-          type: "success",
-          message: "Descarga completada",
-          title: "Cotización",
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        await persistAndDownloadQuote({
+          blob,
+          quoteNumber,
+          totalAmount: Math.round((totalAmount + Number.EPSILON) * 100) / 100,
+          itemCount,
+          includeAssemblyService,
+          checkoutContext: {
+            mode: activeMode,
+            lines: productsArray.map((product) => ({
+              productId: String(product.idProduct),
+              quantity: Number(product.quantity ?? 1),
+              storeId: normalizeStoreId(product.storeId),
+            })),
+          },
         });
       } catch (error) {
-        console.log(error);
+        console.error("No se pudo generar la cotización", error);
         setDataModal({
           isOpen: true,
           type: "error",
           message:
-            "Ocurrió un error al intentar descargar el archivo, intenta de nuevo",
+            "Ocurrió un error al intentar generar el archivo, intenta de nuevo",
           title: "Error",
           onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         });
       } finally {
-        setLoadingCotizacion(false);
+        generatingQuoteRef.current = false;
+        setIsGeneratingQuote(false);
       }
     };
 
@@ -318,7 +439,7 @@ const useConfirmaProductos = () => {
           const payload = JSON.parse(decodedPayload);
           currentEmail = payload.email || "";
         }
-      } catch (e) {
+      } catch {
         console.log("No se pudo decodificar el token para ensamble");
       }
 
@@ -385,7 +506,7 @@ const useConfirmaProductos = () => {
       }
       
       buildPdf(false);
-    } catch (e) {
+    } catch {
       buildPdf(false);
     }
   };
@@ -407,7 +528,7 @@ const useConfirmaProductos = () => {
     rowsConfirmProducts,
     columns,
     loadingClearCar,
-    loadingCotizacion,
+    loadingCotizacion: isGeneratingQuote || isSaving,
     isBuyNowFlow,
     handleShowModalVaciarCarrito,
     handleGenerateCotizacion,

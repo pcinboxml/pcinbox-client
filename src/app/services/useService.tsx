@@ -31,6 +31,7 @@ import { isJwtExpired } from "../utils/jwt.utils";
 
 type ApiRequestConfig = {
   suppressErrorModal?: boolean;
+  headers?: Record<string, string>;
 };
 
 function checkoutProductsSignature(products: ProductI[]): string {
@@ -167,6 +168,7 @@ const useService = () => {
         const res = await api.post(endPoint, data, {
           headers: {
             Authorization: `Bearer ${getAuthToken() ?? ""}`,
+            ...options.headers,
           },
           suppressErrorModal: options.suppressErrorModal,
         } as ApiRequestConfig & { headers: Record<string, string> });
