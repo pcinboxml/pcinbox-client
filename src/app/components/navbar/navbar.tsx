@@ -27,8 +27,10 @@ import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
+import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
 
 const Navbar = () => {
+  const cyReady = useCyReady();
   const {
     navRefResponsive,
     navRef,
@@ -121,12 +123,12 @@ const Navbar = () => {
           }
         }
       }
-    } else if (authGoogle == "false") {
+    } else if (authGoogle != "true") {
+      // Login email (authGoogle=false) o sesión legacy sin flag.
       if (localStorage.getItem("token")) {
         const validToken = isTokenExpired(localStorage.getItem("token")!);
 
         setHasToken(validToken == true ? false : true);
-        // setHasToken(true);
       } else {
         setHasToken(false);
       }
@@ -282,7 +284,7 @@ const Navbar = () => {
                     onMouseLeaveSubMenu("1");
                   }}
                 >
-                  <a href="#">
+                  <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
                     {hasToken ? "Mi cuenta" : "Ingresar"}
                     <MdArrowDropDown size={22} color="gray" />
                   </a>
@@ -305,11 +307,16 @@ const Navbar = () => {
                     <div className="list-options-cuenta cursor-default pt-4">
                       {!hasToken ? (
                         <>
-                          <form className="formLogin" onSubmit={onSubmit}>
+                          <form
+                            className="formLogin"
+                            {...cyAttr(cyReady, "login-form")}
+                            onSubmit={onSubmit}
+                          >
                             <div className="form-group">
                               <label htmlFor="navbar-email">Email</label>
                               <input
                                 id="navbar-email"
+                                {...cyAttr(cyReady, "login-email")}
                                 type="email"
                                 placeholder="Email"
                                 value={formData.email}
@@ -330,6 +337,7 @@ const Navbar = () => {
                               <label htmlFor="navbar-password">Contraseña</label>
                               <input
                                 id="navbar-password"
+                                {...cyAttr(cyReady, "login-password")}
                                 type="password"
                                 placeholder="Contraseña"
                                 value={formData.password}
@@ -367,7 +375,11 @@ const Navbar = () => {
                             ) : null}
 
                             <div className="formLogin-divider" />
-                            <a href="/forgotpassword" className="formLogin-forgot">
+                            <a
+                              href="/forgotpassword"
+                              className="formLogin-forgot"
+                              {...cyAttr(cyReady, "login-forgot-password")}
+                            >
                               Olvidé mi contraseña
                             </a>
 
@@ -375,6 +387,7 @@ const Navbar = () => {
                               <button
                                 type="submit"
                                 className="btn-login-primary"
+                                {...cyAttr(cyReady, "login-submit")}
                                 disabled={loadingLogin || loadingLoginGoogle}
                               >
                                 {loadingLogin ? (
@@ -389,6 +402,7 @@ const Navbar = () => {
                               <button
                                 type="button"
                                 className="btn-login-secondary"
+                                {...cyAttr(cyReady, "login-register")}
                                 disabled={loadingLogin || loadingLoginGoogle}
                                 onClick={() => onRouterLink("/register")}
                               >
