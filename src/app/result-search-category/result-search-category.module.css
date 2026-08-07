@@ -40,6 +40,7 @@
   padding: 12px;
   box-sizing: border-box;
   border-radius: 8px;
+  min-width: 0;
 }
 
 .sidebarOpen {
@@ -72,17 +73,55 @@
 
 .marcaList {
   list-style: none;
-  padding: 0;
+  padding: 0 6px 4px 0;
   margin: 0;
+  min-width: 0;
+  max-height: min(360px, calc(100vh - 280px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+.marcaList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.marcaList::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.75);
+  border-radius: 999px;
+}
+
+.marcaList::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.5);
+  border-radius: 999px;
+}
+
+.marcaList li {
+  min-width: 0;
 }
 
 .marcaLabel {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   cursor: pointer;
-  padding: 4px 8px;
-  gap: 4px;
+  padding: 7px 6px;
+  gap: 8px;
+  min-width: 0;
+  line-height: 1.35;
   word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.marcaLabel input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.marcaLabel span {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .mainContent {
@@ -733,14 +772,20 @@
   .sidebar {
     display: block;
     position: sticky;
-    top: 180px;
+    top: 170px;
     align-self: start;
-    max-height: calc(100vh - 150px);
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
+    padding-right: 4px;
+    padding-bottom: 8px;
+  }
+
+  .marcaList {
+    max-height: min(480px, calc(100vh - 300px));
   }
 
   .mainGrid {
-    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
   }
 
   .productsGrid {
@@ -775,18 +820,26 @@
     position: fixed;
     top: 0;
     right: 0;
-    width: min(320px, 85vw);
-    height: 100vh;
+    width: min(340px, 88vw);
+    height: 100dvh;
+    max-height: 100dvh;
     background: white;
     z-index: 10001;
     transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: none;
     border-radius: 0;
     box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
     display: block !important;
-    padding-bottom: 80px;
+    padding: 12px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .marcaList {
+    max-height: min(55dvh, calc(100dvh - 260px));
   }
 
   .sidebar.sidebarOpen {

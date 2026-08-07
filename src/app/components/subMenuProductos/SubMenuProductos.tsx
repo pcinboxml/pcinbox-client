@@ -64,9 +64,15 @@ const SubMenuProductos = ({
         }}
       >
         <div
-          className={`${style.menu1} h-[100%] max-h-[550px] ${forceVisible ? "w-full" : "w-[180px]"}  overflow-y-auto overflow-x-hidden`}
+          className={`${style.menu1} ${forceVisible ? "w-full" : "w-[180px]"}`}
           style={{
             padding: forceVisible ? "10px" : "2px",
+            maxHeight: forceVisible
+              ? "none"
+              : "min(550px, calc(100vh - 160px))",
+            overflowY: forceVisible ? "visible" : "auto",
+            overflowX: "hidden",
+            overscrollBehavior: "contain",
           }}
         >
           <ul>
