@@ -42,6 +42,8 @@ export type CheckoutSummary = {
   shippingTotal: number;
   total: number;
   paymentMethod: CheckoutDraft["paymentMethod"];
+  needsDeliveryConfig?: boolean;
+  message?: string;
 };
 
 export default function useCheckoutDraft() {
@@ -174,6 +176,10 @@ export default function useCheckoutDraft() {
             setSummary(data);
             return data;
           }
+        } catch {
+          // Entrega incompleta / validación: no romper resumen ni overlay de Next.
+          setSummary(null);
+          return null;
         } finally {
           setLoadingSummary(false);
           summaryInFlightRef.current = null;
