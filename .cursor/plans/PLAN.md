@@ -1,7 +1,6 @@
-# Plan: plantilla Resend license-client
+# Plan: vista rectangular igual para licencias
 
-## Objetivo
-Enviar correo de licencia con `template.id = license-client` (variables), no HTML inline.
-
-## Variables
-NAME, ORDER_ID, PRODUCT_NAME, LICENSE_KEY, INSTRUCTIONS
+## Hecho
+- Nuevo `RectangularProductCard` (mismo layout que categorías normales)
+- `SoftwareCategoryContent` rectangular usa ese componente
+- Incluye: nombre, SKU/UPC, rating, características, precio, stock, carrito, comprar, carrusel

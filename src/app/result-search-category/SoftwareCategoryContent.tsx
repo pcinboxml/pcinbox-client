@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Alert, CircularProgress, Rating } from "@mui/material";
+import { Alert, CircularProgress } from "@mui/material";
 import { LayoutGrid, Rows } from "lucide-react";
-import { MdArrowDropDown, MdFilterList, MdShoppingCart } from "react-icons/md";
+import { MdArrowDropDown, MdFilterList } from "react-icons/md";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductI from "../interfaces/products/product.interface";
 import PaginatedProductTypeSection from "../components/pagination/PaginatedProductTypeSection";
 import PaginationSection from "../components/pagination/PaginationSection";
 import { useProductSectionPaginationScroll } from "../components/pagination/usePaginationScroll";
-import ImageWithFallback from "../components/imageWithFallback/ImageWithFallback";
+import RectangularProductCard from "../components/rectangularProductCard/RectangularProductCard";
 import useProveedores from "../services/proveedores/useProveedores";
-import useService from "../services/useService";
 import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
 
@@ -57,7 +56,6 @@ function SoftwareLicenseSection({
   const pathname = usePathname();
   const router = useRouter();
   const { requestGetProveedor } = useProveedores();
-  const { onRouterLink, formatCurrency } = useService();
   const page = Math.max(1, Number(searchParams.get(pageKey)) || 1);
   const [products, setProducts] = useState<ProductI[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
@@ -171,96 +169,13 @@ function SoftwareLicenseSection({
         anchorId={`${sectionAnchorId}-list`}
         listClassName={styles.productsList}
       >
-        {products.map((product) => {
-          const image =
-            (Array.isArray(product.imageUrl) && product.imageUrl[0]) ||
-            (product as any).image_url?.[0] ||
-            "";
-          const averageRating =
-            product.reviews?.length > 0
-              ? product.reviews.reduce(
-                  (sum, review) => sum + Number(review.rating || 0),
-                  0,
-                ) / product.reviews.length
-              : 0;
-
-          return (
-            <div key={product.idProduct} className={styles.productCard}>
-              <div className={styles.productRow}>
-                <div className={styles.productInfo}>
-                  <a
-                    role="button"
-                    className={styles.productName}
-                    onClick={() =>
-                      onRouterLink(`/detailsProduct/${product.idProduct}`)
-                    }
-                  >
-                    {product.name}
-                  </a>
-                  <div className={styles.skuRatingGrid}>
-                    <span style={{ color: "#808080" }}>SKU: {product.sku}</span>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <Rating
-                        name={`software-rating-${product.idProduct}`}
-                        max={5}
-                        readOnly
-                        value={averageRating}
-                        size="small"
-                        sx={{ color: "#BB3D4B" }}
-                      />
-                      <span>({product.reviews?.length || 0})</span>
-                    </div>
-                  </div>
-                  <div className={styles.detailGrid}>
-                    <span style={{ fontSize: 20, fontWeight: "bold" }}>
-                      {formatCurrency(Number(product.price))}
-                    </span>
-                    <span style={{ color: "#6b7280" }}>
-                      {product.stock === 0
-                        ? "Sin stock"
-                        : `${product.stock} pzas.`}
-                    </span>
-                    <div className={styles.addToCartWrapper}>
-                      <button
-                        type="button"
-                        className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
-                        onClick={() =>
-                          onRouterLink(`/detailsProduct/${product.idProduct}`)
-                        }
-                      >
-                        Ver producto
-                        <MdShoppingCart size={18} color="white" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.carouselWrapper}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onRouterLink(`/detailsProduct/${product.idProduct}`)
-                    }
-                    style={{
-                      border: "none",
-                      background: "transparent",
-                      padding: 0,
-                      cursor: "pointer",
-                      width: "100%",
-                    }}
-                  >
-                    <ImageWithFallback
-                      src={image ? `${image}?tr=w-400,q-70,f-auto` : ""}
-                      alt={product.name}
-                      width={220}
-                      height={180}
-                      className={styles.squareProductImg}
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {products.map((product) => (
+          <RectangularProductCard
+            key={product.idProduct}
+            product={product}
+            setProducts={setProducts}
+          />
+        ))}
       </PaginationSection>
     </section>
   );
