@@ -1,6 +1,9 @@
-# Plan: vista rectangular igual para licencias
+# Plan: quitar animaciones hover en botones
 
-## Hecho
-- Nuevo `RectangularProductCard` (mismo layout que categorías normales)
-- `SoftwareCategoryContent` rectangular usa ese componente
-- Incluye: nombre, SKU/UPC, rating, características, precio, stock, carrito, comprar, carrusel
+## Objetivo
+Quitar animaciones al hover de botones en cards de categoría (software / listados).
+
+## Tocados
+- RectangularProductCard (scale/transition)
+- result-search-category.module.css (card lift + btn hover)
+- card.css (shadow al hover imagen) si aplica

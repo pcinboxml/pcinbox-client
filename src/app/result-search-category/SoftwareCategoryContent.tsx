@@ -6,7 +6,7 @@ import { LayoutGrid, Rows } from "lucide-react";
 import { MdArrowDropDown, MdFilterList } from "react-icons/md";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductI from "../interfaces/products/product.interface";
-import PaginatedProductTypeSection from "../components/pagination/PaginatedProductTypeSection";
+import Card from "../components/card/Card";
 import PaginationSection from "../components/pagination/PaginationSection";
 import { useProductSectionPaginationScroll } from "../components/pagination/usePaginationScroll";
 import RectangularProductCard from "../components/rectangularProductCard/RectangularProductCard";
@@ -39,17 +39,151 @@ const blocks: Array<{
   { type: "office", label: "Paquetería Office", pageKey: "officePage" },
 ];
 const PAGE_KEYS = blocks.map((block) => block.pageKey);
+const SQUARE_PAGE_KEY = "softwarePage";
+const SQUARE_PAGE_SIZE = 12;
+
+/** Vista cuadrícula unificada (como el resto de categorías): un solo grid. */
+function SoftwareSquareGrid({
+  filters,
+  onStatusChange,
+}: {
+  filters: SoftwareFilters;
+  onStatusChange: (type: LicenseType, status: SectionStatus) => void;
+}) {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { requestGetProveedor } = useProveedores();
+  const page = Math.max(1, Number(searchParams.get(SQUARE_PAGE_KEY)) || 1);
+  const [products, setProducts] = useState<ProductI[]>([]);
+  const [loading, setLoading] = useState(true);
+  const sectionAnchorId = "software-square-grid";
+
+  useProductSectionPaginationScroll(
+    sectionAnchorId,
+    page,
+    !loading && products.length > 0,
+  );
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+
+    for (const block of blocks) {
+      onStatusChange(block.type, { loading: true, error: "", count: 0 });
+    }
+
+    void Promise.all(
+      blocks.map(async (block) => {
+        const query = new URLSearchParams({
+          type: block.type,
+          page: "1",
+          limit: "100",
+        });
+        if (filters.search) query.set("search", filters.search);
+        if (filters.marcaId) query.set("marcaId", filters.marcaId);
+        if (filters.order) query.set("order", filters.order);
+
+        try {
+          const response = await requestGetProveedor(
+            `/getSoftwareLicenses?${query.toString()}`,
+          );
+          const nextProducts = (response.data?.data ?? []) as ProductI[];
+          const totalRows = Number(
+            response.data?.pagination?.totalRows ?? nextProducts.length,
+          );
+          return {
+            type: block.type,
+            products: nextProducts,
+            count: totalRows,
+            error: "",
+          };
+        } catch {
+          return {
+            type: block.type,
+            products: [] as ProductI[],
+            count: 0,
+            error: `No fue posible cargar ${block.label.toLowerCase()}.`,
+          };
+        }
+      }),
+    )
+      .then((results) => {
+        if (!active) return;
+        const merged: ProductI[] = [];
+        const seen = new Set<string>();
+
+        for (const result of results) {
+          onStatusChange(result.type, {
+            loading: false,
+            error: result.error,
+            count: result.count,
+          });
+          for (const product of result.products) {
+            const key = String(product.idProduct);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            merged.push(product);
+          }
+        }
+
+        setProducts(merged);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters.marcaId, filters.order, filters.search]);
+
+  const totalPages = Math.max(1, Math.ceil(products.length / SQUARE_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageProducts = products.slice(
+    (safePage - 1) * SQUARE_PAGE_SIZE,
+    safePage * SQUARE_PAGE_SIZE,
+  );
+
+  const changePage = (_event: React.ChangeEvent<unknown>, nextPage: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextPage === 1) params.delete(SQUARE_PAGE_KEY);
+    else params.set(SQUARE_PAGE_KEY, String(nextPage));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  if (loading || pageProducts.length === 0) return null;
+
+  return (
+    <section
+      id={sectionAnchorId}
+      className="product-section-anchor"
+      style={{ marginBottom: 32 }}
+    >
+      <PaginationSection
+        count={totalPages}
+        page={safePage}
+        onChange={changePage}
+        anchorId={`${sectionAnchorId}-list`}
+        listClassName={`${styles.productsGrid} ${styles.softwareSquareGrid}`}
+      >
+        {pageProducts.map((product) => (
+          <Card key={product.idProduct} product={product} />
+        ))}
+      </PaginationSection>
+    </section>
+  );
+}
 
 function SoftwareLicenseSection({
   type,
   label,
   pageKey,
   filters,
-  viewMode,
   onStatusChange,
 }: (typeof blocks)[number] & {
   filters: SoftwareFilters;
-  viewMode: "square" | "rectangular";
   onStatusChange: (type: LicenseType, status: SectionStatus) => void;
 }) {
   const searchParams = useSearchParams();
@@ -140,22 +274,6 @@ function SoftwareLicenseSection({
 
   if (loading || error || products.length === 0) return null;
 
-  if (viewMode === "square") {
-    return (
-      <PaginatedProductTypeSection
-        tipo={type}
-        label={label}
-        anchorPrefix="software"
-        products={products}
-        page={pagination.page}
-        totalPages={pagination.totalPages}
-        onPageChange={changePage}
-        sectionMarginBottom={32}
-        showLabel={false}
-      />
-    );
-  }
-
   return (
     <section
       id={sectionAnchorId}
@@ -219,7 +337,10 @@ export default function SoftwareCategoryContent() {
       if (value) params.set(key, value);
       else params.delete(key);
     });
-    if (resetPages) PAGE_KEYS.forEach((key) => params.delete(key));
+    if (resetPages) {
+      PAGE_KEYS.forEach((key) => params.delete(key));
+      params.delete(SQUARE_PAGE_KEY);
+    }
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
@@ -645,15 +766,21 @@ export default function SoftwareCategoryContent() {
             </Alert>
           )}
 
-          {blocks.map((block) => (
-            <SoftwareLicenseSection
-              key={block.type}
-              {...block}
+          {viewMode === "square" ? (
+            <SoftwareSquareGrid
               filters={filters}
-              viewMode={viewMode}
               onStatusChange={handleStatusChange}
             />
-          ))}
+          ) : (
+            blocks.map((block) => (
+              <SoftwareLicenseSection
+                key={block.type}
+                {...block}
+                filters={filters}
+                onStatusChange={handleStatusChange}
+              />
+            ))
+          )}
         </div>
       </div>
     </section>

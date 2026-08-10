@@ -366,6 +366,15 @@
   margin-top: 16px;
 }
 
+/* Cards de software en cuadrícula: llenan la celda (lado a lado). */
+.softwareSquareGrid :global(.mi-card) {
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 100%;
+}
+
 .productSquareCard {
   background-color: var(--card);
   color: var(--card-foreground);

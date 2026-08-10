@@ -176,11 +176,10 @@ export default function RectangularProductCard({
           className={`
             group relative flex h-10 w-10 items-center justify-center
             rounded-[10px] border-none backdrop-blur-sm
-            transition-all duration-200 active:scale-95
             ${
               isFavorite
-                ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)] hover:bg-red-700/85 hover:text-white"
-                : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)] hover:bg-red-800/75 hover:text-white"
+                ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)]"
+                : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)]"
             }
           `}
         >
@@ -202,9 +201,6 @@ export default function RectangularProductCard({
             rounded-[10px] border-none backdrop-blur-sm
             bg-slate-900/55 text-yellow-400
             shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-            transition-all duration-200
-            hover:bg-blue-800/75 hover:text-white
-            active:scale-95
           "
         >
           <Share2 size={18} strokeWidth={1.75} />
