@@ -374,38 +374,48 @@ export default function SoftwareCategoryContent() {
   );
   const showInitialLoading = isLoading && totalProducts === 0;
   const showEmpty = !isLoading && totalProducts === 0 && loadErrors.length === 0;
+  // Sin catálogo: ocultar filtros. Si hay filtros activos y 0 resultados, se mantienen para resetear.
+  const hideFilters = showEmpty && !hasFilters;
 
   return (
     <section className={styles.section} data-testid="software-category">
-      <div className={styles.mobileBottomBar}>
-        <button
-          className={styles.mobileBottomBtn}
-          onClick={() => setSortMenuOpen(true)}
-          data-testid="software-mobile-sort"
-        >
-          <MdArrowDropDown size={24} className={styles.mobileSortIcon} />
-          <span className={styles.mobileSortLabel}>Ordenar</span>
-        </button>
-        <div className={styles.mobileBottomDivider} />
-        <button
-          className={styles.mobileBottomBtn}
-          onClick={() => setSidebarOpen(true)}
-          data-testid="software-mobile-filter"
-        >
-          <MdFilterList size={24} />
-          <span>Filtrar</span>
-        </button>
-      </div>
+      {!hideFilters ? (
+        <div className={styles.mobileBottomBar}>
+          <button
+            className={styles.mobileBottomBtn}
+            onClick={() => setSortMenuOpen(true)}
+            data-testid="software-mobile-sort"
+          >
+            <MdArrowDropDown size={24} className={styles.mobileSortIcon} />
+            <span className={styles.mobileSortLabel}>Ordenar</span>
+          </button>
+          <div className={styles.mobileBottomDivider} />
+          <button
+            className={styles.mobileBottomBtn}
+            onClick={() => setSidebarOpen(true)}
+            data-testid="software-mobile-filter"
+          >
+            <MdFilterList size={24} />
+            <span>Filtrar</span>
+          </button>
+        </div>
+      ) : null}
 
-      <div className={`mt-2 w-full ${styles.mainGrid}`}>
-        <div
-          className={`${styles.sidebarOverlay} ${
-            sidebarOpen ? styles.overlayOpen : ""
-          }`}
-          onClick={() => setSidebarOpen(false)}
-        />
+      <div
+        className={`mt-2 w-full ${styles.mainGrid}${
+          hideFilters ? ` ${styles.mainGridNoSidebar}` : ""
+        }`}
+      >
+        {!hideFilters ? (
+          <div
+            className={`${styles.sidebarOverlay} ${
+              sidebarOpen ? styles.overlayOpen : ""
+            }`}
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
 
-        {sortMenuOpen && (
+        {!hideFilters && sortMenuOpen ? (
           <>
             <div
               className={styles.sidebarOverlay}
@@ -461,8 +471,9 @@ export default function SoftwareCategoryContent() {
               </ul>
             </div>
           </>
-        )}
+        ) : null}
 
+        {!hideFilters ? (
         <aside
           className={`${styles.sidebar} ${
             sidebarOpen ? styles.sidebarOpen : ""
@@ -607,72 +618,76 @@ export default function SoftwareCategoryContent() {
             </ul>
           )}
         </aside>
+        ) : null}
 
         <div className={styles.mainContent}>
           <h3 className={styles.categoryTitle}>SOFTWARE</h3>
 
-          <div className={styles.searchBar}>
-            <input
-              type="text"
-              placeholder="Buscar..."
-              className={styles.searchInput}
-              onChange={(event) => setSearchText(event.currentTarget.value)}
-              value={searchText}
-              data-testid="software-search"
-            />
-            <div className={styles.searchActions}>
-              <div className={styles.viewModeToggle}>
-                <button
-                  type="button"
-                  className={`${styles.toggleBtn} ${
-                    viewMode === "square" ? styles.toggleBtnActive : ""
-                  }`}
-                  onClick={() => {
-                    setViewMode("square");
-                    localStorage.setItem("viewMode", "square");
-                  }}
-                  aria-label="Vista cuadrícula"
-                  data-testid="software-view-square"
-                >
-                  <LayoutGrid size={18} />
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.toggleBtn} ${
-                    viewMode === "rectangular" ? styles.toggleBtnActive : ""
-                  }`}
-                  onClick={() => {
-                    setViewMode("rectangular");
-                    localStorage.setItem("viewMode", "rectangular");
-                  }}
-                  aria-label="Vista lista"
-                  data-testid="software-view-rectangular"
-                >
-                  <Rows size={18} />
-                </button>
-              </div>
+          {!hideFilters ? (
+            <>
+              <div className={styles.searchBar}>
+                <input
+                  type="text"
+                  placeholder="Buscar..."
+                  className={styles.searchInput}
+                  onChange={(event) => setSearchText(event.currentTarget.value)}
+                  value={searchText}
+                  data-testid="software-search"
+                />
+                <div className={styles.searchActions}>
+                  <div className={styles.viewModeToggle}>
+                    <button
+                      type="button"
+                      className={`${styles.toggleBtn} ${
+                        viewMode === "square" ? styles.toggleBtnActive : ""
+                      }`}
+                      onClick={() => {
+                        setViewMode("square");
+                        localStorage.setItem("viewMode", "square");
+                      }}
+                      aria-label="Vista cuadrícula"
+                      data-testid="software-view-square"
+                    >
+                      <LayoutGrid size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.toggleBtn} ${
+                        viewMode === "rectangular" ? styles.toggleBtnActive : ""
+                      }`}
+                      onClick={() => {
+                        setViewMode("rectangular");
+                        localStorage.setItem("viewMode", "rectangular");
+                      }}
+                      aria-label="Vista lista"
+                      data-testid="software-view-rectangular"
+                    >
+                      <Rows size={18} />
+                    </button>
+                  </div>
 
-              <div className={styles.sortWrapper}>
-                <span className={styles.sortLabel}>Ordenar por:</span>
-                <select
-                  className={`form-select ${styles.sortSelect}`}
-                  value={order}
-                  onChange={(event) =>
-                    replaceParams({ order: event.target.value })
-                  }
-                  data-testid="software-order"
-                >
-                  <option value="" disabled>
-                    Selecciona una opción
-                  </option>
-                  <option value="1">Mayor precio</option>
-                  <option value="2">Menor precio</option>
-                </select>
+                  <div className={styles.sortWrapper}>
+                    <span className={styles.sortLabel}>Ordenar por:</span>
+                    <select
+                      className={`form-select ${styles.sortSelect}`}
+                      value={order}
+                      onChange={(event) =>
+                        replaceParams({ order: event.target.value })
+                      }
+                      data-testid="software-order"
+                    >
+                      <option value="" disabled>
+                        Selecciona una opción
+                      </option>
+                      <option value="1">Mayor precio</option>
+                      <option value="2">Menor precio</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-
-          <hr />
+              <hr />
+            </>
+          ) : null}
 
           {showInitialLoading && (
             <div

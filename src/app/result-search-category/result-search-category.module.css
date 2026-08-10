@@ -18,6 +18,10 @@
   min-width: 0;
 }
 
+.mainGridNoSidebar {
+  grid-template-columns: 1fr;
+}
+
 .filterToggle {
   display: flex;
   align-items: center;
@@ -853,6 +857,10 @@
 
   .mainGrid {
     grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  }
+
+  .mainGridNoSidebar {
+    grid-template-columns: 1fr;
   }
 
   .sidebar {

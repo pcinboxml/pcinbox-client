@@ -1,11 +1,12 @@
-# Fix: 404 en `/sales/cancelOrder`
+# Plan: Ocultar filtros Software sin productos
 
-## Causa
-Al reforzar cancelaciones, el server llamaba a pasarela `/orders/cancelOrder`, pero esa ruta **no estaba montada** en `server-pasarela-de-pagos` → 404 upstream reenviado al client.
+## Objetivo
+En categoría SOFTWARE, si no hay productos disponibles, ocultar filtros (sidebar Marcas / barra móvil Filtrar-Ordenar).
 
-## Fix
-1. Montar `app.use("/api/v1/orders", routesOrders)` en pasarela.
-2. Evitar reenviar 404 de pasarela como 404 de sales (usar 502).
+## Archivo
+- `src/app/result-search-category/SoftwareCategoryContent.tsx`
 
-## Acción
-Reiniciar `server-pasarela-de-pagos` (y pcinbox-server si aplica).
+## Pasos
+1. Detectar vacío real: no loading, 0 productos, sin filtros activos.
+2. Ocultar sidebar + mobile filter bar (y search/sort si aplica).
+3. Mantener filtros visibles si hay filtros aplicados y 0 resultados (para poder resetear).
