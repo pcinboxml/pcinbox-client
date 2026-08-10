@@ -16,12 +16,6 @@ import "../principal/principal.css";
 
 type LicenseType = "windows" | "antivirus" | "office";
 type SoftwareFilters = { search: string; marcaId: string; order: string };
-type Pagination = {
-  page: number;
-  pageSize: number;
-  totalRows: number;
-  totalPages: number;
-};
 type Brand = { idMarca: number; name: string };
 type SectionStatus = {
   loading: boolean;
@@ -38,26 +32,118 @@ const blocks: Array<{
   { type: "antivirus", label: "Licencias Antivirus", pageKey: "antivirusPage" },
   { type: "office", label: "Paquetería Office", pageKey: "officePage" },
 ];
-const PAGE_KEYS = blocks.map((block) => block.pageKey);
-const SQUARE_PAGE_KEY = "softwarePage";
-const SQUARE_PAGE_SIZE = 12;
+const LEGACY_PAGE_KEYS = blocks.map((block) => block.pageKey);
+const PAGE_KEY = "softwarePage";
+/** Alineado al tope del server (`MAX_PAGE_SIZE = 50`). */
+const FETCH_PAGE_SIZE = 50;
+const UI_PAGE_SIZE = 12;
 
-/** Vista cuadrícula unificada (como el resto de categorías): un solo grid. */
-function SoftwareSquareGrid({
+function sortSoftwareProducts(
+  products: ProductI[],
+  order: string,
+): ProductI[] {
+  const sorted = [...products];
+  sorted.sort((a, b) => {
+    const priceA = Number(a.price) || 0;
+    const priceB = Number(b.price) || 0;
+    const idA = Number(a.idProduct) || 0;
+    const idB = Number(b.idProduct) || 0;
+
+    if (order === "1") {
+      if (priceB !== priceA) return priceB - priceA;
+      return idB - idA;
+    }
+    if (order === "2") {
+      if (priceA !== priceB) return priceA - priceB;
+      return idB - idA;
+    }
+    // Predeterminado: más recientes primero
+    return idB - idA;
+  });
+  return sorted;
+}
+
+async function fetchAllSoftwareLicensesForType(
+  requestGetProveedor: (url: string) => Promise<any>,
+  type: LicenseType,
+  label: string,
+  filters: SoftwareFilters,
+): Promise<{ type: LicenseType; products: ProductI[]; count: number; error: string }> {
+  try {
+    const all: ProductI[] = [];
+    let page = 1;
+    let totalPages = 1;
+    let totalRows = 0;
+
+    while (page <= totalPages) {
+      const query = new URLSearchParams({
+        type,
+        page: String(page),
+        limit: String(FETCH_PAGE_SIZE),
+      });
+      if (filters.search) query.set("search", filters.search);
+      if (filters.marcaId) query.set("marcaId", filters.marcaId);
+      if (filters.order) query.set("order", filters.order);
+
+      const response = await requestGetProveedor(
+        `/getSoftwareLicenses?${query.toString()}`,
+      );
+      const batch = (response.data?.data ?? []) as ProductI[];
+      const pagination = response.data?.pagination;
+      totalRows = Number(pagination?.totalRows ?? batch.length);
+      totalPages = Number(pagination?.totalPages ?? 0);
+
+      if (totalRows <= 0 || batch.length === 0) break;
+
+      all.push(...batch);
+
+      // Si el server no manda totalPages, avanzar mientras llegue página llena.
+      if (!pagination?.totalPages) {
+        if (batch.length < FETCH_PAGE_SIZE) break;
+        totalPages = page + 1;
+      }
+
+      page += 1;
+      if (page > 40) break;
+    }
+
+    return {
+      type,
+      products: all,
+      count: totalRows || all.length,
+      error: "",
+    };
+  } catch {
+    return {
+      type,
+      products: [],
+      count: 0,
+      error: `No fue posible cargar ${label.toLowerCase()}.`,
+    };
+  }
+}
+
+/**
+ * Listado unificado de Software (square + rectangular).
+ * Aplica search / marca / order como el resto de categorías, sin afectarlas.
+ */
+function SoftwareProductsPanel({
   filters,
+  viewMode,
   onStatusChange,
 }: {
   filters: SoftwareFilters;
+  viewMode: "square" | "rectangular";
   onStatusChange: (type: LicenseType, status: SectionStatus) => void;
 }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
   const { requestGetProveedor } = useProveedores();
-  const page = Math.max(1, Number(searchParams.get(SQUARE_PAGE_KEY)) || 1);
+  const page = Math.max(1, Number(searchParams.get(PAGE_KEY)) || 1);
   const [products, setProducts] = useState<ProductI[]>([]);
   const [loading, setLoading] = useState(true);
-  const sectionAnchorId = "software-square-grid";
+  const sectionAnchorId = "software-products";
 
   useProductSectionPaginationScroll(
     sectionAnchorId,
@@ -74,39 +160,14 @@ function SoftwareSquareGrid({
     }
 
     void Promise.all(
-      blocks.map(async (block) => {
-        const query = new URLSearchParams({
-          type: block.type,
-          page: "1",
-          limit: "100",
-        });
-        if (filters.search) query.set("search", filters.search);
-        if (filters.marcaId) query.set("marcaId", filters.marcaId);
-        if (filters.order) query.set("order", filters.order);
-
-        try {
-          const response = await requestGetProveedor(
-            `/getSoftwareLicenses?${query.toString()}`,
-          );
-          const nextProducts = (response.data?.data ?? []) as ProductI[];
-          const totalRows = Number(
-            response.data?.pagination?.totalRows ?? nextProducts.length,
-          );
-          return {
-            type: block.type,
-            products: nextProducts,
-            count: totalRows,
-            error: "",
-          };
-        } catch {
-          return {
-            type: block.type,
-            products: [] as ProductI[],
-            count: 0,
-            error: `No fue posible cargar ${block.label.toLowerCase()}.`,
-          };
-        }
-      }),
+      blocks.map((block) =>
+        fetchAllSoftwareLicensesForType(
+          requestGetProveedor,
+          block.type,
+          block.label,
+          filters,
+        ),
+      ),
     )
       .then((results) => {
         if (!active) return;
@@ -127,7 +188,7 @@ function SoftwareSquareGrid({
           }
         }
 
-        setProducts(merged);
+        setProducts(sortSoftwareProducts(merged, filters.order));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -139,17 +200,25 @@ function SoftwareSquareGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.marcaId, filters.order, filters.search]);
 
-  const totalPages = Math.max(1, Math.ceil(products.length / SQUARE_PAGE_SIZE));
+  const orderedProducts = useMemo(
+    () => sortSoftwareProducts(products, filters.order),
+    [filters.order, products],
+  );
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(orderedProducts.length / UI_PAGE_SIZE),
+  );
   const safePage = Math.min(page, totalPages);
-  const pageProducts = products.slice(
-    (safePage - 1) * SQUARE_PAGE_SIZE,
-    safePage * SQUARE_PAGE_SIZE,
+  const pageProducts = orderedProducts.slice(
+    (safePage - 1) * UI_PAGE_SIZE,
+    safePage * UI_PAGE_SIZE,
   );
 
   const changePage = (_event: React.ChangeEvent<unknown>, nextPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (nextPage === 1) params.delete(SQUARE_PAGE_KEY);
-    else params.set(SQUARE_PAGE_KEY, String(nextPage));
+    if (nextPage === 1) params.delete(PAGE_KEY);
+    else params.set(PAGE_KEY, String(nextPage));
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
@@ -166,134 +235,23 @@ function SoftwareSquareGrid({
         page={safePage}
         onChange={changePage}
         anchorId={`${sectionAnchorId}-list`}
-        listClassName={`${styles.productsGrid} ${styles.softwareSquareGrid}`}
+        listClassName={
+          viewMode === "square"
+            ? `${styles.productsGrid} ${styles.softwareSquareGrid}`
+            : styles.productsList
+        }
       >
-        {pageProducts.map((product) => (
-          <Card key={product.idProduct} product={product} />
-        ))}
-      </PaginationSection>
-    </section>
-  );
-}
-
-function SoftwareLicenseSection({
-  type,
-  label,
-  pageKey,
-  filters,
-  onStatusChange,
-}: (typeof blocks)[number] & {
-  filters: SoftwareFilters;
-  onStatusChange: (type: LicenseType, status: SectionStatus) => void;
-}) {
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const router = useRouter();
-  const { requestGetProveedor } = useProveedores();
-  const page = Math.max(1, Number(searchParams.get(pageKey)) || 1);
-  const [products, setProducts] = useState<ProductI[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({
-    page,
-    pageSize: 8,
-    totalRows: 0,
-    totalPages: 0,
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const sectionAnchorId = `software-${type}`;
-
-  useProductSectionPaginationScroll(
-    sectionAnchorId,
-    page,
-    !loading && !error && products.length > 0,
-  );
-
-  useEffect(() => {
-    let active = true;
-    const query = new URLSearchParams({
-      type,
-      page: String(page),
-      limit: "8",
-    });
-    if (filters.search) query.set("search", filters.search);
-    if (filters.marcaId) query.set("marcaId", filters.marcaId);
-    if (filters.order) query.set("order", filters.order);
-
-    setLoading(true);
-    setError("");
-    onStatusChange(type, { loading: true, error: "", count: 0 });
-    void requestGetProveedor(`/getSoftwareLicenses?${query.toString()}`)
-      .then((response) => {
-        if (!active) return;
-        const nextProducts = response.data?.data ?? [];
-        const nextPagination =
-          response.data?.pagination ?? {
-            page,
-            pageSize: 8,
-            totalRows: 0,
-            totalPages: 0,
-          };
-        setProducts(nextProducts);
-        setPagination(nextPagination);
-        onStatusChange(type, {
-          loading: false,
-          error: "",
-          count: Number(nextPagination.totalRows || nextProducts.length || 0),
-        });
-      })
-      .catch(() => {
-        if (!active) return;
-        setProducts([]);
-        const message = `No fue posible cargar ${label.toLowerCase()}.`;
-        setError(message);
-        onStatusChange(type, { loading: false, error: message, count: 0 });
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-    // requestGetProveedor / onStatusChange cambian de identidad en cada render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    filters.marcaId,
-    filters.order,
-    filters.search,
-    label,
-    page,
-    type,
-  ]);
-
-  const changePage = (_event: React.ChangeEvent<unknown>, nextPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextPage === 1) params.delete(pageKey);
-    else params.set(pageKey, String(nextPage));
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
-
-  if (loading || error || products.length === 0) return null;
-
-  return (
-    <section
-      id={sectionAnchorId}
-      className="product-section-anchor"
-      style={{ marginBottom: 32 }}
-    >
-      <PaginationSection
-        count={pagination.totalPages}
-        page={pagination.page}
-        onChange={changePage}
-        anchorId={`${sectionAnchorId}-list`}
-        listClassName={styles.productsList}
-      >
-        {products.map((product) => (
-          <RectangularProductCard
-            key={product.idProduct}
-            product={product}
-            setProducts={setProducts}
-          />
-        ))}
+        {pageProducts.map((product) =>
+          viewMode === "square" ? (
+            <Card key={product.idProduct} product={product} />
+          ) : (
+            <RectangularProductCard
+              key={product.idProduct}
+              product={product}
+              setProducts={setProducts}
+            />
+          ),
+        )}
       </PaginationSection>
     </section>
   );
@@ -338,8 +296,8 @@ export default function SoftwareCategoryContent() {
       else params.delete(key);
     });
     if (resetPages) {
-      PAGE_KEYS.forEach((key) => params.delete(key));
-      params.delete(SQUARE_PAGE_KEY);
+      LEGACY_PAGE_KEYS.forEach((key) => params.delete(key));
+      params.delete(PAGE_KEY);
     }
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
@@ -396,7 +354,11 @@ export default function SoftwareCategoryContent() {
     setSectionStatus((previous) => ({ ...previous, [type]: status }));
   };
 
-  const filters = { search: searchParam, marcaId, order };
+  const filters = {
+    search: searchParam.trim().length >= 3 ? searchParam.trim() : "",
+    marcaId,
+    order,
+  };
   const hasFilters = Boolean(searchParam || marcaId || order);
   const isLoading = Object.values(sectionStatus).some((item) => item.loading);
   const loadErrors = Object.values(sectionStatus)
@@ -766,21 +728,11 @@ export default function SoftwareCategoryContent() {
             </Alert>
           )}
 
-          {viewMode === "square" ? (
-            <SoftwareSquareGrid
-              filters={filters}
-              onStatusChange={handleStatusChange}
-            />
-          ) : (
-            blocks.map((block) => (
-              <SoftwareLicenseSection
-                key={block.type}
-                {...block}
-                filters={filters}
-                onStatusChange={handleStatusChange}
-              />
-            ))
-          )}
+          <SoftwareProductsPanel
+            filters={filters}
+            viewMode={viewMode}
+            onStatusChange={handleStatusChange}
+          />
         </div>
       </div>
     </section>
