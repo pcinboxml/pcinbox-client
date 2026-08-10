@@ -1,20 +1,11 @@
-# Plan: Acceso a `/register` sin login
-
-## Objetivo
-Permitir `/register` (y forgotpassword) cuando no hay sesión válida; no bloquear por token expirado/huérfano en localStorage.
+# Fix: 404 en `/sales/cancelOrder`
 
 ## Causa
-`useProtectedRoute` usa `getAuthToken() || hasToken` sin validar expiración. Un token viejo redirige a `/principal`. El navbar marca `hasToken=false` si expiró pero no limpia el storage.
+Al reforzar cancelaciones, el server llamaba a pasarela `/orders/cancelOrder`, pero esa ruta **no estaba montada** en `server-pasarela-de-pagos` → 404 upstream reenviado al client.
 
-## Archivos
-- `src/app/middleware/protectedRoute.tsx`
-- `src/app/components/navbar/navbar.tsx` (limpiar sesión inválida)
-- `src/app/components/navbarMobile/NavbarMobile.tsx` (mismo)
+## Fix
+1. Montar `app.use("/api/v1/orders", routesOrders)` en pasarela.
+2. Evitar reenviar 404 de pasarela como 404 de sales (usar 502).
 
-## Pasos
-1. En el guard: solo “logueado” si hay token no expirado; si expiró → `clearAuthSession` + `setHasToken(false)`.
-2. En navbar/mobile: al detectar token expirado o Google `unauthenticated` con leftovers, limpiar sesión.
-3. No tocar catálogo ni otras categorías.
-
-## Fuera de alcance
-- Cambios en OAuth provider / NextAuth config.
+## Acción
+Reiniciar `server-pasarela-de-pagos` (y pcinbox-server si aplica).

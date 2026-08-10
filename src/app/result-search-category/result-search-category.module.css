@@ -36,11 +36,12 @@
 .sidebar {
   display: none;
   width: 100%;
-  border: 1px solid #e0e0e0;
-  padding: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 18px 16px;
   box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: 12px;
   min-width: 0;
+  background: #fff;
 }
 
 .sidebarOpen {
@@ -52,28 +53,40 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 6px 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
   margin-left: auto;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   background-color: #bb3d4b;
   color: #fff;
-  font-weight: bold;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+  box-shadow: none;
+}
+
+.resetFilterBtn:hover {
+  background-color: #992230;
 }
 
 .sidebarTitle {
   display: block;
   text-align: left;
   color: #bb3d4b;
-  font-weight: bold;
-  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  letter-spacing: 0.01em;
 }
 
 .marcaList {
   list-style: none;
-  padding: 0 6px 4px 0;
+  padding: 0 2px 4px 0;
   margin: 0;
   min-width: 0;
   max-height: min(360px, calc(100vh - 280px));
@@ -102,26 +115,71 @@
   min-width: 0;
 }
 
-.marcaLabel {
-  display: flex;
-  align-items: flex-start;
-  cursor: pointer;
-  padding: 7px 6px;
-  gap: 8px;
-  min-width: 0;
-  line-height: 1.35;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-}
-
-.marcaLabel input {
-  flex: 0 0 auto;
+.marcaList li + li {
   margin-top: 2px;
 }
 
-.marcaLabel span {
+.marcaLabel {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 8px 6px;
+  gap: 10px;
   min-width: 0;
+  line-height: 1.35;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.marcaLabel:hover {
+  background-color: #f9fafb;
+}
+
+.marcaLabel input[type="radio"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #bb3d4b;
+  cursor: pointer;
+}
+
+.marcaName {
   flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  user-select: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.marcaCount {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+  text-align: right;
+}
+
+.marcaLabelDisabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.marcaLabelDisabled:hover {
+  background-color: transparent;
 }
 
 .mainContent {
@@ -794,7 +852,11 @@
   }
 
   .mainGrid {
-    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  }
+
+  .sidebar {
+    padding: 20px 16px;
   }
 
   .productsGrid {

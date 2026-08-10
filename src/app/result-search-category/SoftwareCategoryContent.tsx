@@ -598,17 +598,9 @@ export default function SoftwareCategoryContent() {
                         value={brand.idMarca}
                         checked={Number(marcaId) === Number(brand.idMarca)}
                         onChange={() => {}}
-                        style={{ cursor: "pointer", pointerEvents: "none" }}
+                        style={{ pointerEvents: "none" }}
                       />
-                      <span
-                        style={{
-                          margin: "0 8px",
-                          flex: 1,
-                          userSelect: "none",
-                        }}
-                      >
-                        {brand.name}
-                      </span>
+                      <span className={styles.marcaName}>{brand.name}</span>
                     </label>
                   </li>
                 ))}

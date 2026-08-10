@@ -889,7 +889,6 @@ const SearchCategoryContent = () => {
                               e.preventDefault();
                               setMarca(Number(marca) === m.idMarca ? 0 : m.idMarca);
                             }}
-                            style={{ display: "flex", alignItems: "center", cursor: "pointer", width: "100%", padding: "6px 0" }}
                           >
                             <input
                               type="radio"
@@ -898,10 +897,10 @@ const SearchCategoryContent = () => {
                               value={m.idMarca ?? ""}
                               checked={Number(marca) === m.idMarca}
                               onChange={() => { }}
-                              style={{ cursor: "pointer", pointerEvents: "none" }}
+                              style={{ pointerEvents: "none" }}
                             />
-                            <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{m.name}</span>
-                            <span style={{ margin: "0 4px", userSelect: "none" }}>
+                            <span className={styles.marcaName}>{m.name}</span>
+                            <span className={styles.marcaCount}>
                               {`(${Number(
                                 dataCopy.filter(
                                   (item: any) => item.marcaId == m.idMarca,
@@ -940,13 +939,12 @@ const SearchCategoryContent = () => {
                             <li key={tipoMemoria}>
                               <label
                                 htmlFor={`tipo-memoria-${tipoMemoria.toLowerCase()}`}
-                                className={styles.marcaLabel}
+                                className={`${styles.marcaLabel}${lengthBrand === 0 ? ` ${styles.marcaLabelDisabled}` : ""}`}
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
                                   setProcessorTipoMemoria(processorTipoMemoria === tipoMemoria ? null : tipoMemoria);
                                 }}
-                                style={{ display: "flex", alignItems: "center", cursor: lengthBrand === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthBrand === 0 ? 0.5 : 1 }}
                               >
                                 <input
                                   type="radio"
@@ -956,12 +954,10 @@ const SearchCategoryContent = () => {
                                   disabled={lengthBrand === 0}
                                   value={tipoMemoria === "DDR4" ? 1 : 2}
                                   onChange={() => { }}
-                                  style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
+                                  style={{ pointerEvents: "none" }}
                                 />
-                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
-                                  {tipoMemoria}
-                                </span>
-                                <span style={{ margin: "0 4px", userSelect: "none" }}>
+                                <span className={styles.marcaName}>{tipoMemoria}</span>
+                                <span className={styles.marcaCount}>
                                   {`(${Number(lengthBrand).toLocaleString()})`}
                                 </span>
                               </label>
@@ -999,13 +995,12 @@ const SearchCategoryContent = () => {
                             <li key={brand}>
                               <label
                                 htmlFor={`marca-procesador-madre-${brand.toLowerCase()}`}
-                                className={styles.marcaLabel}
+                                className={`${styles.marcaLabel}${lengthBrand === 0 ? ` ${styles.marcaLabelDisabled}` : ""}`}
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
                                   setProcessorBrand(processorBrand === brand ? null : brand);
                                 }}
-                                style={{ display: "flex", alignItems: "center", cursor: lengthBrand === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthBrand === 0 ? 0.5 : 1 }}
                               >
                                 <input
                                   type="radio"
@@ -1015,10 +1010,10 @@ const SearchCategoryContent = () => {
                                   disabled={lengthBrand === 0}
                                   value={brand === "INTEL" ? 1 : 2}
                                   onChange={() => { }}
-                                  style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
+                                  style={{ pointerEvents: "none" }}
                                 />
-                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{brand}</span>
-                                <span style={{ margin: "0 4px", userSelect: "none" }}>
+                                <span className={styles.marcaName}>{brand}</span>
+                                <span className={styles.marcaCount}>
                                   {`(${Number(lengthBrand).toLocaleString()})`}
                                 </span>
                               </label>
@@ -1060,13 +1055,12 @@ const SearchCategoryContent = () => {
                             <li key={socketProcesador}>
                               <label
                                 htmlFor={`socket-procesador-${socketProcesador.toLowerCase()}`}
-                                className={styles.marcaLabel}
+                                className={`${styles.marcaLabel}${lengthSocketProcesador === 0 ? ` ${styles.marcaLabelDisabled}` : ""}`}
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthSocketProcesador === 0) return;
                                   setProcessorSocketProcesador(processorSocketProcesador === socketProcesador ? null : socketProcesador);
                                 }}
-                                style={{ display: "flex", alignItems: "center", cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthSocketProcesador === 0 ? 0.5 : 1 }}
                               >
                                 <input
                                   type="radio"
@@ -1078,12 +1072,12 @@ const SearchCategoryContent = () => {
                                   disabled={lengthSocketProcesador === 0}
                                   value={socketProcesador === "AM4" ? 1 : 2}
                                   onChange={() => { }}
-                                  style={{ cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
+                                  style={{ pointerEvents: "none" }}
                                 />
-                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
+                                <span className={styles.marcaName}>
                                   {socketProcesador}
                                 </span>
-                                <span style={{ margin: "0 4px", userSelect: "none" }}>
+                                <span className={styles.marcaCount}>
                                   {`(${Number(lengthSocketProcesador).toLocaleString()})`}
                                 </span>
                               </label>
