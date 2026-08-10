@@ -28,6 +28,7 @@ import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
+import { clearAuthSession } from "@/app/utils/authStorage";
 
 const Navbar = () => {
   const cyReady = useCyReady();
@@ -117,18 +118,35 @@ const Navbar = () => {
 
           // validar
           if (isValidToken?.exp < now) {
+            clearAuthSession();
             setHasToken(false);
           } else {
             setHasToken(true);
           }
         }
       }
+    } else if (authGoogle === "true" && status === "unauthenticated") {
+      // Google sin sesión NextAuth: limpiar solo token inválido.
+      // Si no hay token, no tocar authGoogle (puede ser login en curso).
+      const storedToken = localStorage.getItem("token");
+      if (storedToken && isTokenExpired(storedToken)) {
+        clearAuthSession();
+        setHasToken(false);
+      } else if (storedToken) {
+        setHasToken(true);
+      } else {
+        setHasToken(false);
+      }
     } else if (authGoogle != "true") {
       // Login email (authGoogle=false) o sesión legacy sin flag.
-      if (localStorage.getItem("token")) {
-        const validToken = isTokenExpired(localStorage.getItem("token")!);
-
-        setHasToken(validToken == true ? false : true);
+      const storedToken = localStorage.getItem("token");
+      if (storedToken) {
+        if (isTokenExpired(storedToken)) {
+          clearAuthSession();
+          setHasToken(false);
+        } else {
+          setHasToken(true);
+        }
       } else {
         setHasToken(false);
       }

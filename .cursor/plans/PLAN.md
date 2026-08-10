@@ -1,17 +1,20 @@
-# Plan: Filtros categoría Software
+# Plan: Acceso a `/register` sin login
 
 ## Objetivo
-Que búsqueda, marca, orden y paginación de la categoría SOFTWARE funcionen igual que en el resto de categorías, sin tocar el flujo de otras categorías/proveedores.
+Permitir `/register` (y forgotpassword) cuando no hay sesión válida; no bloquear por token expirado/huérfano en localStorage.
+
+## Causa
+`useProtectedRoute` usa `getAuthToken() || hasToken` sin validar expiración. Un token viejo redirige a `/principal`. El navbar marca `hasToken=false` si expiró pero no limpia el storage.
 
 ## Archivos
-- `src/app/result-search-category/SoftwareCategoryContent.tsx` (único path SOFTWARE)
+- `src/app/middleware/protectedRoute.tsx`
+- `src/app/components/navbar/navbar.tsx` (limpiar sesión inválida)
+- `src/app/components/navbarMobile/NavbarMobile.tsx` (mismo)
 
 ## Pasos
-1. Unificar square + rectangular en un solo panel con la misma data filtrada.
-2. Paginar fetch al server (máx. 50) hasta traer todos los productos por tipo.
-3. Merge + sort global (precio / predeterminado) y paginación UI compartida (`softwarePage`).
-4. Al cambiar vista o filtros, resetear página y limpiar keys legacy.
-5. No modificar `SearchCategoryContent` ni APIs de otras categorías.
+1. En el guard: solo “logueado” si hay token no expirado; si expiró → `clearAuthSession` + `setHasToken(false)`.
+2. En navbar/mobile: al detectar token expirado o Google `unauthenticated` con leftovers, limpiar sesión.
+3. No tocar catálogo ni otras categorías.
 
 ## Fuera de alcance
-- Cambios en admin, checkout digital, u otros providers.
+- Cambios en OAuth provider / NextAuth config.
