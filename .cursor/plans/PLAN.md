@@ -1,13 +1,9 @@
-# Plan: Pular modales cotización vs ensamble
+# Plan: Imágenes visibles y uniformes en PDF cotización
 
-## Objetivo
-Que el modal de contraseña especial y los de cupo/éxito/error de cotización no se oculten ni se pisen entre sí.
+## Estado
+Hecho.
 
-## Hecho
-1. Fases: `idle → assembly → generating → result`
-2. En `assembly`, cupo/éxito/error no pueden abrir modal
-3. Cierra ensamble → paint → luego PDF/save → recién entonces resultado
-4. `flowId` invalida respuestas viejas; botón bloqueado en assembly/generating
-
-## Archivos
-- `src/app/confirma-productos/useConfirmaProductos.tsx`
+## Cambios
+- Caja fija 64×64 con fondo/borde (mismo marco para todas)
+- ImageKit `pad_resize` 220×220 + fondo `#F4F4F4` (proporciones distintas → mismo lienzo)
+- Columna Imagen un poco más ancha (15%)
