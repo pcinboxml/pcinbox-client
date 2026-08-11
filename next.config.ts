@@ -64,7 +64,11 @@ const nextConfig: NextConfig = {
       process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
     NEXTAUTH_SECRET:
       process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
-    NEXTAUTH_URL: process.env.NEXT_PUBLIC_NEXTAUTH_URL,
+    // Preferir NEXTAUTH_URL del .env; no pisar con NEXT_PUBLIC_* vacío
+    NEXTAUTH_URL:
+      process.env.NEXTAUTH_URL ||
+      process.env.NEXT_PUBLIC_NEXTAUTH_URL ||
+      "http://localhost:3000",
     NEXT_PUBLIC_KEY_JWT: process.env.NEXT_PUBLIC_KEY_JWT,
     NEXT_PUBLIC_NODE_ENV: process.env.NEXT_PUBLIC_NODE_ENV,
     NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY:

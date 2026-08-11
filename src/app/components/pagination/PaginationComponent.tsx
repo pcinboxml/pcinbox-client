@@ -14,16 +14,7 @@ const PaginationComponent = ({
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     onChange(event, value);
 
-    // Scroll al inicio asegurando un pequeo retraso para el DOM
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      document.documentElement?.scrollTo({ top: 0, behavior: "smooth" });
-      document.body?.scrollTo({ top: 0, behavior: "smooth" });
-      const mainContent = document.querySelector('main');
-      if (mainContent) {
-        mainContent.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 150);
+    import("@/app/utils/scrollUtils").then((mod) => mod.scrollToTopRobust(0));
   };
 
   return (

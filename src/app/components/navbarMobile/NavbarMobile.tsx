@@ -35,8 +35,11 @@ import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
+import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
+import { clearAuthSession } from "@/app/utils/authStorage";
 
 const NavbarResponsive = () => {
+  const cyReady = useCyReady();
   const {
     openSubmenu,
     setOpenSubmenu,
@@ -124,13 +127,36 @@ const NavbarResponsive = () => {
         localStorage.setItem("lastname", "");
         if (isValidToken?.idUser) {
           const now = Math.floor(Date.now() / 1000);
-          setHasToken(isValidToken?.exp < now ? false : true);
+          if (isValidToken?.exp < now) {
+            clearAuthSession();
+            setHasToken(false);
+          } else {
+            setHasToken(true);
+          }
         }
       }
-    } else if (authGoogle === "false") {
-      if (localStorage.getItem("token")) {
-        const validToken = isTokenExpired(localStorage.getItem("token")!);
-        setHasToken(validToken === true ? false : true);
+    } else if (authGoogle === "true" && status === "unauthenticated") {
+      // Google sin sesión NextAuth: limpiar solo token inválido.
+      // Si no hay token, no tocar authGoogle (puede ser login en curso).
+      const storedToken = localStorage.getItem("token");
+      if (storedToken && isTokenExpired(storedToken)) {
+        clearAuthSession();
+        setHasToken(false);
+      } else if (storedToken) {
+        setHasToken(true);
+      } else {
+        setHasToken(false);
+      }
+    } else if (authGoogle !== "true") {
+      // Login email (authGoogle=false) o sesión legacy sin flag.
+      const storedToken = localStorage.getItem("token");
+      if (storedToken) {
+        if (isTokenExpired(storedToken)) {
+          clearAuthSession();
+          setHasToken(false);
+        } else {
+          setHasToken(true);
+        }
       } else {
         setHasToken(false);
       }
@@ -288,7 +314,7 @@ const NavbarResponsive = () => {
                     onMouseLeaveSubMenu("1");
                   }}
                 >
-                  <a href="#">
+                  <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
                     {hasToken ? "Mi cuenta" : "Ingresar"}
                     <MdArrowDropDown size={22} color="gray" />
                   </a>
@@ -311,11 +337,16 @@ const NavbarResponsive = () => {
                     </button>
                     <div className="list-options-cuenta cursor-default pt-4">
                       {!hasToken ? (
-                        <form className="formLogin" onSubmit={onSubmit}>
+                        <form
+                          className="formLogin"
+                          {...cyAttr(cyReady, "login-form")}
+                          onSubmit={onSubmit}
+                        >
                           <div className="form-group">
                             <label htmlFor="navbar-email-mobile">Email</label>
                             <input
                               id="navbar-email-mobile"
+                              {...cyAttr(cyReady, "login-email")}
                               type="email"
                               placeholder="Email"
                               value={formData.email}
@@ -332,6 +363,7 @@ const NavbarResponsive = () => {
                             <label htmlFor="navbar-password-mobile">Contraseña</label>
                             <input
                               id="navbar-password-mobile"
+                              {...cyAttr(cyReady, "login-password")}
                               type="password"
                               placeholder="Contraseña"
                               value={formData.password}
@@ -366,7 +398,11 @@ const NavbarResponsive = () => {
                           )}
 
                           <div className="formLogin-divider" />
-                          <a href="/forgotpassword" className="formLogin-forgot">
+                          <a
+                            href="/forgotpassword"
+                            className="formLogin-forgot"
+                            {...cyAttr(cyReady, "login-forgot-password")}
+                          >
                             Olvidé mi contraseña
                           </a>
 
@@ -374,6 +410,7 @@ const NavbarResponsive = () => {
                             <button
                               type="submit"
                               className="btn-login-primary"
+                              {...cyAttr(cyReady, "login-submit")}
                               disabled={loadingLogin || loadingLoginGoogle}
                             >
                               {loadingLogin ? (
@@ -388,6 +425,7 @@ const NavbarResponsive = () => {
                             <button
                               type="button"
                               className="btn-login-secondary"
+                              {...cyAttr(cyReady, "login-register")}
                               disabled={loadingLogin || loadingLoginGoogle}
                               onClick={() => onRouterLink("/register")}
                             >

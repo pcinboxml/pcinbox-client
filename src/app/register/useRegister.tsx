@@ -120,7 +120,7 @@ const useRegister = () => {
         {
           name: formData.name,
           lastname: formData.lastname,
-          email: formData.email,
+          email: formData.email.trim().toLowerCase(),
           phone: `${formData.lada} ${formData.phone}`,
           password: formData.password,
         },
@@ -128,33 +128,35 @@ const useRegister = () => {
       );
       setLoadingRegister(false);
 
-      if (res.status == 200) {
-        setFormData({
-          name: "",
-          confirmPassword: "",
-          email: "",
-          lastname: "",
-          password: "",
-          lada: "+52",
-          phone: "",
-        });
+      if (res.status == 200 && res.data?.needsEmailVerification !== false) {
+        const email = formData.email.trim().toLowerCase();
+        const verifyPath = `/register/verify-email?email=${encodeURIComponent(email)}`;
+        sessionStorage.setItem("registerPendingEmail", email);
+
+        const goToVerifyEmail = () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          onRouterLink(verifyPath);
+        };
+
         setDataModal({
           isOpen: true,
-          message: "Cuenta creada correctamente",
-          title: "Satisfactorio",
+          message:
+            res.data?.message ||
+            `Enviamos un código de verificación a ${email}. Ingrésalo para crear tu cuenta.`,
+          title: "Verifica tu correo",
           type: "success",
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-            onRouterLink("/principal");
-          },
+          // X, Cancelar o click fuera: mismo destino que Continuar
+          onClose: goToVerifyEmail,
+          onConfirm: goToVerifyEmail,
         });
       }
     } catch (error: any) {
       setLoadingRegister(false);
       setDataModal({
         isOpen: true,
-        message: error.response.data.message,
+        message:
+          error?.response?.data?.message ||
+          "No se pudo iniciar el registro. Intenta de nuevo.",
         title: "Error",
         type: "error",
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),

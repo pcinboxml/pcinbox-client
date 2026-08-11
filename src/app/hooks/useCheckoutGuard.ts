@@ -20,6 +20,13 @@ import {
 } from "../utils/checkoutStorage";
 import { isSessionExpiredHandled } from "../utils/authSessionGuard";
 import { evaluateDeliveryReconfigState } from "./useDeliveryReconfiguration";
+import { buildReconfigWarningSignature } from "../utils/deliveryReconfig.utils";
+
+function normalizePath(path: string | null | undefined): string {
+  if (!path) return "";
+  if (path.length > 1 && path.endsWith("/")) return path.slice(0, -1);
+  return path;
+}
 
 export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
   const router = useRouter();
@@ -28,107 +35,157 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
   const { setDataModal, hasToken } = useTheContext();
   const { getDraft } = useCheckoutDraft();
   const { checkoutMode } = useStorage();
+
   const warnedSignatureRef = useRef<string | null>(null);
-  const productsKeyRef = useRef<string>("");
+  const lastRunKeyRef = useRef<string>("");
+
+  const getDraftRef = useRef(getDraft);
+  const onRouterLinkRef = useRef(onRouterLink);
+  const setDataModalRef = useRef(setDataModal);
+  const productsToShowRef = useRef(productsToShow);
+  getDraftRef.current = getDraft;
+  onRouterLinkRef.current = onRouterLink;
+  setDataModalRef.current = setDataModal;
+  productsToShowRef.current = productsToShow;
 
   const productsKey =
     productsToShow
       ?.map(
         (p) =>
-          `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
+          `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.providerId ?? ""}`,
       )
       .join("|") ?? "";
 
   useEffect(() => {
-    let cancelled = false;
+    const currentPath = normalizePath(pathname);
+    const runKey = `${requiredStep}|${currentPath}|${productsKey}|${checkoutMode}|${hasToken ? 1 : 0}`;
 
-    const enforceGuard = async () => {
-      let step = getCheckoutStep();
-      let draft = null;
-
-      if (hasToken && hasAuthToken() && !isSessionExpiredHandled()) {
-        try {
-          draft = await getDraft();
-          if (typeof draft?.checkoutStep === "number" && step == null) {
-            step = draft.checkoutStep as CheckoutStep;
-            setCheckoutStep(step);
-          }
-        } catch {
-          draft = null;
-        }
-      }
-
-      if (cancelled) return;
-
-      const resolvedStep = step ?? CheckoutStep.CONFIRMAR_PRODUCTOS;
-
-      if (resolvedStep < requiredStep) {
-        router.replace(checkoutRoutes[resolvedStep]);
-        return;
-      }
-
-      if (pathname !== checkoutRoutes[requiredStep]) {
-        router.replace(checkoutRoutes[requiredStep]);
-        return;
-      }
-
-      if (
-        !productsToShow?.length ||
-        getCheckoutMode() !== "cart" ||
-        checkoutMode !== "cart"
-      ) {
-        return;
-      }
-
-      if (requiredStep === CheckoutStep.OPCIONES_ENTREGA) {
-        return;
-      }
-
-      if (cancelled) return;
-
-      const reconfig = evaluateDeliveryReconfigState(productsToShow, {
-        draft,
-        checkoutStep: resolvedStep,
-        checkoutMode,
-      });
-
-      if (!reconfig.needsWarning) {
-        warnedSignatureRef.current = null;
-        return;
-      }
-
-      const signature = reconfig.unconfiguredKeys.join("|");
-      if (warnedSignatureRef.current === signature) {
-        return;
-      }
-      warnedSignatureRef.current = signature;
-
-      setDataModal({
-        isOpen: true,
-        type: "info",
-        title: "Configuración de entrega requerida",
-        message: reconfig.isPastDeliveryStep
-          ? "Agregaste productos de otro proveedor o sucursal sin opción de entrega configurada. Debes configurar la entrega antes de continuar."
-          : "Tu carrito incluye productos de otro proveedor o sucursal. Configura la opción de entrega antes de continuar.",
-        showActions: true,
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          if (productsToShow?.length) {
-            writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
-          }
-          setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
-          onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
-        },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-      });
-    };
-
-    if (productsKeyRef.current === productsKey && warnedSignatureRef.current) {
+    if (lastRunKeyRef.current === runKey) {
       return;
     }
-    productsKeyRef.current = productsKey;
+
+    let cancelled = false;
+
+    const goTo = (target: string) => {
+      const normalizedTarget = normalizePath(target);
+      if (!normalizedTarget || currentPath === normalizedTarget) {
+        lastRunKeyRef.current = runKey;
+        return false;
+      }
+      lastRunKeyRef.current = runKey;
+      try {
+        router.replace(normalizedTarget);
+      } catch {
+        // evita crash si el router no está listo
+      }
+      return true;
+    };
+
+    const enforceGuard = async () => {
+      try {
+        let step = getCheckoutStep();
+        let draft = null;
+
+        if (hasToken && hasAuthToken() && !isSessionExpiredHandled()) {
+          try {
+            draft = await getDraftRef.current();
+            if (typeof draft?.checkoutStep === "number" && step == null) {
+              step = draft.checkoutStep as CheckoutStep;
+              setCheckoutStep(step);
+            }
+          } catch {
+            draft = null;
+          }
+        }
+
+        if (cancelled) return;
+
+        const resolvedStep = step ?? CheckoutStep.CONFIRMAR_PRODUCTOS;
+
+        // Paso guardado más atrás que la ruta actual → regresar.
+        if (resolvedStep < requiredStep) {
+          goTo(checkoutRoutes[resolvedStep]);
+          return;
+        }
+
+        // Asegurar que la URL coincida con el step requerido.
+        if (currentPath !== normalizePath(checkoutRoutes[requiredStep])) {
+          goTo(checkoutRoutes[requiredStep]);
+          return;
+        }
+
+        lastRunKeyRef.current = runKey;
+
+        const products = productsToShowRef.current;
+        if (
+          !products?.length ||
+          getCheckoutMode() !== "cart" ||
+          checkoutMode !== "cart"
+        ) {
+          return;
+        }
+
+        // En opciones-entrega el usuario configura; no interrumpir con modal.
+        // En confirma-productos la página ya valida al continuar.
+        if (
+          requiredStep === CheckoutStep.OPCIONES_ENTREGA ||
+          requiredStep === CheckoutStep.CONFIRMAR_PRODUCTOS
+        ) {
+          return;
+        }
+
+        if (cancelled) return;
+
+        // Forma de pago / resumen: avisar si hay CUALQUIER bloque nuevo
+        // (hardware u otro proveedor/sucursal) sin entrega configurada.
+        const reconfig = evaluateDeliveryReconfigState(products, {
+          draft,
+          checkoutStep: resolvedStep,
+          checkoutMode,
+        });
+
+        if (!reconfig.needsWarning) {
+          warnedSignatureRef.current = null;
+          return;
+        }
+
+        const signature = buildReconfigWarningSignature(reconfig);
+        if (warnedSignatureRef.current === signature) {
+          return;
+        }
+        warnedSignatureRef.current = signature;
+
+        setDataModalRef.current({
+          isOpen: true,
+          type: "info",
+          title: "Configuración de entrega requerida",
+          message:
+            reconfig.shippingWarningMessage ||
+            "Agregaste productos de otro proveedor o sucursal sin opción de entrega. Configura la entrega de esos productos antes de continuar.",
+          showActions: true,
+          onConfirm: () => {
+            setDataModalRef.current((prev) => ({ ...prev, isOpen: false }));
+            try {
+              if (products?.length) {
+                writeCheckoutSnapshot(toCheckoutSnapshot(products));
+              }
+              setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
+              onRouterLinkRef.current(
+                checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA],
+              );
+            } catch {
+              // no-op
+            }
+          },
+          onClose: () => {
+            setDataModalRef.current((prev) => ({ ...prev, isOpen: false }));
+          },
+        });
+      } catch {
+        // Nunca tumbar el checkout por un fallo del guard.
+        lastRunKeyRef.current = runKey;
+      }
+    };
 
     void enforceGuard();
 
@@ -140,9 +197,6 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
     pathname,
     router,
     productsKey,
-    onRouterLink,
-    setDataModal,
-    getDraft,
     checkoutMode,
     hasToken,
   ]);

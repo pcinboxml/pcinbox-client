@@ -3,6 +3,7 @@
 import {
   MdClose,
   MdDirectionsCar,
+  MdEmail,
   MdLocationOn,
   MdStore,
 } from "react-icons/md";
@@ -33,6 +34,12 @@ import {
   isPaqueteExpressAvailableForGroup,
 } from "../utils/techsmartGabineteShipping";
 import { TECHSMART_PROVIDER_ID } from "../utils/checkoutProviders";
+import {
+  DIGITAL_SHIPPING_METHOD,
+  groupHasDigitalLicense,
+  isDigitalOnlyGroup,
+  maskEmail,
+} from "../utils/digitalLicense";
 import style from "./opciones-entrega.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -42,6 +49,7 @@ const OpcionesEntrega = () => {
   const [pesoPaqueteExpress, setPesoPaqueteExpress] = useState<any[]>([]);
   const [showContent, setShowContent] = useState<boolean>(false);
   const [isAtBottom, setIsAtBottom] = useState(false);
+  const [accountEmailMasked, setAccountEmailMasked] = useState("");
   const bottomSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,6 +63,10 @@ const OpcionesEntrega = () => {
       observer.observe(bottomSentinelRef.current);
     }
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    setAccountEmailMasked(maskEmail(localStorage.getItem("email")));
   }, []);
 
   const {
@@ -279,6 +291,31 @@ const OpcionesEntrega = () => {
     }
   }, [productsToShow]);
 
+  // Licencias digitales: forzar método "digital" (sin envío físico).
+  useEffect(() => {
+    if (!groupedProducts?.length) return;
+
+    setOptionEnvio((prev) => {
+      let changed = false;
+      const next = { ...prev };
+
+      for (const group of groupedProducts) {
+        const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+        if (isDigitalOnlyGroup(group.products)) {
+          if (next[groupKey] !== DIGITAL_SHIPPING_METHOD) {
+            next[groupKey] = DIGITAL_SHIPPING_METHOD;
+            changed = true;
+          }
+        } else if (next[groupKey] === DIGITAL_SHIPPING_METHOD) {
+          next[groupKey] = "";
+          changed = true;
+        }
+      }
+
+      return changed ? next : prev;
+    });
+  }, [groupedProducts, setOptionEnvio]);
+
   useEffect(() => {
     if (!hasToken) {
       return;
@@ -394,6 +431,9 @@ const OpcionesEntrega = () => {
               const showTechSmartGabineteNotice =
                 Number(group.providerId) === TECHSMART_PROVIDER_ID &&
                 techSmartGabineteCount > 0;
+              const digitalOnly = isDigitalOnlyGroup(group.products);
+              const mixedWithLicense =
+                !digitalOnly && groupHasDigitalLicense(group.products);
 
               const groupTotal = group.products.reduce((sum: number, p: any) => sum + (Number(p.price) * (p.quantity || 1)), 0);
 
@@ -450,6 +490,61 @@ const OpcionesEntrega = () => {
                       </div>
 
                       <div className="opcion-de-envio p-3">
+                        {digitalOnly ? (
+                          <div className="flex flex-col gap-3">
+                            <div className="flex items-start">
+                              <input
+                                type="radio"
+                                name={`envio-${groupKey}`}
+                                id={`digital-${groupKey}`}
+                                value={DIGITAL_SHIPPING_METHOD}
+                                style={{ marginRight: "10px", marginTop: "4px" }}
+                                checked={
+                                  optionEnvio[groupKey] ===
+                                  DIGITAL_SHIPPING_METHOD
+                                }
+                                onChange={(event) =>
+                                  handleOnChangeOptionEnvio(event, groupKey)
+                                }
+                              />
+                              <MdEmail size={26} color="#BB3D4B" />
+                              <label
+                                className="form-check-label"
+                                htmlFor={`digital-${groupKey}`}
+                              >
+                                <span
+                                  className="text-[#666666] text-sm mx-2"
+                                  style={{ fontWeight: "bold" }}
+                                >
+                                  Entrega digital
+                                </span>
+                              </label>
+                            </div>
+                            <Alert severity="info">
+                              Esta compra es de licencia(s) digital(es). No
+                              requiere envío físico. Cuando tu pago esté
+                              confirmado, el equipo PCInbox enviará la
+                              información de activación al correo{" "}
+                              <strong>
+                                {accountEmailMasked || "tu***@***.com"}
+                              </strong>
+                              .
+                            </Alert>
+                          </div>
+                        ) : null}
+
+                        {mixedWithLicense ? (
+                          <Alert severity="info" className="mb-3">
+                            Este grupo incluye licencia(s) digital(es). El
+                            hardware se entrega por la opción que elijas abajo;
+                            la información de la(s) licencia(s) la enviará el
+                            equipo PCInbox por correo cuando el pago esté
+                            confirmado.
+                          </Alert>
+                        ) : null}
+
+                        {!digitalOnly ? (
+                        <>
                         <div className="flex">
                           <input
                             type="radio"
@@ -967,12 +1062,15 @@ const OpcionesEntrega = () => {
                           </>
                         )
                         }
+                        </>
+                        ) : null}
 
                         <hr />
                       </div>
                     </div>
                   </div>
 
+                  {!digitalOnly ? (
                   <div className="w-full flex justify-end my-4">
                     <button
                       onClick={() => {
@@ -983,9 +1081,12 @@ const OpcionesEntrega = () => {
                       Agregar domicilio
                     </button>
                   </div>
+                  ) : null}
 
-                  {optionEnvio[groupKey] !== "sucursal" &&
+                  {!digitalOnly &&
+                    optionEnvio[groupKey] !== "sucursal" &&
                     optionEnvio[groupKey] !== "sucursalExt" &&
+                    optionEnvio[groupKey] !== DIGITAL_SHIPPING_METHOD &&
                     dataUserAddress &&
                     dataUserAddress.length > 0 &&
                     dataUserAddress.map((selectedAddress) => {
