@@ -65,6 +65,8 @@ const Card = ({ product }: { product: ProductI }) => {
           showThumbs={false}
           showStatus={false}
           showArrows={true}
+          swipeable={false}
+          emulateTouch={false}
           onClickItem={() => {
             onRouterLink(`/detailsProduct/${product.idProduct}`);
           }}
@@ -79,6 +81,7 @@ const Card = ({ product }: { product: ProductI }) => {
                     className="card-product-img"
                     sizes="(max-width: 768px) 100vw, 50vw"
                     priority={i === 0}
+                    draggable={false}
                   />
                   {/* <ImgWithFallback
                     src={img}

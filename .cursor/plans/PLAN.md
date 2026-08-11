@@ -1,13 +1,18 @@
-# Plan: Auto-login tras verificar email de registro
+# Plan: Reducir tamaño carruseles marcas/plataformas (móvil/tablet)
 
 ## Objetivo
-Al confirmar el código OTP correctamente, crear la cuenta e iniciar sesión automáticamente.
+Que los carruseles de marcas y plataformas de videojuegos se vean más compactos en móvil y tablet, sin romper desktop.
 
-## Archivos
-- `pcinbox-server` — `confirmRegisterVerificationCode` / `ConfirmRegister`
-- `pcinbox-client` — `VerifyRegisterEmailContent.tsx` (+ auth session)
+## Archivos a tocar
+- `src/app/components/carouselMarcas/*`
+- `src/app/components/carouselPlataformas/*`
+- CSS/módulo del carousel principal si define alturas compartidas
 
 ## Pasos
-1. Tras `users.create`, firmar JWT y devolver token + datos de usuario (como login).
-2. En client: `setAuthSession` + `setHasToken(true)` y redirigir a `/principal`.
-3. No tocar Google login.
+1. Revisar tamaños actuales (altura del track, max-width/height de logos).
+2. Bajar escala en breakpoints móvil/tablet.
+3. Verificar que el banner central no se vea afectado.
+
+## Fuera de alcance
+- Cambiar contenido/orden de logos.
+- Rediseñar el banner principal.

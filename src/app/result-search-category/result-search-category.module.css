@@ -485,6 +485,7 @@
   overflow: hidden;
   border-radius: 6px;
   background: transparent;
+  touch-action: pan-y;
 }
 
 .squareCarouselWrapper>* {

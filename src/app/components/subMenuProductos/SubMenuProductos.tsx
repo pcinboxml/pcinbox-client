@@ -72,7 +72,10 @@ const SubMenuProductos = ({
               : "min(550px, calc(100vh - 160px))",
             overflowY: forceVisible ? "visible" : "auto",
             overflowX: "hidden",
-            overscrollBehavior: "contain",
+            // Permitir encadenar el wheel al #scroll-container cuando el menú
+            // no puede (o ya no puede) desplazarse internamente.
+            overscrollBehavior: "auto",
+            touchAction: "pan-y",
           }}
         >
           <ul>

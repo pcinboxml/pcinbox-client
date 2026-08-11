@@ -97,6 +97,7 @@ const ProductImageCarousel = ({
               className={imageClassName}
               sizes={imageSizes}
               priority={index === 0}
+              draggable={false}
             />
           </div>
         ))
@@ -110,6 +111,7 @@ const ProductImageCarousel = ({
                 height={imageHeight}
                 className={imageClassName}
                 sizes={imageSizes}
+                draggable={false}
               />
             </div>
           ),
@@ -122,6 +124,11 @@ const ProductImageCarousel = ({
         showThumbs={false}
         showStatus={false}
         showArrows={hasMultiple}
+        // Sin swipe: react-easy-swipe hace preventDefault en touch/mouse move
+        // y bloquea el scroll de #scroll-container al iniciar el gesto en la imagen.
+        // Las flechas e indicadores siguen disponibles para cambiar de foto.
+        swipeable={false}
+        emulateTouch={false}
         renderArrowPrev={renderArrowPrev}
         renderArrowNext={renderArrowNext}
         onClickItem={onNavigate}
