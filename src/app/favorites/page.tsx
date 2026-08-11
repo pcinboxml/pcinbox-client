@@ -152,9 +152,10 @@ const Favorites = () => {
       return;
     }
     if (prevPageRef.current !== page) {
-      if (titleRef.current) {
-        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      import("@/app/utils/scrollUtils").then((mod) => {
+        if (mod.isScrollRestoring()) return;
+        titleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
     prevPageRef.current = page;
   }, [page]);

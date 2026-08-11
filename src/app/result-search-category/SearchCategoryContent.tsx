@@ -331,8 +331,14 @@ const SearchCategoryContent = () => {
       return;
     }
     if (prevPageRef.current !== page) {
-      if (!isFilterChangeRef.current && titleRef.current) {
-        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!isFilterChangeRef.current) {
+        import("../utils/scrollUtils").then((mod) => {
+          if (mod.isScrollRestoring()) return;
+          titleRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        });
       }
       isFilterChangeRef.current = false;
     }

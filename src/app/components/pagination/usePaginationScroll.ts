@@ -9,7 +9,7 @@ import {
 
 /**
  * Scroll abrupto al ancla cuando cambia la página y el contenido ya está listo.
- * No hace scroll en la carga inicial (restaura posición vía useListViewRestore).
+ * No hace scroll en la carga inicial (la posición la restaura useScrollRestoration).
  */
 export function usePaginationScroll(
   anchorId: string,
@@ -23,7 +23,10 @@ export function usePaginationScroll(
     if (!ready) return;
 
     if (prevPageRef.current !== null && prevPageRef.current !== page) {
-      scrollToPaginationAnchor(anchorId, scrollOffset);
+      import("@/app/utils/scrollUtils").then((mod) => {
+        if (mod.isScrollRestoring()) return;
+        scrollToPaginationAnchor(anchorId, scrollOffset);
+      });
     }
 
     prevPageRef.current = page;

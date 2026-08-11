@@ -1,20 +1,20 @@
-# Plan: Respetar scroll por page (recarga + navegación)
+# Plan: Reforzar scroll por page (sin pelearse con resets locales)
 
 ## Objetivo
-Que cada page conserve su posición de scroll al recargar y al navegar entre páginas (ir y volver), sin saltos raros ni “fondo” por valores inválidos.
+Que cada page respete su scroll al navegar/recargar. Evitar que resets locales (`scrollToTopRobust`, `scrollIntoView`) o herencia del contenedor dejen el scroll “donde no debería”.
 
-## Contrato UX
-- Si la page ya tenía scroll guardado → restaurarlo al volver o recargar
-- Si es la primera visita (sin guardado) → arriba
-- Clave por ruta **incluyendo query** (`/result-search-category?categoryId=…`)
-- Si lo guardado ya no es alcanzable → arriba (nunca forzar fondo)
+## Problema probable
+1. Varias pages fuerzan scroll al montar/cambiar page.
+2. Restauración global y resets locales se pisan.
+3. `#scroll-container` hereda scroll entre rutas si la restauración falla o llega tarde.
+
+## Enfoque
+1. API central en `scrollUtils` (gate + routeKey por identidad) ✅
+2. Restore con hold/reassert ✅
+3. Quitar scroll forzado de `PaginationComponent` y canal `useListViewRestore` ✅
+4. Gate en `scrollIntoView` / `scrollToTopRobust` locales ✅
 
 ## Archivos
+- `src/app/utils/scrollUtils.ts`
 - `src/app/services/useScrollRestauration.tsx`
-- Verificar que `wrapper` esté bajo `Suspense` (por `useSearchParams`)
-
-## Pasos
-1. Clave de storage = pathname + search ✅
-2. Restaurar siempre que haya valor válido (recarga + volver a la page) ✅
-3. Guardar al salir, al scrollear y en pagehide ✅
-4. Si no alcanza lo guardado → arriba (nunca forzar fondo) ✅
+- Call sites agresivos en category/marca/favorites/historial/review/pagination

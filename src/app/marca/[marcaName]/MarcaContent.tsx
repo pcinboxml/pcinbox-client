@@ -330,7 +330,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     }
     if (prevPageRef.current !== page) {
       if (!isFilterChangeRef.current && titleRef.current) {
-        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+        import("../../utils/scrollUtils").then((mod) => {
+          if (mod.isScrollRestoring()) return;
+          titleRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        });
       }
       isFilterChangeRef.current = false;
     }

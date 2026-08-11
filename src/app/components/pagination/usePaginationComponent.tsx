@@ -14,7 +14,10 @@ const usePaginationComponent = () => {
       isInitialMount.current = false;
       return;
     }
-    import("@/app/utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
+    import("@/app/utils/scrollUtils").then((mod) => {
+      if (mod.isScrollRestoring()) return;
+      mod.scrollToTopRobust(0);
+    });
   }, [page]);
 
   const handleChangePage = (
