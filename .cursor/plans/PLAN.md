@@ -1,16 +1,20 @@
-# Plan: Redirigir a verify-email al cerrar modal post-envío de código
+# Plan: Respetar scroll por page (recarga + navegación)
 
 ## Objetivo
-Tras enviar el código de verificación en registro, si el usuario cierra el modal (Cancelar, X o click fuera), igual redirigir a `/register/verify-email`.
+Que cada page conserve su posición de scroll al recargar y al navegar entre páginas (ir y volver), sin saltos raros ni “fondo” por valores inválidos.
 
-## Archivos a tocar
-- Flujo de `/register` (modal de confirmación / éxito de envío)
-- Posible hook `useRegister` o componente del modal
+## Contrato UX
+- Si la page ya tenía scroll guardado → restaurarlo al volver o recargar
+- Si es la primera visita (sin guardado) → arriba
+- Clave por ruta **incluyendo query** (`/result-search-category?categoryId=…`)
+- Si lo guardado ya no es alcanzable → arriba (nunca forzar fondo)
+
+## Archivos
+- `src/app/services/useScrollRestauration.tsx`
+- Verificar que `wrapper` esté bajo `Suspense` (por `useSearchParams`)
 
 ## Pasos
-1. Ubicar dónde se envía el código y qué hace el modal al cerrar. ✅ `useRegister.tsx`
-2. En onClose / Cancelar / overlay: si el código ya se envió, navegar a verify-email. ✅
-3. No romper el flujo "Continuar" explícito si ya redirige. ✅ mismo handler
-
-## Fuera de alcance
-- Cambiar plantilla Resend o backend OTP.
+1. Clave de storage = pathname + search ✅
+2. Restaurar siempre que haya valor válido (recarga + volver a la page) ✅
+3. Guardar al salir, al scrollear y en pagehide ✅
+4. Si no alcanza lo guardado → arriba (nunca forzar fondo) ✅
