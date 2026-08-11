@@ -130,7 +130,14 @@ const useRegister = () => {
 
       if (res.status == 200 && res.data?.needsEmailVerification !== false) {
         const email = formData.email.trim().toLowerCase();
+        const verifyPath = `/register/verify-email?email=${encodeURIComponent(email)}`;
         sessionStorage.setItem("registerPendingEmail", email);
+
+        const goToVerifyEmail = () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+          onRouterLink(verifyPath);
+        };
+
         setDataModal({
           isOpen: true,
           message:
@@ -138,13 +145,9 @@ const useRegister = () => {
             `Enviamos un código de verificación a ${email}. Ingrésalo para crear tu cuenta.`,
           title: "Verifica tu correo",
           type: "success",
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-            onRouterLink(
-              `/register/verify-email?email=${encodeURIComponent(email)}`,
-            );
-          },
+          // X, Cancelar o click fuera: mismo destino que Continuar
+          onClose: goToVerifyEmail,
+          onConfirm: goToVerifyEmail,
         });
       }
     } catch (error: any) {
