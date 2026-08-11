@@ -4,6 +4,7 @@ const AUTH_ONLY_PATHS = new Set(["/register", "/forgotpassword"]);
 
 function isAuthOnlyPath(pathname: string): boolean {
   if (AUTH_ONLY_PATHS.has(pathname)) return true;
+  if (pathname.startsWith("/register/")) return true;
   return pathname.startsWith("/auth/") || pathname.startsWith("/api/auth");
 }
 

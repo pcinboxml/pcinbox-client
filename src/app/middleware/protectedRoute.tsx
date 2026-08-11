@@ -10,6 +10,11 @@ import { isTokenExpired } from "../utils/authToken";
 // Si un usuario logueado intenta acceder, será redirigido.
 const guestOnlyRoutes = ["/register", "/forgotpassword"];
 
+function isGuestOnlyRoute(pathname: string): boolean {
+  if (guestOnlyRoutes.includes(pathname)) return true;
+  return pathname.startsWith("/register/");
+}
+
 // Opcional: Rutas que son SOLO para usuarios logueados.
 // Si un invitado intenta acceder, será redirigido.
 // Esto es útil si en el futuro tienes páginas como /perfil, /ajustes, etc.
@@ -31,7 +36,7 @@ export default function useProtectedRoute() {
   const { hasToken, setHasToken } = useTheContext();
 
   useEffect(() => {
-    const isGuestOnlyRoute = guestOnlyRoutes.includes(pathname);
+    const guestOnly = isGuestOnlyRoute(pathname);
     const isProtectedRoute = protectedRoutes.includes(pathname);
     const isLoggedIn = hasValidSession();
 
@@ -44,7 +49,7 @@ export default function useProtectedRoute() {
     if (isLoggedIn) {
       // Si está logueado y trata de acceder a una ruta SOLO para invitados,
       // lo redirigimos a la página principal.
-      if (isGuestOnlyRoute) {
+      if (guestOnly) {
         router.replace("/principal");
       }
       // Si está en /principal o cualquier otra ruta, lo dejamos pasar.

@@ -44,7 +44,8 @@ const Register = () => {
           <br />
           <p>
             contamos con los mejores dispositivos para tu equipo, personaliza a
-            tu gusto <span>¡Crea tu cuenta!</span>
+            tu gusto <span>¡Crea tu cuenta!</span> Te enviaremos un código a tu
+            correo para verificarlo.
           </p>
         </div>
         <form className="w-[80%]" onSubmit={handleSubmit}>
@@ -171,7 +172,7 @@ const Register = () => {
               {loadingRegister ? (
                 <MdAutorenew size={20} className="m-auto the-spinner" />
               ) : (
-                "Crear cuenta"
+                "Continuar"
               )}
             </button>
             <button
