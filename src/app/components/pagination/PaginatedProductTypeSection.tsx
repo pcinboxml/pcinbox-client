@@ -14,6 +14,8 @@ type PaginatedProductTypeSectionProps = {
   totalPages: number;
   onPageChange: (event: React.ChangeEvent<unknown>, value: number) => void;
   sectionMarginBottom?: number;
+  showLabel?: boolean;
+  listClassName?: string;
 };
 
 export default function PaginatedProductTypeSection({
@@ -25,6 +27,8 @@ export default function PaginatedProductTypeSection({
   totalPages,
   onPageChange,
   sectionMarginBottom = 60,
+  showLabel = true,
+  listClassName = "container-destacado",
 }: PaginatedProductTypeSectionProps) {
   const sectionAnchorId = `${anchorPrefix}-${tipo}`;
 
@@ -38,16 +42,18 @@ export default function PaginatedProductTypeSection({
       className="mb-10 product-section-anchor"
       style={{ marginBottom: sectionMarginBottom }}
     >
-      <div className="head-container">
-        <span>{label}</span>
-      </div>
+      {showLabel && (
+        <div className="head-container">
+          <span>{label}</span>
+        </div>
+      )}
 
       <PaginationSection
         count={totalPages}
         page={page}
         onChange={onPageChange}
         anchorId={`${sectionAnchorId}-list`}
-        listClassName="container-destacado"
+        listClassName={listClassName}
       >
         {products.map((product) => (
           <Card key={product.idProduct} product={product} />

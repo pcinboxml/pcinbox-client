@@ -18,7 +18,11 @@ import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
 import PaginationComponent from "../components/pagination/PaginationComponent";
-import { canViewOrderDetails, shouldShowShipmentTracking } from "../utils/orderDetailHelpers";
+import {
+  canViewOrderDetails,
+  isDigitalShippingMethod,
+  shouldShowShipmentTracking,
+} from "../utils/orderDetailHelpers";
 import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -63,6 +67,7 @@ const HistoryShop = () => {
     getCancelRefundMessage
   } = useHistorialDeCompras();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountEmail, setAccountEmail] = useState("");
   const { formatCurrency, onRouterLink } = useService();
   const { hasToken } = useTheContext();
 
@@ -71,6 +76,10 @@ const HistoryShop = () => {
       initDataHistory();
     }
   }, [hasToken]);
+
+  useEffect(() => {
+    setAccountEmail(localStorage.getItem("email") || "");
+  }, []);
 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const prevPageRef = useRef(page);
@@ -211,7 +220,29 @@ const HistoryShop = () => {
                   )}
 
                   <div className={style.itemMeta}>
-                    {address ? (
+                    {isDigitalShippingMethod(d.shipping_method) ? (
+                      <Alert
+                        severity={
+                          d.statusShip === "enviado" ||
+                          d.statusShip === "entregado"
+                            ? "success"
+                            : d.status === "paid"
+                              ? "info"
+                              : "warning"
+                        }
+                        sx={{ borderRadius: "10px", width: "100%" }}
+                      >
+                        <strong>Entrega digital</strong>
+                        <div>
+                          {d.statusShip === "enviado" ||
+                          d.statusShip === "entregado"
+                            ? `Información de licencia enviada a ${accountEmail || "tu correo"}.`
+                            : d.status === "paid"
+                              ? `Pago confirmado. El equipo PCInbox enviará la información de tu licencia a ${accountEmail || "tu correo"}.`
+                              : `Cuando se confirme el pago, el equipo PCInbox enviará la información de tu licencia a ${accountEmail || "tu correo"}.`}
+                        </div>
+                      </Alert>
+                    ) : address ? (
                       <div>
                         <strong>Dirección de envío:</strong>
                         <div>{address.street}</div>

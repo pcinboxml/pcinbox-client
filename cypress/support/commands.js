@@ -22,10 +22,26 @@ const sel = {
   },
 };
 
-/**
- * Inyecta sesión JWT en localStorage (útil cuando hay backend de prueba).
- */
-Cypress.Commands.add("setAuthSession", (session = {}) => {
+/** JWT no firmado con exp futuro (la UI solo valida payload/exp). */
+const buildMockJwt = ({ email, idUser }) => {
+  const toBase64Url = (value) =>
+    btoa(unescape(encodeURIComponent(JSON.stringify(value))))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+
+  const header = toBase64Url({ alg: "none", typ: "JWT" });
+  const payload = toBase64Url({
+    email,
+    idUser: String(idUser),
+    rol: "user",
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 60 * 60,
+  });
+  return `${header}.${payload}.cypress`;
+};
+
+const buildAuthSession = (session = {}) => {
   const {
     token,
     idUser = "1",
@@ -34,6 +50,15 @@ Cypress.Commands.add("setAuthSession", (session = {}) => {
     lastname = "Tester",
     authGoogle = false,
   } = session;
+  return {
+    token: session.token || buildMockJwt({ email, idUser }),
+    idUser: String(idUser),
+    email,
+    name,
+    lastname,
+    authGoogle: authGoogle ? "true" : "false",
+  };
+};
 
   cy.window().then((win) => {
     const resolvedToken =
@@ -104,9 +129,14 @@ Cypress.Commands.add("loginViaApi", () => {
   });
 });
 
-Cypress.Commands.add("visitAuthenticated", (path) => {
-  cy.setAuthSession();
-  cy.visit(path);
+Cypress.Commands.add("visitAuthenticated", (path, session = {}) => {
+  const data = buildAuthSession(session);
+  Cypress.env("pendingAuthSession", data);
+  cy.visit(path, {
+    onBeforeLoad(win) {
+      applyAuthSession(win, data);
+    },
+  });
 });
 
 Cypress.Commands.add("stubCatalogApis", () => {

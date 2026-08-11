@@ -11,6 +11,7 @@ export default interface ProductI {
   stock: number;
   quantity: number;
   active?: number;
+  licenseType?: "windows" | "antivirus" | "office" | null;
   lineTotal?: number;
   rating: number;
   sku: string;

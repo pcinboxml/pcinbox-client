@@ -1,0 +1,747 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Alert, CircularProgress } from "@mui/material";
+import { LayoutGrid, Rows } from "lucide-react";
+import { MdArrowDropDown, MdFilterList } from "react-icons/md";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import ProductI from "../interfaces/products/product.interface";
+import Card from "../components/card/Card";
+import PaginationSection from "../components/pagination/PaginationSection";
+import { useProductSectionPaginationScroll } from "../components/pagination/usePaginationScroll";
+import RectangularProductCard from "../components/rectangularProductCard/RectangularProductCard";
+import useProveedores from "../services/proveedores/useProveedores";
+import styles from "./result-search-category.module.css";
+import "../principal/principal.css";
+
+type LicenseType = "windows" | "antivirus" | "office";
+type SoftwareFilters = { search: string; marcaId: string; order: string };
+type Brand = { idMarca: number; name: string };
+type SectionStatus = {
+  loading: boolean;
+  error: string;
+  count: number;
+};
+
+const blocks: Array<{
+  type: LicenseType;
+  label: string;
+  pageKey: string;
+}> = [
+  { type: "windows", label: "Licencias Windows", pageKey: "windowsPage" },
+  { type: "antivirus", label: "Licencias Antivirus", pageKey: "antivirusPage" },
+  { type: "office", label: "Paquetería Office", pageKey: "officePage" },
+];
+const LEGACY_PAGE_KEYS = blocks.map((block) => block.pageKey);
+const PAGE_KEY = "softwarePage";
+/** Alineado al tope del server (`MAX_PAGE_SIZE = 50`). */
+const FETCH_PAGE_SIZE = 50;
+const UI_PAGE_SIZE = 12;
+
+function sortSoftwareProducts(
+  products: ProductI[],
+  order: string,
+): ProductI[] {
+  const sorted = [...products];
+  sorted.sort((a, b) => {
+    const priceA = Number(a.price) || 0;
+    const priceB = Number(b.price) || 0;
+    const idA = Number(a.idProduct) || 0;
+    const idB = Number(b.idProduct) || 0;
+
+    if (order === "1") {
+      if (priceB !== priceA) return priceB - priceA;
+      return idB - idA;
+    }
+    if (order === "2") {
+      if (priceA !== priceB) return priceA - priceB;
+      return idB - idA;
+    }
+    // Predeterminado: más recientes primero
+    return idB - idA;
+  });
+  return sorted;
+}
+
+async function fetchAllSoftwareLicensesForType(
+  requestGetProveedor: (url: string) => Promise<any>,
+  type: LicenseType,
+  label: string,
+  filters: SoftwareFilters,
+): Promise<{ type: LicenseType; products: ProductI[]; count: number; error: string }> {
+  try {
+    const all: ProductI[] = [];
+    let page = 1;
+    let totalPages = 1;
+    let totalRows = 0;
+
+    while (page <= totalPages) {
+      const query = new URLSearchParams({
+        type,
+        page: String(page),
+        limit: String(FETCH_PAGE_SIZE),
+      });
+      if (filters.search) query.set("search", filters.search);
+      if (filters.marcaId) query.set("marcaId", filters.marcaId);
+      if (filters.order) query.set("order", filters.order);
+
+      const response = await requestGetProveedor(
+        `/getSoftwareLicenses?${query.toString()}`,
+      );
+      const batch = (response.data?.data ?? []) as ProductI[];
+      const pagination = response.data?.pagination;
+      totalRows = Number(pagination?.totalRows ?? batch.length);
+      totalPages = Number(pagination?.totalPages ?? 0);
+
+      if (totalRows <= 0 || batch.length === 0) break;
+
+      all.push(...batch);
+
+      // Si el server no manda totalPages, avanzar mientras llegue página llena.
+      if (!pagination?.totalPages) {
+        if (batch.length < FETCH_PAGE_SIZE) break;
+        totalPages = page + 1;
+      }
+
+      page += 1;
+      if (page > 40) break;
+    }
+
+    return {
+      type,
+      products: all,
+      count: totalRows || all.length,
+      error: "",
+    };
+  } catch {
+    return {
+      type,
+      products: [],
+      count: 0,
+      error: `No fue posible cargar ${label.toLowerCase()}.`,
+    };
+  }
+}
+
+/**
+ * Listado unificado de Software (square + rectangular).
+ * Aplica search / marca / order como el resto de categorías, sin afectarlas.
+ */
+function SoftwareProductsPanel({
+  filters,
+  viewMode,
+  onStatusChange,
+}: {
+  filters: SoftwareFilters;
+  viewMode: "square" | "rectangular";
+  onStatusChange: (type: LicenseType, status: SectionStatus) => void;
+}) {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { requestGetProveedor } = useProveedores();
+  const page = Math.max(1, Number(searchParams.get(PAGE_KEY)) || 1);
+  const [products, setProducts] = useState<ProductI[]>([]);
+  const [loading, setLoading] = useState(true);
+  const sectionAnchorId = "software-products";
+
+  useProductSectionPaginationScroll(
+    sectionAnchorId,
+    page,
+    !loading && products.length > 0,
+  );
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+
+    for (const block of blocks) {
+      onStatusChange(block.type, { loading: true, error: "", count: 0 });
+    }
+
+    void Promise.all(
+      blocks.map((block) =>
+        fetchAllSoftwareLicensesForType(
+          requestGetProveedor,
+          block.type,
+          block.label,
+          filters,
+        ),
+      ),
+    )
+      .then((results) => {
+        if (!active) return;
+        const merged: ProductI[] = [];
+        const seen = new Set<string>();
+
+        for (const result of results) {
+          onStatusChange(result.type, {
+            loading: false,
+            error: result.error,
+            count: result.count,
+          });
+          for (const product of result.products) {
+            const key = String(product.idProduct);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            merged.push(product);
+          }
+        }
+
+        setProducts(sortSoftwareProducts(merged, filters.order));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters.marcaId, filters.order, filters.search]);
+
+  const orderedProducts = useMemo(
+    () => sortSoftwareProducts(products, filters.order),
+    [filters.order, products],
+  );
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(orderedProducts.length / UI_PAGE_SIZE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const pageProducts = orderedProducts.slice(
+    (safePage - 1) * UI_PAGE_SIZE,
+    safePage * UI_PAGE_SIZE,
+  );
+
+  const changePage = (_event: React.ChangeEvent<unknown>, nextPage: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextPage === 1) params.delete(PAGE_KEY);
+    else params.set(PAGE_KEY, String(nextPage));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  if (loading || pageProducts.length === 0) return null;
+
+  return (
+    <section
+      id={sectionAnchorId}
+      className="product-section-anchor"
+      style={{ marginBottom: 32 }}
+    >
+      <PaginationSection
+        count={totalPages}
+        page={safePage}
+        onChange={changePage}
+        anchorId={`${sectionAnchorId}-list`}
+        listClassName={
+          viewMode === "square"
+            ? `${styles.productsGrid} ${styles.softwareSquareGrid}`
+            : styles.productsList
+        }
+      >
+        {pageProducts.map((product) =>
+          viewMode === "square" ? (
+            <Card key={product.idProduct} product={product} />
+          ) : (
+            <RectangularProductCard
+              key={product.idProduct}
+              product={product}
+              setProducts={setProducts}
+            />
+          ),
+        )}
+      </PaginationSection>
+    </section>
+  );
+}
+
+export default function SoftwareCategoryContent() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { requestGetProveedor } = useProveedores();
+  const searchParam = searchParams.get("search") || "";
+  const marcaId = searchParams.get("marca") || "";
+  const order = searchParams.get("order") || "";
+  const [searchText, setSearchText] = useState(searchParam);
+  const [brands, setBrands] = useState<Brand[]>([]);
+  const [brandError, setBrandError] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
+  const [sectionStatus, setSectionStatus] = useState<
+    Record<LicenseType, SectionStatus>
+  >({
+    windows: { loading: true, error: "", count: 0 },
+    antivirus: { loading: true, error: "", count: 0 },
+    office: { loading: true, error: "", count: 0 },
+  });
+
+  useEffect(() => {
+    const savedMode = localStorage.getItem("viewMode");
+    if (savedMode === "rectangular" || savedMode === "square") {
+      setViewMode(savedMode);
+    }
+  }, []);
+
+  const replaceParams = (
+    updates: Record<string, string>,
+    resetPages = true,
+  ) => {
+    const params = new URLSearchParams(searchParams.toString());
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    });
+    if (resetPages) {
+      LEGACY_PAGE_KEYS.forEach((key) => params.delete(key));
+      params.delete(PAGE_KEY);
+    }
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
+  useEffect(() => {
+    setSearchText(searchParam);
+  }, [searchParam]);
+
+  useEffect(() => {
+    const normalized = searchText.trim();
+    const nextSearch = normalized.length >= 3 ? normalized : "";
+    if (nextSearch === searchParam) return;
+    const timeout = window.setTimeout(() => {
+      replaceParams({ search: nextSearch });
+    }, 350);
+    return () => window.clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParam, searchText]);
+
+  useEffect(() => {
+    let active = true;
+    setBrandError("");
+    void requestGetProveedor("/getSoftwareLicenseFilters")
+      .then((response) => {
+        if (active) setBrands(response.data?.data ?? []);
+      })
+      .catch(() => {
+        if (active) setBrandError("No fue posible cargar las marcas.");
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen && !sortMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [sidebarOpen, sortMenuOpen]);
+
+  const resetFilters = () => {
+    setSearchText("");
+    replaceParams({ search: "", marca: "", order: "" });
+    setSidebarOpen(false);
+    setSortMenuOpen(false);
+  };
+
+  const handleStatusChange = (type: LicenseType, status: SectionStatus) => {
+    setSectionStatus((previous) => ({ ...previous, [type]: status }));
+  };
+
+  const filters = {
+    search: searchParam.trim().length >= 3 ? searchParam.trim() : "",
+    marcaId,
+    order,
+  };
+  const hasFilters = Boolean(searchParam || marcaId || order);
+  const isLoading = Object.values(sectionStatus).some((item) => item.loading);
+  const loadErrors = Object.values(sectionStatus)
+    .map((item) => item.error)
+    .filter(Boolean);
+  const totalProducts = useMemo(
+    () =>
+      Object.values(sectionStatus).reduce(
+        (sum, item) => sum + Number(item.count || 0),
+        0,
+      ),
+    [sectionStatus],
+  );
+  const showInitialLoading = isLoading && totalProducts === 0;
+  const showEmpty = !isLoading && totalProducts === 0 && loadErrors.length === 0;
+  // Sin catálogo: ocultar filtros. Si hay filtros activos y 0 resultados, se mantienen para resetear.
+  const hideFilters = showEmpty && !hasFilters;
+
+  return (
+    <section className={styles.section} data-testid="software-category">
+      {!hideFilters ? (
+        <div className={styles.mobileBottomBar}>
+          <button
+            className={styles.mobileBottomBtn}
+            onClick={() => setSortMenuOpen(true)}
+            data-testid="software-mobile-sort"
+          >
+            <MdArrowDropDown size={24} className={styles.mobileSortIcon} />
+            <span className={styles.mobileSortLabel}>Ordenar</span>
+          </button>
+          <div className={styles.mobileBottomDivider} />
+          <button
+            className={styles.mobileBottomBtn}
+            onClick={() => setSidebarOpen(true)}
+            data-testid="software-mobile-filter"
+          >
+            <MdFilterList size={24} />
+            <span>Filtrar</span>
+          </button>
+        </div>
+      ) : null}
+
+      <div
+        className={`mt-2 w-full ${styles.mainGrid}${
+          hideFilters ? ` ${styles.mainGridNoSidebar}` : ""
+        }`}
+      >
+        {!hideFilters ? (
+          <div
+            className={`${styles.sidebarOverlay} ${
+              sidebarOpen ? styles.overlayOpen : ""
+            }`}
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
+
+        {!hideFilters && sortMenuOpen ? (
+          <>
+            <div
+              className={styles.sidebarOverlay}
+              style={{ opacity: 1, visibility: "visible", zIndex: 10002 }}
+              onClick={() => setSortMenuOpen(false)}
+            />
+            <div className={styles.mobileSortMenu}>
+              <div className={styles.mobileSortMenuHeader}>
+                <span
+                  style={{
+                    fontWeight: 600,
+                    fontSize: "18px",
+                    color: "#1f2937",
+                  }}
+                >
+                  Ordenar por
+                </span>
+                <button
+                  onClick={() => setSortMenuOpen(false)}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    fontSize: "24px",
+                    cursor: "pointer",
+                    color: "#6b7280",
+                  }}
+                  aria-label="Cerrar"
+                >
+                  &times;
+                </button>
+              </div>
+              <ul className={styles.mobileSortMenuList}>
+                {[
+                  { label: "Mayor Precio", value: "1" },
+                  { label: "Menor Precio", value: "2" },
+                ].map((opt) => (
+                  <li key={opt.value}>
+                    <button
+                      className={`${styles.mobileSortMenuOption} ${
+                        order === opt.value
+                          ? styles.mobileSortMenuOptionActive
+                          : ""
+                      }`}
+                      onClick={() => {
+                        replaceParams({ order: opt.value });
+                        setSortMenuOpen(false);
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        ) : null}
+
+        {!hideFilters ? (
+        <aside
+          className={`${styles.sidebar} ${
+            sidebarOpen ? styles.sidebarOpen : ""
+          }`}
+          aria-label="Filtros de software"
+          data-testid="software-sidebar"
+        >
+          <div className={styles.sidebarMobileOnlyContent}>
+            <div
+              style={{
+                position: "relative",
+                width: "100%",
+                marginBottom: "16px",
+              }}
+            >
+              <input
+                type="text"
+                placeholder="Buscar en resultados..."
+                onChange={(event) => setSearchText(event.currentTarget.value)}
+                value={searchText}
+                style={{
+                  width: "100%",
+                  height: "42px",
+                  padding: "0 16px 0 38px",
+                  borderRadius: "21px",
+                  border: "1px solid #e5e7eb",
+                  backgroundColor: "#f9fafb",
+                  fontSize: "14px",
+                  outline: "none",
+                  color: "#374151",
+                  transition: "all 0.2s",
+                  boxSizing: "border-box",
+                }}
+              />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#9ca3af"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  position: "absolute",
+                  left: "12px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  pointerEvents: "none",
+                }}
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <div
+              className={styles.viewModeToggle}
+              style={{ marginTop: 8, display: "flex", gap: 8 }}
+            >
+              <button
+                type="button"
+                className={`${styles.toggleBtn} ${
+                  viewMode === "square" ? styles.toggleBtnActive : ""
+                }`}
+                onClick={() => {
+                  setViewMode("square");
+                  localStorage.setItem("viewMode", "square");
+                }}
+                aria-label="Vista cuadrícula"
+              >
+                <LayoutGrid size={18} />
+              </button>
+              <button
+                type="button"
+                className={`${styles.toggleBtn} ${
+                  viewMode === "rectangular" ? styles.toggleBtnActive : ""
+                }`}
+                onClick={() => {
+                  setViewMode("rectangular");
+                  localStorage.setItem("viewMode", "rectangular");
+                }}
+                aria-label="Vista lista"
+              >
+                <Rows size={18} />
+              </button>
+            </div>
+            <hr style={{ margin: "16px 0" }} />
+          </div>
+
+          {hasFilters && (
+            <button
+              className={styles.resetFilterBtn}
+              onClick={resetFilters}
+              data-testid="software-reset-filters"
+            >
+              Resetear Filtro
+              <MdFilterList size={22} />
+            </button>
+          )}
+
+          <span className={styles.sidebarTitle}>Marcas</span>
+          {brandError ? (
+            <Alert severity="warning">{brandError}</Alert>
+          ) : (
+            <ul className={styles.marcaList}>
+              {brands
+                .filter(
+                  (brand) =>
+                    brand &&
+                    brand.idMarca != null &&
+                    !Number.isNaN(brand.idMarca),
+                )
+                .map((brand) => (
+                  <li key={brand.idMarca}>
+                    <label
+                      htmlFor={`software-marca-${brand.idMarca}`}
+                      className={styles.marcaLabel}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        replaceParams({
+                          marca:
+                            Number(marcaId) === Number(brand.idMarca)
+                              ? ""
+                              : String(brand.idMarca),
+                        });
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        id={`software-marca-${brand.idMarca}`}
+                        name="software-marca"
+                        value={brand.idMarca}
+                        checked={Number(marcaId) === Number(brand.idMarca)}
+                        onChange={() => {}}
+                        style={{ pointerEvents: "none" }}
+                      />
+                      <span className={styles.marcaName}>{brand.name}</span>
+                    </label>
+                  </li>
+                ))}
+            </ul>
+          )}
+        </aside>
+        ) : null}
+
+        <div className={styles.mainContent}>
+          <h3 className={styles.categoryTitle}>SOFTWARE</h3>
+
+          {!hideFilters ? (
+            <>
+              <div className={styles.searchBar}>
+                <input
+                  type="text"
+                  placeholder="Buscar..."
+                  className={styles.searchInput}
+                  onChange={(event) => setSearchText(event.currentTarget.value)}
+                  value={searchText}
+                  data-testid="software-search"
+                />
+                <div className={styles.searchActions}>
+                  <div className={styles.viewModeToggle}>
+                    <button
+                      type="button"
+                      className={`${styles.toggleBtn} ${
+                        viewMode === "square" ? styles.toggleBtnActive : ""
+                      }`}
+                      onClick={() => {
+                        setViewMode("square");
+                        localStorage.setItem("viewMode", "square");
+                      }}
+                      aria-label="Vista cuadrícula"
+                      data-testid="software-view-square"
+                    >
+                      <LayoutGrid size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.toggleBtn} ${
+                        viewMode === "rectangular" ? styles.toggleBtnActive : ""
+                      }`}
+                      onClick={() => {
+                        setViewMode("rectangular");
+                        localStorage.setItem("viewMode", "rectangular");
+                      }}
+                      aria-label="Vista lista"
+                      data-testid="software-view-rectangular"
+                    >
+                      <Rows size={18} />
+                    </button>
+                  </div>
+
+                  <div className={styles.sortWrapper}>
+                    <span className={styles.sortLabel}>Ordenar por:</span>
+                    <select
+                      className={`form-select ${styles.sortSelect}`}
+                      value={order}
+                      onChange={(event) =>
+                        replaceParams({ order: event.target.value })
+                      }
+                      data-testid="software-order"
+                    >
+                      <option value="" disabled>
+                        Selecciona una opción
+                      </option>
+                      <option value="1">Mayor precio</option>
+                      <option value="2">Menor precio</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <hr />
+            </>
+          ) : null}
+
+          {showInitialLoading && (
+            <div
+              style={{
+                display: "grid",
+                placeItems: "center",
+                padding: "48px 16px",
+                color: "#6b7280",
+              }}
+              data-testid="software-loading"
+            >
+              <CircularProgress size={28} />
+              <p style={{ marginTop: 10 }}>Cargando productos...</p>
+            </div>
+          )}
+
+          {loadErrors.length > 0 && !isLoading && totalProducts === 0 && (
+            <Alert severity="error" style={{ marginBottom: 16 }}>
+              {loadErrors[0]}
+            </Alert>
+          )}
+
+          {showEmpty && (
+            <Alert severity="info" data-testid="software-empty">
+              {hasFilters
+                ? "No hay productos con los filtros seleccionados."
+                : "No hay productos disponibles en este momento."}
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  style={{
+                    marginLeft: 12,
+                    border: "none",
+                    background: "transparent",
+                    color: "#BB3D4B",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                  }}
+                >
+                  Resetear Filtro
+                </button>
+              )}
+            </Alert>
+          )}
+
+          <SoftwareProductsPanel
+            filters={filters}
+            viewMode={viewMode}
+            onStatusChange={handleStatusChange}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -665,12 +665,11 @@ function MaintenanceBookingPageContent() {
                 </div>
               </div>
 
-              {/* Marca y Modelo */}
+              {/* Marca y Modelo: columna en móvil/tablet, fila desde desktop (lg) */}
               <div
-                className="grid grid-cols-2"
+                className="grid grid-cols-1 lg:grid-cols-2"
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
                   gap: "12px",
                   width: "100%"
                 }}
@@ -840,7 +839,7 @@ function MaintenanceBookingPageContent() {
                   Descripción de la falla (min. 10 caract.)
                 </label>
                 <textarea
-                  rows={2}
+                  rows={4}
                   placeholder="Ej. El ventilador hace ruido y el equipo se calienta demasiado al jugar."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}

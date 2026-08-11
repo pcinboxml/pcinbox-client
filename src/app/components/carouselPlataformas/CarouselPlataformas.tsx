@@ -28,15 +28,11 @@ export default function CarouselPlataforma() {
             <ImageWithFallback
               src={src}
               alt={`img-${i}`}
-              width={90}
-              height={90}
+              width={100}
+              height={100}
               className={styles.image}
               loading="lazy"
-              style={{
-                objectFit: "contain",
-                width: "100px",
-                height: "100px",
-              }}
+              sizes="(max-width: 639px) 48px, (max-width: 1023px) 64px, 100px"
             />
           </div>
         ))}

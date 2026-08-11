@@ -44,8 +44,12 @@ const useResumen = () => {
   useEffect(() => {
     if (!productsKey || !productsToShow?.length) return;
     void (async () => {
-      await refreshDeliveryState();
-      await fetchSummary(productsToShow);
+      try {
+        await refreshDeliveryState();
+        await fetchSummary(productsToShow);
+      } catch {
+        // fetchSummary ya traga errores de API; evitar unhandled rejection.
+      }
     })();
     // Solo recargar cuando cambian los productos del checkout (productsKey).
     // eslint-disable-next-line react-hooks/exhaustive-deps

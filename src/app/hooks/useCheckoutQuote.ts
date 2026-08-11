@@ -25,6 +25,7 @@ export type GroupShippingEligibility = {
     envioLeon: ShippingMethodEligibility;
     paqueteexpress: ShippingMethodEligibility;
     estafeta: ShippingMethodEligibility;
+    digital?: ShippingMethodEligibility;
   };
   insuranceAvailable: boolean;
 };
