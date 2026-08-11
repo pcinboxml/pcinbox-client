@@ -6,6 +6,7 @@ import { MdAutorenew } from "react-icons/md";
 import { ArrowLeft } from "lucide-react";
 import { useTheContext } from "../../services/globalContext";
 import useService from "../../services/useService";
+import { setAuthSession } from "../../utils/authStorage";
 import styles from "../register.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -15,7 +16,7 @@ export default function VerifyRegisterEmailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { requestPost, onRouterLink } = useService();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, setHasToken, setTotalFavorites } = useTheContext();
 
   const emailFromQuery = (searchParams.get("email") || "").trim().toLowerCase();
   const [email, setEmail] = useState(emailFromQuery);
@@ -90,15 +91,36 @@ export default function VerifyRegisterEmailContent() {
 
       if (resp.status === 200) {
         sessionStorage.removeItem(PENDING_EMAIL_KEY);
+        const data = resp?.data?.data || {};
+        const token = data.token || "";
+        const idUser = data.idUser;
+
+        if (token && idUser) {
+          setAuthSession({
+            token,
+            idUser,
+            email: data.email || email,
+            name: data.name || "",
+            lastname: data.lastname || "",
+            authGoogle: false,
+          });
+          setTotalFavorites(Number(data.totalFavorites || 0));
+          setHasToken(true);
+        }
+
         setDataModal({
           isOpen: true,
           type: "success",
           title: "Cuenta creada",
-          message: "Tu correo fue verificado y la cuenta se creó correctamente.",
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          message:
+            "Tu correo fue verificado. Ya iniciamos tu sesión automáticamente.",
+          onClose: () => {
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+            window.location.href = "/principal";
+          },
           onConfirm: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
-            onRouterLink("/principal");
+            window.location.href = "/principal";
           },
         });
       }
