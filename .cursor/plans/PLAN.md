@@ -1,20 +1,13 @@
-# Plan: Respetar scroll por page (recarga + navegación)
+# Plan: Pular modales cotización vs ensamble
 
 ## Objetivo
-Que cada page conserve su posición de scroll al recargar y al navegar entre páginas (ir y volver), sin saltos raros ni “fondo” por valores inválidos.
+Que el modal de contraseña especial y los de cupo/éxito/error de cotización no se oculten ni se pisen entre sí.
 
-## Contrato UX
-- Si la page ya tenía scroll guardado → restaurarlo al volver o recargar
-- Si es la primera visita (sin guardado) → arriba
-- Clave por ruta **incluyendo query** (`/result-search-category?categoryId=…`)
-- Si lo guardado ya no es alcanzable → arriba (nunca forzar fondo)
+## Hecho
+1. Fases: `idle → assembly → generating → result`
+2. En `assembly`, cupo/éxito/error no pueden abrir modal
+3. Cierra ensamble → paint → luego PDF/save → recién entonces resultado
+4. `flowId` invalida respuestas viejas; botón bloqueado en assembly/generating
 
 ## Archivos
-- `src/app/services/useScrollRestauration.tsx`
-- Verificar que `wrapper` esté bajo `Suspense` (por `useSearchParams`)
-
-## Pasos
-1. Clave de storage = pathname + search ✅
-2. Restaurar siempre que haya valor válido (recarga + volver a la page) ✅
-3. Guardar al salir, al scrollear y en pagehide ✅
-4. Si no alcanza lo guardado → arriba (nunca forzar fondo) ✅
+- `src/app/confirma-productos/useConfirmaProductos.tsx`
