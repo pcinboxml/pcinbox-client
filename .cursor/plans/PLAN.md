@@ -1,12 +1,12 @@
-# Plan: Ocultar filtros Software sin productos
+# Plan: Selects marca/modelo en columna (reservas/mantenimiento)
 
 ## Objetivo
-En categoría SOFTWARE, si no hay productos disponibles, ocultar filtros (sidebar Marcas / barra móvil Filtrar-Ordenar).
+En `/reservas/mantenimiento`, los selects de marca y modelo en móvil/tablet deben verse en columna (uno debajo del otro).
 
-## Archivo
-- `src/app/result-search-category/SoftwareCategoryContent.tsx`
+## Archivos
+- Página/estilos de `reservas/mantenimiento`
 
 ## Pasos
-1. Detectar vacío real: no loading, 0 productos, sin filtros activos.
-2. Ocultar sidebar + mobile filter bar (y search/sort si aplica).
-3. Mantener filtros visibles si hay filtros aplicados y 0 resultados (para poder resetear).
+1. Ubicar layout actual de los selects.
+2. Ajustar CSS/flex/grid para columna en breakpoints móvil/tablet.
+3. Mantener layout desktop si ya está en fila.
