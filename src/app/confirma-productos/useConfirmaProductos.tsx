@@ -29,7 +29,14 @@ import useQuotePersistence, {
 import { getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
 
-type QuoteUiPhase = "idle" | "assembly" | "generating" | "result";
+type QuoteUiPhase = "idle" | "contact" | "assembly" | "generating" | "result";
+
+type QuoteContactOverrides = {
+  name: string;
+  phone: string;
+};
+
+const LADA_OPTIONS = ["+52", "+1", "+34", "+54", "+57", "+56", "+51", "+58"];
 
 const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -61,6 +68,152 @@ const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
       </button>
     </div>
   );
+};
+
+/** Nombre y teléfono opcionales (lada como /register). */
+const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
+  const [name, setName] = useState("");
+  const [lada, setLada] = useState("+52");
+  const [phone, setPhone] = useState("");
+
+  return (
+    <div className="mt-3 flex w-full flex-col gap-3 text-left">
+      <p className="m-0 text-sm text-gray-500">
+        Opcional. Si dejas vacío, se usarán los datos de tu cuenta. Si solo
+        llenas uno, ese será el único dato de cliente en el PDF.
+      </p>
+      <label className="flex flex-col gap-1 text-sm text-gray-700">
+        Nombre
+        <input
+          id="quote-contact-name"
+          type="text"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          data-ignore-confirm="true"
+          placeholder="Nombre para la cotización"
+          className="w-full rounded border border-gray-300 p-2 text-black outline-none focus:border-blue-500"
+          autoFocus
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-gray-700">
+        Teléfono
+        <div className="flex items-stretch">
+          <select
+            id="quote-contact-lada"
+            value={lada}
+            onChange={(event) => setLada(event.target.value)}
+            data-ignore-confirm="true"
+            className="w-[90px] shrink-0 rounded-l border border-r-0 border-gray-300 bg-gray-50 p-2 text-black outline-none"
+          >
+            {LADA_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          <input
+            id="quote-contact-phone"
+            type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            value={phone}
+            data-ignore-confirm="true"
+            placeholder="Teléfono (10 dígitos)"
+            className="w-full rounded-r border border-gray-300 p-2 text-black outline-none focus:border-blue-500"
+            onChange={(event) => {
+              const val = event.target.value;
+              if (/^\d*$/.test(val) && val.length <= 10) {
+                setPhone(val);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                onConfirm();
+              }
+            }}
+          />
+        </div>
+      </label>
+    </div>
+  );
+};
+
+const readQuoteContactOverrides = (): QuoteContactOverrides => {
+  const nameInput = document.getElementById(
+    "quote-contact-name",
+  ) as HTMLInputElement | null;
+  const ladaInput = document.getElementById(
+    "quote-contact-lada",
+  ) as HTMLSelectElement | null;
+  const phoneInput = document.getElementById(
+    "quote-contact-phone",
+  ) as HTMLInputElement | null;
+
+  const name = nameInput?.value?.trim() || "";
+  const lada = ladaInput?.value?.trim() || "+52";
+  const phoneDigits = phoneInput?.value?.trim() || "";
+  const phone = phoneDigits ? `${lada} ${phoneDigits}` : "";
+
+  return { name, phone };
+};
+
+const resolvePdfClientIdentity = (overrides: QuoteContactOverrides) => {
+  const accountName =
+    typeof localStorage !== "undefined"
+      ? `${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()
+      : "";
+
+  let accountEmail = "";
+  try {
+    const token =
+      typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+    if (token) {
+      const payloadBase64 = token.split(".")[1];
+      const decodedPayload = atob(payloadBase64);
+      const payload = JSON.parse(decodedPayload);
+      accountEmail = payload.email || "";
+    }
+  } catch {
+    // ignore
+  }
+  if (!accountEmail && typeof localStorage !== "undefined") {
+    accountEmail = localStorage.getItem("email") || "";
+  }
+
+  const hasName = Boolean(overrides.name);
+  const hasPhone = Boolean(overrides.phone);
+
+  if (!hasName && !hasPhone) {
+    return {
+      userName: accountName || undefined,
+      userEmail: accountEmail || undefined,
+      userPhone: undefined as string | undefined,
+    };
+  }
+
+  if (hasName && !hasPhone) {
+    return {
+      userName: overrides.name,
+      userEmail: undefined,
+      userPhone: undefined,
+    };
+  }
+
+  if (!hasName && hasPhone) {
+    return {
+      userName: undefined,
+      userEmail: undefined,
+      userPhone: overrides.phone,
+    };
+  }
+
+  // Ambos opcionales ingresados: solo esos dos (sin correo de cuenta).
+  return {
+    userName: overrides.name,
+    userEmail: undefined,
+    userPhone: overrides.phone,
+  };
 };
 
 const waitForNextPaint = () =>
@@ -110,7 +263,10 @@ const useConfirmaProductos = () => {
 
   const setQuotePhase = (phase: QuoteUiPhase) => {
     quotePhaseRef.current = phase;
-    setIsAwaitingAssemblyPassword(phase === "assembly");
+    // Bloquea el botón de cotizar mientras hay modal de contacto o ensamble.
+    setIsAwaitingAssemblyPassword(
+      phase === "assembly" || phase === "contact",
+    );
   };
 
   /** Evita narrowing incorrecto de `quotePhaseRef` tras awaits. */
@@ -141,8 +297,11 @@ const useConfirmaProductos = () => {
       onConfirm?: () => void | Promise<void>;
     },
   ) => {
-    // Nunca pisar el modal de contraseña / aviso de ensamble con cupo/éxito/error.
+    // Nunca pisar contacto o ensamble con cupo/éxito/error.
     if (isQuotePhase("assembly") && phase !== "assembly") {
+      return;
+    }
+    if (isQuotePhase("contact") && phase !== "contact") {
       return;
     }
 
@@ -464,6 +623,7 @@ const useConfirmaProductos = () => {
     products: ProductI[] | ProductI,
     includeAssemblyService: boolean,
     flowId: number,
+    contactOverrides: QuoteContactOverrides = { name: "", phone: "" },
   ) => {
     if (!isActiveQuoteFlow(flowId) || generatingQuoteRef.current) return;
 
@@ -472,38 +632,8 @@ const useConfirmaProductos = () => {
     setIsGeneratingQuote(true);
 
     try {
-      const name =
-        typeof localStorage !== "undefined"
-          ? localStorage.getItem("name") || ""
-          : "";
-      const lastname =
-        typeof localStorage !== "undefined"
-          ? localStorage.getItem("lastname") || ""
-          : "";
-      const fullName = `${name} ${lastname}`.trim() || undefined;
-
-      let email = "";
-      try {
-        const token =
-          typeof localStorage !== "undefined"
-            ? localStorage.getItem("token")
-            : null;
-        if (token) {
-          const payloadBase64 = token.split(".")[1];
-          const decodedPayload = atob(payloadBase64);
-          const payload = JSON.parse(decodedPayload);
-          email = payload.email || "";
-        }
-      } catch {
-        console.log("No se pudo decodificar el token");
-      }
-
-      if (!email) {
-        email =
-          typeof localStorage !== "undefined"
-            ? localStorage.getItem("email") || ""
-            : "";
-      }
+      const { userName, userEmail, userPhone } =
+        resolvePdfClientIdentity(contactOverrides);
 
       const quoteNumber = String(new Date().getTime());
       const productsArray = Array.isArray(products) ? products : [products];
@@ -521,8 +651,9 @@ const useConfirmaProductos = () => {
         <CotizacionPDF
           noCotizacion={`#${quoteNumber}`}
           products={products}
-          userName={fullName}
-          userEmail={email || undefined}
+          userName={userName}
+          userEmail={userEmail}
+          userPhone={userPhone}
           includeAssemblyService={includeAssemblyService}
         />,
       ).toBlob();
@@ -572,6 +703,7 @@ const useConfirmaProductos = () => {
     products: ProductI[] | ProductI,
     includeAssemblyService: boolean,
     flowId: number,
+    contactOverrides: QuoteContactOverrides = { name: "", phone: "" },
   ) => {
     if (!isActiveQuoteFlow(flowId)) return;
     // Evita doble disparo (Aceptar + onClose, o doble click).
@@ -584,7 +716,12 @@ const useConfirmaProductos = () => {
     await waitForNextPaint();
 
     if (!isActiveQuoteFlow(flowId)) return;
-    await buildPdf(products, includeAssemblyService, flowId);
+    await buildPdf(
+      products,
+      includeAssemblyService,
+      flowId,
+      contactOverrides,
+    );
   };
 
   const needsAssemblyPassword = (products: ProductI[] | ProductI) => {
@@ -634,6 +771,7 @@ const useConfirmaProductos = () => {
     products: ProductI[] | ProductI,
     assemblyPassword: string,
     flowId: number,
+    contactOverrides: QuoteContactOverrides,
   ) => {
     const handleConfirm = () => {
       if (!isActiveQuoteFlow(flowId) || !isQuotePhase("assembly")) {
@@ -646,7 +784,7 @@ const useConfirmaProductos = () => {
       const pwd = input?.value || "";
 
       if (pwd === assemblyPassword) {
-        void proceedWithQuote(products, true, flowId);
+        void proceedWithQuote(products, true, flowId, contactOverrides);
         return;
       }
 
@@ -661,10 +799,10 @@ const useConfirmaProductos = () => {
         cancelLabel: "",
         children: undefined,
         onConfirm: () => {
-          void proceedWithQuote(products, false, flowId);
+          void proceedWithQuote(products, false, flowId, contactOverrides);
         },
         onClose: () => {
-          void proceedWithQuote(products, false, flowId);
+          void proceedWithQuote(products, false, flowId, contactOverrides);
         },
       });
     };
@@ -680,7 +818,68 @@ const useConfirmaProductos = () => {
       onConfirm: handleConfirm,
       onClose: () => {
         // Cancelar / X / fuera = sin ensamble, pero sin solapar con otro modal.
-        void proceedWithQuote(products, false, flowId);
+        void proceedWithQuote(products, false, flowId, contactOverrides);
+      },
+    });
+  };
+
+  const continueQuoteAfterContact = async (
+    products: ProductI[] | ProductI,
+    contactOverrides: QuoteContactOverrides,
+    flowId: number,
+  ) => {
+    if (!isActiveQuoteFlow(flowId)) return;
+
+    const assemblyPassword = needsAssemblyPassword(products);
+    if (assemblyPassword) {
+      openAssemblyPasswordModal(
+        products,
+        assemblyPassword,
+        flowId,
+        contactOverrides,
+      );
+      return;
+    }
+
+    // El modal de contacto ya se cerró; no pasar por proceedWithQuote
+    // (esa fase ya es "generating" y haría early-return).
+    await buildPdf(products, false, flowId, contactOverrides);
+  };
+
+  const openContactModal = (
+    products: ProductI[] | ProductI,
+    flowId: number,
+  ) => {
+    const handleConfirm = () => {
+      if (!isActiveQuoteFlow(flowId) || !isQuotePhase("contact")) {
+        return;
+      }
+
+      const overrides = readQuoteContactOverrides();
+
+      // Sale de contact antes de abrir ensamble/PDF para no quedar bloqueado.
+      setQuotePhase("generating");
+      closeOwnedModal();
+
+      void (async () => {
+        await waitForNextPaint();
+        if (!isActiveQuoteFlow(flowId)) return;
+        await continueQuoteAfterContact(products, overrides, flowId);
+      })();
+    };
+
+    openQuoteModal("contact", {
+      type: "info",
+      title: "Datos de la cotización",
+      message:
+        "Indica nombre y/o teléfono para esta cotización (opcional).",
+      showActions: true,
+      confirmLabel: "Continuar",
+      cancelLabel: "Cancelar",
+      children: <QuoteContactFields onConfirm={handleConfirm} />,
+      onConfirm: handleConfirm,
+      onClose: () => {
+        cancelQuoteFlow();
       },
     });
   };
@@ -708,20 +907,7 @@ const useConfirmaProductos = () => {
     }
 
     const flowId = beginQuoteFlow();
-
-    try {
-      const assemblyPassword = needsAssemblyPassword(products);
-      if (assemblyPassword) {
-        openAssemblyPasswordModal(products, assemblyPassword, flowId);
-        return;
-      }
-
-      setQuotePhase("generating");
-      await buildPdf(products, false, flowId);
-    } catch {
-      if (!isActiveQuoteFlow(flowId)) return;
-      await buildPdf(products, false, flowId);
-    }
+    openContactModal(products, flowId);
   };
 
   const { columns } = GridConfirmaProductos({

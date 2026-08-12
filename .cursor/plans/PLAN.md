@@ -1,13 +1,14 @@
-# Plan: Pular modales cotización vs ensamble
+# Plan: parpadeo barra progreso checkout — DONE
 
-## Objetivo
-Que el modal de contraseña especial y los de cupo/éxito/error de cotización no se oculten ni se pisen entre sí.
+## Causa
+No era redirect. En cada re-render de la page, `StepIconComponent={(props) => ...}` era una función nueva → MUI remontaba el icono → `ImgWithFallback` reiniciaba loading (`opacity: 0` + spinner) → parpadeo.
 
-## Hecho
-1. Fases: `idle → assembly → generating → result`
-2. En `assembly`, cupo/éxito/error no pueden abrir modal
-3. Cierra ensamble → paint → luego PDF/save → recién entonces resultado
-4. `flowId` invalida respuestas viejas; botón bloqueado en assembly/generating
+## Fix
+`TimelineComponent.tsx`:
+- `StepIconComponent` estable (no inline)
+- `connector` estable
+- `img` nativo (sin spinner)
+- `memo` del timeline
 
-## Archivos
-- `src/app/confirma-productos/useConfirmaProductos.tsx`
+## Redirects
+`useCheckoutGuard` solo navega si el step/ruta no coinciden o hay reconfig; no en cada click del contenido.
