@@ -5,10 +5,8 @@ import PhoneNumberForm from "@/app/components/googlePhonePrompt/PhoneNumberForm"
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import { getAuthUserId } from "@/app/utils/authStorage";
-import {
-  flushPendingPhonePrompt,
-  openPhonePromptModal,
-} from "@/app/utils/phonePromptModal";
+import { getModalQueueLength } from "@/app/utils/modalQueue";
+import { openPhonePromptModal } from "@/app/utils/phonePromptModal";
 
 const REMINDER_DELAY_MS = 24 * 60 * 60 * 1000;
 const STORAGE_KEY_PREFIX = "pcinbox:missing-phone-dismissed:";
@@ -25,7 +23,7 @@ function reminderIsDue(userId: string) {
 
 /**
  * Cuenta Google sin `users.phone`: pide WhatsApp cada 24h.
- * Nunca abre si ya hay otro modal visible.
+ * Solo dispara con cola global idle (nada visible ni encolado).
  */
 export default function useMissingPhoneReminder() {
   const { hasToken, dataModal, setDataModal } = useTheContext();
@@ -56,13 +54,8 @@ export default function useMissingPhoneReminder() {
       return;
     }
 
-    // Esperar a que el modal actual se cierre (nunca pisar / cerrar otros).
-    if (dataModal.isOpen || checkingRef.current) {
-      return;
-    }
-
-    // Primero la cola de checkout (WhatsApp obligatorio); no competir con el reminder.
-    if (flushPendingPhonePrompt(false)) {
+    // Idle real: nada visible ni pendiente en la cola global.
+    if (dataModal.isOpen || getModalQueueLength() > 0 || checkingRef.current) {
       return;
     }
 
@@ -113,8 +106,8 @@ export default function useMissingPhoneReminder() {
           }));
         };
 
-        // Re-checar idle por si se abrió otro modal durante el await.
-        const opened = openPhonePromptModal({
+        // Si hubo carrera, la cola global encola (no pisa).
+        openPhonePromptModal({
           setDataModal,
           mode: "reminder",
           modal: {
@@ -138,12 +131,6 @@ export default function useMissingPhoneReminder() {
             onConfirm: async () => {},
           },
         });
-
-        if (!opened) {
-          // Otro modal ganó la carrera: reintentar cuando cierre.
-          checkedUserRef.current = null;
-          return;
-        }
       } catch {
         // No marcar como “ya revisado” para poder reintentar luego.
         checkedUserRef.current = null;

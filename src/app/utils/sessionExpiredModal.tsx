@@ -43,6 +43,7 @@ export function openAuthRequiredModal(
     title: "Inicia sesión",
     message: "Necesitas una cuenta para continuar con esta acción.",
     showActions: false,
+    source: "session-expired",
     children: (
       <SessionExpiredLoginPanel returnUrl={redirectTo} onClose={closeModal} />
     ),
@@ -77,6 +78,7 @@ export function openSessionExpiredModal(
       message:
         "Tu sesión expiró. Inicia sesión para continuar en esta página.",
       showActions: false,
+      source: "session-expired",
       children: (
         <SessionExpiredLoginPanel
           returnUrl={redirectTo}

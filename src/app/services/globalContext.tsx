@@ -10,6 +10,7 @@ import {
   RefObject,
   useRef,
   useEffect,
+  useCallback,
 } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
@@ -34,6 +35,11 @@ import {
   CartSummary,
   EMPTY_CART_SUMMARY,
 } from "../utils/cartSummary";
+import {
+  resolveModalUpdate,
+  takeNextQueuedModal,
+  type ModalSource,
+} from "../utils/modalQueue";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -56,6 +62,8 @@ export interface ModalData {
   compact?: boolean;
   /** Si true: no cierra con X ni backdrop (p. ej. teléfono obligatorio en checkout). */
   preventClose?: boolean;
+  /** Origen para cola global (dedupe / crítico / updates). */
+  source?: ModalSource;
 }
 
 interface NotificationData {
@@ -233,7 +241,7 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   const pathName = usePathname();
 
   //Data para los modales
-  const [dataModal, setDataModal] = useState<ModalData>({
+  const [dataModal, setDataModalState] = useState<ModalData>({
     isOpen: false,
     onClose: () => {},
     type: "success",
@@ -243,6 +251,31 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     children: undefined,
     showActions: true,
   });
+
+  /**
+   * Cola global de modales: un visible a la vez; el resto espera turno.
+   * Sesión expirada / login pueden interrumpir (reencolan el actual).
+   */
+  const setDataModal = useCallback<Dispatch<SetStateAction<ModalData>>>(
+    (update) => {
+      setDataModalState((previous) => {
+        const next =
+          typeof update === "function" ? update(previous) : update;
+        return resolveModalUpdate(previous, next);
+      });
+    },
+    [],
+  );
+
+  // Al cerrar → abrir el siguiente de la cola.
+  useEffect(() => {
+    if (dataModal.isOpen) return;
+
+    const next = takeNextQueuedModal();
+    if (!next?.isOpen) return;
+
+    setDataModalState(next);
+  }, [dataModal.isOpen]);
 
   const { requestGet } = useService();
   const { requestGetProveedor } = useProveedores();

@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ModalData } from "../services/globalContext";
+import { removeQueuedBySource } from "./modalQueue";
 
 export type PhonePromptMode = "reminder" | "required";
 
@@ -11,64 +12,35 @@ type OpenPhonePromptArgs = {
   modal: PhonePromptModalPayload;
 };
 
-type PendingPhonePrompt = {
-  setDataModal: Dispatch<SetStateAction<ModalData>>;
-  mode: PhonePromptMode;
-  modal: PhonePromptModalPayload;
-};
-
-/** Cola de 1: si hay modal abierto, el prompt de teléfono espera (no pisa). */
-let pendingPhonePrompt: PendingPhonePrompt | null = null;
-
 /**
- * Abre el modal de teléfono SOLO si no hay otro modal abierto.
- * Nunca cierra ni reemplaza modales existentes.
- * Si `mode === "required"` y hay modal abierto, queda en cola y se abre al quedar idle.
+ * Abre el modal de teléfono vía cola global (`setDataModal` → `resolveModalUpdate`).
+ * Si hay otro modal visible, espera turno (required con preventClose entra al frente).
+ * @returns siempre true: el prompt quedó visible o encolado.
  */
 export function openPhonePromptModal({
   setDataModal,
   mode,
   modal,
 }: OpenPhonePromptArgs): boolean {
-  let opened = false;
-
-  setDataModal((previous) => {
-    if (previous.isOpen) {
-      if (mode === "required") {
-        pendingPhonePrompt = { setDataModal, mode, modal };
-      }
-      return previous;
-    }
-
-    // Si hay un required en cola, el reminder no se cuela delante.
-    if (mode === "reminder" && pendingPhonePrompt) {
-      return previous;
-    }
-
-    pendingPhonePrompt = null;
-    opened = true;
-    return {
-      ...modal,
-      isOpen: true,
-      preventClose: mode === "required" ? true : Boolean(modal.preventClose),
-    };
+  setDataModal({
+    ...modal,
+    isOpen: true,
+    source: "phone-prompt",
+    preventClose: mode === "required" ? true : Boolean(modal.preventClose),
   });
-
-  return opened;
+  return true;
 }
 
-/**
- * Llamar cuando `dataModal.isOpen` pase a `false`.
- * Si había un prompt obligatorio en cola, lo abre sin pisar nada.
- */
-export function flushPendingPhonePrompt(isModalOpen: boolean): boolean {
-  if (isModalOpen || !pendingPhonePrompt) return false;
-
-  const next = pendingPhonePrompt;
-  pendingPhonePrompt = null;
-  return openPhonePromptModal(next);
-}
-
+/** Quita prompts de teléfono pendientes en la cola (p. ej. al salir de /resumen). */
 export function clearPendingPhonePrompt(): void {
-  pendingPhonePrompt = null;
+  removeQueuedBySource("phone-prompt");
+}
+
+/** @deprecated compat — la cola drena sola al cerrar. */
+export function flushPendingPhonePrompt(_isModalOpen: boolean): boolean {
+  return false;
+}
+
+export function hasPendingPhonePrompt(): boolean {
+  return false;
 }
