@@ -200,6 +200,7 @@ export default function AppWrapper({
         cancelLabel={dataModal.cancelLabel}
         confirmLoading={dataModal.confirmLoading}
         compact={dataModal.compact}
+        preventClose={dataModal.preventClose}
       />
 
       {showFab && <FabDock />}

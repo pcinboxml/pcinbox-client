@@ -54,6 +54,8 @@ export interface ModalData {
   cancelLabel?: string;
   confirmLoading?: boolean;
   compact?: boolean;
+  /** Si true: no cierra con X ni backdrop (p. ej. teléfono obligatorio en checkout). */
+  preventClose?: boolean;
 }
 
 interface NotificationData {

@@ -12,6 +12,8 @@ type PhoneNumberFormProps = {
   onCancel?: () => void;
   autoFocus?: boolean;
   showSuccessMessage?: boolean;
+  /** Checkout: sin “Ahora no”, copy de WhatsApp obligatorio. */
+  required?: boolean;
 };
 
 function splitPhone(value?: string | null) {
@@ -28,6 +30,7 @@ export default function PhoneNumberForm({
   onCancel,
   autoFocus = false,
   showSuccessMessage = true,
+  required = false,
 }: PhoneNumberFormProps) {
   const { requestGet, requestPost } = useService();
   const initial = splitPhone(initialPhone);
@@ -104,8 +107,9 @@ export default function PhoneNumberForm({
   return (
     <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit}>
       <p className="m-0 text-sm leading-relaxed text-gray-600">
-        Agrega un número donde podamos contactarte para dar seguimiento a tus
-        compras y entregas.
+        {required
+          ? "Para confirmar tu compra necesitamos tu número de WhatsApp. Es obligatorio si aún no lo tienes registrado."
+          : "Agrega tu número de WhatsApp para dar seguimiento a tus compras y entregas."}
       </p>
 
       <div>
@@ -113,7 +117,7 @@ export default function PhoneNumberForm({
           htmlFor="user-phone"
           className="mb-1.5 block text-sm font-semibold text-gray-700"
         >
-          Teléfono
+          WhatsApp
         </label>
         <div className="flex items-stretch gap-2">
           <select
@@ -160,7 +164,7 @@ export default function PhoneNumberForm({
       ) : null}
 
       <div className="flex flex-wrap justify-end gap-2">
-        {onCancel ? (
+        {!required && onCancel ? (
           <button
             type="button"
             onClick={onCancel}
@@ -177,7 +181,11 @@ export default function PhoneNumberForm({
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-0 bg-[#bb3d4b] px-5 font-bold text-white disabled:opacity-60"
         >
           {saving ? <MdAutorenew size={18} className="the-spinner" /> : null}
-          {saving ? "Guardando..." : "Guardar teléfono"}
+          {saving
+            ? "Guardando..."
+            : required
+              ? "Guardar y continuar"
+              : "Guardar WhatsApp"}
         </button>
       </div>
     </form>

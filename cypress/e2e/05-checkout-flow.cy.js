@@ -166,7 +166,7 @@ describe("Checkout — flujo completo", () => {
       cy.wait("@buildPayment");
     });
 
-    it("exige teléfono y continúa al guardarlo con Enter", () => {
+    it("exige WhatsApp y continúa al guardarlo con Enter", () => {
       cy.intercept("GET", "**/user/getPhone*", {
         statusCode: 200,
         body: {
@@ -193,12 +193,10 @@ describe("Checkout — flujo completo", () => {
 
       cy.visit("/resumen");
       cy.get('[data-cy="checkout-confirm-purchase"]').click();
-      cy.contains("Teléfono requerido").should("be.visible");
-      cy.get('button[aria-label="Cerrar modal"]').click();
-      cy.url().should("include", "/resumen");
-
-      cy.get('[data-cy="checkout-confirm-purchase"]').click();
-      cy.contains("Teléfono requerido").should("be.visible");
+      cy.contains("WhatsApp requerido").should("be.visible");
+      cy.get('[data-cy="checkout-required-phone-modal"]').should("be.visible");
+      // Obligatorio: no hay botón de cerrar
+      cy.get('button[aria-label="Cerrar modal"]').should("not.exist");
       cy.get('[data-cy="user-phone-input"]').type("4771234567{enter}");
 
       cy.wait("@saveCheckoutPhone");

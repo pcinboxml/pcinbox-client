@@ -85,12 +85,12 @@ describe("Cuenta de usuario", () => {
       }).as("saveGooglePhone");
 
       cy.visit("/principal");
-      cy.contains("Agrega tu teléfono").should("be.visible");
+      cy.contains("Agrega tu teléfono de WhatsApp").should("be.visible");
       cy.get('[data-cy="user-phone-input"]').type("4771234567");
       cy.get('[data-cy="save-user-phone"]').click();
 
       cy.wait("@saveGooglePhone");
-      cy.contains("Agrega tu teléfono").should("not.exist");
+      cy.contains("Agrega tu teléfono de WhatsApp").should("not.exist");
     });
 
     it("pospone durante 24 horas el modal descartado", () => {
@@ -103,7 +103,7 @@ describe("Cuenta de usuario", () => {
       });
 
       cy.visit("/principal");
-      cy.contains("Agrega tu teléfono").should("be.visible");
+      cy.contains("Agrega tu teléfono de WhatsApp").should("be.visible");
       cy.contains("Ahora no").click();
       cy.window().then((win) => {
         expect(
@@ -112,7 +112,7 @@ describe("Cuenta de usuario", () => {
       });
 
       cy.reload();
-      cy.contains("Agrega tu teléfono").should("not.exist");
+      cy.contains("Agrega tu teléfono de WhatsApp").should("not.exist");
     });
 
     it("no muestra el modal a una cuenta tradicional sin teléfono", () => {
@@ -125,7 +125,7 @@ describe("Cuenta de usuario", () => {
       });
 
       cy.visit("/principal");
-      cy.contains("Agrega tu teléfono").should("not.exist");
+      cy.contains("Agrega tu teléfono de WhatsApp").should("not.exist");
     });
   });
 

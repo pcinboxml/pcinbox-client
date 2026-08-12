@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 import Table from "../components/table/Table";
@@ -27,14 +27,13 @@ import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabine
 import style from "./resumen.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
-
-
+import {
+  clearPendingPhonePrompt,
+  openPhonePromptModal,
+} from "../utils/phonePromptModal";
 
 const Resumen = () => {
-
   useCheckoutGuard(CheckoutStep.RESUMEN);
-
-
 
   const { hasToken, setDataModal } = useTheContext();
 
@@ -42,6 +41,12 @@ const Resumen = () => {
   const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
   const [validatingPhone, setValidatingPhone] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      clearPendingPhonePrompt();
+    };
+  }, []);
 
   const {
 
@@ -88,49 +93,65 @@ const Resumen = () => {
       const response = await requestGet("/user/getPhone", false);
       const phone = response?.data?.data?.phone;
 
+      // Obligatorio si `users.phone` viene vacío (Google u otra cuenta).
       if (typeof phone === "string" && phone.trim()) {
         await handleCreateOrder();
         return;
       }
 
       const closePhoneModal = () => {
-        setDataModal((previous) => ({ ...previous, isOpen: false }));
+        setDataModal((previous) => ({
+          ...previous,
+          isOpen: false,
+          preventClose: false,
+        }));
       };
 
-      setDataModal({
-        isOpen: true,
-        type: "warning",
-        title: "Teléfono requerido",
-        message: (
-          <div className="px-5 py-4">
-            <PhoneNumberForm
-              initialPhone={null}
-              autoFocus
-              showSuccessMessage={false}
-              onSaved={async () => {
-                closePhoneModal();
-                await handleCreateOrder();
-              }}
-            />
-          </div>
-        ),
-        showActions: false,
-        compact: true,
-        onClose: closePhoneModal,
-        onConfirm: async () => {},
+      openPhonePromptModal({
+        setDataModal,
+        mode: "required",
+        modal: {
+          type: "warning",
+          title: "WhatsApp requerido",
+          message: (
+            <div className="px-5 py-4" data-cy="checkout-required-phone-modal">
+              <PhoneNumberForm
+                initialPhone={null}
+                autoFocus
+                required
+                showSuccessMessage={false}
+                onSaved={async () => {
+                  closePhoneModal();
+                  await handleCreateOrder();
+                }}
+              />
+            </div>
+          ),
+          showActions: false,
+          compact: true,
+          preventClose: true,
+          onClose: () => {},
+          onConfirm: async () => {},
+        },
       });
     } catch (error: any) {
-      setDataModal({
-        isOpen: true,
-        type: "error",
-        title: "No se pudo validar el teléfono",
-        message:
-          error?.response?.data?.message ||
-          "Intenta nuevamente antes de confirmar tu compra.",
-        onClose: () =>
-          setDataModal((previous) => ({ ...previous, isOpen: false })),
-        onConfirm: () =>
-          setDataModal((previous) => ({ ...previous, isOpen: false })),
+      // No pisar un modal ya abierto; si hay idle, mostrar el error.
+      openPhonePromptModal({
+        setDataModal,
+        mode: "reminder",
+        modal: {
+          type: "error",
+          title: "No se pudo validar el WhatsApp",
+          message:
+            error?.response?.data?.message ||
+            "Intenta nuevamente antes de confirmar tu compra.",
+          preventClose: false,
+          showActions: true,
+          onClose: () =>
+            setDataModal((previous) => ({ ...previous, isOpen: false })),
+          onConfirm: () =>
+            setDataModal((previous) => ({ ...previous, isOpen: false })),
+        },
       });
     } finally {
       setValidatingPhone(false);
