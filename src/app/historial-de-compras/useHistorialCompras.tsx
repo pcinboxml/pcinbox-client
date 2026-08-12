@@ -38,6 +38,18 @@ const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
 export const HISTORY_ITEMS_PER_PAGE = 4;
 const SEARCH_DEBOUNCE_MS = 350;
 
+const syncHistoryPageToUrl = (targetPage: number) => {
+  if (typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (targetPage > 1) params.set("page", String(targetPage));
+  else params.delete("page");
+  const qs = params.toString();
+  const nextUrl = qs
+    ? `${window.location.pathname}?${qs}`
+    : window.location.pathname;
+  window.history.replaceState(null, "", nextUrl);
+};
+
 export function getOrderTotal(historyCompra: HistoryComprasI): number {
   if (Number.isFinite(Number(historyCompra.totalSales))) {
     return Number(historyCompra.totalSales);
@@ -132,7 +144,9 @@ const useHistorialDeCompras = () => {
           const safeList = Array.isArray(list) ? list : [];
 
           setDataHistoryCompras(safeList);
-          setPage(pagination?.page ?? targetPage);
+          const nextPage = pagination?.page ?? targetPage;
+          setPage(nextPage);
+          syncHistoryPageToUrl(nextPage);
           setTotalPages(pagination?.totalPages ?? 0);
           setTotalItems(pagination?.total ?? safeList.length);
         } else {
@@ -159,15 +173,22 @@ const useHistorialDeCompras = () => {
   );
 
   const initDataHistory = useCallback(() => {
-    void fetchHistory(1, filtersRef.current, { initial: true });
+    const pageParam =
+      typeof window !== "undefined"
+        ? Number(new URLSearchParams(window.location.search).get("page"))
+        : 1;
+    const startPage =
+      Number.isFinite(pageParam) && pageParam > 1 ? pageParam : 1;
+    void fetchHistory(startPage, filtersRef.current, { initial: true });
   }, [fetchHistory]);
 
   const applyFilters = useCallback(
     (nextFilters: HistoryFilterState, targetPage = 1) => {
       setDataFilter(nextFilters);
       setPage(targetPage);
+      syncHistoryPageToUrl(targetPage);
       void fetchHistory(targetPage, nextFilters);
-      import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
+      import("../utils/scrollUtils").then((mod) => mod.scrollToTopRobust(0));
     },
     [fetchHistory],
   );
@@ -191,8 +212,9 @@ const useHistorialDeCompras = () => {
       filtersRef.current = nextFilters;
       setDataFilter(nextFilters);
       setPage(1);
+      syncHistoryPageToUrl(1);
       void fetchHistory(1, nextFilters);
-      import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
+      import("../utils/scrollUtils").then((mod) => mod.scrollToTopRobust(0));
     }, SEARCH_DEBOUNCE_MS);
   };
 
@@ -217,8 +239,9 @@ const useHistorialDeCompras = () => {
     value: number,
   ) => {
     setPage(value);
+    syncHistoryPageToUrl(value);
+    // Scroll lo maneja useScrollRestoration (clave incluye `page`).
     void fetchHistory(value, filtersRef.current);
-    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const hasActiveFilters =

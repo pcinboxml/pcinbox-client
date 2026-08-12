@@ -16,6 +16,7 @@ import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabili
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
+import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import style from "./forma-de-pago.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -41,7 +42,13 @@ const FormaDePago = () => {
   const { onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
-  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const {
+    needsWarning,
+    goToDeliveryOptions,
+    warningMessage,
+    unconfiguredKeys,
+    invalidShippingKeys,
+  } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
 
   // const { requestPostPagos } = usePasarelaDePagos();
@@ -265,7 +272,15 @@ const FormaDePago = () => {
                     }
 
                     if (needsWarning) {
-                      goToDeliveryOptions();
+                      openDeliveryReconfigModal({
+                        setDataModal,
+                        message: warningMessage,
+                        pendingGroupKeys: [
+                          ...unconfiguredKeys,
+                          ...invalidShippingKeys,
+                        ],
+                        onGoToDeliveryOptions: goToDeliveryOptions,
+                      });
                       return;
                     }
                     if (!hasToken) {

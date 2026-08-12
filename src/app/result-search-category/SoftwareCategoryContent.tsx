@@ -8,7 +8,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductI from "../interfaces/products/product.interface";
 import Card from "../components/card/Card";
 import PaginationSection from "../components/pagination/PaginationSection";
-import { useProductSectionPaginationScroll } from "../components/pagination/usePaginationScroll";
 import RectangularProductCard from "../components/rectangularProductCard/RectangularProductCard";
 import useProveedores from "../services/proveedores/useProveedores";
 import styles from "./result-search-category.module.css";
@@ -144,12 +143,6 @@ function SoftwareProductsPanel({
   const [products, setProducts] = useState<ProductI[]>([]);
   const [loading, setLoading] = useState(true);
   const sectionAnchorId = "software-products";
-
-  useProductSectionPaginationScroll(
-    sectionAnchorId,
-    page,
-    !loading && products.length > 0,
-  );
 
   useEffect(() => {
     let active = true;

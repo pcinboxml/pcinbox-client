@@ -8,6 +8,7 @@ import {
   buildScrollRouteKey,
   endScrollRestoration,
   getScrollContainer,
+  isPaginationOnlyRouteChange,
   reassertScrollRestoration,
   setAppScrollTop,
 } from "../utils/scrollUtils";
@@ -54,8 +55,9 @@ function shouldSkipPath(pathname: string) {
 
 /**
  * Dueño único del scroll entre pages (#scroll-container):
- * - Guarda por routeKey (pathname + identidad, sin page/filtros).
+ * - Guarda por routeKey (pathname + identidad, incluye `page`).
  * - Al entrar: corta herencia (0) y restaura lo guardado si existe.
+ * - En paginado sin historial: conserva el scroll actual (no fuerza top).
  * - Ventana de restore: bloquea resets locales y reafirma la posición.
  */
 export function useScrollRestoration(
@@ -69,6 +71,7 @@ export function useScrollRestoration(
   );
 
   const prevRouteKeyRef = useRef(routeKey);
+  const previousRouteKeyForRestoreRef = useRef<string | null>(null);
   const isReadyToSaveRef = useRef(false);
 
   useEffect(() => {
@@ -85,6 +88,7 @@ export function useScrollRestoration(
       const locked = getActiveLockScrollTop();
       writeSavedScroll(oldKey, locked ?? scrollRef.current.scrollTop);
     }
+    previousRouteKeyForRestoreRef.current = oldKey;
     prevRouteKeyRef.current = routeKey;
     isReadyToSaveRef.current = false;
     endScrollRestoration();
@@ -131,10 +135,15 @@ export function useScrollRestoration(
       return;
     }
 
-    // Cortar siempre la herencia del contenedor compartido.
-    container.scrollTop = 0;
+    const fromRouteKey = previousRouteKeyForRestoreRef.current;
+    previousRouteKeyForRestoreRef.current = null;
+    const paginationOnly =
+      fromRouteKey != null &&
+      isPaginationOnlyRouteChange(fromRouteKey, routeKey);
 
     if (shouldSkipPath(pathname)) {
+      // Cortar herencia del contenedor compartido.
+      container.scrollTop = 0;
       beginScrollRestoration(routeKey, 0);
       const holdStart = performance.now();
       let rafId = 0;
@@ -154,7 +163,22 @@ export function useScrollRestoration(
       };
     }
 
-    const targetScroll = readSavedScroll(routeKey);
+    const savedScroll = readSavedScroll(routeKey);
+
+    // Paginado sin posición guardada: no forzar top; respeta el scroll actual.
+    if (paginationOnly && savedScroll <= 0) {
+      const keep = Math.max(0, container.scrollTop);
+      beginScrollRestoration(routeKey, keep);
+      writeSavedScroll(routeKey, keep);
+      isReadyToSaveRef.current = true;
+      endScrollRestoration();
+      return;
+    }
+
+    // Cortar herencia del contenedor compartido antes de restaurar.
+    container.scrollTop = 0;
+
+    const targetScroll = savedScroll;
     beginScrollRestoration(routeKey, targetScroll);
 
     let rafId = 0;

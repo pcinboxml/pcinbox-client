@@ -7,7 +7,12 @@ const IDENTITY_QUERY_PARAMS = new Set([
   "name",
   "single",
   "email",
+  "page",
+  "softwarePage",
 ]);
+
+/** Params de paginado: al cambiar solo estos, no se fuerza top si no hay historial. */
+const PAGINATION_QUERY_PARAMS = new Set(["page", "softwarePage"]);
 
 type RestoreState = {
   routeKey: string;
@@ -40,7 +45,7 @@ export function setAppScrollTop(
   window.scrollTo({ top: value, behavior });
 }
 
-/** Clave estable por page: pathname + query de identidad (sin page/filtros/orden). */
+/** Clave estable por page: pathname + query de identidad (incluye `page`, sin filtros/orden). */
 export function buildScrollRouteKey(
   pathname: string,
   searchParams: { get: (key: string) => string | null; keys: () => IterableIterator<string> },
@@ -58,6 +63,33 @@ export function buildScrollRouteKey(
   }
 
   return parts.length > 0 ? `${pathname}?${parts.join("&")}` : pathname;
+}
+
+/** Misma listado/identidad ignorando params de paginado. */
+export function getScrollRouteKeyWithoutPage(routeKey: string): string {
+  const qIndex = routeKey.indexOf("?");
+  if (qIndex < 0) return routeKey;
+
+  const pathname = routeKey.slice(0, qIndex);
+  const query = routeKey.slice(qIndex + 1);
+  const parts = query
+    .split("&")
+    .filter(Boolean)
+    .filter((part) => {
+      const key = decodeURIComponent(part.split("=")[0] || "");
+      return !PAGINATION_QUERY_PARAMS.has(key);
+    });
+
+  return parts.length > 0 ? `${pathname}?${parts.join("&")}` : pathname;
+}
+
+/** true si solo cambió la página de paginado dentro del mismo listado. */
+export function isPaginationOnlyRouteChange(
+  fromKey: string,
+  toKey: string,
+): boolean {
+  if (!fromKey || !toKey || fromKey === toKey) return false;
+  return getScrollRouteKeyWithoutPage(fromKey) === getScrollRouteKeyWithoutPage(toKey);
 }
 
 export function beginScrollRestoration(routeKey: string, target: number): void {

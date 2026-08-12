@@ -12,7 +12,7 @@ import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
 import { Alert } from "@mui/material";
 import useOpcionesEntrega from "./useOpcionesEntrega";
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import useStorage from "../services/useStorage";
 import { CheckCircle } from "lucide-react";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
@@ -21,8 +21,15 @@ import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert"
 import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
+import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { setCheckoutStep } from "../utils/checkoutStorage";
+import { consumeDeliveryReconfigFocusKeys } from "../utils/deliveryReconfigFocus";
+import { isConfiguredShippingMethod } from "../utils/deliveryReconfig.utils";
+import {
+  getScrollContainer,
+  isScrollRestoring,
+} from "../utils/scrollUtils";
 import {
   supportsCourierShipping,
 } from "../utils/checkoutDeliveryHelpers";
@@ -41,6 +48,7 @@ import {
   maskEmail,
 } from "../utils/digitalLicense";
 import style from "./opciones-entrega.module.css";
+import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const OpcionesEntrega = () => {
@@ -48,22 +56,13 @@ const OpcionesEntrega = () => {
 
   const [pesoPaqueteExpress, setPesoPaqueteExpress] = useState<any[]>([]);
   const [showContent, setShowContent] = useState<boolean>(false);
-  const [isAtBottom, setIsAtBottom] = useState(false);
   const [accountEmailMasked, setAccountEmailMasked] = useState("");
-  const bottomSentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsAtBottom(entry.isIntersecting);
-      },
-      { threshold: 0 }
-    );
-    if (bottomSentinelRef.current) {
-      observer.observe(bottomSentinelRef.current);
-    }
-    return () => observer.disconnect();
-  }, []);
+  const [highlightedGroupKeys, setHighlightedGroupKeys] = useState<string[]>(
+    [],
+  );
+  const focusAppliedRef = useRef(false);
+  const { bottomSentinelRef, stickyActionsClassName } =
+    useStickyCheckoutActions();
 
   useEffect(() => {
     setAccountEmailMasked(maskEmail(localStorage.getItem("email")));
@@ -266,29 +265,29 @@ const OpcionesEntrega = () => {
   ]);
 
   // Agrupar productos por storeId y providerId
-  const groupedProducts: any = useMemo(() => {
-    const groups: any = {};
+  const groupedProducts: any[] = useMemo(() => {
+    const groups: Record<string, any> = {};
 
-    if (productsToShow && productsToShow?.length > 0) {
-      productsToShow.forEach((product) => {
-        // Crear una clave única basada en storeId y providerId
-        const groupKey = `${product.storeId || "null"}-${product.providerId}`;
+    if (!productsToShow?.length) return [];
 
-        if (!groups[groupKey]) {
-          groups[groupKey] = {
-            storeId: product.storeId,
-            providerId: product.providerId,
-            products: [],
-            total: 0,
-          };
-        }
+    productsToShow.forEach((product) => {
+      // Crear una clave única basada en storeId y providerId
+      const groupKey = `${product.storeId || "null"}-${product.providerId}`;
 
-        groups[groupKey].products.push(product);
-        groups[groupKey].total += Number(product.price) * product.quantity;
-      });
+      if (!groups[groupKey]) {
+        groups[groupKey] = {
+          storeId: product.storeId,
+          providerId: product.providerId,
+          products: [],
+          total: 0,
+        };
+      }
 
-      return Object.values(groups);
-    }
+      groups[groupKey].products.push(product);
+      groups[groupKey].total += Number(product.price) * product.quantity;
+    });
+
+    return Object.values(groups);
   }, [productsToShow]);
 
   // Licencias digitales: forzar método "digital" (sin envío físico).
@@ -407,6 +406,67 @@ const OpcionesEntrega = () => {
     }
   }, [productsToShow]);
 
+  // Resalta y lleva el scroll a los bloques pendientes (llegada desde el aviso).
+  useEffect(() => {
+    if (!showContent || focusAppliedRef.current) return;
+
+    const keys = consumeDeliveryReconfigFocusKeys();
+    if (!keys.length) {
+      focusAppliedRef.current = true;
+      return;
+    }
+
+    focusAppliedRef.current = true;
+    setHighlightedGroupKeys(keys);
+
+    const scrollToFirst = () => {
+      if (isScrollRestoring()) return;
+      const firstKey = keys[0];
+      const target = document.getElementById(`delivery-group-${firstKey}`);
+      const container = getScrollContainer();
+      if (!target) return;
+
+      if (container) {
+        const containerRect = container.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const nextTop =
+          container.scrollTop +
+          (targetRect.top - containerRect.top) -
+          Math.max(24, container.clientHeight * 0.12);
+        container.scrollTo({ top: Math.max(0, nextTop), behavior: "smooth" });
+        return;
+      }
+
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    const t1 = window.setTimeout(scrollToFirst, 80);
+    const t2 = window.setTimeout(scrollToFirst, 320);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [showContent, groupedProducts?.length]);
+
+  // Quita el brillo de un bloque en cuanto ya tiene método de envío.
+  useEffect(() => {
+    if (!optionEnvio) return;
+
+    setHighlightedGroupKeys((prev) => {
+      if (!prev.length) return prev;
+      const next = prev.filter(
+        (key) => !isConfiguredShippingMethod(optionEnvio[key]),
+      );
+      if (
+        next.length === prev.length &&
+        next.every((key, index) => key === prev[index])
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, [optionEnvio, optionEnvioKey]);
+
   return (
     <section>
       {showContent === true ? (
@@ -437,13 +497,20 @@ const OpcionesEntrega = () => {
 
               const groupTotal = group.products.reduce((sum: number, p: any) => sum + (Number(p.price) * (p.quantity || 1)), 0);
 
+              const isHighlighted = highlightedGroupKeys.includes(groupKey);
+
               return (
                 <div
                   key={groupKey}
-                  className="container-tabla  w-[90%] mx-auto my-3"
+                  id={`delivery-group-${groupKey}`}
+                  data-cy={`delivery-group-${groupKey}`}
+                  data-highlighted={isHighlighted ? "true" : "false"}
+                  className={`container-tabla w-[90%] mx-auto my-3 ${
+                    isHighlighted ? style.deliveryGroupHighlight : ""
+                  }`}
                 >
                   <div
-                    className="header-container-tabla w-[100%] p-2 bg-[#666666]"
+                    className="header-container-tabla w-[100%] p-2 bg-[#666666] flex items-center"
                     style={{
                       borderTopLeftRadius: "10px",
                       borderTopRightRadius: "10px",
@@ -456,38 +523,19 @@ const OpcionesEntrega = () => {
                       style={{ objectFit: "contain", marginLeft: "10px" }}
                       loading="lazy"
                     />
+                    {isHighlighted ? (
+                      <span
+                        className={style.deliveryGroupHighlightBadge}
+                        data-cy="delivery-group-focus-badge"
+                      >
+                        Configurar entrega
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className={style.contentTablaOpcionesEntrega}>
                     <div className="grid grid-cols-[1fr_1fr] w-full">
-                      <div className="productos p-3 overflow-y-auto max-h-[250px]">
-                        {group.products.map((product: any) => (
-                          <div
-                            key={`${product?.idProduct}-${product?.storeId}`}
-                            className="mb-3"
-                          >
-                            <span className="text-[#666666] text-sm">
-                              {`${product?.name} ${product?.description}`
-                                .length > 100
-                                ? `${product?.name} ${product?.description}...`.slice(
-                                  0,
-                                  100,
-                                )
-                                : `${product?.name} ${product?.description}`}
-                            </span>
-                            <span
-                              className="bg-[#BB3D4B] text-white font-bold rounded"
-                              style={{
-                                padding: "5px",
-                                display: "inline-block",
-                                marginLeft: "10px",
-                              }}
-                            >
-                              Cantidad: {product?.quantity}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
+                      <ScrollableGroupProducts products={group.products} />
 
                       <div className="opcion-de-envio p-3">
                         {digitalOnly ? (
@@ -1226,7 +1274,7 @@ const OpcionesEntrega = () => {
             <Alert severity="info">No hay datos para mostrar</Alert>
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
-            <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 sticky bottom-0 bg-white p-4 z-50 mt-4 rounded-t-xl transition-shadow ${!isAtBottom ? 'shadow-[0_-4px_10px_rgba(0,0,0,0.05)] border-t border-gray-200' : ''}`}>
+            <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${stickyActionsClassName}`}>
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
                 className="border py-2 px-5 text-black rounded w-full sm:w-auto text-center"

@@ -1,45 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import {
-  scrollToPaginationAnchor,
-  DEFAULT_SCROLL_OFFSET,
-  type ScrollOffsetOption,
-} from "./paginationUtils";
-
 /**
- * Scroll abrupto al ancla cuando cambia la página y el contenido ya está listo.
- * No hace scroll en la carga inicial (la posición la restaura useScrollRestoration).
+ * Antes forzaba scroll al ancla al paginar.
+ * Ahora el dueño es useScrollRestoration (sin saltos locales).
+ * Se mantienen los exports por compatibilidad; no-op.
  */
 export function usePaginationScroll(
-  anchorId: string,
-  page: number,
-  ready: boolean,
-  scrollOffset: ScrollOffsetOption = DEFAULT_SCROLL_OFFSET,
+  _anchorId: string,
+  _page: number,
+  _ready: boolean,
+  _scrollOffset?: unknown,
 ) {
-  const prevPageRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!ready) return;
-
-    if (prevPageRef.current !== null && prevPageRef.current !== page) {
-      import("@/app/utils/scrollUtils").then((mod) => {
-        if (mod.isScrollRestoring()) return;
-        scrollToPaginationAnchor(anchorId, scrollOffset);
-      });
-    }
-
-    prevPageRef.current = page;
-  }, [anchorId, page, ready, scrollOffset]);
+  // no-op
 }
 
-/**
- * PC Gamer / Workstation: offset dinámico según navbar en cada viewport.
- */
 export function useProductSectionPaginationScroll(
-  anchorId: string,
-  page: number,
-  ready: boolean,
+  _anchorId: string,
+  _page: number,
+  _ready: boolean,
 ) {
-  usePaginationScroll(anchorId, page, ready, "auto");
+  // no-op
 }

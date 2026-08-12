@@ -143,22 +143,6 @@ const Favorites = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isRestoringRef = useRef(true);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const prevPageRef = useRef(page);
-
-  useEffect(() => {
-    if (isRestoringRef.current) {
-      prevPageRef.current = page;
-      return;
-    }
-    if (prevPageRef.current !== page) {
-      import("@/app/utils/scrollUtils").then((mod) => {
-        if (mod.isScrollRestoring()) return;
-        titleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-    prevPageRef.current = page;
-  }, [page]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -714,7 +698,7 @@ const Favorites = () => {
   return (
     <section className={styles.section}>
       <div className={styles.mainContent}>
-        <h3 className={styles.categoryTitle} ref={titleRef}>Mis Favoritos</h3>
+        <h3 className={styles.categoryTitle}>Mis Favoritos</h3>
 
         {!isReady ? (
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />

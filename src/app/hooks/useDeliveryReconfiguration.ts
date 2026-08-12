@@ -38,6 +38,10 @@ import {
   buildAutoDigitalShippingSelections,
   isConfiguredShippingMethod,
 } from "../utils/deliveryReconfig.utils";
+import {
+  collectPendingDeliveryKeys,
+  writeDeliveryReconfigFocusKeys,
+} from "../utils/deliveryReconfigFocus";
 
 export function extractConfiguredDeliveryKeys(
   draft: CheckoutDraft | null,
@@ -406,14 +410,32 @@ export default function useDeliveryReconfiguration() {
     void refresh();
   }, [refresh, productsKey, checkoutMode, hasToken]);
 
-  const goToDeliveryOptions = useCallback(() => {
-    try {
-      setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
-      onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
-    } catch {
-      // no-op
-    }
-  }, [onRouterLink]);
+  const goToDeliveryOptions = useCallback(
+    (pendingKeys?: string[]) => {
+      try {
+        const keys =
+          pendingKeys && pendingKeys.length > 0
+            ? pendingKeys
+            : collectPendingDeliveryKeys(stateRef.current);
+
+        writeDeliveryReconfigFocusKeys(keys);
+        setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
+
+        if (hasTokenRef.current) {
+          void saveDraftRef
+            .current({ checkoutStep: CheckoutStep.OPCIONES_ENTREGA })
+            .catch(() => {
+              // La navegación local sigue siendo la fuente de verdad.
+            });
+        }
+
+        onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
+      } catch {
+        // no-op
+      }
+    },
+    [onRouterLink],
+  );
 
   const warningMessage =
     state.shippingWarningMessage ??

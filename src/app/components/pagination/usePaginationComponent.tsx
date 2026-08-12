@@ -1,27 +1,42 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 
 const ITEMS_PER_PAGE = 4;
 
+const syncPageToUrl = (targetPage: number) => {
+  if (typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (targetPage > 1) params.set("page", String(targetPage));
+  else params.delete("page");
+  const qs = params.toString();
+  const nextUrl = qs
+    ? `${window.location.pathname}?${qs}`
+    : window.location.pathname;
+  window.history.replaceState(null, "", nextUrl);
+};
+
 const usePaginationComponent = () => {
   const [page, setPage] = useState<number>(1);
-
-  const isInitialMount = useRef(true);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
+    const params = new URLSearchParams(window.location.search);
+    const pageParam = Number(params.get("page"));
+    if (Number.isFinite(pageParam) && pageParam > 1) {
+      setPage(pageParam);
     }
-    import("@/app/utils/scrollUtils").then((mod) => {
-      if (mod.isScrollRestoring()) return;
-      mod.scrollToTopRobust(0);
-    });
-  }, [page]);
+    setIsReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isReady) return;
+    // Scroll lo maneja useScrollRestoration (clave incluye `page`).
+    syncPageToUrl(page);
+  }, [page, isReady]);
 
   const handleChangePage = (
-    event: React.ChangeEvent<unknown>,
+    _event: React.ChangeEvent<unknown>,
     value: number,
   ) => {
     setPage(value);

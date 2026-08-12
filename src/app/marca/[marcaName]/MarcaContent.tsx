@@ -320,24 +320,14 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     orderBy,
   ]);
 
-  // Cuando el usuario cambia de página (paginación), hacer scroll al inicio
-  // de los resultados. Se omite durante la restauración desde URL para no
-  // interrumpir la posición de scroll que el sistema de restauración recuperará.
+  // El scroll por paginado lo maneja useScrollRestoration (clave incluye `page`).
+  // No forzar scrollIntoView al top: pisaba la posición que el usuario dejó.
   useEffect(() => {
     if (isRestoringRef.current) {
       prevPageRef.current = page;
       return;
     }
     if (prevPageRef.current !== page) {
-      if (!isFilterChangeRef.current && titleRef.current) {
-        import("../../utils/scrollUtils").then((mod) => {
-          if (mod.isScrollRestoring()) return;
-          titleRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        });
-      }
       isFilterChangeRef.current = false;
     }
     prevPageRef.current = page;
