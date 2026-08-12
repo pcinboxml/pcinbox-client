@@ -27,8 +27,8 @@ import { setCheckoutStep } from "../utils/checkoutStorage";
 import { consumeDeliveryReconfigFocusKeys } from "../utils/deliveryReconfigFocus";
 import { isConfiguredShippingMethod } from "../utils/deliveryReconfig.utils";
 import {
-  getScrollContainer,
   isScrollRestoring,
+  scrollAppToElement,
 } from "../utils/scrollUtils";
 import {
   supportsCourierShipping,
@@ -423,21 +423,17 @@ const OpcionesEntrega = () => {
       if (isScrollRestoring()) return;
       const firstKey = keys[0];
       const target = document.getElementById(`delivery-group-${firstKey}`);
-      const container = getScrollContainer();
       if (!target) return;
 
-      if (container) {
-        const containerRect = container.getBoundingClientRect();
-        const targetRect = target.getBoundingClientRect();
-        const nextTop =
-          container.scrollTop +
-          (targetRect.top - containerRect.top) -
-          Math.max(24, container.clientHeight * 0.12);
-        container.scrollTo({ top: Math.max(0, nextTop), behavior: "smooth" });
-        return;
-      }
-
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      const container = document.getElementById("scroll-container");
+      const offset = container
+        ? Math.max(24, container.clientHeight * 0.12)
+        : 24;
+      scrollAppToElement(target, {
+        behavior: "smooth",
+        offsetPx: offset,
+        force: true,
+      });
     };
 
     const t1 = window.setTimeout(scrollToFirst, 80);

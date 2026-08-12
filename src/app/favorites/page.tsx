@@ -13,6 +13,7 @@ import { LayoutGrid, Rows, Trash2, Share2, X } from "lucide-react";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import useFavorites from "../services/useFavorites";
 import useConfirmRemoveFavorite from "../hooks/useConfirmRemoveFavorite";
 import { useTheContext } from "../services/globalContext";
@@ -26,6 +27,8 @@ import ProductImageCarousel from "../components/productImageCarousel/ProductImag
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
 import PaginationComponent from "../components/pagination/PaginationComponent";
+import { buildPathWithSearchParams } from "../utils/urlQuery";
+import { requestAppScrollTop } from "../utils/scrollUtils";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -85,6 +88,8 @@ const calcPorcentaje = (
 };
 
 const Favorites = () => {
+  const router = useRouter();
+  const pathname = usePathname();
   const {
     handleAddFavoriteCart,
     handleSelectOrden,
@@ -105,6 +110,7 @@ const Favorites = () => {
   const [isReady, setIsReady] = useState(false);
   const [page, setPage] = useState(1);
   const itemsPerPage = 20;
+  const prevFilterKeyRef = useRef<string | null>(null);
 
   const filteredFavorites = useMemo(() => {
     let list = [...dataFavorites];
@@ -179,9 +185,22 @@ const Favorites = () => {
     if (page > 1) params.set("page", String(page));
     else params.delete("page");
 
-    const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
-    window.history.replaceState(null, "", newUrl);
-  }, [searchText, sortValue, page, isReady]);
+    router.replace(buildPathWithSearchParams(pathname, params), {
+      scroll: false,
+    });
+  }, [searchText, sortValue, page, isReady, pathname, router]);
+
+  useEffect(() => {
+    if (!isReady || isRestoringRef.current) return;
+    const key = `${searchText}::${sortValue}`;
+    if (prevFilterKeyRef.current == null) {
+      prevFilterKeyRef.current = key;
+      return;
+    }
+    if (prevFilterKeyRef.current === key) return;
+    prevFilterKeyRef.current = key;
+    requestAppScrollTop(0, { reason: "filter" });
+  }, [searchText, sortValue, isReady]);
 
   useEffect(() => {
     if (!isReady) return;

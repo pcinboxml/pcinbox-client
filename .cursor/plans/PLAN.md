@@ -1,14 +1,11 @@
-# Plan: stress reconfig entrega — DONE
+# Plan: quitar sombra sticky al llegar a posición natural — DONE
 
-## Resultado
-Cypress **9/9 verde**:
-- `11-delivery-reconfig.cy.js` → 6/6
-- `12-delivery-reconfig-stress.cy.js` → 3/3 (10 ciclos + ráfaga 2º/3º bloque + 12 visitas opciones)
+## Objetivo
+Barra sticky de checkout sin sombra al llegar a su posición original.
 
-## Fixes que lo estabilizaron
-- `globals.css`: animación modal solo `transform` (ya no anima `opacity` → no panel fantasma invisible)
-- `ModalComponent.tsx`: `opacity: 1` de base
-- Stress spec: asserts por `exist` + click `force`
+## Cambio
+`useStickyCheckoutActions.ts`: detección fiable (IO + scroll + resize) y clases explícitas
+- flotando → sombra + borde
+- natural → `shadow-none` + borde transparente
 
-## Fuera de alcance
-- Login Google real en Cypress (sigue stubbing sesión)
+Aplica en confirma / opciones-entrega / resumen (usan el mismo hook).

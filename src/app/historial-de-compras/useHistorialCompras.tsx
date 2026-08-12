@@ -1,8 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
+import {
+  buildPathWithSearchParams,
+  withPageParam,
+} from "../utils/urlQuery";
+import { requestAppScrollTop } from "../utils/scrollUtils";
 import { HistoryComprasI } from "../interfaces/compras/historyCompras.interface";
 import CancelledCompra from "../components/cancelledCompra/CancelledCompra";
 import { Clock } from "lucide-react";
@@ -38,18 +44,6 @@ const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
 export const HISTORY_ITEMS_PER_PAGE = 4;
 const SEARCH_DEBOUNCE_MS = 350;
 
-const syncHistoryPageToUrl = (targetPage: number) => {
-  if (typeof window === "undefined") return;
-  const params = new URLSearchParams(window.location.search);
-  if (targetPage > 1) params.set("page", String(targetPage));
-  else params.delete("page");
-  const qs = params.toString();
-  const nextUrl = qs
-    ? `${window.location.pathname}?${qs}`
-    : window.location.pathname;
-  window.history.replaceState(null, "", nextUrl);
-};
-
 export function getOrderTotal(historyCompra: HistoryComprasI): number {
   if (Number.isFinite(Number(historyCompra.totalSales))) {
     return Number(historyCompra.totalSales);
@@ -84,6 +78,8 @@ export function canCancelOrder(historyCompra: HistoryComprasI): boolean {
 }
 
 const useHistorialDeCompras = () => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [dataFilter, setDataFilter] =
     useState<HistoryFilterState>(DEFAULT_HISTORY_FILTERS);
   const [searchInput, setSearchInput] = useState("");
@@ -105,6 +101,19 @@ const useHistorialDeCompras = () => {
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const filtersRef = useRef(dataFilter);
   filtersRef.current = dataFilter;
+
+  const syncHistoryPageToUrl = useCallback(
+    (targetPage: number) => {
+      const params = withPageParam(
+        typeof window !== "undefined" ? window.location.search : "",
+        targetPage,
+      );
+      router.replace(buildPathWithSearchParams(pathname, params), {
+        scroll: false,
+      });
+    },
+    [pathname, router],
+  );
 
   const fetchHistory = useCallback(
     async (
@@ -169,7 +178,7 @@ const useHistorialDeCompras = () => {
         setIsSearching(false);
       }
     },
-    [requestPost],
+    [requestPost, syncHistoryPageToUrl],
   );
 
   const initDataHistory = useCallback(() => {
@@ -188,9 +197,9 @@ const useHistorialDeCompras = () => {
       setPage(targetPage);
       syncHistoryPageToUrl(targetPage);
       void fetchHistory(targetPage, nextFilters);
-      import("../utils/scrollUtils").then((mod) => mod.scrollToTopRobust(0));
+      requestAppScrollTop(0, { reason: "filter" });
     },
-    [fetchHistory],
+    [fetchHistory, syncHistoryPageToUrl],
   );
 
   const updateFilter = (patch: Partial<Omit<HistoryFilterState, "searchProduct">>) => {
@@ -214,7 +223,7 @@ const useHistorialDeCompras = () => {
       setPage(1);
       syncHistoryPageToUrl(1);
       void fetchHistory(1, nextFilters);
-      import("../utils/scrollUtils").then((mod) => mod.scrollToTopRobust(0));
+      requestAppScrollTop(0, { reason: "filter" });
     }, SEARCH_DEBOUNCE_MS);
   };
 

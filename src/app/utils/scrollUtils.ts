@@ -1,3 +1,16 @@
+/**
+ * Política de scroll de la app (#scroll-container):
+ *
+ * - restore / reassert → instant (`auto`)
+ * - filter / sort / search que muta el listado → instant top
+ * - chrome (logo / “subir”) → instant top (`force` si hace falta)
+ * - focus a contenido (bloque entrega, sección PC) → smooth
+ * - paginado → NO forzar top; useScrollRestoration conserva o restaura
+ *
+ * Pages no deben escribir `scrollTop` / `window.scrollTo` directo:
+ * usar `requestAppScrollTop` o `scrollAppToElement`.
+ */
+
 const SCROLL_CONTAINER_ID = "scroll-container";
 
 /** Params que identifican “qué page/listado” es (sí van en la clave de scroll). */
@@ -13,6 +26,13 @@ const IDENTITY_QUERY_PARAMS = new Set([
 
 /** Params de paginado: al cambiar solo estos, no se fuerza top si no hay historial. */
 const PAGINATION_QUERY_PARAMS = new Set(["page", "softwarePage"]);
+
+export type AppScrollReason =
+  | "filter"
+  | "chrome"
+  | "focus"
+  | "restore"
+  | "manual";
 
 type RestoreState = {
   routeKey: string;
@@ -48,7 +68,10 @@ export function setAppScrollTop(
 /** Clave estable por page: pathname + query de identidad (incluye `page`, sin filtros/orden). */
 export function buildScrollRouteKey(
   pathname: string,
-  searchParams: { get: (key: string) => string | null; keys: () => IterableIterator<string> },
+  searchParams: {
+    get: (key: string) => string | null;
+    keys: () => IterableIterator<string>;
+  },
 ): string {
   const parts: string[] = [];
   const keys = Array.from(searchParams.keys())
@@ -89,7 +112,9 @@ export function isPaginationOnlyRouteChange(
   toKey: string,
 ): boolean {
   if (!fromKey || !toKey || fromKey === toKey) return false;
-  return getScrollRouteKeyWithoutPage(fromKey) === getScrollRouteKeyWithoutPage(toKey);
+  return (
+    getScrollRouteKeyWithoutPage(fromKey) === getScrollRouteKeyWithoutPage(toKey)
+  );
 }
 
 export function beginScrollRestoration(routeKey: string, target: number): void {
@@ -116,7 +141,7 @@ export function isScrollRestoring(routeKey?: string): boolean {
 
 export function getScrollRestoreTarget(): number | null {
   if (!isScrollRestoring()) return null;
-  return restoreState?.target ?? null;
+  return restoreState?.target ?? 0;
 }
 
 /** Reaplica la posición objetivo si algo la movió durante la ventana de restore. */
@@ -130,34 +155,91 @@ export function reassertScrollRestoration(): void {
   }
 }
 
-function scrollAllToTop(behavior: ScrollBehavior = "smooth") {
-  setAppScrollTop(0, behavior);
-  window.scrollTo({ top: 0, behavior });
-  document.documentElement?.scrollTo({ top: 0, behavior });
-  document.body?.scrollTo({ top: 0, behavior });
-  const mainContent = document.querySelector("main");
-  if (mainContent) {
-    mainContent.scrollTo({ top: 0, behavior });
+function behaviorForReason(
+  reason: AppScrollReason,
+  explicit?: ScrollBehavior,
+): ScrollBehavior {
+  if (explicit) return explicit;
+  if (reason === "focus") return "smooth";
+  return "auto";
+}
+
+/**
+ * API intencional de scroll de app.
+ * Durante restore se ignora salvo `force` (chrome / focus crítico).
+ */
+export function requestAppScrollTop(
+  top = 0,
+  options?: {
+    reason?: AppScrollReason;
+    behavior?: ScrollBehavior;
+    force?: boolean;
+    delayMs?: number;
+  },
+): void {
+  const reason = options?.reason ?? "manual";
+  const force = options?.force === true || reason === "chrome";
+  if (!force && isScrollRestoring()) return;
+
+  const behavior = behaviorForReason(reason, options?.behavior);
+  const delayMs = options?.delayMs ?? 0;
+
+  const run = () => {
+    if (!force && isScrollRestoring()) return;
+    setAppScrollTop(top, behavior);
+  };
+
+  if (delayMs <= 0) {
+    run();
+    return;
   }
+  window.setTimeout(run, delayMs);
+}
+
+/** Scroll suave/instant a un elemento dentro del contenedor app. */
+export function scrollAppToElement(
+  target: HTMLElement,
+  options?: {
+    behavior?: ScrollBehavior;
+    block?: ScrollLogicalPosition;
+    offsetPx?: number;
+    force?: boolean;
+  },
+): void {
+  if (!options?.force && isScrollRestoring()) return;
+
+  const container = getScrollContainer();
+  const behavior = options?.behavior ?? "smooth";
+  const offset = options?.offsetPx ?? 0;
+
+  if (!container) {
+    target.scrollIntoView({
+      behavior,
+      block: options?.block ?? "center",
+    });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const nextTop =
+    container.scrollTop + (targetRect.top - containerRect.top) - offset;
+  container.scrollTo({ top: Math.max(0, nextTop), behavior });
 }
 
 /**
  * Sube el scroll de la app.
  * Durante restauración global se ignora (salvo force), para no pisar la posición.
+ * @deprecated Prefer `requestAppScrollTop(0, { reason })`.
  */
 export const scrollToTopRobust = (
   delay = 150,
   options?: { force?: boolean },
 ) => {
-  if (!options?.force && isScrollRestoring()) return;
-
-  if (delay <= 0) {
-    scrollAllToTop("auto");
-    return;
-  }
-
-  setTimeout(() => {
-    if (!options?.force && isScrollRestoring()) return;
-    scrollAllToTop("smooth");
-  }, delay);
+  requestAppScrollTop(0, {
+    reason: options?.force ? "chrome" : "filter",
+    force: options?.force,
+    delayMs: delay,
+    behavior: delay <= 0 ? "auto" : "smooth",
+  });
 };

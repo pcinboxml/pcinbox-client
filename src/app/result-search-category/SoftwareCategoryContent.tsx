@@ -10,6 +10,8 @@ import Card from "../components/card/Card";
 import PaginationSection from "../components/pagination/PaginationSection";
 import RectangularProductCard from "../components/rectangularProductCard/RectangularProductCard";
 import useProveedores from "../services/proveedores/useProveedores";
+import { lockPageScroll } from "../components/modal/modalScrollLock";
+import { requestAppScrollTop } from "../utils/scrollUtils";
 import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
 
@@ -294,6 +296,9 @@ export default function SoftwareCategoryContent() {
     }
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    if (resetPages) {
+      requestAppScrollTop(0, { reason: "filter" });
+    }
   };
 
   useEffect(() => {
@@ -329,11 +334,7 @@ export default function SoftwareCategoryContent() {
 
   useEffect(() => {
     if (!sidebarOpen && !sortMenuOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
+    return lockPageScroll();
   }, [sidebarOpen, sortMenuOpen]);
 
   const resetFilters = () => {

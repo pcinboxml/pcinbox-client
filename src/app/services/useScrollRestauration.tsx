@@ -49,16 +49,13 @@ function clearSavedScroll(routeKey: string) {
   }
 }
 
-function shouldSkipPath(pathname: string) {
-  return pathname.startsWith("/detailsProduct/");
-}
-
 /**
  * Dueño único del scroll entre pages (#scroll-container):
  * - Guarda por routeKey (pathname + identidad, incluye `page`).
  * - Al entrar: corta herencia (0) y restaura lo guardado si existe.
  * - En paginado sin historial: conserva el scroll actual (no fuerza top).
  * - Ventana de restore: bloquea resets locales y reafirma la posición.
+ * - PDP incluido: al volver al detalle restaura; al entrar sin historial → top.
  */
 export function useScrollRestoration(
   scrollRef: React.RefObject<HTMLElement | null>,
@@ -83,8 +80,7 @@ export function useScrollRestoration(
   // Guardar page saliente al cambiar de routeKey.
   if (routeKey !== prevRouteKeyRef.current) {
     const oldKey = prevRouteKeyRef.current;
-    const oldPathname = oldKey.split("?")[0] || oldKey;
-    if (scrollRef.current && !shouldSkipPath(oldPathname)) {
+    if (scrollRef.current) {
       const locked = getActiveLockScrollTop();
       writeSavedScroll(oldKey, locked ?? scrollRef.current.scrollTop);
     }
@@ -96,7 +92,6 @@ export function useScrollRestoration(
 
   useEffect(() => {
     const persist = () => {
-      if (shouldSkipPath(pathname)) return;
       const container = scrollRef.current ?? getScrollContainer();
       if (!container) return;
       const locked = getActiveLockScrollTop();
@@ -118,7 +113,6 @@ export function useScrollRestoration(
     const handleScroll = () => {
       if (!isReadyToSaveRef.current) return;
       if (getActiveLockScrollTop() != null) return;
-      if (shouldSkipPath(pathname)) return;
       writeSavedScroll(routeKey, container.scrollTop);
     };
 
@@ -140,28 +134,6 @@ export function useScrollRestoration(
     const paginationOnly =
       fromRouteKey != null &&
       isPaginationOnlyRouteChange(fromRouteKey, routeKey);
-
-    if (shouldSkipPath(pathname)) {
-      // Cortar herencia del contenedor compartido.
-      container.scrollTop = 0;
-      beginScrollRestoration(routeKey, 0);
-      const holdStart = performance.now();
-      let rafId = 0;
-      const holdTop = () => {
-        reassertScrollRestoration();
-        if (performance.now() - holdStart < 250) {
-          rafId = requestAnimationFrame(holdTop);
-          return;
-        }
-        endScrollRestoration();
-        isReadyToSaveRef.current = true;
-      };
-      rafId = requestAnimationFrame(holdTop);
-      return () => {
-        cancelAnimationFrame(rafId);
-        endScrollRestoration();
-      };
-    }
 
     const savedScroll = readSavedScroll(routeKey);
 

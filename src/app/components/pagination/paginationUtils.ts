@@ -31,63 +31,18 @@ export function measureVisibleHeaderOffset(extraPadding = 10): number {
   return DEFAULT_SCROLL_OFFSET;
 }
 
-function getScrollContainer(): HTMLElement | null {
+export function getAppScrollContainer(): HTMLElement | null {
   return document.getElementById(SCROLL_CONTAINER_ID);
 }
 
-export function getAppScrollContainer(): HTMLElement | null {
-  return getScrollContainer();
-}
-
-function resolveOffset(offset: ScrollOffsetOption): number {
-  return offset === "auto" ? measureVisibleHeaderOffset() : offset;
-}
-
-function scrollElementToAnchor(
-  container: HTMLElement,
-  target: HTMLElement,
-  effectiveOffset: number,
-): void {
-  const containerRect = container.getBoundingClientRect();
-  const targetRect = target.getBoundingClientRect();
-  const scrollTop =
-    container.scrollTop +
-    (targetRect.top - containerRect.top) -
-    effectiveOffset;
-
-  container.scrollTo({ top: Math.max(0, scrollTop), behavior: "auto" });
-}
-
+/**
+ * @deprecated El dueño del scroll es useScrollRestoration.
+ * Preferir `scrollAppToElement` de scrollUtils para focus intencional.
+ * Se mantiene como no-op para no reintroducir saltos locales.
+ */
 export function scrollToPaginationAnchor(
-  anchorId: string,
-  offset: ScrollOffsetOption = DEFAULT_SCROLL_OFFSET,
+  _anchorId: string,
+  _offset: ScrollOffsetOption = DEFAULT_SCROLL_OFFSET,
 ): void {
-  const performScroll = () => {
-    const target = document.getElementById(anchorId);
-    const container = getScrollContainer();
-    const effectiveOffset = resolveOffset(offset);
-
-    if (!target) {
-      container?.scrollTo({ top: 0, behavior: "auto" });
-      window.scrollTo({ top: 0, behavior: "auto" });
-      return;
-    }
-
-    if (container) {
-      scrollElementToAnchor(container, target, effectiveOffset);
-      return;
-    }
-
-    const top =
-      target.getBoundingClientRect().top + window.scrollY - effectiveOffset;
-    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-  };
-
-  // Doble rAF + micro-retry: cubre reflow en móvil tras cambiar cards
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      performScroll();
-      window.setTimeout(performScroll, 60);
-    });
-  });
+  // no-op
 }
