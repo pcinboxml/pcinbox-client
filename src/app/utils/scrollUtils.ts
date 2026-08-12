@@ -3,13 +3,15 @@
  *
  * - restore / reassert → instant (`auto`)
  * - filter / sort / search que muta el listado → instant top
+ * - paginado (solo cambia `page` / `softwarePage`) → smooth al paginado superior
  * - chrome (logo / “subir”) → instant top (`force` si hace falta)
  * - focus a contenido (bloque entrega, sección PC) → smooth
- * - paginado → NO forzar top; useScrollRestoration conserva o restaura
  *
  * Pages no deben escribir `scrollTop` / `window.scrollTo` directo:
  * usar `requestAppScrollTop` o `scrollAppToElement`.
  */
+
+import { measureListResultsHeaderOffset } from "../components/pagination/paginationUtils";
 
 const SCROLL_CONTAINER_ID = "scroll-container";
 
@@ -243,3 +245,46 @@ export const scrollToTopRobust = (
     behavior: delay <= 0 ? "auto" : "smooth",
   });
 };
+
+/** Id del encabezado del listado (título categoría + toolbar). */
+export const LIST_RESULTS_HEADER_ID = "list-results-header";
+
+/** @deprecated usar LIST_RESULTS_HEADER_ID */
+export const LIST_PAGINATION_TOP_ID = LIST_RESULTS_HEADER_ID;
+
+/**
+ * Scroll suave al encabezado del listado (título + buscar/ordenar/paginado top),
+ * no al top absoluto de la page ni solo al paginador.
+ */
+export function scrollAppToListPaginationTop(
+  anchorId: string = LIST_RESULTS_HEADER_ID,
+  options?: { force?: boolean; offsetPx?: number },
+): void {
+  if (!options?.force && isScrollRestoring()) return;
+
+  const run = () => {
+    if (!options?.force && isScrollRestoring()) return;
+    const target = document.getElementById(anchorId);
+    if (!target) {
+      requestAppScrollTop(0, {
+        reason: "focus",
+        behavior: "smooth",
+        force: options?.force,
+      });
+      return;
+    }
+
+    const offset =
+      options?.offsetPx ?? measureListResultsHeaderOffset(16);
+
+    scrollAppToElement(target, {
+      behavior: "smooth",
+      offsetPx: offset,
+      force: options?.force,
+    });
+  };
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(run);
+  });
+}

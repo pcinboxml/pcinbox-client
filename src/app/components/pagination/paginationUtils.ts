@@ -13,22 +13,46 @@ function isElementVisible(el: HTMLElement): boolean {
   return rect.height > 0 && rect.width > 0;
 }
 
-/** Mide navbar visible (móvil fixed o desktop sticky) en el momento del scroll. */
+/** Mide navbar visible (móvil fixed/sticky o desktop) en el momento del scroll. */
 export function measureVisibleHeaderOffset(extraPadding = 10): number {
+  let offset = DEFAULT_SCROLL_OFFSET;
+
   const mobileNav = document.querySelector<HTMLElement>(".mobile-navbar");
   if (mobileNav && isElementVisible(mobileNav)) {
     const position = window.getComputedStyle(mobileNav).position;
     if (position === "fixed" || position === "sticky") {
-      return Math.ceil(mobileNav.getBoundingClientRect().height) + extraPadding;
+      offset = Math.ceil(mobileNav.getBoundingClientRect().height) + extraPadding;
+    }
+  } else {
+    const desktopHeader = document.querySelector<HTMLElement>(".main-header");
+    if (desktopHeader && isElementVisible(desktopHeader)) {
+      offset =
+        Math.ceil(desktopHeader.getBoundingClientRect().height) + extraPadding;
     }
   }
 
-  const desktopHeader = document.querySelector<HTMLElement>(".main-header");
-  if (desktopHeader && isElementVisible(desktopHeader)) {
-    return Math.ceil(desktopHeader.getBoundingClientRect().height) + extraPadding;
+  return offset;
+}
+
+/**
+ * Offset para anclar el encabezado de listados (categoría/marca/software).
+ * En móvil/tablet suma la barra sticky Ordenar/Filtrar si está visible.
+ */
+export function measureListResultsHeaderOffset(extraPadding = 16): number {
+  let offset = measureVisibleHeaderOffset(extraPadding);
+
+  // Barra sticky de filtros en result-search-category (≤1199px).
+  const mobileFilterBar = document.querySelector<HTMLElement>(
+    "[data-list-sticky-filters]",
+  );
+  if (mobileFilterBar && isElementVisible(mobileFilterBar)) {
+    const position = window.getComputedStyle(mobileFilterBar).position;
+    if (position === "fixed" || position === "sticky") {
+      offset += Math.ceil(mobileFilterBar.getBoundingClientRect().height);
+    }
   }
 
-  return DEFAULT_SCROLL_OFFSET;
+  return offset;
 }
 
 export function getAppScrollContainer(): HTMLElement | null {

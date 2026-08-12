@@ -8,6 +8,7 @@ import {
 } from "../components/pagination/listViewSession";
 import useProducts from "../hooks/products";
 import { scrollAppToElement } from "../utils/scrollUtils";
+import { duplicateProductsForScrollTest } from "../utils/scrollTestProductDupes";
 import "../principal/principal.css";
 
 const PC_GAMER_SESSION_KEY = "pc-gamer-pages";
@@ -44,21 +45,23 @@ const PcGamerPage = () => {
 
   const productosPorTipo = useMemo(() => {
     return tipos.map(({ tipo, label }) => {
-      const filtrados = products.filter((item) => {
-        if (!item.caracteristicas) return false;
+      const filtrados = duplicateProductsForScrollTest(
+        products.filter((item) => {
+          if (!item.caracteristicas) return false;
 
-        try {
-          const arr =
-            typeof item.caracteristicas === "string"
-              ? JSON.parse(item.caracteristicas)
-              : item.caracteristicas;
+          try {
+            const arr =
+              typeof item.caracteristicas === "string"
+                ? JSON.parse(item.caracteristicas)
+                : item.caracteristicas;
 
-          const tipoProp = arr.find((c: any) => c.prop === "tipo");
-          return tipoProp?.value === tipo;
-        } catch {
-          return false;
-        }
-      });
+            const tipoProp = arr.find((c: any) => c.prop === "tipo");
+            return tipoProp?.value === tipo;
+          } catch {
+            return false;
+          }
+        }),
+      );
 
       const page = pages[tipo] || 1;
       const totalPages = Math.ceil(filtrados.length / itemsPerPage);

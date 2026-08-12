@@ -53,7 +53,7 @@ function clearSavedScroll(routeKey: string) {
  * Dueño único del scroll entre pages (#scroll-container):
  * - Guarda por routeKey (pathname + identidad, incluye `page`).
  * - Al entrar: corta herencia (0) y restaura lo guardado si existe.
- * - En paginado sin historial: conserva el scroll actual (no fuerza top).
+ * - En paginado (solo cambia page): la page hace scroll suave al paginado top.
  * - Ventana de restore: bloquea resets locales y reafirma la posición.
  * - PDP incluido: al volver al detalle restaura; al entrar sin historial → top.
  */
@@ -137,13 +137,12 @@ export function useScrollRestoration(
 
     const savedScroll = readSavedScroll(routeKey);
 
-    // Paginado sin posición guardada: no forzar top; respeta el scroll actual.
-    if (paginationOnly && savedScroll <= 0) {
-      const keep = Math.max(0, container.scrollTop);
-      beginScrollRestoration(routeKey, keep);
-      writeSavedScroll(routeKey, keep);
-      isReadyToSaveRef.current = true;
+    // Cambio solo de page: la page hace scroll suave al paginado superior.
+    // No forzar scrollTop=0 aquí (pelearía con ese movimiento).
+    if (paginationOnly) {
+      clearSavedScroll(routeKey);
       endScrollRestoration();
+      isReadyToSaveRef.current = true;
       return;
     }
 

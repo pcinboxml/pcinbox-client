@@ -28,6 +28,7 @@ import { getShareProductUrl } from "../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
+import { duplicateProductsForScrollTest } from "../utils/scrollTestProductDupes";
 
 const SearchCategoryContent = () => {
   // Al principio del componente
@@ -169,7 +170,7 @@ const SearchCategoryContent = () => {
           );
         }
 
-        setDataCopy(products);
+        setDataCopy(duplicateProductsForScrollTest(products));
         setMarcas(payload.data.marcas ?? []);
       }
     } catch (error) {
@@ -321,8 +322,7 @@ const SearchCategoryContent = () => {
     orderBy,
   ]);
 
-  // El scroll por paginado lo maneja useScrollRestoration (clave incluye `page`).
-  // No forzar scrollIntoView al top: pisaba la posición que el usuario dejó.
+  // Al cambiar de page: scroll suave al paginado superior (no full top).
   useEffect(() => {
     if (isRestoringRef.current) {
       prevPageRef.current = page;
@@ -330,6 +330,11 @@ const SearchCategoryContent = () => {
     }
     if (prevPageRef.current !== page) {
       isFilterChangeRef.current = false;
+      import("../utils/scrollUtils").then((mod) =>
+        mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
+          force: true,
+        }),
+      );
     }
     prevPageRef.current = page;
   }, [page]);
@@ -659,7 +664,7 @@ const SearchCategoryContent = () => {
   return (
     <section className={styles.section}>
       {!loadingData && hasSidebar && (
-        <div className={styles.mobileBottomBar}>
+        <div className={styles.mobileBottomBar} data-list-sticky-filters>
           <button
             className={styles.mobileBottomBtn}
             onClick={() => setSortMenuOpen(true)}
@@ -1087,7 +1092,11 @@ const SearchCategoryContent = () => {
           )}
 
           <div className={styles.mainContent}>
-            <h3 className={styles.categoryTitle} ref={titleRef}>
+            <h3
+              id="list-results-header"
+              className={styles.categoryTitle}
+              ref={titleRef}
+            >
               {visibleProducts.length > 0 ? (visibleProducts[0] as any).nameCategoria : ""}
             </h3>
 
