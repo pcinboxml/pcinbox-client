@@ -24,9 +24,13 @@ import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { setCheckoutStep } from "../utils/checkoutStorage";
-import { consumeDeliveryReconfigFocusKeys } from "../utils/deliveryReconfigFocus";
+import {
+  clearDeliveryReconfigFocusKeys,
+  peekDeliveryReconfigFocusKeys,
+} from "../utils/deliveryReconfigFocus";
 import { isConfiguredShippingMethod } from "../utils/deliveryReconfig.utils";
 import {
+  endScrollRestoration,
   isScrollRestoring,
   scrollAppToElement,
 } from "../utils/scrollUtils";
@@ -60,7 +64,10 @@ const OpcionesEntrega = () => {
   const [highlightedGroupKeys, setHighlightedGroupKeys] = useState<string[]>(
     [],
   );
-  const focusAppliedRef = useRef(false);
+  const focusHighlightAppliedRef = useRef(false);
+  const focusScrollDoneRef = useRef(false);
+  /** Solo true si llegamos con keys del modal/alerta (no visita normal). */
+  const focusFromReconfigRef = useRef(false);
   const { bottomSentinelRef, stickyActionsClassName } =
     useStickyCheckoutActions();
 
@@ -406,43 +413,115 @@ const OpcionesEntrega = () => {
     }
   }, [productsToShow]);
 
-  // Resalta y lleva el scroll a los bloques pendientes (llegada desde el aviso).
+  // Highlight solo con keys del modal/alerta de reconfig (no en visita normal).
   useEffect(() => {
-    if (!showContent || focusAppliedRef.current) return;
+    if (!showContent || !groupedProducts?.length) return;
+    if (focusHighlightAppliedRef.current) return;
 
-    const keys = consumeDeliveryReconfigFocusKeys();
-    if (!keys.length) {
-      focusAppliedRef.current = true;
+    const groupKeys = groupedProducts.map(
+      (group: any) => `${group.storeId || "null"}-${group.providerId}`,
+    );
+    const fromReconfig = peekDeliveryReconfigFocusKeys().filter((key) =>
+      groupKeys.includes(key),
+    );
+
+    // Sin keys → no tocar highlight ni scroll (flujo / restore intactos).
+    if (!fromReconfig.length) {
+      if (!peekDeliveryReconfigFocusKeys().length) {
+        focusHighlightAppliedRef.current = true;
+        focusScrollDoneRef.current = true;
+      }
       return;
     }
 
-    focusAppliedRef.current = true;
-    setHighlightedGroupKeys(keys);
+    focusHighlightAppliedRef.current = true;
+    focusFromReconfigRef.current = true;
+    setHighlightedGroupKeys(fromReconfig);
+  }, [showContent, groupedProducts]);
 
-    const scrollToFirst = () => {
-      if (isScrollRestoring()) return;
-      const firstKey = keys[0];
-      const target = document.getElementById(`delivery-group-${firstKey}`);
-      if (!target) return;
+  // Scroll forzado únicamente en llegada por reconfig (modal / alerta).
+  useEffect(() => {
+    if (!showContent || focusScrollDoneRef.current) return;
+    if (!focusFromReconfigRef.current) return;
+    if (!highlightedGroupKeys.length) return;
 
+    let cancelled = false;
+    let attempts = 0;
+    const maxAttempts = 60;
+    let timerId = 0;
+    let followUpId = 0;
+
+    const offsetFor = () => {
       const container = document.getElementById("scroll-container");
-      const offset = container
-        ? Math.max(24, container.clientHeight * 0.12)
-        : 24;
-      scrollAppToElement(target, {
-        behavior: "smooth",
-        offsetPx: offset,
-        force: true,
-      });
+      return container ? Math.max(24, container.clientHeight * 0.12) : 24;
     };
 
-    const t1 = window.setTimeout(scrollToFirst, 80);
-    const t2 = window.setTimeout(scrollToFirst, 320);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+    const isTargetMostlyVisible = (target: HTMLElement) => {
+      const container = document.getElementById("scroll-container");
+      if (!container) return false;
+      const cRect = container.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      return tRect.top >= cRect.top + 8 && tRect.top <= cRect.top + cRect.height * 0.45;
     };
-  }, [showContent, groupedProducts?.length]);
+
+    const runScroll = (target: HTMLElement) => {
+      // Solo interrumpe restore en este camino de reconfig.
+      endScrollRestoration();
+      if (!isTargetMostlyVisible(target)) {
+        scrollAppToElement(target, {
+          behavior: "smooth",
+          offsetPx: offsetFor(),
+          force: true,
+        });
+      }
+      // Segunda pasada por si un reassert tardío devolvió a top.
+      followUpId = window.setTimeout(() => {
+        if (cancelled) return;
+        if (!isTargetMostlyVisible(target)) {
+          scrollAppToElement(target, {
+            behavior: "smooth",
+            offsetPx: offsetFor(),
+            force: true,
+          });
+        }
+        clearDeliveryReconfigFocusKeys();
+        focusScrollDoneRef.current = true;
+      }, 180);
+    };
+
+    const tryScroll = () => {
+      if (cancelled) return;
+      attempts += 1;
+
+      const target = document.getElementById(
+        `delivery-group-${highlightedGroupKeys[0]}`,
+      );
+      const restoreBusy = isScrollRestoring();
+
+      if (target && !restoreBusy) {
+        runScroll(target);
+        return;
+      }
+
+      if (attempts >= maxAttempts) {
+        if (target) runScroll(target);
+        else {
+          clearDeliveryReconfigFocusKeys();
+          focusScrollDoneRef.current = true;
+        }
+        return;
+      }
+
+      timerId = window.setTimeout(tryScroll, 50);
+    };
+
+    timerId = window.setTimeout(tryScroll, 50);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+      window.clearTimeout(followUpId);
+    };
+  }, [showContent, highlightedGroupKeys]);
 
   // Quita el brillo de un bloque en cuanto ya tiene método de envío.
   useEffect(() => {
