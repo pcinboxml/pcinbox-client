@@ -1407,7 +1407,7 @@ const SearchCategoryContent = () => {
                               disabled={item?.stock === 0}
                               onClick={() => handleComprarAhora(item)}
                             >
-                              {item?.stock !== 0 ? "Comprar" : "No disponible"}
+                              {item?.stock !== 0 ? "Comprar Ahora" : "No disponible"}
                             </button>
                           </div>
                         </div>

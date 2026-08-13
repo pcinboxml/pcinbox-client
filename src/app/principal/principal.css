@@ -74,7 +74,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: 14px;
   }
 }
 

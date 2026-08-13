@@ -1,12 +1,12 @@
-# Plan: acotar scroll focus en opciones-entrega
+# Plan: modernizar /settings en pcinbox_admin
 
 ## Objetivo
-El auto-scroll/highlight no debe alterar el flujo normal ni la restauración de scroll.
+Modernizar toda la page `/settings`: botones “Subir” / “Subir Banner de categoría” (hoy muy blancos/simples) y el layout general.
 
-## Ajuste
-- Highlight + scroll forzado **solo** si hay `checkout_delivery_focus_keys` (modal / alerta → opciones).
-- Sin esas keys: comportamiento previo (restore/top, sin parpadeo forzado de todos los bloques).
-- `endScrollRestoration` solo en ese camino de focus.
+## Archivos
+- `pcinbox_admin/src/app/settings/**`
+- CSS/estilos asociados
 
 ## Fuera de alcance
-- Cambiar lógica de reconfiguración / modal
+- Cambiar lógica de upload/API
+- Otras pages del admin
