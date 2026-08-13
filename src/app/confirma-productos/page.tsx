@@ -17,6 +17,7 @@ import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import style from "./confirma-productos.module.css";
 import { useEffect, useMemo } from "react";
 import { useTheContext } from "../services/globalContext";
+import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import {
   getCheckoutStep,
   readCheckoutSnapshot,
@@ -30,6 +31,7 @@ import {
 import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
 import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
+import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const ConfirmaProducts = () => {
@@ -37,6 +39,8 @@ const ConfirmaProducts = () => {
   const { formatCurrency, onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
+  const { bottomSentinelRef, stickyActionsClassName } =
+    useStickyCheckoutActions();
 
   const {
     columns,
@@ -48,7 +52,12 @@ const ConfirmaProducts = () => {
     handleShowModalVaciarCarrito,
   } = useConfirmaProductos();
 
-  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const {
+    needsWarning,
+    unconfiguredKeys,
+    invalidShippingKeys,
+    warningMessage,
+  } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
 
   useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
@@ -118,42 +127,29 @@ const ConfirmaProducts = () => {
       onRouterLink("/opciones-entrega");
     };
 
+    const pendingGroupKeys = Array.from(
+      new Set([...unconfiguredKeys, ...invalidShippingKeys].map(String)),
+    );
+
     if (needsWarning) {
-      setDataModal({
-        isOpen: true,
-        type: "info",
+      openDeliveryReconfigModal({
+        setDataModal,
         title: "Configura tu entrega",
-        message:
-          "Tu carrito incluye productos de otro proveedor o sucursal. Debes configurar la opción de entrega antes de continuar.",
-        showActions: true,
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          goToDelivery();
-        },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
+        message: warningMessage,
+        pendingGroupKeys,
+        onGoToDeliveryOptions: goToDelivery,
       });
       return;
     }
 
-
-
     if (needsDeliveryWarning && cartChanged) {
-      setDataModal({
-        isOpen: true,
-        type: "info",
+      openDeliveryReconfigModal({
+        setDataModal,
         title: "Configura tu entrega",
         message:
           "Tu carrito incluye productos de otra sucursal o proveedor. Debes configurar la opción de entrega antes de continuar.",
-        showActions: true,
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          goToDelivery();
-        },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
+        pendingGroupKeys,
+        onGoToDeliveryOptions: goToDelivery,
       });
       return;
     }
@@ -233,7 +229,7 @@ const ConfirmaProducts = () => {
 
             {/* BOTONES */}
             <div
-              className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4 ${style.containerButtonsActions}`}
+              className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
                 className="border py-2 px-3 rounded w-full sm:w-auto text-center"
@@ -276,6 +272,10 @@ const ConfirmaProducts = () => {
                 Siguiente paso
               </button>
             </div>
+            <div
+              ref={bottomSentinelRef}
+              style={{ height: "1px", width: "100%" }}
+            />
           </div>
         </>
       ) : (

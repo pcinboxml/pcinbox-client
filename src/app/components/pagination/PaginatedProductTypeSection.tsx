@@ -3,7 +3,6 @@
 import Card from "../card/Card";
 import ProductI from "@/app/interfaces/products/product.interface";
 import PaginationSection from "./PaginationSection";
-import { useProductSectionPaginationScroll } from "./usePaginationScroll";
 
 type PaginatedProductTypeSectionProps = {
   tipo: string;
@@ -31,8 +30,6 @@ export default function PaginatedProductTypeSection({
   listClassName = "container-destacado",
 }: PaginatedProductTypeSectionProps) {
   const sectionAnchorId = `${anchorPrefix}-${tipo}`;
-
-  useProductSectionPaginationScroll(sectionAnchorId, page, products.length > 0);
 
   if (products.length === 0) return null;
 

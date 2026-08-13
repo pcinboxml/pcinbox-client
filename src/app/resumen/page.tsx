@@ -22,7 +22,9 @@ import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert"
 import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
+import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabineteShipping";
+import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 
 import style from "./resumen.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -38,8 +40,16 @@ const Resumen = () => {
   const { hasToken, setDataModal } = useTheContext();
 
   const { onRouterLink, formatCurrency, productsToShow } = useService();
-  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const {
+    needsWarning,
+    goToDeliveryOptions,
+    warningMessage,
+    unconfiguredKeys,
+    invalidShippingKeys,
+  } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
+  const { bottomSentinelRef, stickyActionsClassName } =
+    useStickyCheckoutActions();
 
   const {
 
@@ -241,9 +251,10 @@ const Resumen = () => {
 
             {productsToShow && productsToShow?.length > 0 && (
 
+              <>
               <div
 
-                className={`w-full flex justify-end items-center gap-5 mt-4 ${style.rowButtonsActions} ${
+                className={`w-full flex justify-end items-center gap-5 ${style.rowButtonsActions} ${stickyActionsClassName} ${
                   loadingCreateOrder ? "pointer-events-none opacity-70" : ""
                 }`}
 
@@ -293,7 +304,15 @@ const Resumen = () => {
                     if (loadingCreateOrder || !canPay) return;
 
                     if (needsWarning) {
-                      goToDeliveryOptions();
+                      openDeliveryReconfigModal({
+                        setDataModal,
+                        message: warningMessage,
+                        pendingGroupKeys: [
+                          ...unconfiguredKeys,
+                          ...invalidShippingKeys,
+                        ],
+                        onGoToDeliveryOptions: goToDeliveryOptions,
+                      });
                       return;
                     }
 
@@ -359,6 +378,11 @@ const Resumen = () => {
                 </button>
 
               </div>
+              <div
+                ref={bottomSentinelRef}
+                style={{ height: "1px", width: "100%" }}
+              />
+              </>
 
             )}
 

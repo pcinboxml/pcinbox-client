@@ -89,10 +89,9 @@ const useNavbar = () => {
   };
 
   const handleClickTopScroll = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    import("@/app/utils/scrollUtils").then((mod) =>
+      mod.requestAppScrollTop(0, { reason: "chrome", force: true }),
+    );
   };
 
   return {

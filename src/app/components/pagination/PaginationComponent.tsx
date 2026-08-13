@@ -12,9 +12,9 @@ const PaginationComponent = ({
   onChange: (event: React.ChangeEvent<unknown>, value: number) => void;
 }) => {
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
+    // El scroll lo decide cada page (ancla / titleRef / filtro).
+    // No forzar top aquí: pisaba la restauración global y otros scrolls.
     onChange(event, value);
-
-    import("@/app/utils/scrollUtils").then((mod) => mod.scrollToTopRobust(0));
   };
 
   return (

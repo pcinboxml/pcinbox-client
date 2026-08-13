@@ -117,6 +117,7 @@ const ModalComponent = ({
     >
       <div
         className="absolute inset-0 bg-black/50 animate-fade-in-overlay"
+        data-cy="modal-backdrop"
         onMouseDown={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -137,9 +138,12 @@ const ModalComponent = ({
           padding: useOuterFrameClose ? "36px 14px 10px" : "10px 14px",
           border: "1px solid #d4d4d4",
           boxShadow: "0 24px 48px rgba(15, 23, 42, 0.18)",
+          // Evita quedar invisible si la animación no llega a aplicarse (tests / reduced-motion).
+          opacity: 1,
         }}
         role="dialog"
         aria-modal="true"
+        data-cy="app-modal"
       >
         {useOuterFrameClose ? (
           <button
@@ -234,6 +238,7 @@ const ModalComponent = ({
                 type="button"
                 onClick={handleClose}
                 disabled={confirmLoading}
+                data-cy="modal-cancel"
                 className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
               >
                 {cancelLabel}
@@ -243,6 +248,7 @@ const ModalComponent = ({
               type="button"
               onClick={() => void onConfirm?.()}
               disabled={confirmLoading}
+              data-cy="modal-confirm"
               className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
               {confirmLoading ? (

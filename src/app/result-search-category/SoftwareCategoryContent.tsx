@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, CircularProgress } from "@mui/material";
 import { LayoutGrid, Rows } from "lucide-react";
 import { MdArrowDropDown, MdFilterList } from "react-icons/md";
@@ -8,9 +8,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductI from "../interfaces/products/product.interface";
 import Card from "../components/card/Card";
 import PaginationSection from "../components/pagination/PaginationSection";
-import { useProductSectionPaginationScroll } from "../components/pagination/usePaginationScroll";
 import RectangularProductCard from "../components/rectangularProductCard/RectangularProductCard";
 import useProveedores from "../services/proveedores/useProveedores";
+import { lockPageScroll } from "../components/modal/modalScrollLock";
+import {
+  LIST_RESULTS_HEADER_ID,
+  scrollAppToListPaginationTop,
+} from "../utils/scrollUtils";
 import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
 
@@ -144,12 +148,13 @@ function SoftwareProductsPanel({
   const [products, setProducts] = useState<ProductI[]>([]);
   const [loading, setLoading] = useState(true);
   const sectionAnchorId = "software-products";
+  const prevPageRef = useRef(page);
 
-  useProductSectionPaginationScroll(
-    sectionAnchorId,
-    page,
-    !loading && products.length > 0,
-  );
+  useEffect(() => {
+    if (prevPageRef.current === page) return;
+    prevPageRef.current = page;
+    scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
+  }, [page]);
 
   useEffect(() => {
     let active = true;
@@ -301,6 +306,9 @@ export default function SoftwareCategoryContent() {
     }
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    if (resetPages) {
+      scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
+    }
   };
 
   useEffect(() => {
@@ -336,11 +344,7 @@ export default function SoftwareCategoryContent() {
 
   useEffect(() => {
     if (!sidebarOpen && !sortMenuOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
+    return lockPageScroll();
   }, [sidebarOpen, sortMenuOpen]);
 
   const resetFilters = () => {
@@ -380,7 +384,7 @@ export default function SoftwareCategoryContent() {
   return (
     <section className={styles.section} data-testid="software-category">
       {!hideFilters ? (
-        <div className={styles.mobileBottomBar}>
+        <div className={styles.mobileBottomBar} data-list-sticky-filters>
           <button
             className={styles.mobileBottomBtn}
             onClick={() => setSortMenuOpen(true)}
@@ -621,7 +625,9 @@ export default function SoftwareCategoryContent() {
         ) : null}
 
         <div className={styles.mainContent}>
-          <h3 className={styles.categoryTitle}>SOFTWARE</h3>
+          <h3 id={LIST_RESULTS_HEADER_ID} className={styles.categoryTitle}>
+            SOFTWARE
+          </h3>
 
           {!hideFilters ? (
             <>

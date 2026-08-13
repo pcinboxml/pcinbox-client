@@ -6,8 +6,8 @@ import {
   readListViewSession,
   writeListViewSession,
 } from "../components/pagination/listViewSession";
-import { useListViewRestore } from "../components/pagination/useListViewRestore";
 import useProducts from "../hooks/products";
+import { scrollAppToElement } from "../utils/scrollUtils";
 import "../principal/principal.css";
 
 const WORKSTATION_SESSION_KEY = "workstation-pages";
@@ -22,14 +22,16 @@ const WorkstationPage = () => {
   });
   const itemsPerPage = 8;
 
-  useListViewRestore(WORKSTATION_SESSION_KEY, products.length > 0);
-
   const handlePageChange =
     (tipo: string) => (_: React.ChangeEvent<unknown>, value: number) => {
       setPages((prev) => {
         const next = { ...prev, [tipo]: value };
         writeListViewSession(WORKSTATION_SESSION_KEY, { filters: next });
         return next;
+      });
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`workstation-${tipo}`);
+        if (el) scrollAppToElement(el, { behavior: "smooth", offsetPx: 12 });
       });
     };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Rating } from "@mui/material";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { MdAutorenew, MdShoppingCart, MdStar, MdArrowDropDown, MdClose } from "react-icons/md";
 import useReview from "./useReview";
 import useService from "../services/useService";
@@ -39,22 +39,10 @@ const Reviews = () => {
     handleGetProduct(Number(urlParams.get("idProduct")));
   }, []);
 
-  const titleRef = useRef<HTMLSpanElement>(null);
-  const prevPageRef = useRef(page);
-
-  useEffect(() => {
-    if (prevPageRef.current !== page) {
-      if (titleRef.current) {
-        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-    prevPageRef.current = page;
-  }, [page]);
-
   return (
     <section className={styles.section}>
       {/* Título */}
-      <span className={styles.pageTitle} ref={titleRef}>
+      <span className={styles.pageTitle}>
         Opiniones de clientes sobre <br />
         <span style={{ fontStyle: "italic" }}>
           {dataProduct?.description || dataProduct?.name}

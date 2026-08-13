@@ -28,7 +28,6 @@ import { getShareProductUrl } from "../../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
-
 const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -177,7 +176,6 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
 
   const handleOnSelectMarca = (event: ChangeEvent<HTMLInputElement>) => {
     setMarca(Number(event.target.value));
-    import("../../utils/scrollUtils").then((mod: any) => mod.scrollToTopRobust(0));
   };
 
   const handleOnSelectMarcaProcesadorMadre = (
@@ -185,13 +183,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   ) => {
     const type = event.target.value === "1" ? "INTEL" : "AMD";
     setProcessorBrand(type);
-    import("../../utils/scrollUtils").then((mod: any) => mod.scrollToTopRobust(0));
   };
 
   const handleOnSelectTipoMemoria = (event: ChangeEvent<HTMLInputElement>) => {
     const type = event?.target?.value === "1" ? "DDR4" : "DDR5";
     setProcessorTipoMemoria(type);
-    import("../../utils/scrollUtils").then((mod: any) => mod.scrollToTopRobust(0));
   };
 
   const handleOnSelectSocketProcesador = (
@@ -199,7 +195,6 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   ) => {
     const type = event?.target?.value === "1" ? "AM4" : "AM5";
     setProcessorSocketProcesador(type);
-    import("../../utils/scrollUtils").then((mod: any) => mod.scrollToTopRobust(0));
   };
 
   const visibleProducts = useMemo(() => {
@@ -310,6 +305,12 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       isFilterChangeRef.current = true;
       setPage(1);
       prevFiltersRef.current = currentFilters;
+      // Anclar al header del listado (no full top), igual que al paginar.
+      import("../../utils/scrollUtils").then((mod) =>
+        mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
+          force: true,
+        }),
+      );
     }
   }, [
     marca,
@@ -320,19 +321,19 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     orderBy,
   ]);
 
-  // Cuando el usuario cambia de página (paginación), hacer scroll al inicio
-  // de los resultados. Se omite durante la restauración desde URL para no
-  // interrumpir la posición de scroll que el sistema de restauración recuperará.
+  // Al cambiar de page: scroll suave al paginado superior (no full top).
   useEffect(() => {
     if (isRestoringRef.current) {
       prevPageRef.current = page;
       return;
     }
     if (prevPageRef.current !== page) {
-      if (!isFilterChangeRef.current && titleRef.current) {
-        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
       isFilterChangeRef.current = false;
+      import("../../utils/scrollUtils").then((mod) =>
+        mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
+          force: true,
+        }),
+      );
     }
     prevPageRef.current = page;
   }, [page]);
@@ -659,7 +660,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   return (
     <section className={styles.section}>
       {!loadingData && hasSidebar && (
-        <div className={styles.mobileBottomBar}>
+        <div className={styles.mobileBottomBar} data-list-sticky-filters>
           <button
             className={styles.mobileBottomBtn}
             onClick={() => setSortMenuOpen(true)}
@@ -1103,7 +1104,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
           )}
 
           <div className={styles.mainContent}>
-            <h3 className={styles.categoryTitle} ref={titleRef}>
+            <h3
+              id="list-results-header"
+              className={styles.categoryTitle}
+              ref={titleRef}
+            >
               {visibleProducts.length > 0 ? (visibleProducts[0] as any).nameCategoria : ""}
             </h3>
 

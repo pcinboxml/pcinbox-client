@@ -6,6 +6,7 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useCartSync from "./useCartSync";
 import useCheckoutSession from "./useCheckoutSession";
+import useCheckoutDraft from "./useCheckoutDraft";
 import {
   validateTechSmartCartBranches,
 } from "../utils/checkoutProviders";
@@ -16,6 +17,7 @@ import {
   resolveCartStoreId,
   resolveProductMaxStock,
 } from "../utils/cartLineHelpers";
+import { handlePostAddToCartCheckout } from "../utils/postAddToCartCheckout";
 
 type AddToCartOptions = {
   quantity?: number;
@@ -42,6 +44,7 @@ export default function useAddToCart() {
   const { requestPost } = useService();
   const { refreshCartFromServer } = useCartSync();
   const { clearBuyNow } = useCheckoutSession();
+  const { getDraft } = useCheckoutDraft();
   const [loadingKeys, setLoadingKeys] = useState<Record<string, boolean>>({});
 
   const showToast = useCallback(
@@ -140,7 +143,7 @@ export default function useAddToCart() {
         );
 
         if (resp?.status === 200) {
-          await refreshCartFromServer();
+          const cartItems = await refreshCartFromServer();
           const apiData = (resp.data?.data ?? {}) as AddToCartApiData & {
             alreadyAtMax?: boolean;
           };
@@ -164,6 +167,14 @@ export default function useAddToCart() {
               showToast(`${label} — ${inCart} en el carrito`, "success");
             }
           }
+
+          // Mismo bloque configurado → sync snapshot.
+          // Bloque(s) nuevo(s) → sin modal aquí; aviso en forma-de-pago / resumen.
+          void handlePostAddToCartCheckout({
+            products: cartItems,
+            hasToken,
+            getDraft: () => getDraft({ force: true }),
+          });
 
           return { ok: true, data: apiData };
         }
@@ -210,6 +221,7 @@ export default function useAddToCart() {
     [
       clearBuyNow,
       dataCart,
+      getDraft,
       hasToken,
       loadingKeys,
       refreshCartFromServer,

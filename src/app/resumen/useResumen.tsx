@@ -26,7 +26,13 @@ const useResumen = () => {
   const { requestGet, totalPrice, productsToShow } = useService();
   const { fetchSummary, summary, buildPaymentPayload } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
-  const { refresh: refreshDeliveryState } = useDeliveryReconfiguration();
+  const {
+    refresh: refreshDeliveryState,
+    goToDeliveryOptions,
+    warningMessage,
+    unconfiguredKeys,
+    invalidShippingKeys,
+  } = useDeliveryReconfiguration();
 
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
@@ -85,16 +91,21 @@ const useResumen = () => {
       const deliveryState = await refreshDeliveryState();
       if (deliveryState.needsWarning) {
         setLoadingCreateOrder(false);
-        setDataModal({
-          isOpen: true,
-          type: "info",
+        const { openDeliveryReconfigModal } = await import(
+          "../utils/deliveryReconfigModal"
+        );
+        openDeliveryReconfigModal({
+          setDataModal,
           title: "Revisa la entrega",
           message:
             deliveryState.shippingWarningMessage ??
+            warningMessage ??
             "Debes actualizar la opción de entrega antes de pagar.",
-          showActions: true,
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          pendingGroupKeys: [
+            ...(deliveryState.unconfiguredKeys ?? unconfiguredKeys),
+            ...(deliveryState.invalidShippingKeys ?? invalidShippingKeys),
+          ],
+          onGoToDeliveryOptions: goToDeliveryOptions,
         });
         return;
       }
