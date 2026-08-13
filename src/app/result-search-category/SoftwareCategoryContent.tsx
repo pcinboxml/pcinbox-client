@@ -13,7 +13,6 @@ import useProveedores from "../services/proveedores/useProveedores";
 import { lockPageScroll } from "../components/modal/modalScrollLock";
 import {
   LIST_RESULTS_HEADER_ID,
-  requestAppScrollTop,
   scrollAppToListPaginationTop,
 } from "../utils/scrollUtils";
 import { duplicateProductsForScrollTest } from "../utils/scrollTestProductDupes";
@@ -313,7 +312,7 @@ export default function SoftwareCategoryContent() {
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     if (resetPages) {
-      requestAppScrollTop(0, { reason: "filter" });
+      scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
     }
   };
 

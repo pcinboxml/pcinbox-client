@@ -2,6 +2,18 @@ import ProductI from "../interfaces/products/product.interface";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { clearCheckoutUiSession } from "./checkoutSessionStorage";
 
+/** Misma key que `checkoutCartProgressStash` (evitar import circular). */
+const CART_CHECKOUT_STASH_KEY = "checkout_cart_progress_stash";
+
+function clearCartCheckoutStashLocal() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(CART_CHECKOUT_STASH_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export type CheckoutMode = "cart" | "buy_now";
 
 /** Referencia mínima persistida en localStorage (invitado / merge al login). */
@@ -410,6 +422,7 @@ export function clearGuestBuyNowAndCheckoutProgress() {
   clearPersistedCheckoutModeAndStep();
   clearCheckoutSnapshot();
   clearCheckoutProgressStorage();
+  clearCartCheckoutStashLocal();
 }
 
 /** Limpia todo el checkout persistido al cambiar de cuenta o cerrar sesión. */
@@ -440,6 +453,7 @@ export function clearCheckoutLocalStorage(options: ClearCheckoutOptions = {}) {
   if (clearSnapshot) clearCheckoutSnapshot();
   if (clearStep || clearMode) clearPersistedCheckoutModeAndStep();
   if (clearCartRefs) clearCartLineRefs();
+  clearCartCheckoutStashLocal();
 }
 
 /** Tras compra exitosa: carrito, buy now y progreso de checkout. */

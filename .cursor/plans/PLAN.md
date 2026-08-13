@@ -1,9 +1,9 @@
-# Plan: offset scroll listado multi-device — DONE
+# Plan: Cypress buy-now ↔ add ↔ entrega
 
-## Respuesta honesta
-Corre en todos los tamaños, pero en móvil/tablet faltaba sumar la barra sticky
-Ordenar/Filtrar al offset.
+## Hecho
+- Spec `cypress/e2e/14-buy-now-add-cart-delivery.cy.js` — **6/6 passing**
+- Casos: mismo bloque sin modal/bucle; bloque nuevo → opciones; stash buy-now; martilleo 5x
+- Navbar: `data-cy="nav-cart-trigger"` + click `toggleCart` (desktop/mobile)
 
-## Fix
-`measureListResultsHeaderOffset` = navbar + `[data-list-sticky-filters]` si visible.
-Cableado en category / marca / software.
+## Fuera de alcance
+- Pago real / OpenPay

@@ -8,13 +8,23 @@ import {
   clearCheckoutSnapshot,
   clearBuyNowSession,
   clearPostPurchaseStorage,
+  getCheckoutMode,
+  getCheckoutStep,
   persistBuyNowSession,
+  readBuyNowSession,
   setCheckoutMode,
   setCheckoutStep,
   toBuyNowSession,
   writeBuyNowSession,
   writeCheckoutSnapshot,
 } from "../utils/checkoutStorage";
+import {
+  clearCartCheckoutStash,
+  hasActiveCartCheckoutProgress,
+  restoreCartCheckoutStash,
+  stashCartCheckoutProgress,
+} from "../utils/checkoutCartProgressStash";
+import { clearCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { toCheckoutSnapshot } from "../utils/checkoutValidation";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import useCartSync from "./useCartSync";
@@ -29,6 +39,16 @@ export type AbandonBuyNowResult = {
   restoredCart: boolean;
 };
 
+function isBuyNowActive(
+  buyNowProduct: ProductI | null | undefined,
+): boolean {
+  return (
+    buyNowProduct != null ||
+    getCheckoutMode() === "buy_now" ||
+    readBuyNowSession() != null
+  );
+}
+
 export default function useCheckoutSession() {
   const { setBuyNowProduct, buyNowProduct, hasToken, dataCart } = useTheContext();
   const { setCheckoutMode: setCheckoutModeState, handleRemoveStorageDataCart } =
@@ -37,6 +57,12 @@ export default function useCheckoutSession() {
   const { clearCartEverywhere } = useCartSync();
 
   const startBuyNow = (product: ProductI, quantity: number) => {
+    // Guarda progreso del carrito para no pisarlo con comprar-ahora.
+    if (hasActiveCartCheckoutProgress()) {
+      stashCartCheckoutProgress();
+      clearCheckoutUiSession();
+    }
+
     const session = persistBuyNowSession(product, quantity);
     const buyNowLine: ProductI = {
       ...product,
@@ -53,6 +79,7 @@ export default function useCheckoutSession() {
     }
 
     if (hasToken) {
+      // No mandar deliveryGroups: {} — el merge del server conserva los del carrito.
       void saveDraft({
         checkoutMode: "buy_now",
         checkoutStep: CheckoutStep.CONFIRMAR_PRODUCTOS,
@@ -61,20 +88,49 @@ export default function useCheckoutSession() {
           quantity: session.quantity,
           storeId: session.storeId,
         },
-        deliveryGroups: {},
       });
     }
   };
 
   /**
-   * Abandona compra inmediata. Si hay carrito, restaura el flujo de carrito
-   * en confirma-productos sin tocar el carrito en BD ni dataCartStorage.
+   * Abandona compra inmediata.
+   * - Sin buy_now activo → no-op (no tumba checkout de carrito).
+   * - Con stash de carrito → restaura step/entrega/UI.
+   * - Sin stash → vuelve a confirma de carrito limpio.
    */
   const abandonBuyNow = (cartProducts?: ProductI[]): AbandonBuyNowResult => {
-    const cart = cartProducts ?? dataCart ?? [];
+    const hadBuyNow = isBuyNowActive(buyNowProduct);
 
     clearBuyNowSession();
     setBuyNowProduct(null);
+
+    if (!hadBuyNow) {
+      return { restoredCart: false };
+    }
+
+    const cart = cartProducts ?? dataCart ?? [];
+    const stash = restoreCartCheckoutStash();
+
+    if (stash) {
+      setCheckoutModeState("cart");
+      setCheckoutMode("cart");
+
+      if (cart.length > 0) {
+        writeCheckoutSnapshot(toCheckoutSnapshot(cart));
+      }
+
+      if (hasToken) {
+        void saveDraft({
+          checkoutMode: "cart",
+          checkoutStep:
+            stash.step ?? CheckoutStep.CONFIRMAR_PRODUCTOS,
+          buyNow: null,
+        });
+      }
+
+      return { restoredCart: cart.length > 0 };
+    }
+
     clearCheckoutProgressStorage();
 
     if (cart.length > 0) {
@@ -88,7 +144,6 @@ export default function useCheckoutSession() {
           checkoutMode: "cart",
           checkoutStep: CheckoutStep.CONFIRMAR_PRODUCTOS,
           buyNow: null,
-          deliveryGroups: {},
         });
       }
 
@@ -99,12 +154,12 @@ export default function useCheckoutSession() {
     setCheckoutMode(null);
     clearCheckoutSnapshot();
     setCheckoutStep(null);
+    clearCartCheckoutStash();
 
     if (hasToken) {
       void saveDraft({
         checkoutMode: "cart",
         buyNow: null,
-        deliveryGroups: {},
       });
     }
 
@@ -140,14 +195,39 @@ export default function useCheckoutSession() {
     }
   };
 
-  /** Entra al checkout del carrito abandonando cualquier sesión buy_now activa. */
+  /**
+   * Entra / retoma checkout de carrito.
+   * Si venía de buy_now, abandona restaurando stash.
+   * Si ya hay progreso de carrito, lo conserva.
+   */
   const enterCartCheckout = (products: ProductI[]) => {
-    clearBuyNowSession();
-    setBuyNowProduct(null);
-    clearCheckoutProgressStorage();
+    if (isBuyNowActive(buyNowProduct)) {
+      abandonBuyNow(products);
+      return;
+    }
+
+    const currentStep = getCheckoutStep();
+    const midCartCheckout =
+      getCheckoutMode() === "cart" &&
+      currentStep != null &&
+      currentStep > CheckoutStep.CONFIRMAR_PRODUCTOS;
+
     setCheckoutModeState("cart");
     setCheckoutMode("cart");
     writeCheckoutSnapshot(toCheckoutSnapshot(products));
+
+    if (midCartCheckout) {
+      if (hasToken) {
+        void saveDraft({
+          checkoutMode: "cart",
+          buyNow: null,
+        });
+      }
+      return;
+    }
+
+    clearCheckoutProgressStorage();
+    clearCartCheckoutStash();
     setCheckoutStep(CheckoutStep.CONFIRMAR_PRODUCTOS);
 
     if (hasToken) {
@@ -160,17 +240,13 @@ export default function useCheckoutSession() {
     }
   };
 
-  /** Solo progreso de checkout (localStorage). No toca el carrito en BD ni dataCartStorage. */
   const resetCheckoutProgress = () => {
     clearPostPurchaseStorage();
+    clearCartCheckoutStash();
     setBuyNowProduct(null);
     void clearDraft();
   };
 
-  /**
-   * Vacía carrito + buy now + progreso de checkout cuando el pedido ya fue creado
-   * (transferencia OpenPay, efectivo en sucursal, OXXO, comprar ahora, etc.).
-   */
   const clearCartAfterOrderPlaced = async (
     orderId?: number | string | null,
   ): Promise<boolean> => {
@@ -202,10 +278,6 @@ export default function useCheckoutSession() {
     return true;
   };
 
-  /**
-   * Vacía carrito + progreso de checkout cuando el pago queda confirmado.
-   * El socket de pago confirmado es evento en vivo; no aplica guard de historial.
-   */
   const clearCartAfterPaymentConfirmed = async (
     orderId?: number | string | null,
   ) => {

@@ -83,6 +83,7 @@ const Navbar = () => {
     closeCartNow,
     cartOpenMode,
     cancelCloseCart,
+    toggleCart,
   } = useCart();
   const { totalPrice } = useService();
   const { data: session, status } = useSession();
@@ -203,9 +204,15 @@ const Navbar = () => {
 
           <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
         </div>
-        <div className="container-car container-car-first">
+          <div className="container-car container-car-first">
           <div className="icon-car relative cursor-pointer">
-            <div onMouseEnter={onMouseEnterCart}>
+            <div
+              data-cy="nav-cart-trigger"
+              onMouseEnter={onMouseEnterCart}
+              onClick={toggleCart}
+              role="button"
+              aria-label="Abrir carrito"
+            >
               <Cart />
             </div>
 

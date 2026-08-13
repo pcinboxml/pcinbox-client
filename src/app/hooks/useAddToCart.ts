@@ -6,6 +6,7 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useCartSync from "./useCartSync";
 import useCheckoutSession from "./useCheckoutSession";
+import useCheckoutDraft from "./useCheckoutDraft";
 import {
   validateTechSmartCartBranches,
 } from "../utils/checkoutProviders";
@@ -16,6 +17,7 @@ import {
   resolveCartStoreId,
   resolveProductMaxStock,
 } from "../utils/cartLineHelpers";
+import { handlePostAddToCartCheckout } from "../utils/postAddToCartCheckout";
 
 type AddToCartOptions = {
   quantity?: number;
@@ -39,9 +41,10 @@ function normalizeAddQuantity(raw: unknown): number {
 export default function useAddToCart() {
   const { hasToken, dataCart, setDataModal, setDataNotification } =
     useTheContext();
-  const { requestPost } = useService();
+  const { requestPost, onRouterLink } = useService();
   const { refreshCartFromServer } = useCartSync();
   const { clearBuyNow } = useCheckoutSession();
+  const { getDraft, saveDraft } = useCheckoutDraft();
   const [loadingKeys, setLoadingKeys] = useState<Record<string, boolean>>({});
 
   const showToast = useCallback(
@@ -140,7 +143,7 @@ export default function useAddToCart() {
         );
 
         if (resp?.status === 200) {
-          await refreshCartFromServer();
+          const cartItems = await refreshCartFromServer();
           const apiData = (resp.data?.data ?? {}) as AddToCartApiData & {
             alreadyAtMax?: boolean;
           };
@@ -164,6 +167,17 @@ export default function useAddToCart() {
               showToast(`${label} — ${inCart} en el carrito`, "success");
             }
           }
+
+          // Mismo bloque configurado → sin modal/redirect.
+          // Bloque(s) nuevo(s) → modal → /opciones-entrega.
+          void handlePostAddToCartCheckout({
+            products: cartItems,
+            hasToken,
+            getDraft: () => getDraft({ force: true }),
+            saveDraft,
+            setDataModal,
+            onRouterLink,
+          });
 
           return { ok: true, data: apiData };
         }
@@ -210,10 +224,13 @@ export default function useAddToCart() {
     [
       clearBuyNow,
       dataCart,
+      getDraft,
       hasToken,
       loadingKeys,
+      onRouterLink,
       refreshCartFromServer,
       requestPost,
+      saveDraft,
       showAuthModal,
       showToast,
       setDataModal,

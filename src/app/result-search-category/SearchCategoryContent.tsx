@@ -309,8 +309,11 @@ const SearchCategoryContent = () => {
       isFilterChangeRef.current = true;
       setPage(1);
       prevFiltersRef.current = currentFilters;
+      // Anclar al header del listado (no full top), igual que al paginar.
       import("../utils/scrollUtils").then((mod) =>
-        mod.requestAppScrollTop(0, { reason: "filter" }),
+        mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
+          force: true,
+        }),
       );
     }
   }, [
