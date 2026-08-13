@@ -25,7 +25,7 @@ function resolveProductImages(product: ProductI): string[] {
 
 const Card = ({ product }: { product: ProductI }) => {
   const { onRouterLink, formatCurrency } = useService();
-  const { setDataModal, hasToken } = useTheContext();
+  const { setDataModal } = useTheContext();
   const { handleAddProductCart, isAdding } = useCard();
 
   const addingThisProduct = isAdding(product);
@@ -55,39 +55,6 @@ const Card = ({ product }: { product: ProductI }) => {
 
   const goToDetails = () => {
     onRouterLink(`/detailsProduct/${product.idProduct}`);
-  };
-
-  const handleComprarAhora = () => {
-    if (!hasToken) {
-      setDataModal({
-        title: "Información",
-        isOpen: true,
-        message: "Necesitas iniciar sesión",
-        type: "info",
-        showActions: true,
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-      });
-      return;
-    }
-
-    setDataModal({
-      isOpen: true,
-      message: (
-        <div className="border">
-          <BranchSelector productSelected={product} comprarAhora={true} />
-        </div>
-      ),
-      title: "",
-      type: "success",
-      showActions: false,
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-    });
   };
 
   return (
@@ -221,15 +188,6 @@ const Card = ({ product }: { product: ProductI }) => {
               ) : (
                 "No disponible"
               )}
-            </button>
-
-            <button
-              type="button"
-              className="buy-now-btn"
-              disabled={product.stock <= 0}
-              onClick={handleComprarAhora}
-            >
-              {product.stock > 0 ? "Comprar Ahora" : "No disponible"}
             </button>
           </div>
         </div>
