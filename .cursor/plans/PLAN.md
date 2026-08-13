@@ -1,13 +1,12 @@
-# Plan: quitar duplicado de productos (scroll test)
+# Plan: parpadeo highlight bloques entrega
 
 ## Objetivo
-Quitar `duplicateProductsForScrollTest` en result-search-category, pc-gamer y workstation.
+En `/opciones-entrega`, los bloques con borde rojo (pendientes) deben parpadear para llamar la atención.
 
 ## Archivos
-- Revertir CarouselMarcas (cambio por error)
-- `SearchCategoryContent.tsx`, `SoftwareCategoryContent.tsx`
-- `pc-gamer/page.tsx`, `workstation/page.tsx`
+- Estilos / componente del grupo de entrega (`data-highlighted`, focus badge)
+- CSS o animación existente del highlight
 
 ## Fuera de alcance
-- Marca (sigue con el helper si aplica)
-- Borrar `scrollTestProductDupes.ts` si aún lo usa marca
+- Cambiar lógica de qué bloques se marcan
+- Copy del modal
