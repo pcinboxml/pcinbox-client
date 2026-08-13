@@ -41,10 +41,10 @@ function normalizeAddQuantity(raw: unknown): number {
 export default function useAddToCart() {
   const { hasToken, dataCart, setDataModal, setDataNotification } =
     useTheContext();
-  const { requestPost, onRouterLink } = useService();
+  const { requestPost } = useService();
   const { refreshCartFromServer } = useCartSync();
   const { clearBuyNow } = useCheckoutSession();
-  const { getDraft, saveDraft } = useCheckoutDraft();
+  const { getDraft } = useCheckoutDraft();
   const [loadingKeys, setLoadingKeys] = useState<Record<string, boolean>>({});
 
   const showToast = useCallback(
@@ -168,15 +168,12 @@ export default function useAddToCart() {
             }
           }
 
-          // Mismo bloque configurado → sin modal/redirect.
-          // Bloque(s) nuevo(s) → modal → /opciones-entrega.
+          // Mismo bloque configurado → sync snapshot.
+          // Bloque(s) nuevo(s) → sin modal aquí; aviso en forma-de-pago / resumen.
           void handlePostAddToCartCheckout({
             products: cartItems,
             hasToken,
             getDraft: () => getDraft({ force: true }),
-            saveDraft,
-            setDataModal,
-            onRouterLink,
           });
 
           return { ok: true, data: apiData };
@@ -227,10 +224,8 @@ export default function useAddToCart() {
       getDraft,
       hasToken,
       loadingKeys,
-      onRouterLink,
       refreshCartFromServer,
       requestPost,
-      saveDraft,
       showAuthModal,
       showToast,
       setDataModal,

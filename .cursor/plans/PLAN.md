@@ -1,9 +1,13 @@
-# Plan: Cypress buy-now ↔ add ↔ entrega
+# Plan: modal entrega solo en forma-de-pago / resumen
 
-## Hecho
-- Spec `cypress/e2e/14-buy-now-add-cart-delivery.cy.js` — **6/6 passing**
-- Casos: mismo bloque sin modal/bucle; bloque nuevo → opciones; stash buy-now; martilleo 5x
-- Navbar: `data-cy="nav-cart-trigger"` + click `toggleCart` (desktop/mobile)
+## Objetivo
+El modal “Configuración de entrega requerida” no debe salir al agregar productos; solo al estar en `/forma-de-pago` o `/resumen`.
+
+## Cambios
+1. `postAddToCartCheckout.ts` — no abrir modal; solo sync snapshot si no hay warning
+2. `useCheckoutGuard.ts` — `promptReconfig` solo si path es forma-de-pago o resumen
+3. `useAddToCart.ts` — deja de pasar modal/router al post-add
 
 ## Fuera de alcance
-- Pago real / OpenPay
+- Cambiar copy del modal
+- Opciones-entrega (ya no muestra ese modal)

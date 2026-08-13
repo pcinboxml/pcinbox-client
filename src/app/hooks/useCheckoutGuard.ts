@@ -199,12 +199,21 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
           "Agregaste productos de otro proveedor o sucursal sin opción de entrega. Configura la entrega de esos productos antes de continuar.";
 
         // Bloques nuevos / entrega inválida → NUNCA bounce a confirma-productos.
+        // Modal solo en forma-de-pago / resumen (no al agregar ni en confirma).
         if (reconfig?.needsWarning) {
-          promptReconfig(
-            reconfigMessage,
-            buildReconfigWarningSignature(reconfig),
-            pendingKeys,
-          );
+          const promptPaths = new Set([
+            normalizePath(checkoutRoutes[CheckoutStep.FORMA_DE_PAGO]),
+            normalizePath(checkoutRoutes[CheckoutStep.RESUMEN]),
+          ]);
+          if (promptPaths.has(currentPath)) {
+            promptReconfig(
+              reconfigMessage,
+              buildReconfigWarningSignature(reconfig),
+              pendingKeys,
+            );
+          } else {
+            lastRunKeyRef.current = runKey;
+          }
           return;
         }
 
