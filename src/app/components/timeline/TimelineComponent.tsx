@@ -1,4 +1,6 @@
 "use client";
+
+import { memo, useMemo } from "react";
 import {
   Stepper,
   Step,
@@ -6,20 +8,19 @@ import {
   StepConnector,
   styled,
   stepConnectorClasses,
+  StepIconProps,
 } from "@mui/material";
-
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const steps = [
   { label: "Confirma tus productos" },
   { label: "Opciones de entrega" },
   { label: "Selecciona una forma de pago" },
   { label: "Finaliza tu orden" },
-];
+] as const;
 
-const CustomConnector = styled(StepConnector)(({ theme }: { theme: any }) => ({
+const CustomConnector = styled(StepConnector)(({ theme }) => ({
   [`&.${stepConnectorClasses.alternativeLabel}`]: {
     top: 22,
   },
@@ -37,85 +38,93 @@ const CustomConnector = styled(StepConnector)(({ theme }: { theme: any }) => ({
   },
 }));
 
-const StepIconComponent = ({
-  active,
-  completed,
-}: {
-  active: any;
-  completed: any;
-}) => {
+/** Elemento estable: recrearlo en cada render remonta los conectores. */
+const connectorElement = <CustomConnector />;
+
+/**
+ * Componente estable (no arrow inline).
+ * Si se pasa una función nueva en cada render, MUI remonta el icono y la
+ * imagen vuelve a cargar → parpadeo en cada interacción de la page.
+ */
+const StepIconComponent = ({ active, completed }: StepIconProps) => {
+  const isHighlighted = Boolean(active || completed);
+
   return (
     <Box
       sx={{
         width: 30,
         height: 30,
         borderRadius: "50%",
-        backgroundColor: active || completed ? "#990000" : "#ccc",
-        border: active || completed ? "2px solid #990000" : "",
+        backgroundColor: isHighlighted ? "#990000" : "#ccc",
+        border: isHighlighted ? "2px solid #990000" : "2px solid transparent",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        flexShrink: 0,
       }}
     >
-      {/* Aquí va tu icono personalizado */}
-      <ImgWithFallback
+      {/* img nativo: evita spinner/opacity de ImgWithFallback en remounts */}
+      <img
         src="/caja_blanca_pcinbox.png"
-        alt="step"
+        alt=""
         width={18}
-        loading="lazy"
+        height={18}
+        draggable={false}
+        style={{ display: "block", objectFit: "contain" }}
       />
     </Box>
   );
 };
 
-// COMPONENTE PRINCIPAL
-const TimelineComponent = ({ activeStep }: { activeStep: any }) => {
+const TimelineComponent = ({ activeStep }: { activeStep: number }) => {
+  const labels = useMemo(
+    () =>
+      steps.map((step, index) => {
+        const isActive = index === activeStep;
+        return (
+          <Step key={step.label}>
+            <StepLabel StepIconComponent={StepIconComponent}>
+              <Typography
+                sx={{
+                  mt: 2,
+                  fontSize: "13px",
+                  fontWeight: isActive ? 700 : 400,
+                  fontStyle: "italic",
+                  color: isActive ? "#990000" : "black",
+                }}
+              >
+                Paso {index + 1}
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: "13px",
+                  fontWeight: isActive ? 700 : 400,
+                  fontStyle: "italic",
+                  color: isActive ? "#990000" : "black",
+                }}
+              >
+                {step.label}
+              </Typography>
+            </StepLabel>
+          </Step>
+        );
+      }),
+    [activeStep],
+  );
+
   return (
     <div id="TimelineComponent">
       <Box sx={{ width: "100%", mt: 4 }}>
         <Stepper
           alternativeLabel
           activeStep={activeStep}
-          connector={<CustomConnector />}
+          connector={connectorElement}
         >
-          {steps.map((step, index) => (
-            <Step key={step.label}>
-              <StepLabel
-                StepIconComponent={(props: any) => (
-                  <StepIconComponent
-                    active={index === activeStep}
-                    completed={index < activeStep}
-                  />
-                )}
-              >
-                <Typography
-                  sx={{
-                    mt: 2,
-                    fontSize: "13px",
-                    fontWeight: index === activeStep ? 700 : 400,
-                    fontStyle: "italic",
-                    color: index === activeStep ? "#990000" : "black",
-                  }}
-                >
-                  Paso {index + 1}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: "13px",
-                    fontWeight: index === activeStep ? 700 : 400,
-                    fontStyle: "italic",
-                    color: index === activeStep ? "#990000" : "black",
-                  }}
-                >
-                  {step.label}
-                </Typography>
-              </StepLabel>
-            </Step>
-          ))}
+          {labels}
         </Stepper>
       </Box>
     </div>
   );
 };
 
-export default TimelineComponent;
+export default memo(TimelineComponent);

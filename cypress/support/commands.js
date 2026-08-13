@@ -43,6 +43,7 @@ const buildMockJwt = ({ email, idUser }) => {
 
 const buildAuthSession = (session = {}) => {
   const {
+    token,
     idUser = "1",
     email = "e2e@test.pcinbox.com",
     name = "E2E",
@@ -59,27 +60,22 @@ const buildAuthSession = (session = {}) => {
   };
 };
 
-const applyAuthSession = (win, data) => {
-  win.localStorage.setItem("token", data.token);
-  win.localStorage.setItem("idUser", data.idUser);
-  win.localStorage.setItem("email", data.email);
-  win.localStorage.setItem("name", data.name);
-  win.localStorage.setItem("lastname", data.lastname);
-  win.localStorage.setItem("authGoogle", data.authGoogle);
-};
-
-/**
- * Inyecta sesión JWT. Si aún no hay página del app, queda pendiente
- * para el próximo cy.visit (onBeforeLoad).
- */
-Cypress.Commands.add("setAuthSession", (session = {}) => {
-  const data = buildAuthSession(session);
-  Cypress.env("pendingAuthSession", data);
-
-  cy.url({ log: false }).then((url) => {
-    if (url && url.startsWith("http")) {
-      cy.window({ log: false }).then((win) => applyAuthSession(win, data));
-    }
+  cy.window().then((win) => {
+    const resolvedToken =
+      token ||
+      `header.${win.btoa(
+        JSON.stringify({
+          idUser,
+          email,
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      )}.signature`;
+    win.localStorage.setItem("token", resolvedToken);
+    win.localStorage.setItem("idUser", String(idUser));
+    win.localStorage.setItem("email", email);
+    win.localStorage.setItem("name", name);
+    win.localStorage.setItem("lastname", lastname);
+    win.localStorage.setItem("authGoogle", authGoogle ? "true" : "false");
   });
 });
 
