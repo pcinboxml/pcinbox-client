@@ -24,7 +24,7 @@ export default function DeliveryReconfigAlert({
         <Button
           color="inherit"
           size="small"
-          onClick={goToDeliveryOptions}
+          onClick={() => goToDeliveryOptions()}
           data-cy="delivery-reconfig-action"
         >
           Configurar entrega
