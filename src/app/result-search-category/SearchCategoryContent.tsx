@@ -28,8 +28,6 @@ import { getShareProductUrl } from "../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
-import { duplicateProductsForScrollTest } from "../utils/scrollTestProductDupes";
-
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -170,7 +168,7 @@ const SearchCategoryContent = () => {
           );
         }
 
-        setDataCopy(duplicateProductsForScrollTest(products));
+        setDataCopy(products);
         setMarcas(payload.data.marcas ?? []);
       }
     } catch (error) {

@@ -15,7 +15,6 @@ import {
   LIST_RESULTS_HEADER_ID,
   scrollAppToListPaginationTop,
 } from "../utils/scrollUtils";
-import { duplicateProductsForScrollTest } from "../utils/scrollTestProductDupes";
 import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
 
@@ -194,11 +193,7 @@ function SoftwareProductsPanel({
           }
         }
 
-        setProducts(
-          duplicateProductsForScrollTest(
-            sortSoftwareProducts(merged, filters.order),
-          ),
-        );
+        setProducts(sortSoftwareProducts(merged, filters.order));
       })
       .finally(() => {
         if (active) setLoading(false);

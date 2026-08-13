@@ -1,13 +1,13 @@
-# Plan: modal entrega solo en forma-de-pago / resumen
+# Plan: quitar duplicado de productos (scroll test)
 
 ## Objetivo
-El modal “Configuración de entrega requerida” no debe salir al agregar productos; solo al estar en `/forma-de-pago` o `/resumen`.
+Quitar `duplicateProductsForScrollTest` en result-search-category, pc-gamer y workstation.
 
-## Cambios
-1. `postAddToCartCheckout.ts` — no abrir modal; solo sync snapshot si no hay warning
-2. `useCheckoutGuard.ts` — `promptReconfig` solo si path es forma-de-pago o resumen
-3. `useAddToCart.ts` — deja de pasar modal/router al post-add
+## Archivos
+- Revertir CarouselMarcas (cambio por error)
+- `SearchCategoryContent.tsx`, `SoftwareCategoryContent.tsx`
+- `pc-gamer/page.tsx`, `workstation/page.tsx`
 
 ## Fuera de alcance
-- Cambiar copy del modal
-- Opciones-entrega (ya no muestra ese modal)
+- Marca (sigue con el helper si aplica)
+- Borrar `scrollTestProductDupes.ts` si aún lo usa marca
