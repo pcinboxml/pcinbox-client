@@ -43,10 +43,7 @@ export function writeDeliveryReconfigFocusKeys(keys: string[]) {
   safeSet(FOCUS_KEYS_STORAGE, JSON.stringify(unique));
 }
 
-/** Lee y limpia las keys a resaltar (una sola vez). */
-export function consumeDeliveryReconfigFocusKeys(): string[] {
-  const raw = safeGet(FOCUS_KEYS_STORAGE);
-  safeRemove(FOCUS_KEYS_STORAGE);
+function parseFocusKeys(raw: string | null): string[] {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -55,6 +52,22 @@ export function consumeDeliveryReconfigFocusKeys(): string[] {
   } catch {
     return [];
   }
+}
+
+/** Lee sin borrar (sobrevive remount / Strict Mode). */
+export function peekDeliveryReconfigFocusKeys(): string[] {
+  return parseFocusKeys(safeGet(FOCUS_KEYS_STORAGE));
+}
+
+export function clearDeliveryReconfigFocusKeys() {
+  safeRemove(FOCUS_KEYS_STORAGE);
+}
+
+/** Lee y limpia las keys a resaltar (una sola vez). */
+export function consumeDeliveryReconfigFocusKeys(): string[] {
+  const keys = peekDeliveryReconfigFocusKeys();
+  clearDeliveryReconfigFocusKeys();
+  return keys;
 }
 
 export function shouldPromptDeliveryReconfig(signature: string): boolean {
