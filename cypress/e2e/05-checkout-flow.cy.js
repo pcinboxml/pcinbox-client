@@ -7,7 +7,14 @@ describe("Checkout — flujo completo", () => {
     cy.stubCatalogApis();
     cy.stubCartApis();
     cy.stubCheckoutDraftApis();
-    cy.setAuthSession();
+    const payload = Cypress.Buffer.from(
+      JSON.stringify({
+        idUser: "1",
+        rol: "customer",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }),
+    ).toString("base64");
+    cy.setAuthSession({ token: `e30.${payload}.signature` });
 
     cy.window().then((win) => {
       win.localStorage.setItem(
@@ -125,6 +132,19 @@ describe("Checkout — flujo completo", () => {
 
   describe("Paso 3 — Resumen", () => {
     beforeEach(() => {
+      cy.intercept("GET", "**/user/getPhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: {
+            hasPhone: true,
+            phoneMasked: "+52 ******4567",
+            isGoogleAccount: false,
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
+        },
+      }).as("checkoutUserPhone");
       cy.window().then((win) => {
         win.localStorage.setItem("checkout_step", "3");
       });
@@ -149,6 +169,54 @@ describe("Checkout — flujo completo", () => {
 
       cy.visit("/resumen");
       cy.get('[data-cy="checkout-confirm-purchase"]').click();
+      cy.wait("@buildPayment");
+    });
+
+    it("exige WhatsApp y continúa al guardarlo con Enter", () => {
+      cy.intercept("GET", "**/user/getPhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: {
+            hasPhone: false,
+            phoneMasked: null,
+            isGoogleAccount: false,
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
+        },
+      });
+      cy.intercept("POST", "**/user/updatePhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: {
+            hasPhone: true,
+            phoneMasked: "+52 ******4567",
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
+        },
+      }).as("saveCheckoutPhone");
+      cy.intercept("POST", "**/mercadopago/preferencePago*", {
+        statusCode: 200,
+        body: {
+          data: {
+            init_point:
+              "https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=mock",
+          },
+        },
+      });
+
+      cy.visit("/resumen");
+      cy.get('[data-cy="checkout-confirm-purchase"]').click();
+      cy.contains("WhatsApp requerido").should("be.visible");
+      cy.get('[data-cy="checkout-required-phone-modal"]').should("be.visible");
+      // Obligatorio: no hay botón de cerrar
+      cy.get('button[aria-label="Cerrar modal"]').should("not.exist");
+      cy.get('[data-cy="user-phone-input"]').type("4771234567{enter}");
+
+      cy.wait("@saveCheckoutPhone");
       cy.wait("@buildPayment");
     });
   });

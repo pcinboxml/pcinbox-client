@@ -184,6 +184,28 @@
   max-width: 36rem;
 }
 
+.profilePhone {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid #f0c7cc;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.profilePhoneTitle {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: #bb3d4b;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+@media (min-width: 480px) {
+  .profilePhone {
+    padding: 1.125rem 1.25rem;
+  }
+}
+
 .formsGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

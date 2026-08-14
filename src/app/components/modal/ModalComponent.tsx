@@ -27,6 +27,7 @@ const ModalComponent = ({
   cancelLabel = "Cancelar",
   confirmLoading = false,
   compact = false,
+  preventClose = false,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -40,6 +41,7 @@ const ModalComponent = ({
   cancelLabel?: string;
   confirmLoading?: boolean;
   compact?: boolean;
+  preventClose?: boolean;
 }) => {
   const [showConfirmClose, setShowConfirmClose] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -54,7 +56,14 @@ const ModalComponent = ({
     return unlock;
   }, [isOpen]);
 
+  const forceClose = useCallback(() => {
+    setShowConfirmClose(false);
+    onClose();
+  }, [onClose]);
+
   const handleClose = useCallback(() => {
+    if (preventClose) return;
+
     if (boxRef.current) {
       const inputs = boxRef.current.querySelectorAll("input, textarea");
       let hasData = false;
@@ -80,12 +89,7 @@ const ModalComponent = ({
       }
     }
     forceClose();
-  }, [onClose]);
-
-  const forceClose = useCallback(() => {
-    setShowConfirmClose(false);
-    onClose();
-  }, [onClose]);
+  }, [forceClose, preventClose]);
 
   if (!isOpen || typeof document === "undefined") return null;
 
@@ -145,7 +149,7 @@ const ModalComponent = ({
         aria-modal="true"
         data-cy="app-modal"
       >
-        {useOuterFrameClose ? (
+        {useOuterFrameClose && !preventClose ? (
           <button
             type="button"
             onMouseDown={(event) => event.preventDefault()}
@@ -163,19 +167,21 @@ const ModalComponent = ({
             <h2 className="m-0 text-lg font-bold text-gray-800 leading-snug">
               {title}
             </h2>
-            <button
-              type="button"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={handleClose}
-              className={closeButtonClassName}
-              aria-label="Cerrar modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {!preventClose ? (
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={handleClose}
+                className={closeButtonClassName}
+                aria-label="Cerrar modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : null}
           </div>
         ) : (
           <>
-            {!useOuterFrameClose ? (
+            {!useOuterFrameClose && !preventClose ? (
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}

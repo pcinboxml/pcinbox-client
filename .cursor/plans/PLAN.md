@@ -1,11 +1,11 @@
-# Plan: modal stock insuficiente (UX)
+# Plan: reminder teléfono multi-dispositivo
 
 ## Hecho
-- Parsea 1..N ítems `SKU (almacén N): existencia X, solicitado Y`
-- Modal con imagen, nombre, badges disponible/pedido y lista scrollable
-- CTA “Revisar productos” → `/confirma-productos`
-- Cableado en interceptor de pagos (+ API principal)
+- Columna `users.phonePromptDismissedAt`
+- `getPhone` → `reminderDue` + `reminderAvailableAt`
+- `POST /user/dismissPhonePrompt` al “Ahora no”
+- `updatePhone` limpia el dismiss
+- Client ya no usa localStorage para el snooze
 
-## Fuera de alcance
-- Cambiar contrato del API de pagos
-- Validación preventiva antes del click
+## Deploy
+Aplicar migración SQL / `prisma migrate` en la BD y reiniciar server.

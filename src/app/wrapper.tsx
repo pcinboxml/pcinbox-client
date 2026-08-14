@@ -23,6 +23,7 @@ import { useScrollRestoration } from "./services/useScrollRestauration";
 import FabDock from "./components/UI/FabDock/FabDock";
 import useService from "./services/useService";
 import { getAuthUserId } from "./utils/authStorage";
+import useMissingPhoneReminder from "./hooks/useMissingPhoneReminder";
 
 export default function AppWrapper({
   children,
@@ -55,6 +56,7 @@ export default function AppWrapper({
   useCatalogLiveSync();
   useCheckoutLiveSync();
   useCheckoutLiveAvailability();
+  useMissingPhoneReminder();
   const lastAuthUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -199,6 +201,7 @@ export default function AppWrapper({
         cancelLabel={dataModal.cancelLabel}
         confirmLoading={dataModal.confirmLoading}
         compact={dataModal.compact}
+        preventClose={dataModal.preventClose}
       />
 
       {showFab && <FabDock />}
