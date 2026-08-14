@@ -113,6 +113,8 @@ export default function BookingHistoryPage() {
   const cancelingRef = useRef(false);
   const fetchGenRef = useRef(0);
   const prevPageRef = useRef<number | null>(null);
+  const isRestoringRef = useRef(true);
+  const skipSearchPageResetRef = useRef(true);
 
   const hasActiveFilters =
     search.trim() !== "" ||
@@ -126,6 +128,11 @@ export default function BookingHistoryPage() {
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(search);
+      // No resetear page en el primer run (recarga con ?page=N).
+      if (skipSearchPageResetRef.current) {
+        skipSearchPageResetRef.current = false;
+        return;
+      }
       setPage(1);
     }, 450);
     return () => clearTimeout(handler);
@@ -141,13 +148,17 @@ export default function BookingHistoryPage() {
     const params = new URLSearchParams(window.location.search);
     const pageParam = Number(params.get("page"));
     if (Number.isFinite(pageParam) && pageParam > 1) {
-      setPage(pageParam);
+      setPage(Math.floor(pageParam));
     }
     setIsReady(true);
+    const timeoutId = window.setTimeout(() => {
+      isRestoringRef.current = false;
+    }, 120);
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || isRestoringRef.current) return;
     const params = withPageParam(window.location.search, page);
     router.replace(buildPathWithSearchParams(pathname, params), {
       scroll: false,
@@ -156,7 +167,7 @@ export default function BookingHistoryPage() {
 
   // Igual que result-search-category: al cambiar page, scroll al header del listado.
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || isRestoringRef.current) return;
     if (prevPageRef.current == null) {
       prevPageRef.current = page;
       return;
