@@ -1,17 +1,16 @@
-# Plan: aplicar anti doble-request
+# Plan: modernizar cards historial reservas
 
-## Hecho
-- `useCheckoutDraft.saveDraft` + Continuar (confirma / entrega / pago) con spinner
-- `useResumen` creatingOrderRef + `resumen` validatingPhoneRef
-- Cart remove, vaciar, quitar favorito, Modal isConfirming
-- Auth: register, login, forgot, change password
-- Perfil / remove account / eliminar domicilio / formFactura
-- ConfirmaProductCards qty/sucursal + remove product ref
-- `useAddToCart` Set in-flight
+## Objetivo
+Cards más claras y modernas: labels explícitos, fecha MX (no “Mar 21 de Jul”), y look distinto por estatus.
 
-## Pendiente menor (opcional)
-- write-review, reservas, OpenPay Failed, historial cancel (medios de menor tráfico)
-- Unificar interceptor vs catch a nivel useService (cambio más amplio)
+## Archivos
+- `src/app/reservas/historial/page.tsx`
+- `src/app/reservas/historial/historial-reservas.module.css`
+
+## Pasos
+1. Rediseñar card: header por status, grid de campos con label/value, descripción y acciones
+2. Fecha `es-MX` compacta (p.ej. 21/07/2026) + hora
+3. Variantes visuales: pending / in_process / completed / cancelled
 
 ## Fuera de alcance
-- Server-side rate limit
+- Cambios de paginado/API
