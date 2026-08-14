@@ -28,6 +28,7 @@ import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 
 import style from "./resumen.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import ResumenProductCards from "./ResumenProductCards";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import {
   clearPendingPhonePrompt,
