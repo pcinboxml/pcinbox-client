@@ -44,7 +44,10 @@ const ModalComponent = ({
   preventClose?: boolean;
 }) => {
   const [showConfirmClose, setShowConfirmClose] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const confirmingRef = useRef(false);
+  const isConfirmPending = confirmLoading || isConfirming;
 
   // Al abrir el modal: bloquea el scroll y guarda la función de cleanup.
   // Al cerrar (isOpen → false): React ejecuta el cleanup de forma sincrónica
@@ -62,7 +65,7 @@ const ModalComponent = ({
   }, [onClose]);
 
   const handleClose = useCallback(() => {
-    if (preventClose) return;
+    if (preventClose || confirmingRef.current || confirmLoading) return;
 
     if (boxRef.current) {
       const inputs = boxRef.current.querySelectorAll("input, textarea");
@@ -89,7 +92,19 @@ const ModalComponent = ({
       }
     }
     forceClose();
-  }, [forceClose, preventClose]);
+  }, [forceClose, preventClose, confirmLoading]);
+
+  const handleConfirmClick = useCallback(async () => {
+    if (confirmingRef.current || confirmLoading || isConfirming) return;
+    confirmingRef.current = true;
+    setIsConfirming(true);
+    try {
+      await onConfirm?.();
+    } finally {
+      confirmingRef.current = false;
+      setIsConfirming(false);
+    }
+  }, [confirmLoading, isConfirming, onConfirm]);
 
   if (!isOpen || typeof document === "undefined") return null;
 
@@ -243,7 +258,7 @@ const ModalComponent = ({
               <button
                 type="button"
                 onClick={handleClose}
-                disabled={confirmLoading}
+                disabled={isConfirmPending}
                 data-cy="modal-cancel"
                 className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
               >
@@ -252,12 +267,12 @@ const ModalComponent = ({
             )}
             <button
               type="button"
-              onClick={() => void onConfirm?.()}
-              disabled={confirmLoading}
+              onClick={() => void handleConfirmClick()}
+              disabled={isConfirmPending}
               data-cy="modal-confirm"
               className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
-              {confirmLoading ? (
+              {isConfirmPending ? (
                 <MdAutorenew size={18} className="the-spinner" />
               ) : (
                 confirmLabel

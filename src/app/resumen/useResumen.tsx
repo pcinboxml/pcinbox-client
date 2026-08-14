@@ -3,7 +3,7 @@
 import { useMediaQuery } from "@mui/material";
 import { useTheContext } from "../services/globalContext";
 import GridResumen from "./gridResumen";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import useService from "../services/useService";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import FormFactura from "../components/formFactura/FormFactura";
@@ -15,6 +15,7 @@ import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
 
 const useResumen = () => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
+  const creatingOrderRef = useRef(false);
   const { setDataModal } = useTheContext();
   const [selectedFactura, setSelectedFactura] = useState<boolean>(false);
   const [billingData, setBillingData] = useState(null);
@@ -82,17 +83,19 @@ const useResumen = () => {
   }, [summary?.dataPurchase]);
 
   const handleCreateOrder = async () => {
-    if (loadingCreateOrder) return;
+    if (creatingOrderRef.current || loadingCreateOrder) return;
 
     if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
       return;
     }
 
+    creatingOrderRef.current = true;
     setLoadingCreateOrder(true);
 
     try {
       const deliveryState = await refreshDeliveryState();
       if (deliveryState.needsWarning) {
+        creatingOrderRef.current = false;
         setLoadingCreateOrder(false);
         const { openDeliveryReconfigModal } = await import(
           "../utils/deliveryReconfigModal"
@@ -119,6 +122,7 @@ const useResumen = () => {
       });
 
       if (!payload) {
+        creatingOrderRef.current = false;
         setLoadingCreateOrder(false);
         setDataModal({
           isOpen: true,
@@ -192,6 +196,7 @@ const useResumen = () => {
           return;
         }
       } else {
+        creatingOrderRef.current = false;
         setLoadingCreateOrder(false);
         setDataModal({
           isOpen: true,
@@ -212,6 +217,7 @@ const useResumen = () => {
         return;
       }
 
+      creatingOrderRef.current = false;
       setLoadingCreateOrder(false);
       setDataModal({
         isOpen: true,
@@ -223,6 +229,7 @@ const useResumen = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } catch {
+      creatingOrderRef.current = false;
       setLoadingCreateOrder(false);
     }
   };
@@ -231,7 +238,7 @@ const useResumen = () => {
     event: React.SyntheticEvent,
     checked: boolean,
   ) => {
-    if (loadingCreateOrder) return;
+    if (creatingOrderRef.current || loadingCreateOrder) return;
 
     setSelectedFactura(checked);
 

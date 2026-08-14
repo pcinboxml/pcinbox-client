@@ -69,6 +69,8 @@ export const ModalCart = ({
     handleRemoveItemCart,
     handleConfirmEmptyCart,
     loadingRmAllCart,
+    removingProductKey,
+    cartLineKey,
   } = useCart();
   const { syncCartLineQuantity, refreshCartFromServer } = useCartSync();
   const { enterCartCheckout } = useCheckoutSession();
@@ -465,7 +467,15 @@ export const ModalCart = ({
                           <button
                             type="button"
                             className="cart-remove-btn"
+                            disabled={
+                              removingProductKey === cartLineKey(product)
+                            }
                             onClick={async () => {
+                              if (
+                                removingProductKey === cartLineKey(product)
+                              ) {
+                                return;
+                              }
                               await handleRemoveItemCart(
                                 dataCart?.length ? dataCart : items,
                                 product,

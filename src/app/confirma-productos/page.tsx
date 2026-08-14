@@ -15,7 +15,7 @@ import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabili
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import style from "./confirma-productos.module.css";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import {
@@ -39,9 +39,11 @@ const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
   const { formatCurrency, onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
-  const { saveDraft } = useCheckoutDraft();
+  const { saveDraft, savingDraft } = useCheckoutDraft();
   const { bottomSentinelRef, stickyActionsClassName } =
     useStickyCheckoutActions();
+  const continuingRef = useRef(false);
+  const [continuing, setContinuing] = useState(false);
 
   const {
     columns,
@@ -85,7 +87,8 @@ const ConfirmaProducts = () => {
     writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
   }, [productsToShow]);
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
+    if (continuingRef.current || continuing || savingDraft) return;
     if (!productsToShow?.length) return;
 
     if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
@@ -113,26 +116,34 @@ const ConfirmaProducts = () => {
       productsToShow,
     );
 
-    const goToDelivery = () => {
-      writeCheckoutSnapshot(currentSnapshot);
-      setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
+    const goToDelivery = async () => {
+      if (continuingRef.current) return;
+      continuingRef.current = true;
+      setContinuing(true);
+      try {
+        writeCheckoutSnapshot(currentSnapshot);
+        setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
 
-      if (hasToken) {
-        void saveDraft({
-          checkoutMode: checkoutMode as "cart" | "buy_now",
-          checkoutStep: CheckoutStep.OPCIONES_ENTREGA,
-          buyNow:
-            checkoutMode === "buy_now" && buyNowProduct
-              ? {
-                idProduct: buyNowProduct.idProduct,
-                quantity: Number(buyNowProduct.quantity),
-                storeId: buyNowProduct.storeId ?? null,
-              }
-              : null,
-        });
+        if (hasToken) {
+          await saveDraft({
+            checkoutMode: checkoutMode as "cart" | "buy_now",
+            checkoutStep: CheckoutStep.OPCIONES_ENTREGA,
+            buyNow:
+              checkoutMode === "buy_now" && buyNowProduct
+                ? {
+                    idProduct: buyNowProduct.idProduct,
+                    quantity: Number(buyNowProduct.quantity),
+                    storeId: buyNowProduct.storeId ?? null,
+                  }
+                : null,
+          });
+        }
+
+        onRouterLink("/opciones-entrega");
+      } finally {
+        continuingRef.current = false;
+        setContinuing(false);
       }
-
-      onRouterLink("/opciones-entrega");
     };
 
     const pendingGroupKeys = Array.from(
@@ -145,7 +156,9 @@ const ConfirmaProducts = () => {
         title: "Configura tu entrega",
         message: warningMessage,
         pendingGroupKeys,
-        onGoToDeliveryOptions: goToDelivery,
+        onGoToDeliveryOptions: () => {
+          void goToDelivery();
+        },
       });
       return;
     }
@@ -157,7 +170,9 @@ const ConfirmaProducts = () => {
         message:
           "Tu carrito incluye productos de otra sucursal o proveedor. Debes configurar la opción de entrega antes de continuar.",
         pendingGroupKeys,
-        onGoToDeliveryOptions: goToDelivery,
+        onGoToDeliveryOptions: () => {
+          void goToDelivery();
+        },
       });
       return;
     }
@@ -166,7 +181,7 @@ const ConfirmaProducts = () => {
       writeCheckoutSnapshot(currentSnapshot);
     }
 
-    goToDelivery();
+    await goToDelivery();
   };
 
   // -------------------------------
@@ -287,12 +302,19 @@ const ConfirmaProducts = () => {
               </button>
 
               <button
-                onClick={handleNextStep}
-                disabled={!canPay}
+                onClick={() => {
+                  void handleNextStep();
+                }}
+                disabled={!canPay || continuing || savingDraft}
                 className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-next-step"
+                aria-busy={continuing || savingDraft}
               >
-                Siguiente paso
+                {continuing || savingDraft ? (
+                  <MdAutorenew className="mx-auto animate-spin" aria-hidden />
+                ) : (
+                  "Siguiente paso"
+                )}
               </button>
             </div>
             <div

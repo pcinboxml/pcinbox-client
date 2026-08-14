@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 import Table from "../components/table/Table";
@@ -52,6 +52,7 @@ const Resumen = () => {
   const { bottomSentinelRef, stickyActionsClassName } =
     useStickyCheckoutActions();
   const [validatingPhone, setValidatingPhone] = useState(false);
+  const validatingPhoneRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -99,7 +100,8 @@ const Resumen = () => {
   );
 
   const requirePhoneAndCreateOrder = async () => {
-    if (validatingPhone || loadingCreateOrder) return;
+    if (validatingPhoneRef.current || validatingPhone || loadingCreateOrder) return;
+    validatingPhoneRef.current = true;
     setValidatingPhone(true);
 
     try {
@@ -168,6 +170,7 @@ const Resumen = () => {
         },
       });
     } finally {
+      validatingPhoneRef.current = false;
       setValidatingPhone(false);
     }
   };

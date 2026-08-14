@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
@@ -46,6 +46,7 @@ export default function useAddToCart() {
   const { clearBuyNow } = useCheckoutSession();
   const { getDraft } = useCheckoutDraft();
   const [loadingKeys, setLoadingKeys] = useState<Record<string, boolean>>({});
+  const addingKeysRef = useRef<Set<string>>(new Set());
 
   const showToast = useCallback(
     (message: string, type: "success" | "info" | "warning" = "success") => {
@@ -105,7 +106,7 @@ export default function useAddToCart() {
         return { ok: false, reason: "auth" };
       }
 
-      if (loadingKeys[lineKey]) {
+      if (addingKeysRef.current.has(lineKey) || loadingKeys[lineKey]) {
         return { ok: false, reason: "error" };
       }
 
@@ -125,6 +126,7 @@ export default function useAddToCart() {
         return { ok: false, reason: "error" };
       }
 
+      addingKeysRef.current.add(lineKey);
       setLoadingKeys((prev) => ({ ...prev, [lineKey]: true }));
 
       try {
@@ -211,6 +213,7 @@ export default function useAddToCart() {
 
         return { ok: false, reason: isStockMessage ? "stock" : "error" };
       } finally {
+        addingKeysRef.current.delete(lineKey);
         setLoadingKeys((prev) => {
           const next = { ...prev };
           delete next[lineKey];

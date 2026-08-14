@@ -6,7 +6,7 @@ import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import useStorage from "../services/useStorage";
 import { Alert } from "@mui/material";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
@@ -19,6 +19,7 @@ import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils"
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import style from "./forma-de-pago.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import { MdAutorenew } from "react-icons/md";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -41,7 +42,9 @@ const FormaDePago = () => {
   } = useTheContext();
   const { onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
-  const { saveDraft } = useCheckoutDraft();
+  const { saveDraft, savingDraft } = useCheckoutDraft();
+  const continuingRef = useRef(false);
+  const [continuing, setContinuing] = useState(false);
   const {
     needsWarning,
     goToDeliveryOptions,
@@ -265,8 +268,10 @@ const FormaDePago = () => {
                 <button
                   className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                   data-cy="checkout-payment-continue"
-                  disabled={!canPay}
+                  disabled={!canPay || continuing || savingDraft}
+                  aria-busy={continuing || savingDraft}
                   onClick={async () => {
+                    if (continuingRef.current || continuing || savingDraft) return;
                     if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
                       return;
                     }
@@ -374,39 +379,50 @@ const FormaDePago = () => {
                                     ? "openpay"
                                     : "";
 
-                    handleWriteStorageProgressPay({
-                      methodPay: {
-                        name: idMethodPay.toString(),
-                        typeMethod: paymentName,
-                        idCard: selectedCard,
-                      },
-                    });
+                    continuingRef.current = true;
+                    setContinuing(true);
+                    try {
+                      handleWriteStorageProgressPay({
+                        methodPay: {
+                          name: idMethodPay.toString(),
+                          typeMethod: paymentName,
+                          idCard: selectedCard,
+                        },
+                      });
 
-                    await saveDraft({
-                      checkoutMode: checkoutMode as "cart" | "buy_now",
-                      checkoutStep: CheckoutStep.RESUMEN,
-                      buyNow:
-                        checkoutMode === "buy_now" && buyNowProduct
-                          ? {
-                              idProduct: buyNowProduct.idProduct,
-                              quantity: Number(buyNowProduct.quantity),
-                              storeId: buyNowProduct.storeId ?? null,
-                            }
-                          : null,
-                      paymentMethod: {
-                        id: idMethodPay,
-                        name: paymentName,
-                        typeMethod: paymentName,
-                        idCard: selectedCard,
-                      },
-                    });
+                      await saveDraft({
+                        checkoutMode: checkoutMode as "cart" | "buy_now",
+                        checkoutStep: CheckoutStep.RESUMEN,
+                        buyNow:
+                          checkoutMode === "buy_now" && buyNowProduct
+                            ? {
+                                idProduct: buyNowProduct.idProduct,
+                                quantity: Number(buyNowProduct.quantity),
+                                storeId: buyNowProduct.storeId ?? null,
+                              }
+                            : null,
+                        paymentMethod: {
+                          id: idMethodPay,
+                          name: paymentName,
+                          typeMethod: paymentName,
+                          idCard: selectedCard,
+                        },
+                      });
 
-                    setCheckoutStep(CheckoutStep.RESUMEN);
+                      setCheckoutStep(CheckoutStep.RESUMEN);
 
-                    onRouterLink("/resumen");
+                      onRouterLink("/resumen");
+                    } finally {
+                      continuingRef.current = false;
+                      setContinuing(false);
+                    }
                   }}
                 >
-                  Continuar
+                  {continuing || savingDraft ? (
+                    <MdAutorenew className="mx-auto animate-spin" aria-hidden />
+                  ) : (
+                    "Continuar"
+                  )}
                 </button>
               </div>
             )}

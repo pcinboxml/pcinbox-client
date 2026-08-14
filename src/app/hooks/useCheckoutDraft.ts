@@ -59,23 +59,35 @@ export default function useCheckoutDraft() {
   const { requestGet, requestPost, requestDelete } = useService();
   const [summary, setSummary] = useState<CheckoutSummary | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
   const summaryFetchKeyRef = useRef<string | null>(null);
   const summaryInFlightRef = useRef<Promise<CheckoutSummary | null> | null>(
     null,
   );
+  const saveDraftInFlightRef = useRef(false);
   const summaryRef = useRef<CheckoutSummary | null>(null);
   summaryRef.current = summary;
 
   const saveDraft = useCallback(
     async (partial: CheckoutDraftPatch) => {
-      const resp = await requestPost(partial, "/checkout/saveDraft");
-      const data = resp?.data?.data as CheckoutDraft | undefined;
-      if (data) {
-        setCheckoutDraftCache(data);
-      } else {
-        invalidateCheckoutDraftCache();
+      if (saveDraftInFlightRef.current) return undefined;
+      saveDraftInFlightRef.current = true;
+      setSavingDraft(true);
+      try {
+        const resp = await requestPost(partial, "/checkout/saveDraft", {
+          suppressErrorModal: true,
+        });
+        const data = resp?.data?.data as CheckoutDraft | undefined;
+        if (data) {
+          setCheckoutDraftCache(data);
+        } else {
+          invalidateCheckoutDraftCache();
+        }
+        return data;
+      } finally {
+        saveDraftInFlightRef.current = false;
+        setSavingDraft(false);
       }
-      return data;
     },
     [requestPost],
   );
@@ -219,6 +231,7 @@ export default function useCheckoutDraft() {
   return {
     summary,
     loadingSummary,
+    savingDraft,
     saveDraft,
     getDraft,
     clearDraft,

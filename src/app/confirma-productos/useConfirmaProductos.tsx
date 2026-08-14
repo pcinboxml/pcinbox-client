@@ -244,6 +244,7 @@ const useConfirmaProductos = () => {
   const [rowsConfirmProducts, setRowsConfirmProducts] = useState<any[]>([]);
 
   const generatingQuoteRef = useRef(false);
+  const removingProductRef = useRef(false);
   const quotePhaseRef = useRef<QuoteUiPhase>("idle");
   const quoteFlowIdRef = useRef(0);
 
@@ -391,10 +392,13 @@ const useConfirmaProductos = () => {
     idProduct: string | number,
     storeId?: number | null,
   ) => {
+    if (removingProductRef.current || loadingRemoveProduct) return;
     if (isQuotePhase("assembly")) {
       // Evita que otro modal tape la contraseña especial.
       return;
     }
+
+    removingProductRef.current = true;
 
     const isBuyNowLine = isBuyNowCheckoutLine(
       idProduct,
@@ -410,6 +414,7 @@ const useConfirmaProductos = () => {
           onRouterLink("/principal");
         }
       } finally {
+        removingProductRef.current = false;
         setLoadingRemoveProduct(false);
       }
       return;
@@ -466,6 +471,7 @@ const useConfirmaProductos = () => {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } finally {
+      removingProductRef.current = false;
       setLoadingRemoveProduct(false);
     }
   };

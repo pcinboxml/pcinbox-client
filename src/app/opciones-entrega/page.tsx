@@ -2,6 +2,7 @@
 
 import {
   MdAddLocationAlt,
+  MdAutorenew,
   MdClose,
   MdDirectionsCar,
   MdEmail,
@@ -109,8 +110,10 @@ const OpcionesEntrega = () => {
   } = useOpcionesEntrega();
 
   const { checkoutMode } = useStorage();
-  const { saveDraft } = useCheckoutDraft();
+  const { saveDraft, savingDraft } = useCheckoutDraft();
   const { canPay } = useCheckoutAvailability();
+  const continuingRef = useRef(false);
+  const [continuing, setContinuing] = useState(false);
 
   const {
     dataCart,
@@ -1273,8 +1276,10 @@ const OpcionesEntrega = () => {
               <button
                 className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-delivery-continue"
-                disabled={!canPay}
+                disabled={!canPay || continuing || savingDraft}
+                aria-busy={continuing || savingDraft}
                 onClick={async () => {
+                  if (continuingRef.current || continuing || savingDraft) return;
                   if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
                     return;
                   }
@@ -1404,175 +1409,52 @@ const OpcionesEntrega = () => {
                   }
 
 
-                  const deliveryGroups: Record<string, any> = {};
+                  continuingRef.current = true;
+                  setContinuing(true);
+                  try {
+                    const deliveryGroups: Record<string, any> = {};
 
-                  groupedProducts.forEach((group: any) => {
-                    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
-                    const shippingMethod = optionEnvio[groupKey];
-                    const seguro = seguroEnvio[groupKey];
-                    const theAddressByStore = addressByStore[groupKey];
+                    groupedProducts.forEach((group: any) => {
+                      const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                      const shippingMethod = optionEnvio[groupKey];
+                      const seguro = seguroEnvio[groupKey];
+                      const theAddressByStore = addressByStore[groupKey];
 
-                    deliveryGroups[groupKey] = {
-                      shipping_method: shippingMethod,
-                      idAddress: theAddressByStore || null,
-                      wantsInsurance: seguro?.required ?? null,
-                    };
-                  });
+                      deliveryGroups[groupKey] = {
+                        shipping_method: shippingMethod,
+                        idAddress: theAddressByStore || null,
+                        wantsInsurance: seguro?.required ?? null,
+                      };
+                    });
 
-                  await saveDraft({
-                    checkoutMode: checkoutMode as "cart" | "buy_now",
-                    checkoutStep: CheckoutStep.FORMA_DE_PAGO,
-                    deliveryGroups,
-                    buyNow:
-                      checkoutMode === "buy_now" && buyNowProduct
-                        ? {
-                          idProduct: buyNowProduct.idProduct,
-                          quantity: Number(buyNowProduct.quantity),
-                          storeId: buyNowProduct.storeId ?? null,
-                        }
-                        : null,
-                  });
+                    await saveDraft({
+                      checkoutMode: checkoutMode as "cart" | "buy_now",
+                      checkoutStep: CheckoutStep.FORMA_DE_PAGO,
+                      deliveryGroups,
+                      buyNow:
+                        checkoutMode === "buy_now" && buyNowProduct
+                          ? {
+                              idProduct: buyNowProduct.idProduct,
+                              quantity: Number(buyNowProduct.quantity),
+                              storeId: buyNowProduct.storeId ?? null,
+                            }
+                          : null,
+                    });
 
-                  setCheckoutStep(CheckoutStep.FORMA_DE_PAGO);
+                    setCheckoutStep(CheckoutStep.FORMA_DE_PAGO);
 
-                  onRouterLink("/forma-de-pago");
+                    onRouterLink("/forma-de-pago");
+                  } finally {
+                    continuingRef.current = false;
+                    setContinuing(false);
+                  }
                 }}
-              // onClick={() => {
-              //   if (!hasToken) {
-              //     setDataModal({
-              //       isOpen: true,
-              //       message:
-              //         "Tu sesión expiró, debes iniciar sesión nuevamente.",
-              //       title: "Sesión expirada",
-
-              //       onClose: () => {
-              //         setDataModal((prev) => ({
-              //           ...prev,
-              //           isOpen: false,
-              //         }));
-              //       },
-
-              //       onConfirm: async () => {
-              //         setDataModal((prev) => ({
-              //           ...prev,
-              //           isOpen: false,
-              //         }));
-              //       },
-
-              //       type: "info",
-              //     });
-              //     return;
-              //   }
-              //   console.log(groupedProducts);
-              //   console.log(Object.entries(optionEnvio));
-              //   console.log(productsToShow);
-              //   if (
-              //     groupedProducts.length !==
-              //     Object.entries(optionEnvio).length
-              //   ) {
-              //     setDataModal({
-              //       isOpen: true,
-              //       type: "error",
-              //       message: "Seleccione los metodos de entrega faltantes",
-              //       title: "Error",
-              //       onClose: () => {
-              //         setDataModal((prev) => ({ ...prev, isOpen: false }));
-              //       },
-              //       onConfirm: () => {
-              //         setDataModal((prev) => ({ ...prev, isOpen: false }));
-              //       },
-              //     });
-              //     return;
-              //   }
-              //   for (const [key, shippingMethod] of Object.entries(
-              //     optionEnvio,
-              //   )) {
-              //     if (shippingMethod === "") {
-              //       setDataModal({
-              //         isOpen: true,
-              //         type: "error",
-              //         message: "Seleccione los metodos de entrega faltantes",
-              //         title: "Error",
-              //         onClose: () => {
-              //           setDataModal((prev) => ({ ...prev, isOpen: false }));
-              //         },
-              //         onConfirm: () => {
-              //           setDataModal((prev) => ({ ...prev, isOpen: false }));
-              //         },
-              //       });
-              //       return;
-              //     } else {
-              //       if (
-              //         shippingMethod === "paqueteexpress" ||
-              //         shippingMethod === "estafeta"
-              //       ) {
-              //         const seguro = seguroEnvio[key];
-
-              //         if (!seguro) {
-              //           setDataModal({
-              //             isOpen: true,
-              //             type: "error",
-              //             message:
-              //               "Seleccione si desea agregar seguro o no a su envío de " +
-              //               shippingMethod,
-              //             title: "Error",
-              //             onClose: () => {
-              //               setDataModal((prev) => ({
-              //                 ...prev,
-              //                 isOpen: false,
-              //               }));
-              //             },
-              //             onConfirm: () => {
-              //               setDataModal((prev) => ({
-              //                 ...prev,
-              //                 isOpen: false,
-              //               }));
-              //             },
-              //           });
-
-              //           return; // Esto ahora sí detiene la ejecución de la función externa
-              //         }
-              //       }
-              //     }
-              //   }
-
-              //   // Aquí puedes poner código que solo se ejecute si todos los seguros están correctos
-
-              //   let dataPurchase: any = {};
-
-              //   Object.entries(optionEnvio).forEach(
-              //     ([key, shippingMethod]) => {
-              //       const seguro = seguroEnvio[key];
-
-              //       const theAddressByStore = addressByStore[key];
-              //       const theCostoEnvioProductByZone =
-              //         costoEnvioProductByZone[key];
-
-              //       dataPurchase[key] = {
-              //         shipping_method: shippingMethod,
-              //         costoSeguroEnvio: seguro ? seguro.costo : null,
-              //         idAddress: theAddressByStore || null,
-              //         costoEnvioProductByZone:
-              //           shippingMethod == "estafeta"
-              //             ? 178.0
-              //             : theCostoEnvioProductByZone || null,
-              //       };
-              //     },
-              //   );
-
-              //   handleWriteStorageProgressPay2({
-              //     dataPurchase,
-              //   });
-
-              //   localStorage.setItem(
-              //     "checkout_step",
-              //     String(CheckoutStep.FORMA_DE_PAGO),
-              //   );
-
-              //   onRouterLink("/forma-de-pago");
-              // }}
               >
-                Continuar
+                {continuing || savingDraft ? (
+                  <MdAutorenew className="mx-auto animate-spin" aria-hidden />
+                ) : (
+                  "Continuar"
+                )}
               </button>
             </div>
           ) : (

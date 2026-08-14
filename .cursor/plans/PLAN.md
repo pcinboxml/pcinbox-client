@@ -1,10 +1,17 @@
-# Plan: no reusar entrega/pago al vaciar o reiniciar checkout
+# Plan: aplicar anti doble-request
 
 ## Hecho
-- Server `saveDraft`: `deliveryGroups: null` / `paymentMethod: null` resetean (ya no basta `{}`)
-- Vaciar carrito (modal/ordenes via useCart) → `clearDraft` + progress local
-- `startBuyNow` / nuevo checkout de carrito → reset entrega+pago
-- `abandonBuyNow` sin stash → reset o `clearDraft`
+- `useCheckoutDraft.saveDraft` + Continuar (confirma / entrega / pago) con spinner
+- `useResumen` creatingOrderRef + `resumen` validatingPhoneRef
+- Cart remove, vaciar, quitar favorito, Modal isConfirming
+- Auth: register, login, forgot, change password
+- Perfil / remove account / eliminar domicilio / formFactura
+- ConfirmaProductCards qty/sucursal + remove product ref
+- `useAddToCart` Set in-flight
 
-## Deploy
-Redesplegar client + server (QA).
+## Pendiente menor (opcional)
+- write-review, reservas, OpenPay Failed, historial cancel (medios de menor tráfico)
+- Unificar interceptor vs catch a nivel useService (cambio más amplio)
+
+## Fuera de alcance
+- Server-side rate limit

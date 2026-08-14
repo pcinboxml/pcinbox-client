@@ -24,7 +24,14 @@ const useCart = () => {
   const [showDivCart, setShowDivCart] = useState<boolean>(false);
   const [cartOpenMode, setCartOpenMode] = useState<CartOpenMode>(null);
   const [loadingRmAllCart, setLoadingRmAllCart] = useState<boolean>(false);
+  const [removingProductKey, setRemovingProductKey] = useState<string | null>(
+    null,
+  );
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const removingKeysRef = useRef<Set<string>>(new Set());
+
+  const cartLineKey = (product: ProductI) =>
+    `${String(product.idProduct)}:${String(product.storeId ?? "")}`;
 
   const openCart = (mode: CartOpenMode = "hover") => {
     if (closeTimerRef.current) {
@@ -83,68 +90,81 @@ const useCart = () => {
     options: { fullRefresh?: boolean } = {},
   ) => {
     const fullRefresh = options.fullRefresh ?? true;
+    const lineKey = cartLineKey(productProp);
 
-    if (hasToken) {
-      try {
-        const resp = await requestPost(
-          {
-            idProduct: productProp.idProduct,
-            storeId: productProp.storeId ?? null,
-          },
-          "/cart/removeProduct",
-        );
+    if (removingKeysRef.current.has(lineKey)) return;
+    removingKeysRef.current.add(lineKey);
+    setRemovingProductKey(lineKey);
 
-        if (resp && resp.status == 200) {
-          if (!fullRefresh) {
-            const remaining = (dataCartProp ?? []).filter(
-              (item: ProductI) =>
-                !(
-                  String(item.idProduct) === String(productProp.idProduct) &&
-                  String(item.storeId ?? "") === String(productProp.storeId ?? "")
-                ),
-            );
-            invalidateCartFetchCache();
-            setDataCart(remaining);
-            handleWriteStorageDataCart(remaining);
+    try {
+      if (hasToken) {
+        try {
+          const resp = await requestPost(
+            {
+              idProduct: productProp.idProduct,
+              storeId: productProp.storeId ?? null,
+            },
+            "/cart/removeProduct",
+            { suppressErrorModal: true },
+          );
+
+          if (resp && resp.status == 200) {
+            if (!fullRefresh) {
+              const remaining = (dataCartProp ?? []).filter(
+                (item: ProductI) =>
+                  !(
+                    String(item.idProduct) === String(productProp.idProduct) &&
+                    String(item.storeId ?? "") ===
+                      String(productProp.storeId ?? "")
+                  ),
+              );
+              invalidateCartFetchCache();
+              setDataCart(remaining);
+              handleWriteStorageDataCart(remaining);
+              if (remaining.length === 0) {
+                handleRemoveItemCartProp?.();
+              }
+              return remaining;
+            }
+
+            const remaining = await refreshCartFromServer();
             if (remaining.length === 0) {
-              handleRemoveItemCartProp?.();
+              handleRemoveItemCartProp();
             }
             return remaining;
           }
-
-          const remaining = await refreshCartFromServer();
-          if (remaining.length === 0) {
-            handleRemoveItemCartProp();
-          }
-          return remaining;
+        } catch (error: any) {
+          setDataModal({
+            isOpen: true,
+            title: "Error",
+            type: "error",
+            message: error.response?.message || error.message,
+            onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () =>
+              setDataModal((prev) => ({ ...prev, isOpen: false })),
+          });
         }
-      } catch (error: any) {
-        setDataModal({
-          isOpen: true,
-          title: "Error",
-          type: "error",
-          message: error.response?.message || error.message,
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        });
+        return;
       }
-      return;
-    }
 
-    const removeProductStorage = dataCartProp.filter(
-      (item: ProductI) =>
-        !(
-          String(item.idProduct) === String(productProp.idProduct) &&
-          String(item.storeId ?? "") === String(productProp.storeId ?? "")
-        ),
-    );
+      const removeProductStorage = dataCartProp.filter(
+        (item: ProductI) =>
+          !(
+            String(item.idProduct) === String(productProp.idProduct) &&
+            String(item.storeId ?? "") === String(productProp.storeId ?? "")
+          ),
+      );
 
-    setDataCart(removeProductStorage);
-    handleWriteStorageDataCart(removeProductStorage);
+      setDataCart(removeProductStorage);
+      handleWriteStorageDataCart(removeProductStorage);
 
-    if (removeProductStorage.length === 0) {
-      setShowDivCart(false);
-      handleRemoveItemCartProp?.();
+      if (removeProductStorage.length === 0) {
+        setShowDivCart(false);
+        handleRemoveItemCartProp?.();
+      }
+    } finally {
+      removingKeysRef.current.delete(lineKey);
+      setRemovingProductKey((prev) => (prev === lineKey ? null : prev));
     }
   };
 
@@ -213,6 +233,8 @@ const useCart = () => {
   return {
     handleRemoveItemCart,
     loadingRmAllCart,
+    removingProductKey,
+    cartLineKey,
     showDivCart,
     cartOpenMode,
     onMouseEnterCart,

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, SyntheticEvent, useState } from "react";
+import { ChangeEvent, FormEvent, SyntheticEvent, useRef, useState } from "react";
 import { useTheContext } from "../../services/globalContext";
 import useService from "../../services/useService";
 import {
@@ -67,6 +67,8 @@ const useFormFactura = () => {
   const [loadingDataAddress, setLoadingDataAddress] = useState<boolean>(false);
   const [loadingDataFacturacion, setLoadingDataFacturacion] =
     useState<boolean>(false);
+  const submittingAddressRef = useRef(false);
+  const submittingBillingRef = useRef(false);
 
   const onChangeUploadPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
@@ -201,6 +203,7 @@ const useFormFactura = () => {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingAddressRef.current || loadingDataAddress) return;
 
     const excludeKeys = ["noInt", "phone2"];
 
@@ -224,11 +227,15 @@ const useFormFactura = () => {
       return;
     }
 
+    submittingAddressRef.current = true;
     setLoadingDataAddress(true);
 
     try {
-      const resp = await requestPost(dataAddress, "/address/registerAddress");
+      const resp = await requestPost(dataAddress, "/address/registerAddress", {
+        suppressErrorModal: true,
+      });
 
+      submittingAddressRef.current = false;
       setLoadingDataAddress(false);
 
       if (resp && resp.status == 200) {
@@ -243,6 +250,7 @@ const useFormFactura = () => {
         return;
       }
     } catch (error: any) {
+      submittingAddressRef.current = false;
       setLoadingDataAddress(false);
 
       setDataModal({
@@ -259,6 +267,7 @@ const useFormFactura = () => {
 
   const onSubmit2 = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingBillingRef.current || loadingDataFacturacion) return;
 
     const excludeKeys = ["noInt", "observations"];
 
@@ -283,6 +292,7 @@ const useFormFactura = () => {
     }
 
     try {
+      submittingBillingRef.current = true;
       setLoadingDataFacturacion(true);
 
       const resp = await requestPost(
@@ -297,8 +307,10 @@ const useFormFactura = () => {
           city: dataFacturacion.city,
         },
         "/billing/createBilling",
+        { suppressErrorModal: true },
       );
 
+      submittingBillingRef.current = false;
       setLoadingDataFacturacion(false);
 
       setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -318,6 +330,7 @@ const useFormFactura = () => {
         return;
       }
     } catch (error: any) {
+      submittingBillingRef.current = false;
       setLoadingDataFacturacion(false);
 
       setDataModal({

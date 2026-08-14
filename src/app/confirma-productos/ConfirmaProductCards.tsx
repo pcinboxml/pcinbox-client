@@ -1,6 +1,6 @@
 "use client";
 
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, useRef, useState } from "react";
 import CheckoutProductCard, {
   CheckoutProductCardsList,
 } from "@/app/components/checkout/CheckoutProductCard";
@@ -33,6 +33,10 @@ function resolveProductImage(productsToShow: any[] | undefined, id: any) {
   return null;
 }
 
+function lineKey(row: { id: any; storeId?: any }) {
+  return `${String(row.id)}:${String(row.storeId ?? "")}`;
+}
+
 export default function ConfirmaProductCards({
   rows,
   productsToShow,
@@ -45,7 +49,24 @@ export default function ConfirmaProductCards({
   refreshCartFromServer,
   requestPost,
 }: ConfirmaProductCardsProps) {
+  const inFlightRef = useRef<Set<string>>(new Set());
+  const [inFlightKeys, setInFlightKeys] = useState<string[]>([]);
+
+  const lockLine = (key: string) => {
+    if (inFlightRef.current.has(key)) return false;
+    inFlightRef.current.add(key);
+    setInFlightKeys(Array.from(inFlightRef.current));
+    return true;
+  };
+
+  const unlockLine = (key: string) => {
+    inFlightRef.current.delete(key);
+    setInFlightKeys(Array.from(inFlightRef.current));
+  };
+
   const handleQuantityChange = async (row: any, newQty: number) => {
+    const key = lineKey(row);
+    if (!lockLine(key)) return;
     try {
       const resp = await requestPost(
         {
@@ -65,10 +86,14 @@ export default function ConfirmaProductCards({
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      unlockLine(key);
     }
   };
 
   const handleBranchChange = async (row: any, newStoreId: number) => {
+    const key = lineKey(row);
+    if (!lockLine(key)) return;
     try {
       const sucursalesValidas = Array.isArray(row.sucursal)
         ? row.sucursal.filter((branch: any) => {
@@ -133,35 +158,41 @@ export default function ConfirmaProductCards({
       }
     } catch (error) {
       console.error("Error al actualizar sucursal:", error);
+    } finally {
+      unlockLine(key);
     }
   };
 
   return (
     <CheckoutProductCardsList>
-      {rows.map((row) => (
-        <CheckoutProductCard
-          key={`${row.id}-${row.storeId ?? "na"}`}
-          mode="editable"
-          formatCurrency={formatCurrency}
-          loadingRemove={loadingRemoveProduct}
-          item={{
-            id: row.id,
-            products: row.products,
-            quantity: Number(row.quantity),
-            sucursal: row.sucursal,
-            storeId: row.storeId,
-            unitPrice: Number(row.totalConIva),
-            lineTotal: Number(row.total),
-            stock: row.stock,
-            imageUrl: resolveProductImage(productsToShow, row.id),
-            isUnavailable: Boolean(row.isUnavailable),
-            availabilityMessage: row.availabilityMessage,
-          }}
-          onQuantityChange={(newQty) => handleQuantityChange(row, newQty)}
-          onBranchChange={(newStoreId) => handleBranchChange(row, newStoreId)}
-          onRemove={() => handleRemoveProduct(row.id, row.storeId)}
-        />
-      ))}
+      {rows.map((row) => {
+        const key = lineKey(row);
+        const lineBusy = inFlightKeys.includes(key);
+        return (
+          <CheckoutProductCard
+            key={key}
+            mode="editable"
+            formatCurrency={formatCurrency}
+            loadingRemove={loadingRemoveProduct || lineBusy}
+            item={{
+              id: row.id,
+              products: row.products,
+              quantity: Number(row.quantity),
+              sucursal: row.sucursal,
+              storeId: row.storeId,
+              unitPrice: Number(row.totalConIva),
+              lineTotal: Number(row.total),
+              stock: row.stock,
+              imageUrl: resolveProductImage(productsToShow, row.id),
+              isUnavailable: Boolean(row.isUnavailable),
+              availabilityMessage: row.availabilityMessage,
+            }}
+            onQuantityChange={(newQty) => handleQuantityChange(row, newQty)}
+            onBranchChange={(newStoreId) => handleBranchChange(row, newStoreId)}
+            onRemove={() => handleRemoveProduct(row.id, row.storeId)}
+          />
+        );
+      })}
     </CheckoutProductCardsList>
   );
 }

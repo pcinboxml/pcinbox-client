@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MdAutorenew } from "react-icons/md";
 import { ArrowLeft } from "lucide-react";
@@ -11,6 +11,9 @@ import styles from "../register.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
 const PENDING_EMAIL_KEY = "registerPendingEmail";
+
+/** Evita doble submit aunque el componente se remonte a mitad de la petición. */
+const confirmInFlightKeys = new Set<string>();
 
 export default function VerifyRegisterEmailContent() {
   const searchParams = useSearchParams();
@@ -25,6 +28,8 @@ export default function VerifyRegisterEmailContent() {
   const [loadingResend, setLoadingResend] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [resendsRemaining, setResendsRemaining] = useState<number | null>(null);
+  const confirmingRef = useRef(false);
+  const resendingRef = useRef(false);
 
   useEffect(() => {
     if (emailFromQuery) {
@@ -53,6 +58,8 @@ export default function VerifyRegisterEmailContent() {
 
   const handleConfirm = async (e: FormEvent) => {
     e.preventDefault();
+    if (confirmingRef.current || loadingConfirm) return;
+
     if (!email) {
       setDataModal({
         isOpen: true,
@@ -81,13 +88,19 @@ export default function VerifyRegisterEmailContent() {
       return;
     }
 
+    const flightKey = `${email}:${normalizedCode}`;
+    if (confirmInFlightKeys.has(flightKey)) return;
+
+    confirmingRef.current = true;
+    confirmInFlightKeys.add(flightKey);
     setLoadingConfirm(true);
+
     try {
       const resp = await requestPost(
         { email, code: normalizedCode },
         "/user/register/confirm",
+        { suppressErrorModal: true },
       );
-      setLoadingConfirm(false);
 
       if (resp.status === 200) {
         sessionStorage.removeItem(PENDING_EMAIL_KEY);
@@ -123,8 +136,16 @@ export default function VerifyRegisterEmailContent() {
             window.location.href = "/principal";
           },
         });
+        // Éxito: dejamos el lock activo para no reenviar el mismo código.
+        return;
       }
+
+      confirmingRef.current = false;
+      confirmInFlightKeys.delete(flightKey);
+      setLoadingConfirm(false);
     } catch (error: any) {
+      confirmingRef.current = false;
+      confirmInFlightKeys.delete(flightKey);
       setLoadingConfirm(false);
       setDataModal({
         isOpen: true,
@@ -140,11 +161,15 @@ export default function VerifyRegisterEmailContent() {
   };
 
   const handleResend = async () => {
-    if (!email || cooldown > 0 || loadingResend) return;
+    if (!email || cooldown > 0 || loadingResend || resendingRef.current) return;
+    resendingRef.current = true;
     setLoadingResend(true);
     try {
-      const resp = await requestPost({ email }, "/user/register/resend-code");
-      setLoadingResend(false);
+      const resp = await requestPost(
+        { email },
+        "/user/register/resend-code",
+        { suppressErrorModal: true },
+      );
       const data = resp?.data?.data;
       if (typeof data?.resendsRemaining === "number") {
         setResendsRemaining(data.resendsRemaining);
@@ -159,7 +184,6 @@ export default function VerifyRegisterEmailContent() {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } catch (error: any) {
-      setLoadingResend(false);
       const retry = Number(error?.response?.data?.data?.retryAfterSeconds);
       if (retry > 0) setCooldown(retry);
       if (typeof error?.response?.data?.data?.resendsRemaining === "number") {
@@ -175,6 +199,9 @@ export default function VerifyRegisterEmailContent() {
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
+    } finally {
+      resendingRef.current = false;
+      setLoadingResend(false);
     }
   };
 

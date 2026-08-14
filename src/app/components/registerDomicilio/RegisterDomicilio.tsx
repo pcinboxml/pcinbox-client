@@ -4,7 +4,7 @@ import { AddressI } from "@/app/interfaces/address/address.interface";
 import { DataSendI } from "@/app/interfaces/perfil/perfil.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { ChangeEvent, SyntheticEvent, useEffect, useState } from "react";
+import { ChangeEvent, SyntheticEvent, useEffect, useRef, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 const RegisterDomicilio = () => {
@@ -21,10 +21,25 @@ const RegisterDomicilio = () => {
 
   const [loadingRegisterAddress, setLoadingRegisterAddress] =
     useState<boolean>(false);
+  const savingRef = useRef(false);
 
   const { requestPost } = useService();
 
+  useEffect(() => {
+    if (!loadingRegisterAddress) return;
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [loadingRegisterAddress]);
+
   const registerAddress = async (dataAddress: DataSendI) => {
+    if (savingRef.current) return;
+
     let finalAddress = { ...dataAddress };
     // Limpiar phone2 si solo contiene la lada sin el número
     if (finalAddress.phone2 && finalAddress.phone2.length <= 4) {
@@ -68,13 +83,21 @@ const RegisterDomicilio = () => {
         message: "Ya tienes registrado un domicilio con estos mismos datos. Por favor, verifica la información.",
         showActions: false,
         children: undefined,
+        preventClose: false,
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
       return;
     }
 
+    savingRef.current = true;
     setLoadingRegisterAddress(true);
+    setDataModal((prev) => ({
+      ...prev,
+      preventClose: true,
+      onClose: () => {},
+      onConfirm: () => {},
+    }));
 
     try {
       const resp = await requestPost(
@@ -86,6 +109,7 @@ const RegisterDomicilio = () => {
           : "/address/updatedAddress",
       );
 
+      savingRef.current = false;
       setLoadingRegisterAddress(false);
 
       if (resp && resp.status === 200) {
@@ -101,6 +125,7 @@ const RegisterDomicilio = () => {
           title: "Correcto",
           type: "success",
           children: undefined,
+          preventClose: false,
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         });
@@ -119,6 +144,7 @@ const RegisterDomicilio = () => {
         });
       }
     } catch (error: any) {
+      savingRef.current = false;
       setLoadingRegisterAddress(false);
       setDataModal({
         isOpen: true,
@@ -126,6 +152,7 @@ const RegisterDomicilio = () => {
         title: "Error",
         type: "error",
         children: undefined,
+        preventClose: false,
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
@@ -221,231 +248,234 @@ const RegisterDomicilio = () => {
   }, []);
 
   return (
-    <form className="flex flex-col flex-1 min-h-0 w-full">
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
-        <div className="mb-3">
-          <label htmlFor="street" className="block text-sm font-semibold text-gray-600 mb-1">
-            Calle
-          </label>
-          <input
-            id="street"
-            type="text"
-            className="form-control w-full"
-            name="street"
-            value={dataAddress?.street}
-            onChange={handleOnChange}
-            placeholder="Nombre de la calle"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <div>
-            <label htmlFor="noExt" className="block text-sm font-semibold text-gray-600 mb-1">
-              Número exterior
+    <form className="flex flex-col flex-1 min-h-0 w-full" aria-busy={loadingRegisterAddress}>
+      <fieldset
+        disabled={loadingRegisterAddress}
+        className="flex flex-col flex-1 min-h-0 w-full min-w-0 border-0 p-0 m-0"
+      >
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+          <div className="mb-3">
+            <label htmlFor="street" className="block text-sm font-semibold text-gray-600 mb-1">
+              Calle
             </label>
             <input
-              id="noExt"
+              id="street"
               type="text"
               className="form-control w-full"
-              name="noExt"
-              value={dataAddress?.noExt}
+              name="street"
+              value={dataAddress?.street}
               onChange={handleOnChange}
-              placeholder="Ej. 310"
+              placeholder="Nombre de la calle"
             />
           </div>
-          <div>
-            <label htmlFor="noInt" className="block text-sm font-semibold text-gray-600 mb-1">
-              Interior <span className="font-normal text-gray-400">(opcional)</span>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label htmlFor="noExt" className="block text-sm font-semibold text-gray-600 mb-1">
+                Número exterior
+              </label>
+              <input
+                id="noExt"
+                type="text"
+                className="form-control w-full"
+                name="noExt"
+                value={dataAddress?.noExt}
+                onChange={handleOnChange}
+                placeholder="Ej. 310"
+              />
+            </div>
+            <div>
+              <label htmlFor="noInt" className="block text-sm font-semibold text-gray-600 mb-1">
+                Interior <span className="font-normal text-gray-400">(opcional)</span>
+              </label>
+              <input
+                id="noInt"
+                type="text"
+                className="form-control w-full"
+                name="noInt"
+                value={dataAddress?.noInt}
+                onChange={handleOnChange}
+                placeholder="Ej. 4B"
+              />
+            </div>
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="codePostal" className="block text-sm font-semibold text-gray-600 mb-1">
+              Código postal
             </label>
             <input
-              id="noInt"
-              type="text"
+              id="codePostal"
+              type="number"
+              name="codePostal"
               className="form-control w-full"
-              name="noInt"
-              value={dataAddress?.noInt}
               onChange={handleOnChange}
-              placeholder="Ej. 4B"
+              value={dataAddress?.codePostal === 0 ? "" : dataAddress?.codePostal}
+              placeholder="5 dígitos"
             />
           </div>
-        </div>
 
-        <div className="mb-3">
-          <label htmlFor="codePostal" className="block text-sm font-semibold text-gray-600 mb-1">
-            Código postal
-          </label>
-          <input
-            id="codePostal"
-            type="number"
-            name="codePostal"
-            className="form-control w-full"
-            onChange={handleOnChange}
-            value={dataAddress?.codePostal === 0 ? "" : dataAddress?.codePostal}
-            placeholder="5 dígitos"
-          />
-        </div>
-
-        <div className="mb-3">
-          <label htmlFor="cologne" className="block text-sm font-semibold text-gray-600 mb-1">
-            Colonia
-          </label>
-          <select
-            id="cologne"
-            name="cologne"
-            className="form-select w-full"
-            disabled={postalCodes.length === 0}
-            onChange={handleOnSelect}
-            value={dataAddress.cologne ?? ""}
-          >
-            <option value="">Selecciona una colonia</option>
-            {postalCodes.map((pCodes) => (
-              <option key={pCodes.placeName} value={pCodes.placeName}>
-                {pCodes.placeName}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <div>
-            <label htmlFor="state" className="block text-sm font-semibold text-gray-600 mb-1">
-              Estado
+          <div className="mb-3">
+            <label htmlFor="cologne" className="block text-sm font-semibold text-gray-600 mb-1">
+              Colonia
             </label>
             <select
-              id="state"
-              name="state"
+              id="cologne"
+              name="cologne"
               className="form-select w-full"
               disabled={postalCodes.length === 0}
               onChange={handleOnSelect}
-              value={dataAddress.state ?? ""}
+              value={dataAddress.cologne ?? ""}
             >
-              {postalCodes.length > 0 ? (
-                <option value={postalCodes[0].adminName1}>
-                  {postalCodes[0].adminName1}
+              <option value="">Selecciona una colonia</option>
+              {postalCodes.map((pCodes) => (
+                <option key={pCodes.placeName} value={pCodes.placeName}>
+                  {pCodes.placeName}
                 </option>
-              ) : (
-                <option value="">Selecciona un estado</option>
-              )}
+              ))}
             </select>
           </div>
-          <div>
-            <label htmlFor="city" className="block text-sm font-semibold text-gray-600 mb-1">
-              Ciudad
-            </label>
-            <select
-              id="city"
-              name="city"
-              className="form-select w-full"
-              disabled={postalCodes.length === 0}
-              onChange={handleOnSelect}
-              value={dataAddress.city ?? ""}
-            >
-              {postalCodes.length > 0 ? (
-                <option
-                  value={
-                    postalCodes[0]?.adminName3 || postalCodes[0]?.adminName2
-                  }
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label htmlFor="state" className="block text-sm font-semibold text-gray-600 mb-1">
+                Estado
+              </label>
+              <select
+                id="state"
+                name="state"
+                className="form-select w-full"
+                disabled={postalCodes.length === 0}
+                onChange={handleOnSelect}
+                value={dataAddress.state ?? ""}
+              >
+                {postalCodes.length > 0 ? (
+                  <option value={postalCodes[0].adminName1}>
+                    {postalCodes[0].adminName1}
+                  </option>
+                ) : (
+                  <option value="">Selecciona un estado</option>
+                )}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="city" className="block text-sm font-semibold text-gray-600 mb-1">
+                Ciudad
+              </label>
+              <select
+                id="city"
+                name="city"
+                className="form-select w-full"
+                disabled={postalCodes.length === 0}
+                onChange={handleOnSelect}
+                value={dataAddress.city ?? ""}
+              >
+                {postalCodes.length > 0 ? (
+                  <option
+                    value={
+                      postalCodes[0]?.adminName3 || postalCodes[0]?.adminName2
+                    }
+                  >
+                    {postalCodes[0]?.adminName3 || postalCodes[0]?.adminName2}
+                  </option>
+                ) : (
+                  <option value="">Selecciona una ciudad</option>
+                )}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
+            <div>
+              <label htmlFor="phone1" className="block text-sm font-semibold text-gray-600 mb-1">
+                Teléfono 1
+              </label>
+              <div className="input-group flex items-stretch">
+                <select
+                  name="lada"
+                  value={p1.lada}
+                  onChange={(e) => handlePhonePartChange(e, "phone1")}
+                  className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
+                  style={{ width: "70px" }}
                 >
-                  {postalCodes[0]?.adminName3 || postalCodes[0]?.adminName2}
-                </option>
-              ) : (
-                <option value="">Selecciona una ciudad</option>
-              )}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
-          <div>
-            <label htmlFor="phone1" className="block text-sm font-semibold text-gray-600 mb-1">
-              Teléfono 1
-            </label>
-            <div className="input-group flex items-stretch">
-              <select
-                name="lada"
-                value={p1.lada}
-                onChange={(e) => handlePhonePartChange(e, "phone1")}
-                className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
-                style={{ width: "70px" }}
-              >
-                <option value="+52">+52</option>
-                <option value="+1">+1</option>
-                <option value="+34">+34</option>
-                <option value="+54">+54</option>
-                <option value="+57">+57</option>
-                <option value="+56">+56</option>
-                <option value="+51">+51</option>
-                <option value="+58">+58</option>
-              </select>
-              <input
-                id="phone1"
-                type="tel"
-                maxLength={10}
-                className="form-control w-full rounded-l-none"
-                name="num"
-                onChange={(e) => handlePhonePartChange(e, "phone1")}
-                value={p1.num}
-                placeholder="10 dígitos"
-              />
+                  <option value="+52">+52</option>
+                  <option value="+1">+1</option>
+                  <option value="+34">+34</option>
+                  <option value="+54">+54</option>
+                  <option value="+57">+57</option>
+                  <option value="+56">+56</option>
+                  <option value="+51">+51</option>
+                  <option value="+58">+58</option>
+                </select>
+                <input
+                  id="phone1"
+                  type="tel"
+                  maxLength={10}
+                  className="form-control w-full rounded-l-none"
+                  name="num"
+                  onChange={(e) => handlePhonePartChange(e, "phone1")}
+                  value={p1.num}
+                  placeholder="10 dígitos"
+                />
+              </div>
             </div>
-          </div>
-          <div>
-            <label htmlFor="phone2" className="block text-sm font-semibold text-gray-600 mb-1">
-              Teléfono 2 <span className="font-normal text-gray-400">(opcional)</span>
-            </label>
-            <div className="input-group flex items-stretch">
-              <select
-                name="lada"
-                value={p2.lada}
-                onChange={(e) => handlePhonePartChange(e, "phone2")}
-                className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
-                style={{ width: "70px" }}
-              >
-                <option value="+52">+52</option>
-                <option value="+1">+1</option>
-                <option value="+34">+34</option>
-                <option value="+54">+54</option>
-                <option value="+57">+57</option>
-                <option value="+56">+56</option>
-                <option value="+51">+51</option>
-                <option value="+58">+58</option>
-              </select>
-              <input
-                id="phone2"
-                type="tel"
-                maxLength={10}
-                className="form-control w-full rounded-l-none"
-                name="num"
-                onChange={(e) => handlePhonePartChange(e, "phone2")}
-                value={p2.num}
-                placeholder="Opcional"
-              />
+            <div>
+              <label htmlFor="phone2" className="block text-sm font-semibold text-gray-600 mb-1">
+                Teléfono 2 <span className="font-normal text-gray-400">(opcional)</span>
+              </label>
+              <div className="input-group flex items-stretch">
+                <select
+                  name="lada"
+                  value={p2.lada}
+                  onChange={(e) => handlePhonePartChange(e, "phone2")}
+                  className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
+                  style={{ width: "70px" }}
+                >
+                  <option value="+52">+52</option>
+                  <option value="+1">+1</option>
+                  <option value="+34">+34</option>
+                  <option value="+54">+54</option>
+                  <option value="+57">+57</option>
+                  <option value="+56">+56</option>
+                  <option value="+51">+51</option>
+                  <option value="+58">+58</option>
+                </select>
+                <input
+                  id="phone2"
+                  type="tel"
+                  maxLength={10}
+                  className="form-control w-full rounded-l-none"
+                  name="num"
+                  onChange={(e) => handlePhonePartChange(e, "phone2")}
+                  value={p2.num}
+                  placeholder="Opcional"
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
-        <button
-          type="button"
-          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
-          onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
-          disabled={loadingRegisterAddress}
-        >
-          Cancelar
-        </button>
-        <button
-          type="button"
-          onClick={() => registerAddress(dataAddress)}
-          disabled={loadingRegisterAddress}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {loadingRegisterAddress ? (
-            <MdAutorenew size={20} className="mx-auto animate-spin" />
-          ) : (
-            "Guardar"
-          )}
-        </button>
-      </div>
+        <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
+          <button
+            type="button"
+            className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+            onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={() => registerAddress(dataAddress)}
+            className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {loadingRegisterAddress ? (
+              <MdAutorenew size={20} className="mx-auto animate-spin" />
+            ) : (
+              "Guardar"
+            )}
+          </button>
+        </div>
+      </fieldset>
     </form>
   );
 };

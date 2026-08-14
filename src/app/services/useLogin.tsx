@@ -1,7 +1,7 @@
 "use client";
 
 import { LoginI } from "@/app/interfaces/login.interface";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import { signIn } from "next-auth/react";
@@ -29,11 +29,18 @@ const useLogin = (options: UseLoginOptions = {}) => {
   const [showAlert, setShowAlert] = useState<boolean>(false);
   const [messageError, setMessageError] = useState<string>("");
   const { setTotalFavorites, setDataModal, setHasToken } = useTheContext();
+  const loginRef = useRef(false);
+  const googleRef = useRef(false);
 
   const onSubmit = async (e: any) => {
     e.preventDefault();
 
-    if (loadingLogin || loadingLoginGoogle) {
+    if (
+      loginRef.current ||
+      googleRef.current ||
+      loadingLogin ||
+      loadingLoginGoogle
+    ) {
       return;
     }
 
@@ -56,11 +63,13 @@ const useLogin = (options: UseLoginOptions = {}) => {
       return;
     }
 
+    loginRef.current = true;
     setLoadingLogin(true);
 
     try {
       const res = await requestPost(formData, "/user/login");
       setLoadingLogin(false);
+      loginRef.current = false;
 
       if (res && res.status == 200) {
         const data = await res.data;
@@ -98,6 +107,7 @@ const useLogin = (options: UseLoginOptions = {}) => {
       console.log(error);
       setShowAlert(true);
 
+      loginRef.current = false;
       setLoadingLogin(false);
       setMessageError(
         error?.response?.data?.message ||
@@ -108,10 +118,16 @@ const useLogin = (options: UseLoginOptions = {}) => {
   };
 
   const onLoginGoogle = async (callbackUrlParam?: string) => {
-    if (loadingLogin || loadingLoginGoogle) {
+    if (
+      loginRef.current ||
+      googleRef.current ||
+      loadingLogin ||
+      loadingLoginGoogle
+    ) {
       return;
     }
 
+    googleRef.current = true;
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
     if (typeof window !== "undefined") {
@@ -120,11 +136,15 @@ const useLogin = (options: UseLoginOptions = {}) => {
 
     const callbackUrl = callbackUrlParam ?? getGoogleSignInCallbackUrl();
 
-    await signIn("google", {
-      redirect: true,
-      callbackUrl,
-    });
-    setLoadingLogingGoogle(false);
+    try {
+      await signIn("google", {
+        redirect: true,
+        callbackUrl,
+      });
+    } finally {
+      googleRef.current = false;
+      setLoadingLogingGoogle(false);
+    }
   };
 
   const closeAlert = () => {

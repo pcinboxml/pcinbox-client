@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 
 const useForgotPassword = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [emailR, setEmailR] = useState<string>("");
+  const submittingRef = useRef(false);
 
   const { setDataModal } = useTheContext();
   const { requestPost, onRouterLink } = useService();
@@ -16,6 +17,8 @@ const useForgotPassword = () => {
   };
 
   const handleClick = async () => {
+    if (submittingRef.current || loading) return;
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (emailR) {
@@ -30,15 +33,18 @@ const useForgotPassword = () => {
           onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         });
       } else {
+        submittingRef.current = true;
         setLoading(true);
 
         try {
           const res = await requestPost(
             { email: emailR },
-            "/resetpassword/forgotPassword"
+            "/resetpassword/forgotPassword",
+            { suppressErrorModal: true },
           );
 
           setLoading(false);
+          submittingRef.current = false;
 
           if (res && res.status == 200) {
             setDataModal({
@@ -53,6 +59,7 @@ const useForgotPassword = () => {
             });
           }
         } catch (error: any) {
+          submittingRef.current = false;
           setLoading(false);
           setDataModal({
             isOpen: true,
@@ -65,10 +72,13 @@ const useForgotPassword = () => {
           });
         }
       }
+    } else {
+      onRouterLink("/login");
     }
   };
 
   const handleKeyup = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (submittingRef.current || loading) return;
     if (emailR && e.key === "Enter") {
       handleClick();
     }

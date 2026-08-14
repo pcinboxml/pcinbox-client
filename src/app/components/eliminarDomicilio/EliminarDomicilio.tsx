@@ -3,7 +3,7 @@
 import { AddressI } from "@/app/interfaces/address/address.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useRef, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 const EliminarDomicilio = ({
@@ -17,6 +17,7 @@ const EliminarDomicilio = ({
   const { setDataUserAddress, setDataModal } = useTheContext();
   const [loadingRemoveAddress, setLoadingRemoveAddress] =
     useState<boolean>(false);
+  const removingRef = useRef(false);
 
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full">
@@ -47,11 +48,14 @@ const EliminarDomicilio = ({
         <button
           type="button"
           onClick={async () => {
+            if (removingRef.current || loadingRemoveAddress) return;
+            removingRef.current = true;
             try {
               setLoadingRemoveAddress(true);
               const resp = await requestPost(
                 { idAddress: address.idAddress },
                 "/address/removeAddress",
+                { suppressErrorModal: true },
               );
               setLoadingRemoveAddress(false);
 
@@ -80,8 +84,13 @@ const EliminarDomicilio = ({
                     setDataModal((prev) => ({ ...prev, isOpen: false }));
                   },
                 });
+              } else {
+                removingRef.current = false;
               }
-            } catch (error) {}
+            } catch (error) {
+              removingRef.current = false;
+              setLoadingRemoveAddress(false);
+            }
           }}
           disabled={loadingRemoveAddress}
           className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60"

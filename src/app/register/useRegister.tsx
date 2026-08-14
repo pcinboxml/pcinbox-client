@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RegisterI } from "../interfaces/register.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
@@ -24,6 +24,7 @@ const useRegister = () => {
   const [loadingRegisterGoogle, setLoadingRegisterGoogle] =
     useState<boolean>(false);
   const [typeStrength, setTypeStrength] = useState<Strength>("");
+  const submittingRef = useRef(false);
 
   const { setDataModal } = useTheContext();
   const { requestPost, onRouterLink } = useService();
@@ -60,6 +61,8 @@ const useRegister = () => {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
+    if (submittingRef.current || loadingRegister) return;
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     const isEmpty = Object.values(formData).some((value) => value.trim() == "");
@@ -113,6 +116,7 @@ const useRegister = () => {
       return;
     }
 
+    submittingRef.current = true;
     setLoadingRegister(true);
 
     try {
@@ -125,8 +129,10 @@ const useRegister = () => {
           password: formData.password,
         },
         "/user/register",
+        { suppressErrorModal: true },
       );
       setLoadingRegister(false);
+      submittingRef.current = false;
 
       if (res.status == 200 && res.data?.needsEmailVerification !== false) {
         const email = formData.email.trim().toLowerCase();
@@ -151,6 +157,7 @@ const useRegister = () => {
         });
       }
     } catch (error: any) {
+      submittingRef.current = false;
       setLoadingRegister(false);
       setDataModal({
         isOpen: true,

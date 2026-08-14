@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, SyntheticEvent, useCallback, useState } from "react";
+import { ChangeEvent, FormEvent, SyntheticEvent, useCallback, useRef, useState } from "react";
 import { AddressI } from "../interfaces/address/address.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
@@ -76,6 +76,10 @@ const usePerfil = () => {
   const [loadingDataAddress, setLoadingDataAddress] = useState<boolean>(false);
   const [loadingDataFacturacion, setLoadingDataFacturacion] =
     useState<boolean>(false);
+  const submittingAddressRef = useRef(false);
+  const submittingBillingRef = useRef(false);
+  const uploadingPhotoRef = useRef(false);
+  const deletingPhotoRef = useRef(false);
   const onChangeUploadPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
 
@@ -105,16 +109,21 @@ const usePerfil = () => {
   };
 
   const handleUploadCroppedImage = async (file: File) => {
+    if (uploadingPhotoRef.current || showLoader) return;
     setSelectedImageToCrop(null); // close cropper
     const formData = new FormData();
     formData.append("file", file);
 
+    uploadingPhotoRef.current = true;
     try {
       setShowLinearProgress(true);
       setShowLoader(true);
-      const resp = await requestPost(formData, "/user/uploadPhotoUser");
+      const resp = await requestPost(formData, "/user/uploadPhotoUser", {
+        suppressErrorModal: true,
+      });
       setShowLoader(false);
       setShowLinearProgress(false);
+      uploadingPhotoRef.current = false;
       if (resp.status == 200) {
         const uploadedUrl = String(resp.data.data.rutaImg || "").trim();
         setRutaImgPerfil(uploadedUrl);
@@ -135,6 +144,7 @@ const usePerfil = () => {
         return;
       }
     } catch (error: any) {
+      uploadingPhotoRef.current = false;
       setShowLoader(false);
       setShowLinearProgress(false);
       setDataModal({
@@ -156,14 +166,23 @@ const usePerfil = () => {
   };
 
   const handleDeletePhoto = async () => {
+    deletingPhotoRef.current = false;
     setDataModal({
       isOpen: true,
       type: "warning",
       title: "¿Eliminar foto de perfil?",
       message: "¿Estás seguro de que deseas eliminar tu foto de perfil actual?",
-      onClose: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+      confirmLoading: false,
+      onClose: () =>
+        setDataModal((prev) => ({
+          ...prev,
+          isOpen: false,
+          confirmLoading: false,
+        })),
       onConfirm: async () => {
-        setDataModal(prev => ({ ...prev, isOpen: false }));
+        if (deletingPhotoRef.current) return;
+        deletingPhotoRef.current = true;
+        setDataModal((prev) => ({ ...prev, confirmLoading: true }));
         try {
           setShowLinearProgress(true);
           setShowLoader(true);
@@ -182,23 +201,39 @@ const usePerfil = () => {
               type: "success",
               title: "Correcto",
               message: "Foto eliminada correctamente",
-              onClose: () => setDataModal(prev => ({ ...prev, isOpen: false })),
-              onConfirm: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+              confirmLoading: false,
+              onClose: () =>
+                setDataModal((prev) => ({ ...prev, isOpen: false })),
+              onConfirm: () =>
+                setDataModal((prev) => ({ ...prev, isOpen: false })),
             });
+          } else {
+            deletingPhotoRef.current = false;
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+              confirmLoading: false,
+            }));
           }
         } catch (error: any) {
+          deletingPhotoRef.current = false;
           setShowLoader(false);
           setShowLinearProgress(false);
           setDataModal({
             isOpen: true,
             type: "error",
             title: "Error",
-            message: error?.response?.data?.message || error?.message || "Error al eliminar la foto",
-            onClose: () => setDataModal(prev => ({ ...prev, isOpen: false })),
-            onConfirm: () => setDataModal(prev => ({ ...prev, isOpen: false })),
+            message:
+              error?.response?.data?.message ||
+              error?.message ||
+              "Error al eliminar la foto",
+            confirmLoading: false,
+            onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () =>
+              setDataModal((prev) => ({ ...prev, isOpen: false })),
           });
         }
-      }
+      },
     });
   };
 
@@ -300,6 +335,7 @@ const usePerfil = () => {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingAddressRef.current || loadingDataAddress) return;
 
     const excludeKeys = ["noInt", "phone2"];
 
@@ -323,11 +359,15 @@ const usePerfil = () => {
       return;
     }
 
+    submittingAddressRef.current = true;
     setLoadingDataAddress(true);
 
     try {
-      const resp = await requestPost(dataAddress, "/address/registerAddress");
+      const resp = await requestPost(dataAddress, "/address/registerAddress", {
+        suppressErrorModal: true,
+      });
 
+      submittingAddressRef.current = false;
       setLoadingDataAddress(false);
 
       if (resp && resp.status == 200) {
@@ -342,6 +382,7 @@ const usePerfil = () => {
         return;
       }
     } catch (error: any) {
+      submittingAddressRef.current = false;
       setLoadingDataAddress(false);
 
       setDataModal({
@@ -358,6 +399,7 @@ const usePerfil = () => {
 
   const onSubmit2 = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingBillingRef.current || loadingDataFacturacion) return;
 
     const excludeKeys = ["noInt", "observations"];
 
@@ -382,6 +424,7 @@ const usePerfil = () => {
     }
 
     try {
+      submittingBillingRef.current = true;
       setLoadingDataFacturacion(true);
 
       const resp = await requestPost(
@@ -400,9 +443,11 @@ const usePerfil = () => {
           // noInt: dataFacturacion.noInt?.trim(),
           // observations: dataFacturacion.observations.trim(),
         },
-        "/billing/createBilling"
+        "/billing/createBilling",
+        { suppressErrorModal: true },
       );
 
+      submittingBillingRef.current = false;
       setLoadingDataFacturacion(false);
 
       if (resp.status == 200) {
@@ -421,6 +466,7 @@ const usePerfil = () => {
         return;
       }
     } catch (error: any) {
+      submittingBillingRef.current = false;
       setLoadingDataFacturacion(false);
 
       setDataModal({

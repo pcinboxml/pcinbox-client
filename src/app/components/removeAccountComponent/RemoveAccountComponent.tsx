@@ -2,7 +2,7 @@
 
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
 
 const RemoveAccountComponent = () => {
@@ -10,6 +10,7 @@ const RemoveAccountComponent = () => {
   const [loadingRemoveAccount, setLoadingRemoveAccount] =
     useState<boolean>(false);
   const [authGoogle, setAuthGoogle] = useState<boolean | null>(null);
+  const submittingRef = useRef(false);
 
   const { requestPost } = useService();
   const { setDataModal } = useTheContext();
@@ -29,16 +30,19 @@ const RemoveAccountComponent = () => {
   }, []);
 
   const handleOnRemoveAccount = async () => {
+    if (submittingRef.current || loadingRemoveAccount) return;
     if (authGoogle == false && (pass.trim() == "" || pass.trim().length == 0)) {
       return;
     }
     try {
+      submittingRef.current = true;
       setLoadingRemoveAccount(true);
       const resp = await requestPost(
         {
           pass: pass,
         },
-        "/user/removeAccount"
+        "/user/removeAccount",
+        { suppressErrorModal: true },
       );
       if (resp.status == 200) {
         setLoadingRemoveAccount(false);
@@ -72,6 +76,7 @@ const RemoveAccountComponent = () => {
         });
       }
     } catch (error) {
+      submittingRef.current = false;
       setLoadingRemoveAccount(false);
     }
   };
@@ -96,6 +101,7 @@ const RemoveAccountComponent = () => {
           placeholder="Confirma tu contraseña:"
           onKeyDown={async (event) => {
             if (event.key === "Enter") {
+              if (submittingRef.current || loadingRemoveAccount) return;
               await handleOnRemoveAccount();
             }
           }}

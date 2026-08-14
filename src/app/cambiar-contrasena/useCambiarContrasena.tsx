@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import ChangePasswordI from "../interfaces/changePassword/changePassword.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
@@ -24,6 +24,7 @@ const useCambiarContrasena = () => {
 
   const [loadingChangePassword, setLoadingChangePassword] =
     useState<boolean>(false);
+  const submittingRef = useRef(false);
 
   const [typeStrength, setTypeStrength] = useState<Strength>("");
 
@@ -73,6 +74,7 @@ const useCambiarContrasena = () => {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingRef.current || loadingChangePassword) return;
 
     if (
       dataForm.confirmPassword.value == "" ||
@@ -100,6 +102,7 @@ const useCambiarContrasena = () => {
       return;
     }
 
+    submittingRef.current = true;
     setLoadingChangePassword(true);
 
     try {
@@ -108,8 +111,10 @@ const useCambiarContrasena = () => {
           currentPassword: dataForm.currentPassword.value,
           newPassword: dataForm.newPassword.value,
         },
-        "/user/changePassword"
+        "/user/changePassword",
+        { suppressErrorModal: true },
       );
+      submittingRef.current = false;
       setLoadingChangePassword(false);
 
       if (resp && resp.status == 200) {
@@ -142,6 +147,7 @@ const useCambiarContrasena = () => {
         });
       }
     } catch (error: any) {
+      submittingRef.current = false;
       setLoadingChangePassword(false);
       setDataModal({
         isOpen: true,
