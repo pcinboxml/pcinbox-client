@@ -1,12 +1,10 @@
-# Plan: modernizar /settings en pcinbox_admin
+# Plan: arreglar cards cuotas MP amontonadas
 
-## Objetivo
-Modernizar toda la page `/settings`: botones “Subir” / “Subir Banner de categoría” (hoy muy blancos/simples) y el layout general.
-
-## Archivos
-- `pcinbox_admin/src/app/settings/**`
-- CSS/estilos asociados
+## Hecho
+- Layout en 2 filas: arriba plazo+badge, abajo precio (+ total si aplica)
+- Badge corto: “Sin intereses” / “Con intereses” (sin texto largo)
+- “1 pago” ya no duplica el total a la derecha
+- Sin grid de 4 cols que solapaba precio y badge
 
 ## Fuera de alcance
-- Cambiar lógica de upload/API
-- Otras pages del admin
+- API / cálculo de cuotas

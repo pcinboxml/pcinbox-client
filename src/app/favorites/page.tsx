@@ -9,7 +9,8 @@ import {
   MdFilterList,
   MdClose,
 } from "react-icons/md";
-import { LayoutGrid, Rows, Trash2, Share2, X } from "lucide-react";
+import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
+import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
@@ -288,32 +289,10 @@ const Favorites = () => {
     const product = favorite.products;
     if (!product) return null;
     return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleShare(
-            getShareProductUrl(product.idProduct)
-          );
-        }}
-        aria-label="Compartir"
-        title="Compartir"
-        className="
-          group relative flex h-9 w-9 items-center justify-center
-          rounded-[8px] border-none backdrop-blur-sm
-          bg-slate-900/55 text-yellow-400
-          shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-          transition-all duration-200
-          hover:bg-blue-800/75 hover:text-white
-          active:scale-95
-        "
-      >
-        <Share2
-          size={16}
-          className="transition-transform duration-150 group-active:scale-90"
-          strokeWidth={1.75}
-        />
-      </button>
+      <ShareActionButton
+        size="sm"
+        onClick={() => handleShare(getShareProductUrl(product.idProduct))}
+      />
     );
   };
 
@@ -796,10 +775,12 @@ const Favorites = () => {
                 <div className={styles.sidebarMobileHeader}>
                   <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
                   <button
+                    type="button"
                     className={styles.sidebarMobileCloseBtn}
                     onClick={() => setSidebarOpen(false)}
+                    aria-label="Cerrar filtros"
                   >
-                    <X size={24} />
+                    <X size={18} strokeWidth={2.25} />
                   </button>
                 </div>
 
@@ -861,7 +842,7 @@ const Favorites = () => {
                     }}
                     aria-label="Vista cuadrícula"
                   >
-                    <LayoutGrid size={18} />
+                    <LayoutGrid size={15} strokeWidth={2.25} />
                   </button>
                   <button
                     type="button"
@@ -872,7 +853,7 @@ const Favorites = () => {
                     }}
                     aria-label="Vista lista"
                   >
-                    <Rows size={18} />
+                    <Rows size={15} strokeWidth={2.25} />
                   </button>
                 </div>
 

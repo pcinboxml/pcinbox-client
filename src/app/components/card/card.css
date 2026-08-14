@@ -249,7 +249,41 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
+  .mi-card {
+    max-width: none;
+    width: 100%;
+    padding: 14px;
+  }
+
+  .mi-card .container-img {
+    max-height: 260px;
+    min-height: 180px;
+  }
+
+  .mi-card .name-product {
+    font-size: 15px;
+    min-height: auto;
+  }
+
+  .mi-card .feat-text {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .mi-card .costoProducto {
+    font-size: 18px;
+  }
+
+  .mi-card .feat-more,
+  .mi-card .actions-product .buttons .add-btn,
+  .mi-card .actions-product .buttons .buy-now-btn {
+    min-height: 42px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
   .mi-card {
     max-width: none;
     padding: 10px;

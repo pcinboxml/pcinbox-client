@@ -23,7 +23,12 @@ import { useTheContext } from "../services/globalContext";
 import BranchSelector from "../components/branchSelector/BranchSelector";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
-import { Heart, Share2, LayoutGrid, Rows } from "lucide-react";
+import { LayoutGrid, Rows, X } from "lucide-react";
+import {
+  FavoriteActionButton,
+  ProductActionButtonsRow,
+  ShareActionButton,
+} from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
@@ -796,7 +801,19 @@ const SearchCategoryContent = () => {
               >
 
                 <div className={styles.sidebarMobileOnlyContent}>
-                  <div style={{ position: 'relative', width: '100%', marginBottom: '16px' }}>
+                  <div className={styles.sidebarMobileHeader}>
+                    <h4 className={styles.sidebarMobileTitle}>Filtros</h4>
+                    <button
+                      type="button"
+                      className={styles.sidebarMobileCloseBtn}
+                      onClick={() => setSidebarOpen(false)}
+                      aria-label="Cerrar filtros"
+                    >
+                      <X size={18} strokeWidth={2.25} />
+                    </button>
+                  </div>
+
+                  <div style={{ position: 'relative', width: '100%', marginBottom: '12px' }}>
                     <input
                       type="text"
                       placeholder="Buscar en resultados..."
@@ -842,31 +859,35 @@ const SearchCategoryContent = () => {
                       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                   </div>
-                  <div className={styles.viewModeToggle} style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-                    <button
-                      type="button"
-                      className={`${styles.toggleBtn} ${viewMode === "square" ? styles.toggleBtnActive : ""}`}
-                      onClick={() => {
-                        setViewMode("square");
-                        localStorage.setItem("viewMode", "square");
-                      }}
-                      aria-label="Vista cuadrícula"
-                    >
-                      <LayoutGrid size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.toggleBtn} ${viewMode === "rectangular" ? styles.toggleBtnActive : ""}`}
-                      onClick={() => {
-                        setViewMode("rectangular");
-                        localStorage.setItem("viewMode", "rectangular");
-                      }}
-                      aria-label="Vista lista"
-                    >
-                      <Rows size={18} />
-                    </button>
+
+                  <div className={styles.viewModeSidebarRow}>
+                    <span className={styles.viewModeSidebarLabel}>Vista</span>
+                    <div className={styles.viewModeToggle}>
+                      <button
+                        type="button"
+                        className={`${styles.toggleBtn} ${viewMode === "square" ? styles.toggleBtnActive : ""}`}
+                        onClick={() => {
+                          setViewMode("square");
+                          localStorage.setItem("viewMode", "square");
+                        }}
+                        aria-label="Vista cuadrícula"
+                      >
+                        <LayoutGrid size={15} strokeWidth={2.25} />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.toggleBtn} ${viewMode === "rectangular" ? styles.toggleBtnActive : ""}`}
+                        onClick={() => {
+                          setViewMode("rectangular");
+                          localStorage.setItem("viewMode", "rectangular");
+                        }}
+                        aria-label="Vista lista"
+                      >
+                        <Rows size={15} strokeWidth={2.25} />
+                      </button>
+                    </div>
                   </div>
-                  <hr style={{ margin: '16px 0' }} />
+                  <hr style={{ margin: '14px 0' }} />
                 </div>
                 <button
                   className={styles.resetFilterBtn}
@@ -1124,7 +1145,7 @@ const SearchCategoryContent = () => {
                         }}
                         aria-label="Vista cuadrícula"
                       >
-                        <LayoutGrid size={18} />
+                        <LayoutGrid size={15} strokeWidth={2.25} />
                       </button>
                       <button
                         type="button"
@@ -1135,7 +1156,7 @@ const SearchCategoryContent = () => {
                         }}
                         aria-label="Vista lista"
                       >
-                        <Rows size={18} />
+                        <Rows size={15} strokeWidth={2.25} />
                       </button>
                     </div>
 
@@ -1186,12 +1207,13 @@ const SearchCategoryContent = () => {
                       <div key={item.idProduct} className={styles.productSquareCard}>
                         <div className={styles.squareMedia}>
                           <div className={styles.squareCardHeader}>
-                            {/* Favorito */}
-                            <div>
-                              <button
-                                disabled={
-                                  loadingToogleFavorite[Number(item?.idProduct)]
-                                }
+                            <ProductActionButtonsRow>
+                              <FavoriteActionButton
+                                size="sm"
+                                isFavorite={Boolean((item as any)?.isFavorite)}
+                                loading={Boolean(
+                                  loadingToogleFavorite[Number(item?.idProduct)],
+                                )}
                                 onClick={async () => {
                                   let isFavorite = (item as any)?.isFavorite;
                                   setLoadingToogleFavorite((prev) => ({
@@ -1209,57 +1231,14 @@ const SearchCategoryContent = () => {
                                     [item?.idProduct]: false,
                                   }));
                                 }}
-                                aria-label={
-                                  (item as any)?.isFavorite
-                                    ? "Quitar de favoritos"
-                                    : "Agregar a favoritos"
-                                }
-                                className={`
-            group relative flex h-9 w-9 items-center justify-center
-            rounded-[8px] border-none backdrop-blur-sm
-            transition-all duration-200 active:scale-95
-            ${(item as any)?.isFavorite
-                                    ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)] hover:bg-red-700/85 hover:text-white"
-                                    : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)] hover:bg-red-800/75 hover:text-white"
-                                  }
-          `}
-                              >
-                                <Heart
-                                  size={16}
-                                  className="transition-transform duration-150 group-active:scale-90"
-                                  fill={
-                                    (item as any)?.isFavorite
-                                      ? "currentColor"
-                                      : "none"
-                                  }
-                                  strokeWidth={(item as any)?.isFavorite ? 0 : 1.75}
-                                />
-                              </button>
-                            </div>
-
-                            {/* Compartir */}
-                            <button
-                              title="Compartir"
-                              onClick={async () => {
-                                await handleShare(getShareProductUrl(item?.idProduct));
-                              }}
-                              aria-label="Compartir"
-                              className="
-          group relative flex h-9 w-9 items-center justify-center
-          rounded-[8px] border-none backdrop-blur-sm
-          bg-slate-900/55 text-yellow-400
-          shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-          transition-all duration-200
-          hover:bg-blue-800/75 hover:text-white
-          active:scale-95
-        "
-                            >
-                              <Share2
-                                size={16}
-                                className="transition-transform duration-150 group-active:scale-90"
-                                strokeWidth={1.75}
                               />
-                            </button>
+                              <ShareActionButton
+                                size="sm"
+                                onClick={() =>
+                                  handleShare(getShareProductUrl(item?.idProduct))
+                                }
+                              />
+                            </ProductActionButtonsRow>
                           </div>
 
                           <div className={styles.squareCarouselWrapper}>
@@ -1418,86 +1397,36 @@ const SearchCategoryContent = () => {
                   <div className={styles.productsList}>
                     {paginatedProducts.map((item) => (
                       <div key={item.idProduct} className={styles.productCard}>
-                        <div
-                          className="flex justify-end"
-                          style={{ marginLeft: "auto" }}
-                        >
-                          {/* Favorito */}
-                          <div>
-                            <button
-                              disabled={
-                                loadingToogleFavorite[Number(item?.idProduct)]
-                              }
-                              onClick={async () => {
-                                let isFavorite = (item as any)?.isFavorite;
-                                setLoadingToogleFavorite((prev) => ({
-                                  ...prev,
-                                  [item?.idProduct]: true,
-                                }));
-                                await handleToggleFavorites(
-                                  isFavorite,
-                                  Number(item?.idProduct),
-                                  setDataCopy,
-                                  setDataCopy,
-                                );
-                                setLoadingToogleFavorite((prev) => ({
-                                  ...prev,
-                                  [item?.idProduct]: false,
-                                }));
-                              }}
-                              aria-label={
-                                (item as any)?.isFavorite
-                                  ? "Quitar de favoritos"
-                                  : "Agregar a favoritos"
-                              }
-                              className={`
-        group relative flex h-10 w-10 items-center justify-center
-        rounded-[10px] border-none backdrop-blur-sm
-        transition-all duration-200 active:scale-95
-        ${(item as any)?.isFavorite
-                                  ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)] hover:bg-red-700/85 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.6),0_4px_14px_rgba(185,28,28,0.4)]"
-                                  : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)] hover:bg-red-800/75 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5),0_4px_14px_rgba(185,28,28,0.35)]"
-                                }
-      `}
-                            >
-                              <Heart
-                                size={18}
-                                className="transition-transform duration-150 group-active:scale-90"
-                                fill={
-                                  (item as any)?.isFavorite
-                                    ? "currentColor"
-                                    : "none"
-                                }
-                                strokeWidth={(item as any)?.isFavorite ? 0 : 1.75}
-                              />
-                            </button>
-                          </div>
-
-                          {/* Compartir */}
-                          <button
-                            title="Compartir"
+                        <ProductActionButtonsRow style={{ marginLeft: "auto" }}>
+                          <FavoriteActionButton
+                            isFavorite={Boolean((item as any)?.isFavorite)}
+                            loading={Boolean(
+                              loadingToogleFavorite[Number(item?.idProduct)],
+                            )}
                             onClick={async () => {
-                              await handleShare(getShareProductUrl(item?.idProduct));
+                              let isFavorite = (item as any)?.isFavorite;
+                              setLoadingToogleFavorite((prev) => ({
+                                ...prev,
+                                [item?.idProduct]: true,
+                              }));
+                              await handleToggleFavorites(
+                                isFavorite,
+                                Number(item?.idProduct),
+                                setDataCopy,
+                                setDataCopy,
+                              );
+                              setLoadingToogleFavorite((prev) => ({
+                                ...prev,
+                                [item?.idProduct]: false,
+                              }));
                             }}
-                            aria-label="Compartir"
-                            className="
-      group relative flex h-10 w-10 items-center justify-center
-      rounded-[10px] border-none backdrop-blur-sm
-      bg-slate-900/55 text-yellow-400
-      shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-      transition-all duration-200
-      hover:bg-blue-800/75 hover:text-white
-      hover:shadow-[inset_0_0_0_1px_rgba(96,165,250,0.5),0_4px_14px_rgba(29,78,216,0.35)]
-      active:scale-95
-    "
-                          >
-                            <Share2
-                              size={18}
-                              className="transition-transform duration-150 group-active:scale-90"
-                              strokeWidth={1.75}
-                            />
-                          </button>
-                        </div>
+                          />
+                          <ShareActionButton
+                            onClick={() =>
+                              handleShare(getShareProductUrl(item?.idProduct))
+                            }
+                          />
+                        </ProductActionButtonsRow>
 
                         <div className={styles.productRow}>
                           <div className={styles.productInfo}>

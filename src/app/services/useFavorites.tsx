@@ -14,6 +14,7 @@ const useFavorites = () => {
     setDataNotification,
     setDataCart,
     setTotalFavorites,
+    setDataModal,
   } = useTheContext();
   const { requestPost, requestGet } = useService();
   const { addToCart } = useAddToCart();
@@ -27,6 +28,12 @@ const useFavorites = () => {
 
   const [loadingAddId, setLoadingAddId] = useState<string | null>(null);
   const [loadingRemoveId, setLoadingRemoveId] = useState<string | null>(null);
+
+  const closeModal = () =>
+    setDataModal((prev) => ({
+      ...prev,
+      isOpen: false,
+    }));
 
   const handleGetDataFavorites = async () => {
     try {
@@ -44,23 +51,21 @@ const useFavorites = () => {
   const handleAddFavorites = async (favorite: ProductI) => {
     try {
       const existInFavorites = dataFavorites.some(
-        (item: FavoritesI) => Number(item.productId) === Number(favorite.idProduct)
+        (item: FavoritesI) =>
+          Number(item.productId) === Number(favorite.idProduct),
       );
 
       if (existInFavorites) {
-        /*
-        setDataNotification({
-          open: true,
-
-          handleClose: () =>
-            setDataNotification((prevNoti) => ({
-              ...prevNoti,
-              open: false,
-            })),
-          message: "Este producto ya está en tus favoritos",
-          type: "warning",
+        const productName = favorite.name?.trim() || "Este producto";
+        setDataModal({
+          title: "Ya está en favoritos",
+          isOpen: true,
+          message: `${productName} ya se encuentra en tu lista de favoritos.`,
+          type: "info",
+          showActions: true,
+          onClose: closeModal,
+          onConfirm: closeModal,
         });
-        */
         return;
       }
 
@@ -80,19 +85,6 @@ const useFavorites = () => {
 
         setDataFavorites(data.data.data);
         setTotalFavorites((prev) => prev + 1);
-
-        /*
-        setDataNotification({
-          open: true,
-          handleClose: () =>
-            setDataNotification((prevNoti) => ({
-              ...prevNoti,
-              open: false,
-            })),
-          message: "Producto agregado a favoritos correctamente",
-          type: "success",
-        });
-        */
       }
     } catch (error) {
       setLoadingFavorite(false);

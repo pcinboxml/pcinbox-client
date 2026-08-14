@@ -2,7 +2,6 @@
 
 import { Dispatch, SetStateAction, useMemo, useState } from "react";
 import { Box, Rating, Tooltip, styled } from "@mui/material";
-import { Heart, Share2 } from "lucide-react";
 import {
   MdArrowDropDown,
   MdAutorenew,
@@ -16,6 +15,11 @@ import useCard from "@/app/components/card/useCard";
 import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 import ProductImageCarousel from "@/app/components/productImageCarousel/ProductImageCarousel";
+import {
+  FavoriteActionButton,
+  ProductActionButtonsRow,
+  ShareActionButton,
+} from "@/app/components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
 import styles from "@/app/result-search-category/result-search-category.module.css";
 
@@ -164,48 +168,16 @@ export default function RectangularProductCard({
 
   return (
     <div className={styles.productCard}>
-      <div className="flex justify-end" style={{ marginLeft: "auto" }}>
-        <button
-          disabled={favoriteLoading}
-          onClick={() => {
-            void handleFavorite();
-          }}
-          aria-label={
-            isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"
-          }
-          className={`
-            group relative flex h-10 w-10 items-center justify-center
-            rounded-[10px] border-none backdrop-blur-sm
-            ${
-              isFavorite
-                ? "bg-red-900/70 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.5)]"
-                : "bg-black/55 text-red-400 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.25)]"
-            }
-          `}
-        >
-          <Heart
-            size={18}
-            fill={isFavorite ? "currentColor" : "none"}
-            strokeWidth={isFavorite ? 0 : 1.75}
-          />
-        </button>
-
-        <button
-          title="Compartir"
-          onClick={async () => {
-            await handleShare(getShareProductUrl(product.idProduct));
-          }}
-          aria-label="Compartir"
-          className="
-            group relative flex h-10 w-10 items-center justify-center
-            rounded-[10px] border-none backdrop-blur-sm
-            bg-slate-900/55 text-yellow-400
-            shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-          "
-        >
-          <Share2 size={18} strokeWidth={1.75} />
-        </button>
-      </div>
+      <ProductActionButtonsRow style={{ marginLeft: "auto" }}>
+        <FavoriteActionButton
+          isFavorite={isFavorite}
+          loading={favoriteLoading}
+          onClick={handleFavorite}
+        />
+        <ShareActionButton
+          onClick={() => handleShare(getShareProductUrl(product.idProduct))}
+        />
+      </ProductActionButtonsRow>
 
       <div className={styles.productRow}>
         <div className={styles.productInfo}>
