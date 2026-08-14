@@ -33,6 +33,7 @@ import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import ConfirmaProductCards from "./ConfirmaProductCards";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -45,11 +46,18 @@ const ConfirmaProducts = () => {
   const {
     columns,
     rowsConfirmProducts,
+    setRowsConfirmProducts,
     loadingClearCar,
     loadingCotizacion,
+    loadingRemoveProduct,
     isBuyNowFlow,
+    isMobileCheckout,
     handleGenerateCotizacion,
     handleShowModalVaciarCarrito,
+    handleRemoveProduct,
+    updateBuyNowStore,
+    refreshCartFromServer,
+    requestPost,
   } = useConfirmaProductos();
 
   const {
@@ -198,10 +206,25 @@ const ConfirmaProducts = () => {
             </div>
 
             <div className="content-tabla-confirma-productos">
-              <Table
-                rowsDataGrid={rowsConfirmProducts}
-                columnsDataGrid={columns}
-              />
+              {isMobileCheckout ? (
+                <ConfirmaProductCards
+                  rows={rowsConfirmProducts}
+                  productsToShow={productsToShow}
+                  formatCurrency={formatCurrency}
+                  loadingRemoveProduct={loadingRemoveProduct}
+                  handleRemoveProduct={handleRemoveProduct}
+                  setRowsConfirmProducts={setRowsConfirmProducts}
+                  isBuyNowFlow={isBuyNowFlow}
+                  updateBuyNowStore={updateBuyNowStore}
+                  refreshCartFromServer={refreshCartFromServer}
+                  requestPost={requestPost}
+                />
+              ) : (
+                <Table
+                  rowsDataGrid={rowsConfirmProducts}
+                  columnsDataGrid={columns}
+                />
+              )}
             </div>
 
             {/* SUBTOTAL */}

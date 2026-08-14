@@ -1,10 +1,17 @@
-# Plan: arreglar cards cuotas MP amontonadas
+# Plan: botón flotante robot móvil/tablet
 
-## Hecho
-- Layout en 2 filas: arriba plazo+badge, abajo precio (+ total si aplica)
-- Badge corto: “Sin intereses” / “Con intereses” (sin texto largo)
-- “1 pago” ya no duplica el total a la derecha
-- Sin grid de 4 cols que solapaba precio y badge
+## Objetivo
+Hacer más pequeño el botón flotante del robot en móvil y tablet, sin tapar contenido importante y manteniendo buena usabilidad.
+
+## Archivos
+- `src/app/components/UI/BtnAndroide/brnAndroide.module.css`
+- `src/app/globals.css` (vars FAB + padding inferior)
+
+## Pasos
+1. Reducir robot: tablet ~48×58, móvil ~42×50 (antes 60×72)
+2. Compactar tooltip y gap del dock
+3. Ajustar `--fab-size` / offsets / padding-bottom para que el contenido no quede tapado
 
 ## Fuera de alcance
-- API / cálculo de cuotas
+- Cambiar comportamiento del chat/robot
+- Rediseño desktop (≥1200px)

@@ -273,23 +273,38 @@ section {
 
 @media (max-width: 1199px) {
   :root {
-    --fab-size: 56px;
-    --fab-offset-x: 16px;
-    --fab-offset-y: 16px;
-    --fab-dock-gap: 12px;
+    --fab-size: 52px;
+    --fab-offset-x: 14px;
+    --fab-offset-y: 14px;
+    --fab-dock-gap: 8px;
+    /* Altura aproximada del robot + tooltip en el dock */
+    --fab-robot-stack: 78px;
   }
 
   .main-content {
     /* margin-top: 100px !important; */
-    padding-bottom: calc(120px + var(--fab-size) + var(--fab-dock-gap) + var(--fab-offset-y) + 20px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(
+      var(--fab-robot-stack) + var(--fab-size) + var(--fab-dock-gap) +
+        var(--fab-offset-y) + 16px + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fab-size: 48px;
+    --fab-offset-x: 12px;
+    --fab-offset-y: 12px;
+    --fab-dock-gap: 6px;
+    --fab-robot-stack: 68px;
   }
 }
 
 @media (max-width: 480px) {
   :root {
-    --fab-size: 52px;
-    --fab-offset-x: 12px;
-    --fab-offset-y: 12px;
+    --fab-size: 46px;
+    --fab-offset-x: 10px;
+    --fab-offset-y: 10px;
   }
 }
 

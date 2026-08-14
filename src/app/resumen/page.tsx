@@ -28,6 +28,7 @@ import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 
 import style from "./resumen.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import ResumenProductCards from "./ResumenProductCards";
 
 
 
@@ -70,6 +71,8 @@ const Resumen = () => {
     costoEnvio,
 
     costoSeguro,
+
+    isMobileCheckout,
 
     handleCreateOrder,
 
@@ -141,7 +144,15 @@ const Resumen = () => {
 
             <div className="grid grid-cols-[1fr]">
 
-              <Table rowsDataGrid={rows} columnsDataGrid={columns} />
+              {isMobileCheckout ? (
+                <ResumenProductCards
+                  rows={rows}
+                  productsToShow={productsToShow}
+                  formatCurrency={formatCurrency}
+                />
+              ) : (
+                <Table rowsDataGrid={rows} columnsDataGrid={columns} />
+              )}
 
             </div>
 

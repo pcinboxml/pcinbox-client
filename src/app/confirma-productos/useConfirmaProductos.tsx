@@ -234,6 +234,7 @@ const useConfirmaProductos = () => {
   const { confirmEmptyCart } = useConfirmEmptyCart();
   const { clearDraft } = useCheckoutDraft();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
+  const isMobileCheckout = useMediaQuery("(max-width: 767px)", { noSsr: true });
 
   const [loadingClearCar, setLoadingClearCar] = useState(false);
   const [loadingRemoveProduct, setLoadingRemoveProduct] = useState(false);
@@ -925,13 +926,21 @@ const useConfirmaProductos = () => {
 
   return {
     rowsConfirmProducts,
+    setRowsConfirmProducts,
     columns,
     loadingClearCar,
+    loadingRemoveProduct,
     loadingCotizacion:
       isGeneratingQuote || isSaving || isAwaitingAssemblyPassword,
     isBuyNowFlow,
+    isMobileCheckout,
     handleShowModalVaciarCarrito,
     handleGenerateCotizacion,
+    handleRemoveProduct,
+    updateBuyNowStore,
+    refreshCartFromServer,
+    requestPost,
+    formatCurrency,
   };
 };
 

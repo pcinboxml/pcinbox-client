@@ -609,10 +609,10 @@ const OpcionesEntrega = () => {
                   </div>
 
                   <div className={style.contentTablaOpcionesEntrega}>
-                    <div className="grid grid-cols-[1fr_1fr] w-full">
+                    <div className={style.deliveryGroupGrid}>
                       <ScrollableGroupProducts products={group.products} />
 
-                      <div className="opcion-de-envio p-3">
+                      <div className={`${style.shippingOptions} opcion-de-envio`}>
                         {digitalOnly ? (
                           <div className="flex flex-col gap-3">
                             <div className="flex items-start">
@@ -668,47 +668,41 @@ const OpcionesEntrega = () => {
 
                         {!digitalOnly ? (
                         <>
-                        <div className="flex">
+                        <div className={style.shippingOptionRow}>
                           <input
                             type="radio"
                             name={`envio-${groupKey}`}
                             id={`sucursal-${groupKey}`}
                             value="sucursal"
-                            style={{
-                              marginRight: "10px",
-                            }}
+                            className={style.shippingOptionRadio}
                             checked={optionEnvio[groupKey] === "sucursal"}
                             onChange={(event) =>
                               handleOnChangeOptionEnvio(event, groupKey)
                             }
                           />
-
-                          <MdStore size={26} color="gray" />
-                          <label
-                            className="form-check-label"
-                            htmlFor={`sucursal-${groupKey}`}
-                          >
-                            <span className="text-[#666666] text-sm mx-2">
-                              Recoger en sucursal (PCinBOX-LEÓN){" "}
-                            </span>
-                          </label>
-                          <a
-                            onClick={() => {
-                              showUbicationStore(String("PCinBOX-León"));
-                            }}
-                            style={{
-                              display: "flex",
-                              fontSize: "13px",
-                              fontWeight: "bold",
-                              textDecoration: "underline",
-                              alignItems: "center",
-                              cursor: "pointer",
-                            }}
-                          >
-                            <MdLocationOn size={22} />
-                            Ver Ubicación
-                          </a>
-                          <hr />
+                          <div className={style.shippingOptionLabel}>
+                            <label
+                              className={style.shippingOptionBrand}
+                              htmlFor={`sucursal-${groupKey}`}
+                            >
+                              <span className={style.shippingOptionIcon} aria-hidden>
+                                <MdStore size={24} color="gray" />
+                              </span>
+                              <span className={style.shippingOptionName}>
+                                Recoger en sucursal (PCinBOX-LEÓN)
+                              </span>
+                            </label>
+                            <button
+                              type="button"
+                              className={style.shippingOptionLink}
+                              onClick={() => {
+                                showUbicationStore(String("PCinBOX-León"));
+                              }}
+                            >
+                              <MdLocationOn size={18} />
+                              Ver Ubicación
+                            </button>
+                          </div>
                         </div>
 
                         {Number(group?.providerId) === 1 &&
@@ -748,48 +742,54 @@ const OpcionesEntrega = () => {
                         ) : null}
                         {groupTotal >= 5000 &&
                           Number(group.providerId) === 1 && (
-                            <div className="flex items-center relative my-4">
+                            <div className={style.shippingOptionRow}>
                               <input
                                 type="radio"
                                 name={`envio-${groupKey}`}
                                 id={`envio-${groupKey}`}
                                 value="envioLeon"
+                                className={style.shippingOptionRadio}
                                 checked={optionEnvio[groupKey] === "envioLeon"}
                                 onChange={(event) =>
                                   handleOnChangeOptionEnvio(event, groupKey)
                                 }
                                 onClick={(event) => {
                                   if (optionEnvio[groupKey] === "envioLeon") {
-                                    handleOnChangeOptionEnvio(event as any, groupKey);
+                                    handleOnChangeOptionEnvio(
+                                      event as any,
+                                      groupKey,
+                                    );
                                   }
                                 }}
                               />
-
                               <label
-                                className="form-check-label"
+                                className={style.shippingOptionLabel}
                                 htmlFor={`envio-${groupKey}`}
                               >
-                                <div className="w-full flex items-center">
-                                  <MdDirectionsCar size={26} />
+                                <span className={style.shippingOptionBrand}>
                                   <span
-                                    className="text-[#666666] text-sm mx-2"
-                                    style={{ fontWeight: "bold" }}
+                                    className={style.shippingOptionIcon}
+                                    aria-hidden
                                   >
-                                    <span style={{ fontWeight: "bold" }}>
-                                      |{" "}
-                                    </span>
+                                    <MdDirectionsCar size={24} />
+                                  </span>
+                                  <span className={style.shippingOptionName}>
                                     Envío personalizado por parte de PCinBOX
                                   </span>
-                                  <span>
-                                    {optionEnvio[groupKey] === "envioLeon" &&
-                                      costoEnvioProductByZone[groupKey] !==
-                                      undefined
-                                      ? costoEnvioProductByZone[groupKey] === 0
-                                        ? "Envío: Gratis"
-                                        : `Envío: (${formatCurrency(Number(costoEnvioProductByZone[groupKey]))})`
-                                      : ""}
-                                  </span>
-                                </div>
+                                </span>
+                                <span className={style.shippingOptionPrice}>
+                                  {optionEnvio[groupKey] === "envioLeon" &&
+                                  costoEnvioProductByZone[groupKey] !==
+                                    undefined
+                                    ? costoEnvioProductByZone[groupKey] === 0
+                                      ? "Gratis"
+                                      : formatCurrency(
+                                          Number(
+                                            costoEnvioProductByZone[groupKey],
+                                          ),
+                                        )
+                                    : ""}
+                                </span>
                               </label>
                             </div>
                           )}
@@ -829,12 +829,10 @@ const OpcionesEntrega = () => {
                               return (
                                 <>
                                   {peAvailable && (
-                                    <div className="flex items-center relative">
+                                    <div className={style.shippingOptionRow}>
                                       <input
                                         type="radio"
-                                        style={{
-                                          marginRight: "10px",
-                                        }}
+                                        className={style.shippingOptionRadio}
                                         name={`envio-pe-${groupKey}`}
                                         id={`envio-pe-${groupKey}`}
                                         value="paqueteexpress"
@@ -849,43 +847,35 @@ const OpcionesEntrega = () => {
                                           )
                                         }
                                         onClick={(event) => {
-                                          if (optionEnvio[groupKey] === "paqueteexpress") {
-                                            handleOnChangeOptionEnvio(event as any, groupKey);
+                                          if (
+                                            optionEnvio[groupKey] ===
+                                            "paqueteexpress"
+                                          ) {
+                                            handleOnChangeOptionEnvio(
+                                              event as any,
+                                              groupKey,
+                                            );
                                           }
                                         }}
                                       />
 
                                       <label
-                                        className="form-check-label"
+                                        className={style.shippingOptionLabel}
                                         htmlFor={`envio-pe-${groupKey}`}
                                       >
-                                        <div className="w-full flex items-center">
+                                        <span className={style.shippingOptionBrand}>
                                           <ImgWithFallback
                                             src="/paqueteexpress.png"
-                                            style={{
-                                              width: "50px",
-                                              height: "50px",
-                                              objectFit: "contain",
-                                              filter: "grayscale(100%)",
-                                            }}
+                                            className={style.shippingOptionLogo}
                                             loading="lazy"
                                           />
-                                          <span
-                                            className="text-[#666666] text-sm mx-2"
-                                            style={{ fontWeight: "bold" }}
-                                          >
-                                            <span
-                                              style={{ fontWeight: "bold" }}
-                                            >
-                                              |
-                                            </span>{" "}
+                                          <span className={style.shippingOptionName}>
                                             Paquete Express
                                           </span>
-
-                                          <span>
-                                            {formatCurrency(peShippingCost)}
-                                          </span>
-                                        </div>
+                                        </span>
+                                        <span className={style.shippingOptionPrice}>
+                                          {formatCurrency(peShippingCost)}
+                                        </span>
                                       </label>
                                     </div>
                                   )}
@@ -898,12 +888,12 @@ const OpcionesEntrega = () => {
                                   {optionEnvio[groupKey] ===
                                     "paqueteexpress" &&
                                     peAvailable && (
-                                      <Alert
-                                        severity="info"
-                                        className="flex justify-center relative"
-                                      >
-                                        <div className="flex items-center mx-2 absolute top-2 right-2">
-                                          <span className="font-bold text-black">
+                                      <div className={style.insuranceAlert}>
+                                        <div className={style.insuranceAlertHeader}>
+                                          <p className={style.insuranceAlertTitle}>
+                                            ¿Deseas seguro de envío?
+                                          </p>
+                                          <span className={style.insuranceAlertPrice}>
                                             {(() => {
                                               if (
                                                 seguroEnvio[groupKey]
@@ -924,96 +914,62 @@ const OpcionesEntrega = () => {
                                             })()}
                                           </span>
                                         </div>
-                                        <div className="flex relative flex-col">
-                                          <span className="font-bold text-black text-center">
-                                            ¿Deseas seguro de envío?
-                                          </span>
 
-                                          <div className="flex justify-center">
-                                            <div className="flex items-center relative">
-                                              <input
-                                                type="radio"
-                                                style={{
-                                                  marginRight: "5px",
-                                                }}
-                                                name={`seguro-${groupKey}`}
-                                                id={`seguro-si-${groupKey}`}
-                                                value="si"
-                                                checked={
-                                                  seguroEnvio[groupKey]
-                                                    ?.required === "si"
-                                                }
-                                                onChange={(event) => {
-                                                  handleOnChangeSeguroEnvio(
-                                                    event,
-                                                    groupKey,
-                                                  );
-                                                }}
-                                              />
-                                              <label
-                                                htmlFor={`seguro-si-${groupKey}`}
-                                              >
-                                                SI
-                                              </label>
-                                            </div>
-                                            <span
-                                              style={{
-                                                marginLeft: "5px",
-                                                display: "inline-block",
-                                                marginRight: "5px",
-                                                color: "black",
-                                                fontWeight: "bold",
+                                        <div className={style.insuranceAlertChoices}>
+                                          <label
+                                            className={style.insuranceChoice}
+                                            htmlFor={`seguro-si-${groupKey}`}
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={`seguro-${groupKey}`}
+                                              id={`seguro-si-${groupKey}`}
+                                              value="si"
+                                              checked={
+                                                seguroEnvio[groupKey]
+                                                  ?.required === "si"
+                                              }
+                                              onChange={(event) => {
+                                                handleOnChangeSeguroEnvio(
+                                                  event,
+                                                  groupKey,
+                                                );
                                               }}
-                                            >
-                                              |
-                                            </span>
+                                            />
+                                            SI
+                                          </label>
 
-                                            <div className="flex items-center relative">
-                                              <input
-                                                type="radio"
-                                                style={{
-                                                  marginRight: "5px",
-                                                }}
-                                                name={`seguro-${groupKey}`}
-                                                id={`seguro-no-${groupKey}`}
-                                                value="no"
-                                                checked={
-                                                  seguroEnvio[groupKey]
-                                                    ?.required === "no"
-                                                }
-                                                onChange={(event) => {
-                                                  //const { value } = event.target;
-
-                                                  handleOnChangeSeguroEnvio(
-                                                    event,
-                                                    groupKey,
-                                                  );
-                                                  // handleWriteStorageProgressPay2({
-                                                  //   seguroEnvio: {
-                                                  //     ...seguroEnvio,
-                                                  //     [groupKey]: 0,
-                                                  //   },
-                                                  // });
-                                                }}
-                                              />
-                                              <label
-                                                htmlFor={`seguro-no-${groupKey}`}
-                                              >
-                                                NO
-                                              </label>
-                                            </div>
-                                          </div>
+                                          <label
+                                            className={style.insuranceChoice}
+                                            htmlFor={`seguro-no-${groupKey}`}
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={`seguro-${groupKey}`}
+                                              id={`seguro-no-${groupKey}`}
+                                              value="no"
+                                              checked={
+                                                seguroEnvio[groupKey]
+                                                  ?.required === "no"
+                                              }
+                                              onChange={(event) => {
+                                                handleOnChangeSeguroEnvio(
+                                                  event,
+                                                  groupKey,
+                                                );
+                                              }}
+                                            />
+                                            NO
+                                          </label>
                                         </div>
-                                      </Alert>
+                                      </div>
                                     )}
                                   {estafetaAvailable && (
                                     <>
-                                      <div className="flex items-center relative ">
+                                      <div className={style.shippingOptionRow}>
                                         <input
                                           type="radio"
-                                          style={{
-                                            marginRight: "10px",
-                                          }}
+                                          className={style.shippingOptionRadio}
                                           name={`envio-e-${groupKey}`}
                                           id={`envio-e-${groupKey}`}
                                           value="estafeta"
@@ -1028,60 +984,51 @@ const OpcionesEntrega = () => {
                                             )
                                           }
                                           onClick={(event) => {
-                                            if (optionEnvio[groupKey] === "estafeta") {
-                                              handleOnChangeOptionEnvio(event as any, groupKey);
+                                            if (
+                                              optionEnvio[groupKey] ===
+                                              "estafeta"
+                                            ) {
+                                              handleOnChangeOptionEnvio(
+                                                event as any,
+                                                groupKey,
+                                              );
                                             }
                                           }}
                                         />
 
                                         <label
-                                          className="form-check-label"
+                                          className={style.shippingOptionLabel}
                                           htmlFor={`envio-e-${groupKey}`}
                                         >
-                                          <div className="w-full flex items-center">
+                                          <span className={style.shippingOptionBrand}>
                                             <ImgWithFallback
                                               src="/estafeta.png"
-                                              style={{
-                                                width: "50px",
-                                                height: "50px",
-                                                objectFit: "contain",
-                                                filter: "grayscale(100%)",
-                                              }}
+                                              className={style.shippingOptionLogo}
                                               loading="lazy"
                                             />
-
-                                            <span
-                                              className="text-[#666666] text-sm mx-2"
-                                              style={{ fontWeight: "bold" }}
-                                            >
-                                              <span
-                                                style={{ fontWeight: "bold" }}
-                                              >
-                                                |
-                                              </span>{" "}
+                                            <span className={style.shippingOptionName}>
                                               Estafeta
                                             </span>
-
-                                            <span>
-                                              {formatCurrency(
-                                                calculateCarrierShippingForGroup(
-                                                  group.products,
-                                                  "estafeta",
-                                                ),
-                                              )}
-                                            </span>
-                                          </div>
+                                          </span>
+                                          <span className={style.shippingOptionPrice}>
+                                            {formatCurrency(
+                                              calculateCarrierShippingForGroup(
+                                                group.products,
+                                                "estafeta",
+                                              ),
+                                            )}
+                                          </span>
                                         </label>
                                       </div>
 
                                       {optionEnvio[groupKey] ===
                                         "estafeta" && (
-                                          <Alert
-                                            severity="info"
-                                            className="flex justify-center relative"
-                                          >
-                                            <div className="flex items-center mx-2 absolute top-2 right-2">
-                                              <span className="font-bold text-black">
+                                          <div className={style.insuranceAlert}>
+                                            <div className={style.insuranceAlertHeader}>
+                                              <p className={style.insuranceAlertTitle}>
+                                                ¿Deseas seguro de envío?
+                                              </p>
+                                              <span className={style.insuranceAlertPrice}>
                                                 {(() => {
                                                   if (
                                                     seguroEnvio[groupKey]
@@ -1103,79 +1050,55 @@ const OpcionesEntrega = () => {
                                                 })()}
                                               </span>
                                             </div>
-                                            <div className="flex relative flex-col">
-                                              <span className="font-bold text-black text-center">
-                                                ¿Deseas seguro de envío?
-                                              </span>
 
-                                              <div className="flex justify-center">
-                                                <div className="flex items-center relative">
-                                                  <input
-                                                    type="radio"
-                                                    style={{
-                                                      marginRight: "5px",
-                                                    }}
-                                                    name={`seguro-${groupKey}`}
-                                                    id={`seguro-si-${groupKey}`}
-                                                    value="si"
-                                                    checked={
-                                                      seguroEnvio[groupKey]
-                                                        ?.required === "si"
-                                                    }
-                                                    onChange={(event) => {
-                                                      handleOnChangeSeguroEnvio(
-                                                        event,
-                                                        groupKey,
-                                                      );
-                                                    }}
-                                                  />
-                                                  <label
-                                                    htmlFor={`seguro-si-${groupKey}`}
-                                                  >
-                                                    SI
-                                                  </label>
-                                                </div>
-                                                <span
-                                                  style={{
-                                                    marginLeft: "5px",
-                                                    display: "inline-block",
-                                                    marginRight: "5px",
-                                                    color: "black",
-                                                    fontWeight: "bold",
+                                            <div className={style.insuranceAlertChoices}>
+                                              <label
+                                                className={style.insuranceChoice}
+                                                htmlFor={`seguro-si-estafeta-${groupKey}`}
+                                              >
+                                                <input
+                                                  type="radio"
+                                                  name={`seguro-${groupKey}`}
+                                                  id={`seguro-si-estafeta-${groupKey}`}
+                                                  value="si"
+                                                  checked={
+                                                    seguroEnvio[groupKey]
+                                                      ?.required === "si"
+                                                  }
+                                                  onChange={(event) => {
+                                                    handleOnChangeSeguroEnvio(
+                                                      event,
+                                                      groupKey,
+                                                    );
                                                   }}
-                                                >
-                                                  |
-                                                </span>
+                                                />
+                                                SI
+                                              </label>
 
-                                                <div className="flex items-center relative">
-                                                  <input
-                                                    type="radio"
-                                                    style={{
-                                                      marginRight: "5px",
-                                                    }}
-                                                    name={`seguro-${groupKey}`}
-                                                    id={`seguro-no-${groupKey}`}
-                                                    value="no"
-                                                    checked={
-                                                      seguroEnvio[groupKey]
-                                                        ?.required === "no"
-                                                    }
-                                                    onChange={(event) => {
-                                                      handleOnChangeSeguroEnvio(
-                                                        event,
-                                                        groupKey,
-                                                      );
-                                                    }}
-                                                  />
-                                                  <label
-                                                    htmlFor={`seguro-no-${groupKey}`}
-                                                  >
-                                                    NO
-                                                  </label>
-                                                </div>
-                                              </div>
+                                              <label
+                                                className={style.insuranceChoice}
+                                                htmlFor={`seguro-no-estafeta-${groupKey}`}
+                                              >
+                                                <input
+                                                  type="radio"
+                                                  name={`seguro-${groupKey}`}
+                                                  id={`seguro-no-estafeta-${groupKey}`}
+                                                  value="no"
+                                                  checked={
+                                                    seguroEnvio[groupKey]
+                                                      ?.required === "no"
+                                                  }
+                                                  onChange={(event) => {
+                                                    handleOnChangeSeguroEnvio(
+                                                      event,
+                                                      groupKey,
+                                                    );
+                                                  }}
+                                                />
+                                                NO
+                                              </label>
                                             </div>
-                                          </Alert>
+                                          </div>
                                         )}
                                     </>
                                   )}
@@ -1217,127 +1140,112 @@ const OpcionesEntrega = () => {
                         selectedAddress.idAddress == addressByStore[groupKey]
                       ) {
                         return (
-                          <div
-                            className="bg-red-50 rounded-lg border border-red-200 p-3 relative"
-                            key={`${groupKey}-${selectedAddress?.idAddress}`}
-                          >
-                            <button
-                              className="absolute right-3 top-3"
-                              onClick={() => {
-                                setAddressByStore((prev) => {
-                                  const newState = { ...prev };
-                                  delete newState[groupKey];
-                                  return newState;
-                                });
-
-                                setOptionEnvio((prev) => {
-                                  const newState = { ...prev };
-                                  delete newState[groupKey];
-                                  return newState;
-                                });
-
-                                setCostoEnvioProductByZone((prev) => {
-                                  const newState = { ...prev };
-                                  delete newState[groupKey];
-                                  return newState;
-                                });
-                              }}
+                            <div
+                              className={style.selectedAddressCard}
+                              key={`${groupKey}-${selectedAddress?.idAddress}`}
                             >
-                              <MdClose size={30} />
-                            </button>
+                              <button
+                                type="button"
+                                className={style.selectedAddressClose}
+                                aria-label="Quitar domicilio seleccionado"
+                                onClick={() => {
+                                  setAddressByStore((prev) => {
+                                    const newState = { ...prev };
+                                    delete newState[groupKey];
+                                    return newState;
+                                  });
 
-                            <span className="font-bold text-black text-[18px] block my-3">
-                              Seleccionaste el domicilio:
-                            </span>
+                                  setOptionEnvio((prev) => {
+                                    const newState = { ...prev };
+                                    delete newState[groupKey];
+                                    return newState;
+                                  });
 
-                            <div className="flex items-start gap-2">
-                              <CheckCircle
-                                size={18}
-                                className="text-[#BB3D4B] flex-shrink-0 mt-0.5"
-                              />
-                              <div className="text-sm">
-                                <p className="font-semibold text-gray-800">
-                                  {selectedAddress.street} #
-                                  {selectedAddress.noExt}
-                                  {selectedAddress.noInt &&
-                                    ` Int. ${selectedAddress.noInt}`}
-                                </p>
-                                <p className="text-gray-600 text-xs mt-1">
-                                  {selectedAddress.cologne},{" "}
-                                  {selectedAddress.city} • CP{" "}
-                                  {selectedAddress.postalCode}
-                                </p>
+                                  setCostoEnvioProductByZone((prev) => {
+                                    const newState = { ...prev };
+                                    delete newState[groupKey];
+                                    return newState;
+                                  });
+                                }}
+                              >
+                                <MdClose size={22} />
+                              </button>
+
+                              <span className={style.selectedAddressTitle}>
+                                Seleccionaste el domicilio:
+                              </span>
+
+                              <div className={style.selectedAddressBody}>
+                                <CheckCircle
+                                  size={18}
+                                  className="text-[#BB3D4B] flex-shrink-0 mt-0.5"
+                                />
+                                <div className={style.selectedAddressText}>
+                                  <p className={style.selectedAddressStreet}>
+                                    {selectedAddress.street} #
+                                    {selectedAddress.noExt}
+                                    {selectedAddress.noInt &&
+                                      ` Int. ${selectedAddress.noInt}`}
+                                  </p>
+                                  <p className={style.selectedAddressMeta}>
+                                    {selectedAddress.cologne},{" "}
+                                    {selectedAddress.city} • CP{" "}
+                                    {selectedAddress.postalCode}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className={style.selectedAddressActions}>
+                                <a
+                                  role="button"
+                                  className={`${style.selectedAddressAction} ${style.selectedAddressActionEdit}`}
+                                  onClick={() => {
+                                    setIsEditAddress({
+                                      edit: true,
+                                      idAddress: selectedAddress.idAddress,
+                                    });
+                                    setDataAddress({
+                                      city: selectedAddress.city,
+                                      cologne: selectedAddress.cologne,
+                                      country: selectedAddress.country,
+                                      noExt: selectedAddress.noExt,
+                                      phone1: selectedAddress.phone1,
+                                      phone2: selectedAddress.phone2,
+                                      state: selectedAddress.state,
+                                      street: selectedAddress.street,
+                                      noInt: selectedAddress.noInt,
+                                      codePostal: Number(
+                                        selectedAddress.postalCode,
+                                      ),
+                                    });
+
+                                    handleFormEditAddress(selectedAddress);
+                                  }}
+                                >
+                                  Editar
+                                </a>
+
+                                <a
+                                  role="button"
+                                  className={`${style.selectedAddressAction} ${style.selectedAddressActionChange}`}
+                                  onClick={() =>
+                                    handleChangeAddress(groupKey)
+                                  }
+                                >
+                                  Cambiar a otro domicilio
+                                </a>
+
+                                <a
+                                  role="button"
+                                  className={`${style.selectedAddressAction} ${style.selectedAddressActionDelete}`}
+                                  onClick={() =>
+                                    handleRemoveAddress(selectedAddress)
+                                  }
+                                >
+                                  Eliminar domicilio del sistema
+                                </a>
                               </div>
                             </div>
-                            <div className="flex my-2 justify-start p-2">
-                              <a
-                                role="button"
-                                style={{
-                                  display: "inline-block",
-                                  marginLeft: "10px",
-                                  color: "#606060",
-                                  fontWeight: "bold",
-                                  textDecoration: "none",
-                                }}
-                                onClick={() => {
-                                  setIsEditAddress({
-                                    edit: true,
-                                    idAddress: selectedAddress.idAddress,
-                                  });
-                                  setDataAddress({
-                                    city: selectedAddress.city,
-                                    cologne: selectedAddress.cologne,
-                                    country: selectedAddress.country,
-                                    noExt: selectedAddress.noExt,
-                                    phone1: selectedAddress.phone1,
-                                    phone2: selectedAddress.phone2,
-                                    state: selectedAddress.state,
-                                    street: selectedAddress.street,
-                                    noInt: selectedAddress.noInt,
-                                    codePostal: Number(
-                                      selectedAddress.postalCode,
-                                    ),
-                                  });
-
-                                  handleFormEditAddress(selectedAddress);
-                                }}
-                              >
-                                Editar
-                              </a>
-
-                              <a
-                                role="button"
-                                style={{
-                                  display: "inline-block",
-                                  marginLeft: "10px",
-                                  color: "#0056b3",
-                                  fontWeight: "bold",
-                                  textDecoration: "none",
-                                }}
-                                onClick={() =>
-                                  handleChangeAddress(groupKey)
-                                }
-                              >
-                                Cambiar a otro domicilio
-                              </a>
-
-                              <a
-                                role="button"
-                                style={{
-                                  display: "inline-block",
-                                  marginLeft: "10px",
-                                  color: "#BB3D4B",
-                                  fontWeight: "bold",
-                                  textDecoration: "none",
-                                }}
-                                onClick={() =>
-                                  handleRemoveAddress(selectedAddress)
-                                }
-                              >
-                                Eliminar domicilio del sistema
-                              </a>
-                            </div>
-                          </div>
                         );
                       }
                       return null;

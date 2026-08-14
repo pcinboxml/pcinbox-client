@@ -33,10 +33,153 @@
   transform: scale(1.2);
 }
 
-@media (max-width: 768px) {
-  .contentTablaOpcionesEntrega > div:nth-of-type(1) {
-    display: grid !important;
+@media (max-width: 899px) {
+  .deliveryGroupGrid {
     grid-template-columns: 1fr !important;
+  }
+}
+
+.deliveryGroupGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 0;
+}
+
+.shippingOptions {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shippingOptionRow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 4px;
+  border-bottom: 1px solid #f0f0f0;
+  box-sizing: border-box;
+}
+
+.shippingOptionRow:last-child {
+  border-bottom: none;
+}
+
+.shippingOptionRadio {
+  margin: 4px 0 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #bb3d4b;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.shippingOptionLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+
+.shippingOptionBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.shippingOptionLogo {
+  width: 48px !important;
+  height: 32px !important;
+  object-fit: contain !important;
+  filter: grayscale(100%);
+  flex-shrink: 0;
+}
+
+.shippingOptionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: #666;
+}
+
+.shippingOptionName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #555;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.shippingOptionPrice {
+  font-size: 14px;
+  font-weight: 800;
+  color: #333;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.shippingOptionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  margin-top: 2px;
+  padding-left: 42px;
+}
+
+.shippingOptionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  color: #333;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+@media (max-width: 899px) {
+  .shippingOptions {
+    padding: 10px 8px 14px;
+    gap: 4px;
+  }
+
+  .shippingOptionRow {
+    padding: 10px 2px;
+  }
+
+  .shippingOptionName {
+    font-size: 13px;
+  }
+
+  .shippingOptionPrice {
+    font-size: 13px;
+  }
+
+  .shippingOptionMeta {
+    padding-left: 0;
+  }
+
+  .shippingOptionLogo {
+    width: 44px !important;
+    height: 28px !important;
   }
 }
 
@@ -106,10 +249,11 @@
 
 .productScrollItem {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
   border-bottom: 1px solid #ececec;
 }
 
@@ -125,19 +269,75 @@
 .productScrollName {
   margin: 0;
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: #555555;
+  min-width: 0;
+  flex: 1;
+}
+
+.productScrollAside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.productScrollThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #ececec;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.productScrollImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .productScrollQty {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   background: #bb3d4b;
   color: #fff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   border-radius: 6px;
   padding: 4px 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .productScrollShell {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+
+  .productScrollList {
+    max-height: 220px;
+    padding: 8px 10px;
+  }
+
+  .productScrollName {
+    font-size: 12px;
+  }
+
+  .productScrollItem {
+    padding: 7px 0;
+  }
+
+  .productScrollThumb {
+    width: 42px;
+    height: 42px;
+  }
 }
 
 .productScrollFadeTop,
@@ -269,3 +469,201 @@
     animation: none;
   }
 }
+
+/* ── Domicilio seleccionado ─────────────────────────────────── */
+.selectedAddressCard {
+  position: relative;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 14px 14px 12px;
+  box-sizing: border-box;
+}
+
+.selectedAddressClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
+}
+
+.selectedAddressClose:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.selectedAddressTitle {
+  display: block;
+  margin: 0 40px 12px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.3;
+}
+
+.selectedAddressBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.selectedAddressText {
+  min-width: 0;
+}
+
+.selectedAddressStreet {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.selectedAddressMeta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #4b5563;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.selectedAddressActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 4px;
+}
+
+.selectedAddressAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.selectedAddressActionEdit {
+  color: #4b5563;
+  border-color: #d1d5db;
+}
+
+.selectedAddressActionChange {
+  color: #0056b3;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.selectedAddressActionDelete {
+  color: #bb3d4b;
+  border-color: #fecaca;
+  background: #fff5f6;
+}
+
+@media (min-width: 768px) {
+  .selectedAddressCard {
+    padding: 16px 18px 14px;
+  }
+
+  .selectedAddressTitle {
+    font-size: 18px;
+  }
+
+  .selectedAddressActions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .selectedAddressAction {
+    width: auto;
+    justify-content: center;
+    padding: 8px 14px;
+  }
+}
+
+/* ── Seguro de envío ────────────────────────────────────────── */
+.insuranceAlert {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #b6e0fe;
+  background: #e8f4fd;
+  box-sizing: border-box;
+}
+
+.insuranceAlertHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.insuranceAlertTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.35;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.insuranceAlertPrice {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  white-space: nowrap;
+}
+
+.insuranceAlertChoices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.insuranceChoice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+  cursor: pointer;
+}
+
+.insuranceChoice input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #0288d1;
+  cursor: pointer;
+}
+

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import style from "./opciones-entrega.module.css";
 
 type GroupProduct = {
@@ -10,6 +11,9 @@ type GroupProduct = {
   name?: string;
   description?: string;
   quantity?: number;
+  imageUrl?: string[] | string | null;
+  image_url?: string[] | string | null;
+  imageUrls?: string[] | string | null;
 };
 
 type ScrollableGroupProductsProps = {
@@ -18,8 +22,21 @@ type ScrollableGroupProductsProps = {
 
 const truncateLabel = (product: GroupProduct) => {
   const label = `${product?.name ?? ""} ${product?.description ?? ""}`.trim();
-  if (label.length > 100) return `${label.slice(0, 100)}...`;
+  if (label.length > 80) return `${label.slice(0, 80)}...`;
   return label;
+};
+
+const resolveFirstImage = (product: GroupProduct): string => {
+  const raw =
+    product?.imageUrl ?? product?.image_url ?? product?.imageUrls ?? null;
+  if (Array.isArray(raw)) {
+    const first = raw.find(
+      (item) => typeof item === "string" && item.trim().length > 0,
+    );
+    if (typeof first === "string") return first;
+  }
+  if (typeof raw === "string" && raw.trim()) return raw.trim();
+  return "/imagen-no-encontrada.png";
 };
 
 const ScrollableGroupProducts = ({ products }: ScrollableGroupProductsProps) => {
@@ -82,9 +99,19 @@ const ScrollableGroupProducts = ({ products }: ScrollableGroupProductsProps) => 
               className={style.productScrollItem}
             >
               <p className={style.productScrollName}>{truncateLabel(product)}</p>
-              <span className={style.productScrollQty}>
-                Cantidad: {product?.quantity}
-              </span>
+              <div className={style.productScrollAside}>
+                <div className={style.productScrollThumb}>
+                  <ImgWithFallback
+                    src={resolveFirstImage(product)}
+                    alt=""
+                    className={style.productScrollImg}
+                    loading="lazy"
+                  />
+                </div>
+                <span className={style.productScrollQty}>
+                  x{product?.quantity}
+                </span>
+              </div>
             </div>
           ))}
         </div>

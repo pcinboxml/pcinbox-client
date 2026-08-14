@@ -22,6 +22,9 @@ const useResumen = () => {
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", {
     noSsr: true,
   });
+  const isMobileCheckout = useMediaQuery("(max-width: 767px)", {
+    noSsr: true,
+  });
 
   const { requestGet, totalPrice, productsToShow } = useService();
   const { fetchSummary, summary, buildPaymentPayload } = useCheckoutDraft();
@@ -276,6 +279,7 @@ const useResumen = () => {
     costoTotalEnvio,
     costoEnvio,
     costoSeguro,
+    isMobileCheckout,
     handleCreateOrder,
     handleSelectedFactura,
   };
