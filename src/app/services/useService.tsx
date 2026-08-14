@@ -12,6 +12,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import useStorage from "./useStorage";
@@ -29,6 +30,7 @@ import {
   resetSessionExpiredGuard,
 } from "../utils/authSessionGuard";
 import { isJwtExpired } from "../utils/jwt.utils";
+import { tryOpenStockShortageModal } from "../utils/openStockShortageModal";
 
 /** Evita doble click / requests en paralelo al mismo producto. */
 const favoriteToggleInFlight = new Set<number>();
@@ -59,6 +61,16 @@ const useService = () => {
   const { dataCartStorege, checkoutMode, setCheckoutMode, clearAccountCheckoutState } =
     useStorage();
   const [productsToShow, setProductsToShow] = useState<ProductI[] | null>(null);
+  const router = useRouter();
+
+  const checkoutProductsRef = useRef<ProductI[]>([]);
+  checkoutProductsRef.current = resolveCheckoutProducts(
+    resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart),
+    buyNowProduct,
+    dataCart,
+  );
+  const routerRef = useRef(router);
+  routerRef.current = router;
 
   const api = useMemo(() => {
     const instance = axios.create({
@@ -85,66 +97,48 @@ const useService = () => {
     instance.interceptors.response.use(
       (response) => response,
       (er) => {
-        // if (
-        //   pathName != "/" &&
-        //   pathName != "/principal" &&
-        //   pathName != "/forgotpassword" &&
-        //   er.response?.status == 401
-        // ) {
-        //   setDataModal({
-        //     isOpen: true,
-        //     message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-        //     title: "Sesión expirada",
-
-        //     onClose: () => {
-        //       setDataModal((prev) => ({
-        //         ...prev,
-        //         isOpen: false,
-        //       }));
-        //     },
-
-        //     onConfirm: async () => {
-        //       setDataModal((prev) => ({
-        //         ...prev,
-        //         isOpen: false,
-        //       }));
-        //     },
-
-        //     type: "info",
-        //   });
-        // } else
-
         const suppressErrorModal = Boolean(
           (er.config as ApiRequestConfig | undefined)?.suppressErrorModal,
         );
 
         if (!suppressErrorModal && er.response?.status != 401) {
-          setDataModal({
-            isOpen: true,
-            message: sanitizeErrorMessage(
-              er.response?.data?.message ||
-              er?.message ||
-              "Error interno del servidor"
-            ),
+          const rawMessage =
+            er.response?.data?.message ||
+            er?.message ||
+            "Error interno del servidor";
 
-            title: "Error",
-
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "error",
+          const opened = tryOpenStockShortageModal({
+            setDataModal,
+            message: String(rawMessage),
+            products: checkoutProductsRef.current,
+            onReviewProducts: () =>
+              routerRef.current.push("/confirma-productos"),
           });
+
+          if (!opened) {
+            setDataModal({
+              isOpen: true,
+              message: sanitizeErrorMessage(rawMessage),
+
+              title: "Error",
+
+              onClose: () => {
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
+                }));
+              },
+
+              onConfirm: async () => {
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
+                }));
+              },
+
+              type: "error",
+            });
+          }
         }
 
         // ✅ IMPORTANTE
@@ -154,8 +148,6 @@ const useService = () => {
 
     return instance;
   }, [pathName, setDataModal]);
-
-  const router = useRouter();
 
   const requestPost = useCallback(
     async (

@@ -1,90 +1,82 @@
 "use client";
 import axios from "axios";
 import { useTheContext } from "../globalContext";
-import { usePathname } from "next/navigation";
-import { useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useMemo, useRef } from "react";
 import { publicEnv } from "@/app/config/env";
 import { getAuthToken } from "@/app/utils/authStorage";
 import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
+import { tryOpenStockShortageModal } from "@/app/utils/openStockShortageModal";
+import {
+  resolveCheckoutMode,
+  resolveCheckoutProducts,
+} from "@/app/utils/checkoutStorage";
+import useStorage from "../useStorage";
+import ProductI from "@/app/interfaces/products/product.interface";
 
 const usePasarelaDePagos = () => {
-  const { setDataModal } = useTheContext();
+  const { setDataModal, dataCart, buyNowProduct } = useTheContext();
+  const { checkoutMode } = useStorage();
   const pathName = usePathname();
+  const router = useRouter();
+
+  const productsRef = useRef<ProductI[]>([]);
+  productsRef.current = resolveCheckoutProducts(
+    resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart),
+    buyNowProduct,
+    dataCart,
+  );
 
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL: publicEnv.apiUrlPagos,
     });
 
-    // ✅ MANEJO DE ERRORES
     instance.interceptors.response.use(
       (response) => response,
       (er) => {
-        // if (
-        //   pathName != "/" &&
-        //   pathName != "/principal" &&
-        //   pathName != "/forgotpassword" &&
-        //   er.response?.status == 401
-        // ) {
-        //   setDataModal({
-        //     isOpen: true,
-        //     message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-        //     title: "Sesión expirada",
-
-        //     onClose: () => {
-        //       setDataModal((prev) => ({
-        //         ...prev,
-        //         isOpen: false,
-        //       }));
-        //     },
-
-        //     onConfirm: async () => {
-        //       setDataModal((prev) => ({
-        //         ...prev,
-        //         isOpen: false,
-        //       }));
-        //     },
-
-        //     type: "info",
-        //   });
-        // } else
-
         if (er.response?.status != 401) {
-          setDataModal({
-            isOpen: true,
-            message: sanitizeErrorMessage(
-              er.response?.data.message ||
-              er?.message ||
-              "Error interno del servidor"
-            ),
+          const rawMessage =
+            er.response?.data?.message ||
+            er?.message ||
+            "Error interno del servidor";
 
-            title: "Error",
-
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "error",
+          const opened = tryOpenStockShortageModal({
+            setDataModal,
+            message: String(rawMessage),
+            products: productsRef.current,
+            onReviewProducts: () => router.push("/confirma-productos"),
           });
+
+          if (!opened) {
+            setDataModal({
+              isOpen: true,
+              message: sanitizeErrorMessage(rawMessage),
+              title: "Error",
+              onClose: () => {
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
+                }));
+              },
+              onConfirm: async () => {
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
+                }));
+              },
+              type: "error",
+            });
+          }
         }
 
-        // ✅ IMPORTANTE
         return Promise.reject(er);
       },
     );
 
     return instance;
-  }, [pathName, setDataModal]);
+  }, [pathName, setDataModal, router]);
+
   const requestGetPagos = async (endpoint: string, blob: boolean = false) => {
     try {
       const resp = await api.get(endpoint, {
