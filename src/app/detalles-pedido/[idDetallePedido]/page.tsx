@@ -3,7 +3,7 @@
 import styles from "./detallesPedido.module.css";
 import useService from "../../services/useService";
 import useDetallesPedido from "./useDetallesPedido";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Alert } from "@mui/material";
 import {
@@ -21,6 +21,7 @@ import {
   getOrderDetailHeader,
   getOrderDeliveryAddresses,
   getOrderDeliverySummary,
+  getOrderDigitalDeliveries,
   getOrderPickupLocations,
   resolveOrderDetailMode,
   shouldShowShipmentTracking,
@@ -31,10 +32,12 @@ import {
 } from "../../utils/historyPaymentMessages";
 import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import { MdEmail } from "react-icons/md";
 
 const DetallesPedido = () => {
   const { formatCurrency, onRouterLink } = useService();
   const { dataSalesByUser, loading, handleGetSalesByUser } = useDetallesPedido();
+  const [customerEmail, setCustomerEmail] = useState("");
 
   const router = useParams();
   const { idDetallePedido } = router;
@@ -45,10 +48,19 @@ const DetallesPedido = () => {
     }
   }, [idDetallePedido]);
 
+  useEffect(() => {
+    setCustomerEmail(localStorage.getItem("email") || "");
+  }, []);
+
   const detailMode = resolveOrderDetailMode(dataSalesByUser);
   const deliverySummary = getOrderDeliverySummary(dataSalesByUser);
   const header = detailMode
-    ? getOrderDetailHeader(detailMode, { isMixed: deliverySummary.isMixed })
+    ? getOrderDetailHeader(detailMode, {
+        isMixed: deliverySummary.isMixed,
+        hasDigital: deliverySummary.hasDigital,
+        hasPickup: deliverySummary.hasPickup,
+        hasHomeDelivery: deliverySummary.hasHomeDelivery,
+      })
     : null;
   const isCancelled = detailMode === "cancelled";
 
@@ -78,6 +90,7 @@ const DetallesPedido = () => {
 
   const deliveryAddresses = getOrderDeliveryAddresses(dataSalesByUser);
   const pickupLocations = getOrderPickupLocations(dataSalesByUser);
+  const digitalDeliveries = getOrderDigitalDeliveries(dataSalesByUser);
   const deliveryTimestamp = (() => {
     if (isCancelled) return dataSalesByUser.updatedAt;
 
@@ -275,6 +288,90 @@ const DetallesPedido = () => {
                               </p>
                               <ul className={styles.addressCardProductsList}>
                                 {location.products.map((product) => (
+                                  <li key={product.idSale}>
+                                    {product.name}
+                                    {product.quantity > 1
+                                      ? ` · x${product.quantity}`
+                                      : ""}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {deliverySummary.hasDigital && digitalDeliveries.length > 0 ? (
+                  <div className={styles.pickupSection}>
+                    <p className={styles.deliveryAddressesHeading}>
+                      Entrega digital
+                      <span className={styles.deliveryAddressesCount}>
+                        {digitalDeliveries.length}
+                      </span>
+                    </p>
+                    <div className={styles.deliveryAddressGrid}>
+                      {digitalDeliveries.map((delivery, index) => (
+                        <article
+                          key={delivery.idShipment}
+                          className={`${styles.addressCard} ${styles.pickupCard}`}
+                        >
+                          <div className={styles.addressCardHeader}>
+                            <span
+                              className={`${styles.badge} ${styles.badgePickup}`}
+                            >
+                              Licencia digital
+                              {digitalDeliveries.length > 1
+                                ? ` ${index + 1}`
+                                : ""}
+                            </span>
+                            <span className={styles.methodPill}>
+                              Entrega digital
+                            </span>
+                          </div>
+                          <p className={styles.addressCardLine}>
+                            <MdEmail
+                              size={18}
+                              style={{
+                                display: "inline",
+                                verticalAlign: "middle",
+                                marginRight: 6,
+                              }}
+                            />
+                            Correo de entrega:{" "}
+                            <strong>
+                              {customerEmail || "de tu cuenta"}
+                            </strong>
+                          </p>
+                          <Alert
+                            severity={
+                              dataSalesByUser.status === "paid"
+                                ? delivery.status === "enviado" ||
+                                  delivery.status === "entregado"
+                                  ? "success"
+                                  : "info"
+                                : "warning"
+                            }
+                            sx={{ mt: 1, borderRadius: "10px" }}
+                          >
+                            {delivery.status === "enviado" ||
+                            delivery.status === "entregado"
+                              ? "Ya enviamos la información de tu licencia a ese correo. Revisa también spam o correo no deseado."
+                              : dataSalesByUser.status === "paid"
+                                ? "Pago confirmado. El equipo PCInbox te enviará la información de activación a ese correo. Revisa también spam o no deseado."
+                                : "Cuando se confirme el pago de esta orden, el equipo PCInbox enviará la información de tu licencia a ese correo."}
+                          </Alert>
+                          {delivery.products.length > 0 ? (
+                            <div className={styles.addressCardProducts}>
+                              <p className={styles.addressCardProductsLabel}>
+                                {delivery.products.length === 1
+                                  ? "Producto"
+                                  : "Productos"}
+                              </p>
+                              <ul className={styles.addressCardProductsList}>
+                                {delivery.products.map((product) => (
                                   <li key={product.idSale}>
                                     {product.name}
                                     {product.quantity > 1

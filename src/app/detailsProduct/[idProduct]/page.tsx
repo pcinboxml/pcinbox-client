@@ -26,7 +26,7 @@ import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
-import { Share2 } from "lucide-react";
+import { ShareActionButton } from "@/app/components/productActionButtons/ProductActionButtons";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import ProductReviews from "./ProductReviews";
 import useProductLiveSync from "@/app/hooks/useProductLiveSync";
@@ -354,26 +354,11 @@ const DetailsProduct = () => {
             <div className="dp-info-panel">
               {/* Price block */}
               <div className="flex justify-end items-center">
-                <button
-                  title="Compartir"
-                  onClick={async () => {
-                    await handleShare(getShareProductUrl(dataProduct?.idProduct!));
-                  }}
-                  aria-label="Compartir"
-                  className="
-          group relative flex h-10 w-10 items-center justify-center
-          rounded-lg border border-neutral-200 bg-transparent text-neutral-400
-          transition-all duration-150
-          hover:border-blue-200 hover:bg-blue-50 hover:text-blue-500
-          active:scale-95
-        "
-                >
-                  <Share2
-                    size={18}
-                    className="transition-transform duration-150 group-active:scale-90"
-                    strokeWidth={1.75}
-                  />
-                </button>
+                <ShareActionButton
+                  onClick={() =>
+                    handleShare(getShareProductUrl(dataProduct?.idProduct!))
+                  }
+                />
               </div>
               <div className="dp-price-block">
                 <span className="dp-price">

@@ -43,7 +43,8 @@ describe("Autenticación", () => {
       cy.get('input[name="email"]').type("newuser@test.com");
       cy.get('input[name="password"]').type("Password1!");
       cy.get('input[name="confirmPassword"]').type("Password2!");
-      cy.get("form").submit();
+      // Hay más de un <form> en la página (navbar login + registro).
+      cy.get('[data-cy="register-submit"]').closest("form").submit();
       // Sin mock: puede mostrar modal de error; no debe crashear
       cy.get("body").should("exist");
     });
@@ -72,14 +73,12 @@ describe("Autenticación", () => {
 
   describe("Sesión autenticada (mock)", () => {
     it("muestra Mi cuenta con sesión inyectada", () => {
-      cy.setAuthSession();
-      cy.visit("/principal");
+      cy.visitAuthenticated("/principal");
       cy.get('[data-cy="nav-account-toggle"]').should("contain.text", "Mi cuenta");
     });
 
     it("permite acceder a /cambiar-contrasena con sesión mock", () => {
-      cy.setAuthSession();
-      cy.visit("/cambiar-contrasena");
+      cy.visitAuthenticated("/cambiar-contrasena");
       cy.url().should("include", "/cambiar-contrasena");
     });
   });

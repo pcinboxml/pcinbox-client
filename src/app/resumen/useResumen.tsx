@@ -22,11 +22,20 @@ const useResumen = () => {
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", {
     noSsr: true,
   });
+  const isMobileCheckout = useMediaQuery("(max-width: 767px)", {
+    noSsr: true,
+  });
 
   const { requestGet, totalPrice, productsToShow } = useService();
   const { fetchSummary, summary, buildPaymentPayload } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
-  const { refresh: refreshDeliveryState } = useDeliveryReconfiguration();
+  const {
+    refresh: refreshDeliveryState,
+    goToDeliveryOptions,
+    warningMessage,
+    unconfiguredKeys,
+    invalidShippingKeys,
+  } = useDeliveryReconfiguration();
 
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
@@ -44,8 +53,12 @@ const useResumen = () => {
   useEffect(() => {
     if (!productsKey || !productsToShow?.length) return;
     void (async () => {
-      await refreshDeliveryState();
-      await fetchSummary(productsToShow);
+      try {
+        await refreshDeliveryState();
+        await fetchSummary(productsToShow);
+      } catch {
+        // fetchSummary ya traga errores de API; evitar unhandled rejection.
+      }
     })();
     // Solo recargar cuando cambian los productos del checkout (productsKey).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,16 +94,21 @@ const useResumen = () => {
       const deliveryState = await refreshDeliveryState();
       if (deliveryState.needsWarning) {
         setLoadingCreateOrder(false);
-        setDataModal({
-          isOpen: true,
-          type: "info",
+        const { openDeliveryReconfigModal } = await import(
+          "../utils/deliveryReconfigModal"
+        );
+        openDeliveryReconfigModal({
+          setDataModal,
           title: "Revisa la entrega",
           message:
             deliveryState.shippingWarningMessage ??
+            warningMessage ??
             "Debes actualizar la opción de entrega antes de pagar.",
-          showActions: true,
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          pendingGroupKeys: [
+            ...(deliveryState.unconfiguredKeys ?? unconfiguredKeys),
+            ...(deliveryState.invalidShippingKeys ?? invalidShippingKeys),
+          ],
+          onGoToDeliveryOptions: goToDeliveryOptions,
         });
         return;
       }
@@ -261,6 +279,7 @@ const useResumen = () => {
     costoTotalEnvio,
     costoEnvio,
     costoSeguro,
+    isMobileCheckout,
     handleCreateOrder,
     handleSelectedFactura,
   };

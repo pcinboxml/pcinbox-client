@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
@@ -34,6 +34,14 @@ import {
   computeShippingMethodAdjustments,
   findInvalidShippingSelections,
 } from "../utils/checkoutShippingEligibility";
+import {
+  buildAutoDigitalShippingSelections,
+  isConfiguredShippingMethod,
+} from "../utils/deliveryReconfig.utils";
+import {
+  collectPendingDeliveryKeys,
+  writeDeliveryReconfigFocusKeys,
+} from "../utils/deliveryReconfigFocus";
 
 export function extractConfiguredDeliveryKeys(
   draft: CheckoutDraft | null,
@@ -43,7 +51,7 @@ export function extractConfiguredDeliveryKeys(
 
   if (draft?.deliveryGroups) {
     for (const [key, selection] of Object.entries(draft.deliveryGroups)) {
-      if (selection?.shipping_method) {
+      if (isConfiguredShippingMethod(selection?.shipping_method)) {
         keys.add(key);
       }
     }
@@ -51,7 +59,7 @@ export function extractConfiguredDeliveryKeys(
 
   if (uiSession.optionEnvio) {
     for (const [key, method] of Object.entries(uiSession.optionEnvio)) {
-      if (method) {
+      if (isConfiguredShippingMethod(method)) {
         keys.add(key);
       }
     }
@@ -77,15 +85,15 @@ function buildShippingSelections(
 
   if (draft?.deliveryGroups) {
     for (const [key, selection] of Object.entries(draft.deliveryGroups)) {
-      if (selection?.shipping_method) {
-        selections[key] = selection.shipping_method;
+      if (isConfiguredShippingMethod(selection?.shipping_method)) {
+        selections[key] = String(selection.shipping_method);
       }
     }
   }
 
   if (uiSession.optionEnvio) {
     for (const [key, method] of Object.entries(uiSession.optionEnvio)) {
-      if (method) {
+      if (isConfiguredShippingMethod(method)) {
         selections[key] = method;
       }
     }
@@ -103,6 +111,25 @@ function findInvalidShippingForProducts(
   return findInvalidShippingSelections(products, selections);
 }
 
+function sameReconfigState(
+  a: DeliveryReconfigState,
+  b: DeliveryReconfigState,
+): boolean {
+  return (
+    a.needsWarning === b.needsWarning &&
+    a.isPastDeliveryStep === b.isPastDeliveryStep &&
+    a.checkoutStep === b.checkoutStep &&
+    a.shippingWarningMessage === b.shippingWarningMessage &&
+    a.unconfiguredKeys.join("|") === b.unconfiguredKeys.join("|") &&
+    a.invalidShippingKeys.join("|") === b.invalidShippingKeys.join("|")
+  );
+}
+
+/**
+ * Detecta si hay bloques nuevos (proveedor + sucursal) sin opción de entrega.
+ * Aplica a CUALQUIER producto (PCInBOX, TechSmart, Dicotech, etc.).
+ * Las licencias digitales ya vienen autoconfiguradas antes de evaluar.
+ */
 export function evaluateDeliveryReconfigState(
   products: ProductI[] | null | undefined,
   options: {
@@ -134,26 +161,38 @@ export function evaluateDeliveryReconfigState(
 
   const uiSession = options.uiSession ?? readCheckoutUiSession();
   const configured = extractConfiguredDeliveryKeys(options.draft, uiSession);
+  const snapshot = readCheckoutSnapshot();
+  const snapshotGroupKeys = snapshotToConfiguredGroupKeys(snapshot);
+
   const invalidShipping = findInvalidShippingForProducts(
     products,
     options.draft,
     uiSession,
   );
 
+  // Métodos inválidos (ej. Estafeta que ya no aplica) → pedir reconfiguración.
   if (invalidShipping.length > 0) {
     return {
       needsWarning: true,
       unconfiguredKeys: [],
       invalidShippingKeys: invalidShipping.map((item) => item.groupKey),
-      shippingWarningMessage: buildInvalidShippingWarningMessage(invalidShipping),
+      shippingWarningMessage:
+        buildInvalidShippingWarningMessage(invalidShipping),
       checkoutStep,
       isPastDeliveryStep,
     };
   }
 
-  // Ya pasó por opciones-entrega: solo importan grupos sin configurar (otro proveedor/sucursal)
-  if (isAtOrPastDelivery && configured.size > 0) {
-    const unconfigured = getUnconfiguredDeliveryGroupKeys(products, configured);
+  // Baseline: métodos ya elegidos; si se perdieron, grupos del snapshot previo.
+  const baselineConfigured =
+    configured.size > 0 ? configured : snapshotGroupKeys;
+
+  // Desde opciones-entrega en adelante: cualquier bloque nuevo sin método.
+  if (isAtOrPastDelivery && baselineConfigured.size > 0) {
+    const unconfigured = getUnconfiguredDeliveryGroupKeys(
+      products,
+      baselineConfigured,
+    );
     return {
       needsWarning: unconfigured.length > 0,
       unconfiguredKeys: unconfigured,
@@ -164,8 +203,7 @@ export function evaluateDeliveryReconfigState(
     };
   }
 
-  // Antes de completar entrega: comparar contra snapshot del carrito en confirma
-  const snapshot = readCheckoutSnapshot();
+  // En confirma (u otros): si el carrito cambió y aparecen grupos nuevos.
   if (
     snapshot.length > 0 &&
     hasCartLinesChanged(snapshot, products) &&
@@ -173,7 +211,7 @@ export function evaluateDeliveryReconfigState(
   ) {
     const unconfigured = getUnconfiguredDeliveryGroupKeys(
       products,
-      snapshotToConfiguredGroupKeys(snapshot),
+      baselineConfigured.size > 0 ? baselineConfigured : snapshotGroupKeys,
     );
     return {
       needsWarning: unconfigured.length > 0,
@@ -199,7 +237,7 @@ export default function useDeliveryReconfiguration() {
       productsToShow
         ?.map(
           (p) =>
-            `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.price ?? ""}`,
+            `${p.idProduct}:${p.quantity}:${p.storeId ?? ""}:${p.providerId ?? ""}`,
         )
         .join("|") ?? "",
     [productsToShow],
@@ -214,102 +252,196 @@ export default function useDeliveryReconfiguration() {
     isPastDeliveryStep: false,
   });
 
+  const productsToShowRef = useRef(productsToShow);
+  const getDraftRef = useRef(getDraft);
+  const saveDraftRef = useRef(saveDraft);
+  const checkoutModeRef = useRef(checkoutMode);
+  const hasTokenRef = useRef(hasToken);
+  const stateRef = useRef(state);
+  const refreshInFlightRef = useRef(false);
+
+  productsToShowRef.current = productsToShow;
+  getDraftRef.current = getDraft;
+  saveDraftRef.current = saveDraft;
+  checkoutModeRef.current = checkoutMode;
+  hasTokenRef.current = hasToken;
+  stateRef.current = state;
+
   const refresh = useCallback(async () => {
-    let draft: CheckoutDraft | null = null;
-
-    if (hasToken) {
-      try {
-        draft = await getDraft();
-      } catch {
-        draft = null;
-      }
+    if (refreshInFlightRef.current) {
+      return stateRef.current;
     }
+    refreshInFlightRef.current = true;
 
-    let uiSession = readCheckoutUiSession();
+    try {
+      const products = productsToShowRef.current;
+      let draft: CheckoutDraft | null = null;
 
-    if (productsToShow?.length) {
-      const currentSelections =
-        uiSession.optionEnvio ??
-        buildShippingSelections(draft, uiSession);
-      const adjustment = computeShippingMethodAdjustments(
-        productsToShow,
-        currentSelections,
+      if (hasTokenRef.current) {
+        try {
+          draft = await getDraftRef.current();
+        } catch {
+          draft = null;
+        }
+      }
+
+      let uiSession = readCheckoutUiSession();
+      let selections = buildShippingSelections(draft, uiSession);
+
+      // 1) Licencias digitales nuevas → método digital automático.
+      const digitalAuto = buildAutoDigitalShippingSelections(
+        products,
+        selections,
       );
+      if (digitalAuto.changed) {
+        selections = digitalAuto.nextSelections;
+        writeCheckoutUiSession({ optionEnvio: selections });
+        uiSession = { ...uiSession, optionEnvio: selections };
 
-      if (adjustment.changed) {
-        writeCheckoutUiSession({ optionEnvio: adjustment.nextSelections });
-        uiSession = readCheckoutUiSession();
+        // Persistir siempre (aunque no hubiera draft previo): el summary del
+        // servidor solo mira deliveryGroups del borrador.
+        const deliveryGroups = { ...(draft?.deliveryGroups || {}) };
+        for (const key of digitalAuto.autoKeys) {
+          deliveryGroups[key] = {
+            ...(deliveryGroups[key] || {}),
+            shipping_method: selections[key],
+            idAddress: deliveryGroups[key]?.idAddress ?? null,
+            wantsInsurance: deliveryGroups[key]?.wantsInsurance ?? null,
+          };
+        }
+        try {
+          const saved = await saveDraftRef.current({ deliveryGroups });
+          draft = {
+            ...(draft || {}),
+            ...(saved || {}),
+            deliveryGroups: saved?.deliveryGroups ?? deliveryGroups,
+          };
+        } catch {
+          draft = { ...(draft || {}), deliveryGroups };
+        }
+      }
 
-        if (draft?.deliveryGroups) {
-          const deliveryGroups = { ...draft.deliveryGroups };
+      // 2) Ajuste de carriers inválidos (Estafeta → PE, etc.).
+      if (products?.length) {
+        const adjustment = computeShippingMethodAdjustments(
+          products,
+          selections,
+        );
 
-          for (const [key, method] of Object.entries(adjustment.nextSelections)) {
-            if (!deliveryGroups[key] || !method) {
-              continue;
+        if (adjustment.changed) {
+          writeCheckoutUiSession({ optionEnvio: adjustment.nextSelections });
+          uiSession = readCheckoutUiSession();
+          selections = adjustment.nextSelections;
+
+          if (draft?.deliveryGroups) {
+            const deliveryGroups = { ...draft.deliveryGroups };
+
+            for (const [key, method] of Object.entries(
+              adjustment.nextSelections,
+            )) {
+              if (!deliveryGroups[key] || !method) continue;
+              deliveryGroups[key] = {
+                ...deliveryGroups[key],
+                shipping_method: method,
+              };
             }
-            deliveryGroups[key] = {
-              ...deliveryGroups[key],
-              shipping_method: method,
-            };
-          }
 
-          for (const key of adjustment.clearedKeys) {
-            if (!deliveryGroups[key]) {
-              continue;
+            for (const key of adjustment.clearedKeys) {
+              if (!deliveryGroups[key]) continue;
+              deliveryGroups[key] = {
+                ...deliveryGroups[key],
+                shipping_method: "",
+              };
             }
-            deliveryGroups[key] = {
-              ...deliveryGroups[key],
-              shipping_method: "",
-            };
-          }
 
-          try {
-            const saved = await saveDraft({ deliveryGroups });
-            if (saved) {
-              draft = { ...draft, deliveryGroups: saved.deliveryGroups ?? deliveryGroups };
+            try {
+              const saved = await saveDraftRef.current({ deliveryGroups });
+              if (saved) {
+                draft = {
+                  ...draft,
+                  deliveryGroups: saved.deliveryGroups ?? deliveryGroups,
+                };
+              }
+            } catch {
+              // La UI seguirá mostrando advertencia si aplica.
             }
-          } catch {
-            // si falla el borrador, la UI seguirá mostrando advertencia
           }
         }
       }
+
+      const step =
+        getCheckoutStep() ??
+        (typeof draft?.checkoutStep === "number"
+          ? (draft.checkoutStep as CheckoutStep)
+          : null);
+
+      const next = evaluateDeliveryReconfigState(products, {
+        draft,
+        checkoutStep: step,
+        checkoutMode: checkoutModeRef.current,
+        uiSession,
+      });
+
+      // Snapshot al día solo si ya no hay pendientes (evita “olvidar” grupos nuevos).
+      if (!next.needsWarning && products?.length) {
+        writeCheckoutSnapshot(toCheckoutSnapshot(products));
+      }
+
+      setState((prev) => (sameReconfigState(prev, next) ? prev : next));
+      return next;
+    } catch {
+      const fallback: DeliveryReconfigState = {
+        needsWarning: false,
+        unconfiguredKeys: [],
+        invalidShippingKeys: [],
+        shippingWarningMessage: null,
+        checkoutStep:
+          getCheckoutStep() ?? CheckoutStep.CONFIRMAR_PRODUCTOS,
+        isPastDeliveryStep: false,
+      };
+      setState((prev) => (sameReconfigState(prev, fallback) ? prev : fallback));
+      return fallback;
+    } finally {
+      refreshInFlightRef.current = false;
     }
-
-    const step =
-      getCheckoutStep() ??
-      (typeof draft?.checkoutStep === "number"
-        ? (draft.checkoutStep as CheckoutStep)
-        : null);
-
-    const next = evaluateDeliveryReconfigState(productsToShow, {
-      draft,
-      checkoutStep: step,
-      checkoutMode,
-      uiSession,
-    });
-
-    if (!next.needsWarning && productsToShow?.length) {
-      writeCheckoutSnapshot(toCheckoutSnapshot(productsToShow));
-    }
-
-    setState(next);
-    return next;
-  }, [checkoutMode, getDraft, hasToken, productsKey, productsToShow, saveDraft]);
+  }, [productsKey]);
 
   useEffect(() => {
     void refresh();
-  }, [refresh, productsKey]);
+  }, [refresh, productsKey, checkoutMode, hasToken]);
 
-  const goToDeliveryOptions = useCallback(() => {
-    setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
-    onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
-  }, [onRouterLink]);
+  const goToDeliveryOptions = useCallback(
+    (pendingKeys?: string[]) => {
+      try {
+        const keys =
+          pendingKeys && pendingKeys.length > 0
+            ? pendingKeys
+            : collectPendingDeliveryKeys(stateRef.current);
+
+        writeDeliveryReconfigFocusKeys(keys);
+        setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
+
+        if (hasTokenRef.current) {
+          void saveDraftRef
+            .current({ checkoutStep: CheckoutStep.OPCIONES_ENTREGA })
+            .catch(() => {
+              // La navegación local sigue siendo la fuente de verdad.
+            });
+        }
+
+        onRouterLink(checkoutRoutes[CheckoutStep.OPCIONES_ENTREGA]);
+      } catch {
+        // no-op
+      }
+    },
+    [onRouterLink],
+  );
 
   const warningMessage =
     state.shippingWarningMessage ??
     (state.isPastDeliveryStep
-      ? "Agregaste productos de otro proveedor o sucursal sin opción de entrega configurada. Debes configurar la entrega antes de continuar."
-      : "Tu carrito incluye productos de otro proveedor o sucursal. Configura la opción de entrega antes de continuar.");
+      ? "Agregaste productos de otro proveedor o sucursal sin opción de entrega. Configura la entrega de esos productos antes de continuar."
+      : "Tu carrito incluye productos de otro proveedor o sucursal. Configura la opción de entrega de cada bloque antes de continuar.");
 
   return {
     ...state,

@@ -1,8 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
+import {
+  buildPathWithSearchParams,
+  withPageParam,
+} from "../utils/urlQuery";
+import { requestAppScrollTop } from "../utils/scrollUtils";
 import { HistoryComprasI } from "../interfaces/compras/historyCompras.interface";
 import CancelledCompra from "../components/cancelledCompra/CancelledCompra";
 import { Clock } from "lucide-react";
@@ -72,6 +78,8 @@ export function canCancelOrder(historyCompra: HistoryComprasI): boolean {
 }
 
 const useHistorialDeCompras = () => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [dataFilter, setDataFilter] =
     useState<HistoryFilterState>(DEFAULT_HISTORY_FILTERS);
   const [searchInput, setSearchInput] = useState("");
@@ -93,6 +101,19 @@ const useHistorialDeCompras = () => {
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const filtersRef = useRef(dataFilter);
   filtersRef.current = dataFilter;
+
+  const syncHistoryPageToUrl = useCallback(
+    (targetPage: number) => {
+      const params = withPageParam(
+        typeof window !== "undefined" ? window.location.search : "",
+        targetPage,
+      );
+      router.replace(buildPathWithSearchParams(pathname, params), {
+        scroll: false,
+      });
+    },
+    [pathname, router],
+  );
 
   const fetchHistory = useCallback(
     async (
@@ -132,7 +153,9 @@ const useHistorialDeCompras = () => {
           const safeList = Array.isArray(list) ? list : [];
 
           setDataHistoryCompras(safeList);
-          setPage(pagination?.page ?? targetPage);
+          const nextPage = pagination?.page ?? targetPage;
+          setPage(nextPage);
+          syncHistoryPageToUrl(nextPage);
           setTotalPages(pagination?.totalPages ?? 0);
           setTotalItems(pagination?.total ?? safeList.length);
         } else {
@@ -155,21 +178,28 @@ const useHistorialDeCompras = () => {
         setIsSearching(false);
       }
     },
-    [requestPost],
+    [requestPost, syncHistoryPageToUrl],
   );
 
   const initDataHistory = useCallback(() => {
-    void fetchHistory(1, filtersRef.current, { initial: true });
+    const pageParam =
+      typeof window !== "undefined"
+        ? Number(new URLSearchParams(window.location.search).get("page"))
+        : 1;
+    const startPage =
+      Number.isFinite(pageParam) && pageParam > 1 ? pageParam : 1;
+    void fetchHistory(startPage, filtersRef.current, { initial: true });
   }, [fetchHistory]);
 
   const applyFilters = useCallback(
     (nextFilters: HistoryFilterState, targetPage = 1) => {
       setDataFilter(nextFilters);
       setPage(targetPage);
+      syncHistoryPageToUrl(targetPage);
       void fetchHistory(targetPage, nextFilters);
-      import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
+      requestAppScrollTop(0, { reason: "filter" });
     },
-    [fetchHistory],
+    [fetchHistory, syncHistoryPageToUrl],
   );
 
   const updateFilter = (patch: Partial<Omit<HistoryFilterState, "searchProduct">>) => {
@@ -191,8 +221,9 @@ const useHistorialDeCompras = () => {
       filtersRef.current = nextFilters;
       setDataFilter(nextFilters);
       setPage(1);
+      syncHistoryPageToUrl(1);
       void fetchHistory(1, nextFilters);
-      import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
+      requestAppScrollTop(0, { reason: "filter" });
     }, SEARCH_DEBOUNCE_MS);
   };
 
@@ -217,8 +248,9 @@ const useHistorialDeCompras = () => {
     value: number,
   ) => {
     setPage(value);
+    syncHistoryPageToUrl(value);
+    // Scroll lo maneja useScrollRestoration (clave incluye `page`).
     void fetchHistory(value, filtersRef.current);
-    import("../utils/scrollUtils").then(mod => mod.scrollToTopRobust(0));
   };
 
   const hasActiveFilters =

@@ -17,6 +17,7 @@ import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import style from "./confirma-productos.module.css";
 import { useEffect, useMemo } from "react";
 import { useTheContext } from "../services/globalContext";
+import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import {
   getCheckoutStep,
   readCheckoutSnapshot,
@@ -30,25 +31,41 @@ import {
 import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
 import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
+import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import ConfirmaProductCards from "./ConfirmaProductCards";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
   const { formatCurrency, onRouterLink, productsToShow } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft } = useCheckoutDraft();
+  const { bottomSentinelRef, stickyActionsClassName } =
+    useStickyCheckoutActions();
 
   const {
     columns,
     rowsConfirmProducts,
+    setRowsConfirmProducts,
     loadingClearCar,
     loadingCotizacion,
+    loadingRemoveProduct,
     isBuyNowFlow,
+    isMobileCheckout,
     handleGenerateCotizacion,
     handleShowModalVaciarCarrito,
+    handleRemoveProduct,
+    updateBuyNowStore,
+    refreshCartFromServer,
+    requestPost,
   } = useConfirmaProductos();
 
-  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const {
+    needsWarning,
+    unconfiguredKeys,
+    invalidShippingKeys,
+    warningMessage,
+  } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
 
   useCheckoutGuard(CheckoutStep.CONFIRMAR_PRODUCTOS);
@@ -118,42 +135,29 @@ const ConfirmaProducts = () => {
       onRouterLink("/opciones-entrega");
     };
 
+    const pendingGroupKeys = Array.from(
+      new Set([...unconfiguredKeys, ...invalidShippingKeys].map(String)),
+    );
+
     if (needsWarning) {
-      setDataModal({
-        isOpen: true,
-        type: "info",
+      openDeliveryReconfigModal({
+        setDataModal,
         title: "Configura tu entrega",
-        message:
-          "Tu carrito incluye productos de otro proveedor o sucursal. Debes configurar la opción de entrega antes de continuar.",
-        showActions: true,
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          goToDelivery();
-        },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
+        message: warningMessage,
+        pendingGroupKeys,
+        onGoToDeliveryOptions: goToDelivery,
       });
       return;
     }
 
-
-
     if (needsDeliveryWarning && cartChanged) {
-      setDataModal({
-        isOpen: true,
-        type: "info",
+      openDeliveryReconfigModal({
+        setDataModal,
         title: "Configura tu entrega",
         message:
           "Tu carrito incluye productos de otra sucursal o proveedor. Debes configurar la opción de entrega antes de continuar.",
-        showActions: true,
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-          goToDelivery();
-        },
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
+        pendingGroupKeys,
+        onGoToDeliveryOptions: goToDelivery,
       });
       return;
     }
@@ -202,10 +206,25 @@ const ConfirmaProducts = () => {
             </div>
 
             <div className="content-tabla-confirma-productos">
-              <Table
-                rowsDataGrid={rowsConfirmProducts}
-                columnsDataGrid={columns}
-              />
+              {isMobileCheckout ? (
+                <ConfirmaProductCards
+                  rows={rowsConfirmProducts}
+                  productsToShow={productsToShow}
+                  formatCurrency={formatCurrency}
+                  loadingRemoveProduct={loadingRemoveProduct}
+                  handleRemoveProduct={handleRemoveProduct}
+                  setRowsConfirmProducts={setRowsConfirmProducts}
+                  isBuyNowFlow={isBuyNowFlow}
+                  updateBuyNowStore={updateBuyNowStore}
+                  refreshCartFromServer={refreshCartFromServer}
+                  requestPost={requestPost}
+                />
+              ) : (
+                <Table
+                  rowsDataGrid={rowsConfirmProducts}
+                  columnsDataGrid={columns}
+                />
+              )}
             </div>
 
             {/* SUBTOTAL */}
@@ -233,10 +252,10 @@ const ConfirmaProducts = () => {
 
             {/* BOTONES */}
             <div
-              className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4 ${style.containerButtonsActions}`}
+              className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
-                className="border py-2 px-3 rounded w-full sm:w-auto text-center"
+                className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar}
                 data-cy="checkout-empty-cart"
@@ -253,12 +272,17 @@ const ConfirmaProducts = () => {
               <button
                 disabled={loadingCotizacion}
                 onClick={() => handleGenerateCotizacion(productsToShow)}
-                className="bg-[#666666] py-2 px-4 text-white rounded w-full sm:w-auto text-center"
+                className="relative w-full rounded bg-[#666666] px-4 py-2 text-center text-white sm:w-auto"
+                data-cy="checkout-generate-quote"
+                aria-busy={loadingCotizacion}
               >
-                {loadingCotizacion ? (
-                  <MdAutorenew className="m-auto animate-spin" />
-                ) : (
-                  "Generar cotización"
+                <span className={loadingCotizacion ? "invisible" : ""}>
+                  Generar cotización
+                </span>
+                {loadingCotizacion && (
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <MdAutorenew className="animate-spin" aria-hidden="true" />
+                  </span>
                 )}
               </button>
 
@@ -271,6 +295,10 @@ const ConfirmaProducts = () => {
                 Siguiente paso
               </button>
             </div>
+            <div
+              ref={bottomSentinelRef}
+              style={{ height: "1px", width: "100%" }}
+            />
           </div>
         </>
       ) : (

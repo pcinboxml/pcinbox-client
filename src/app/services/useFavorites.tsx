@@ -14,6 +14,7 @@ const useFavorites = () => {
     setDataNotification,
     setDataCart,
     setTotalFavorites,
+    setDataModal,
   } = useTheContext();
   const { requestPost, requestGet } = useService();
   const { addToCart } = useAddToCart();
@@ -28,39 +29,65 @@ const useFavorites = () => {
   const [loadingAddId, setLoadingAddId] = useState<string | null>(null);
   const [loadingRemoveId, setLoadingRemoveId] = useState<string | null>(null);
 
-  const handleGetDataFavorites = async () => {
+  const closeModal = () =>
+    setDataModal((prev) => ({
+      ...prev,
+      isOpen: false,
+    }));
+
+  const handleGetDataFavorites = async (query?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    sort?: string;
+  }) => {
     try {
-      const resp = await requestGet("/favorites/getFavoritesUser");
+      const params = new URLSearchParams();
+      params.set("page", String(query?.page ?? 1));
+      params.set("limit", String(query?.limit ?? 20));
+      const search = query?.search?.trim();
+      if (search) params.set("search", search);
+      if (query?.sort && query.sort !== "date") {
+        params.set("sort", query.sort);
+      }
+
+      const resp = await requestGet(
+        `/favorites/getFavoritesUser?${params.toString()}`,
+      );
 
       if (resp.status == 200) {
         const data = await resp.data;
-        setDataFavorites(data.data.data);
+        setDataFavorites((data.data.data ?? []).slice(0, 3));
+        return data.data as {
+          data: FavoritesI[];
+          totalPages: number;
+          totalItems: number;
+        };
       }
     } catch (error) {
       setDataFavorites([]);
     }
+    return null;
   };
 
   const handleAddFavorites = async (favorite: ProductI) => {
     try {
       const existInFavorites = dataFavorites.some(
-        (item: FavoritesI) => Number(item.productId) === Number(favorite.idProduct)
+        (item: FavoritesI) =>
+          Number(item.productId) === Number(favorite.idProduct),
       );
 
       if (existInFavorites) {
-        /*
-        setDataNotification({
-          open: true,
-
-          handleClose: () =>
-            setDataNotification((prevNoti) => ({
-              ...prevNoti,
-              open: false,
-            })),
-          message: "Este producto ya está en tus favoritos",
-          type: "warning",
+        const productName = favorite.name?.trim() || "Este producto";
+        setDataModal({
+          title: "Ya está en favoritos",
+          isOpen: true,
+          message: `${productName} ya se encuentra en tu lista de favoritos.`,
+          type: "info",
+          showActions: true,
+          onClose: closeModal,
+          onConfirm: closeModal,
         });
-        */
         return;
       }
 
@@ -77,22 +104,26 @@ const useFavorites = () => {
 
       if (resp.status == 200) {
         const data = await resp.data;
+        const payload = data?.data ?? {};
 
-        setDataFavorites(data.data.data);
-        setTotalFavorites((prev) => prev + 1);
+        if (payload.favorite) {
+          setDataFavorites((prev) => {
+            const without = (prev ?? []).filter(
+              (item) =>
+                Number(item.productId) !== Number(favorite.idProduct),
+            );
+            return [payload.favorite, ...without].slice(0, 3);
+          });
+        } else if (Array.isArray(payload.data)) {
+          setDataFavorites(payload.data.slice(0, 3));
+        }
 
-        /*
-        setDataNotification({
-          open: true,
-          handleClose: () =>
-            setDataNotification((prevNoti) => ({
-              ...prevNoti,
-              open: false,
-            })),
-          message: "Producto agregado a favoritos correctamente",
-          type: "success",
-        });
-        */
+        const total = Number(payload.totalFavorites);
+        if (!Number.isNaN(total)) {
+          setTotalFavorites(total);
+        } else {
+          setTotalFavorites((prev) => prev + 1);
+        }
       }
     } catch (error) {
       setLoadingFavorite(false);
@@ -199,9 +230,28 @@ const useFavorites = () => {
 
       if (resp.status == 200) {
         const data = await resp.data;
-        setDataFavorites(data.data.data);
+        const payload = data?.data ?? {};
+        const removedId = Number(
+          payload.productId ?? favorite?.productId,
+        );
+
+        if (Array.isArray(payload.data)) {
+          setDataFavorites(payload.data);
+        } else {
+          setDataFavorites((prev) =>
+            (prev ?? []).filter(
+              (item) => Number(item.productId) !== removedId,
+            ),
+          );
+        }
+
+        const total = Number(payload.totalFavorites);
+        if (!Number.isNaN(total)) {
+          setTotalFavorites(total);
+        } else {
+          setTotalFavorites((prev) => Math.max(0, prev - 1));
+        }
         setLoadingRemoveFavorite(false);
-        setTotalFavorites((prev) => prev - 1);
         /*
         setDataNotification({
           open: true,

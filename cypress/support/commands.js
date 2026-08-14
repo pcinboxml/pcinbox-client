@@ -22,21 +22,55 @@ const sel = {
   },
 };
 
-/**
- * Inyecta sesión JWT en localStorage (útil cuando hay backend de prueba).
- */
-Cypress.Commands.add("setAuthSession", (session = {}) => {
+/** JWT no firmado con exp futuro (la UI solo valida payload/exp). */
+const buildMockJwt = ({ email, idUser }) => {
+  const toBase64Url = (value) =>
+    btoa(unescape(encodeURIComponent(JSON.stringify(value))))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+
+  const header = toBase64Url({ alg: "none", typ: "JWT" });
+  const payload = toBase64Url({
+    email,
+    idUser: String(idUser),
+    rol: "user",
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 60 * 60,
+  });
+  return `${header}.${payload}.cypress`;
+};
+
+const buildAuthSession = (session = {}) => {
   const {
-    token = "cypress-mock-token",
+    token,
     idUser = "1",
     email = "e2e@test.pcinbox.com",
     name = "E2E",
     lastname = "Tester",
     authGoogle = false,
   } = session;
+  return {
+    token: session.token || buildMockJwt({ email, idUser }),
+    idUser: String(idUser),
+    email,
+    name,
+    lastname,
+    authGoogle: authGoogle ? "true" : "false",
+  };
+};
 
   cy.window().then((win) => {
-    win.localStorage.setItem("token", token);
+    const resolvedToken =
+      token ||
+      `header.${win.btoa(
+        JSON.stringify({
+          idUser,
+          email,
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      )}.signature`;
+    win.localStorage.setItem("token", resolvedToken);
     win.localStorage.setItem("idUser", String(idUser));
     win.localStorage.setItem("email", email);
     win.localStorage.setItem("name", name);
@@ -95,9 +129,14 @@ Cypress.Commands.add("loginViaApi", () => {
   });
 });
 
-Cypress.Commands.add("visitAuthenticated", (path) => {
-  cy.setAuthSession();
-  cy.visit(path);
+Cypress.Commands.add("visitAuthenticated", (path, session = {}) => {
+  const data = buildAuthSession(session);
+  Cypress.env("pendingAuthSession", data);
+  cy.visit(path, {
+    onBeforeLoad(win) {
+      applyAuthSession(win, data);
+    },
+  });
 });
 
 Cypress.Commands.add("stubCatalogApis", () => {

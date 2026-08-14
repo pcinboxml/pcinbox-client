@@ -12,18 +12,9 @@ const PaginationComponent = ({
   onChange: (event: React.ChangeEvent<unknown>, value: number) => void;
 }) => {
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
+    // El scroll lo decide cada page (ancla / titleRef / filtro).
+    // No forzar top aquí: pisaba la restauración global y otros scrolls.
     onChange(event, value);
-
-    // Scroll al inicio asegurando un pequeo retraso para el DOM
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      document.documentElement?.scrollTo({ top: 0, behavior: "smooth" });
-      document.body?.scrollTo({ top: 0, behavior: "smooth" });
-      const mainContent = document.querySelector('main');
-      if (mainContent) {
-        mainContent.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 150);
   };
 
   return (

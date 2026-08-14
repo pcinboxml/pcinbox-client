@@ -18,6 +18,10 @@
   min-width: 0;
 }
 
+.mainGridNoSidebar {
+  grid-template-columns: 1fr;
+}
+
 .filterToggle {
   display: flex;
   align-items: center;
@@ -36,10 +40,12 @@
 .sidebar {
   display: none;
   width: 100%;
-  border: 1px solid #e0e0e0;
-  padding: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 18px 16px;
   box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: 12px;
+  min-width: 0;
+  background: #fff;
 }
 
 .sidebarOpen {
@@ -51,38 +57,133 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 6px 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
   margin-left: auto;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   background-color: #bb3d4b;
   color: #fff;
-  font-weight: bold;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+  box-shadow: none;
+}
+
+.resetFilterBtn:hover {
+  background-color: #992230;
 }
 
 .sidebarTitle {
   display: block;
   text-align: left;
   color: #bb3d4b;
-  font-weight: bold;
-  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  letter-spacing: 0.01em;
 }
 
 .marcaList {
   list-style: none;
-  padding: 0;
+  padding: 0 2px 4px 0;
   margin: 0;
+  min-width: 0;
+  max-height: min(360px, calc(100vh - 280px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+.marcaList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.marcaList::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.75);
+  border-radius: 999px;
+}
+
+.marcaList::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.5);
+  border-radius: 999px;
+}
+
+.marcaList li {
+  min-width: 0;
+}
+
+.marcaList li + li {
+  margin-top: 2px;
 }
 
 .marcaLabel {
   display: flex;
   align-items: center;
+  width: 100%;
+  box-sizing: border-box;
   cursor: pointer;
-  padding: 4px 8px;
-  gap: 4px;
+  padding: 8px 6px;
+  gap: 10px;
+  min-width: 0;
+  line-height: 1.35;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.marcaLabel:hover {
+  background-color: #f9fafb;
+}
+
+.marcaLabel input[type="radio"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #bb3d4b;
+  cursor: pointer;
+}
+
+.marcaName {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  user-select: none;
+  overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.marcaCount {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+  text-align: right;
+}
+
+.marcaLabelDisabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.marcaLabelDisabled:hover {
+  background-color: transparent;
 }
 
 .mainContent {
@@ -327,6 +428,15 @@
   margin-top: 16px;
 }
 
+/* Cards de software en cuadrícula: llenan la celda (lado a lado). */
+.softwareSquareGrid :global(.mi-card) {
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 100%;
+}
+
 .productSquareCard {
   background-color: var(--card);
   color: var(--card-foreground);
@@ -375,6 +485,7 @@
   overflow: hidden;
   border-radius: 6px;
   background: transparent;
+  touch-action: pan-y;
 }
 
 .squareCarouselWrapper>* {
@@ -571,34 +682,112 @@
 .viewModeToggle {
   display: inline-flex;
   align-items: center;
-  background-color: #e5e7eb;
-  border-radius: 9999px;
+  justify-content: center;
+  width: auto;
+  max-width: max-content;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
   padding: 3px;
   gap: 2px;
-  height: 38px;
+  height: auto;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 :global(.dark) .viewModeToggle {
   background-color: #374151;
+  border-color: #4b5563;
 }
 
 .toggleBtn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 30px;
+  height: 28px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: #6b7280;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.toggleBtn:hover:not(.toggleBtnActive) {
+  color: #374151;
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .toggleBtnActive {
   background-color: #bb3d4b;
   color: #fff !important;
+  box-shadow: 0 1px 4px rgba(187, 61, 75, 0.35);
+}
+
+.viewModeSidebarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 2px 0 4px;
+}
+
+.viewModeSidebarLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.01em;
+}
+
+.sidebarMobileHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebarMobileTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.sidebarMobileCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 999px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.sidebarMobileCloseBtn:hover {
+  background: #fff5f6;
+  color: #bb3d4b;
+  border-color: rgba(187, 61, 75, 0.3);
+}
+
+.sidebarMobileCloseBtn:active {
+  transform: scale(0.94);
 }
 
 /* ─── Stock dots ───────────────────────────────────────────── */
@@ -733,14 +922,28 @@
   .sidebar {
     display: block;
     position: sticky;
-    top: 180px;
+    top: 170px;
     align-self: start;
-    max-height: calc(100vh - 150px);
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
+    padding-right: 4px;
+    padding-bottom: 8px;
+  }
+
+  .marcaList {
+    max-height: min(480px, calc(100vh - 300px));
   }
 
   .mainGrid {
-    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  }
+
+  .mainGridNoSidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    padding: 20px 16px;
   }
 
   .productsGrid {
@@ -775,18 +978,26 @@
     position: fixed;
     top: 0;
     right: 0;
-    width: min(320px, 85vw);
-    height: 100vh;
+    width: min(340px, 88vw);
+    height: 100dvh;
+    max-height: 100dvh;
     background: white;
     z-index: 10001;
     transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: none;
     border-radius: 0;
     box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
     display: block !important;
-    padding-bottom: 80px;
+    padding: 12px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .marcaList {
+    max-height: min(55dvh, calc(100dvh - 260px));
   }
 
   .sidebar.sidebarOpen {
@@ -962,17 +1173,13 @@
   }
 
   .sidebarMobileHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #f0f0f0;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
   }
 
   .sidebarMobileOnlyContent {
     display: block;
-    padding: 0 20px;
+    padding: 0;
   }
 
   .searchBarMobile {

@@ -1,15 +1,47 @@
 "use client";
 
 import ProductI from "@/app/interfaces/products/product.interface";
+import { appendImageKitTransform } from "@/app/lib/imageKit";
 import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 
 import { styles } from "./styles";
+
+const FALLBACK_PRODUCT_IMAGE = "/imagen-no-encontrada.png";
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(
     value,
   );
+
+const resolveProductImageSrc = (product: ProductI): string => {
+  const raw =
+    (Array.isArray(product.imageUrl) ? product.imageUrl[0] : product.imageUrl) ??
+    (product as ProductI & { image_url?: string | string[] }).image_url;
+
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  const url = typeof first === "string" ? first.trim() : "";
+  if (!url) return FALLBACK_PRODUCT_IMAGE;
+
+  if (url.includes("ik.imagekit.io")) {
+    // Cuadrado con padding: todas ocupan el mismo lienzo aunque el producto
+    // original sea más alto/ancho o tenga mucho espacio en blanco.
+    // Sin pad/fondo: solo escalar al máximo dentro del cuadrado.
+    let withoutTr = url;
+    try {
+      const parsed = new URL(url);
+      parsed.searchParams.delete("tr");
+      withoutTr = parsed.toString();
+    } catch {
+      withoutTr = url.replace(/([?&])tr=[^&]*/g, "").replace(/\?&/, "?").replace(/[?&]$/, "");
+    }
+    return appendImageKitTransform(
+      withoutTr,
+      "w-220,h-220,c-at_max,q-85,f-auto",
+    );
+  }
+  return url;
+};
 
 const MONTHS = [
   "Enero",
@@ -34,16 +66,31 @@ const formatDate = (date: Date) => {
 };
 
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
+const buildClientBlock = (
+  userName?: string | null,
+  userEmail?: string | null,
+  userPhone?: string | null,
+) => {
+  const lines = [userName, userEmail, userPhone]
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter(Boolean);
+  return lines.length > 0 ? lines.join("\n") : "Venta público general";
+};
+
 const CotizacionPDF = ({
   noCotizacion,
   products,
   userName,
   userEmail,
+  userPhone,
+  includeAssemblyService,
 }: {
   noCotizacion: string | number;
   products: ProductI[] | ProductI | null;
   userName?: string | null;
   userEmail?: string | null;
+  userPhone?: string | null;
+  includeAssemblyService?: boolean;
 }) => {
   const now = new Date();
   const expiry = new Date(now);
@@ -66,7 +113,7 @@ const CotizacionPDF = ({
     return isNaN(qty) ? acc : acc + qty;
   }, 0);
 
-  const renderRow = (product: ProductI, index: number) => {
+  const renderRow = (product: ProductI) => {
     let caracteristicas: { prop: string; value: string }[] = [];
     try {
       if (Array.isArray(product.caracteristicas)) {
@@ -94,16 +141,18 @@ const CotizacionPDF = ({
     const qty = Number(product.quantity ?? 1);
     const price = Number(product.price ?? 0);
     const subtotal = qty * price;
-    const isLast = index === productsArr.length - 1;
+    const imageSrc = resolveProductImageSrc(product);
 
     return (
       <View
         key={product.idProduct}
         style={styles.tableRow}
         wrap={false}
-      // wrap={true}
-      // minPresenceAhead={isLast ? 180 : 20}
       >
+        <View style={styles.tdImg}>
+          <Image src={imageSrc} style={styles.productImage} />
+        </View>
+
         <Text style={styles.tdQty}>{qty}</Text>
 
         <View style={styles.tdDesc}>
@@ -147,9 +196,7 @@ const CotizacionPDF = ({
           <View style={styles.metaBlockClient}>
             <Text style={styles.metaLabel}>Cliente</Text>
             <Text style={styles.metaValueNormal}>
-              {userName
-                ? `${userName}${userEmail ? `\n${userEmail}` : ""}`
-                : "Venta público general"}
+              {buildClientBlock(userName, userEmail, userPhone)}
             </Text>
           </View>
           <View style={styles.metaBlock}>
@@ -166,12 +213,12 @@ const CotizacionPDF = ({
 
         {/* ── TABLE HEADER ───────────────────────────────────────────── */}
         <View style={styles.tableHeader} fixed>
+          <Text style={styles.thImg}>Imagen</Text>
           <Text style={styles.thQty}>Cant.</Text>
           <Text style={styles.thDesc}>Descripción</Text>
           <Text style={styles.thUnit}>P. Unitario</Text>
           <Text style={styles.thTotal}>Subtotal</Text>
         </View>
-
         {/* ── ROWS ───────────────────────────────────────────────────── */}
         {productsArr.map(renderRow)}
 
@@ -200,6 +247,17 @@ const CotizacionPDF = ({
             ampliamente contar con regulador y supresor de picos integrado.
           </Text>
         </View>
+
+        {includeAssemblyService && (
+          <View style={[styles.noteBox, { marginTop: 8, backgroundColor: "#e6f4ea", borderColor: "#1e8e3e" }]}>
+            <Text style={[styles.noteText, { color: "#1e8e3e" }]}>
+              <Text style={{ fontFamily: "Helvetica-Bold" }}>
+                Servicio Adicional:{" "}
+              </Text>
+              Servicio de ensamble incluido
+            </Text>
+          </View>
+        )}
 
         <View style={styles.validityBox}>
           <Text style={styles.validityText}>

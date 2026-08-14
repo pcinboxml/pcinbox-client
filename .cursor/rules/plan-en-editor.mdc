@@ -1,0 +1,16 @@
+---
+description: Antes de implementar, dejar el plan abierto como pestaña en el editor
+alwaysApply: true
+---
+
+# Plan visible en el editor
+
+Antes de implementar cambios no triviales (features, flujos, refactors, fixes con varios archivos):
+
+1. Escribe primero un plan corto en `.cursor/plans/PLAN.md` (créalo o sobrescríbelo).
+2. El archivo debe abrirse como pestaña del editor al escribirlo (usar la herramienta Write).
+3. Incluye: objetivo, archivos a tocar, pasos, y qué NO entra en el alcance.
+4. Luego implementa según ese plan.
+5. Si el alcance cambia a mitad de camino, actualiza el mismo `PLAN.md`.
+
+No basta con describir el plan solo en el chat: debe existir como pestaña/archivo en el editor.

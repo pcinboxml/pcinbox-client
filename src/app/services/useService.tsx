@@ -12,6 +12,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import useStorage from "./useStorage";
@@ -26,11 +27,17 @@ import {
   handleSessionExpired,
   isAuthPublicEndpoint,
   isSessionExpiredHandled,
+  resetSessionExpiredGuard,
 } from "../utils/authSessionGuard";
 import { isJwtExpired } from "../utils/jwt.utils";
+import { tryOpenStockShortageModal } from "../utils/openStockShortageModal";
+
+/** Evita doble click / requests en paralelo al mismo producto. */
+const favoriteToggleInFlight = new Set<number>();
 
 type ApiRequestConfig = {
   suppressErrorModal?: boolean;
+  headers?: Record<string, string>;
 };
 
 function checkoutProductsSignature(products: ProductI[]): string {
@@ -49,10 +56,21 @@ const useService = () => {
     setRutaImgPerfil,
     setDataCart,
     setHasToken,
+    hasToken,
   } = useTheContext();
   const { dataCartStorege, checkoutMode, setCheckoutMode, clearAccountCheckoutState } =
     useStorage();
   const [productsToShow, setProductsToShow] = useState<ProductI[] | null>(null);
+  const router = useRouter();
+
+  const checkoutProductsRef = useRef<ProductI[]>([]);
+  checkoutProductsRef.current = resolveCheckoutProducts(
+    resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart),
+    buyNowProduct,
+    dataCart,
+  );
+  const routerRef = useRef(router);
+  routerRef.current = router;
 
   const api = useMemo(() => {
     const instance = axios.create({
@@ -79,66 +97,48 @@ const useService = () => {
     instance.interceptors.response.use(
       (response) => response,
       (er) => {
-        // if (
-        //   pathName != "/" &&
-        //   pathName != "/principal" &&
-        //   pathName != "/forgotpassword" &&
-        //   er.response?.status == 401
-        // ) {
-        //   setDataModal({
-        //     isOpen: true,
-        //     message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
-        //     title: "Sesión expirada",
-
-        //     onClose: () => {
-        //       setDataModal((prev) => ({
-        //         ...prev,
-        //         isOpen: false,
-        //       }));
-        //     },
-
-        //     onConfirm: async () => {
-        //       setDataModal((prev) => ({
-        //         ...prev,
-        //         isOpen: false,
-        //       }));
-        //     },
-
-        //     type: "info",
-        //   });
-        // } else
-
         const suppressErrorModal = Boolean(
           (er.config as ApiRequestConfig | undefined)?.suppressErrorModal,
         );
 
         if (!suppressErrorModal && er.response?.status != 401) {
-          setDataModal({
-            isOpen: true,
-            message: sanitizeErrorMessage(
-              er.response?.data?.message ||
-              er?.message ||
-              "Error interno del servidor"
-            ),
+          const rawMessage =
+            er.response?.data?.message ||
+            er?.message ||
+            "Error interno del servidor";
 
-            title: "Error",
-
-            onClose: () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            onConfirm: async () => {
-              setDataModal((prev) => ({
-                ...prev,
-                isOpen: false,
-              }));
-            },
-
-            type: "error",
+          const opened = tryOpenStockShortageModal({
+            setDataModal,
+            message: String(rawMessage),
+            products: checkoutProductsRef.current,
+            onReviewProducts: () =>
+              routerRef.current.push("/confirma-productos"),
           });
+
+          if (!opened) {
+            setDataModal({
+              isOpen: true,
+              message: sanitizeErrorMessage(rawMessage),
+
+              title: "Error",
+
+              onClose: () => {
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
+                }));
+              },
+
+              onConfirm: async () => {
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
+                }));
+              },
+
+              type: "error",
+            });
+          }
         }
 
         // ✅ IMPORTANTE
@@ -148,8 +148,6 @@ const useService = () => {
 
     return instance;
   }, [pathName, setDataModal]);
-
-  const router = useRouter();
 
   const requestPost = useCallback(
     async (
@@ -167,6 +165,7 @@ const useService = () => {
         const res = await api.post(endPoint, data, {
           headers: {
             Authorization: `Bearer ${getAuthToken() ?? ""}`,
+            ...options.headers,
           },
           suppressErrorModal: options.suppressErrorModal,
         } as ApiRequestConfig & { headers: Record<string, string> });
@@ -590,126 +589,110 @@ const useService = () => {
     setData: Dispatch<SetStateAction<ProductI[]>>,
     setDataCopy: Dispatch<SetStateAction<ProductI[]>>,
   ) => {
-    if (!isFavorite) {
-      // AGREGAR A FAVORITOS
-      try {
+    // Nunca pegarle al API sin sesión: el 401 marca "sesión expirada" y
+    // bloquea los siguientes clicks del corazón.
+    if (!hasToken || !getAuthToken()) {
+      resetSessionExpiredGuard();
+      setDataModal({
+        title: "Información",
+        isOpen: true,
+        message: "Necesitas iniciar sesión",
+        type: "info",
+        showActions: true,
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
+      return;
+    }
+
+    const productId = Number(idProduct);
+    if (!productId || favoriteToggleInFlight.has(productId)) return;
+    favoriteToggleInFlight.add(productId);
+
+    const markFavoriteOnLists = (favorite: boolean, idFavorite?: number) => {
+      const update = (prev: ProductI[]) =>
+        prev.map((item: any) => {
+          if (Number(item.idProduct) !== productId) return item;
+          return {
+            ...item,
+            isFavorite: favorite,
+            favorites: favorite
+              ? [{ idFavorite: idFavorite ?? item.favorites?.[0]?.idFavorite }]
+              : [],
+          };
+        });
+      setData(update);
+      setDataCopy(update);
+    };
+
+    try {
+      if (!isFavorite) {
         const resp = await requestPost(
-          { idProduct: Number(idProduct) },
+          { idProduct: productId },
           "/favorites/addFavorites",
         );
 
-        if (resp!.status == 200) {
-          const data = await resp!.data;
-          setDataFavorites(data.data.data);
-          setTotalFavorites((prev) => prev + 1);
+        if (resp?.status == 200) {
+          const payload = resp.data?.data ?? {};
+          const favorite = payload.favorite;
+          const total = Number(payload.totalFavorites);
 
-          // Actualizar con el idFavorite real del servidor
-          const newFavorite = data.data.data?.find(
-            (fav: any) => Number(fav.productId) === Number(idProduct),
-          );
-
-          const updateWithRealId = (prev: ProductI[]) =>
-            prev.map((item: any) => {
-              if (Number(item.idProduct) === Number(idProduct)) {
-                return {
-                  ...item,
-                  isFavorite: true,
-                  favorites: newFavorite
-                    ? [{ idFavorite: newFavorite.idFavorite }]
-                    : item.favorites,
-                };
-              }
-              return item;
+          if (favorite) {
+            setDataFavorites((prev) => {
+              const without = (prev ?? []).filter(
+                (item) => Number(item.productId) !== productId,
+              );
+              return [favorite, ...without].slice(0, 3);
             });
+          } else if (Array.isArray(payload.data)) {
+            // Compatibilidad con API vieja
+            setDataFavorites(payload.data.slice(0, 3));
+          }
 
-          setData(updateWithRealId);
-          setDataCopy(updateWithRealId);
+          if (!Number.isNaN(total)) {
+            setTotalFavorites(total);
+          } else {
+            setTotalFavorites((prev) => prev + 1);
+          }
+
+          markFavoriteOnLists(true, Number(favorite?.idFavorite));
         } else {
-          // REVERTIR si falla
-          const revertUpdate = (prev: ProductI[]) =>
-            prev.map((item: any) => {
-              if (Number(item.idProduct) === Number(idProduct)) {
-                return { ...item, isFavorite: false, favorites: [] };
-              }
-              return item;
-            });
-          setData(revertUpdate);
-          setDataCopy(revertUpdate);
+          markFavoriteOnLists(false);
         }
-      } catch (error) {
-        // REVERTIR si hay error
-        const revertUpdate = (prev: ProductI[]) =>
-          prev.map((item: any) => {
-            if (Number(item.idProduct) === Number(idProduct)) {
-              return { ...item, isFavorite: false, favorites: [] };
-            }
-            return item;
-          });
-        setData(revertUpdate);
-        setDataCopy(revertUpdate);
-        setDataFavorites([]);
-      }
-    } else {
-      // ELIMINAR DE FAVORITOS
-      try {
+      } else {
         const resp = await requestPost(
-          { idProduct: Number(idProduct) },
+          { idProduct: productId },
           "/favorites/removeFavorites",
         );
 
-        if (resp.status == 200) {
-          const data = await resp.data;
-          setDataFavorites(data.data.data);
-          setTotalFavorites((prev) => prev - 1);
+        if (resp?.status == 200) {
+          const payload = resp.data?.data ?? {};
+          const removedId = Number(payload.productId ?? productId);
+          const total = Number(payload.totalFavorites);
 
-          // Ya se actualizó con optimistic update, aquí confirmamos
-          // (no necesita hacer nada extra porque el optimistic ya puso isFavorite: false)
+          if (Array.isArray(payload.data)) {
+            setDataFavorites(payload.data);
+          } else {
+            setDataFavorites((prev) =>
+              (prev ?? []).filter(
+                (item) => Number(item.productId) !== removedId,
+              ),
+            );
+          }
 
-          const updateWithRealId = (prev: ProductI[]) =>
-            prev.map((item: any) => {
-              if (Number(item.idProduct) === Number(idProduct)) {
-                return {
-                  ...item,
-                  isFavorite: false,
-                };
-              }
-              return item;
-            });
+          if (!Number.isNaN(total)) {
+            setTotalFavorites(total);
+          } else {
+            setTotalFavorites((prev) => Math.max(0, prev - 1));
+          }
 
-          setData(updateWithRealId);
-          setDataCopy(updateWithRealId);
-        } else {
-          // REVERTIR si falla
-          // const revertUpdate = (prev: ProductI[]) =>
-          //   prev.map((item: any) => {
-          //     if (Number(item.idProduct) === Number(idProduct)) {
-          //       return {
-          //         ...item,
-          //         isFavorite: true,
-          //         favorites: [{ idFavorite }],
-          //       };
-          //     }
-          //     return item;
-          //   });
-          // setData(revertUpdate);
-          // setDataCopy(revertUpdate);
+          markFavoriteOnLists(false);
         }
-      } catch (error) {
-        // REVERTIR si hay error
-        // const revertUpdate = (prev: ProductI[]) =>
-        //   prev.map((item: any) => {
-        //     if (Number(item.idProduct) === Number(idProduct)) {
-        //       return {
-        //         ...item,
-        //         isFavorite: true,
-        //         favorites: [{ idFavorite }],
-        //       };
-        //     }
-        //     return item;
-        //   });
-        // setData(revertUpdate);
-        // setDataCopy(revertUpdate);
       }
+    } catch {
+      markFavoriteOnLists(Boolean(isFavorite));
+    } finally {
+      favoriteToggleInFlight.delete(productId);
     }
   };
 

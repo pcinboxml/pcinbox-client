@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import SearchCategoryContent from "./SearchCategoryContent";
+import CategoryResultsContent from "./CategoryResultsContent";
 
 const LoadingSpinner = () => {
   return <div>Cargando resultados...</div>;
@@ -8,7 +8,7 @@ const LoadingSpinner = () => {
 const ResultSearchCategoryPage = () => {
   return (
     <Suspense fallback={<LoadingSpinner />}>
-      <SearchCategoryContent />
+      <CategoryResultsContent />
     </Suspense>
   );
 };

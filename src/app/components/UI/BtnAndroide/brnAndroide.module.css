@@ -84,24 +84,59 @@
   border-top-color: #1f2937;
 }
 
+/* Tablet / pantallas < desktop: más compacto para no tapar CTAs */
 @media (max-width: 1199px) {
   .wrapper {
     position: relative;
     left: auto;
     bottom: auto;
+    gap: 4px;
   }
+
   .btnAndroide {
-    width: 60px;
-    height: 72px;
+    width: 48px;
+    height: 58px;
   }
+
   .imageClip {
-    width: 60px;
-    height: 72px;
-    border-radius: 12px;
+    width: 48px;
+    height: 58px;
+    border-radius: 10px;
+    border-width: 1.5px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
   }
+
   .tooltipText {
-    font-size: 10px;
-    padding: 3px 6px;
+    font-size: 9px;
+    padding: 3px 5px;
+    line-height: 1.15;
+  }
+
+  .tooltipArrow {
+    border-width: 4px;
+  }
+}
+
+/* Móvil: aún más pequeño */
+@media (max-width: 767px) {
+  .wrapper {
+    gap: 3px;
+  }
+
+  .btnAndroide {
+    width: 42px;
+    height: 50px;
+  }
+
+  .imageClip {
+    width: 42px;
+    height: 50px;
+    border-radius: 9px;
+  }
+
+  .tooltipText {
+    font-size: 8px;
+    padding: 2px 4px;
   }
 }
 

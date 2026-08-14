@@ -37,31 +37,8 @@ export function writeListViewSession<T extends ListViewSession>(
   }
 }
 
-function getScrollContainer(): HTMLElement | null {
-  return document.getElementById("scroll-container");
-}
+/** @deprecated Scroll lo posee useScrollRestoration + scrollUtils. No-op. */
+export function saveListViewScroll(_key: string): void {}
 
-function getScrollTop(): number {
-  const container = getScrollContainer();
-  return container?.scrollTop ?? window.scrollY;
-}
-
-function scrollToTop(value: number): void {
-  const container = getScrollContainer();
-  if (container) {
-    container.scrollTo({ top: value, behavior: "auto" });
-    return;
-  }
-  window.scrollTo({ top: value, behavior: "auto" });
-}
-
-export function saveListViewScroll(key: string): void {
-  writeListViewSession(key, { scrollY: getScrollTop() });
-}
-
-export function restoreListViewScroll(key: string): void {
-  const session = readListViewSession(key);
-  if (session?.scrollY != null && session.scrollY > 0) {
-    scrollToTop(session.scrollY);
-  }
-}
+/** @deprecated Scroll lo posee useScrollRestoration + scrollUtils. No-op. */
+export function restoreListViewScroll(_key: string): void {}

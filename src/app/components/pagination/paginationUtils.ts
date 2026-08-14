@@ -13,81 +13,60 @@ function isElementVisible(el: HTMLElement): boolean {
   return rect.height > 0 && rect.width > 0;
 }
 
-/** Mide navbar visible (móvil fixed o desktop sticky) en el momento del scroll. */
+/** Mide navbar visible (móvil fixed/sticky o desktop) en el momento del scroll. */
 export function measureVisibleHeaderOffset(extraPadding = 10): number {
+  let offset = DEFAULT_SCROLL_OFFSET;
+
   const mobileNav = document.querySelector<HTMLElement>(".mobile-navbar");
   if (mobileNav && isElementVisible(mobileNav)) {
     const position = window.getComputedStyle(mobileNav).position;
     if (position === "fixed" || position === "sticky") {
-      return Math.ceil(mobileNav.getBoundingClientRect().height) + extraPadding;
+      offset = Math.ceil(mobileNav.getBoundingClientRect().height) + extraPadding;
+    }
+  } else {
+    const desktopHeader = document.querySelector<HTMLElement>(".main-header");
+    if (desktopHeader && isElementVisible(desktopHeader)) {
+      offset =
+        Math.ceil(desktopHeader.getBoundingClientRect().height) + extraPadding;
     }
   }
 
-  const desktopHeader = document.querySelector<HTMLElement>(".main-header");
-  if (desktopHeader && isElementVisible(desktopHeader)) {
-    return Math.ceil(desktopHeader.getBoundingClientRect().height) + extraPadding;
-  }
-
-  return DEFAULT_SCROLL_OFFSET;
+  return offset;
 }
 
-function getScrollContainer(): HTMLElement | null {
-  return document.getElementById(SCROLL_CONTAINER_ID);
+/**
+ * Offset para anclar el encabezado de listados (categoría/marca/software).
+ * En móvil/tablet suma la barra sticky Ordenar/Filtrar si está visible.
+ */
+export function measureListResultsHeaderOffset(extraPadding = 16): number {
+  let offset = measureVisibleHeaderOffset(extraPadding);
+
+  // Barra sticky de filtros en result-search-category (≤1199px).
+  const mobileFilterBar = document.querySelector<HTMLElement>(
+    "[data-list-sticky-filters]",
+  );
+  if (mobileFilterBar && isElementVisible(mobileFilterBar)) {
+    const position = window.getComputedStyle(mobileFilterBar).position;
+    if (position === "fixed" || position === "sticky") {
+      offset += Math.ceil(mobileFilterBar.getBoundingClientRect().height);
+    }
+  }
+
+  return offset;
 }
 
 export function getAppScrollContainer(): HTMLElement | null {
-  return getScrollContainer();
+  return document.getElementById(SCROLL_CONTAINER_ID);
 }
 
-function resolveOffset(offset: ScrollOffsetOption): number {
-  return offset === "auto" ? measureVisibleHeaderOffset() : offset;
-}
-
-function scrollElementToAnchor(
-  container: HTMLElement,
-  target: HTMLElement,
-  effectiveOffset: number,
-): void {
-  const containerRect = container.getBoundingClientRect();
-  const targetRect = target.getBoundingClientRect();
-  const scrollTop =
-    container.scrollTop +
-    (targetRect.top - containerRect.top) -
-    effectiveOffset;
-
-  container.scrollTo({ top: Math.max(0, scrollTop), behavior: "auto" });
-}
-
+/**
+ * @deprecated El dueño del scroll es useScrollRestoration.
+ * Preferir `scrollAppToElement` de scrollUtils para focus intencional.
+ * Se mantiene como no-op para no reintroducir saltos locales.
+ */
 export function scrollToPaginationAnchor(
-  anchorId: string,
-  offset: ScrollOffsetOption = DEFAULT_SCROLL_OFFSET,
+  _anchorId: string,
+  _offset: ScrollOffsetOption = DEFAULT_SCROLL_OFFSET,
 ): void {
-  const performScroll = () => {
-    const target = document.getElementById(anchorId);
-    const container = getScrollContainer();
-    const effectiveOffset = resolveOffset(offset);
-
-    if (!target) {
-      container?.scrollTo({ top: 0, behavior: "auto" });
-      window.scrollTo({ top: 0, behavior: "auto" });
-      return;
-    }
-
-    if (container) {
-      scrollElementToAnchor(container, target, effectiveOffset);
-      return;
-    }
-
-    const top =
-      target.getBoundingClientRect().top + window.scrollY - effectiveOffset;
-    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-  };
-
-  // Doble rAF + micro-retry: cubre reflow en móvil tras cambiar cards
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      performScroll();
-      window.setTimeout(performScroll, 60);
-    });
-  });
+  // no-op
 }

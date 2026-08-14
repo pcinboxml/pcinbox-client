@@ -9,12 +9,17 @@ import {
   MdFilterList,
   MdClose,
 } from "react-icons/md";
-import { LayoutGrid, Rows, Trash2, Share2, X } from "lucide-react";
+import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
+import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
-import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
+import { ChangeEvent, useEffect, useState, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import useFavorites from "../services/useFavorites";
 import useConfirmRemoveFavorite from "../hooks/useConfirmRemoveFavorite";
+import useFavoritesPagedList, {
+  FAVORITES_PAGE_SIZE,
+} from "../hooks/useFavoritesPagedList";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useProveedores from "../services/proveedores/useProveedores";
@@ -26,6 +31,8 @@ import ProductImageCarousel from "../components/productImageCarousel/ProductImag
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
 import PaginationComponent from "../components/pagination/PaginationComponent";
+import { buildPathWithSearchParams } from "../utils/urlQuery";
+import { requestAppScrollTop } from "../utils/scrollUtils";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -85,6 +92,8 @@ const calcPorcentaje = (
 };
 
 const Favorites = () => {
+  const router = useRouter();
+  const pathname = usePathname();
   const {
     handleAddFavoriteCart,
     handleSelectOrden,
@@ -94,70 +103,77 @@ const Favorites = () => {
 
   } = useFavorites();
   const { confirmRemoveFavorite } = useConfirmRemoveFavorite();
-  const { dataFavorites, setDataModal } = useTheContext();
-  const { formatCurrency, onRouterLink, handleShare, requestGet } = useService();
+  const { setDataModal, totalFavorites, hasToken } = useTheContext();
+  const { formatCurrency, onRouterLink, handleShare } = useService();
   const { requestGetProveedor } = useProveedores();
 
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [searchText, setSearchText] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [localFetchingStockId, setLocalFetchingStockId] = useState<string | null>(null);
   const [sortValue, setSortValue] = useState("date");
   const [isReady, setIsReady] = useState(false);
   const [page, setPage] = useState(1);
-  const itemsPerPage = 20;
+  const prevFilterKeyRef = useRef<string | null>(null);
 
-  const filteredFavorites = useMemo(() => {
-    let list = [...dataFavorites];
-    if (searchText) {
-      list = list.filter((fav) =>
-        fav.products?.name?.toLowerCase().includes(searchText.toLowerCase()) ||
-        fav.products?.sku?.toLowerCase().includes(searchText.toLowerCase())
-      );
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchText.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchText]);
+
+  // Reset de página solo cuando cambia filtro (no al hidratar URL).
+  useEffect(() => {
+    if (!isReady) return;
+    const key = `${debouncedSearch}::${sortValue}`;
+    if (prevFilterKeyRef.current == null) {
+      prevFilterKeyRef.current = key;
+      return;
     }
-    
-    if (sortValue === "date") {
-      list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-    } else if (sortValue === "name_asc") {
-      list.sort((a, b) => (a.products?.name || "").localeCompare(b.products?.name || ""));
-    } else if (sortValue === "name_desc") {
-      list.sort((a, b) => (b.products?.name || "").localeCompare(a.products?.name || ""));
-    } else if (sortValue === "price_desc") {
-      list.sort((a, b) => Number(b.products?.price || 0) - Number(a.products?.price || 0));
-    } else if (sortValue === "price_asc") {
-      list.sort((a, b) => Number(a.products?.price || 0) - Number(b.products?.price || 0));
+    if (prevFilterKeyRef.current === key) return;
+    prevFilterKeyRef.current = key;
+    setPage(1);
+  }, [debouncedSearch, sortValue, isReady]);
+
+  const {
+    items: paginatedFavorites,
+    totalPages,
+    totalItems,
+    loading: loadingFavorites,
+    ready: listReady,
+    refreshPage,
+    removeItemLocally,
+  } = useFavoritesPagedList({
+    enabled: Boolean(hasToken) && isReady,
+    page,
+    search: debouncedSearch,
+    sort: sortValue,
+    pageSize: FAVORITES_PAGE_SIZE,
+  });
+
+  // Si la página actual queda fuera de rango (filtros / borrado), corrige.
+  useEffect(() => {
+    if (!listReady || loadingFavorites) return;
+    if (totalPages > 0 && page > totalPages) {
+      setPage(totalPages);
+      return;
     }
-    return list;
-  }, [dataFavorites, searchText, sortValue]);
-
-  const totalItems = filteredFavorites.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
-  
-  const paginatedFavorites = useMemo(() => {
-    const start = (page - 1) * itemsPerPage;
-    return filteredFavorites.slice(start, start + itemsPerPage);
-  }, [filteredFavorites, page, itemsPerPage]);
-
-  const loadingFavorites = false;
+    if (totalItems === 0) return;
+    if (page > 1 && paginatedFavorites.length === 0) {
+      setPage((p) => Math.max(1, p - 1));
+    }
+  }, [
+    listReady,
+    loadingFavorites,
+    page,
+    paginatedFavorites.length,
+    totalItems,
+    totalPages,
+  ]);
 
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isRestoringRef = useRef(true);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const prevPageRef = useRef(page);
-
-  useEffect(() => {
-    if (isRestoringRef.current) {
-      prevPageRef.current = page;
-      return;
-    }
-    if (prevPageRef.current !== page) {
-      if (titleRef.current) {
-        titleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-    prevPageRef.current = page;
-  }, [page]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -194,9 +210,15 @@ const Favorites = () => {
     if (page > 1) params.set("page", String(page));
     else params.delete("page");
 
-    const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
-    window.history.replaceState(null, "", newUrl);
-  }, [searchText, sortValue, page, isReady]);
+    router.replace(buildPathWithSearchParams(pathname, params), {
+      scroll: false,
+    });
+  }, [searchText, sortValue, page, isReady, pathname, router]);
+
+  useEffect(() => {
+    if (!isReady || isRestoringRef.current) return;
+    requestAppScrollTop(0, { reason: "filter" });
+  }, [debouncedSearch, sortValue, isReady]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -210,7 +232,6 @@ const Favorites = () => {
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement> | string) => {
     const val = typeof event === "string" ? event : event.target.value;
     setSortValue(val);
-    setPage(1);
     setSortMenuOpen(false);
   };
 
@@ -259,7 +280,11 @@ const Favorites = () => {
   const requestRemoveFavorite = (favorite: FavoritesI) => {
     confirmRemoveFavorite({
       favorite,
-      onConfirmRemove: handleRemoveFavorite,
+      onConfirmRemove: async (fav) => {
+        await handleRemoveFavorite(fav);
+        removeItemLocally(Number(fav.productId));
+        await refreshPage();
+      },
     });
   };
 
@@ -284,32 +309,10 @@ const Favorites = () => {
     const product = favorite.products;
     if (!product) return null;
     return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleShare(
-            getShareProductUrl(product.idProduct)
-          );
-        }}
-        aria-label="Compartir"
-        title="Compartir"
-        className="
-          group relative flex h-9 w-9 items-center justify-center
-          rounded-[8px] border-none backdrop-blur-sm
-          bg-slate-900/55 text-yellow-400
-          shadow-[inset_0_0_0_1px_rgba(96,165,250,0.2)]
-          transition-all duration-200
-          hover:bg-blue-800/75 hover:text-white
-          active:scale-95
-        "
-      >
-        <Share2
-          size={16}
-          className="transition-transform duration-150 group-active:scale-90"
-          strokeWidth={1.75}
-        />
-      </button>
+      <ShareActionButton
+        size="sm"
+        onClick={() => handleShare(getShareProductUrl(product.idProduct))}
+      />
     );
   };
 
@@ -713,11 +716,15 @@ const Favorites = () => {
   return (
     <section className={styles.section}>
       <div className={styles.mainContent}>
-        <h3 className={styles.categoryTitle} ref={titleRef}>Mis Favoritos</h3>
+        <h3 className={styles.categoryTitle}>Mis Favoritos</h3>
 
         {!isReady ? (
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />
-        ) : totalItems > 0 || searchText || loadingFavorites ? (
+        ) : totalItems > 0 ||
+          totalFavorites > 0 ||
+          Boolean(searchText) ||
+          loadingFavorites ||
+          !listReady ? (
           <>
             {/* --- INICIO DE BARRA MÓVIL Y OVERLAYS --- */}
             <div className={styles.mobileBottomBar}>
@@ -792,10 +799,12 @@ const Favorites = () => {
                 <div className={styles.sidebarMobileHeader}>
                   <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
                   <button
+                    type="button"
                     className={styles.sidebarMobileCloseBtn}
                     onClick={() => setSidebarOpen(false)}
+                    aria-label="Cerrar filtros"
                   >
-                    <X size={24} />
+                    <X size={18} strokeWidth={2.25} />
                   </button>
                 </div>
 
@@ -857,7 +866,7 @@ const Favorites = () => {
                     }}
                     aria-label="Vista cuadrícula"
                   >
-                    <LayoutGrid size={18} />
+                    <LayoutGrid size={15} strokeWidth={2.25} />
                   </button>
                   <button
                     type="button"
@@ -868,7 +877,7 @@ const Favorites = () => {
                     }}
                     aria-label="Vista lista"
                   >
-                    <Rows size={18} />
+                    <Rows size={15} strokeWidth={2.25} />
                   </button>
                 </div>
 

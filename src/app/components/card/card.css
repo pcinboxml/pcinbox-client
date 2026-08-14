@@ -1,120 +1,127 @@
 .mi-card {
-  width: 254px;
-  min-height: 150px;
-}
-
-.mi-card .container-img {
   width: 100%;
-  height: 180px;
+  max-width: 280px;
+  min-width: 0;
+  min-height: 150px;
+  height: 100%;
+  box-sizing: border-box;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 5px;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 12px;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
   overflow: hidden;
 }
 
-
-.mi-card .carousel-root,
-.mi-card .carousel.carousel-slider,
-.mi-card .carousel .slider-wrapper,
-.mi-card .carousel .slider-wrapper .slider {
-  height: 100%;
+.mi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 0, 0, 0.16);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
 }
 
-.mi-card .carousel .slide {
-  height: 100%;
-  display: flex !important;
-  align-items: center;
+.mi-card .container-img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 200px;
+  min-height: 120px;
+  display: flex;
   justify-content: center;
-  padding-bottom: 20px;
-  /* Espacio para los puntitos */
+  align-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fafafa;
+  touch-action: pan-y;
 }
 
-.mi-card .carousel .slide>div {
+.mi-card .card-action-buttons {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+
+.mi-card .container-img > * {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-/* Wrapper de la imagen */
-div.card-product-img {
+.mi-card .card-product-img {
   width: 100%;
   height: 100%;
-  max-height: 140px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mi-card .squareCarouselSlide {
   display: flex;
-  align-items: center;
   justify-content: center;
-}
-
-/* Imagen real */
-img.card-product-img {
-  width: auto !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: 140px !important;
-  object-fit: contain !important;
-  margin: 0 auto !important;
-}
-
-.mi-card .container-rating {
+  align-items: center;
   width: 100%;
-  margin-top: 20px;
+  height: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.mi-card .card-body {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 10px;
+  gap: 6px;
 }
 
-.mi-card .container-rating .rating {
-  display: flex;
-  align-items: center;
-}
-
-.mi-card .container-rating .comments a,
-.mi-card .container-rating .comments .reviews-count-btn {
-  font-size: 10px;
-  color: #9b9b9b;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  padding: 0;
-}
-
-.mi-card .container-rating .comments a:hover,
-.mi-card .container-rating .comments .reviews-count-btn:hover {
+.mi-card .name-product {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   color: #bb3d4b;
-}
-
-.mi-card .container-description {
-  width: 100%;
-  margin-top: 25px;
-  padding-left: 40px;
-  padding-bottom: 10px;
-  padding-right: 10px;
-}
-
-.container-description .name-product {
-  display: block;
-  text-align: start;
-  font-size: 15px;
-  color: #666666;
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+  min-height: 2.7em;
+  cursor: pointer;
   word-break: break-word;
+  text-align: left;
 }
 
-.container-description .code {
+.mi-card .name-product:hover {
+  text-decoration: underline;
+}
+
+.mi-card .code {
   display: block;
-  text-align: start;
-  font-size: 10px;
-  color: #b2b2b2;
+  font-size: 11px;
+  color: #808080;
+  word-break: break-all;
+}
+
+.mi-card .rating-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.mi-card .review-count {
+  font-size: 11px;
+  color: #808080;
 }
 
 .mi-card .feat-block {
-  padding: 4px 14px 6px;
+  padding: 2px 0 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .mi-card .feat-row {
@@ -125,14 +132,8 @@ img.card-product-img {
   border-bottom: 1px solid #f0f0f0;
 }
 
-.mi-card .feat-row:last-child {
+.mi-card .feat-row:last-of-type {
   border-bottom: none;
-}
-
-.mi-card .feat-row i {
-  font-size: 15px;
-  color: #bb3d4b;
-  flex-shrink: 0;
 }
 
 .mi-card .feat-text {
@@ -141,170 +142,165 @@ img.card-product-img {
   line-height: 1.3;
 }
 
-.mi-card .actions-product {
-  width: 100%;
-  padding: 10px;
-  display: flex;
-  justify-content: center;
-}
-
-.mi-card .actions-product .buttons {
-  width: 50%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.mi-card .actions-product .container-actions-shop {
-  background: white;
-  left: 75%;
-  bottom: 100%;
-  padding: 20px;
-  width: 220px;
-  border-radius: 10px;
-  z-index: 100;
-}
-
-.container-actions-shop button {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  display: flex !important;
-  align-items: center !important;
-  gap: 2px;
-}
-
-.container-actions-shop button:nth-of-type(1) {
-  border: 1px solid black !important;
-  background: white !important;
-  color: black !important;
-  padding: 8px !important;
-}
-
-.container-actions-shop button:nth-of-type(2) {
-  border: 1px solid #004caa !important;
-  background: white !important;
-  color: #004caa !important;
-  padding: 8px !important;
-}
-
-.container-actions-shop button:nth-of-type(3) {
-  border: 1px solid red !important;
-  background: white !important;
-  color: red !important;
-  padding: 8px !important;
-}
-
-.mi-card .actions-product .buttons button {
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  background: #4d4d4d;
-  color: yellow;
-  border: 1px solid #ccc;
-  border-bottom-right-radius: 10px;
-}
-
-.mi-card .actions-product .cantidad-product {
-  width: 50%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-left: 10px;
-  padding-right: 20px;
-}
-
-.mi-card .actions-product .cantidad-product .costoProducto {
-  font-size: 16px;
-  font-weight: 800;
-  color: #494949;
-  white-space: nowrap;
-}
-
-.mi-card .actions-product .cantidad-product .costoEnvio {
-  font-size: 10px;
-  color: #004caa;
-}
-
-.mi-card .actions-product .cantidad-product .stock {
-  font-size: 10px;
-  color: #868686;
-  white-space: nowrap;
-}
-
-.mi-card:has(.container-img:hover) {
-  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+.mi-card .feat-more {
+  margin-top: 6px;
+  background: #bb3d4b;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 10px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-@media (max-width: 767px) {
+.mi-card .feat-more:hover {
+  background: #a32d39;
+}
+
+.mi-card .price-stock-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 8px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mi-card .costoProducto {
+  font-size: 17px;
+  font-weight: 800;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.mi-card .stock-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mi-card .stock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mi-card .stock-dot-high {
+  background: #22c55e;
+}
+
+.mi-card .stock-dot-low {
+  background: #f59e0b;
+}
+
+.mi-card .stock-dot-out {
+  background: #9ca3af;
+}
+
+.mi-card .stock {
+  font-size: 11px;
+  color: #606060;
+  border-bottom: 1px dashed #c4c4c4;
+  cursor: default;
+}
+
+.mi-card .actions-product {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.mi-card .actions-product .buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.mi-card .actions-product .buttons .add-btn,
+.mi-card .actions-product .buttons .buy-now-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  min-height: 40px;
+  background: #bb3d4b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mi-card .actions-product .buttons .add-btn:hover:not(:disabled),
+.mi-card .actions-product .buttons .buy-now-btn:hover:not(:disabled) {
+  background: #a32d39;
+}
+
+.mi-card .actions-product .buttons .add-btn:disabled,
+.mi-card .actions-product .buttons .buy-now-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
   .mi-card {
+    width: 254px;
+  }
+}
+
+@media (max-width: 639px) {
+  .mi-card {
+    max-width: none;
     width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+    padding: 14px;
   }
 
   .mi-card .container-img {
-    height: 160px;
-    padding: 4px;
+    max-height: 260px;
+    min-height: 180px;
   }
 
-  .mi-card .container-description {
-    margin-top: 10px;
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-
-  .container-description .name-product {
-    font-size: 12px;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .container-description .code {
-    font-size: 9px;
-  }
-
-  .mi-card .container-rating {
-    margin-top: 8px;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .mi-card .container-rating .comments a,
-  .mi-card .container-rating .comments .reviews-count-btn {
-    font-size: 9px;
-  }
-
-  .mi-card .feat-block {
-    padding: 2px 8px 4px;
+  .mi-card .name-product {
+    font-size: 15px;
+    min-height: auto;
   }
 
   .mi-card .feat-text {
-    font-size: 10px;
+    font-size: 12px;
+    line-height: 1.4;
   }
 
-  .mi-card .actions-product {
-    padding: 6px 4px;
-    flex-wrap: wrap;
+  .mi-card .costoProducto {
+    font-size: 18px;
   }
 
-  .mi-card .actions-product .cantidad-product {
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-
-  .mi-card .actions-product .cantidad-product .costoProducto {
+  .mi-card .feat-more,
+  .mi-card .actions-product .buttons .add-btn,
+  .mi-card .actions-product .buttons .buy-now-btn {
+    min-height: 42px;
     font-size: 13px;
-    white-space: normal;
-    word-break: break-word;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .mi-card {
+    max-width: none;
+    padding: 10px;
   }
 
-  .mi-card .actions-product .cantidad-product .stock {
-    font-size: 9px;
-    white-space: normal;
+  .mi-card .name-product {
+    font-size: 12px;
+  }
+
+  .mi-card .costoProducto {
+    font-size: 14px;
   }
 }

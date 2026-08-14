@@ -2,7 +2,7 @@
 
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./cart.css";
-import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
+import { ShoppingCart, Trash2, X } from "lucide-react";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useEffect, useLayoutEffect, useMemo, useState, RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -29,6 +29,9 @@ import {
 import { CheckoutStep } from "@/app/components/timeline/checkoutSteps";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
+import useCartPagedList from "@/app/hooks/useCartPagedList";
+import PaginationComponent from "@/app/components/pagination/PaginationComponent";
+import Link from "next/link";
 
 export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
@@ -61,26 +64,37 @@ export const ModalCart = ({
     handleRemoveStorageDataCart,
     handleWriteStorageDataCart,
   } = useStorage();
-  const { formatCurrency, onRouterLink, totalPrice, productsToShow } =
-    useService();
+  const { formatCurrency, onRouterLink, productsToShow } = useService();
   const {
     handleRemoveItemCart,
     handleConfirmEmptyCart,
     loadingRmAllCart,
   } = useCart();
-  const { syncCartLineQuantity } = useCartSync();
+  const { syncCartLineQuantity, refreshCartFromServer } = useCartSync();
   const { enterCartCheckout } = useCheckoutSession();
   const [updatingQtyKey, setUpdatingQtyKey] = useState<string | null>(null);
 
-  const itemCount = useMemo(
-    () =>
-      dataCart?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) ?? 0,
-    [dataCart],
-  );
+  const {
+    page,
+    items,
+    totalPages,
+    totalRows,
+    summary,
+    loading: loadingCartPage,
+    ready,
+    isEmpty,
+    setPage,
+    refreshPage,
+  } = useCartPagedList({ enabled: showDivCart });
+
+  const itemCount = summary.quantityTotal;
 
   const hasAvailableLines = useMemo(
-    () => dataCart?.some((item) => !isCheckoutLineUnavailable(item)) ?? false,
-    [dataCart],
+    () =>
+      (dataCart?.length
+        ? dataCart.some((item) => !isCheckoutLineUnavailable(item))
+        : items.some((item) => !isCheckoutLineUnavailable(item))) ?? false,
+    [dataCart, items],
   );
 
   useLayoutEffect(() => {
@@ -168,6 +182,10 @@ export const ModalCart = ({
   }, [runCheckoutSync, buyNowProduct, dataCart, productsToShow]);
 
   const getItemQuantity = (product: ProductI) => {
+    // Preferir qty de la página (payload fresco); dataCart puede ir un tick atrás.
+    if (product.quantity != null) {
+      return Number(product.quantity) || 1;
+    }
     const itemStorage = dataCartStorege?.find(
       (item) =>
         String(item.idProduct) === String(product.idProduct) &&
@@ -189,8 +207,7 @@ export const ModalCart = ({
     const lineKey = `${cartProduct.idProduct}-${storeId ?? ""}`;
     if (updatingQtyKey === lineKey) return;
 
-    const currentItem = findCartLine(dataCart, cartProduct);
-    if (!currentItem) return;
+    const currentItem = findCartLine(dataCart, cartProduct) ?? cartProduct;
 
     const maxStock = resolveProductBranchDisplayStock(cartProduct);
     const nextQty = Math.max(
@@ -216,7 +233,10 @@ export const ModalCart = ({
     if (hasToken) {
       setUpdatingQtyKey(lineKey);
       try {
-        await syncCartLineQuantity(cartProduct, nextQty);
+        await syncCartLineQuantity(cartProduct, nextQty, {
+          fullRefresh: false,
+        });
+        await refreshPage();
       } finally {
         setUpdatingQtyKey(null);
       }
@@ -241,9 +261,7 @@ export const ModalCart = ({
     const lineKey = `${cartProduct.idProduct}-${storeId ?? ""}`;
     if (updatingQtyKey === lineKey) return;
 
-    const currentItem = findCartLine(dataCart, cartProduct);
-    if (!currentItem) return;
-
+    const currentItem = findCartLine(dataCart, cartProduct) ?? cartProduct;
     const maxStock = resolveProductBranchDisplayStock(cartProduct);
     const validQty = Math.max(1, Math.min(maxStock, nextQty));
 
@@ -254,7 +272,10 @@ export const ModalCart = ({
     if (hasToken) {
       setUpdatingQtyKey(lineKey);
       try {
-        await syncCartLineQuantity(cartProduct, validQty);
+        await syncCartLineQuantity(cartProduct, validQty, {
+          fullRefresh: false,
+        });
+        await refreshPage();
       } finally {
         setUpdatingQtyKey(null);
       }
@@ -322,18 +343,19 @@ export const ModalCart = ({
           </button>
         </header>
 
-        {dataCart && dataCart.length > 0 ? (
+        {totalRows > 0 ? (
           <div className="cart-empty-btn-wrap">
             <button
               type="button"
               className="cart-empty-btn"
               disabled={loadingRmAllCart}
               onClick={() => {
-                handleConfirmEmptyCart(dataCart, () => {
+                handleConfirmEmptyCart(dataCart ?? items, async () => {
                   handleRemoveStorageDataCart();
                   clearCheckoutProgressStorage();
                   setCheckoutStep(null);
                   setRunCheckoutSync(true);
+                  await refreshPage();
                   closeCartNow();
                 });
               }}
@@ -351,7 +373,11 @@ export const ModalCart = ({
         ) : null}
 
         <div className="cart-modal-body contentCart">
-          {!dataCart?.length ? (
+          {!ready && loadingCartPage ? (
+            <div className="cart-empty-state">
+              <p className="cart-empty-title">Cargando…</p>
+            </div>
+          ) : isEmpty ? (
             <div className="cart-empty-state">
               <ShoppingCart
                 size={64}
@@ -362,7 +388,10 @@ export const ModalCart = ({
             </div>
           ) : (
             <div className="cart-items-list">
-              {dataCart.map((product: ProductI) => {
+              {loadingCartPage && items.length === 0 ? (
+                <p className="cart-empty-title">Cargando…</p>
+              ) : null}
+              {items.map((product: ProductI) => {
                 const qty = getItemQuantity(product);
                 const unavailable = isCheckoutLineUnavailable(product);
                 const imageSrc =
@@ -396,7 +425,15 @@ export const ModalCart = ({
                     )}
 
                     <div className="cart-item-body">
-                      <h3 className="cart-item-name">{product.name}</h3>
+                      <Link
+                        href={`/detailsProduct/${product.idProduct}`}
+                        className="cart-item-name-link"
+                        onClick={closeCartNow}
+                      >
+                        <h3 className="cart-item-name" title={product.name}>
+                          {product.name}
+                        </h3>
+                      </Link>
                       <p className="cart-item-meta">
                         {formatCartAvailabilityMeta(product, { unavailable })}{" "}
                         · SKU: {product.sku}
@@ -410,8 +447,14 @@ export const ModalCart = ({
                           <CartQtyInput
                             qty={qty}
                             maxStock={resolveProductBranchDisplayStock(product)}
-                            disabled={unavailable || updatingQtyKey === `${product.idProduct}-${product.storeId}`}
-                            onChange={(newQty) => setQuantityExact(product, newQty)}
+                            disabled={
+                              unavailable ||
+                              updatingQtyKey ===
+                                `${product.idProduct}-${product.storeId}`
+                            }
+                            onChange={(newQty) =>
+                              setQuantityExact(product, newQty)
+                            }
                           />
                         </div>
 
@@ -422,13 +465,15 @@ export const ModalCart = ({
                           <button
                             type="button"
                             className="cart-remove-btn"
-                            onClick={() =>
-                              handleRemoveItemCart(
-                                dataCart,
+                            onClick={async () => {
+                              await handleRemoveItemCart(
+                                dataCart?.length ? dataCart : items,
                                 product,
                                 closeCartNow,
-                              )
-                            }
+                                { fullRefresh: false },
+                              );
+                              await refreshPage();
+                            }}
                             aria-label="Eliminar producto"
                           >
                             <Trash2 size={16} />
@@ -439,16 +484,26 @@ export const ModalCart = ({
                   </article>
                 );
               })}
+
+              {totalPages > 1 ? (
+                <div className="cart-pagination">
+                  <PaginationComponent
+                    count={totalPages}
+                    page={page}
+                    onChange={(_e, value) => setPage(value)}
+                  />
+                </div>
+              ) : null}
             </div>
           )}
         </div>
 
-        {dataCart && dataCart.length > 0 && (
+        {totalRows > 0 && (
           <footer className="cart-modal-footer">
             <div className="cart-subtotal-row">
               <span className="cart-subtotal-label">Subtotal</span>
               <span className="cart-subtotal-value">
-                {formatCurrency(Number(totalPrice))}
+                {formatCurrency(Number(summary.subtotal))}
               </span>
             </div>
             <div className="cart-footer-actions">
@@ -465,9 +520,12 @@ export const ModalCart = ({
                 className="cart-btn-primary"
                 data-cy="cart-checkout"
                 disabled={!hasAvailableLines}
-                onClick={() => {
+                onClick={async () => {
                   if (!hasAvailableLines) return;
-                  enterCartCheckout(dataCart ?? []);
+                  const fullCart = hasToken
+                    ? await refreshCartFromServer({ force: true })
+                    : (dataCart ?? items);
+                  enterCartCheckout(fullCart.length ? fullCart : items);
                   onRouterLink("/confirma-productos");
                   closeCartNow();
                 }}

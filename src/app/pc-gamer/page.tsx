@@ -6,8 +6,8 @@ import {
   readListViewSession,
   writeListViewSession,
 } from "../components/pagination/listViewSession";
-import { useListViewRestore } from "../components/pagination/useListViewRestore";
 import useProducts from "../hooks/products";
+import { scrollAppToElement } from "../utils/scrollUtils";
 import "../principal/principal.css";
 
 const PC_GAMER_SESSION_KEY = "pc-gamer-pages";
@@ -22,14 +22,17 @@ const PcGamerPage = () => {
   });
   const itemsPerPage = 8;
 
-  useListViewRestore(PC_GAMER_SESSION_KEY, products.length > 0);
-
   const handlePageChange =
     (tipo: string) => (_: React.ChangeEvent<unknown>, value: number) => {
       setPages((prev) => {
         const next = { ...prev, [tipo]: value };
         writeListViewSession(PC_GAMER_SESSION_KEY, { filters: next });
         return next;
+      });
+      // Mantener la sección en vista al paginar (sin saltar al top de la page).
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`pc-gamer-${tipo}`);
+        if (el) scrollAppToElement(el, { behavior: "smooth", offsetPx: 12 });
       });
     };
 

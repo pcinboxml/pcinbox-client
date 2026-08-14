@@ -99,7 +99,7 @@ export function isAllSucursalDelivery(
   );
 }
 
-/** Mostrar línea de envío en resumen solo si hay método distinto a sucursal o costo > 0. */
+/** Mostrar línea de envío en resumen solo si hay método físico con costo o distinto a sucursal/digital. */
 export function shouldShowShippingOnSummary(
   dataPurchase: Record<string, DataPurchaseEntry | unknown> | undefined,
   shippingTotal = 0,
@@ -113,7 +113,9 @@ export function shouldShowShippingOnSummary(
 
   if (methods.length === 0) return false;
 
-  return !methods.every((method) => method === "sucursal");
+  return !methods.every(
+    (method) => method === "sucursal" || method === "digital",
+  );
 }
 
 export function hasShippingInsuranceRequested(

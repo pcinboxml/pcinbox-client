@@ -151,7 +151,8 @@ export default function AppWrapper({
                 minHeight: 0,
                 height: "100%",
                 padding: 0,
-                overflow: isNoScrollRoute ? "hidden" : "auto",
+                // Un solo scroller: #scroll-container. Evita nested scroll en legales.
+                overflow: "visible",
               }
               : {}),
           }}

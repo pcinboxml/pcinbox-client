@@ -33,9 +33,684 @@
   transform: scale(1.2);
 }
 
-@media (max-width: 768px) {
-  .contentTablaOpcionesEntrega > div:nth-of-type(1) {
-    display: grid !important;
+@media (max-width: 899px) {
+  .deliveryGroupGrid {
     grid-template-columns: 1fr !important;
   }
+}
+
+.deliveryGroupGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 0;
+}
+
+.shippingOptions {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shippingOptionRow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 4px;
+  border-bottom: 1px solid #f0f0f0;
+  box-sizing: border-box;
+}
+
+.shippingOptionRow:last-child {
+  border-bottom: none;
+}
+
+.shippingOptionRadio {
+  margin: 4px 0 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #bb3d4b;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.shippingOptionLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+
+.shippingOptionBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.shippingOptionLogo {
+  width: 48px !important;
+  height: 32px !important;
+  object-fit: contain !important;
+  filter: grayscale(100%);
+  flex-shrink: 0;
+}
+
+.shippingOptionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: #666;
+}
+
+.shippingOptionName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #555;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.shippingOptionPrice {
+  font-size: 14px;
+  font-weight: 800;
+  color: #333;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.shippingOptionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  margin-top: 2px;
+  padding-left: 42px;
+}
+
+.shippingOptionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  color: #333;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+@media (max-width: 899px) {
+  .shippingOptions {
+    padding: 10px 8px 14px;
+    gap: 4px;
+  }
+
+  .shippingOptionRow {
+    padding: 10px 2px;
+  }
+
+  .shippingOptionName {
+    font-size: 13px;
+  }
+
+  .shippingOptionPrice {
+    font-size: 13px;
+  }
+
+  .shippingOptionMeta {
+    padding-left: 0;
+  }
+
+  .shippingOptionLogo {
+    width: 44px !important;
+    height: 28px !important;
+  }
+}
+
+/* ── Listado de productos con scroll (affordance) ───────────────────────── */
+.productScrollShell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.productScrollMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666666;
+  letter-spacing: 0.01em;
+}
+
+.productScrollMetaHint {
+  font-weight: 500;
+  color: #bb3d4b;
+}
+
+.productScrollViewport {
+  position: relative;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.productScrollList {
+  max-height: 250px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 12px;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #c5c5c5 transparent;
+}
+
+.productScrollList::-webkit-scrollbar {
+  width: 8px;
+}
+
+.productScrollList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.productScrollList::-webkit-scrollbar-thumb {
+  background: #c5c5c5;
+  border-radius: 999px;
+  border: 2px solid #fafafa;
+}
+
+.productScrollList::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.productScrollItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ececec;
+}
+
+.productScrollItem:first-child {
+  padding-top: 2px;
+}
+
+.productScrollItem:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.productScrollName {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #555555;
+  min-width: 0;
+  flex: 1;
+}
+
+.productScrollAside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.productScrollThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #ececec;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.productScrollImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.productScrollQty {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: #bb3d4b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .productScrollShell {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+
+  .productScrollList {
+    max-height: 220px;
+    padding: 8px 10px;
+  }
+
+  .productScrollName {
+    font-size: 12px;
+  }
+
+  .productScrollItem {
+    padding: 7px 0;
+  }
+
+  .productScrollThumb {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+.productScrollFadeTop,
+.productScrollFadeBottom {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 8px;
+  height: 36px;
+  z-index: 1;
+}
+
+.productScrollFadeTop {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 250, 250, 0.98),
+    rgba(250, 250, 250, 0)
+  );
+}
+
+.productScrollFadeBottom {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    rgba(250, 250, 250, 0.98),
+    rgba(250, 250, 250, 0)
+  );
+}
+
+.productScrollChevron {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #bb3d4b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: productScrollBounce 1.4s ease-in-out infinite;
+}
+
+@keyframes productScrollBounce {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productScrollChevron {
+    animation: none;
+  }
+
+  .productScrollList {
+    scroll-behavior: auto;
+  }
+}
+
+/* Bloques pendientes de configurar (llegada desde aviso de reconfiguración) */
+.deliveryGroupHighlight {
+  border-radius: 12px;
+  outline: 3px solid rgba(185, 43, 61, 0.95);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 6px rgba(185, 43, 61, 0.22),
+    0 0 28px rgba(185, 43, 61, 0.5);
+  animation: deliveryGroupBlink 0.9s ease-in-out infinite;
+}
+
+.deliveryGroupHighlightBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #bb3d4b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: deliveryGroupBadgeBlink 0.9s ease-in-out infinite;
+}
+
+@keyframes deliveryGroupBlink {
+  0%,
+  100% {
+    outline-color: rgba(185, 43, 61, 0.98);
+    outline-width: 3px;
+    box-shadow:
+      0 0 0 7px rgba(185, 43, 61, 0.3),
+      0 0 32px rgba(185, 43, 61, 0.55);
+  }
+  50% {
+    outline-color: rgba(185, 43, 61, 0.12);
+    outline-width: 3px;
+    box-shadow:
+      0 0 0 2px rgba(185, 43, 61, 0.04),
+      0 0 6px rgba(185, 43, 61, 0.08);
+  }
+}
+
+@keyframes deliveryGroupBadgeBlink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deliveryGroupHighlight,
+  .deliveryGroupHighlightBadge {
+    animation: none;
+  }
+}
+
+/* ── Domicilio seleccionado ─────────────────────────────────── */
+.selectedAddressCard {
+  position: relative;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 14px 14px 12px;
+  box-sizing: border-box;
+}
+
+.selectedAddressClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
+}
+
+.selectedAddressClose:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.selectedAddressTitle {
+  display: block;
+  margin: 0 40px 12px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.3;
+}
+
+.selectedAddressBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.selectedAddressText {
+  min-width: 0;
+}
+
+.selectedAddressStreet {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.selectedAddressMeta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #4b5563;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.selectedAddressActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 4px;
+}
+
+.selectedAddressAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.selectedAddressActionEdit {
+  color: #4b5563;
+  border-color: #d1d5db;
+}
+
+.selectedAddressActionChange {
+  color: #0056b3;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.selectedAddressActionDelete {
+  color: #bb3d4b;
+  border-color: #fecaca;
+  background: #fff5f6;
+}
+
+@media (min-width: 768px) {
+  .selectedAddressCard {
+    padding: 16px 18px 14px;
+  }
+
+  .selectedAddressTitle {
+    font-size: 18px;
+  }
+
+  .selectedAddressActions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .selectedAddressAction {
+    width: auto;
+    justify-content: center;
+    padding: 8px 14px;
+  }
+}
+
+/* ── Seguro de envío ────────────────────────────────────────── */
+.insuranceAlert {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #b6e0fe;
+  background: #e8f4fd;
+  box-sizing: border-box;
+}
+
+.insuranceAlertHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.insuranceAlertTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.35;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.insuranceAlertPrice {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  white-space: nowrap;
+}
+
+.insuranceAlertChoices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.insuranceChoice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+  cursor: pointer;
+}
+
+.insuranceChoice input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #0288d1;
+  cursor: pointer;
+}
+
+
+.addAddressBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1.15rem 0.65rem 0.65rem;
+  border: 1px solid #f0c7cc;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7f8 100%);
+  color: #b92b3d;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(185, 43, 61, 0.12);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.addAddressBtn:hover {
+  transform: translateY(-1px);
+  border-color: #e3a0a8;
+  background: linear-gradient(180deg, #ffffff 0%, #ffeff1 100%);
+  box-shadow: 0 6px 16px rgba(185, 43, 61, 0.18);
+}
+
+.addAddressBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(185, 43, 61, 0.14);
+}
+
+.addAddressIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: #b92b3d;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(185, 43, 61, 0.35);
 }

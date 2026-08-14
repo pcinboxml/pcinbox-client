@@ -29,6 +29,12 @@ const HOME_DELIVERY_SHIPPING_METHODS = new Set([
   "envioleon",
 ]);
 
+export function isDigitalShippingMethod(
+  method?: string | null,
+): boolean {
+  return String(method ?? "").toLowerCase() === "digital";
+}
+
 function shipmentHasDeliveryAddress(
   shipment: SalesByUserI["shipments"][number],
 ): boolean {
@@ -39,10 +45,17 @@ function shipmentHasDeliveryAddress(
   return Boolean(shipment.addresses?.street?.trim());
 }
 
+function isDigitalShipment(
+  shipment: SalesByUserI["shipments"][number],
+): boolean {
+  return isDigitalShippingMethod(shipment.shipping_method);
+}
+
 function isPickupShipment(
   shipment: SalesByUserI["shipments"][number],
 ): boolean {
   const shipmentMethod = String(shipment.shipping_method ?? "").toLowerCase();
+  if (isDigitalShippingMethod(shipmentMethod)) return false;
   if (PICKUP_SHIPPING_METHODS.has(shipmentMethod)) return true;
   if (HOME_DELIVERY_SHIPPING_METHODS.has(shipmentMethod)) return false;
   return !shipmentHasDeliveryAddress(shipment);
@@ -52,6 +65,7 @@ function isHomeDeliveryShipment(
   shipment: SalesByUserI["shipments"][number],
 ): boolean {
   const shipmentMethod = String(shipment.shipping_method ?? "").toLowerCase();
+  if (isDigitalShippingMethod(shipmentMethod)) return false;
   if (HOME_DELIVERY_SHIPPING_METHODS.has(shipmentMethod)) return true;
   if (PICKUP_SHIPPING_METHODS.has(shipmentMethod)) return false;
   return shipmentHasDeliveryAddress(shipment);
@@ -60,6 +74,7 @@ function isHomeDeliveryShipment(
 export type OrderDeliverySummary = {
   hasHomeDelivery: boolean;
   hasPickup: boolean;
+  hasDigital: boolean;
   isMixed: boolean;
 };
 
@@ -69,20 +84,61 @@ export function getOrderDeliverySummary(
   const shipments = data?.shipments ?? [];
   let hasHomeDelivery = false;
   let hasPickup = false;
+  let hasDigital = false;
 
   for (const shipment of shipments) {
-    if (isPickupShipment(shipment)) {
+    if (isDigitalShipment(shipment)) {
+      hasDigital = true;
+    } else if (isPickupShipment(shipment)) {
       hasPickup = true;
     } else if (isHomeDeliveryShipment(shipment)) {
       hasHomeDelivery = true;
     }
   }
 
+  const physicalKinds = [hasHomeDelivery, hasPickup, hasDigital].filter(Boolean)
+    .length;
+
   return {
     hasHomeDelivery,
     hasPickup,
-    isMixed: hasHomeDelivery && hasPickup,
+    hasDigital,
+    isMixed: physicalKinds > 1,
   };
+}
+
+export type OrderDigitalDelivery = {
+  idShipment: number;
+  status?: string | null;
+  products: OrderDeliveryProduct[];
+};
+
+export function getOrderDigitalDeliveries(
+  data: SalesByUserI | null,
+): OrderDigitalDelivery[] {
+  if (!data?.shipments?.length) return [];
+
+  const salesByShipment = buildSalesByShipmentMap(data);
+  const result: OrderDigitalDelivery[] = [];
+
+  for (const shipment of data.shipments) {
+    if (!isDigitalShipment(shipment)) continue;
+
+    const products: OrderDeliveryProduct[] = [];
+    appendShipmentProducts(
+      products,
+      Number(shipment.idShipment),
+      salesByShipment,
+    );
+
+    result.push({
+      idShipment: Number(shipment.idShipment),
+      status: shipment.status ?? null,
+      products,
+    });
+  }
+
+  return result;
 }
 
 export type OrderDeliveryProduct = {
@@ -275,6 +331,10 @@ export function formatShipmentMethodLabel(method?: string | null): string {
   if (normalized === "estafeta") return "Estafeta";
   if (normalized === "paqueteexpress") return "Paquete Express";
   if (normalized === "envioleon") return "Envío León";
+  if (normalized === "digital") return "Entrega digital";
+  if (normalized === "sucursal" || normalized === "sucursalext") {
+    return "Recoger en sucursal";
+  }
   return "";
 }
 
@@ -374,7 +434,7 @@ export function resolveOrderDetailMode(
 
 export function getOrderDetailHeader(
   mode: OrderDetailMode,
-  options?: { isMixed?: boolean },
+  options?: { isMixed?: boolean; hasDigital?: boolean; hasPickup?: boolean; hasHomeDelivery?: boolean },
 ): {
   label: string;
   subtitle: string;
@@ -386,7 +446,18 @@ export function getOrderDetailHeader(
     };
   }
 
-  if (mode === "pickup") {
+  if (
+    options?.hasDigital &&
+    !options?.hasPickup &&
+    !options?.hasHomeDelivery
+  ) {
+    return {
+      label: "Pedido completado",
+      subtitle: "Entrega digital (clave por correo)",
+    };
+  }
+
+  if (mode === "pickup" && !options?.hasDigital) {
     return {
       label: "Pedido completado",
       subtitle: "Recogido en sucursal PCInbox",
@@ -394,9 +465,23 @@ export function getOrderDetailHeader(
   }
 
   if (options?.isMixed) {
+    const parts: string[] = [];
+    if (options.hasHomeDelivery) parts.push("domicilio");
+    if (options.hasPickup) parts.push("sucursal");
+    if (options.hasDigital) parts.push("entrega digital");
     return {
       label: "Pedido completado",
-      subtitle: "Entrega a domicilio y recogida en sucursal",
+      subtitle:
+        parts.length > 1
+          ? `Entrega mixta: ${parts.join(" + ")}`
+          : "Entrega completada",
+    };
+  }
+
+  if (options?.hasDigital) {
+    return {
+      label: "Pedido completado",
+      subtitle: "Incluye entrega digital por correo",
     };
   }
 
