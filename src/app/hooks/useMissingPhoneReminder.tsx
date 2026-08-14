@@ -8,37 +8,31 @@ import { getAuthUserId } from "@/app/utils/authStorage";
 import { getModalQueueLength } from "@/app/utils/modalQueue";
 import { openPhonePromptModal } from "@/app/utils/phonePromptModal";
 
-const REMINDER_DELAY_MS = 24 * 60 * 60 * 1000;
-const STORAGE_KEY_PREFIX = "pcinbox:missing-phone-dismissed:";
 const REMINDER_TITLE = "Agrega tu teléfono de WhatsApp";
 
-function getReminderKey(userId: string) {
-  return `${STORAGE_KEY_PREFIX}${userId}`;
-}
-
-function reminderIsDue(userId: string) {
-  const dismissedAt = Number(localStorage.getItem(getReminderKey(userId)) || 0);
-  return !dismissedAt || Date.now() - dismissedAt >= REMINDER_DELAY_MS;
-}
-
 /**
- * Cuenta Google sin `users.phone`: pide WhatsApp cada 24h.
+ * Cuenta Google sin `users.phone`: pide WhatsApp según estado del server
+ * (`reminderDue` / `phonePromptDismissedAt`) para que sea multi-dispositivo.
  * Solo dispara con cola global idle (nada visible ni encolado).
  */
 export default function useMissingPhoneReminder() {
   const { hasToken, dataModal, setDataModal } = useTheContext();
-  const { requestGet } = useService();
+  const { requestGet, requestPost } = useService();
   const checkedUserRef = useRef<string | null>(null);
   const checkingRef = useRef(false);
+  const dismissInFlightRef = useRef(false);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [reminderTick, setReminderTick] = useState(0);
 
-  const scheduleNextCheck = (userId: string) => {
+  const scheduleNextCheck = (availableAtIso: string | null | undefined) => {
     if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-    const dismissedAt = Number(
-      localStorage.getItem(getReminderKey(userId)) || Date.now(),
-    );
-    const delay = Math.max(1000, dismissedAt + REMINDER_DELAY_MS - Date.now());
+
+    const availableAtMs = availableAtIso
+      ? Date.parse(availableAtIso)
+      : Number.NaN;
+    const delay = Number.isFinite(availableAtMs)
+      ? Math.max(1000, availableAtMs - Date.now())
+      : 24 * 60 * 60 * 1000;
 
     retryTimerRef.current = setTimeout(() => {
       checkedUserRef.current = null;
@@ -54,7 +48,6 @@ export default function useMissingPhoneReminder() {
       return;
     }
 
-    // Idle real: nada visible ni pendiente en la cola global.
     if (dataModal.isOpen || getModalQueueLength() > 0 || checkingRef.current) {
       return;
     }
@@ -69,34 +62,53 @@ export default function useMissingPhoneReminder() {
     const checkPhone = async () => {
       try {
         const response = await requestGet("/user/getPhone", false);
-        const { phone, isGoogleAccount } = response?.data?.data || {};
+        const {
+          hasPhone,
+          isGoogleAccount,
+          reminderDue,
+          reminderAvailableAt,
+        } = response?.data?.data || {};
 
-        if (!isGoogleAccount || (typeof phone === "string" && phone.trim())) {
-          localStorage.removeItem(getReminderKey(userId));
+        if (!isGoogleAccount || hasPhone) {
           if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
           checkedUserRef.current = userId;
           return;
         }
 
-        if (!reminderIsDue(userId)) {
+        if (!reminderDue) {
           checkedUserRef.current = userId;
-          scheduleNextCheck(userId);
+          scheduleNextCheck(reminderAvailableAt);
           return;
         }
 
-        const closeReminder = () => {
-          localStorage.setItem(getReminderKey(userId), String(Date.now()));
-          checkedUserRef.current = userId;
-          scheduleNextCheck(userId);
-          setDataModal((previous) => ({
-            ...previous,
-            isOpen: false,
-            preventClose: false,
-          }));
+        const closeReminder = async () => {
+          if (dismissInFlightRef.current) return;
+          dismissInFlightRef.current = true;
+          try {
+            const dismissResp = await requestPost(
+              {},
+              "/user/dismissPhonePrompt",
+              { suppressErrorModal: true },
+            );
+            const nextAvailableAt =
+              dismissResp?.data?.data?.reminderAvailableAt ?? null;
+            checkedUserRef.current = userId;
+            scheduleNextCheck(nextAvailableAt);
+          } catch {
+            // Si falla el dismiss en server, reintenta más tarde sin abrir en loop.
+            checkedUserRef.current = userId;
+            scheduleNextCheck(null);
+          } finally {
+            dismissInFlightRef.current = false;
+            setDataModal((previous) => ({
+              ...previous,
+              isOpen: false,
+              preventClose: false,
+            }));
+          }
         };
 
         const completeReminder = () => {
-          localStorage.removeItem(getReminderKey(userId));
           if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
           checkedUserRef.current = userId;
           setDataModal((previous) => ({
@@ -106,7 +118,6 @@ export default function useMissingPhoneReminder() {
           }));
         };
 
-        // Si hubo carrera, la cola global encola (no pisa).
         openPhonePromptModal({
           setDataModal,
           mode: "reminder",
@@ -116,10 +127,13 @@ export default function useMissingPhoneReminder() {
             message: (
               <div className="px-5 py-4">
                 <PhoneNumberForm
-                  initialPhone={null}
+                  initialHasPhone={false}
+                  initialPhoneMasked={null}
                   autoFocus
                   showSuccessMessage={false}
-                  onCancel={closeReminder}
+                  onCancel={() => {
+                    void closeReminder();
+                  }}
                   onSaved={completeReminder}
                 />
               </div>
@@ -127,21 +141,29 @@ export default function useMissingPhoneReminder() {
             showActions: false,
             compact: true,
             preventClose: false,
-            onClose: closeReminder,
+            onClose: () => {
+              void closeReminder();
+            },
             onConfirm: async () => {},
           },
         });
       } catch {
-        // No marcar como “ya revisado” para poder reintentar luego.
         checkedUserRef.current = null;
-        scheduleNextCheck(userId);
+        scheduleNextCheck(null);
       } finally {
         checkingRef.current = false;
       }
     };
 
     void checkPhone();
-  }, [dataModal.isOpen, hasToken, reminderTick, requestGet, setDataModal]);
+  }, [
+    dataModal.isOpen,
+    hasToken,
+    reminderTick,
+    requestGet,
+    requestPost,
+    setDataModal,
+  ]);
 
   useEffect(
     () => () => {

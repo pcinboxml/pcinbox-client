@@ -91,10 +91,10 @@ const Resumen = () => {
 
     try {
       const response = await requestGet("/user/getPhone", false);
-      const phone = response?.data?.data?.phone;
+      const hasPhone = Boolean(response?.data?.data?.hasPhone);
 
-      // Obligatorio si `users.phone` viene vacío (Google u otra cuenta).
-      if (typeof phone === "string" && phone.trim()) {
+      // Obligatorio si aún no hay teléfono en users.phone.
+      if (hasPhone) {
         await handleCreateOrder();
         return;
       }
@@ -116,7 +116,8 @@ const Resumen = () => {
           message: (
             <div className="px-5 py-4" data-cy="checkout-required-phone-modal">
               <PhoneNumberForm
-                initialPhone={null}
+                initialHasPhone={false}
+                initialPhoneMasked={null}
                 autoFocus
                 required
                 showSuccessMessage={false}

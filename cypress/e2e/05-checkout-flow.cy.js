@@ -136,7 +136,13 @@ describe("Checkout — flujo completo", () => {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: "+52 4771234567", isGoogleAccount: false },
+          data: {
+            hasPhone: true,
+            phoneMasked: "+52 ******4567",
+            isGoogleAccount: false,
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
         },
       }).as("checkoutUserPhone");
       cy.window().then((win) => {
@@ -171,14 +177,25 @@ describe("Checkout — flujo completo", () => {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: null, isGoogleAccount: false },
+          data: {
+            hasPhone: false,
+            phoneMasked: null,
+            isGoogleAccount: false,
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
         },
       });
       cy.intercept("POST", "**/user/updatePhone*", {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: "+52 4771234567" },
+          data: {
+            hasPhone: true,
+            phoneMasked: "+52 ******4567",
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
         },
       }).as("saveCheckoutPhone");
       cy.intercept("POST", "**/mercadopago/preferencePago*", {

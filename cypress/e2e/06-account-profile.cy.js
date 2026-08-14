@@ -16,7 +16,13 @@ describe("Cuenta de usuario", () => {
       statusCode: 200,
       body: {
         ok: true,
-        data: { phone: "+52 4771234567", isGoogleAccount: false },
+        data: {
+          hasPhone: true,
+          phoneMasked: "+52 ******4567",
+          isGoogleAccount: false,
+          reminderDue: false,
+          reminderAvailableAt: null,
+        },
       },
     }).as("userPhone");
     cy.intercept("GET", "**/user/getPhotoUser*", {
@@ -52,20 +58,25 @@ describe("Cuenta de usuario", () => {
           statusCode: 200,
           body: {
             ok: true,
-            data: { phone: "+52 4777654321" },
+            data: {
+              hasPhone: true,
+              phoneMasked: "+52 ******4321",
+            },
           },
         });
       }).as("updatePhone");
 
       cy.visit("/perfil");
-      cy.get('[data-cy="user-phone-input"]')
-        .should("have.value", "4771234567")
-        .clear()
-        .type("4777654321");
+      cy.contains("+52 ******4567").should("be.visible");
+      cy.get('[data-cy="change-user-phone"]').click();
+      cy.contains("Cambiar número de WhatsApp").should("be.visible");
+      cy.contains("Sí, editar").click();
+      cy.get('[data-cy="user-phone-input"]').should("have.value", "").type("4777654321");
       cy.get('[data-cy="save-user-phone"]').click();
 
       cy.wait("@updatePhone");
       cy.contains("Teléfono actualizado correctamente.").should("be.visible");
+      cy.contains("+52 ******4321").should("be.visible");
     });
 
     it("solicita el teléfono a una cuenta Google y lo guarda desde el modal", () => {
@@ -73,14 +84,25 @@ describe("Cuenta de usuario", () => {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: null, isGoogleAccount: true },
+          data: {
+            hasPhone: false,
+            phoneMasked: null,
+            isGoogleAccount: true,
+            reminderDue: true,
+            reminderAvailableAt: null,
+          },
         },
       }).as("missingGooglePhone");
       cy.intercept("POST", "**/user/updatePhone*", {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: "+52 4771234567" },
+          data: {
+            hasPhone: true,
+            phoneMasked: "+52 ******4567",
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
         },
       }).as("saveGooglePhone");
 
@@ -98,17 +120,47 @@ describe("Cuenta de usuario", () => {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: null, isGoogleAccount: true },
+          data: {
+            hasPhone: false,
+            phoneMasked: null,
+            isGoogleAccount: true,
+            reminderDue: true,
+            reminderAvailableAt: null,
+          },
         },
-      });
+      }).as("dueGooglePhone");
+      cy.intercept("POST", "**/user/dismissPhonePrompt*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: {
+            reminderDue: false,
+            reminderAvailableAt: new Date(
+              Date.now() + 24 * 60 * 60 * 1000,
+            ).toISOString(),
+          },
+        },
+      }).as("dismissPhonePrompt");
 
       cy.visit("/principal");
       cy.contains("Agrega tu teléfono de WhatsApp").should("be.visible");
       cy.contains("Ahora no").click();
-      cy.window().then((win) => {
-        expect(
-          win.localStorage.getItem("pcinbox:missing-phone-dismissed:1"),
-        ).to.not.equal(null);
+      cy.wait("@dismissPhonePrompt");
+
+      cy.intercept("GET", "**/user/getPhone*", {
+        statusCode: 200,
+        body: {
+          ok: true,
+          data: {
+            hasPhone: false,
+            phoneMasked: null,
+            isGoogleAccount: true,
+            reminderDue: false,
+            reminderAvailableAt: new Date(
+              Date.now() + 24 * 60 * 60 * 1000,
+            ).toISOString(),
+          },
+        },
       });
 
       cy.reload();
@@ -120,7 +172,13 @@ describe("Cuenta de usuario", () => {
         statusCode: 200,
         body: {
           ok: true,
-          data: { phone: null, isGoogleAccount: false },
+          data: {
+            hasPhone: false,
+            phoneMasked: null,
+            isGoogleAccount: false,
+            reminderDue: false,
+            reminderAvailableAt: null,
+          },
         },
       });
 

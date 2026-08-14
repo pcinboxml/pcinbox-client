@@ -217,7 +217,8 @@ const MiCuenta = () => {
             </div>
 
             <div className={styles.profilePhone}>
-              <PhoneNumberForm />
+              <span className={styles.profilePhoneTitle}>Contacto WhatsApp</span>
+              <PhoneNumberForm variant="embedded" />
             </div>
           </div>
         </section>
