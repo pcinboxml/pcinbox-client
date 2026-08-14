@@ -34,6 +34,15 @@ export type CheckoutDraft = {
   } | null;
 };
 
+/** Partial para saveDraft: `null` en entrega/pago = resetear (no merge). */
+export type CheckoutDraftPatch = Omit<
+  CheckoutDraft,
+  "deliveryGroups" | "paymentMethod"
+> & {
+  deliveryGroups?: Record<string, DeliveryGroupSelection> | null;
+  paymentMethod?: CheckoutDraft["paymentMethod"] | null;
+};
+
 export type CheckoutSummary = {
   draft: CheckoutDraft | null;
   products: ProductI[];
@@ -58,7 +67,7 @@ export default function useCheckoutDraft() {
   summaryRef.current = summary;
 
   const saveDraft = useCallback(
-    async (partial: CheckoutDraft) => {
+    async (partial: CheckoutDraftPatch) => {
       const resp = await requestPost(partial, "/checkout/saveDraft");
       const data = resp?.data?.data as CheckoutDraft | undefined;
       if (data) {

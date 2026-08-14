@@ -79,7 +79,7 @@ export default function useCheckoutSession() {
     }
 
     if (hasToken) {
-      // No mandar deliveryGroups: {} — el merge del server conserva los del carrito.
+      // Nuevo buy_now: no heredar entrega/pago del carrito anterior.
       void saveDraft({
         checkoutMode: "buy_now",
         checkoutStep: CheckoutStep.CONFIRMAR_PRODUCTOS,
@@ -88,6 +88,8 @@ export default function useCheckoutSession() {
           quantity: session.quantity,
           storeId: session.storeId,
         },
+        deliveryGroups: null,
+        paymentMethod: null,
       });
     }
   };
@@ -144,6 +146,8 @@ export default function useCheckoutSession() {
           checkoutMode: "cart",
           checkoutStep: CheckoutStep.CONFIRMAR_PRODUCTOS,
           buyNow: null,
+          deliveryGroups: null,
+          paymentMethod: null,
         });
       }
 
@@ -157,10 +161,7 @@ export default function useCheckoutSession() {
     clearCartCheckoutStash();
 
     if (hasToken) {
-      void saveDraft({
-        checkoutMode: "cart",
-        buyNow: null,
-      });
+      void clearDraft();
     }
 
     return { restoredCart: false };
@@ -235,7 +236,8 @@ export default function useCheckoutSession() {
         checkoutMode: "cart",
         checkoutStep: CheckoutStep.CONFIRMAR_PRODUCTOS,
         buyNow: null,
-        deliveryGroups: {},
+        deliveryGroups: null,
+        paymentMethod: null,
       });
     }
   };

@@ -4,8 +4,10 @@ import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import useStorage from "@/app/services/useStorage";
 import useCartSync from "@/app/hooks/useCartSync";
+import useCheckoutDraft from "@/app/hooks/useCheckoutDraft";
 import useConfirmEmptyCart from "@/app/hooks/useConfirmEmptyCart";
 import { invalidateCartFetchCache } from "@/app/utils/cartFetchCache";
+import { clearCheckoutProgressStorage } from "@/app/utils/checkoutStorage";
 import { useRef, useState } from "react";
 
 export type CartOpenMode = "hover" | "click" | null;
@@ -17,6 +19,7 @@ const useCart = () => {
     useStorage();
   const { refreshCartFromServer, clearCartEverywhere } = useCartSync();
   const { confirmEmptyCart } = useConfirmEmptyCart();
+  const { clearDraft } = useCheckoutDraft();
 
   const [showDivCart, setShowDivCart] = useState<boolean>(false);
   const [cartOpenMode, setCartOpenMode] = useState<CartOpenMode>(null);
@@ -175,6 +178,8 @@ const useCart = () => {
         setLoadingRmAllCart(true);
         await clearCartEverywhere();
         handleRemoveStorageDataCart();
+        clearCheckoutProgressStorage();
+        await clearDraft();
         onMouseLeaveCartProp();
       } catch {
         setDataModal({
@@ -192,6 +197,7 @@ const useCart = () => {
     }
 
     handleRemoveStorageDataCart();
+    clearCheckoutProgressStorage();
     onMouseLeaveCartProp?.();
   };
 

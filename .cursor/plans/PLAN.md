@@ -1,11 +1,10 @@
-# Plan: reminder teléfono multi-dispositivo
+# Plan: no reusar entrega/pago al vaciar o reiniciar checkout
 
 ## Hecho
-- Columna `users.phonePromptDismissedAt`
-- `getPhone` → `reminderDue` + `reminderAvailableAt`
-- `POST /user/dismissPhonePrompt` al “Ahora no”
-- `updatePhone` limpia el dismiss
-- Client ya no usa localStorage para el snooze
+- Server `saveDraft`: `deliveryGroups: null` / `paymentMethod: null` resetean (ya no basta `{}`)
+- Vaciar carrito (modal/ordenes via useCart) → `clearDraft` + progress local
+- `startBuyNow` / nuevo checkout de carrito → reset entrega+pago
+- `abandonBuyNow` sin stash → reset o `clearDraft`
 
 ## Deploy
-Aplicar migración SQL / `prisma migrate` en la BD y reiniciar server.
+Redesplegar client + server (QA).
