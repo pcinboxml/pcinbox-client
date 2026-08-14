@@ -327,33 +327,35 @@ export const GlobalProvider = ({ children }: { children: any }) => {
     //   }
     // };
 
-    const handleGetDataFavorites = async () => {
+    // Preview navbar: solo 3 items. El listado de /favorites
+    // se pagina en useFavoritesPagedList.
+    if (hasToken === null) return;
+
+    if (!hasToken) {
+      setDataFavorites([]);
+      return;
+    }
+
+    const handleGetFavoritesPreview = async () => {
       try {
-        const resp = await requestGet("/favorites/getFavoritesUser");
+        const resp = await requestGet(
+          "/favorites/getFavoritesUser?page=1&limit=3",
+          false,
+        );
         if (resp.status === 200) {
-          setDataFavorites(resp.data.data.data);
+          setDataFavorites(resp.data.data.data ?? []);
         }
       } catch {
         setDataFavorites([]);
       }
     };
 
-    // if (
-    //   pathName === "/" ||
-    //   pathName === "/principal" ||
-    //   pathName.startsWith("/detailsProduct/")
-    // ) {
-    //   getListProducts();
-    // }
-
-    if (pathName === "/favorites") {
-      handleGetDataFavorites();
-    }
+    void handleGetFavoritesPreview();
 
     return () => {
       controller.abort();
     };
-  }, [pathName]);
+  }, [hasToken]);
   useEffect(() => {
     const getDataCategories = async () => {
       try {

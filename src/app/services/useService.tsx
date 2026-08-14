@@ -650,11 +650,11 @@ const useService = () => {
               const without = (prev ?? []).filter(
                 (item) => Number(item.productId) !== productId,
               );
-              return [favorite, ...without];
+              return [favorite, ...without].slice(0, 3);
             });
           } else if (Array.isArray(payload.data)) {
             // Compatibilidad con API vieja
-            setDataFavorites(payload.data);
+            setDataFavorites(payload.data.slice(0, 3));
           }
 
           if (!Number.isNaN(total)) {

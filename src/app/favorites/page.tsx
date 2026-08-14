@@ -13,10 +13,13 @@ import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
 import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
-import { ChangeEvent, useEffect, useMemo, useState, useRef } from "react";
+import { ChangeEvent, useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import useFavorites from "../services/useFavorites";
 import useConfirmRemoveFavorite from "../hooks/useConfirmRemoveFavorite";
+import useFavoritesPagedList, {
+  FAVORITES_PAGE_SIZE,
+} from "../hooks/useFavoritesPagedList";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useProveedores from "../services/proveedores/useProveedores";
@@ -100,51 +103,72 @@ const Favorites = () => {
 
   } = useFavorites();
   const { confirmRemoveFavorite } = useConfirmRemoveFavorite();
-  const { dataFavorites, setDataModal } = useTheContext();
-  const { formatCurrency, onRouterLink, handleShare, requestGet } = useService();
+  const { setDataModal, totalFavorites, hasToken } = useTheContext();
+  const { formatCurrency, onRouterLink, handleShare } = useService();
   const { requestGetProveedor } = useProveedores();
 
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [searchText, setSearchText] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [localFetchingStockId, setLocalFetchingStockId] = useState<string | null>(null);
   const [sortValue, setSortValue] = useState("date");
   const [isReady, setIsReady] = useState(false);
   const [page, setPage] = useState(1);
-  const itemsPerPage = 20;
   const prevFilterKeyRef = useRef<string | null>(null);
 
-  const filteredFavorites = useMemo(() => {
-    let list = [...dataFavorites];
-    if (searchText) {
-      list = list.filter((fav) =>
-        fav.products?.name?.toLowerCase().includes(searchText.toLowerCase()) ||
-        fav.products?.sku?.toLowerCase().includes(searchText.toLowerCase())
-      );
-    }
-    
-    if (sortValue === "date") {
-      list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-    } else if (sortValue === "name_asc") {
-      list.sort((a, b) => (a.products?.name || "").localeCompare(b.products?.name || ""));
-    } else if (sortValue === "name_desc") {
-      list.sort((a, b) => (b.products?.name || "").localeCompare(a.products?.name || ""));
-    } else if (sortValue === "price_desc") {
-      list.sort((a, b) => Number(b.products?.price || 0) - Number(a.products?.price || 0));
-    } else if (sortValue === "price_asc") {
-      list.sort((a, b) => Number(a.products?.price || 0) - Number(b.products?.price || 0));
-    }
-    return list;
-  }, [dataFavorites, searchText, sortValue]);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchText.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchText]);
 
-  const totalItems = filteredFavorites.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
-  
-  const paginatedFavorites = useMemo(() => {
-    const start = (page - 1) * itemsPerPage;
-    return filteredFavorites.slice(start, start + itemsPerPage);
-  }, [filteredFavorites, page, itemsPerPage]);
+  // Reset de página solo cuando cambia filtro (no al hidratar URL).
+  useEffect(() => {
+    if (!isReady) return;
+    const key = `${debouncedSearch}::${sortValue}`;
+    if (prevFilterKeyRef.current == null) {
+      prevFilterKeyRef.current = key;
+      return;
+    }
+    if (prevFilterKeyRef.current === key) return;
+    prevFilterKeyRef.current = key;
+    setPage(1);
+  }, [debouncedSearch, sortValue, isReady]);
 
-  const loadingFavorites = false;
+  const {
+    items: paginatedFavorites,
+    totalPages,
+    totalItems,
+    loading: loadingFavorites,
+    ready: listReady,
+    refreshPage,
+    removeItemLocally,
+  } = useFavoritesPagedList({
+    enabled: Boolean(hasToken) && isReady,
+    page,
+    search: debouncedSearch,
+    sort: sortValue,
+    pageSize: FAVORITES_PAGE_SIZE,
+  });
+
+  // Si la página actual queda fuera de rango (filtros / borrado), corrige.
+  useEffect(() => {
+    if (!listReady || loadingFavorites) return;
+    if (totalPages > 0 && page > totalPages) {
+      setPage(totalPages);
+      return;
+    }
+    if (totalItems === 0) return;
+    if (page > 1 && paginatedFavorites.length === 0) {
+      setPage((p) => Math.max(1, p - 1));
+    }
+  }, [
+    listReady,
+    loadingFavorites,
+    page,
+    paginatedFavorites.length,
+    totalItems,
+    totalPages,
+  ]);
 
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -193,15 +217,8 @@ const Favorites = () => {
 
   useEffect(() => {
     if (!isReady || isRestoringRef.current) return;
-    const key = `${searchText}::${sortValue}`;
-    if (prevFilterKeyRef.current == null) {
-      prevFilterKeyRef.current = key;
-      return;
-    }
-    if (prevFilterKeyRef.current === key) return;
-    prevFilterKeyRef.current = key;
     requestAppScrollTop(0, { reason: "filter" });
-  }, [searchText, sortValue, isReady]);
+  }, [debouncedSearch, sortValue, isReady]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -215,7 +232,6 @@ const Favorites = () => {
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement> | string) => {
     const val = typeof event === "string" ? event : event.target.value;
     setSortValue(val);
-    setPage(1);
     setSortMenuOpen(false);
   };
 
@@ -264,7 +280,11 @@ const Favorites = () => {
   const requestRemoveFavorite = (favorite: FavoritesI) => {
     confirmRemoveFavorite({
       favorite,
-      onConfirmRemove: handleRemoveFavorite,
+      onConfirmRemove: async (fav) => {
+        await handleRemoveFavorite(fav);
+        removeItemLocally(Number(fav.productId));
+        await refreshPage();
+      },
     });
   };
 
@@ -700,7 +720,11 @@ const Favorites = () => {
 
         {!isReady ? (
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />
-        ) : totalItems > 0 || searchText || loadingFavorites ? (
+        ) : totalItems > 0 ||
+          totalFavorites > 0 ||
+          Boolean(searchText) ||
+          loadingFavorites ||
+          !listReady ? (
           <>
             {/* --- INICIO DE BARRA MÓVIL Y OVERLAYS --- */}
             <div className={styles.mobileBottomBar}>

@@ -255,7 +255,7 @@ const ConfirmaProducts = () => {
               className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
-                className="border py-2 px-3 rounded w-full sm:w-auto text-center"
+                className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar}
                 data-cy="checkout-empty-cart"

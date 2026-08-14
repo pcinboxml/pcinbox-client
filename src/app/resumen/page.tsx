@@ -298,7 +298,7 @@ const Resumen = () => {
                     if (loadingCreateOrder) return;
                     onRouterLink("/forma-de-pago");
                   }}
-                  className="border py-2 px-5 text-black rounded disabled:cursor-not-allowed"
+                  className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   data-cy="checkout-back"
                 >
 

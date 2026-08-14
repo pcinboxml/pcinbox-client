@@ -257,7 +257,7 @@ const FormaDePago = () => {
               <div className="w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
-                  className="border py-2 px-5 text-black rounded w-full sm:w-auto text-center"
+                  className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
                   data-cy="checkout-back"
                 >
                   Atrás

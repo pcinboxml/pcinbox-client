@@ -667,3 +667,50 @@
   cursor: pointer;
 }
 
+
+.addAddressBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1.15rem 0.65rem 0.65rem;
+  border: 1px solid #f0c7cc;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7f8 100%);
+  color: #b92b3d;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(185, 43, 61, 0.12);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.addAddressBtn:hover {
+  transform: translateY(-1px);
+  border-color: #e3a0a8;
+  background: linear-gradient(180deg, #ffffff 0%, #ffeff1 100%);
+  box-shadow: 0 6px 16px rgba(185, 43, 61, 0.18);
+}
+
+.addAddressBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(185, 43, 61, 0.14);
+}
+
+.addAddressIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: #b92b3d;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(185, 43, 61, 0.35);
+}

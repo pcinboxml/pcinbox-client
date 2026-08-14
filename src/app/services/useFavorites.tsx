@@ -35,17 +35,39 @@ const useFavorites = () => {
       isOpen: false,
     }));
 
-  const handleGetDataFavorites = async () => {
+  const handleGetDataFavorites = async (query?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    sort?: string;
+  }) => {
     try {
-      const resp = await requestGet("/favorites/getFavoritesUser");
+      const params = new URLSearchParams();
+      params.set("page", String(query?.page ?? 1));
+      params.set("limit", String(query?.limit ?? 20));
+      const search = query?.search?.trim();
+      if (search) params.set("search", search);
+      if (query?.sort && query.sort !== "date") {
+        params.set("sort", query.sort);
+      }
+
+      const resp = await requestGet(
+        `/favorites/getFavoritesUser?${params.toString()}`,
+      );
 
       if (resp.status == 200) {
         const data = await resp.data;
-        setDataFavorites(data.data.data);
+        setDataFavorites((data.data.data ?? []).slice(0, 3));
+        return data.data as {
+          data: FavoritesI[];
+          totalPages: number;
+          totalItems: number;
+        };
       }
     } catch (error) {
       setDataFavorites([]);
     }
+    return null;
   };
 
   const handleAddFavorites = async (favorite: ProductI) => {
@@ -90,10 +112,10 @@ const useFavorites = () => {
               (item) =>
                 Number(item.productId) !== Number(favorite.idProduct),
             );
-            return [payload.favorite, ...without];
+            return [payload.favorite, ...without].slice(0, 3);
           });
         } else if (Array.isArray(payload.data)) {
-          setDataFavorites(payload.data);
+          setDataFavorites(payload.data.slice(0, 3));
         }
 
         const total = Number(payload.totalFavorites);

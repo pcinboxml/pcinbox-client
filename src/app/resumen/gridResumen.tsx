@@ -104,15 +104,16 @@ const GridResumen = ({
       flex: 2,
       minWidth: 180,
       renderCell: (params: any) => (
-        <div className="flex justify-center items-center min-h-[100%] p-1">
-          <Link
-            href={`/detailsProduct/${params.row.id}`}
-            className="break-words whitespace-normal text-sm md:text-base text-[#bb3d4b] font-semibold hover:underline text-center"
-            title={params.value}
-          >
-            {params?.value?.length > 150
-              ? `${params.value.slice(0, 150)}...`
-              : params.value}
+        <div className="flex flex-col justify-center items-center min-h-[100%] p-1 gap-1">
+          <Link href={`/detailsProduct/${params.row.id}`} passHref>
+            <span
+              title={params.value}
+              className="text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer text-[#B92B3D]"
+            >
+              {params?.value?.length > 150
+                ? `${params.value.slice(0, 150)}...`
+                : params.value}
+            </span>
           </Link>
         </div>
       ),

@@ -74,6 +74,7 @@
 
 .titleLink {
   text-decoration: none;
+  color: #bb3d4b;
 }
 
 .titleLink:hover .title {

@@ -1,12 +1,16 @@
-# Plan: carga favoritos add/remove
+# Plan: botones Atrás checkout más visibles
 
-## Antes (saturaba)
-Cada add/remove devolvía **toda** la lista de favoritos con productos + reviews.
+## Objetivo
+Los botones "Atrás" (y el secundario débil de confirma) se pierden con `border` + fondo blanco. Darles contraste sin competir con el CTA rojo.
 
-## Ahora
-- Server: responde solo el favorito tocado (add) o `productId` (remove) + `totalFavorites`
-- Client: parchea lista local; no reemplaza con listado full
-- Lock anti doble-click por `productId`
+## Estilo
+Outline marca: borde 2px `#B92B3D`, texto marca, fondo blanco, `font-semibold`, hover suave.
 
-## Reiniciar
-pcinbox-server
+## Archivos
+- `confirma-productos/page.tsx` (Vaciar/Cancelar — mismo estilo secundario)
+- `opciones-entrega/page.tsx` (Atrás)
+- `forma-de-pago/page.tsx` (Atrás)
+- `resumen/page.tsx` (Atrás)
+
+## Fuera de alcance
+- "Agregar domicilio" y otros botones secundarios no pedidos
