@@ -5,6 +5,7 @@ import useService from "@/app/services/useService";
 import useStorage from "@/app/services/useStorage";
 import useCartSync from "@/app/hooks/useCartSync";
 import useConfirmEmptyCart from "@/app/hooks/useConfirmEmptyCart";
+import { invalidateCartFetchCache } from "@/app/utils/cartFetchCache";
 import { useRef, useState } from "react";
 
 export type CartOpenMode = "hover" | "click" | null;
@@ -76,7 +77,10 @@ const useCart = () => {
     dataCartProp: ProductI[],
     productProp: ProductI,
     handleRemoveItemCartProp: any,
+    options: { fullRefresh?: boolean } = {},
   ) => {
+    const fullRefresh = options.fullRefresh ?? true;
+
     if (hasToken) {
       try {
         const resp = await requestPost(
@@ -88,10 +92,28 @@ const useCart = () => {
         );
 
         if (resp && resp.status == 200) {
+          if (!fullRefresh) {
+            const remaining = (dataCartProp ?? []).filter(
+              (item: ProductI) =>
+                !(
+                  String(item.idProduct) === String(productProp.idProduct) &&
+                  String(item.storeId ?? "") === String(productProp.storeId ?? "")
+                ),
+            );
+            invalidateCartFetchCache();
+            setDataCart(remaining);
+            handleWriteStorageDataCart(remaining);
+            if (remaining.length === 0) {
+              handleRemoveItemCartProp?.();
+            }
+            return remaining;
+          }
+
           const remaining = await refreshCartFromServer();
           if (remaining.length === 0) {
             handleRemoveItemCartProp();
           }
+          return remaining;
         }
       } catch (error: any) {
         setDataModal({

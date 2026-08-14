@@ -30,6 +30,14 @@ type RefreshCartOptions = {
   force?: boolean;
 };
 
+type SyncCartLineOptions = {
+  /**
+   * true (default): recarga getCart completo (checkout/confirma).
+   * false: solo parchea dataCart — listados paginados (modal/órdenes).
+   */
+  fullRefresh?: boolean;
+};
+
 function cartHasItems(items: ProductI[]) {
   return items.length > 0;
 }
@@ -141,7 +149,12 @@ export default function useCartSync() {
     return mergeLocalCartIntoServer();
   };
 
-  const syncCartLineQuantity = async (product: ProductI, quantity: number) => {
+  const syncCartLineQuantity = async (
+    product: ProductI,
+    quantity: number,
+    options: SyncCartLineOptions = {},
+  ) => {
+    const fullRefresh = options.fullRefresh ?? true;
     const storeId = resolveCartStoreId(product);
     const cartProduct = { ...product, storeId: storeId ?? undefined };
     const lineKey = getCartLineKey(cartProduct);
@@ -167,6 +180,15 @@ export default function useCartSync() {
     );
 
     invalidateCartFetchCache();
+
+    if (!fullRefresh) {
+      const patched = (dataCart ?? []).map((item) =>
+        getCartLineKey(item) === lineKey ? { ...item, quantity } : item,
+      );
+      applyCartItems(patched, { allowEmpty: true });
+      return patched;
+    }
+
     return refreshCartFromServer({ force: true });
   };
 

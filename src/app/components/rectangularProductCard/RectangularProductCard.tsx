@@ -72,7 +72,7 @@ export default function RectangularProductCard({
 }: RectangularProductCardProps) {
   const { onRouterLink, formatCurrency, handleToggleFavorites, handleShare } =
     useService();
-  const { setDataModal, hasToken } = useTheContext();
+  const { setDataModal } = useTheContext();
   const { handleAddProductCart, calcPorcentaje, isAdding, ratingProgress } =
     useCard();
   const [favoriteLoading, setFavoriteLoading] = useState(false);
@@ -140,18 +140,6 @@ export default function RectangularProductCard({
   };
 
   const handleFavorite = async () => {
-    if (!hasToken) {
-      setDataModal({
-        title: "Información",
-        isOpen: true,
-        message: "Necesitas iniciar sesión",
-        type: "info",
-        showActions: true,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
-      return;
-    }
     setFavoriteLoading(true);
     try {
       const updater = setProducts ?? noopSetProducts;

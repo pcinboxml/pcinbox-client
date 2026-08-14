@@ -1215,21 +1215,24 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                   loadingToogleFavorite[Number(item?.idProduct)],
                                 )}
                                 onClick={async () => {
-                                  let isFavorite = (item as any)?.isFavorite;
+                                  const isFavorite = (item as any)?.isFavorite;
                                   setLoadingToogleFavorite((prev) => ({
                                     ...prev,
                                     [item?.idProduct]: true,
                                   }));
-                                  await handleToggleFavorites(
-                                    isFavorite,
-                                    Number(item?.idProduct),
-                                    setDataCopy,
-                                    setDataCopy,
-                                  );
-                                  setLoadingToogleFavorite((prev) => ({
-                                    ...prev,
-                                    [item?.idProduct]: false,
-                                  }));
+                                  try {
+                                    await handleToggleFavorites(
+                                      isFavorite,
+                                      Number(item?.idProduct),
+                                      setDataCopy,
+                                      setDataCopy,
+                                    );
+                                  } finally {
+                                    setLoadingToogleFavorite((prev) => ({
+                                      ...prev,
+                                      [item?.idProduct]: false,
+                                    }));
+                                  }
                                 }}
                               />
                               <ShareActionButton
@@ -1404,21 +1407,24 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                               loadingToogleFavorite[Number(item?.idProduct)],
                             )}
                             onClick={async () => {
-                              let isFavorite = (item as any)?.isFavorite;
+                              const isFavorite = (item as any)?.isFavorite;
                               setLoadingToogleFavorite((prev) => ({
                                 ...prev,
                                 [item?.idProduct]: true,
                               }));
-                              await handleToggleFavorites(
-                                isFavorite,
-                                Number(item?.idProduct),
-                                setDataCopy,
-                                setDataCopy,
-                              );
-                              setLoadingToogleFavorite((prev) => ({
-                                ...prev,
-                                [item?.idProduct]: false,
-                              }));
+                              try {
+                                await handleToggleFavorites(
+                                  isFavorite,
+                                  Number(item?.idProduct),
+                                  setDataCopy,
+                                  setDataCopy,
+                                );
+                              } finally {
+                                setLoadingToogleFavorite((prev) => ({
+                                  ...prev,
+                                  [item?.idProduct]: false,
+                                }));
+                              }
                             }}
                           />
                           <ShareActionButton

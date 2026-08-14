@@ -1,9 +1,7 @@
 "use client";
 
-import ProductI from "../interfaces/products/product.interface";
-import { useTheContext } from "../services/globalContext";
+import Link from "next/link";
 import useService from "../services/useService";
-import useStorage from "../services/useStorage";
 
 // Función auxiliar para limpiar la lógica de nombres de sucursal
 const getBranchDisplayName = (branch: any) => {
@@ -107,14 +105,15 @@ const GridResumen = ({
       minWidth: 180,
       renderCell: (params: any) => (
         <div className="flex justify-center items-center min-h-[100%] p-1">
-          <span
-            className="break-words whitespace-normal text-sm md:text-base text-[#808080]"
-            title={params.value} // Tooltip para ver el nombre completo
+          <Link
+            href={`/detailsProduct/${params.row.id}`}
+            className="break-words whitespace-normal text-sm md:text-base text-[#bb3d4b] font-semibold hover:underline text-center"
+            title={params.value}
           >
             {params?.value?.length > 150
               ? `${params.value.slice(0, 150)}...`
               : params.value}
-          </span>
+          </Link>
         </div>
       ),
     },

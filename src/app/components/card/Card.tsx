@@ -5,13 +5,19 @@ import { MdAutorenew, MdShoppingCart } from "react-icons/md";
 import useService from "@/app/services/useService";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useCard from "./useCard";
-import { useMemo } from "react";
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { getTopFeatures } from "./featureIcons";
 import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
 import BranchSelector from "../branchSelector/BranchSelector";
 import { useTheContext } from "@/app/services/globalContext";
 import ProductImageCarousel from "../productImageCarousel/ProductImageCarousel";
+import {
+  FavoriteActionButton,
+  ProductActionButtonsRow,
+  ShareActionButton,
+} from "@/app/components/productActionButtons/ProductActionButtons";
+import { getShareProductUrl } from "@/app/lib/getSiteUrl";
 
 function resolveProductImages(product: ProductI): string[] {
   const raw =
@@ -20,13 +26,24 @@ function resolveProductImages(product: ProductI): string[] {
     (product as any).imageUrls ??
     [];
   if (!Array.isArray(raw)) return [];
-  return raw.filter((img): img is string => typeof img === "string" && img.length > 0);
+  return raw.filter(
+    (img): img is string => typeof img === "string" && img.length > 0,
+  );
 }
 
 const Card = ({ product }: { product: ProductI }) => {
-  const { onRouterLink, formatCurrency } = useService();
+  const { onRouterLink, formatCurrency, handleToggleFavorites, handleShare } =
+    useService();
   const { setDataModal } = useTheContext();
   const { handleAddProductCart, isAdding } = useCard();
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(
+    Boolean((product as any)?.isFavorite),
+  );
+
+  useEffect(() => {
+    setIsFavorite(Boolean((product as any)?.isFavorite));
+  }, [product.idProduct, (product as any)?.isFavorite]);
 
   const addingThisProduct = isAdding(product);
   const images = useMemo(() => resolveProductImages(product), [product]);
@@ -57,9 +74,51 @@ const Card = ({ product }: { product: ProductI }) => {
     onRouterLink(`/detailsProduct/${product.idProduct}`);
   };
 
+  const applyFavoriteLocal: Dispatch<SetStateAction<ProductI[]>> = (action) => {
+    setIsFavorite((was) => {
+      const current = [
+        { ...product, isFavorite: was } as ProductI & { isFavorite: boolean },
+      ];
+      const next =
+        typeof action === "function" ? action(current as ProductI[]) : action;
+      const match = next.find(
+        (item) => Number(item.idProduct) === Number(product.idProduct),
+      );
+      return Boolean((match as any)?.isFavorite);
+    });
+  };
+
+  const handleFavorite = async () => {
+    setFavoriteLoading(true);
+    try {
+      await handleToggleFavorites(
+        isFavorite,
+        Number(product.idProduct),
+        applyFavoriteLocal,
+        applyFavoriteLocal,
+      );
+    } finally {
+      setFavoriteLoading(false);
+    }
+  };
+
   return (
     <div className="mi-card">
       <div className="container-img">
+        <div className="card-action-buttons">
+          <ProductActionButtonsRow>
+            <FavoriteActionButton
+              size="sm"
+              isFavorite={isFavorite}
+              loading={favoriteLoading}
+              onClick={handleFavorite}
+            />
+            <ShareActionButton
+              size="sm"
+              onClick={() => handleShare(getShareProductUrl(product.idProduct))}
+            />
+          </ProductActionButtonsRow>
+        </div>
         <ProductImageCarousel
           images={images}
           imageClassName="card-product-img"

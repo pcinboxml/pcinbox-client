@@ -1,15 +1,47 @@
 import ProductI from "../interfaces/products/product.interface";
 
+export type CartPageSummary = {
+  quantityTotal: number;
+  subtotal: number;
+};
+
+export type CartPagination = {
+  page: number;
+  limit: number;
+  totalRows: number;
+  totalPages: number;
+};
+
+/** Payload de una página (sin metadata de cache). */
+export type CartPagePayload = {
+  items: ProductI[];
+  pagination: CartPagination;
+  summary: CartPageSummary;
+};
+
 /** Solo para lecturas pasivas; mutaciones usan force: true. */
 const CART_CACHE_TTL_MS = 60_000;
+/** TTL corto para páginas del listado (modal/órdenes). */
+const CART_PAGE_CACHE_TTL_MS = 20_000;
 
 let cachedItems: ProductI[] | undefined;
 let cachedAt = 0;
 let inFlight: Promise<ProductI[]> | null = null;
 
+type CartPageCacheEntry = CartPagePayload & { at: number };
+
+const pageCache = new Map<string, CartPageCacheEntry>();
+const pageInFlight = new Map<string, Promise<CartPagePayload | null>>();
+
+function pageCacheKey(page: number, limit: number) {
+  return `${page}:${limit}`;
+}
+
 export function invalidateCartFetchCache() {
   cachedItems = undefined;
   cachedAt = 0;
+  pageCache.clear();
+  pageInFlight.clear();
 }
 
 export function setCartFetchCache(items: ProductI[]) {
@@ -47,4 +79,61 @@ export async function getCartCached(
   })();
 
   return inFlight;
+}
+
+export function getCachedCartPage(
+  page: number,
+  limit: number,
+): CartPagePayload | null {
+  const key = pageCacheKey(page, limit);
+  const hit = pageCache.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > CART_PAGE_CACHE_TTL_MS) {
+    pageCache.delete(key);
+    return null;
+  }
+  const { at: _at, ...payload } = hit;
+  return payload;
+}
+
+export function setCachedCartPage(
+  page: number,
+  limit: number,
+  entry: CartPagePayload,
+) {
+  pageCache.set(pageCacheKey(page, limit), { ...entry, at: Date.now() });
+}
+
+/** Deduplica requests simultáneos a la misma página. */
+export async function getCartPageCached(
+  page: number,
+  limit: number,
+  fetcher: () => Promise<CartPagePayload | null>,
+  options?: { force?: boolean },
+): Promise<CartPagePayload | null> {
+  const force = options?.force ?? false;
+  const key = pageCacheKey(page, limit);
+
+  if (!force) {
+    const hit = getCachedCartPage(page, limit);
+    if (hit) return hit;
+
+    const pending = pageInFlight.get(key);
+    if (pending) return pending;
+  }
+
+  const run = (async () => {
+    try {
+      const entry = await fetcher();
+      if (entry) {
+        setCachedCartPage(page, limit, entry);
+      }
+      return entry;
+    } finally {
+      pageInFlight.delete(key);
+    }
+  })();
+
+  pageInFlight.set(key, run);
+  return run;
 }

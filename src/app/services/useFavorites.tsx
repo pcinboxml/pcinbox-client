@@ -82,9 +82,26 @@ const useFavorites = () => {
 
       if (resp.status == 200) {
         const data = await resp.data;
+        const payload = data?.data ?? {};
 
-        setDataFavorites(data.data.data);
-        setTotalFavorites((prev) => prev + 1);
+        if (payload.favorite) {
+          setDataFavorites((prev) => {
+            const without = (prev ?? []).filter(
+              (item) =>
+                Number(item.productId) !== Number(favorite.idProduct),
+            );
+            return [payload.favorite, ...without];
+          });
+        } else if (Array.isArray(payload.data)) {
+          setDataFavorites(payload.data);
+        }
+
+        const total = Number(payload.totalFavorites);
+        if (!Number.isNaN(total)) {
+          setTotalFavorites(total);
+        } else {
+          setTotalFavorites((prev) => prev + 1);
+        }
       }
     } catch (error) {
       setLoadingFavorite(false);
@@ -191,9 +208,28 @@ const useFavorites = () => {
 
       if (resp.status == 200) {
         const data = await resp.data;
-        setDataFavorites(data.data.data);
+        const payload = data?.data ?? {};
+        const removedId = Number(
+          payload.productId ?? favorite?.productId,
+        );
+
+        if (Array.isArray(payload.data)) {
+          setDataFavorites(payload.data);
+        } else {
+          setDataFavorites((prev) =>
+            (prev ?? []).filter(
+              (item) => Number(item.productId) !== removedId,
+            ),
+          );
+        }
+
+        const total = Number(payload.totalFavorites);
+        if (!Number.isNaN(total)) {
+          setTotalFavorites(total);
+        } else {
+          setTotalFavorites((prev) => Math.max(0, prev - 1));
+        }
         setLoadingRemoveFavorite(false);
-        setTotalFavorites((prev) => prev - 1);
         /*
         setDataNotification({
           open: true,
