@@ -41,8 +41,16 @@ const Resumen = () => {
   const { hasToken, setDataModal } = useTheContext();
 
   const { onRouterLink, formatCurrency, productsToShow, requestGet } = useService();
-  const { needsWarning, goToDeliveryOptions } = useDeliveryReconfiguration();
+  const {
+    needsWarning,
+    goToDeliveryOptions,
+    warningMessage,
+    unconfiguredKeys,
+    invalidShippingKeys,
+  } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
+  const { bottomSentinelRef, stickyActionsClassName } =
+    useStickyCheckoutActions();
   const [validatingPhone, setValidatingPhone] = useState(false);
 
   useEffect(() => {
