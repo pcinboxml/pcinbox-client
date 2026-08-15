@@ -31,7 +31,8 @@ const SelectDomicilio = ({
     setLocalAddressByStore(addressByStore);
   }, [addressByStore]);
 
-  const hasSelectedAddress = Boolean(localAddressByStore[envioKey]);
+  const selectedId = Number(localAddressByStore[envioKey] || 0);
+  const hasSelectedAddress = selectedId > 0;
   const addresses = dataUserAddress ?? [];
 
   return (
@@ -44,8 +45,7 @@ const SelectDomicilio = ({
           >
             {addresses.map((address) => {
               const isSelected =
-                String(localAddressByStore[envioKey]) ===
-                String(address.idAddress);
+                String(selectedId) === String(address.idAddress);
 
               return (
                 <label
@@ -64,11 +64,9 @@ const SelectDomicilio = ({
                     value={address.idAddress}
                     checked={isSelected}
                     onChange={() => {
+                      // Solo selección local; el padre se actualiza en Aceptar
+                      // para no disparar cotización/modales al cambiar de radio.
                       setLocalAddressByStore((prev) => ({
-                        ...prev,
-                        [envioKey]: Number(address.idAddress),
-                      }));
-                      setAddressByStore((prev) => ({
                         ...prev,
                         [envioKey]: Number(address.idAddress),
                       }));
@@ -161,6 +159,10 @@ const SelectDomicilio = ({
               type="button"
               disabled={!hasSelectedAddress}
               onClick={() => {
+                setAddressByStore((prev) => ({
+                  ...prev,
+                  [envioKey]: selectedId,
+                }));
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
               className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-50 disabled:cursor-not-allowed"

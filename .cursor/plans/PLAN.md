@@ -1,11 +1,8 @@
-# Plan: Todos los domicilios + un solo modal sin cobertura
+# Plan: Un solo modal Sin cobertura
 
-## Objetivo
-En Envío Personalizado, listar **todos** los domicilios del usuario. Si eligen uno sin cobertura → **un solo** aviso (sin filtrar la lista).
+## Causa
+Al marcar el radio se escribe `addressByStore` de inmediato → el effect de zona corre; Strict Mode / re-renders pueden lanzar 2 fetches y 2 `setDataModal`.
 
-## Archivos
-- `SelectDomicilio.tsx` — quitar filtro por ciudad
-- Mantener: `suppressErrorModal` + un modal en cálculo de zona; sin el modal duplicado de auto-clean
-
-## Fuera de alcance
-- Cambiar reglas de cobertura en servidor
+## Fix
+1. En `SelectDomicilio`: solo aplicar domicilio al padre al pulsar **Aceptar** (selección local hasta entonces).
+2. En el effect de zona: `requestId` + ref de dedupe para no abrir el mismo aviso dos veces.

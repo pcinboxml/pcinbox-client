@@ -197,11 +197,15 @@ const OpcionesEntrega = () => {
     return costs;
   }, [optionEnvioKey, productGroups, productsToShow?.length, optionEnvio]);
 
+  const coverageModalKeyRef = useRef<string | null>(null);
+  const zoneFetchIdRef = useRef(0);
+
   useEffect(() => {
     if (!optionEnvio) {
       return;
     }
 
+    const fetchId = ++zoneFetchIdRef.current;
     let cancelled = false;
 
     const fetchCostos = async () => {
@@ -218,11 +222,17 @@ const OpcionesEntrega = () => {
         }
 
         const cost = await generateCostoByZone(Number(addressId));
+
+        if (cancelled || fetchId !== zoneFetchIdRef.current) {
+          return;
+        }
+
         if (cost === null) {
           const address = dataUserAddress?.find(
             (addr) => Number(addr.idAddress) === Number(addressId),
           );
           const cityLabel = address?.city?.trim() || "seleccionada";
+          const modalKey = `${groupKey}:${addressId}:${cityLabel}`;
 
           setOptionEnvio((prev) => {
             const newState = { ...prev };
@@ -240,7 +250,8 @@ const OpcionesEntrega = () => {
             return newState;
           });
 
-          if (!cancelled) {
+          if (coverageModalKeyRef.current !== modalKey) {
+            coverageModalKeyRef.current = modalKey;
             setDataModal({
               isOpen: true,
               type: "warning",
@@ -248,18 +259,25 @@ const OpcionesEntrega = () => {
               message: `La ciudad (${cityLabel}) no tiene cobertura para Envío Personalizado. Se desmarcó esta opción.`,
               showActions: false,
               children: undefined,
-              onClose: () =>
-                setDataModal((prev) => ({ ...prev, isOpen: false })),
-              onConfirm: () =>
-                setDataModal((prev) => ({ ...prev, isOpen: false })),
+              onClose: () => {
+                coverageModalKeyRef.current = null;
+                setDataModal((prev) => ({ ...prev, isOpen: false }));
+              },
+              onConfirm: () => {
+                coverageModalKeyRef.current = null;
+                setDataModal((prev) => ({ ...prev, isOpen: false }));
+              },
             });
           }
           continue;
         }
+
+        // Cotización ok: permitir avisar de nuevo si eligen otra ciudad sin cobertura.
+        coverageModalKeyRef.current = null;
         nuevosCostos[groupKey] = cost;
       }
 
-      if (cancelled) {
+      if (cancelled || fetchId !== zoneFetchIdRef.current) {
         return;
       }
 
