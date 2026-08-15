@@ -252,8 +252,9 @@ export default function useCartPagedList(
       return;
     }
     if (!hasToken) return;
-    void fetchServerPage(pageRef.current);
-  }, [enabled, hasToken, fetchServerPage]);
+    // force: evita página cache stale tras add/remove; también al cambiar dataCart.
+    void fetchServerPage(pageRef.current, true);
+  }, [enabled, hasToken, dataCart, fetchServerPage]);
 
   useEffect(() => {
     if (!enabled || hasToken) return;

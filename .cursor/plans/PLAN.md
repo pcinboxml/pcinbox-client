@@ -1,16 +1,18 @@
-# Plan: modernizar cards historial reservas
+# Plan: Correo de compra — envíos duplicados
 
 ## Objetivo
-Cards más claras y modernas: labels explícitos, fecha MX (no “Mar 21 de Jul”), y look distinto por estatus.
+En el email de confirmación, mostrar correctamente el envío **por bloque** (como en `/opciones-entrega`), sin repetir la misma etiqueta N veces.
 
-## Archivos
-- `src/app/reservas/historial/page.tsx`
-- `src/app/reservas/historial/historial-reservas.module.css`
+## Archivos a tocar (probable)
+- `server-pasarela-de-pagos` — template / service de purchase confirmation email
+- Mapeo de shipping/extras desde orden o snapshot de entrega
 
-## Pasos
-1. Rediseñar card: header por status, grid de campos con label/value, descripción y acciones
-2. Fecha `es-MX` compacta (p.ej. 21/07/2026) + hora
-3. Variantes visuales: pending / in_process / completed / cancelled
+## Hallazgo
+OpenPay/MP crean **un `shipment` por producto**; el costo de envío solo va en el primero del grupo (`isFirstInGroup`). El email itera todos y, si `shippingCost === 0`, igual muestra la etiqueta → repeticiones.
+
+## Fix
+En `purchase-confirmation-email.service.ts`: agregar shipments por bloque (`storeId` + método + `addressId`), sumar costos, y en el template no listar filas de envío de paga con costo 0.
 
 ## Fuera de alcance
-- Cambios de paginado/API
+- Migrar creación de shipments a 1-por-grupo en OpenPay/MP (mejora aparte)
+- UI de `/opciones-entrega`

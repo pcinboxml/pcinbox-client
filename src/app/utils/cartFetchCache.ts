@@ -47,6 +47,9 @@ export function invalidateCartFetchCache() {
 export function setCartFetchCache(items: ProductI[]) {
   cachedItems = items;
   cachedAt = Date.now();
+  // El modal/listados paginados no deben quedar con páginas viejas tras mutar el carrito.
+  pageCache.clear();
+  pageInFlight.clear();
 }
 
 export async function getCartCached(
