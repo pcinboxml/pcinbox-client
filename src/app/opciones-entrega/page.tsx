@@ -220,6 +220,11 @@ const OpcionesEntrega = () => {
 
         const cost = await generateCostoByZone(Number(addressId));
         if (cost === null) {
+          const address = dataUserAddress?.find(
+            (addr) => Number(addr.idAddress) === Number(addressId),
+          );
+          const cityLabel = address?.city?.trim() || "seleccionada";
+
           setOptionEnvio((prev) => {
             const newState = { ...prev };
             delete newState[groupKey];
@@ -235,6 +240,21 @@ const OpcionesEntrega = () => {
             delete newState[groupKey];
             return newState;
           });
+
+          if (!cancelled) {
+            setDataModal({
+              isOpen: true,
+              type: "warning",
+              title: "Sin cobertura",
+              message: `La ciudad (${cityLabel}) no tiene cobertura para Envío Personalizado. Se desmarcó esta opción.`,
+              showActions: false,
+              children: undefined,
+              onClose: () =>
+                setDataModal((prev) => ({ ...prev, isOpen: false })),
+              onConfirm: () =>
+                setDataModal((prev) => ({ ...prev, isOpen: false })),
+            });
+          }
           continue;
         }
         nuevosCostos[groupKey] = cost;
@@ -334,12 +354,12 @@ const OpcionesEntrega = () => {
     getValuesStorage2();
   }, [hasToken]);
 
-  // ✅ Auto-limpiar opciones de envío y domicilios si el domicilio guardado ya no existe (fue eliminado)
+  // Auto-limpiar si el domicilio guardado ya no existe o no aplica a Envío Personalizado.
+  // Sin modal aquí: el aviso único lo muestra el cálculo de zona / el filtro del selector.
   useEffect(() => {
     if (!dataUserAddress || !addressByStore || Object.keys(addressByStore).length === 0) return;
     
     let hasChanges = false;
-    let showWarning = false;
     const newAddressByStore = { ...addressByStore };
     const newOptionEnvio = { ...optionEnvio };
 
@@ -348,20 +368,12 @@ const OpcionesEntrega = () => {
         const address = dataUserAddress.find((addr) => addr.idAddress === addressId);
         
         let isValid = !!address;
-        let wasEnvioLeonInvalidated = false;
         
         if (address && newOptionEnvio[groupKey] === "envioLeon") {
-           // Si editaron el domicilio y le cambiaron la ciudad, ya no es válido para envío personalizado
            isValid = CIUDADES_ENVIO_PERSONALIZADO.includes(address.city);
-           if (!isValid) {
-             wasEnvioLeonInvalidated = true;
-           }
         }
 
         if (!isValid) {
-          if (wasEnvioLeonInvalidated) {
-             showWarning = true;
-          }
           newAddressByStore[groupKey] = 0;
           if (
             newOptionEnvio[groupKey] === "paqueteexpress" ||
@@ -376,18 +388,6 @@ const OpcionesEntrega = () => {
     }
 
     if (hasChanges) {
-      if (showWarning) {
-        setDataModal({
-          isOpen: true,
-          type: "warning",
-          title: "Domicilio no válido",
-          message: "El domicilio que editaste ya no se encuentra en una zona válida para el Envío Personalizado. Se ha desmarcado esta opción.",
-          showActions: false,
-          children: undefined,
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        });
-      }
       setAddressByStore(newAddressByStore);
       setOptionEnvio(newOptionEnvio);
     }

@@ -1,18 +1,17 @@
-# Plan: Correo de compra — envíos duplicados
+# Plan: Un solo modal sin cobertura (Envío Personalizado)
 
 ## Objetivo
-En el email de confirmación, mostrar correctamente el envío **por bloque** (como en `/opciones-entrega`), sin repetir la misma etiqueta N veces.
+En `/opciones-entrega`, al elegir un domicilio sin cobertura para Envío Personalizado, mostrar **un solo** aviso claro (no dos modales seguidos).
 
-## Archivos a tocar (probable)
-- `server-pasarela-de-pagos` — template / service de purchase confirmation email
-- Mapeo de shipping/extras desde orden o snapshot de entrega
+## Archivos (probable)
+- Flujo de opciones-entrega / validación de zona envioLeon
+- Handlers al seleccionar/editar domicilio
 
-## Hallazgo
-OpenPay/MP crean **un `shipment` por producto**; el costo de envío solo va en el primero del grupo (`isFirstInGroup`). El email itera todos y, si `shippingCost === 0`, igual muestra la etiqueta → repeticiones.
-
-## Fix
-En `purchase-confirmation-email.service.ts`: agregar shipments por bloque (`storeId` + método + `addressId`), sumar costos, y en el template no listar filas de envío de paga con costo 0.
+## Hecho
+1. SelectDomicilio recibe `selectedOption={value}` (no stale) → filtra ciudades de Envío Personalizado.
+2. `calculateZoneShipping` con `suppressErrorModal` (ya no sale el Error del interceptor).
+3. Quitado el segundo modal “Domicilio no válido” del auto-clean.
+4. Si la zona falla: **un solo** aviso “Sin cobertura” con la ciudad.
 
 ## Fuera de alcance
-- Migrar creación de shipments a 1-por-grupo en OpenPay/MP (mejora aparte)
-- UI de `/opciones-entrega`
+- Cambiar reglas de cobertura en servidor

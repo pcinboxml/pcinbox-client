@@ -290,11 +290,11 @@ const useOpcionesEntrega = () => {
         showActions: false,
         message: (
           <SelectDomicilio
-            key={`${envioKey}-${addressByStore[envioKey] || "empty"}`}
+            key={`${envioKey}-${value}-${addressByStore[envioKey] || "empty"}`}
             addressByStore={addressByStore}
             setAddressByStore={setAddressByStore}
             envioKey={envioKey}
-            selectedOption={optionEnvio[envioKey]}
+            selectedOption={value}
             setOptionEnvio={setOptionEnvio}
           />
         ),
@@ -535,6 +535,7 @@ const useOpcionesEntrega = () => {
         const resp = await requestPost(
           { idAddress: destino },
           "/checkout/calculateZoneShipping",
+          { suppressErrorModal: true },
         );
         if (resp!.status === 200) {
           return resp!.data.data?.cost || 0;
