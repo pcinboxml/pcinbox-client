@@ -34,22 +34,6 @@ const useOpcionesEntrega = () => {
     setDataAddress,
   } = useTheContext();
 
-  const CIUDADES_ENVIO_PERSONALIZADO = [
-    "León de los Aldama",
-    "Irapuato",
-    "Silao",
-    "Guanajuato",
-    "San Felipe",
-    "Dolores Hgo. Cuna de la Indep. Nal.",
-    "San miguel de Allende",
-    "Salamanca",
-    "San Francisco del Rincón",
-    "Purísima del Rincón",
-    "Pénjamo",
-    "Cuerámaro",
-    "Abasolo",
-  ];
-
   const [optionEnvio, setOptionEnvioState] = useState<Record<string, string>>({});
 
   const setOptionEnvio = (
@@ -257,15 +241,9 @@ const useOpcionesEntrega = () => {
         const address = dataUserAddress.find(
           (a) => Number(a.idAddress) === Number(currentAddressId)
         );
-        if (address) {
-          if (value === "envioLeon") {
-            isValidCurrentAddress = CIUDADES_ENVIO_PERSONALIZADO.includes(
-              address.city
-            );
-          } else {
-            isValidCurrentAddress = true;
-          }
-        }
+        // Cualquier domicilio existente sirve para abrir sin forzar re-selección;
+        // la cobertura de envioLeon se valida al cotizar zona.
+        isValidCurrentAddress = Boolean(address);
       }
 
       if (isValidCurrentAddress) {
@@ -744,7 +722,6 @@ const useOpcionesEntrega = () => {
     generateCostoByZone,
     costoEnvioProductByZone,
     setCostoEnvioProductByZone,
-    CIUDADES_ENVIO_PERSONALIZADO,
     handleOnChangeSeguroEnvio,
     seguroEnvio,
     calcPriceEnvio,

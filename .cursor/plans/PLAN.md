@@ -1,17 +1,11 @@
-# Plan: Un solo modal sin cobertura (Envío Personalizado)
+# Plan: Todos los domicilios + un solo modal sin cobertura
 
 ## Objetivo
-En `/opciones-entrega`, al elegir un domicilio sin cobertura para Envío Personalizado, mostrar **un solo** aviso claro (no dos modales seguidos).
+En Envío Personalizado, listar **todos** los domicilios del usuario. Si eligen uno sin cobertura → **un solo** aviso (sin filtrar la lista).
 
-## Archivos (probable)
-- Flujo de opciones-entrega / validación de zona envioLeon
-- Handlers al seleccionar/editar domicilio
-
-## Hecho
-1. SelectDomicilio recibe `selectedOption={value}` (no stale) → filtra ciudades de Envío Personalizado.
-2. `calculateZoneShipping` con `suppressErrorModal` (ya no sale el Error del interceptor).
-3. Quitado el segundo modal “Domicilio no válido” del auto-clean.
-4. Si la zona falla: **un solo** aviso “Sin cobertura” con la ciudad.
+## Archivos
+- `SelectDomicilio.tsx` — quitar filtro por ciudad
+- Mantener: `suppressErrorModal` + un modal en cálculo de zona; sin el modal duplicado de auto-clean
 
 ## Fuera de alcance
 - Cambiar reglas de cobertura en servidor

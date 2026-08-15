@@ -3,23 +3,7 @@
 import { useTheContext } from "@/app/services/globalContext";
 import { Alert } from "@mui/material";
 import { CheckCircle } from "lucide-react";
-import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
-
-const CIUDADES_ENVIO_PERSONALIZADO = [
-  "León de los Aldama",
-  "Irapuato",
-  "Silao",
-  "Guanajuato",
-  "San Felipe",
-  "Dolores Hgo. Cuna de la Indep. Nal.",
-  "San miguel de Allende",
-  "Salamanca",
-  "San Francisco del Rincón",
-  "Purísima del Rincón",
-  "Pénjamo",
-  "Cuerámaro",
-  "Abasolo",
-];
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 
 type Props = {
   envioKey: string;
@@ -32,7 +16,7 @@ type Props = {
 
 const SelectDomicilio = ({
   envioKey,
-  selectedOption,
+  selectedOption: _selectedOption,
   addressByStore,
   setAddressByStore,
   setOptionEnvio,
@@ -48,31 +32,17 @@ const SelectDomicilio = ({
   }, [addressByStore]);
 
   const hasSelectedAddress = Boolean(localAddressByStore[envioKey]);
-
-  const esCiudadEnvioPersonalizado = (city: string) =>
-    CIUDADES_ENVIO_PERSONALIZADO.includes(city);
-
-  const filteredAddresses = useMemo(() => {
-    if (!dataUserAddress || dataUserAddress.length === 0) return [];
-
-    if (selectedOption === "envioLeon") {
-      return dataUserAddress.filter((address) =>
-        esCiudadEnvioPersonalizado(address.city),
-      );
-    }
-
-    return dataUserAddress;
-  }, [dataUserAddress, selectedOption]);
+  const addresses = dataUserAddress ?? [];
 
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full">
-      {filteredAddresses.length > 0 ? (
+      {addresses.length > 0 ? (
         <>
           <div
             className="flex-1 min-h-0 overflow-y-auto flex flex-col"
             style={{ padding: "1rem 1.35rem", gap: "0.75rem" }}
           >
-            {filteredAddresses.map((address) => {
+            {addresses.map((address) => {
               const isSelected =
                 String(localAddressByStore[envioKey]) ===
                 String(address.idAddress);
@@ -201,7 +171,7 @@ const SelectDomicilio = ({
         </>
       ) : (
         <Alert severity="info" className="mx-5 my-4">
-          No hay domicilios disponibles para este tipo de envío
+          No hay domicilios disponibles
         </Alert>
       )}
     </div>

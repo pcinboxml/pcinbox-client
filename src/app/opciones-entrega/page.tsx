@@ -100,7 +100,6 @@ const OpcionesEntrega = () => {
     loadingAddressUser,
     handleFormEditAddress,
     generateCostoByZone,
-    CIUDADES_ENVIO_PERSONALIZADO,
     addressByStore,
     setAddressByStore,
     handleOnChangeSeguroEnvio,
@@ -354,8 +353,8 @@ const OpcionesEntrega = () => {
     getValuesStorage2();
   }, [hasToken]);
 
-  // Auto-limpiar si el domicilio guardado ya no existe o no aplica a Envío Personalizado.
-  // Sin modal aquí: el aviso único lo muestra el cálculo de zona / el filtro del selector.
+  // Auto-limpiar solo si el domicilio guardado ya no existe (eliminado).
+  // La cobertura de Envío Personalizado se valida al calcular zona (un solo modal).
   useEffect(() => {
     if (!dataUserAddress || !addressByStore || Object.keys(addressByStore).length === 0) return;
     
@@ -366,14 +365,8 @@ const OpcionesEntrega = () => {
     for (const [groupKey, addressId] of Object.entries(newAddressByStore)) {
       if (addressId && addressId !== 0) {
         const address = dataUserAddress.find((addr) => addr.idAddress === addressId);
-        
-        let isValid = !!address;
-        
-        if (address && newOptionEnvio[groupKey] === "envioLeon") {
-           isValid = CIUDADES_ENVIO_PERSONALIZADO.includes(address.city);
-        }
 
-        if (!isValid) {
+        if (!address) {
           newAddressByStore[groupKey] = 0;
           if (
             newOptionEnvio[groupKey] === "paqueteexpress" ||
