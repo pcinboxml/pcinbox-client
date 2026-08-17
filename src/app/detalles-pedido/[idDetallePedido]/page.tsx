@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   ArrowLeft,
 } from "lucide-react";
-import { MdAccountBalance, MdAutorenew, MdMoney } from "react-icons/md";
+import { MdAccountBalance, MdAutorenew, MdEmail, MdMoney } from "react-icons/md";
 import {
   formatDeliveryAddressLines,
   formatShipmentMethodLabel,
@@ -32,7 +32,13 @@ import {
 } from "../../utils/historyPaymentMessages";
 import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
-import { MdEmail } from "react-icons/md";
+
+function resolvePayLabel(payMethod?: string | null) {
+  if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
+  if (payMethod === "tarjeta_de_credito") return "Tarjeta de Crédito";
+  if (payMethod === "transferencia_bancaria") return "Transferencia bancaria";
+  return formatPaymentMethodLabel(payMethod);
+}
 
 const DetallesPedido = () => {
   const { formatCurrency, onRouterLink } = useService();
@@ -104,18 +110,31 @@ const DetallesPedido = () => {
     return new Date(Math.max(...timestamps)).toISOString();
   })();
 
+  const productsCount = dataSalesByUser.sales?.length ?? 0;
+  const grandTotal = costBreakdown?.grandTotal ?? 0;
+  const payLabel = resolvePayLabel(dataSalesByUser.pay_method);
+  const manyProducts = productsCount > 3;
+
   return (
     <div className={styles.page}>
-      <div className={styles.container}>
+      <div className={styles.stickyTopBar}>
         <button
           type="button"
-          className={styles.backLink}
+          className={styles.backLinkCompact}
           onClick={() => onRouterLink("/historial-de-compras")}
         >
           <ArrowLeft size={16} />
-          Volver a mis compras
+          <span>Mis compras</span>
         </button>
+        <div className={styles.stickyTopMeta}>
+          <span className={styles.stickyTopOrder}>#{idDetallePedido}</span>
+          <span className={styles.stickyTopTotal}>
+            {formatCurrency(grandTotal)}
+          </span>
+        </div>
+      </div>
 
+      <div className={styles.container}>
         <header className={styles.hero}>
           <div className={styles.heroGlowTop} aria-hidden />
           <div className={styles.heroGlowBottom} aria-hidden />
@@ -145,6 +164,9 @@ const DetallesPedido = () => {
         <div className={styles.grid}>
           <div className={styles.mainColumn}>
             <section className={styles.card}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Información del pedido</h2>
+              </div>
               <div className={styles.cardBody}>
                 <div className={styles.orderMetaGrid}>
                   <div className={styles.metaTile}>
@@ -163,7 +185,9 @@ const DetallesPedido = () => {
                   </div>
 
                   <div className={styles.metaTile}>
-                    <div className={`${styles.infoIcon} ${styles.infoIconGreen}`}>
+                    <div
+                      className={`${styles.infoIcon} ${styles.infoIconGreen}`}
+                    >
                       <Truck size={18} />
                     </div>
                     <div className={styles.metaTileContent}>
@@ -189,67 +213,96 @@ const DetallesPedido = () => {
                         {deliveryAddresses.length}
                       </span>
                     </p>
-                    <div className={styles.deliveryAddressGrid}>
-                      {deliveryAddresses.map((item, index) => {
-                        const { address } = item;
-                        const { primary, secondary } =
-                          formatDeliveryAddressLines(address);
-                        const methodLabel = formatShipmentMethodLabel(
-                          item.shippingMethod,
-                        );
+                    <div className={styles.deliveryScroller}>
+                      <div className={styles.deliveryFadeLeft} aria-hidden />
+                      <div className={styles.deliveryFadeRight} aria-hidden />
+                      <div className={styles.deliveryAddressGrid}>
+                        {deliveryAddresses.map((item, index) => {
+                          const { address } = item;
+                          const { primary, secondary } =
+                            formatDeliveryAddressLines(address);
+                          const methodLabel = formatShipmentMethodLabel(
+                            item.shippingMethod,
+                          );
 
-                        return (
-                          <article
-                            key={item.idAddress}
-                            className={styles.addressCard}
-                          >
-                            <div className={styles.addressCardHeader}>
-                              <span
-                                className={`${styles.badge} ${styles.badgeHome}`}
-                              >
-                                Entrega a domicilio
-                                {deliveryAddresses.length > 1
-                                  ? ` ${index + 1}`
-                                  : ""}
-                              </span>
-                              {methodLabel ? (
-                                <span className={styles.methodPill}>
-                                  {methodLabel}
+                          return (
+                            <article
+                              key={item.idShipment}
+                              className={styles.addressCard}
+                            >
+                              <div className={styles.addressCardHeader}>
+                                <span
+                                  className={`${styles.badge} ${styles.badgeHome}`}
+                                >
+                                  Entrega a domicilio
+                                  {deliveryAddresses.length > 1
+                                    ? ` ${index + 1}`
+                                    : ""}
                                 </span>
-                              ) : null}
-                            </div>
-                            <p className={styles.addressCardLine}>{primary}</p>
-                            <p className={styles.addressCardLineMuted}>
-                              {secondary}
-                            </p>
-                            {item.trackingNumber &&
-                            shouldShowShipmentTracking(item.status) ? (
-                              <p className={styles.addressCardTracking}>
-                                Guía {item.trackingNumber}
-                              </p>
-                            ) : null}
-                            {item.products.length > 0 ? (
-                              <div className={styles.addressCardProducts}>
-                                <p className={styles.addressCardProductsLabel}>
-                                  {item.products.length === 1
-                                    ? "Producto"
-                                    : "Productos"}
-                                </p>
-                                <ul className={styles.addressCardProductsList}>
-                                  {item.products.map((product) => (
-                                    <li key={product.idSale}>
-                                      {product.name}
-                                      {product.quantity > 1
-                                        ? ` · x${product.quantity}`
-                                        : ""}
-                                    </li>
-                                  ))}
-                                </ul>
+                                <div className={styles.headerPills}>
+                                  {item.providerLabel ? (
+                                    <span className={styles.methodPill}>
+                                      {item.providerLabel}
+                                    </span>
+                                  ) : null}
+                                  {methodLabel ? (
+                                    <span className={styles.methodPill}>
+                                      {methodLabel}
+                                    </span>
+                                  ) : null}
+                                </div>
                               </div>
-                            ) : null}
-                          </article>
-                        );
-                      })}
+                              <p className={styles.addressCardLine}>
+                                {primary}
+                              </p>
+                              <p className={styles.addressCardLineMuted}>
+                                {secondary}
+                              </p>
+                              {item.trackingNumber &&
+                              shouldShowShipmentTracking(item.status) ? (
+                                <p className={styles.addressCardTracking}>
+                                  Guía {item.trackingNumber}
+                                </p>
+                              ) : null}
+                              {item.products.length > 0 ? (
+                                <div className={styles.addressCardProducts}>
+                                  <p
+                                    className={styles.addressCardProductsLabel}
+                                  >
+                                    {item.products.length === 1
+                                      ? "Producto"
+                                      : `Productos (${item.products.length})`}
+                                  </p>
+                                  <ul
+                                    className={styles.addressCardProductsList}
+                                  >
+                                    {item.products.map((product) => (
+                                      <li
+                                        key={product.idSale}
+                                        title={
+                                          product.quantity > 1
+                                            ? `${product.name} · x${product.quantity}`
+                                            : product.name
+                                        }
+                                      >
+                                        {product.name}
+                                        {product.quantity > 1
+                                          ? ` · x${product.quantity}`
+                                          : ""}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              ) : null}
+                            </article>
+                          );
+                        })}
+                      </div>
+                      {deliveryAddresses.length > 1 ? (
+                        <p className={styles.scrollHint}>
+                          Desliza horizontalmente para ver más entregas
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 ) : null}
@@ -262,44 +315,71 @@ const DetallesPedido = () => {
                         {pickupLocations.length}
                       </span>
                     </p>
-                    <div className={styles.deliveryAddressGrid}>
-                      {pickupLocations.map((location, index) => (
-                        <article
-                          key={location.storeId}
-                          className={`${styles.addressCard} ${styles.pickupCard}`}
-                        >
-                          <div className={styles.addressCardHeader}>
-                            <span
-                              className={`${styles.badge} ${styles.badgePickup}`}
-                            >
-                              Entregado en sucursal
-                              {pickupLocations.length > 1 ? ` ${index + 1}` : ""}
-                            </span>
-                          </div>
-                          <p className={styles.addressCardLine}>
-                            {location.branchName}
-                          </p>
-                          {location.products.length > 0 ? (
-                            <div className={styles.addressCardProducts}>
-                              <p className={styles.addressCardProductsLabel}>
-                                {location.products.length === 1
-                                  ? "Producto"
-                                  : "Productos"}
-                              </p>
-                              <ul className={styles.addressCardProductsList}>
-                                {location.products.map((product) => (
-                                  <li key={product.idSale}>
-                                    {product.name}
-                                    {product.quantity > 1
-                                      ? ` · x${product.quantity}`
-                                      : ""}
-                                  </li>
-                                ))}
-                              </ul>
+                    <div className={styles.deliveryScroller}>
+                      <div className={styles.deliveryFadeLeft} aria-hidden />
+                      <div className={styles.deliveryFadeRight} aria-hidden />
+                      <div className={styles.deliveryAddressGrid}>
+                        {pickupLocations.map((location, index) => (
+                          <article
+                            key={location.idShipment}
+                            className={`${styles.addressCard} ${styles.pickupCard}`}
+                          >
+                            <div className={styles.addressCardHeader}>
+                              <span
+                                className={`${styles.badge} ${styles.badgePickup}`}
+                              >
+                                Entregado en sucursal
+                                {pickupLocations.length > 1
+                                  ? ` ${index + 1}`
+                                  : ""}
+                              </span>
+                              {location.providerLabel ? (
+                                <div className={styles.headerPills}>
+                                  <span
+                                    className={`${styles.methodPill} ${styles.methodPillPickup}`}
+                                  >
+                                    {location.providerLabel}
+                                  </span>
+                                </div>
+                              ) : null}
                             </div>
-                          ) : null}
-                        </article>
-                      ))}
+                            <p className={styles.addressCardLine}>
+                              {location.branchName}
+                            </p>
+                            {location.products.length > 0 ? (
+                              <div className={styles.addressCardProducts}>
+                                <p className={styles.addressCardProductsLabel}>
+                                  {location.products.length === 1
+                                    ? "Producto"
+                                    : `Productos (${location.products.length})`}
+                                </p>
+                                <ul className={styles.addressCardProductsList}>
+                                  {location.products.map((product) => (
+                                    <li
+                                      key={product.idSale}
+                                      title={
+                                        product.quantity > 1
+                                          ? `${product.name} · x${product.quantity}`
+                                          : product.name
+                                      }
+                                    >
+                                      {product.name}
+                                      {product.quantity > 1
+                                        ? ` · x${product.quantity}`
+                                        : ""}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ) : null}
+                          </article>
+                        ))}
+                      </div>
+                      {pickupLocations.length > 1 ? (
+                        <p className={styles.scrollHint}>
+                          Desliza horizontalmente para ver más entregas
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 ) : null}
@@ -312,152 +392,191 @@ const DetallesPedido = () => {
                         {digitalDeliveries.length}
                       </span>
                     </p>
-                    <div className={styles.deliveryAddressGrid}>
-                      {digitalDeliveries.map((delivery, index) => (
-                        <article
-                          key={delivery.idShipment}
-                          className={`${styles.addressCard} ${styles.pickupCard}`}
-                        >
-                          <div className={styles.addressCardHeader}>
-                            <span
-                              className={`${styles.badge} ${styles.badgePickup}`}
-                            >
-                              Licencia digital
-                              {digitalDeliveries.length > 1
-                                ? ` ${index + 1}`
-                                : ""}
-                            </span>
-                            <span className={styles.methodPill}>
-                              Entrega digital
-                            </span>
-                          </div>
-                          <p className={styles.addressCardLine}>
-                            <MdEmail
-                              size={18}
-                              style={{
-                                display: "inline",
-                                verticalAlign: "middle",
-                                marginRight: 6,
-                              }}
-                            />
-                            Correo de entrega:{" "}
-                            <strong>
-                              {customerEmail || "de tu cuenta"}
-                            </strong>
-                          </p>
-                          <Alert
-                            severity={
-                              dataSalesByUser.status === "paid"
-                                ? delivery.status === "enviado" ||
-                                  delivery.status === "entregado"
-                                  ? "success"
-                                  : "info"
-                                : "warning"
-                            }
-                            sx={{ mt: 1, borderRadius: "10px" }}
+                    <div className={styles.deliveryScroller}>
+                      <div className={styles.deliveryFadeLeft} aria-hidden />
+                      <div className={styles.deliveryFadeRight} aria-hidden />
+                      <div className={styles.deliveryAddressGrid}>
+                        {digitalDeliveries.map((delivery, index) => (
+                          <article
+                            key={delivery.idShipment}
+                            className={`${styles.addressCard} ${styles.pickupCard}`}
                           >
-                            {delivery.status === "enviado" ||
-                            delivery.status === "entregado"
-                              ? "Ya enviamos la información de tu licencia a ese correo. Revisa también spam o correo no deseado."
-                              : dataSalesByUser.status === "paid"
-                                ? "Pago confirmado. El equipo PCInbox te enviará la información de activación a ese correo. Revisa también spam o no deseado."
-                                : "Cuando se confirme el pago de esta orden, el equipo PCInbox enviará la información de tu licencia a ese correo."}
-                          </Alert>
-                          {delivery.products.length > 0 ? (
-                            <div className={styles.addressCardProducts}>
-                              <p className={styles.addressCardProductsLabel}>
-                                {delivery.products.length === 1
-                                  ? "Producto"
-                                  : "Productos"}
-                              </p>
-                              <ul className={styles.addressCardProductsList}>
-                                {delivery.products.map((product) => (
-                                  <li key={product.idSale}>
-                                    {product.name}
-                                    {product.quantity > 1
-                                      ? ` · x${product.quantity}`
-                                      : ""}
-                                  </li>
-                                ))}
-                              </ul>
+                            <div className={styles.addressCardHeader}>
+                              <span
+                                className={`${styles.badge} ${styles.badgePickup}`}
+                              >
+                                Licencia digital
+                                {digitalDeliveries.length > 1
+                                  ? ` ${index + 1}`
+                                  : ""}
+                              </span>
+                              <div className={styles.headerPills}>
+                                <span className={styles.methodPill}>
+                                  Entrega digital
+                                </span>
+                              </div>
                             </div>
-                          ) : null}
-                        </article>
-                      ))}
+                            <p className={styles.addressCardLine}>
+                              <MdEmail
+                                size={18}
+                                style={{
+                                  display: "inline",
+                                  verticalAlign: "middle",
+                                  marginRight: 6,
+                                }}
+                              />
+                              Correo de entrega:{" "}
+                              <strong>
+                                {customerEmail || "de tu cuenta"}
+                              </strong>
+                            </p>
+                            <Alert
+                              severity={
+                                dataSalesByUser.status === "paid"
+                                  ? delivery.status === "enviado" ||
+                                    delivery.status === "entregado"
+                                    ? "success"
+                                    : "info"
+                                  : "warning"
+                              }
+                              sx={{ mt: 1, borderRadius: "10px" }}
+                            >
+                              {delivery.status === "enviado" ||
+                              delivery.status === "entregado"
+                                ? "Ya enviamos la información de tu licencia a ese correo. Revisa también spam o correo no deseado."
+                                : dataSalesByUser.status === "paid"
+                                  ? "Pago confirmado. El equipo PCInbox te enviará la información de activación a ese correo. Revisa también spam o no deseado."
+                                  : "Cuando se confirme el pago de esta orden, el equipo PCInbox enviará la información de tu licencia a ese correo."}
+                            </Alert>
+                            {delivery.products.length > 0 ? (
+                              <div className={styles.addressCardProducts}>
+                                <p className={styles.addressCardProductsLabel}>
+                                  {delivery.products.length === 1
+                                    ? "Producto"
+                                    : `Productos (${delivery.products.length})`}
+                                </p>
+                                <ul className={styles.addressCardProductsList}>
+                                  {delivery.products.map((product) => (
+                                    <li
+                                      key={product.idSale}
+                                      title={
+                                        product.quantity > 1
+                                          ? `${product.name} · x${product.quantity}`
+                                          : product.name
+                                      }
+                                    >
+                                      {product.name}
+                                      {product.quantity > 1
+                                        ? ` · x${product.quantity}`
+                                        : ""}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ) : null}
+                          </article>
+                        ))}
+                      </div>
+                      {digitalDeliveries.length > 1 ? (
+                        <p className={styles.scrollHint}>
+                          Desliza horizontalmente para ver más entregas
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 ) : null}
               </div>
             </section>
 
-            <section className={styles.card}>
-              <div className={styles.cardHeaderDark}>
+            <section
+              className={`${styles.card} ${styles.productsCard} ${
+                manyProducts ? styles.productsCardScrollable : ""
+              }`}
+            >
+              <div className={`${styles.cardHeaderDark} ${styles.stickyCardHeader}`}>
                 <h2 className={styles.cardHeaderTitle}>
                   <Package size={20} />
                   Productos del pedido
                 </h2>
+                {productsCount > 0 ? (
+                  <span className={styles.cardHeaderCount}>{productsCount}</span>
+                ) : null}
               </div>
 
-              {dataSalesByUser.sales?.map((product, indexProduct) => (
-                <article
-                  key={product.idSale ?? indexProduct}
-                  className={styles.productItem}
-                >
-                  <div className={styles.productRow}>
-                    <div className={styles.productImageWrap}>
-                      <ImgWithFallback
-                        src={
-                          product.products?.image_url?.length > 0
-                            ? product.products.image_url[0]
-                            : "/user.jpeg"
-                        }
-                        alt={product.products?.name || "Producto"}
-                        className={styles.productImage}
-                        loading="lazy"
-                      />
-                    </div>
+              <div
+                className={
+                  manyProducts ? styles.productsScroll : styles.productsList
+                }
+              >
+                {dataSalesByUser.sales?.map((product, indexProduct) => (
+                  <article
+                    key={product.idSale ?? indexProduct}
+                    className={styles.productItem}
+                  >
+                    <div className={styles.productRow}>
+                      <div className={styles.productImageWrap}>
+                        <ImgWithFallback
+                          src={
+                            product.products?.image_url?.length > 0
+                              ? product.products.image_url[0]
+                              : "/user.jpeg"
+                          }
+                          alt={product.products?.name || "Producto"}
+                          className={styles.productImage}
+                          loading="lazy"
+                        />
+                      </div>
 
-                    <div className={styles.productContent}>
-                      <h3
-                        className={styles.productName}
-                        onClick={() =>
-                          onRouterLink(
-                            `/detailsProduct/${product.products?.idProduct}`,
-                          )
-                        }
-                      >
-                        {product.products?.name}
-                      </h3>
+                      <div className={styles.productContent}>
+                        <h3
+                          className={styles.productName}
+                          title={product.products?.name || undefined}
+                          onClick={() =>
+                            onRouterLink(
+                              `/detailsProduct/${product.products?.idProduct}`,
+                            )
+                          }
+                        >
+                          {product.products?.name}
+                        </h3>
 
-                      <div className={styles.productMetaGrid}>
-                        <div className={styles.metaChip}>
-                          <span className={styles.metaChipLabel}>Cantidad</span>
-                          <span className={styles.metaChipValue}>
-                            {product.quantity}{" "}
-                            {product.quantity > 1 ? "unidades" : "unidad"}
-                          </span>
-                        </div>
+                        <div className={styles.productMetaGrid}>
+                          <div className={styles.metaChip}>
+                            <span className={styles.metaChipLabel}>
+                              Cantidad
+                            </span>
+                            <span className={styles.metaChipValue}>
+                              {product.quantity}{" "}
+                              {product.quantity > 1 ? "unidades" : "unidad"}
+                            </span>
+                          </div>
 
-                        <div className={styles.metaChipBlue}>
-                          <span className={styles.metaChipLabel}>Precio unitario</span>
-                          <span className={styles.metaChipValueBlue}>
-                            {formatCurrency(Number(product.total))}
-                          </span>
-                        </div>
+                          <div className={styles.metaChipBlue}>
+                            <span className={styles.metaChipLabel}>
+                              Precio unitario
+                            </span>
+                            <span className={styles.metaChipValueBlue}>
+                              {formatCurrency(Number(product.total))}
+                            </span>
+                          </div>
 
-                        <div className={styles.metaChipRed}>
-                          <span className={styles.metaChipLabelLight}>Total</span>
-                          <span className={styles.metaChipValueLight}>
-                            {formatCurrency(
-                              Number(product.quantity) * Number(product.total),
-                            )}
-                          </span>
+                          <div className={styles.metaChipRed}>
+                            <span className={styles.metaChipLabelLight}>
+                              Total
+                            </span>
+                            <span className={styles.metaChipValueLight}>
+                              {formatCurrency(
+                                Number(product.quantity) *
+                                  Number(product.total),
+                              )}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
+              </div>
             </section>
           </div>
 
@@ -511,66 +630,70 @@ const DetallesPedido = () => {
                           <MdMoney size={20} color="#6b7280" />
                         )}
                       </div>
-                      <span className={styles.paymentLabel}>
-                        {dataSalesByUser.pay_method === "tarjeta_de_debito"
-                          ? "Tarjeta de Débito"
-                          : dataSalesByUser.pay_method === "tarjeta_de_credito"
-                            ? "Tarjeta de Crédito"
-                            : dataSalesByUser.pay_method ===
-                                "transferencia_bancaria"
-                              ? "Transferencia bancaria"
-                              : formatPaymentMethodLabel(
-                                  dataSalesByUser.pay_method,
-                                )}
-                      </span>
+                      <span className={styles.paymentLabel}>{payLabel}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className={styles.totalSection}>
-                  {costBreakdown &&
-                  (costBreakdown.shippingTotal > 0 ||
-                    costBreakdown.insuranceTotal > 0) ? (
-                    <div className={styles.costBreakdownList}>
+                {costBreakdown &&
+                (costBreakdown.shippingTotal > 0 ||
+                  costBreakdown.insuranceTotal > 0) ? (
+                  <div className={styles.costBreakdownList}>
+                    <div className={styles.costBreakdownRow}>
+                      <span>Subtotal productos</span>
+                      <span>
+                        {formatCurrency(costBreakdown.productsSubtotal)}
+                      </span>
+                    </div>
+                    {costBreakdown.shippingTotal > 0 ? (
                       <div className={styles.costBreakdownRow}>
-                        <span>Subtotal productos</span>
+                        <span>Costo Envío</span>
                         <span>
-                          {formatCurrency(costBreakdown.productsSubtotal)}
+                          {formatCurrency(costBreakdown.shippingTotal)}
                         </span>
                       </div>
-                      {costBreakdown.shippingTotal > 0 ? (
-                        <div className={styles.costBreakdownRow}>
-                          <span>Costo Envío</span>
-                          <span>
-                            {formatCurrency(costBreakdown.shippingTotal)}
-                          </span>
-                        </div>
-                      ) : null}
-                      {costBreakdown.insuranceTotal > 0 ? (
-                        <div className={styles.costBreakdownRow}>
-                          <span>Costo Seguro</span>
-                          <span>
-                            {formatCurrency(costBreakdown.insuranceTotal)}
-                          </span>
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  <div className={styles.totalBox}>
-                    <div>
-                      <p className={styles.totalLabel}>Total pagado</p>
-                      <p className={styles.totalValue}>
-                        {formatCurrency(costBreakdown?.grandTotal ?? 0)}
-                      </p>
-                    </div>
-                    <span className={styles.totalEmoji} aria-hidden>
-                      💰
-                    </span>
+                    ) : null}
+                    {costBreakdown.insuranceTotal > 0 ? (
+                      <div className={styles.costBreakdownRow}>
+                        <span>Costo Seguro</span>
+                        <span>
+                          {formatCurrency(costBreakdown.insuranceTotal)}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
+                ) : null}
+              </div>
+
+              <div className={styles.summaryFooter}>
+                <div className={styles.totalBox}>
+                  <div>
+                    <p className={styles.totalLabel}>Total pagado</p>
+                    <p className={styles.totalValue}>
+                      {formatCurrency(grandTotal)}
+                    </p>
+                  </div>
+                  <span className={styles.totalIconWrap} aria-hidden>
+                    <Package size={22} color="white" />
+                  </span>
                 </div>
               </div>
             </section>
           </aside>
+        </div>
+      </div>
+
+      <div className={styles.mobileTotalDock} aria-label="Total del pedido">
+        <div className={styles.mobileTotalDockInner}>
+          <div>
+            <p className={styles.mobileTotalLabel}>Total pagado</p>
+            <p className={styles.mobileTotalValue}>
+              {formatCurrency(grandTotal)}
+            </p>
+          </div>
+          <span className={styles.mobileTotalStatus}>
+            {isCancelled ? "Cancelado" : "Pagado"}
+          </span>
         </div>
       </div>
     </div>

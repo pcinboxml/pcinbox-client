@@ -1,8 +1,12 @@
-# Plan: Radios de /forma-de-pago = estilo rojo de /opciones-entrega
+# Plan: Detalles-pedido impecable (UI/UX)
 
 ## Hecho
-- `.paymentMethodRadio` con `accent-color: #bb3d4b` (mismo que `.shippingOptionRadio`)
-- Aplicado a los radios de método de pago
+- Barra sticky superior (volver + #orden + total)
+- Resumen sticky en desktop con total fijo abajo
+- Dock móvil sticky con total/estado
+- Scroll interno de productos solo si hay >3
+- Carrusel de entregas en móvil con fades + hint
+- Headers/jerarquía más claros
 
 ## Fuera de alcance
-Lógica de selección.
+API / agrupación de shipments.

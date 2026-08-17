@@ -3,11 +3,18 @@
 import { useEffect } from "react";
 
 /**
- * Muestra el diálogo nativo del navegador al recargar/cerrar la pestaña
- * mientras `enabled` sea true (petición o proceso en curso).
- *
- * Nota: Chrome/Edge/Firefox ignoran el mensaje custom y muestran uno genérico.
- * No uses `alert()` aquí: no bloquea el unload de forma fiable.
+ * Permite el próximo unload sin diálogo (redirects intencionales a pasarela, etc.).
+ * Se consume en el primer `beforeunload`.
+ */
+let bypassOnce = false;
+
+export function bypassBeforeUnloadOnce() {
+  bypassOnce = true;
+}
+
+/**
+ * Diálogo nativo al recargar/cerrar pestaña mientras `enabled` sea true.
+ * Chrome/Edge/Firefox ignoran el mensaje custom.
  */
 export function useBeforeUnloadGuard(
   enabled: boolean,
@@ -17,6 +24,10 @@ export function useBeforeUnloadGuard(
     if (!enabled || typeof window === "undefined") return;
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (bypassOnce) {
+        bypassOnce = false;
+        return;
+      }
       event.preventDefault();
       event.returnValue = message;
       return message;

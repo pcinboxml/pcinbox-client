@@ -195,11 +195,47 @@ function appendShipmentProducts(
 }
 
 export type OrderPickupLocation = {
+  idShipment: number;
   storeId: number;
   branchName: string;
+  providerId: number | null;
+  providerLabel: string;
   status?: string | null;
   products: OrderDeliveryProduct[];
 };
+
+export function formatOrderProviderLabel(
+  providerId?: number | null,
+): string {
+  const id = Number(providerId);
+  if (id === 1) return "PCinBOX";
+  if (id === 2) return "TechSmart";
+  if (id === 3) return "Dicotech";
+  return "";
+}
+
+function resolveShipmentProviderId(
+  data: SalesByUserI,
+  shipmentId: number,
+  products: OrderDeliveryProduct[],
+): number | null {
+  const sales = data.sales ?? [];
+  const linked = sales.find(
+    (sale) => Number(sale.shipmentId) === Number(shipmentId),
+  );
+  if (linked?.products?.providerId != null) {
+    return Number(linked.products.providerId);
+  }
+
+  const byProduct = sales.find((sale) =>
+    products.some((product) => Number(product.idSale) === Number(sale.idSale)),
+  );
+  if (byProduct?.products?.providerId != null) {
+    return Number(byProduct.products.providerId);
+  }
+
+  return null;
+}
 
 export function formatBranchDisplayName(
   branch?: SalesByUserI["shipments"][number]["branch"],
@@ -234,48 +270,56 @@ export function formatBranchDisplayName(
   return "PCinBOX";
 }
 
+/**
+ * Una tarjeta por envío/pickup (no agrupar solo por storeId):
+ * mismos productos en la misma sucursal pero distinto proveedor = 2 entregas.
+ */
 export function getOrderPickupLocations(
   data: SalesByUserI | null,
 ): OrderPickupLocation[] {
   if (!data?.shipments?.length) return [];
 
   const salesByShipment = buildSalesByShipmentMap(data);
-  const grouped = new Map<number, OrderPickupLocation>();
+  const result: OrderPickupLocation[] = [];
 
   for (const shipment of data.shipments) {
     if (!isPickupShipment(shipment)) continue;
 
-    const storeId = Number(shipment.storeId ?? 0);
-    if (!storeId) continue;
-
     const shipmentId = Number(shipment.idShipment);
-    const existing = grouped.get(storeId);
+    if (!shipmentId) continue;
 
-    if (existing) {
-      appendShipmentProducts(existing.products, shipmentId, salesByShipment);
-      continue;
-    }
-
+    const storeId = Number(shipment.storeId ?? 0);
     const products: OrderDeliveryProduct[] = [];
     appendShipmentProducts(products, shipmentId, salesByShipment);
 
-    grouped.set(storeId, {
+    const providerId = resolveShipmentProviderId(data, shipmentId, products);
+
+    result.push({
+      idShipment: shipmentId,
       storeId,
-      branchName: formatBranchDisplayName(shipment.branch, storeId),
+      branchName: formatBranchDisplayName(
+        shipment.branch,
+        storeId > 0 ? storeId : null,
+      ),
+      providerId,
+      providerLabel: formatOrderProviderLabel(providerId),
       status: shipment.status ?? null,
       products,
     });
   }
 
-  return [...grouped.values()];
+  return result;
 }
 
 export type OrderDeliveryAddress = {
+  idShipment: number;
   idAddress: number;
   address: NonNullable<SalesByUserI["shipments"][number]["addresses"]>;
   shippingMethod?: string | null;
   trackingNumber?: string | null;
   status?: string | null;
+  providerId: number | null;
+  providerLabel: string;
   products: OrderDeliveryProduct[];
 };
 
@@ -285,10 +329,10 @@ export function getOrderDeliveryAddresses(
   if (!data?.shipments?.length) return [];
 
   const salesByShipment = buildSalesByShipmentMap(data);
-  const grouped = new Map<number, OrderDeliveryAddress>();
+  const result: OrderDeliveryAddress[] = [];
 
   for (const shipment of data.shipments) {
-    if (isPickupShipment(shipment)) continue;
+    if (!isHomeDeliveryShipment(shipment)) continue;
 
     const address = shipment.addresses;
     if (!address?.street?.trim()) continue;
@@ -297,33 +341,26 @@ export function getOrderDeliveryAddresses(
     if (!idAddress) continue;
 
     const shipmentId = Number(shipment.idShipment);
-    const existing = grouped.get(idAddress);
-
-    if (existing) {
-      appendShipmentProducts(existing.products, shipmentId, salesByShipment);
-      if (!existing.trackingNumber && shipment.trackingNumber) {
-        existing.trackingNumber = shipment.trackingNumber;
-      }
-      if (!existing.status && shipment.status) {
-        existing.status = shipment.status;
-      }
-      continue;
-    }
+    if (!shipmentId) continue;
 
     const products: OrderDeliveryProduct[] = [];
     appendShipmentProducts(products, shipmentId, salesByShipment);
+    const providerId = resolveShipmentProviderId(data, shipmentId, products);
 
-    grouped.set(idAddress, {
+    result.push({
+      idShipment: shipmentId,
       idAddress,
       address,
       shippingMethod: shipment.shipping_method ?? null,
       trackingNumber: shipment.trackingNumber ?? null,
       status: shipment.status ?? null,
+      providerId,
+      providerLabel: formatOrderProviderLabel(providerId),
       products,
     });
   }
 
-  return [...grouped.values()];
+  return result;
 }
 
 export function formatShipmentMethodLabel(method?: string | null): string {

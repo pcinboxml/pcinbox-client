@@ -12,6 +12,7 @@ import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import { checkoutLineStockSignature } from "../utils/catalogLiveSync.utils";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
+import { bypassBeforeUnloadOnce } from "../hooks/useBeforeUnloadGuard";
 
 const useResumen = () => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
@@ -174,6 +175,7 @@ const useResumen = () => {
           resp?.data?.data?.init_point ?? resp?.data?.init_point;
 
         if (resp?.status === 200 && initPoint) {
+          bypassBeforeUnloadOnce();
           window.location.assign(initPoint);
           return;
         }
@@ -192,6 +194,7 @@ const useResumen = () => {
           if (openPayOrderId != null) {
             markCheckoutOrderPendingCleanup(openPayOrderId);
           }
+          bypassBeforeUnloadOnce();
           window.location.assign(checkoutLink);
           return;
         }
