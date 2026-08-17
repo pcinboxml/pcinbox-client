@@ -11,7 +11,7 @@ import {
 import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
 import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
-import { Alert, Rating } from "@mui/material";
+import { Alert } from "@mui/material";
 import { ChangeEvent, useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import useFavorites from "../services/useFavorites";
@@ -424,14 +424,12 @@ const Favorites = () => {
           <div className={styles.squareSkuRating}>
             <span className={styles.squareSku}>SKU: {product.sku}</span>
             <div className={styles.squareRatingRow}>
-              <Rating
-                max={5}
-                readOnly
-                value={promedioRating}
-                size="small"
-                sx={{ color: "#BB3D4B" }}
+              <ProductRatingSummary
+                averageRating={promedioRating}
+                reviews={reviews}
+                productId={product.idProduct}
+                compact
               />
-              <span className={styles.squareReviewCount}>({reviews.length})</span>
             </div>
           </div>
 

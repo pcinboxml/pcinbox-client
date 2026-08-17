@@ -1,9 +1,8 @@
-# Plan: Modal ubicación sucursal — padding
+# Plan: Flecha opiniones en vista cuadricular
 
 ## Hecho
-- `ModalComponent`: padding en body para mensajes JSX (no solo forms con children).
-- Header del toolbar con padding inline.
-- Contenido de “Ubicación de sucursal” (opciones-entrega + historial) con espaciado inline fiable.
+- `ProductRatingSummary` con prop `compact` (flecha + `(N)`)
+- Cableado en vista square de: `SearchCategoryContent`, `MarcaContent`, `favorites`
 
 ## Fuera de alcance
-Cambiar textos, horarios o lógica de Maps.
+Cambiar layout general de la card.

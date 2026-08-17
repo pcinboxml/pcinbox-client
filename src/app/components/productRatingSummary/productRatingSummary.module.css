@@ -7,6 +7,11 @@
   max-width: 100%;
 }
 
+.rootCompact {
+  gap: 0.2rem 0.3rem;
+  flex-wrap: nowrap;
+}
+
 .trigger {
   display: inline-flex;
   align-items: center;
@@ -21,6 +26,12 @@
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+.triggerCompact {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
 }
 
 .trigger:hover,
@@ -40,6 +51,12 @@
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
+}
+
+.opinionsLinkCompact {
+  font-size: 0.6875rem;
+  color: #808080;
+  font-weight: 600;
 }
 
 .opinionsLink:hover {

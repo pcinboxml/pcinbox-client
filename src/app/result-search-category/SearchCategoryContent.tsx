@@ -2,7 +2,7 @@
 
 import styles from "./result-search-category.module.css";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
-import { Alert, Rating } from "@mui/material";
+import { Alert } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import useProveedores from "../services/proveedores/useProveedores";
 import useService from "../services/useService";
@@ -1216,27 +1216,25 @@ const SearchCategoryContent = () => {
                           <div className={styles.squareSkuRating}>
                             <span className={styles.squareSku}>SKU: {item.sku}</span>
                             {(() => {
+                              const reviews = Array.isArray(item.reviews)
+                                ? item.reviews
+                                : [];
                               const promedioRating =
-                                item.reviews.length > 0
-                                  ? item.reviews.reduce(
-                                    (sum: any, review: any) =>
-                                      sum + review.rating,
-                                    0,
-                                  ) / item.reviews.length
+                                reviews.length > 0
+                                  ? reviews.reduce(
+                                      (sum: number, review: any) =>
+                                        sum + Number(review.rating || 0),
+                                      0,
+                                    ) / reviews.length
                                   : 0;
                               return (
                                 <div className={styles.squareRatingRow}>
-                                  <Rating
-                                    name="simple-controlled-square"
-                                    max={5}
-                                    readOnly
-                                    value={promedioRating}
-                                    size="small"
-                                    sx={{ color: "#BB3D4B" }}
+                                  <ProductRatingSummary
+                                    averageRating={promedioRating}
+                                    reviews={reviews}
+                                    productId={item.idProduct}
+                                    compact
                                   />
-                                  <span className={styles.squareReviewCount}>
-                                    ({item.reviews.length})
-                                  </span>
                                 </div>
                               );
                             })()}

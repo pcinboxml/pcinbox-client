@@ -16,6 +16,8 @@ type ProductRatingSummaryProps = {
   /** Tamaño del Rating de MUI */
   size?: "small" | "medium";
   showViewAllLink?: boolean;
+  /** Vista grid: flecha + (N) en lugar de “N opiniones” */
+  compact?: boolean;
 };
 
 const CLOSE_DELAY_MS = 280;
@@ -38,6 +40,7 @@ export default function ProductRatingSummary({
   productId,
   size = "medium",
   showViewAllLink = true,
+  compact = false,
 }: ProductRatingSummaryProps) {
   const { onRouterLink } = useService();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -149,14 +152,16 @@ export default function ProductRatingSummary({
     onRouterLink(getProductReviewsPath(productId));
   };
 
+  const ratingSize = compact ? "small" : size;
+
   return (
-    <div className={styles.root}>
+    <div className={`${styles.root} ${compact ? styles.rootCompact : ""}`}>
       <Rating
         name={`product-rating-${productId}`}
         max={5}
         readOnly
         value={Number(averageRating) || 0}
-        size={size}
+        size={ratingSize}
         precision={0.5}
         sx={{ color: "#BB3D4B" }}
       />
@@ -164,7 +169,7 @@ export default function ProductRatingSummary({
       <button
         ref={triggerRef}
         type="button"
-        className={`${styles.trigger} ${open ? styles.triggerOpen : ""}`}
+        className={`${styles.trigger} ${compact ? styles.triggerCompact : ""} ${open ? styles.triggerOpen : ""}`}
         aria-label="Ver desglose de opiniones"
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -172,15 +177,17 @@ export default function ProductRatingSummary({
         onMouseEnter={handleTriggerEnter}
         onMouseLeave={handleTriggerLeave}
       >
-        <MdArrowDropDown size={14} color="#4b5563" />
+        <MdArrowDropDown size={compact ? 16 : 14} color="#4b5563" />
       </button>
 
       <button
         type="button"
-        className={styles.opinionsLink}
+        className={`${styles.opinionsLink} ${compact ? styles.opinionsLinkCompact : ""}`}
         onClick={goToReviews}
       >
-        {opinionsCount.toLocaleString()} opiniones
+        {compact
+          ? `(${opinionsCount.toLocaleString()})`
+          : `${opinionsCount.toLocaleString()} opiniones`}
       </button>
 
       <Popover
