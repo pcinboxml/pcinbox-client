@@ -1,12 +1,11 @@
-# Plan: Fix build auth/error
+# Plan: CP en modal domicilio — carga + error inline
 
-## Objetivo
-Corregir `Module not found` en `src/app/auth/error/page.tsx` para que `npm run build:qa` compile.
-
-## Pasos
-1. Ubicar si existe `ErrorClientComponent` o el path correcto
-2. Corregir import o restaurar el archivo faltante
-3. Verificar que no haya otros imports rotos relacionados
+## Hecho
+- Al completar 5 dígitos: spinner + “Consultando colonias…”
+- CP inválido/vacío/error API: leyenda roja bajo el campo (sin modal de error)
+- `suppressErrorModal` en la consulta CP
+- Guardar deshabilitado si hay error o lookup en curso
+- En edición: conserva colonia si sigue en el listado
 
 ## Fuera de alcance
-Cambios de UX del error de auth.
+Formulario CP de perfil / facturación (fuera del modal RegisterDomicilio).

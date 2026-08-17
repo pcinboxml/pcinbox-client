@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { MdAutorenew } from "react-icons/md";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
@@ -20,6 +21,11 @@ type Props = {
   envioKey?: string;
   setAddressByStore?: Dispatch<SetStateAction<Record<string, number>>>;
 };
+
+const POSTAL_CODE_NOT_FOUND =
+  "Código postal no válido o no contemplado. Verifica e intenta de nuevo.";
+const POSTAL_CODE_LOOKUP_FAILED =
+  "No pudimos consultar el código postal. Intenta de nuevo.";
 
 const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
   const {
@@ -35,11 +41,74 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
   const [loadingRegisterAddress, setLoadingRegisterAddress] =
     useState<boolean>(false);
+  const [loadingPostalCode, setLoadingPostalCode] = useState(false);
+  const [postalCodeError, setPostalCodeError] = useState("");
   const savingRef = useRef(false);
+  const postalLookupIdRef = useRef(0);
 
   const { requestPost } = useService();
 
-  useBeforeUnloadGuard(loadingRegisterAddress);
+  useBeforeUnloadGuard(loadingRegisterAddress || loadingPostalCode);
+
+  const clearDependentAddressFields = () => {
+    setDataAddress((prev) => ({
+      ...prev,
+      state: "",
+      city: "",
+      cologne: "",
+    }));
+  };
+
+  const lookupPostalCode = async (postalCode: string) => {
+    const lookupId = ++postalLookupIdRef.current;
+    setLoadingPostalCode(true);
+    setPostalCodeError("");
+    setPostalCodes([]);
+
+    try {
+      const resp = await requestPost(
+        { postalCode },
+        "/geonames/getAddressWithPostalCode",
+        { suppressErrorModal: true },
+      );
+
+      if (lookupId !== postalLookupIdRef.current) return;
+
+      const codes = resp?.data?.data?.postalcodes ?? [];
+      setPostalCodes(codes);
+
+      if (!Array.isArray(codes) || codes.length === 0) {
+        setPostalCodeError(POSTAL_CODE_NOT_FOUND);
+        clearDependentAddressFields();
+        return;
+      }
+
+      setPostalCodeError("");
+      setDataAddress((prev) => {
+        const nextState = codes[0].adminName1;
+        const nextCity = codes[0].adminName3 || codes[0].adminName2;
+        const cologneStillValid = codes.some(
+          (code: { placeName?: string }) =>
+            code.placeName === prev.cologne,
+        );
+        return {
+          ...prev,
+          state: nextState,
+          city: nextCity,
+          cologne: cologneStillValid ? prev.cologne : "",
+        };
+      });
+    } catch {
+      if (lookupId !== postalLookupIdRef.current) return;
+      setPostalCodes([]);
+      setPostalCodeError(POSTAL_CODE_LOOKUP_FAILED);
+      clearDependentAddressFields();
+    } finally {
+      if (lookupId === postalLookupIdRef.current) {
+        setLoadingPostalCode(false);
+      }
+    }
+  };
 
   const registerAddress = async (dataAddress: DataSendI) => {
     if (savingRef.current) return;
@@ -60,6 +129,11 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
       .map(([key]) => key);
 
     if (emptyFields.length > 0) return;
+
+    if (postalCodeError || postalCodes.length === 0) {
+      setPostalCodeError((prev) => prev || POSTAL_CODE_NOT_FOUND);
+      return;
+    }
 
     const isDuplicate = dataUserAddress.some((addr) => {
       if (
@@ -87,7 +161,8 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
         isOpen: true,
         type: "warning",
         title: "Domicilio duplicado",
-        message: "Ya tienes registrado un domicilio con estos mismos datos. Por favor, verifica la información.",
+        message:
+          "Ya tienes registrado un domicilio con estos mismos datos. Por favor, verifica la información.",
         showActions: true,
         children: undefined,
         preventClose: false,
@@ -204,28 +279,21 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
   const handleOnChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
-    if (name === "codePostal" && value.length === 5) {
-      const resp = await requestPost(
-        { postalCode: value },
-        "/geonames/getAddressWithPostalCode",
-      );
+    if (name === "codePostal") {
+      const digits = value.replace(/\D/g, "").slice(0, 5);
+      setDataAddress((prev) => ({ ...prev, codePostal: digits as any }));
 
-      if (resp.status === 200) {
-        const dataResp = await resp.data.data;
-        setPostalCodes(dataResp.postalcodes);
-
-        if (dataResp.postalcodes.length > 0) {
-          setDataAddress((prev) => ({
-            ...prev,
-            state: dataResp.postalcodes[0].adminName1,
-            city:
-              dataResp.postalcodes[0].adminName3 ||
-              dataResp.postalcodes[0].adminName2,
-          }));
-        }
+      if (digits.length < 5) {
+        postalLookupIdRef.current += 1;
+        setLoadingPostalCode(false);
+        setPostalCodeError("");
+        setPostalCodes([]);
+        clearDependentAddressFields();
+        return;
       }
-    } else if (name === "codePostal" && value.length < 5) {
-      setPostalCodes([]);
+
+      await lookupPostalCode(digits);
+      return;
     }
 
     setDataAddress((prev) => ({ ...prev, [name]: value }));
@@ -250,16 +318,22 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
   const handlePhonePartChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-    field: "phone1" | "phone2"
+    field: "phone1" | "phone2",
   ) => {
     const { name, value } = e.target;
     const current = getLadaAndNum(dataAddress?.[field] as string);
 
     if (name === "lada") {
-      setDataAddress(prev => ({ ...prev, [field]: `${value}${current.num}` }));
+      setDataAddress((prev) => ({
+        ...prev,
+        [field]: `${value}${current.num}`,
+      }));
     } else {
       const cleanNum = value.replace(/\D/g, "");
-      setDataAddress(prev => ({ ...prev, [field]: `${current.lada}${cleanNum}` }));
+      setDataAddress((prev) => ({
+        ...prev,
+        [field]: `${current.lada}${cleanNum}`,
+      }));
     }
   };
 
@@ -268,36 +342,39 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
   useEffect(() => {
     const getDataCP = async () => {
-      // Evitar petición si no hay CP o si no está completo
-      if (!dataAddress?.codePostal || String(dataAddress.codePostal).length < 5) return;
-
-      const resp = await requestPost(
-        { postalCode: dataAddress.codePostal },
-        "/geonames/getAddressWithPostalCode",
-      );
-
-      if (resp?.status === 200) {
-        const dataResp = await resp.data.data;
-        setPostalCodes(dataResp.postalcodes);
+      if (
+        !dataAddress?.codePostal ||
+        String(dataAddress.codePostal).length < 5
+      ) {
+        return;
       }
+      await lookupPostalCode(String(dataAddress.codePostal));
     };
 
-    // Solo queremos cargar los CP iniciales al abrir el modal de edición
     if (isEditAddress?.edit === true) {
-      getDataCP();
+      void getDataCP();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const formBusy = loadingRegisterAddress || loadingPostalCode;
+  const cpValue =
+    dataAddress?.codePostal === 0 || dataAddress?.codePostal === ""
+      ? ""
+      : String(dataAddress?.codePostal ?? "");
+
   return (
-    <form className="flex flex-col flex-1 min-h-0 w-full" aria-busy={loadingRegisterAddress}>
+    <form className="flex flex-col flex-1 min-h-0 w-full" aria-busy={formBusy}>
       <fieldset
         disabled={loadingRegisterAddress}
         className="flex flex-col flex-1 min-h-0 w-full min-w-0 border-0 p-0 m-0"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
           <div className="mb-3">
-            <label htmlFor="street" className="block text-sm font-semibold text-gray-600 mb-1">
+            <label
+              htmlFor="street"
+              className="block text-sm font-semibold text-gray-600 mb-1"
+            >
               Calle
             </label>
             <input
@@ -313,7 +390,10 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <div>
-              <label htmlFor="noExt" className="block text-sm font-semibold text-gray-600 mb-1">
+              <label
+                htmlFor="noExt"
+                className="block text-sm font-semibold text-gray-600 mb-1"
+              >
                 Número exterior
               </label>
               <input
@@ -327,8 +407,12 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               />
             </div>
             <div>
-              <label htmlFor="noInt" className="block text-sm font-semibold text-gray-600 mb-1">
-                Interior <span className="font-normal text-gray-400">(opcional)</span>
+              <label
+                htmlFor="noInt"
+                className="block text-sm font-semibold text-gray-600 mb-1"
+              >
+                Interior{" "}
+                <span className="font-normal text-gray-400">(opcional)</span>
               </label>
               <input
                 id="noInt"
@@ -343,33 +427,86 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           </div>
 
           <div className="mb-3">
-            <label htmlFor="codePostal" className="block text-sm font-semibold text-gray-600 mb-1">
+            <label
+              htmlFor="codePostal"
+              className="block text-sm font-semibold text-gray-600 mb-1"
+            >
               Código postal
             </label>
-            <input
-              id="codePostal"
-              type="number"
-              name="codePostal"
-              className="form-control w-full"
-              onChange={handleOnChange}
-              value={dataAddress?.codePostal === 0 ? "" : dataAddress?.codePostal}
-              placeholder="5 dígitos"
-            />
+            <div className="relative">
+              <input
+                id="codePostal"
+                type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                name="codePostal"
+                maxLength={5}
+                className={`form-control w-full pr-10 ${
+                  postalCodeError ? "border-red-400 focus:border-red-500" : ""
+                }`}
+                onChange={handleOnChange}
+                value={cpValue}
+                placeholder="5 dígitos"
+                aria-invalid={Boolean(postalCodeError) || undefined}
+                aria-describedby={
+                  postalCodeError
+                    ? "codePostal-error"
+                    : loadingPostalCode
+                      ? "codePostal-loading"
+                      : undefined
+                }
+                disabled={loadingRegisterAddress}
+              />
+              {loadingPostalCode ? (
+                <span
+                  id="codePostal-loading"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#bb3d4b]"
+                  aria-live="polite"
+                >
+                  <MdAutorenew
+                    size={18}
+                    className="the-spinner"
+                    aria-label="Consultando código postal"
+                  />
+                </span>
+              ) : null}
+            </div>
+            {loadingPostalCode ? (
+              <p className="mt-1.5 mb-0 text-xs text-gray-500">
+                Consultando colonias y ubicación…
+              </p>
+            ) : null}
+            {postalCodeError ? (
+              <p
+                id="codePostal-error"
+                role="alert"
+                className="mt-1.5 mb-0 text-xs text-[#bb3d4b] leading-snug"
+              >
+                {postalCodeError}
+              </p>
+            ) : null}
           </div>
 
           <div className="mb-3">
-            <label htmlFor="cologne" className="block text-sm font-semibold text-gray-600 mb-1">
+            <label
+              htmlFor="cologne"
+              className="block text-sm font-semibold text-gray-600 mb-1"
+            >
               Colonia
             </label>
             <select
               id="cologne"
               name="cologne"
               className="form-select w-full"
-              disabled={postalCodes.length === 0}
+              disabled={postalCodes.length === 0 || loadingPostalCode}
               onChange={handleOnSelect}
               value={dataAddress.cologne ?? ""}
             >
-              <option value="">Selecciona una colonia</option>
+              <option value="">
+                {loadingPostalCode
+                  ? "Cargando colonias…"
+                  : "Selecciona una colonia"}
+              </option>
               {postalCodes.map((pCodes) => (
                 <option key={pCodes.placeName} value={pCodes.placeName}>
                   {pCodes.placeName}
@@ -380,14 +517,17 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <div>
-              <label htmlFor="state" className="block text-sm font-semibold text-gray-600 mb-1">
+              <label
+                htmlFor="state"
+                className="block text-sm font-semibold text-gray-600 mb-1"
+              >
                 Estado
               </label>
               <select
                 id="state"
                 name="state"
                 className="form-select w-full"
-                disabled={postalCodes.length === 0}
+                disabled={postalCodes.length === 0 || loadingPostalCode}
                 onChange={handleOnSelect}
                 value={dataAddress.state ?? ""}
               >
@@ -396,19 +536,24 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                     {postalCodes[0].adminName1}
                   </option>
                 ) : (
-                  <option value="">Selecciona un estado</option>
+                  <option value="">
+                    {loadingPostalCode ? "Cargando…" : "Selecciona un estado"}
+                  </option>
                 )}
               </select>
             </div>
             <div>
-              <label htmlFor="city" className="block text-sm font-semibold text-gray-600 mb-1">
+              <label
+                htmlFor="city"
+                className="block text-sm font-semibold text-gray-600 mb-1"
+              >
                 Ciudad
               </label>
               <select
                 id="city"
                 name="city"
                 className="form-select w-full"
-                disabled={postalCodes.length === 0}
+                disabled={postalCodes.length === 0 || loadingPostalCode}
                 onChange={handleOnSelect}
                 value={dataAddress.city ?? ""}
               >
@@ -421,7 +566,9 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                     {postalCodes[0]?.adminName3 || postalCodes[0]?.adminName2}
                   </option>
                 ) : (
-                  <option value="">Selecciona una ciudad</option>
+                  <option value="">
+                    {loadingPostalCode ? "Cargando…" : "Selecciona una ciudad"}
+                  </option>
                 )}
               </select>
             </div>
@@ -429,7 +576,10 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
             <div>
-              <label htmlFor="phone1" className="block text-sm font-semibold text-gray-600 mb-1">
+              <label
+                htmlFor="phone1"
+                className="block text-sm font-semibold text-gray-600 mb-1"
+              >
                 Teléfono 1
               </label>
               <div className="input-group flex items-stretch">
@@ -462,8 +612,12 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               </div>
             </div>
             <div>
-              <label htmlFor="phone2" className="block text-sm font-semibold text-gray-600 mb-1">
-                Teléfono 2 <span className="font-normal text-gray-400">(opcional)</span>
+              <label
+                htmlFor="phone2"
+                className="block text-sm font-semibold text-gray-600 mb-1"
+              >
+                Teléfono 2{" "}
+                <span className="font-normal text-gray-400">(opcional)</span>
               </label>
               <div className="input-group flex items-stretch">
                 <select
@@ -512,10 +666,17 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           <button
             type="button"
             onClick={() => registerAddress(dataAddress)}
-            disabled={loadingRegisterAddress}
+            disabled={
+              loadingRegisterAddress ||
+              loadingPostalCode ||
+              Boolean(postalCodeError)
+            }
             className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <LoadingButtonContent loading={loadingRegisterAddress} spinnerSize={20}>
+            <LoadingButtonContent
+              loading={loadingRegisterAddress}
+              spinnerSize={20}
+            >
               Guardar
             </LoadingButtonContent>
           </button>

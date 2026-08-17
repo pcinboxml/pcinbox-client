@@ -104,7 +104,7 @@ const Card = ({ product }: { product: ProductI }) => {
 
   return (
     <div className="mi-card">
-      <div className="container-img">
+      <div className="card-media">
         <div className="card-action-buttons">
           <ProductActionButtonsRow>
             <FavoriteActionButton
@@ -119,14 +119,16 @@ const Card = ({ product }: { product: ProductI }) => {
             />
           </ProductActionButtonsRow>
         </div>
-        <ProductImageCarousel
-          images={images}
-          imageClassName="card-product-img"
-          slideClassName="squareCarouselSlide"
-          imageSizes="(max-width: 768px) 45vw, 254px"
-          imageTransform="tr=w-400,q-70,f-auto"
-          onNavigate={goToDetails}
-        />
+        <div className="container-img">
+          <ProductImageCarousel
+            images={images}
+            imageClassName="card-product-img"
+            slideClassName="squareCarouselSlide"
+            imageSizes="(max-width: 768px) 45vw, 254px"
+            imageTransform="tr=w-400,q-70,f-auto"
+            onNavigate={goToDetails}
+          />
+        </div>
       </div>
 
       <div className="card-body">
