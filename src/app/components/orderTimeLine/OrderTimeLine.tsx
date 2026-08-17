@@ -49,7 +49,11 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
         <div className="p-4 bg-white shadow rounded my-5" key={index}>
           <div className="flex gap-4 mb-6  items-center p-3">
             <ImgWithFallback
-              src={p.image_url[0]}
+              src={
+                Array.isArray(p.image_url) && p.image_url[0]
+                  ? p.image_url[0]
+                  : "/imagen-no-encontrada.png"
+              }
               alt={p.name}
               className="w-[150px] h-20 rounded object-cover"
               loading="lazy"

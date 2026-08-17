@@ -1,13 +1,12 @@
-# Plan: Rating popover — no cerrar al ir al panel
-
-## Objetivo
-Al abrir el desglose de opiniones con mouse, poder mover el cursor hacia el panel sin que se cierre.
+# Plan: detalles-pedido — ocultar proveedor + fallback imagen
 
 ## Hecho
-- Popover sin backdrop que intercepte el puntero (`pointer-events: none`)
-- Hover con delay de cierre (~280ms) cancelado al entrar al panel
-- Puente CSS entre flecha y panel
-- Click/tap “pinnea” el panel; clic fuera / Escape cierra
+1. Ocultado badge `providerLabel` (top derecha) en domicilio y sucursal.
+2. Fallback de producto a `/imagen-no-encontrada.png` en:
+   - `detalles-pedido`
+   - `historial-de-compras`
+   - `OrderTimeLine`
+   - thumbs favoritos navbar
 
 ## Fuera de alcance
-Cambiar layouts de listados o detailsProduct.
+Fotos de perfil (`/user.jpeg`).

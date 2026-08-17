@@ -239,18 +239,13 @@ const DetallesPedido = () => {
                                     ? ` ${index + 1}`
                                     : ""}
                                 </span>
-                                <div className={styles.headerPills}>
-                                  {item.providerLabel ? (
-                                    <span className={styles.methodPill}>
-                                      {item.providerLabel}
-                                    </span>
-                                  ) : null}
-                                  {methodLabel ? (
+                                {methodLabel ? (
+                                  <div className={styles.headerPills}>
                                     <span className={styles.methodPill}>
                                       {methodLabel}
                                     </span>
-                                  ) : null}
-                                </div>
+                                  </div>
+                                ) : null}
                               </div>
                               <p className={styles.addressCardLine}>
                                 {primary}
@@ -333,15 +328,6 @@ const DetallesPedido = () => {
                                   ? ` ${index + 1}`
                                   : ""}
                               </span>
-                              {location.providerLabel ? (
-                                <div className={styles.headerPills}>
-                                  <span
-                                    className={`${styles.methodPill} ${styles.methodPillPickup}`}
-                                  >
-                                    {location.providerLabel}
-                                  </span>
-                                </div>
-                              ) : null}
                             </div>
                             <p className={styles.addressCardLine}>
                               {location.branchName}
@@ -519,7 +505,7 @@ const DetallesPedido = () => {
                           src={
                             product.products?.image_url?.length > 0
                               ? product.products.image_url[0]
-                              : "/user.jpeg"
+                              : "/imagen-no-encontrada.png"
                           }
                           alt={product.products?.name || "Producto"}
                           className={styles.productImage}

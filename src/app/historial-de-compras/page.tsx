@@ -180,11 +180,11 @@ const HistoryShop = () => {
           {(historyCompra.products || []).map((d, indexD) => {
             const address = historyCompra.products?.[indexD]?.address;
             const imageSrc =
-              d?.image_url && Array.isArray(d.image_url)
+              d?.image_url && Array.isArray(d.image_url) && d.image_url[0]
                 ? d.image_url[0]
-                : typeof d?.image_url === "string"
+                : typeof d?.image_url === "string" && d.image_url
                   ? d.image_url
-                  : "/user.jpeg";
+                  : "/imagen-no-encontrada.png";
 
             return (
               <div

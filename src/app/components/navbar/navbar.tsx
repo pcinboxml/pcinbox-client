@@ -564,7 +564,10 @@ const Navbar = () => {
                                 return (
                                   <ImgWithFallback
                                     key={index}
-                                    src={item.image_url[0]}
+                                    src={
+                                      item.image_url?.[0] ||
+                                      "/imagen-no-encontrada.png"
+                                    }
                                     width={50}
                                     height={50}
                                     style={{ objectFit: "contain" }}
