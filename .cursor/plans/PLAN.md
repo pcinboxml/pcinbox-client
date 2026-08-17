@@ -1,12 +1,9 @@
-# Plan: detalles-pedido — ocultar proveedor + fallback imagen
+# Plan: Modal ubicación sucursal — padding
 
 ## Hecho
-1. Ocultado badge `providerLabel` (top derecha) en domicilio y sucursal.
-2. Fallback de producto a `/imagen-no-encontrada.png` en:
-   - `detalles-pedido`
-   - `historial-de-compras`
-   - `OrderTimeLine`
-   - thumbs favoritos navbar
+- `ModalComponent`: padding en body para mensajes JSX (no solo forms con children).
+- Header del toolbar con padding inline.
+- Contenido de “Ubicación de sucursal” (opciones-entrega + historial) con espaciado inline fiable.
 
 ## Fuera de alcance
-Fotos de perfil (`/user.jpeg`).
+Cambiar textos, horarios o lógica de Maps.

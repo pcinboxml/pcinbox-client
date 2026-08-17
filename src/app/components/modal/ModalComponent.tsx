@@ -194,7 +194,9 @@ const ModalComponent = ({
 
         <div className="relative flex flex-col flex-1 min-h-0 bg-white rounded-lg overflow-hidden">
         {useToolbarHeader ? (
-          <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-200 shrink-0">
+          <div className="flex items-center justify-between gap-3 border-b border-gray-200 shrink-0"
+            style={{ padding: "1rem 1.25rem" }}
+          >
             <h2 className="m-0 text-lg font-bold text-gray-800 leading-snug">
               {title}
             </h2>
@@ -253,10 +255,17 @@ const ModalComponent = ({
 
         <div
           className={`flex-1 min-h-0 ${
-            hasNestedContent && !showActions && source !== "session-expired"
+            // Solo los formularios (children) manejan su propio padding.
+            // Mensajes JSX (p. ej. ubicación de sucursal) necesitan aire aquí.
+            Boolean(children) && !showActions && source !== "session-expired"
               ? "flex flex-col overflow-hidden"
-              : "overflow-y-auto px-5 py-3"
+              : "overflow-y-auto"
           }`}
+          style={
+            Boolean(children) && !showActions && source !== "session-expired"
+              ? undefined
+              : { padding: "1rem 1.35rem 1.15rem" }
+          }
         >
           {typeof message === "string" && message ? (
             <p className="text-center text-gray-500 text-[0.95rem] leading-relaxed m-0 mb-2">

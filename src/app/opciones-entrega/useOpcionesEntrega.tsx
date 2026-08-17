@@ -598,13 +598,39 @@ const useOpcionesEntrega = () => {
       title: "Ubicación de sucursal",
       showActions: false,
       message: (
-        <div className="p-6 space-y-5">
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "1.15rem",
+            padding: "0.15rem 0.1rem 0.35rem",
+            boxSizing: "border-box",
+            width: "100%",
+          }}
+        >
           {/* Dirección */}
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                color: "#64748b",
+                textTransform: "uppercase",
+                letterSpacing: "0.04em",
+              }}
+            >
               Ubicación
             </p>
-            <p className="text-slate-700 font-medium leading-relaxed text-sm">
+            <p
+              style={{
+                margin: 0,
+                color: "#334155",
+                fontWeight: 500,
+                lineHeight: 1.55,
+                fontSize: "0.9rem",
+              }}
+            >
               {(() => {
                 switch (storeId) {
                   case "PCinBOX-SFD":
@@ -628,24 +654,55 @@ const useOpcionesEntrega = () => {
           </div>
 
           {/* Horarios */}
-          <div className="space-y-3">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-2">
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                color: "#64748b",
+                textTransform: "uppercase",
+                letterSpacing: "0.04em",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.4rem",
+              }}
+            >
               <Clock className="w-4 h-4" />
               Horarios
             </p>
-            <div className="space-y-2">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
               {horarios
                 .filter((itemF) => itemF.storeId === storeId)[0]
                 .horarios.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex justify-between items-center py-2 px-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors"
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "0.75rem",
+                      padding: "0.55rem 0.75rem",
+                      background: "#f8fafc",
+                      borderRadius: 8,
+                    }}
                   >
-                    <span className="text-sm font-medium text-slate-700">
+                    <span
+                      style={{
+                        fontSize: "0.875rem",
+                        fontWeight: 500,
+                        color: "#334155",
+                      }}
+                    >
                       {item.dia}
                     </span>
                     <span
-                      className={`text-sm font-semibold ${item.hora === "Cerrado" ? "text-red-600" : "text-emerald-600"}`}
+                      style={{
+                        fontSize: "0.875rem",
+                        fontWeight: 700,
+                        color: item.hora === "Cerrado" ? "#dc2626" : "#059669",
+                        whiteSpace: "nowrap",
+                      }}
                     >
                       {item.hora}
                     </span>
@@ -683,9 +740,22 @@ const useOpcionesEntrega = () => {
               if (url) window.open(url, "_blank");
             }}
             style={{
-              marginBottom: "10px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.5rem",
+              width: "100%",
+              marginTop: "0.35rem",
+              marginBottom: "0.15rem",
+              padding: "0.85rem 1rem",
+              boxSizing: "border-box",
+              background: "#0f172a",
+              color: "#fff",
+              fontWeight: 700,
+              borderRadius: 8,
+              cursor: "pointer",
+              textDecoration: "none",
             }}
-            className="w-full mt-6 bg-slate-900 cursor-pointer text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform flex items-center justify-center gap-2 group"
           >
             <MdLocationOn className="w-4 h-4" />
             Ver en Google Maps
