@@ -13,7 +13,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { MdAutorenew } from "react-icons/md";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
 type Props = {
   envioKey?: string;
@@ -38,17 +39,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
   const { requestPost } = useService();
 
-  useEffect(() => {
-    if (!loadingRegisterAddress) return;
-
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [loadingRegisterAddress]);
+  useBeforeUnloadGuard(loadingRegisterAddress);
 
   const registerAddress = async (dataAddress: DataSendI) => {
     if (savingRef.current) return;
@@ -510,20 +501,23 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           <button
             type="button"
             className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
-            onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
+            disabled={loadingRegisterAddress}
+            onClick={() => {
+              if (loadingRegisterAddress) return;
+              setDataModal((prev) => ({ ...prev, isOpen: false }));
+            }}
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={() => registerAddress(dataAddress)}
+            disabled={loadingRegisterAddress}
             className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {loadingRegisterAddress ? (
-              <MdAutorenew size={20} className="mx-auto animate-spin" />
-            ) : (
-              "Guardar"
-            )}
+            <LoadingButtonContent loading={loadingRegisterAddress} spinnerSize={20}>
+              Guardar
+            </LoadingButtonContent>
           </button>
         </div>
       </fieldset>

@@ -3,10 +3,14 @@
 import styles from "./forgotpassword.module.css";
 import useForgotPassword from "./useForgotPassword";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const ForgotPassword = () => {
   const { emailR, handleInputChange, loading, handleClick, handleKeyup } =
     useForgotPassword();
+
+  useBeforeUnloadGuard(loading);
 
   return (
     <div className=" bg-gradient-to-b from-white via-white flex items-center justify-center p-4">
@@ -63,11 +67,9 @@ const ForgotPassword = () => {
                       disabled={loading || !emailR}
                       data-cy="forgot-password-submit"
                     >
-                      {loading ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto"></div>
-                      ) : (
-                        "Enviar correo"
-                      )}
+                      <LoadingButtonContent loading={loading} spinnerSize={20}>
+                        Enviar correo
+                      </LoadingButtonContent>
                     </button>
                   </form>
                 </div>

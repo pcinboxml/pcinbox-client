@@ -3,9 +3,10 @@
 import { Alert } from "@mui/material";
 import { ChangeEvent, FormEvent } from "react";
 import { FcGoogle } from "react-icons/fc";
-import { MdAutorenew, MdClose } from "react-icons/md";
+import { MdClose } from "react-icons/md";
 import useLogin from "@/app/services/useLogin";
 import { buildAbsoluteReturnUrl } from "@/app/utils/sessionExpiredModal";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 
 type Props = {
   returnUrl: string;
@@ -82,11 +83,9 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
           className="cursor-pointer flex-1 bg-[#bb3d4b] text-white rounded px-3 py-2 font-semibold disabled:opacity-60"
           disabled={loadingLogin || loadingLoginGoogle}
         >
-          {loadingLogin ? (
-            <MdAutorenew size={20} className="m-auto the-spinner" />
-          ) : (
-            "Iniciar sesión"
-          )}
+          <LoadingButtonContent loading={loadingLogin} spinnerSize={20}>
+            Iniciar sesión
+          </LoadingButtonContent>
         </button>
         {onClose ? (
           <button
@@ -113,14 +112,12 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
           disabled={loadingLogin || loadingLoginGoogle}
           onClick={() => onLoginGoogle(buildAbsoluteReturnUrl(returnUrl))}
         >
-          {loadingLoginGoogle ? (
-            <MdAutorenew size={20} className="m-auto the-spinner" />
-          ) : (
-            <>
+          <LoadingButtonContent loading={loadingLoginGoogle} spinnerSize={20}>
+            <span className="inline-flex items-center justify-center gap-2">
               <FcGoogle size={22} />
               Iniciar sesión con Google
-            </>
-          )}
+            </span>
+          </LoadingButtonContent>
         </button>
       </div>
     </form>

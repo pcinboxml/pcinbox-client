@@ -16,6 +16,8 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import ProfileCropperModal from "../components/profileCropperModal/ProfileCropperModal";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import useAuthGuard from "../hooks/useAuthGuard";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const MiCuenta = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -47,6 +49,8 @@ const MiCuenta = () => {
     getCatalagoCfdi,
     loadSavedAddressAndBilling,
   } = usePerfil();
+
+  useBeforeUnloadGuard(loadingDataAddress || loadingDataFacturacion);
 
   const { rutaImgPerfil } = useTheContext();
   const { data: session } = useSession();
@@ -406,11 +410,9 @@ const MiCuenta = () => {
                   disabled={loadingDataAddress}
                   className={styles.btnPrimary}
                 >
-                  {loadingDataAddress ? (
-                    <MdAutorenew size={20} className="the-spinner" />
-                  ) : (
-                    "Guardar"
-                  )}
+                  <LoadingButtonContent loading={loadingDataAddress} spinnerSize={20}>
+                    Guardar
+                  </LoadingButtonContent>
                 </button>
               </div>
             </form>
@@ -600,11 +602,12 @@ const MiCuenta = () => {
                   className={styles.btnPrimary}
                   disabled={loadingDataFacturacion}
                 >
-                  {loadingDataFacturacion ? (
-                    <MdAutorenew size={20} className="the-spinner" />
-                  ) : (
-                    "Guardar"
-                  )}
+                  <LoadingButtonContent
+                    loading={loadingDataFacturacion}
+                    spinnerSize={20}
+                  >
+                    Guardar
+                  </LoadingButtonContent>
                 </button>
               </div>
             </form>

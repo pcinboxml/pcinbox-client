@@ -4,8 +4,9 @@ import useRegister from "./useRegister";
 import PasswordStrengthBar from "../components/password-strength-bar/PasswordStrengthBar";
 import { FcGoogle } from "react-icons/fc";
 import { Eye, EyeClosed } from "lucide-react";
-import { MdAutorenew } from "react-icons/md";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const Register = () => {
   const {
@@ -21,6 +22,8 @@ const Register = () => {
     loadingRegisterGoogle,
     handleRegisterGoogle,
   } = useRegister();
+
+  useBeforeUnloadGuard(loadingRegister || loadingRegisterGoogle);
 
   return (
     <section
@@ -169,11 +172,9 @@ const Register = () => {
             className={`${styles.btnRegisterActions} flex flex-col items-center justify-center mt-3`}
           >
             <button type="submit" disabled={loadingRegister} data-cy="register-submit">
-              {loadingRegister ? (
-                <MdAutorenew size={20} className="m-auto the-spinner" />
-              ) : (
-                "Continuar"
-              )}
+              <LoadingButtonContent loading={loadingRegister} spinnerSize={20}>
+                Continuar
+              </LoadingButtonContent>
             </button>
             <button
               type="button"
@@ -182,14 +183,12 @@ const Register = () => {
               disabled={loadingRegisterGoogle}
               data-cy="register-google"
             >
-              {loadingRegisterGoogle ? (
-                <MdAutorenew size={20} className="m-auto the-spinner" />
-              ) : (
-                <>
+              <LoadingButtonContent loading={loadingRegisterGoogle} spinnerSize={20}>
+                <span className="inline-flex items-center justify-center gap-2">
                   <FcGoogle size={22} />
                   Iniciar Sesión con Google
-                </>
-              )}
+                </span>
+              </LoadingButtonContent>
             </button>
           </div>
         </form>

@@ -117,6 +117,7 @@ const Favorites = () => {
   const [isReady, setIsReady] = useState(false);
   const [page, setPage] = useState(1);
   const prevFilterKeyRef = useRef<string | null>(null);
+  const filtersHydratedRef = useRef(false);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchText.trim()), 300);
@@ -219,6 +220,11 @@ const Favorites = () => {
 
   useEffect(() => {
     if (!isReady || isRestoringRef.current) return;
+    // Primer hydrate tras F5/navegación: no pisar useScrollRestoration.
+    if (!filtersHydratedRef.current) {
+      filtersHydratedRef.current = true;
+      return;
+    }
     requestAppScrollTop(0, { reason: "filter" });
   }, [debouncedSearch, sortValue, isReady]);
 

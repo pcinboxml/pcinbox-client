@@ -1,44 +1,12 @@
-# Plan: Completar fixes auditoría (sí todo)
-
-
+# Plan: Modal bloqueado durante petición
 
 ## Objetivo
+Con petición en curso: no cerrar modal (X / fuera / Cancelar) y alerta nativa si el usuario refresca o sale.
 
-Cerrar críticos/altos y medios pendientes de la auditoría de rutas user-facing.
-
-
-
-## Completado
-
-1. Auth `/login` redirect, `/auth/error`, Google `authGoogle`
-
-2. Perfil/historial/favorites: guards + load address/billing
-
-3. Confirma/resumen keys con `storeId`
-
-4. `/ordenes` `enterCartCheckout` + empty sync
-
-5. Cart doble fetch qty/remove
-
-6. Password toggle; sidebar + navbar ocultan cambiar contraseña (Google)
-
-7. Select vacío → CTA Agregar; Register auto-selecciona domicilio nuevo
-
-8. Historial modal ubicación (título/acciones/AGD)
-
-9. Toasts add-to-cart reactivados
-
-10. Modal sesión expirada: scroll + form login en checkout
-
-11. `/mis-compras` con `useAuthGuard`
-
-
+## Hecho
+- `ModalComponent`: `isBusy` = preventClose | confirmLoading | confirming → oculta X, ignora backdrop, deshabilita acciones + `beforeunload`
+- Register/Eliminar domicilio: `preventClose` + botones disabled
+- `PhoneNumberForm`: `preventClose` mientras guarda en modal
 
 ## Fuera de alcance
-
-- Rediseño
-
-- API divergence confirma vs cart (`changeQuantity`)
-
-- Pasarela / otro repo
-
+Cambiar copy del diálogo nativo del navegador (no es personalizable).

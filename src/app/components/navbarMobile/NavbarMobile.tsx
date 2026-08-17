@@ -8,7 +8,6 @@ import {
   MdArrowDropDown,
   MdClose,
   MdList,
-  MdAutorenew,
   MdFavorite,
   MdMenu,
   MdSearch,
@@ -38,6 +37,7 @@ import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallb
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
 import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
 import { getAccountNavLinks } from "@/app/utils/accountNavLinks";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -428,14 +428,9 @@ const NavbarResponsive = () => {
                               {...cyAttr(cyReady, "login-submit")}
                               disabled={loadingLogin || loadingLoginGoogle}
                             >
-                              {loadingLogin ? (
-                                <MdAutorenew
-                                  size={20}
-                                  className="m-auto the-spinner"
-                                />
-                              ) : (
-                                "Iniciar Sesión"
-                              )}
+                              <LoadingButtonContent loading={loadingLogin} spinnerSize={20}>
+                                Iniciar Sesión
+                              </LoadingButtonContent>
                             </button>
                             <button
                               type="button"
@@ -462,17 +457,15 @@ const NavbarResponsive = () => {
                               onLoginGoogle();
                             }}
                           >
-                            {loadingLoginGoogle ? (
-                              <MdAutorenew
-                                size={20}
-                                className="m-auto the-spinner"
-                              />
-                            ) : (
-                              <>
+                            <LoadingButtonContent
+                              loading={loadingLoginGoogle}
+                              spinnerSize={20}
+                            >
+                              <span className="inline-flex items-center justify-center gap-2">
                                 <FcGoogle size={22} />
                                 Iniciar Sesion con Google
-                              </>
-                            )}
+                              </span>
+                            </LoadingButtonContent>
                           </button>
                         </form>
                       ) : (
@@ -1029,11 +1022,9 @@ const NavbarResponsive = () => {
                     className="drawer-submit-btn"
                     disabled={loadingLogin || loadingLoginGoogle}
                   >
-                    {loadingLogin ? (
-                      <MdAutorenew size={20} className="the-spinner" />
-                    ) : (
-                      "Iniciar Sesión"
-                    )}
+                    <LoadingButtonContent loading={loadingLogin} spinnerSize={20}>
+                      Iniciar Sesión
+                    </LoadingButtonContent>
                   </button>
 
                   <div className="drawer-divider">
@@ -1048,13 +1039,14 @@ const NavbarResponsive = () => {
                       onLoginGoogle();
                     }}
                   >
-                    {loadingLoginGoogle ? (
-                      <MdAutorenew size={20} className="the-spinner" />
-                    ) : (
-                      <>
+                    <LoadingButtonContent
+                      loading={loadingLoginGoogle}
+                      spinnerSize={20}
+                    >
+                      <span className="inline-flex items-center justify-center gap-2">
                         <FcGoogle size={22} /> Iniciar con Google
-                      </>
-                    )}
+                      </span>
+                    </LoadingButtonContent>
                   </button>
 
                   <button

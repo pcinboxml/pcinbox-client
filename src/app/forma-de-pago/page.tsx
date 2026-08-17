@@ -19,7 +19,8 @@ import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils"
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import style from "./forma-de-pago.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
-import { MdAutorenew } from "react-icons/md";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -45,6 +46,8 @@ const FormaDePago = () => {
   const { saveDraft, savingDraft } = useCheckoutDraft();
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
+
+  useBeforeUnloadGuard(continuing || savingDraft);
   const {
     needsWarning,
     goToDeliveryOptions,
@@ -418,11 +421,9 @@ const FormaDePago = () => {
                     }
                   }}
                 >
-                  {continuing || savingDraft ? (
-                    <MdAutorenew className="mx-auto animate-spin" aria-hidden />
-                  ) : (
-                    "Continuar"
-                  )}
+                  <LoadingButtonContent loading={continuing || savingDraft}>
+                    Continuar
+                  </LoadingButtonContent>
                 </button>
               </div>
             )}

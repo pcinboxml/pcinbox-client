@@ -1,6 +1,6 @@
 "use client";
 
-import { MdAutorenew } from "react-icons/md";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import Table from "../components/table/Table";
 import TimelineComponent from "../components/timeline/TimelineComponent";
 import useConfirmaProductos from "./useConfirmaProductos";
@@ -34,6 +34,7 @@ import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils"
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ConfirmaProductCards from "./ConfirmaProductCards";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -61,6 +62,14 @@ const ConfirmaProducts = () => {
     refreshCartFromServer,
     requestPost,
   } = useConfirmaProductos();
+
+  useBeforeUnloadGuard(
+    continuing ||
+      savingDraft ||
+      loadingClearCar ||
+      loadingCotizacion ||
+      loadingRemoveProduct,
+  );
 
   const {
     needsWarning,
@@ -275,13 +284,9 @@ const ConfirmaProducts = () => {
                 disabled={loadingClearCar}
                 data-cy="checkout-empty-cart"
               >
-                {loadingClearCar ? (
-                  <MdAutorenew className="m-auto animate-spin" />
-                ) : isBuyNowFlow ? (
-                  "Cancelar compra"
-                ) : (
-                  "Vaciar carrito"
-                )}
+                <LoadingButtonContent loading={loadingClearCar}>
+                  {isBuyNowFlow ? "Cancelar compra" : "Vaciar carrito"}
+                </LoadingButtonContent>
               </button>
 
               <button
@@ -291,14 +296,9 @@ const ConfirmaProducts = () => {
                 data-cy="checkout-generate-quote"
                 aria-busy={loadingCotizacion}
               >
-                <span className={loadingCotizacion ? "invisible" : ""}>
+                <LoadingButtonContent loading={loadingCotizacion}>
                   Generar cotización
-                </span>
-                {loadingCotizacion && (
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <MdAutorenew className="animate-spin" aria-hidden="true" />
-                  </span>
-                )}
+                </LoadingButtonContent>
               </button>
 
               <button
@@ -310,11 +310,9 @@ const ConfirmaProducts = () => {
                 data-cy="checkout-next-step"
                 aria-busy={continuing || savingDraft}
               >
-                {continuing || savingDraft ? (
-                  <MdAutorenew className="mx-auto animate-spin" aria-hidden />
-                ) : (
-                  "Siguiente paso"
-                )}
+                <LoadingButtonContent loading={continuing || savingDraft}>
+                  Siguiente paso
+                </LoadingButtonContent>
               </button>
             </div>
             <div

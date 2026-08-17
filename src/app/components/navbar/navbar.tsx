@@ -6,7 +6,6 @@ import {
   MdArrowDropDown,
   MdClose,
   MdList,
-  MdAutorenew,
   MdFavorite,
   MdLaptop,
   MdBuild,
@@ -30,6 +29,7 @@ import { useSession } from "next-auth/react";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
 import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
 import { getAccountNavLinks } from "@/app/utils/accountNavLinks";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 
 const Navbar = () => {
   const cyReady = useCyReady();
@@ -423,14 +423,9 @@ const Navbar = () => {
                                 {...cyAttr(cyReady, "login-submit")}
                                 disabled={loadingLogin || loadingLoginGoogle}
                               >
-                                {loadingLogin ? (
-                                  <MdAutorenew
-                                    size={20}
-                                    className="m-auto the-spinner"
-                                  />
-                                ) : (
-                                  "Iniciar Sesión"
-                                )}
+                                <LoadingButtonContent loading={loadingLogin} spinnerSize={20}>
+                                  Iniciar Sesión
+                                </LoadingButtonContent>
                               </button>
                               <button
                                 type="button"
@@ -457,17 +452,15 @@ const Navbar = () => {
                                 onLoginGoogle();
                               }}
                             >
-                              {loadingLoginGoogle ? (
-                                <MdAutorenew
-                                  size={20}
-                                  className="m-auto the-spinner"
-                                />
-                              ) : (
-                                <>
+                              <LoadingButtonContent
+                                loading={loadingLoginGoogle}
+                                spinnerSize={20}
+                              >
+                                <span className="inline-flex items-center justify-center gap-2">
                                   <FcGoogle size={22} />
                                   Iniciar Sesion con Google
-                                </>
-                              )}
+                                </span>
+                              </LoadingButtonContent>
                             </button>
                           </form>
                         </>

@@ -12,7 +12,7 @@ import useCart from "./useCart";
 import type { CartOpenMode } from "./useCart";
 import useCartSync from "@/app/hooks/useCartSync";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
-import { MdAutorenew } from "react-icons/md";
+import LoadingButtonContent from "@/app/components/loadingButtonContent/LoadingButtonContent";
 import useStorage from "@/app/services/useStorage";
 import {
   findCartLine,
@@ -360,14 +360,12 @@ export const ModalCart = ({
                 });
               }}
             >
-              {loadingRmAllCart ? (
-                <MdAutorenew size={18} className="the-spinner" />
-              ) : (
-                <>
+              <LoadingButtonContent loading={loadingRmAllCart} spinnerSize={18}>
+                <span className="inline-flex items-center justify-center gap-2">
                   Vaciar todo
                   <Trash2 size={16} />
-                </>
-              )}
+                </span>
+              </LoadingButtonContent>
             </button>
           </div>
         ) : null}

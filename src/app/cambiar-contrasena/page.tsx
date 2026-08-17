@@ -4,10 +4,11 @@ import { Eye, EyeClosed } from "lucide-react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import styles from "./cambiar-contrasena.module.css";
 import useCambiarContrasena from "./useCambiarContrasena";
-import { MdAutorenew } from "react-icons/md";
 import PasswordStrengthBar from "../components/password-strength-bar/PasswordStrengthBar";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const CambiarContrasena = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -19,6 +20,8 @@ const CambiarContrasena = () => {
     loadingChangePassword,
     typeStrength,
   } = useCambiarContrasena();
+
+  useBeforeUnloadGuard(loadingChangePassword);
 
   if (isAuthenticated === null) {
     return <AccountLoading label="Cargando..." />;
@@ -159,11 +162,9 @@ const CambiarContrasena = () => {
                   className="bg-[#BB3D4B] text-white font-bold text-center p-2 rounded"
                   disabled={loadingChangePassword}
                 >
-                  {loadingChangePassword ? (
-                    <MdAutorenew size={20} className="m-auto the-spinner" />
-                  ) : (
-                    "Cambiar contraseña"
-                  )}
+                  <LoadingButtonContent loading={loadingChangePassword}>
+                    Cambiar contraseña
+                  </LoadingButtonContent>
                 </button>
               </div>
             </form>

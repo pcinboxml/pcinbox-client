@@ -124,6 +124,15 @@ const useOpcionesEntrega = () => {
 
     if (adjustment.changed) {
       setOptionEnvio(adjustment.nextSelections);
+      if (adjustment.clearedKeys.length) {
+        setAddressByStore((prev) => {
+          const next = { ...prev };
+          for (const key of adjustment.clearedKeys) {
+            delete next[key];
+          }
+          return next;
+        });
+      }
     }
 
     const effectiveSelections = adjustment.changed

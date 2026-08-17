@@ -5,7 +5,8 @@ import GridBranchSelector from "./gridBranchSelector";
 import { Alert } from "@mui/material";
 import { useMemo } from "react";
 import useService from "@/app/services/useService";
-import { MdAutorenew, MdShoppingCart } from "react-icons/md";
+import { MdShoppingCart } from "react-icons/md";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import useStorage from "@/app/services/useStorage";
 import { useTheContext } from "@/app/services/globalContext";
 import {
@@ -411,10 +412,8 @@ const QuantityCartRow = ({
           minHeight: "40px",
         }}
       >
-        {isLoading ? (
-          <MdAutorenew size={20} className="m-auto the-spinner" />
-        ) : (
-          <>
+        <LoadingButtonContent loading={isLoading} spinnerSize={20}>
+          <span className="inline-flex items-center justify-center gap-1.5">
             <MdShoppingCart size={20} color="white" />
             {fullWidth && (
               <span style={{ fontSize: "14px" }}>
@@ -425,8 +424,8 @@ const QuantityCartRow = ({
                     : "Agregar al carrito"}
               </span>
             )}
-          </>
-        )}
+          </span>
+        </LoadingButtonContent>
       </button>
     </div>
   );

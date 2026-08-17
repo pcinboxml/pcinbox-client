@@ -6,7 +6,7 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import styles from "./ordenes.module.css";
 import { ShoppingCart, Trash2 } from "lucide-react";
-import { MdAutorenew } from "react-icons/md";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import useStorage from "../services/useStorage";
 import useCart from "../components/cart/useCart";
 import useCartSync from "../hooks/useCartSync";
@@ -259,14 +259,12 @@ const Ordenes = () => {
                     });
                   }}
                 >
-                  {loadingRmAllCart ? (
-                    <MdAutorenew size={20} className="the-spinner" />
-                  ) : (
-                    <>
+                  <LoadingButtonContent loading={loadingRmAllCart} spinnerSize={20}>
+                    <span className="inline-flex items-center justify-center gap-2">
                       Vaciar carrito
                       <Trash2 size={18} />
-                    </>
-                  )}
+                    </span>
+                  </LoadingButtonContent>
                 </button>
 
                 <button

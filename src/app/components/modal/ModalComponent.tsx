@@ -4,13 +4,14 @@ import { useCallback, useLayoutEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
-  MdAutorenew,
   MdCheckCircle,
   MdError,
   MdInfo,
   MdWarningAmber,
 } from "react-icons/md";
 import { lockPageScroll } from "./modalScrollLock";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
 type ModalType = "success" | "error" | "warning" | "info";
 
@@ -50,6 +51,13 @@ const ModalComponent = ({
   const boxRef = useRef<HTMLDivElement>(null);
   const confirmingRef = useRef(false);
   const isConfirmPending = confirmLoading || isConfirming;
+  /** Petición o proceso bloqueante: no X, no backdrop, no cancelar. */
+  const isBusy = preventClose || isConfirmPending;
+
+  useBeforeUnloadGuard(
+    isOpen && isBusy,
+    "Hay una operación en curso. Si sales ahora, puede no completarse.",
+  );
 
   // Al abrir el modal: bloquea el scroll y guarda la función de cleanup.
   // Al cerrar (isOpen → false): React ejecuta el cleanup de forma sincrónica
@@ -62,9 +70,10 @@ const ModalComponent = ({
   }, [isOpen]);
 
   const forceClose = useCallback(() => {
+    if (preventClose || confirmingRef.current || confirmLoading) return;
     setShowConfirmClose(false);
     onClose();
-  }, [onClose]);
+  }, [confirmLoading, onClose, preventClose]);
 
   const handleClose = useCallback(() => {
     if (preventClose || confirmingRef.current || confirmLoading) return;
@@ -120,6 +129,7 @@ const ModalComponent = ({
   const useOuterFrameClose = isContentModal && !title;
   const useToolbarHeader =
     Boolean(title) && (isFormModal || hasNestedContent) && !useOuterFrameClose;
+  const canDismiss = !isBusy;
 
   const panelWidth = isFormModal
     ? "max-w-[540px]"
@@ -128,16 +138,19 @@ const ModalComponent = ({
       : "max-w-[440px]";
 
   const closeButtonClassName = useOuterFrameClose
-    ? "flex items-center justify-center w-7 h-7 shrink-0 rounded-md text-gray-600 border-0 bg-transparent cursor-pointer hover:bg-black/10 hover:text-gray-900"
-    : "flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-[#bb3d4b] text-white border-0 cursor-pointer hover:bg-[#a32d39]";
+    ? "flex items-center justify-center w-7 h-7 shrink-0 rounded-md text-gray-600 border-0 bg-transparent cursor-pointer hover:bg-black/10 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+    : "flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-[#bb3d4b] text-white border-0 cursor-pointer hover:bg-[#a32d39] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#bb3d4b]";
 
   const modalNode = (
     <div
       className="fixed inset-0 z-[11000] flex items-center justify-center p-4 overflow-y-auto"
       role="presentation"
+      aria-busy={isBusy || undefined}
     >
       <div
-        className="absolute inset-0 bg-black/50 animate-fade-in-overlay"
+        className={`absolute inset-0 bg-black/50 animate-fade-in-overlay ${
+          canDismiss ? "cursor-pointer" : "cursor-not-allowed"
+        }`}
         data-cy="modal-backdrop"
         onMouseDown={(event) => {
           event.preventDefault();
@@ -145,6 +158,7 @@ const ModalComponent = ({
         }}
         onClick={(event) => {
           event.stopPropagation();
+          if (!canDismiss) return;
           handleClose();
         }}
         aria-hidden="true"
@@ -166,7 +180,7 @@ const ModalComponent = ({
         aria-modal="true"
         data-cy="app-modal"
       >
-        {useOuterFrameClose && !preventClose ? (
+        {useOuterFrameClose && canDismiss ? (
           <button
             type="button"
             onMouseDown={(event) => event.preventDefault()}
@@ -184,7 +198,7 @@ const ModalComponent = ({
             <h2 className="m-0 text-lg font-bold text-gray-800 leading-snug">
               {title}
             </h2>
-            {!preventClose ? (
+            {canDismiss ? (
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
@@ -198,7 +212,7 @@ const ModalComponent = ({
           </div>
         ) : (
           <>
-            {!useOuterFrameClose && !preventClose ? (
+            {!useOuterFrameClose && canDismiss ? (
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
@@ -262,9 +276,9 @@ const ModalComponent = ({
               <button
                 type="button"
                 onClick={handleClose}
-                disabled={isConfirmPending}
+                disabled={isBusy}
                 data-cy="modal-cancel"
-                className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60"
+                className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {cancelLabel}
               </button>
@@ -272,23 +286,21 @@ const ModalComponent = ({
             <button
               type="button"
               onClick={() => void handleConfirmClick()}
-              disabled={isConfirmPending}
+              disabled={isBusy}
               data-cy="modal-confirm"
-              className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center"
             >
-              {isConfirmPending ? (
-                <MdAutorenew size={18} className="the-spinner" />
-              ) : (
-                confirmLabel
-              )}
+              <LoadingButtonContent loading={isConfirmPending}>
+                {confirmLabel}
+              </LoadingButtonContent>
             </button>
           </div>
         )}
         </div>
       </div>
 
-      {/* Modal de confirmacin de cierre secundario */}
-      {showConfirmClose && (
+      {/* Modal de confirmación de cierre secundario — no abrir/usar si hay petición */}
+      {showConfirmClose && canDismiss && (
         <div
           style={{
             position: "fixed",

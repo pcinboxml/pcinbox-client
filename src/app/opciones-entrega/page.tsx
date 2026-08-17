@@ -2,13 +2,13 @@
 
 import {
   MdAddLocationAlt,
-  MdAutorenew,
   MdClose,
   MdDirectionsCar,
   MdEmail,
   MdLocationOn,
   MdStore,
 } from "react-icons/md";
+import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import TimelineComponent from "../components/timeline/TimelineComponent";
 import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
@@ -24,6 +24,7 @@ import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabili
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
+import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import {
@@ -38,6 +39,7 @@ import {
 } from "../utils/scrollUtils";
 import {
   supportsCourierShipping,
+  supportsPcinboxCustomShipping,
 } from "../utils/checkoutDeliveryHelpers";
 import {
   calculateCarrierInsuranceForGroup,
@@ -56,6 +58,7 @@ import {
 import style from "./opciones-entrega.module.css";
 import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -112,6 +115,8 @@ const OpcionesEntrega = () => {
   const { canPay } = useCheckoutAvailability();
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
+
+  useBeforeUnloadGuard(continuing || savingDraft);
 
   const {
     dataCart,
@@ -723,7 +728,7 @@ const OpcionesEntrega = () => {
                           </div>
                         </div>
 
-                        {Number(group?.providerId) === 1 &&
+                        {supportsPcinboxCustomShipping(group?.providerId) &&
                           groupTotal > 5000 &&
                           dataUserAddress ? (
                           <>
@@ -739,7 +744,7 @@ const OpcionesEntrega = () => {
                           </>
                         ) : null}
                         {groupTotal < 5000 &&
-                          Number(group?.providerId) === 1 ? (
+                          supportsPcinboxCustomShipping(group?.providerId) ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
                             <span
@@ -759,7 +764,7 @@ const OpcionesEntrega = () => {
                           </Alert>
                         ) : null}
                         {groupTotal >= 5000 &&
-                          Number(group.providerId) === 1 && (
+                          supportsPcinboxCustomShipping(group.providerId) && (
                             <div className={style.shippingOptionRow}>
                               <input
                                 type="radio"
@@ -812,7 +817,8 @@ const OpcionesEntrega = () => {
                             </div>
                           )}
 
-                        {showTechSmartGabineteNotice && (
+                        {showTechSmartGabineteNotice &&
+                          supportsCourierShipping(group.providerId) && (
                           <Alert severity="info" className="my-3">
                             <strong>Importante</strong>{" "}
                             en este grupo tienes{" "}
@@ -1451,11 +1457,9 @@ const OpcionesEntrega = () => {
                   }
                 }}
               >
-                {continuing || savingDraft ? (
-                  <MdAutorenew className="mx-auto animate-spin" aria-hidden />
-                ) : (
-                  "Continuar"
-                )}
+                <LoadingButtonContent loading={continuing || savingDraft}>
+                  Continuar
+                </LoadingButtonContent>
               </button>
             </div>
           ) : (

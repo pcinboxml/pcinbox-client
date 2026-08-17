@@ -1,10 +1,22 @@
-export const COURIER_SHIPPING_PROVIDER_IDS = [2, 3] as const;
+import {
+  DICOTECH_PROVIDER_ID,
+  PCINBOX_PROVIDER_ID,
+} from "./checkoutProviders";
+
+/** Proveedores con Estafeta / Paquete Express. TechSmart (2) solo sucursal PCinbox. */
+export const COURIER_SHIPPING_PROVIDER_IDS = [DICOTECH_PROVIDER_ID] as const;
 
 export function supportsCourierShipping(
   providerId: number | string | null | undefined,
 ): boolean {
   const id = Number(providerId);
   return (COURIER_SHIPPING_PROVIDER_IDS as readonly number[]).includes(id);
+}
+
+export function supportsPcinboxCustomShipping(
+  providerId: number | string | null | undefined,
+): boolean {
+  return Number(providerId) === PCINBOX_PROVIDER_ID;
 }
 
 export function sumGroupSubtotalForInsurance(

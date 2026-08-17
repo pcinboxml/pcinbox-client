@@ -4,7 +4,8 @@ import { AddressI } from "@/app/interfaces/address/address.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import { Dispatch, SetStateAction, useRef, useState } from "react";
-import { MdAutorenew } from "react-icons/md";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
 const EliminarDomicilio = ({
   address,
@@ -24,6 +25,8 @@ const EliminarDomicilio = ({
   const [loadingRemoveAddress, setLoadingRemoveAddress] =
     useState<boolean>(false);
   const removingRef = useRef(false);
+
+  useBeforeUnloadGuard(loadingRemoveAddress);
 
   const clearGroupsUsingAddress = () => {
     const targetId = Number(address.idAddress);
@@ -59,6 +62,13 @@ const EliminarDomicilio = ({
     });
   };
 
+  const unlockModalClose = () => {
+    setDataModal((prev) => ({
+      ...prev,
+      preventClose: false,
+    }));
+  };
+
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full">
       <div className="px-5 py-4 text-center">
@@ -79,8 +89,12 @@ const EliminarDomicilio = ({
       <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
         <button
           type="button"
-          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
-          onClick={() => setDataModal((prev) => ({ ...prev, isOpen: false }))}
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+          disabled={loadingRemoveAddress}
+          onClick={() => {
+            if (loadingRemoveAddress) return;
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+          }}
         >
           Cancelar
         </button>
@@ -92,6 +106,11 @@ const EliminarDomicilio = ({
             removingRef.current = true;
             try {
               setLoadingRemoveAddress(true);
+              setDataModal((prev) => ({
+                ...prev,
+                preventClose: true,
+                onClose: () => {},
+              }));
               const resp = await requestPost(
                 { idAddress: address.idAddress },
                 "/address/removeAddress",
@@ -107,6 +126,7 @@ const EliminarDomicilio = ({
                 setDataModal((prev) => ({
                   ...prev,
                   isOpen: false,
+                  preventClose: false,
                   children: undefined,
                 }));
 
@@ -128,20 +148,20 @@ const EliminarDomicilio = ({
                 });
               } else {
                 removingRef.current = false;
+                unlockModalClose();
               }
             } catch (error) {
               removingRef.current = false;
               setLoadingRemoveAddress(false);
+              unlockModalClose();
             }
           }}
           disabled={loadingRemoveAddress}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60"
+          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {loadingRemoveAddress ? (
-            <MdAutorenew size={20} className="mx-auto animate-spin" />
-          ) : (
-            "Eliminar"
-          )}
+          <LoadingButtonContent loading={loadingRemoveAddress} spinnerSize={20}>
+            Eliminar
+          </LoadingButtonContent>
         </button>
       </div>
     </div>

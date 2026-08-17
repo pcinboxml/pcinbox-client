@@ -34,6 +34,7 @@ import {
   clearPendingPhonePrompt,
   openPhonePromptModal,
 } from "../utils/phonePromptModal";
+import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -87,6 +88,8 @@ const Resumen = () => {
     handleSelectedFactura,
 
   } = useResumen();
+
+  useBeforeUnloadGuard(loadingCreateOrder || validatingPhone);
 
   const techSmartGabineteNotice = useMemo(
     () =>

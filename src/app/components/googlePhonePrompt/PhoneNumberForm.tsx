@@ -5,6 +5,8 @@ import { MdAutorenew } from "react-icons/md";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import styles from "./phoneNumberForm.module.css";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
+import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
 const COUNTRY_CODES = ["+52", "+1", "+34", "+54", "+57", "+56", "+51", "+58"];
 
@@ -64,6 +66,8 @@ export default function PhoneNumberForm({
   const busy = saving || canceling;
   const isEmbedded = variant === "embedded";
   const showMaskedView = isEmbedded && hasPhone && Boolean(phoneMasked) && !editing;
+
+  useBeforeUnloadGuard(busy);
 
   useEffect(() => {
     if (!shouldFetch || loadedRef.current) return;
@@ -153,6 +157,9 @@ export default function PhoneNumberForm({
     setSaving(true);
     setError("");
     setSuccess("");
+    setDataModal((prev) =>
+      prev.isOpen ? { ...prev, preventClose: true } : prev,
+    );
 
     const phone = `${countryCode} ${number}`;
 
@@ -182,6 +189,9 @@ export default function PhoneNumberForm({
       setError(
         requestError?.response?.data?.message ||
           "No fue posible actualizar tu teléfono.",
+      );
+      setDataModal((prev) =>
+        prev.isOpen ? { ...prev, preventClose: false } : prev,
       );
     } finally {
       savingRef.current = false;
@@ -320,14 +330,9 @@ export default function PhoneNumberForm({
             aria-busy={canceling}
             className={styles.btnSecondary}
           >
-            {canceling ? (
-              <MdAutorenew
-                size={18}
-                className={`the-spinner ${styles.btnSpinner}`}
-                aria-hidden
-              />
-            ) : null}
-            <span>{canceling ? "Posponiendo..." : "Ahora no"}</span>
+            <LoadingButtonContent loading={canceling} spinnerSize={18}>
+              Ahora no
+            </LoadingButtonContent>
           </button>
         ) : null}
         <button
@@ -337,22 +342,13 @@ export default function PhoneNumberForm({
           aria-busy={saving}
           className={`${styles.btnPrimary} ${saving ? styles.btnBusy : ""}`}
         >
-          {saving ? (
-            <MdAutorenew
-              size={18}
-              className={`the-spinner ${styles.btnSpinner}`}
-              aria-hidden
-            />
-          ) : null}
-          <span>
-            {saving
-              ? "Guardando..."
-              : required
-                ? "Guardar y continuar"
-                : hasPhone
-                  ? "Guardar nuevo número"
-                  : "Guardar WhatsApp"}
-          </span>
+          <LoadingButtonContent loading={saving} spinnerSize={18}>
+            {required
+              ? "Guardar y continuar"
+              : hasPhone
+                ? "Guardar nuevo número"
+                : "Guardar WhatsApp"}
+          </LoadingButtonContent>
         </button>
       </div>
     </form>
