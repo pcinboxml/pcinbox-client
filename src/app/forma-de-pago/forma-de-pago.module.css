@@ -1,3 +1,12 @@
+.paymentMethodRadio {
+  margin: 0 8px;
+  width: 18px;
+  height: 18px;
+  accent-color: #bb3d4b;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
 @media (max-width: 769px) {
   .labelPago > div span {
     display: none;

@@ -151,7 +151,7 @@ const FormaDePago = () => {
                               value={pag_.id}
                               name="pago"
                               id={pag_.value}
-                              className="mx-2"
+                              className={style.paymentMethodRadio}
                               data-cy={`payment-method-${pag_.value}`}
                               checked={idMethodPay == pag_.id}
                               onChange={handleSelectOptionPay}
