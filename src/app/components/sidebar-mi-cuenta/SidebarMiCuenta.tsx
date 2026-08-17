@@ -6,19 +6,22 @@ import useSidebarMiCuenta from "./useSidebarMiCuenta";
 import { useEffect, useState } from "react";
 import {
   ACCOUNT_LOGOUT_LABEL,
-  ACCOUNT_NAV_LINKS,
   ACCOUNT_SECTION_TITLE,
+  getAccountNavLinks,
 } from "@/app/utils/accountNavLinks";
+import { isAuthGoogle } from "@/app/utils/authStorage";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();
   const { Logout, onRouterLink } = useService();
 
   const [idUser, setIdUser] = useState<string | null>(null);
+  const [navLinks, setNavLinks] = useState(() => getAccountNavLinks());
 
   useEffect(() => {
     const id = localStorage.getItem("idUser");
     setIdUser(id);
+    setNavLinks(getAccountNavLinks({ isGoogle: isAuthGoogle() }));
   }, []);
 
   return (
@@ -39,7 +42,7 @@ const SidebarMiCuenta = () => {
           </a>
         </li>
 
-        {ACCOUNT_NAV_LINKS.map((item) => (
+        {navLinks.map((item) => (
           <li
             key={item.path}
             onClick={() => onRouterLink(item.path)}

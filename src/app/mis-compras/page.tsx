@@ -5,13 +5,23 @@ import OrderTimeLine from "../components/orderTimeLine/OrderTimeLine";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import { trackingSteps } from "./gridMisCompras";
 import useMisCompras from "./useMisCompras";
+import useAuthGuard from "../hooks/useAuthGuard";
+import AccountLoading from "../components/authGuard/AccountLoading";
 
 const MisCompras = () => {
+  const { isAuthenticated } = useAuthGuard();
   const { handleMisCompras, dataHistoryCompras } = useMisCompras();
 
   useEffect(() => {
-    handleMisCompras();
-  }, []);
+    if (isAuthenticated === true) {
+      handleMisCompras();
+    }
+  }, [isAuthenticated]);
+
+  if (isAuthenticated !== true) {
+    return <AccountLoading label="Verificando sesión..." />;
+  }
+
   return (
     <section
       className="w-[80%] mx-auto flex border"

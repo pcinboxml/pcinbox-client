@@ -36,7 +36,8 @@ import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
-import { clearAuthSession } from "@/app/utils/authStorage";
+import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
+import { getAccountNavLinks } from "@/app/utils/accountNavLinks";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -81,6 +82,13 @@ const NavbarResponsive = () => {
   } = useTheContext();
 
   const [totalItems, setTotalItems] = useState<number>(0);
+  const accountNavItems = useMemo(
+    () =>
+      getAccountNavLinks({ isGoogle: Boolean(hasToken) && isAuthGoogle() }).map(
+        (link) => ({ path: link.path, name: link.label }),
+      ),
+    [hasToken],
+  );
   const {
     onMouseEnterCart,
     onMouseLeaveCart,
@@ -487,26 +495,7 @@ const NavbarResponsive = () => {
                           </div>
                           <div className="menu-cuenta-col">
                             <ul className="menu-cuenta-links">
-                              {[
-                                { path: "/perfil", name: "Mi perfil" },
-                                {
-                                  path: "/cambiar-contrasena",
-                                  name: "Cambiar contraseña",
-                                },
-                                { path: "/ordenes", name: "Carrito" },
-                                {
-                                  path: "/historial-de-compras",
-                                  name: "Mis compras",
-                                },
-                                {
-                                  path: "/reservas/mantenimiento",
-                                  name: "Mantenimiento de PC/Laptops",
-                                },
-                                {
-                                  path: "/reservas/historial",
-                                  name: "Historial de reservas",
-                                },
-                              ].map((item: any) => (
+                              {accountNavItems.map((item) => (
                                 <li key={item.path}>
                                   <a
                                     role="button"
@@ -1094,12 +1083,7 @@ const NavbarResponsive = () => {
                 </button>
                 <h3 className="drawer-section-title">Mi Cuenta</h3>
                 <nav className="drawer-nav">
-                  {[
-                    { path: "/perfil", name: "Mi perfil" },
-                    { path: "/cambiar-contrasena", name: "Cambiar contraseña" },
-                    { path: "/ordenes", name: "Carrito" },
-                    { path: "/historial-de-compras", name: "Mis compras" },
-                  ].map((item) => (
+                  {accountNavItems.map((item) => (
                     <button
                       key={item.path}
                       className="drawer-nav-item"

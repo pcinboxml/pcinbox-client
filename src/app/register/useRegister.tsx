@@ -177,6 +177,8 @@ const useRegister = () => {
   const handleRegisterGoogle = async () => {
     setLoadingRegisterGoogle(true);
     document.cookie = "mode=login; path=/";
+    // Antes de redirect: si va después de signIn no alcanza a guardarse.
+    localStorage.setItem("authGoogle", "true");
 
     await signIn("google", {
       redirect: true,
@@ -186,8 +188,6 @@ const useRegister = () => {
           : "/principal",
     });
     setLoadingRegisterGoogle(false);
-
-    localStorage.setItem("authGoogle", "true");
   };
 
   return {

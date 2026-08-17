@@ -351,6 +351,8 @@ const useHistorialDeCompras = () => {
     setDataModal({
       isOpen: true,
       type: "info",
+      title: "Ubicación de sucursal",
+      showActions: false,
       message: (
         <div className="p-6 space-y-5">
           <div className="space-y-2">
@@ -419,6 +421,11 @@ const useHistorialDeCompras = () => {
                   url =
                     "https://www.google.com/maps/place/Zegucom+c%C3%B3mputo+AGUASCALIENTES/@21.8984101,-102.3046535,17z";
                   break;
+                case "PCinBOX-AGD":
+                case "PCinBOX-AG":
+                  url =
+                    "https://www.google.com/maps/place/DICOTECH+Gremial/@21.8995775,-102.3018894,16z";
+                  break;
                 default:
                   url = "";
               }
@@ -431,8 +438,7 @@ const useHistorialDeCompras = () => {
           </button>
         </div>
       ),
-      title: "",
-      showActions: true,
+      children: undefined,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       },

@@ -15,8 +15,10 @@ import { FcGoogle } from "react-icons/fc";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ProfileCropperModal from "../components/profileCropperModal/ProfileCropperModal";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
+import useAuthGuard from "../hooks/useAuthGuard";
 
 const MiCuenta = () => {
+  const { isAuthenticated } = useAuthGuard();
   const {
     dataPerfil,
     dataAddress,
@@ -43,6 +45,7 @@ const MiCuenta = () => {
     getPhotoUser,
     handleOnChange2,
     getCatalagoCfdi,
+    loadSavedAddressAndBilling,
   } = usePerfil();
 
   const { rutaImgPerfil } = useTheContext();
@@ -70,6 +73,7 @@ const MiCuenta = () => {
   }, []);
 
   useEffect(() => {
+    if (isAuthenticated !== true) return;
     getCatalagoCfdi();
 
     const profile = getAuthProfile();
@@ -81,7 +85,8 @@ const MiCuenta = () => {
       });
       getPhotoUser();
     }
-  }, []);
+    void loadSavedAddressAndBilling();
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (postalCodes.length > 0) {
@@ -97,6 +102,16 @@ const MiCuenta = () => {
     .filter(Boolean)
     .join(" ")
     .trim();
+
+  if (isAuthenticated !== true) {
+    return (
+      <section className={styles.section}>
+        <div className={styles.content}>
+          <Skeleton />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.section}>

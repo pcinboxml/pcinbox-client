@@ -25,6 +25,7 @@ import {
 } from "../utils/orderDetailHelpers";
 import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import useAuthGuard from "../hooks/useAuthGuard";
 
 function HistoryPaginationBar({
   count,
@@ -45,6 +46,7 @@ function HistoryPaginationBar({
 }
 
 const HistoryShop = () => {
+  const { isAuthenticated } = useAuthGuard();
   const {
     dataHistoryCompras,
     initDataHistory,
@@ -72,10 +74,10 @@ const HistoryShop = () => {
   const { hasToken } = useTheContext();
 
   useEffect(() => {
-    if (hasToken) {
+    if (isAuthenticated === true && hasToken) {
       initDataHistory();
     }
-  }, [hasToken]);
+  }, [isAuthenticated, hasToken]);
 
   useEffect(() => {
     setAccountEmail(localStorage.getItem("email") || "");
@@ -100,7 +102,7 @@ const HistoryShop = () => {
     return "";
   };
 
-  if (hasToken === null || hasToken === false) {
+  if (isAuthenticated !== true) {
     return (
       <div className={style.loadingState}>
         <MdAutorenew size={28} className="the-spinner" />

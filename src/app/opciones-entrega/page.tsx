@@ -24,7 +24,7 @@ import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabili
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
-import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
+import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import {
   clearDeliveryReconfigFocusKeys,
@@ -91,8 +91,6 @@ const OpcionesEntrega = () => {
     handleChangeAddress,
     handleFormRegisterAddress,
     setIsEditAddress,
-    // getValuesStorage,
-    getValuesStorage2,
     optionEnvio,
     costoEnvioProductByZone,
     setCostoEnvioProductByZone,
@@ -106,6 +104,7 @@ const OpcionesEntrega = () => {
     seguroEnvio,
     showUbicationStore,
     shippingAdjustNotice,
+    addressesHydrated,
   } = useOpcionesEntrega();
 
   const { checkoutMode } = useStorage();
@@ -368,13 +367,15 @@ const OpcionesEntrega = () => {
       return;
     }
     loadingAddressUser();
-    getValuesStorage2();
   }, [hasToken]);
 
   // Auto-limpiar solo si el domicilio guardado ya no existe (eliminado).
-  // La cobertura de Envío Personalizado se valida al calcular zona (un solo modal).
+  // Esperar a que /address/hasAddressUser termine: [] inicial no debe borrar la entrega.
   useEffect(() => {
-    if (!dataUserAddress || !addressByStore || Object.keys(addressByStore).length === 0) return;
+    if (!addressesHydrated) return;
+    if (!dataUserAddress || !addressByStore || Object.keys(addressByStore).length === 0) {
+      return;
+    }
     
     let hasChanges = false;
     const newAddressByStore = { ...addressByStore };
@@ -382,7 +383,9 @@ const OpcionesEntrega = () => {
 
     for (const [groupKey, addressId] of Object.entries(newAddressByStore)) {
       if (addressId && addressId !== 0) {
-        const address = dataUserAddress.find((addr) => addr.idAddress === addressId);
+        const address = dataUserAddress.find(
+          (addr) => Number(addr.idAddress) === Number(addressId),
+        );
 
         if (!address) {
           newAddressByStore[groupKey] = 0;
@@ -402,7 +405,7 @@ const OpcionesEntrega = () => {
       setAddressByStore(newAddressByStore);
       setOptionEnvio(newOptionEnvio);
     }
-  }, [dataUserAddress, addressByStore, optionEnvio]);
+  }, [addressesHydrated, dataUserAddress, addressByStore, optionEnvio]);
 
 
   useEffect(() => {
@@ -1136,7 +1139,7 @@ const OpcionesEntrega = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        handleFormRegisterAddress();
+                        handleFormRegisterAddress(groupKey);
                       }}
                       className={style.addAddressBtn}
                     >
@@ -1296,25 +1299,7 @@ const OpcionesEntrega = () => {
                   }
 
                   if (!hasToken) {
-                    setDataModal({
-                      isOpen: true,
-                      message:
-                        "Tu sesión expiró, debes iniciar sesión nuevamente.",
-                      title: "Sesión expirada",
-                      onClose: () => {
-                        setDataModal((prev) => ({
-                          ...prev,
-                          isOpen: false,
-                        }));
-                      },
-                      onConfirm: async () => {
-                        setDataModal((prev) => ({
-                          ...prev,
-                          isOpen: false,
-                        }));
-                      },
-                      type: "info",
-                    });
+                    openSessionExpiredModal(setDataModal);
                     return;
                   }
 
@@ -1402,7 +1387,12 @@ const OpcionesEntrega = () => {
                       shippingMethod === "estafeta" ||
                       shippingMethod === "envioLeon"
                     ) {
-                      const isValidAddress = dataUserAddress && dataUserAddress.some((addr: any) => addr.idAddress === addressId);
+                      const isValidAddress =
+                        dataUserAddress &&
+                        dataUserAddress.some(
+                          (addr: any) =>
+                            Number(addr.idAddress) === Number(addressId),
+                        );
 
                       if (!addressId || addressId === 0 || !isValidAddress) {
                         const productName = group.products[0]?.name || "Producto";

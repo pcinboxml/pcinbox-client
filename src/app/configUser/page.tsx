@@ -5,6 +5,7 @@ import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import useConfigUser from "./useConfigUser";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import { isAuthGoogle } from "../utils/authStorage";
 
 const ConfigUser = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -27,6 +28,7 @@ const ConfigUser = () => {
   const displayName =
     [userInfo.name, userInfo.lastname].filter(Boolean).join(" ") ||
     "Usuario";
+  const isGoogle = isAuthGoogle();
 
   return (
     <section className="w-full flex flex-col lg:flex-row">
@@ -90,21 +92,23 @@ const ConfigUser = () => {
               </button>
             </div>
 
-            <div className="setting-option">
-              <div className="setting-info">
-                <div className="setting-label">Contraseña</div>
-                <div className="setting-description">
-                  Cambiar contraseña de acceso
+            {!isGoogle ? (
+              <div className="setting-option">
+                <div className="setting-info">
+                  <div className="setting-label">Contraseña</div>
+                  <div className="setting-description">
+                    Cambiar contraseña de acceso
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleChangePassword}
+                >
+                  Cambiar
+                </button>
               </div>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleChangePassword}
-              >
-                Cambiar
-              </button>
-            </div>
+            ) : null}
           </div>
 
           <div className="settings-card">

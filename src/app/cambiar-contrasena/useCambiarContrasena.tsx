@@ -34,7 +34,7 @@ const useCambiarContrasena = () => {
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
-    if (name === "confirmPassword") {
+    if (name === "newPassword" || name === "confirmPassword") {
       if (value != "") {
         const hasLetters = /[a-zA-Z]/.test(value);
         const hasNumbers = /\d/.test(value);
@@ -57,6 +57,7 @@ const useCambiarContrasena = () => {
     setDataForm((prev) => ({
       ...prev,
       [name]: {
+        ...prev[name as keyof ChangePasswordI],
         value: value,
       },
     }));

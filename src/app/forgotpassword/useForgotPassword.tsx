@@ -65,7 +65,10 @@ const useForgotPassword = () => {
             isOpen: true,
             title: "Error",
             type: "error",
-            message: error.response.data.message,
+            message:
+              error?.response?.data?.message ||
+              error?.message ||
+              "No se pudo enviar el correo de recuperación.",
             onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
             onConfirm: () =>
               setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -73,7 +76,14 @@ const useForgotPassword = () => {
         }
       }
     } else {
-      onRouterLink("/login");
+      setDataModal({
+        isOpen: true,
+        title: "Correo requerido",
+        type: "info",
+        message: "Ingresa tu correo electrónico para recuperar la contraseña.",
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
     }
   };
 

@@ -4,10 +4,10 @@ import { useTheContext } from "@/app/services/globalContext";
 import { Alert } from "@mui/material";
 import { CheckCircle } from "lucide-react";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import RegisterDomicilio from "../registerDomicilio/RegisterDomicilio";
 
 type Props = {
   envioKey: string;
-  selectedOption: string;
   addressByStore: Record<string, number>;
   setAddressByStore: Dispatch<SetStateAction<Record<string, number>>>;
   setOptionEnvio: Dispatch<SetStateAction<Record<string, string>>>;
@@ -16,13 +16,17 @@ type Props = {
 
 const SelectDomicilio = ({
   envioKey,
-  selectedOption: _selectedOption,
   addressByStore,
   setAddressByStore,
   setOptionEnvio,
   isChangeMode = false,
 }: Props) => {
-  const { dataUserAddress, setDataModal } = useTheContext();
+  const {
+    dataUserAddress,
+    setDataModal,
+    setIsEditAddress,
+    setDataAddress,
+  } = useTheContext();
 
   const [localAddressByStore, setLocalAddressByStore] =
     useState<Record<string, number>>(addressByStore);
@@ -34,6 +38,44 @@ const SelectDomicilio = ({
   const selectedId = Number(localAddressByStore[envioKey] || 0);
   const hasSelectedAddress = selectedId > 0;
   const addresses = dataUserAddress ?? [];
+
+  const openRegisterAddress = () => {
+    setIsEditAddress({
+      edit: false,
+      idAddress: 0,
+    });
+    setDataAddress({
+      street: "",
+      noExt: "",
+      noInt: "",
+      codePostal: 0,
+      cologne: "",
+      state: "",
+      city: "",
+      phone1: "",
+      phone2: "",
+      country: "México",
+    });
+    setDataModal({
+      isOpen: true,
+      type: "info",
+      message: "",
+      title: "Registrar domicilio",
+      children: (
+        <RegisterDomicilio
+          envioKey={envioKey}
+          setAddressByStore={setAddressByStore}
+        />
+      ),
+      showActions: false,
+      onConfirm: () => {
+        setDataModal((prev) => ({ ...prev, isOpen: false }));
+      },
+      onClose: () => {
+        setDataModal((prev) => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
 
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full">
@@ -64,8 +106,6 @@ const SelectDomicilio = ({
                     value={address.idAddress}
                     checked={isSelected}
                     onChange={() => {
-                      // Solo selección local; el padre se actualiza en Aceptar
-                      // para no disparar cotización/modales al cambiar de radio.
                       setLocalAddressByStore((prev) => ({
                         ...prev,
                         [envioKey]: Number(address.idAddress),
@@ -130,7 +170,7 @@ const SelectDomicilio = ({
             })}
           </div>
 
-          <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
+          <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
             <button
               type="button"
               onClick={() => {
@@ -172,9 +212,16 @@ const SelectDomicilio = ({
           </div>
         </>
       ) : (
-        <Alert severity="info" className="mx-5 my-4">
-          No hay domicilios disponibles
-        </Alert>
+        <div className="mx-5 my-4 flex flex-col gap-3">
+          <Alert severity="info">No hay domicilios disponibles</Alert>
+          <button
+            type="button"
+            onClick={openRegisterAddress}
+            className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
+          >
+            Agregar domicilio
+          </button>
+        </div>
       )}
     </div>
   );

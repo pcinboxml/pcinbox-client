@@ -74,7 +74,8 @@ const GridResumen = ({
 
   const rows = productsToShow
     ? productsToShow.map((itemCart) => ({
-        id: itemCart.idProduct,
+        id: `${itemCart.idProduct}:${itemCart.storeId ?? "null"}`,
+        idProduct: itemCart.idProduct,
         products: `${itemCart.name} ${itemCart.description}`,
         quantity: Number(itemCart.quantity),
         sucursal: itemCart.product_stock,
@@ -105,7 +106,7 @@ const GridResumen = ({
       minWidth: 180,
       renderCell: (params: any) => (
         <div className="flex flex-col justify-center items-center min-h-[100%] p-1 gap-1">
-          <Link href={`/detailsProduct/${params.row.id}`} passHref>
+          <Link href={`/detailsProduct/${params.row.idProduct ?? params.row.id}`} passHref>
             <span
               title={params.value}
               className="text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer text-[#B92B3D]"

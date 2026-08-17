@@ -9,4 +9,14 @@ export const ACCOUNT_NAV_LINKS = [
   { path: "/reservas/historial", label: "Historial de reservas" },
 ] as const;
 
+export type AccountNavLink = (typeof ACCOUNT_NAV_LINKS)[number];
+
+/** Oculta “Cambiar contraseña” para cuentas Google. */
+export function getAccountNavLinks(options?: {
+  isGoogle?: boolean;
+}): AccountNavLink[] {
+  if (!options?.isGoogle) return [...ACCOUNT_NAV_LINKS];
+  return ACCOUNT_NAV_LINKS.filter((link) => link.path !== "/cambiar-contrasena");
+}
+
 export const ACCOUNT_LOGOUT_LABEL = "Cerrar sesión";

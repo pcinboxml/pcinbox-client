@@ -28,7 +28,8 @@ import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
-import { clearAuthSession } from "@/app/utils/authStorage";
+import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
+import { getAccountNavLinks } from "@/app/utils/accountNavLinks";
 
 const Navbar = () => {
   const cyReady = useCyReady();
@@ -76,6 +77,13 @@ const Navbar = () => {
     dataCategories,
   } = useTheContext();
   const [totalItems, setTotalItems] = useState<number>(0);
+  const accountNavItems = useMemo(
+    () =>
+      getAccountNavLinks({ isGoogle: Boolean(hasToken) && isAuthGoogle() }).map(
+        (link) => ({ path: link.path, name: link.label }),
+      ),
+    [hasToken],
+  );
   const {
     onMouseEnterCart,
     onMouseLeaveCart,
@@ -487,35 +495,16 @@ const Navbar = () => {
 
                           <div className="menu-cuenta-col">
                             <ul className="menu-cuenta-links">
-                              {[
-                                {
-                                  path: "/perfil",
-                                  name: "Mi perfil",
-                                },
-                                {
-                                  path: "/cambiar-contrasena",
-                                  name: "Cambiar contraseña",
-                                },
-                                {
-                                  path: "/ordenes",
-                                  name: "Carrito",
-                                },
-                                {
-                                  path: "/historial-de-compras",
-                                  name: "Mis compras",
-                                },
-                              ].map((item: any) => {
-                                return (
-                                  <li key={item.path}>
-                                    <a
-                                      role="button"
-                                      onClick={() => onRouterLink(item.path)}
-                                    >
-                                      {item.name}
-                                    </a>
-                                  </li>
-                                );
-                              })}
+                              {accountNavItems.map((item) => (
+                                <li key={item.path}>
+                                  <a
+                                    role="button"
+                                    onClick={() => onRouterLink(item.path)}
+                                  >
+                                    {item.name}
+                                  </a>
+                                </li>
+                              ))}
                             </ul>
 
                             <button className="btn-logout" onClick={Logout}>

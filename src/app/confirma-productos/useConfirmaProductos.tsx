@@ -366,7 +366,8 @@ const useConfirmaProductos = () => {
         const issue = getCheckoutLineAvailabilityIssue(itemCart);
 
         return {
-          id: itemCart.idProduct,
+          id: `${itemCart.idProduct}:${itemCart.storeId ?? "null"}`,
+          idProduct: itemCart.idProduct,
           idProductExt: itemCart.idProductExt,
           products: `${itemCart.name} ${itemCart.description}`,
           quantity: Number(itemCart.quantity),

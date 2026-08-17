@@ -33,6 +33,7 @@ import favStyles from "./favorites.module.css";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import { buildPathWithSearchParams } from "../utils/urlQuery";
 import { requestAppScrollTop } from "../utils/scrollUtils";
+import useAuthGuard from "../hooks/useAuthGuard";
 
 const StyledTooltip = styled(({ className, ...props }: any) => (
   <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -92,6 +93,7 @@ const calcPorcentaje = (
 };
 
 const Favorites = () => {
+  const { isAuthenticated } = useAuthGuard();
   const router = useRouter();
   const pathname = usePathname();
   const {
@@ -287,6 +289,28 @@ const Favorites = () => {
       },
     });
   };
+
+  if (isAuthenticated !== true) {
+    return (
+      <section className={styles.section}>
+        <div className={styles.mainContent}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "0.5rem",
+              padding: "3rem",
+              color: "#666",
+            }}
+          >
+            <MdAutorenew size={28} className="the-spinner" />
+            <span>Verificando sesión...</span>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const renderDeleteHeaderBtn = (favorite: FavoritesI) => (
     <button

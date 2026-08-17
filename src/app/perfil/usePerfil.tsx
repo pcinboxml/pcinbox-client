@@ -340,11 +340,13 @@ const usePerfil = () => {
     const excludeKeys = ["noInt", "phone2"];
 
     const emptyFields = Object.entries(dataAddress)
-      .filter(
-        ([key, value]) =>
-          !excludeKeys.includes(key) &&
-          (value === "" || value === null || value === undefined)
-      )
+      .filter(([key, value]) => {
+        if (excludeKeys.includes(key)) return false;
+        if (key === "codePostal") {
+          return value === "" || value === null || value === undefined || Number(value) === 0;
+        }
+        return value === "" || value === null || value === undefined;
+      })
       .map(([key]) => key);
 
     if (emptyFields.length > 0) {

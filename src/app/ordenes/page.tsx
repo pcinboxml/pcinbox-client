@@ -27,8 +27,11 @@ import {
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import Link from "next/link";
+import useCheckoutSession from "../hooks/useCheckoutSession";
+import useAuthGuard from "../hooks/useAuthGuard";
 
 const Ordenes = () => {
+  const { isAuthenticated } = useAuthGuard();
   const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
   const { bottomSentinelRef, stickyActionsClassName } =
     useStickyCheckoutActions();
@@ -46,6 +49,7 @@ const Ordenes = () => {
     handleConfirmEmptyCart,
   } = useCart();
   const { syncCartLineQuantity, refreshCartFromServer } = useCartSync();
+  const { enterCartCheckout } = useCheckoutSession();
   const {
     page,
     items,
@@ -57,7 +61,7 @@ const Ordenes = () => {
     isEmpty,
     setPage,
     refreshPage,
-  } = useCartPagedList();
+  } = useCartPagedList({ enabled: isAuthenticated === true });
 
   useEffect(() => {
     if (!runCheckoutSync) return;
@@ -174,7 +178,6 @@ const Ordenes = () => {
                               await syncCartLineQuantity(product, validQty, {
                                 fullRefresh: false,
                               });
-                              await refreshPage();
                             } else {
                               const updateItems = (dataCart ?? []).map(
                                 (item) => {
@@ -208,7 +211,6 @@ const Ordenes = () => {
                                 () => {},
                                 { fullRefresh: false },
                               );
-                              await refreshPage();
                             }}
                           >
                             <Trash2 size={16} />
@@ -252,7 +254,7 @@ const Ordenes = () => {
                       handleRemoveStorageDataCart();
                       clearCheckoutProgressStorage();
                       setCheckoutStep(null);
-                      setRunCheckoutSync(false);
+                      setRunCheckoutSync(true);
                       await refreshPage();
                     });
                   }}
@@ -271,15 +273,10 @@ const Ordenes = () => {
                   type="button"
                   className={styles.cta}
                   onClick={async () => {
-                    setCheckoutStep(CheckoutStep.CONFIRMAR_PRODUCTOS);
                     const fullCart = hasToken
                       ? await refreshCartFromServer({ force: true })
                       : (dataCart ?? items);
-                    syncCheckoutFromProducts(
-                      buyNowProduct,
-                      fullCart.length ? fullCart : items,
-                      productsToShow,
-                    );
+                    enterCartCheckout(fullCart.length ? fullCart : items);
                     onRouterLink("/confirma-productos");
                   }}
                 >

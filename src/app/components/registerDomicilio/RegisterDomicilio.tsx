@@ -4,10 +4,23 @@ import { AddressI } from "@/app/interfaces/address/address.interface";
 import { DataSendI } from "@/app/interfaces/perfil/perfil.interface";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
-import { ChangeEvent, SyntheticEvent, useEffect, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  Dispatch,
+  SetStateAction,
+  SyntheticEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { MdAutorenew } from "react-icons/md";
 
-const RegisterDomicilio = () => {
+type Props = {
+  envioKey?: string;
+  setAddressByStore?: Dispatch<SetStateAction<Record<string, number>>>;
+};
+
+const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
   const {
     setDataModal,
     setDataUserAddress,
@@ -58,7 +71,10 @@ const RegisterDomicilio = () => {
     if (emptyFields.length > 0) return;
 
     const isDuplicate = dataUserAddress.some((addr) => {
-      if (isEditAddress.edit && addr.idAddress === isEditAddress.idAddress) {
+      if (
+        isEditAddress.edit &&
+        Number(addr.idAddress) === Number(isEditAddress.idAddress)
+      ) {
         return false;
       }
 
@@ -81,7 +97,7 @@ const RegisterDomicilio = () => {
         type: "warning",
         title: "Domicilio duplicado",
         message: "Ya tienes registrado un domicilio con estos mismos datos. Por favor, verifica la información.",
-        showActions: false,
+        showActions: true,
         children: undefined,
         preventClose: false,
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -113,22 +129,31 @@ const RegisterDomicilio = () => {
       setLoadingRegisterAddress(false);
 
       if (resp && resp.status === 200) {
+        const previousIds = new Set(
+          (dataUserAddress ?? []).map((addr) => Number(addr.idAddress)),
+        );
         const data: AddressI[] = await resp.data.data.data;
         setDataUserAddress(data);
 
-        setDataModal({
-          isOpen: true,
-          message:
-            isEditAddress.edit === false
-              ? "Tu domicilio se creó correctamente"
-              : "Tu domicilio se actualizó correctamente",
-          title: "Correcto",
-          type: "success",
-          children: undefined,
-          preventClose: false,
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        });
+        if (
+          !isEditAddress.edit &&
+          envioKey &&
+          setAddressByStore &&
+          Array.isArray(data) &&
+          data.length > 0
+        ) {
+          const created =
+            data.find((addr) => !previousIds.has(Number(addr.idAddress))) ??
+            data.reduce((best, addr) =>
+              Number(addr.idAddress) > Number(best.idAddress) ? addr : best,
+            );
+          if (created?.idAddress) {
+            setAddressByStore((prev) => ({
+              ...prev,
+              [envioKey]: Number(created.idAddress),
+            }));
+          }
+        }
 
         setDataAddress({
           city: "",
@@ -141,6 +166,32 @@ const RegisterDomicilio = () => {
           state: "",
           street: "",
           noInt: "",
+        });
+
+        // Cerrar el form primero (evita cola de modales con preventClose).
+        setDataModal((prev) => ({
+          ...prev,
+          isOpen: false,
+          preventClose: false,
+          children: undefined,
+        }));
+
+        queueMicrotask(() => {
+          setDataModal({
+            isOpen: true,
+            message:
+              isEditAddress.edit === false
+                ? "Tu domicilio se creó correctamente"
+                : "Tu domicilio se actualizó correctamente",
+            title: "Correcto",
+            type: "success",
+            children: undefined,
+            preventClose: false,
+            showActions: true,
+            onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () =>
+              setDataModal((prev) => ({ ...prev, isOpen: false })),
+          });
         });
       }
     } catch (error: any) {
@@ -455,7 +506,7 @@ const RegisterDomicilio = () => {
           </div>
         </div>
 
-        <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
+        <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
           <button
             type="button"
             className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"

@@ -38,7 +38,7 @@ const GridConfirmaProductos = ({
       minWidth: 150, // mínimo en móvil
       renderCell: (params: any) => (
         <div className="flex flex-col justify-center items-center min-h-[100%] p-1 gap-1">
-          <Link href={`/detailsProduct/${params.row.id}`} passHref>
+          <Link href={`/detailsProduct/${params.row.idProduct ?? params.row.id}`} passHref>
             <span
               title={params.value}
               className={`text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer ${
@@ -81,14 +81,20 @@ const GridConfirmaProductos = ({
               onChange={async (newQty) => {
                 try {
                   const resp = await requestPost(
-                    { idProduct: params.row.id, quantity: newQty, storeId: params.row.storeId },
+                    {
+                      idProduct: params.row.idProduct ?? params.row.id,
+                      quantity: newQty,
+                      storeId: params.row.storeId,
+                    },
                     "/cart/changeQuantity"
                   );
                   if (resp?.status === 200) {
                     await refreshCartFromServer();
                     setRowsConfirmProducts((prev) =>
                       prev.map((row) =>
-                        row.id === params.row.id ? { ...row, quantity: newQty } : row
+                        String(row.id) === String(params.row.id)
+                          ? { ...row, quantity: newQty }
+                          : row
                       )
                     );
                   }
@@ -135,11 +141,17 @@ const GridConfirmaProductos = ({
             if (isBuyNowFlow) {
               updateBuyNowStore(newStoreId);
               setRowsConfirmProducts((prevRowsConfirmProducts) =>
-                prevRowsConfirmProducts.map((row) =>
-                  row.id === params.row.id
-                    ? { ...row, storeId: Number(newStoreId), quantity: finalQuantity }
-                    : row,
-                ),
+                prevRowsConfirmProducts.map((row) => {
+                  if (String(row.id) !== String(params.row.id)) return row;
+                  const idProduct = row.idProduct ?? row.id;
+                  return {
+                    ...row,
+                    id: `${idProduct}:${newStoreId}`,
+                    idProduct,
+                    storeId: Number(newStoreId),
+                    quantity: finalQuantity,
+                  };
+                }),
               );
               if (showQuantityAlert) {
                 alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
@@ -148,18 +160,27 @@ const GridConfirmaProductos = ({
             }
 
             const resp = await requestPost(
-              { idProduct: params.row.id, storeId: newStoreId },
+              {
+                idProduct: params.row.idProduct ?? params.row.id,
+                storeId: newStoreId,
+              },
               "/cart/changeSucursal",
             );
 
             if (resp.status === 200) {
               await refreshCartFromServer();
               setRowsConfirmProducts((prevRowsConfirmProducts) =>
-                prevRowsConfirmProducts.map((row) =>
-                  row.id === params.row.id
-                    ? { ...row, storeId: Number(newStoreId), quantity: finalQuantity }
-                    : row,
-                ),
+                prevRowsConfirmProducts.map((row) => {
+                  if (String(row.id) !== String(params.row.id)) return row;
+                  const idProduct = row.idProduct ?? row.id;
+                  return {
+                    ...row,
+                    id: `${idProduct}:${newStoreId}`,
+                    idProduct,
+                    storeId: Number(newStoreId),
+                    quantity: finalQuantity,
+                  };
+                }),
               );
               
               if (showQuantityAlert) {
@@ -344,7 +365,10 @@ const GridConfirmaProductos = ({
           <button
             disabled={loadingRemoveProduct}
             onClick={() => {
-              handleRemoveProduct(params.row?.id, params.row?.storeId);
+              handleRemoveProduct(
+                params.row?.idProduct ?? params.row?.id,
+                params.row?.storeId,
+              );
             }}
             className="p-1 flex justify-center items-center"
           >

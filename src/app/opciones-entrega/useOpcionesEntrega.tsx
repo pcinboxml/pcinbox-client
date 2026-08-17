@@ -32,6 +32,7 @@ const useOpcionesEntrega = () => {
     setDataUserAddress,
     setIsEditAddress,
     setDataAddress,
+    hasToken,
   } = useTheContext();
 
   const [optionEnvio, setOptionEnvioState] = useState<Record<string, string>>({});
@@ -81,6 +82,7 @@ const useOpcionesEntrega = () => {
   const [shippingAdjustNotice, setShippingAdjustNotice] = useState<string | null>(
     null,
   );
+  const [addressesHydrated, setAddressesHydrated] = useState(false);
 
   const { requestGet, requestPost, productsToShow } = useService();
   const { setDataModal } = useTheContext();
@@ -219,7 +221,7 @@ const useOpcionesEntrega = () => {
       setSeguroEnvio((prev) => ({
         ...prev,
         [envioKey]: {
-          required: value,
+          required: "",
           costo: 0,
         },
       }));
@@ -272,7 +274,6 @@ const useOpcionesEntrega = () => {
             addressByStore={addressByStore}
             setAddressByStore={setAddressByStore}
             envioKey={envioKey}
-            selectedOption={value}
             setOptionEnvio={setOptionEnvio}
           />
         ),
@@ -307,7 +308,6 @@ const useOpcionesEntrega = () => {
           addressByStore={addressByStore}
           setAddressByStore={setAddressByStore}
           envioKey={envioKey}
-          selectedOption={optionEnvio[envioKey]}
           setOptionEnvio={setOptionEnvio}
           isChangeMode={true}
         />
@@ -329,7 +329,13 @@ const useOpcionesEntrega = () => {
       type: "info",
       title: "Cuidado",
       message: (
-        <EliminarDomicilio address={address} setOptionEnvio={setOptionEnvio} />
+        <EliminarDomicilio
+          address={address}
+          addressByStore={addressByStore}
+          setAddressByStore={setAddressByStore}
+          setOptionEnvio={setOptionEnvio}
+          setCostoEnvioProductByZone={setCostoEnvioProductByZone}
+        />
       ),
       children: undefined,
       showActions: false,
@@ -383,8 +389,11 @@ const useOpcionesEntrega = () => {
           required: item.wantsInsurance ?? "",
           costo: 0,
         };
-        newAddressByStore[key] = item.idAddress || 0;
-        newCostoEnvioProductByZone[key] = 0;
+        newAddressByStore[key] = Number(item.idAddress) || 0;
+        // No poner 0 en envioLeon: la UI interpreta 0 como "Gratis" antes de cotizar zona.
+        if (item.shipping_method && item.shipping_method !== "envioLeon") {
+          newCostoEnvioProductByZone[key] = 0;
+        }
       }
 
       setOptionEnvio(newOptionEnvio);
@@ -446,13 +455,17 @@ const useOpcionesEntrega = () => {
         const data: AddressI[] = await resp!.data.data.data;
 
         setDataUserAddress(data);
+      } else {
+        setDataUserAddress([]);
       }
     } catch (error: any) {
       setDataUserAddress([]);
+    } finally {
+      setAddressesHydrated(true);
     }
   };
 
-  const handleFormRegisterAddress = () => {
+  const handleFormRegisterAddress = (envioKey?: string) => {
     setIsEditAddress({
       edit: false,
       idAddress: 0,
@@ -474,7 +487,12 @@ const useOpcionesEntrega = () => {
       type: "info",
       message: "",
       title: "Registrar domicilio",
-      children: <RegisterDomicilio />,
+      children: (
+        <RegisterDomicilio
+          envioKey={envioKey}
+          setAddressByStore={envioKey ? setAddressByStore : undefined}
+        />
+      ),
       showActions: false,
       onConfirm: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
@@ -568,6 +586,8 @@ const useOpcionesEntrega = () => {
     setDataModal({
       isOpen: true,
       type: "info",
+      title: "Ubicación de sucursal",
+      showActions: false,
       message: (
         <div className="p-6 space-y-5">
           {/* Dirección */}
@@ -643,6 +663,7 @@ const useOpcionesEntrega = () => {
                   url =
                     "https://www.google.com/maps/place/Zegucom+c%C3%B3mputo+AGUASCALIENTES/@21.8984101,-102.3046535,17z/data=!3m1!4b1!4m6!3m5!1s0x8429eef5ca83ab93:0x609128c20d232c21!8m2!3d21.8984101!4d-102.3020786!16s%2Fg%2F1tjz884g?entry=ttu&g_ep=EgoyMDI2MDEyNi4wIKXMDSoASAFQAw%3D%3D";
                   break;
+                case "PCinBOX-AGD":
                 case "PCinBOX-AG":
                   url =
                     "https://www.google.com/maps/place/DICOTECH+Gremial/@21.8995775,-102.3018894,16z/data=!4m10!1m2!2m1!1sAv.+Convenci%C3%B3n+de+1914+Norte+%23201+Col.+Gremial+CP:20030+Aguascalientes+Aguascalientes.!3m6!1s0x8429ef0e6225de6f:0xfd013390fcaed156!8m2!3d21.9007454!4d-102.2914005!15sCldBdi4gQ29udmVuY2nDs24gZGUgMTkxNCBOb3J0ZSAjMjAxIENvbC4gR3JlbWlhbCBDUDoyMDAzMCBBZ3Vhc2NhbGllbnRlcyBBZ3Vhc2NhbGllbnRlcy5aViJUYXYgY29udmVuY2nDs24gZGUgMTkxNCBub3J0ZSAjMjAxIGNvbCBncmVtaWFsIGNwIDIwMDMwIGFndWFzY2FsaWVudGVzIGFndWFzY2NhbGllbnRlcyB...";
@@ -662,9 +683,7 @@ const useOpcionesEntrega = () => {
           </a>
         </div>
       ),
-      title: "",
       children: undefined,
-      showActions: true,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));
       },
@@ -682,7 +701,6 @@ const useOpcionesEntrega = () => {
   }
 
   useEffect(() => {
-    void getValuesStorage2();
     const ui = readCheckoutUiSession();
     if (ui.optionEnvio && Object.keys(ui.optionEnvio).length > 0) {
       setOptionEnvioState(ui.optionEnvio);
@@ -700,8 +718,13 @@ const useOpcionesEntrega = () => {
         ),
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!hasToken) return;
+    void getValuesStorage2();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasToken]);
 
   return {
     showUbicationStore,
@@ -726,6 +749,7 @@ const useOpcionesEntrega = () => {
     seguroEnvio,
     calcPriceEnvio,
     shippingAdjustNotice,
+    addressesHydrated,
   };
 };
 

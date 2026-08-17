@@ -28,6 +28,7 @@ const ModalComponent = ({
   confirmLoading = false,
   compact = false,
   preventClose = false,
+  source,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -42,6 +43,7 @@ const ModalComponent = ({
   confirmLoading?: boolean;
   compact?: boolean;
   preventClose?: boolean;
+  source?: string;
 }) => {
   const [showConfirmClose, setShowConfirmClose] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -131,7 +133,7 @@ const ModalComponent = ({
 
   const modalNode = (
     <div
-      className="fixed inset-0 z-[11000] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[11000] flex items-center justify-center p-4 overflow-y-auto"
       role="presentation"
     >
       <div
@@ -150,7 +152,7 @@ const ModalComponent = ({
 
       <div
         ref={boxRef}
-        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(90vh,720px)] animate-modal-scale`}
+        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(90vh,720px)] min-h-0 overflow-hidden animate-modal-scale my-auto`}
         style={{
           background: "#E6E6E6",
           borderRadius: "12px",
@@ -237,7 +239,7 @@ const ModalComponent = ({
 
         <div
           className={`flex-1 min-h-0 ${
-            hasNestedContent && !showActions
+            hasNestedContent && !showActions && source !== "session-expired"
               ? "flex flex-col overflow-hidden"
               : "overflow-y-auto px-5 py-3"
           }`}
@@ -249,7 +251,9 @@ const ModalComponent = ({
           ) : isCustomBody ? (
             <div className="flex flex-col flex-1 min-h-0 w-full">{message}</div>
           ) : null}
-          {children}
+          {children ? (
+            <div className="flex flex-col flex-1 min-h-0 w-full">{children}</div>
+          ) : null}
         </div>
 
         {showActions && (

@@ -238,7 +238,6 @@ export const ModalCart = ({
         await syncCartLineQuantity(cartProduct, nextQty, {
           fullRefresh: false,
         });
-        await refreshPage();
       } finally {
         setUpdatingQtyKey(null);
       }
@@ -277,7 +276,6 @@ export const ModalCart = ({
         await syncCartLineQuantity(cartProduct, validQty, {
           fullRefresh: false,
         });
-        await refreshPage();
       } finally {
         setUpdatingQtyKey(null);
       }
@@ -482,7 +480,6 @@ export const ModalCart = ({
                                 closeCartNow,
                                 { fullRefresh: false },
                               );
-                              await refreshPage();
                             }}
                             aria-label="Eliminar producto"
                           >

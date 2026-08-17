@@ -33,8 +33,23 @@ function resolveProductImage(productsToShow: any[] | undefined, id: any) {
   return null;
 }
 
-function lineKey(row: { id: any; storeId?: any }) {
-  return `${String(row.id)}:${String(row.storeId ?? "")}`;
+function productIdOf(row: { id?: any; idProduct?: any }) {
+  return row.idProduct ?? row.id;
+}
+
+function lineKey(row: { id?: any; idProduct?: any; storeId?: any }) {
+  return `${String(productIdOf(row))}:${String(row.storeId ?? "null")}`;
+}
+
+function withStoreId(row: any, storeId: number, quantity: number) {
+  const idProduct = productIdOf(row);
+  return {
+    ...row,
+    id: `${idProduct}:${storeId}`,
+    idProduct,
+    storeId: Number(storeId),
+    quantity,
+  };
 }
 
 export default function ConfirmaProductCards({
@@ -70,7 +85,7 @@ export default function ConfirmaProductCards({
     try {
       const resp = await requestPost(
         {
-          idProduct: row.id,
+          idProduct: productIdOf(row),
           quantity: newQty,
           storeId: row.storeId,
         },
@@ -80,7 +95,7 @@ export default function ConfirmaProductCards({
         await refreshCartFromServer();
         setRowsConfirmProducts((prev) =>
           prev.map((r) =>
-            r.id === row.id ? { ...r, quantity: newQty } : r,
+            String(r.id) === String(row.id) ? { ...r, quantity: newQty } : r,
           ),
         );
       }
@@ -123,8 +138,8 @@ export default function ConfirmaProductCards({
         updateBuyNowStore(newStoreId);
         setRowsConfirmProducts((prev) =>
           prev.map((r) =>
-            r.id === row.id
-              ? { ...r, storeId: Number(newStoreId), quantity: finalQuantity }
+            String(r.id) === String(row.id)
+              ? withStoreId(r, newStoreId, finalQuantity)
               : r,
           ),
         );
@@ -137,7 +152,7 @@ export default function ConfirmaProductCards({
       }
 
       const resp = await requestPost(
-        { idProduct: row.id, storeId: newStoreId },
+        { idProduct: productIdOf(row), storeId: newStoreId },
         "/cart/changeSucursal",
       );
 
@@ -145,8 +160,8 @@ export default function ConfirmaProductCards({
         await refreshCartFromServer();
         setRowsConfirmProducts((prev) =>
           prev.map((r) =>
-            r.id === row.id
-              ? { ...r, storeId: Number(newStoreId), quantity: finalQuantity }
+            String(r.id) === String(row.id)
+              ? withStoreId(r, newStoreId, finalQuantity)
               : r,
           ),
         );
@@ -168,6 +183,7 @@ export default function ConfirmaProductCards({
       {rows.map((row) => {
         const key = lineKey(row);
         const lineBusy = inFlightKeys.includes(key);
+        const idProduct = productIdOf(row);
         return (
           <CheckoutProductCard
             key={key}
@@ -175,7 +191,7 @@ export default function ConfirmaProductCards({
             formatCurrency={formatCurrency}
             loadingRemove={loadingRemoveProduct || lineBusy}
             item={{
-              id: row.id,
+              id: idProduct,
               products: row.products,
               quantity: Number(row.quantity),
               sucursal: row.sucursal,
@@ -183,13 +199,13 @@ export default function ConfirmaProductCards({
               unitPrice: Number(row.totalConIva),
               lineTotal: Number(row.total),
               stock: row.stock,
-              imageUrl: resolveProductImage(productsToShow, row.id),
+              imageUrl: resolveProductImage(productsToShow, idProduct),
               isUnavailable: Boolean(row.isUnavailable),
               availabilityMessage: row.availabilityMessage,
             }}
             onQuantityChange={(newQty) => handleQuantityChange(row, newQty)}
             onBranchChange={(newStoreId) => handleBranchChange(row, newStoreId)}
-            onRemove={() => handleRemoveProduct(row.id, row.storeId)}
+            onRemove={() => handleRemoveProduct(idProduct, row.storeId)}
           />
         );
       })}

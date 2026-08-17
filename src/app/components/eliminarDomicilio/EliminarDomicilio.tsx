@@ -8,16 +8,56 @@ import { MdAutorenew } from "react-icons/md";
 
 const EliminarDomicilio = ({
   address,
+  addressByStore,
+  setAddressByStore,
   setOptionEnvio,
+  setCostoEnvioProductByZone,
 }: {
   address: AddressI;
-  setOptionEnvio: Dispatch<SetStateAction<Record<any, any>>>;
+  addressByStore: Record<string, number>;
+  setAddressByStore: Dispatch<SetStateAction<Record<string, number>>>;
+  setOptionEnvio: Dispatch<SetStateAction<Record<string, string>>>;
+  setCostoEnvioProductByZone: Dispatch<SetStateAction<Record<string, number>>>;
 }) => {
   const { requestPost } = useService();
   const { setDataUserAddress, setDataModal } = useTheContext();
   const [loadingRemoveAddress, setLoadingRemoveAddress] =
     useState<boolean>(false);
   const removingRef = useRef(false);
+
+  const clearGroupsUsingAddress = () => {
+    const targetId = Number(address.idAddress);
+
+    setOptionEnvio((prev) => {
+      const next = { ...prev };
+      for (const [key, id] of Object.entries(addressByStore)) {
+        if (Number(id) === targetId) {
+          next[key] = "";
+        }
+      }
+      return next;
+    });
+
+    setAddressByStore((prev) => {
+      const next = { ...prev };
+      for (const [key, id] of Object.entries(next)) {
+        if (Number(id) === targetId) {
+          next[key] = 0;
+        }
+      }
+      return next;
+    });
+
+    setCostoEnvioProductByZone((prev) => {
+      const next = { ...prev };
+      for (const [key, id] of Object.entries(addressByStore)) {
+        if (Number(id) === targetId) {
+          delete next[key];
+        }
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full">
@@ -36,7 +76,7 @@ const EliminarDomicilio = ({
         </div>
       </div>
 
-      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 py-4 border-t border-gray-200">
+      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
         <button
           type="button"
           className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
@@ -62,27 +102,29 @@ const EliminarDomicilio = ({
               if (resp!.status == 200) {
                 const data = await resp!.data;
                 setDataUserAddress(data.data.data);
-                setOptionEnvio((prev) => {
-                  const next = { ...prev };
-                  Object.keys(next).forEach((key) => {
-                    next[key] = "";
-                  });
-                  return next;
-                });
+                clearGroupsUsingAddress();
 
-                setDataModal({
-                  isOpen: true,
-                  message: "El domicilio fue eliminado correctamente",
-                  title: "Correcto",
-                  type: "success",
-                  showActions: true,
+                setDataModal((prev) => ({
+                  ...prev,
+                  isOpen: false,
                   children: undefined,
-                  onClose: () => {
-                    setDataModal((prev) => ({ ...prev, isOpen: false }));
-                  },
-                  onConfirm: () => {
-                    setDataModal((prev) => ({ ...prev, isOpen: false }));
-                  },
+                }));
+
+                queueMicrotask(() => {
+                  setDataModal({
+                    isOpen: true,
+                    message: "El domicilio fue eliminado correctamente",
+                    title: "Correcto",
+                    type: "success",
+                    showActions: true,
+                    children: undefined,
+                    onClose: () => {
+                      setDataModal((prev) => ({ ...prev, isOpen: false }));
+                    },
+                    onConfirm: () => {
+                      setDataModal((prev) => ({ ...prev, isOpen: false }));
+                    },
+                  });
                 });
               } else {
                 removingRef.current = false;
