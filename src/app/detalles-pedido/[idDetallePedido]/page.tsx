@@ -37,7 +37,7 @@ function resolvePayLabel(payMethod?: string | null) {
   if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
   if (payMethod === "tarjeta_de_credito") return "Tarjeta de Crédito";
   if (payMethod === "transferencia_bancaria") return "Transferencia bancaria";
-  return formatPaymentMethodLabel(payMethod);
+  return formatPaymentMethodLabel(payMethod ?? undefined);
 }
 
 const DetallesPedido = () => {
