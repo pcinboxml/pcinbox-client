@@ -177,7 +177,7 @@ export default function ProductRatingSummary({
         onMouseEnter={handleTriggerEnter}
         onMouseLeave={handleTriggerLeave}
       >
-        <MdArrowDropDown size={compact ? 16 : 14} color="#4b5563" />
+        <MdArrowDropDown size={compact ? 12 : 14} color="#4b5563" />
       </button>
 
       <button

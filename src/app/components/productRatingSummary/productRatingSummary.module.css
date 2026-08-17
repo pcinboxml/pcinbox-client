@@ -29,9 +29,9 @@
 }
 
 .triggerCompact {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
 }
 
 .trigger:hover,
@@ -171,8 +171,16 @@
   background: #ffe8eb;
 }
 
+@media (max-width: 1024px) {
+  .triggerCompact {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+  }
+}
+
 @media (max-width: 639px) {
-  .trigger {
+  .trigger:not(.triggerCompact) {
     width: 32px;
     height: 32px;
   }
