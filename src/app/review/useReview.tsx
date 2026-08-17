@@ -439,8 +439,8 @@ const useReview = () => {
 
 
 
-  const calcPorcentaje = (product: ProductI, rating: number) => {
-    const reviews = product.reviews ?? [];
+  const calcPorcentaje = (product: ProductI | null | undefined, rating: number) => {
+    const reviews = product?.reviews ?? [];
     const totalReviews = reviews.length;
     const ratingCount = reviews.filter((item) => item.rating === rating).length;
     const percentage =

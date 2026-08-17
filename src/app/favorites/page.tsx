@@ -5,14 +5,13 @@ import {
   MdArrowDropDown,
   MdAutorenew,
   MdShoppingCart,
-  MdStar,
   MdFilterList,
   MdClose,
 } from "react-icons/md";
 import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
 import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
-import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
+import { Alert, Rating } from "@mui/material";
 import { ChangeEvent, useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import useFavorites from "../services/useFavorites";
@@ -28,37 +27,13 @@ import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 import BranchSelector from "../components/branchSelector/BranchSelector";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
 import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
+import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import { buildPathWithSearchParams } from "../utils/urlQuery";
 import { requestAppScrollTop } from "../utils/scrollUtils";
 import useAuthGuard from "../hooks/useAuthGuard";
-
-const StyledTooltip = styled(({ className, ...props }: any) => (
-  <Tooltip {...props} arrow classes={{ popper: className }} />
-))(() => ({
-  [`& .MuiTooltip-tooltip`]: {
-    backgroundColor: "#fff",
-    color: "#000",
-    borderRadius: 8,
-    boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
-    padding: 12,
-    minWidth: 300,
-    maxWidth: 400,
-  },
-  [`& .MuiTooltip-arrow`]: {
-    color: "#fff",
-  },
-}));
-
-const ratingProgress = [
-  { id: 1, rating: 5 },
-  { id: 2, rating: 4 },
-  { id: 3, rating: 3 },
-  { id: 4, rating: 2 },
-  { id: 5, rating: 1 },
-];
 
 const getProductImages = (favorite: FavoritesI) => {
   const fromProduct = (favorite.products as any)?.image_url;
@@ -80,16 +55,6 @@ const parseCaracteristicas = (caracteristicas: unknown) => {
   } catch {
     return null;
   }
-};
-
-const calcPorcentaje = (
-  reviews: ProductI["reviews"],
-  progressRating: { rating: number },
-) => {
-  const list = reviews ?? [];
-  const ratingCount = list.filter((r) => r.rating === progressRating.rating).length;
-  const percentage = list.length > 0 ? (ratingCount / list.length) * 100 : 0;
-  return { percentage, rating: progressRating.rating };
 };
 
 const Favorites = () => {
@@ -350,139 +315,16 @@ const Favorites = () => {
     const reviews = product.reviews ?? [];
     const promedioRating =
       reviews.length > 0
-        ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+        ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) /
+          reviews.length
         : 0;
 
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <Rating
-          max={5}
-          readOnly
-          value={promedioRating}
-          size="medium"
-          sx={{ color: "#BB3D4B" }}
-        />
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <StyledTooltip
-            title={
-              <div style={{ width: "100%" }}>
-                <Box>
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <Rating
-                      value={promedioRating}
-                      readOnly
-                      size="medium"
-                      precision={0.5}
-                      sx={{ color: "#BB3D4B" }}
-                    />
-                    <span
-                      style={{
-                        color: "#666",
-                        fontWeight: "bold",
-                        fontSize: 18,
-                        marginLeft: 8,
-                      }}
-                    >
-                      {reviews.length.toLocaleString()} Opiniones
-                    </span>
-                  </div>
-                  <div style={{ marginTop: 8 }}>
-                    <span style={{ color: "#808080", fontSize: 16 }}>
-                      {promedioRating.toFixed(1)} estrellas
-                    </span>
-                  </div>
-                  <div style={{ marginTop: 12 }}>
-                    {ratingProgress.map((progressRating) => (
-                      <div
-                        key={progressRating.id}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          marginBottom: 8,
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: 200,
-                            height: 15,
-                            borderRadius: 5,
-                            background: "#E7E7E7",
-                            position: "relative",
-                            overflow: "hidden",
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${calcPorcentaje(reviews, progressRating).percentage}%`,
-                              height: 15,
-                              background: "#BB3D4B",
-                              borderRadius: 5,
-                            }}
-                          />
-                        </div>
-                        <span
-                          style={{
-                            fontSize: 15,
-                            color: "#606060",
-                            fontWeight: "bold",
-                            margin: "0 8px",
-                          }}
-                        >
-                          {calcPorcentaje(reviews, progressRating).rating}
-                        </span>
-                        <MdStar color="#ccc" size={20} />
-                        <span style={{ color: "#ccc", fontSize: 13, marginLeft: 4 }}>
-                          (
-                          {reviews.filter((r) => r.rating === progressRating.rating).length}
-                          )
-                        </span>
-                      </div>
-                    ))}
-                    <a
-                      role="button"
-                      onClick={() =>
-                        onRouterLink(`/review?idProduct=${product.idProduct}`)
-                      }
-                      style={{
-                        display: "block",
-                        color: "#BB3D4B",
-                        textAlign: "center",
-                        fontSize: 17,
-                        textDecoration: "none",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Ver todas las ({reviews.length.toLocaleString()}) opiniones
-                    </a>
-                  </div>
-                </Box>
-              </div>
-            }
-          >
-            <button
-              type="button"
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                border: "1px solid #ccc",
-                borderRadius: 2,
-                width: 20,
-                height: 20,
-                marginLeft: 5,
-                background: "transparent",
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
-            >
-              <MdArrowDropDown size={10} color="gray" />
-            </button>
-          </StyledTooltip>
-          <span style={{ marginLeft: 5, whiteSpace: "nowrap" }}>
-            {reviews.length.toLocaleString()} opiniones
-          </span>
-        </div>
-      </div>
+      <ProductRatingSummary
+        averageRating={promedioRating}
+        reviews={reviews}
+        productId={product.idProduct}
+      />
     );
   };
 

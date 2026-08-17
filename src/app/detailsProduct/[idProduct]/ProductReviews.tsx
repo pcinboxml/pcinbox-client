@@ -99,6 +99,35 @@ export default function ProductReviews({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId, page, sort, search]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash !== "#opiniones") return;
+
+    let cancelled = false;
+    const tryScroll = () => {
+      if (cancelled) return;
+      const el = document.getElementById("opiniones");
+      if (!el) return;
+      void import("@/app/utils/scrollUtils").then(({ scrollAppToElement }) => {
+        if (!cancelled) {
+          scrollAppToElement(el, {
+            behavior: "smooth",
+            offsetPx: 12,
+            force: true,
+          });
+        }
+      });
+    };
+
+    const t1 = window.setTimeout(tryScroll, 120);
+    const t2 = window.setTimeout(tryScroll, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [productId, loading]);
+
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }).map((_, i) => (
       i < rating ? <FaStar key={i} color="#bb3d4b" /> : <FaRegStar key={i} color="#bb3d4b" opacity={0.4} />
@@ -150,7 +179,7 @@ export default function ProductReviews({
 
   if (!loading && reviews.length === 0 && search === "") {
     return (
-      <div className="pr-container">
+      <div id="opiniones" className="pr-container">
         <div className="pr-header" style={{ marginBottom: "1rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
             <h4 className="pr-title">Opiniones de clientes</h4>
@@ -172,7 +201,7 @@ export default function ProductReviews({
   }
 
   return (
-    <div className="pr-container">
+    <div id="opiniones" className="pr-container">
       <div className="pr-header" style={{ alignItems: "flex-start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>

@@ -1,12 +1,13 @@
-# Plan: Detalles-pedido impecable (UI/UX)
+# Plan: Rating popover — no cerrar al ir al panel
+
+## Objetivo
+Al abrir el desglose de opiniones con mouse, poder mover el cursor hacia el panel sin que se cierre.
 
 ## Hecho
-- Barra sticky superior (volver + #orden + total)
-- Resumen sticky en desktop con total fijo abajo
-- Dock móvil sticky con total/estado
-- Scroll interno de productos solo si hay >3
-- Carrusel de entregas en móvil con fades + hint
-- Headers/jerarquía más claros
+- Popover sin backdrop que intercepte el puntero (`pointer-events: none`)
+- Hover con delay de cierre (~280ms) cancelado al entrar al panel
+- Puente CSS entre flecha y panel
+- Click/tap “pinnea” el panel; clic fuera / Escape cierra
 
 ## Fuera de alcance
-API / agrupación de shipments.
+Cambiar layouts de listados o detailsProduct.

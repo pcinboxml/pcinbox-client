@@ -2,7 +2,7 @@
 
 import styles from "./result-search-category.module.css";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
-import { Alert, Box, Rating, styled, Tooltip } from "@mui/material";
+import { Alert, Rating } from "@mui/material";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import useProveedores from "../services/proveedores/useProveedores";
 import useService from "../services/useService";
@@ -11,7 +11,6 @@ import {
   MdArrowDropDown,
   MdAutorenew,
   MdShoppingCart,
-  MdStar,
   MdFilterList,
 } from "react-icons/md";
 
@@ -24,6 +23,7 @@ import BranchSelector from "../components/branchSelector/BranchSelector";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 import { LayoutGrid, Rows, X } from "lucide-react";
+import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
 import {
   FavoriteActionButton,
   ProductActionButtonsRow,
@@ -466,14 +466,6 @@ const SearchCategoryContent = () => {
     };
   }, [socketServer.current, socketPagos?.current]);
 
-  const ratingProgress = [
-    { id: 1, rating: 5 },
-    { id: 2, rating: 4 },
-    { id: 3, rating: 3 },
-    { id: 4, rating: 2 },
-    { id: 5, rating: 1 },
-  ];
-
   // ── Serializar TODOS los filtros activos en la URL ───────────────────────
   // Esto permite que las flechas del navegador (atrás/adelante) restauren el
   // estado completo de la página: página, marca, orden, filtros especiales y
@@ -564,55 +556,6 @@ const SearchCategoryContent = () => {
       history.scrollRestoration = "manual";
     }
   }, []);
-
-  const StyledTooltip = styled(({ className, ...props }: any) => (
-    <Tooltip
-      {...props}
-      arrow
-      classes={{ popper: className }}
-      placement="bottom-start"
-    />
-  ))(() => ({
-    [`& .MuiTooltip-tooltip`]: {
-      backgroundColor: "#fff",
-      color: "#000",
-      borderRadius: 8,
-      boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
-      padding: 12,
-      minWidth: 260,
-      maxWidth: "95vw",
-    },
-    [`& .MuiTooltip-arrow`]: {
-      color: "#fff",
-    },
-  }));
-
-  const calcPorcentaje = (
-    product: ProductI,
-    dataProducts: ProductI[],
-    progressRating: any,
-  ) => {
-    const ratingCount = product.reviews.reduce((acc, item) => {
-      if (item.rating === progressRating.rating) return acc + 1;
-      return acc;
-    }, 0);
-    const totalRatingCount = dataProducts.reduce((acc, item) => {
-      if (item.reviews) {
-        return (
-          acc +
-          item.reviews.filter(
-            (r) =>
-              r.rating === progressRating.rating &&
-              item.idProduct == product.idProduct,
-          ).length
-        );
-      }
-      return 0;
-    }, 0);
-    const percentage =
-      totalRatingCount > 0 ? (ratingCount / totalRatingCount) * 100 : 0;
-    return { percentage, rating: progressRating.rating };
-  };
 
   const availableMarcas = useMemo(() => {
     if (!marcas?.length) return [];
@@ -1478,212 +1421,23 @@ const SearchCategoryContent = () => {
                                 </div>
 
                                 {(() => {
+                                  const reviews = Array.isArray(item.reviews)
+                                    ? item.reviews
+                                    : [];
                                   const promedioRating =
-                                    item.reviews.length > 0
-                                      ? item.reviews.reduce(
-                                        (sum: any, review: any) =>
-                                          sum + review.rating,
-                                        0,
-                                      ) / item.reviews.length
+                                    reviews.length > 0
+                                      ? reviews.reduce(
+                                          (sum: number, review: any) =>
+                                            sum + Number(review.rating || 0),
+                                          0,
+                                        ) / reviews.length
                                       : 0;
                                   return (
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 8,
-                                        flexWrap: "wrap",
-                                      }}
-                                    >
-                                      <Rating
-                                        name="simple-controlled"
-                                        max={5}
-                                        readOnly
-                                        value={promedioRating}
-                                        size="medium"
-                                        sx={{ color: "#BB3D4B" }}
-                                      />
-                                      <div
-                                        style={{
-                                          display: "flex",
-                                          alignItems: "center",
-                                        }}
-                                      >
-                                        <StyledTooltip
-                                          title={
-                                            <div style={{ width: "100%" }}>
-                                              <Box>
-                                                <div
-                                                  style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                  }}
-                                                >
-                                                  <Rating
-                                                    value={promedioRating} // Usar promedioRating calculado
-                                                    readOnly
-                                                    size="medium"
-                                                    precision={0.5}
-                                                    sx={{ color: "#BB3D4B" }}
-                                                  />
-                                                  <span
-                                                    style={{
-                                                      color: "#666",
-                                                      fontWeight: "bold",
-                                                      fontSize: 18,
-                                                      marginLeft: 8,
-                                                    }}
-                                                  >
-                                                    {item.reviews.length.toLocaleString()}{" "}
-                                                    Opiniones
-                                                  </span>
-                                                </div>
-                                                <div style={{ marginTop: 8 }}>
-                                                  <span
-                                                    style={{
-                                                      color: "#808080",
-                                                      fontSize: 16,
-                                                    }}
-                                                  >
-                                                    {promedioRating.toFixed(1)}{" "}
-                                                    estrellas
-                                                  </span>
-                                                </div>
-                                                <div style={{ marginTop: 12 }}>
-                                                  {ratingProgress.map(
-                                                    (progressRating) => (
-                                                      <div
-                                                        key={progressRating.id}
-                                                        style={{
-                                                          display: "flex",
-                                                          alignItems: "center",
-                                                          marginBottom: 8,
-                                                        }}
-                                                      >
-                                                        <div
-                                                          style={{
-                                                            width: 200,
-                                                            height: 15,
-                                                            borderRadius: 5,
-                                                            background: "#E7E7E7",
-                                                            position: "relative",
-                                                            overflow: "hidden",
-                                                          }}
-                                                        >
-                                                          <div
-                                                            style={{
-                                                              width: `${calcPorcentaje(item, dataCopy, progressRating).percentage}%`,
-                                                              height: 15,
-                                                              background:
-                                                                "#BB3D4B",
-                                                              borderRadius: 5,
-                                                            }}
-                                                          />
-                                                        </div>
-                                                        <span
-                                                          style={{
-                                                            fontSize: 15,
-                                                            color: "#606060",
-                                                            fontWeight: "bold",
-                                                            margin: "0 8px",
-                                                          }}
-                                                        >
-                                                          {
-                                                            calcPorcentaje(
-                                                              item,
-                                                              dataCopy,
-                                                              progressRating,
-                                                            ).rating
-                                                          }
-                                                        </span>
-                                                        <MdStar
-                                                          color="#ccc"
-                                                          size={20}
-                                                        />
-                                                        <span
-                                                          style={{
-                                                            color: "#ccc",
-                                                            fontSize: 13,
-                                                            marginLeft: 4,
-                                                          }}
-                                                        >
-                                                          (
-                                                          {item.reviews.reduce(
-                                                            (
-                                                              acc: any,
-                                                              r: any,
-                                                            ) => {
-                                                              if (
-                                                                r.rating ===
-                                                                progressRating.rating
-                                                              )
-                                                                return acc + 1;
-                                                              return acc;
-                                                            },
-                                                            0,
-                                                          )}
-                                                          )
-                                                        </span>
-                                                      </div>
-                                                    ),
-                                                  )}
-                                                  <a
-                                                    role="button"
-                                                    onClick={() =>
-                                                      onRouterLink(
-                                                        `/review?idProduct=${item.idProduct}`,
-                                                      )
-                                                    }
-                                                    style={{
-                                                      display: "block",
-                                                      color: "#BB3D4B",
-                                                      textAlign: "center",
-                                                      fontSize: 17,
-                                                      textDecoration: "none",
-                                                      cursor: "pointer",
-                                                    }}
-                                                  >
-                                                    Ver todas las (
-                                                    {item.reviews.length.toLocaleString()}
-                                                    ) opiniones
-                                                  </a>
-                                                </div>
-                                              </Box>
-                                            </div>
-                                          }
-                                        >
-                                          <button
-                                            style={{
-                                              display: "flex",
-                                              justifyContent: "center",
-                                              alignItems: "center",
-                                              border: "1px solid #ccc",
-                                              borderRadius: 2,
-                                              width: 20,
-                                              height: 20,
-                                              marginLeft: 5,
-                                              background: "transparent",
-                                              cursor: "pointer",
-                                              flexShrink: 0,
-                                            }}
-                                          >
-                                            <MdArrowDropDown
-                                              size={10}
-                                              color="gray"
-                                            />
-                                          </button>
-                                        </StyledTooltip>
-                                        <a
-                                          style={{
-                                            marginLeft: 5,
-                                            whiteSpace: "nowrap",
-                                          }}
-                                        >
-                                          {item.reviews.length.toLocaleString()}{" "}
-                                          opiniones
-                                        </a>
-                                      </div>
-                                    </div>
+                                    <ProductRatingSummary
+                                      averageRating={promedioRating}
+                                      reviews={reviews}
+                                      productId={item.idProduct}
+                                    />
                                   );
                                 })()}
                               </div>

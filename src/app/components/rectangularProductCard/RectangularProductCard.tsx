@@ -1,13 +1,7 @@
 "use client";
 
 import { Dispatch, SetStateAction, useMemo, useState } from "react";
-import { Box, Rating, Tooltip, styled } from "@mui/material";
-import {
-  MdArrowDropDown,
-  MdAutorenew,
-  MdShoppingCart,
-  MdStar,
-} from "react-icons/md";
+import { MdAutorenew, MdShoppingCart } from "react-icons/md";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
@@ -15,6 +9,7 @@ import useCard from "@/app/components/card/useCard";
 import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 import ProductImageCarousel from "@/app/components/productImageCarousel/ProductImageCarousel";
+import ProductRatingSummary from "@/app/components/productRatingSummary/ProductRatingSummary";
 import {
   FavoriteActionButton,
   ProductActionButtonsRow,
@@ -22,23 +17,6 @@ import {
 } from "@/app/components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
 import styles from "@/app/result-search-category/result-search-category.module.css";
-
-const StyledTooltip = styled(({ className, ...props }: any) => (
-  <Tooltip {...props} arrow classes={{ popper: className }} />
-))(() => ({
-  [`& .MuiTooltip-tooltip`]: {
-    backgroundColor: "#fff",
-    color: "#000",
-    borderRadius: 8,
-    boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
-    padding: 12,
-    minWidth: 300,
-    maxWidth: 400,
-  },
-  [`& .MuiTooltip-arrow`]: {
-    color: "#fff",
-  },
-}));
 
 function resolveProductImages(product: ProductI): string[] {
   if (Array.isArray(product.imageUrl) && product.imageUrl.length > 0) {
@@ -73,8 +51,7 @@ export default function RectangularProductCard({
   const { onRouterLink, formatCurrency, handleToggleFavorites, handleShare } =
     useService();
   const { setDataModal } = useTheContext();
-  const { handleAddProductCart, calcPorcentaje, isAdding, ratingProgress } =
-    useCard();
+  const { handleAddProductCart, isAdding } = useCard();
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const noopSetProducts: Dispatch<SetStateAction<ProductI[]>> = () => undefined;
 
@@ -94,7 +71,6 @@ export default function RectangularProductCard({
     );
   }, [product.reviews]);
 
-  const reviewsCount = product.reviews?.length || 0;
   const isFavorite = Boolean((product as any)?.isFavorite);
 
   const handleBuyNow = () => {
@@ -208,121 +184,11 @@ export default function RectangularProductCard({
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  flexWrap: "wrap",
-                }}
-              >
-                <Rating
-                  name={`rect-rating-${product.idProduct}`}
-                  max={5}
-                  readOnly
-                  value={averageRating}
-                  size="medium"
-                  sx={{ color: "#BB3D4B" }}
-                />
-                <div style={{ display: "flex", alignItems: "center" }}>
-                  <StyledTooltip
-                    title={
-                      <div style={{ width: "100%" }}>
-                        <Box>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                            }}
-                          >
-                            <Rating
-                              value={averageRating}
-                              readOnly
-                              size="medium"
-                              precision={0.5}
-                              sx={{ color: "#BB3D4B" }}
-                            />
-                            <span
-                              style={{
-                                color: "#666",
-                                fontWeight: "bold",
-                                fontSize: 18,
-                                marginLeft: 8,
-                              }}
-                            >
-                              {reviewsCount.toLocaleString()} Opiniones
-                            </span>
-                          </div>
-                          <div style={{ marginTop: 12 }}>
-                            {ratingProgress.map((progressRating) => (
-                              <div
-                                key={progressRating.id}
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  marginBottom: 8,
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    width: 200,
-                                    height: 15,
-                                    borderRadius: 5,
-                                    background: "#E7E7E7",
-                                    position: "relative",
-                                    overflow: "hidden",
-                                  }}
-                                >
-                                  <div
-                                    style={{
-                                      width: `${calcPorcentaje(product, progressRating).percentage}%`,
-                                      height: 15,
-                                      background: "#BB3D4B",
-                                      borderRadius: 5,
-                                    }}
-                                  />
-                                </div>
-                                <span
-                                  style={{
-                                    fontSize: 15,
-                                    color: "#606060",
-                                    fontWeight: "bold",
-                                    margin: "0 8px",
-                                  }}
-                                >
-                                  {progressRating.rating}
-                                </span>
-                                <MdStar color="#ccc" size={20} />
-                              </div>
-                            ))}
-                          </div>
-                        </Box>
-                      </div>
-                    }
-                  >
-                    <button
-                      type="button"
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        border: "1px solid #ccc",
-                        borderRadius: 2,
-                        width: 20,
-                        height: 20,
-                        marginLeft: 5,
-                        background: "transparent",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <MdArrowDropDown size={10} color="gray" />
-                    </button>
-                  </StyledTooltip>
-                  <a style={{ marginLeft: 5, whiteSpace: "nowrap" }}>
-                    {reviewsCount.toLocaleString()} opiniones
-                  </a>
-                </div>
-              </div>
+              <ProductRatingSummary
+                averageRating={averageRating}
+                reviews={product.reviews}
+                productId={product.idProduct}
+              />
             </div>
 
             <div className={styles.detailGrid}>

@@ -73,7 +73,7 @@ const useWriteReview = () => {
                 message: "",
                 rating: 0,
               });
-              onRouterLink(`/review?idProduct=${dataAddReview.idProduct}`);
+              onRouterLink(`/detailsProduct/${dataAddReview.idProduct}#opiniones`);
             },
             onConfirm: () => {
               {

@@ -23,8 +23,9 @@ const useCard = () => {
     product: ProductI,
     progressRating: { rating: number },
   ) => {
-    const totalReviews = product.reviews.length;
-    const ratingCount = product.reviews.filter(
+    const reviews = product?.reviews ?? [];
+    const totalReviews = reviews.length;
+    const ratingCount = reviews.filter(
       (r) => r.rating === progressRating.rating,
     ).length;
     const percentage =
