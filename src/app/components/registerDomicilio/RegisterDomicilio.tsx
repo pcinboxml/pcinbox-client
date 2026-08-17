@@ -43,6 +43,11 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
     useState<boolean>(false);
   const [loadingPostalCode, setLoadingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState("");
+  const [postalCodeInput, setPostalCodeInput] = useState(() => {
+    const raw = dataAddress?.codePostal;
+    if (raw === undefined || raw === null || Number(raw) === 0) return "";
+    return String(raw);
+  });
   const savingRef = useRef(false);
   const postalLookupIdRef = useRef(0);
 
@@ -281,7 +286,11 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
     if (name === "codePostal") {
       const digits = value.replace(/\D/g, "").slice(0, 5);
-      setDataAddress((prev) => ({ ...prev, codePostal: digits as any }));
+      setPostalCodeInput(digits);
+      setDataAddress((prev) => ({
+        ...prev,
+        codePostal: digits === "" ? 0 : Number(digits),
+      }));
 
       if (digits.length < 5) {
         postalLookupIdRef.current += 1;
@@ -358,10 +367,6 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
   }, []);
 
   const formBusy = loadingRegisterAddress || loadingPostalCode;
-  const cpValue =
-    dataAddress?.codePostal === 0 || dataAddress?.codePostal === ""
-      ? ""
-      : String(dataAddress?.codePostal ?? "");
 
   return (
     <form className="flex flex-col flex-1 min-h-0 w-full" aria-busy={formBusy}>
@@ -445,7 +450,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   postalCodeError ? "border-red-400 focus:border-red-500" : ""
                 }`}
                 onChange={handleOnChange}
-                value={cpValue}
+                value={postalCodeInput}
                 placeholder="5 dígitos"
                 aria-invalid={Boolean(postalCodeError) || undefined}
                 aria-describedby={
