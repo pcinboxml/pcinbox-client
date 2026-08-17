@@ -41,7 +41,7 @@ export default function ProductRatingSummary({
 }: ProductRatingSummaryProps) {
   const { onRouterLink } = useService();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const paperRef = useRef<HTMLElement | null>(null);
+  const paperRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pinnedRef = useRef(false);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
