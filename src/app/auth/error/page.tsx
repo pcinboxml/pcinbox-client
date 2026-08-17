@@ -1,4 +1,4 @@
-import ErrorClientComponent from "../api/auth/error/ErrorClientComponent";
+import ErrorClientComponent from "../../api/auth/error/ErrorClientComponent";
 
 export const dynamic = "force-dynamic";
 

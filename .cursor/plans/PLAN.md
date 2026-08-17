@@ -1,12 +1,12 @@
-# Plan: Modal bloqueado durante petición
+# Plan: Fix build auth/error
 
 ## Objetivo
-Con petición en curso: no cerrar modal (X / fuera / Cancelar) y alerta nativa si el usuario refresca o sale.
+Corregir `Module not found` en `src/app/auth/error/page.tsx` para que `npm run build:qa` compile.
 
-## Hecho
-- `ModalComponent`: `isBusy` = preventClose | confirmLoading | confirming → oculta X, ignora backdrop, deshabilita acciones + `beforeunload`
-- Register/Eliminar domicilio: `preventClose` + botones disabled
-- `PhoneNumberForm`: `preventClose` mientras guarda en modal
+## Pasos
+1. Ubicar si existe `ErrorClientComponent` o el path correcto
+2. Corregir import o restaurar el archivo faltante
+3. Verificar que no haya otros imports rotos relacionados
 
 ## Fuera de alcance
-Cambiar copy del diálogo nativo del navegador (no es personalizable).
+Cambios de UX del error de auth.
