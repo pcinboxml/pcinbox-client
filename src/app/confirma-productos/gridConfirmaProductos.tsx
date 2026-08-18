@@ -4,6 +4,7 @@ import { GridColDef } from "@mui/x-data-grid";
 import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import Link from "next/link";
 
@@ -11,6 +12,7 @@ const GridConfirmaProductos = ({
   isSmallScreen,
   formatCurrency,
   loadingRemoveProduct,
+  removingProductKey,
   handleRemoveProduct,
   rowsConfirmProducts,
   setRowsConfirmProducts,
@@ -25,6 +27,7 @@ const GridConfirmaProductos = ({
   isSmallScreen: boolean;
   formatCurrency: any;
   loadingRemoveProduct: boolean;
+  removingProductKey: string | null;
   handleRemoveProduct: (idProduct: string | number, storeId?: number | null) => void;
   rowsConfirmProducts: any[];
   setRowsConfirmProducts: Dispatch<SetStateAction<any[]>>;
@@ -83,9 +86,13 @@ const GridConfirmaProductos = ({
                 }
                 return 999;
               })()}
-              disabled={params.row.isUnavailable || changingSucursal}
+              disabled={
+                params.row.isUnavailable ||
+                changingSucursal ||
+                loadingRemoveProduct
+              }
               onChange={async (newQty) => {
-                if (changingSucursal) return;
+                if (changingSucursal || loadingRemoveProduct) return;
                 try {
                   const resp = await requestPost(
                     {
@@ -266,7 +273,11 @@ const GridConfirmaProductos = ({
                   <select
                     className="form-select border-gray-300"
                     value={selectValue}
-                    disabled={changingSucursal || Boolean(params.row.isUnavailable)}
+                    disabled={
+                      changingSucursal ||
+                      loadingRemoveProduct ||
+                      Boolean(params.row.isUnavailable)
+                    }
                     onChange={(e) =>
                       handleChangeSucursal(Number(e.target.value))
                     }
@@ -373,7 +384,14 @@ const GridConfirmaProductos = ({
       headerName: "",
       flex: 0.3,
       minWidth: 50,
-      renderCell: (params: any) => (
+      renderCell: (params: any) => {
+        const rowKey = checkoutLineUiKey(
+          params.row?.idProduct ?? params.row?.id,
+          params.row?.storeId,
+        );
+        const isRemovingThis = removingProductKey === rowKey;
+
+        return (
         <div
           className="flex justify-center items-center"
           style={{
@@ -390,14 +408,15 @@ const GridConfirmaProductos = ({
             }}
             className="p-1 flex justify-center items-center"
           >
-            {loadingRemoveProduct ? (
+            {isRemovingThis ? (
               <MdAutorenew size={20} className="the-spinner" />
             ) : (
               <MdDelete size={25} color="red" />
             )}
           </button>
         </div>
-      ),
+        );
+      },
     },
   ];
 

@@ -16,17 +16,29 @@ import { checkoutLineStockSignature } from "../utils/catalogLiveSync.utils";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
 import { bypassBeforeUnloadOnce } from "../hooks/useBeforeUnloadGuard";
-import { resolveCheckoutMode } from "../utils/checkoutStorage";
+import {
+  checkoutLineUiKey,
+  isBuyNowCheckoutLine,
+  normalizeStoreId,
+  productIdsMatch,
+  resolveCheckoutMode,
+} from "../utils/checkoutStorage";
 import ProductI from "../interfaces/products/product.interface";
 
 const useResumen = () => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
   const creatingOrderRef = useRef(false);
-  const { setDataModal, dataCart, buyNowProduct } = useTheContext();
+  const { setDataModal, dataCart, buyNowProduct, hasToken, setDataCart } =
+    useTheContext();
   const [selectedFactura, setSelectedFactura] = useState<boolean>(false);
   const [billingData, setBillingData] = useState(null);
   const [changingSucursal, setChangingSucursal] = useState(false);
   const changingSucursalRef = useRef(false);
+  const [loadingRemoveProduct, setLoadingRemoveProduct] = useState(false);
+  const [removingProductKey, setRemovingProductKey] = useState<string | null>(
+    null,
+  );
+  const removingProductRef = useRef(false);
 
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", {
     noSsr: true,
@@ -35,11 +47,12 @@ const useResumen = () => {
     noSsr: true,
   });
 
-  const { requestGet, requestPost, totalPrice, productsToShow } = useService();
+  const { requestGet, requestPost, totalPrice, productsToShow, onRouterLink } =
+    useService();
   const { fetchSummary, summary, buildPaymentPayload, loadingSummary } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
-  const { checkoutMode } = useStorage();
-  const { updateBuyNowStore } = useCheckoutSession();
+  const { checkoutMode, handleWriteStorageDataCart } = useStorage();
+  const { updateBuyNowStore, abandonBuyNow } = useCheckoutSession();
   const { refreshCartFromServer } = useCartSync();
   const {
     refresh: refreshDeliveryState,
@@ -64,7 +77,7 @@ const useResumen = () => {
   const handleChangeSucursal = useCallback(
     async (row: any, newStoreId: number) => {
       if (Number(newStoreId) === Number(row.storeId)) return;
-      if (creatingOrderRef.current) return;
+      if (creatingOrderRef.current || removingProductRef.current) return;
       if (!beginChangingSucursal()) return;
 
       try {
@@ -138,11 +151,126 @@ const useResumen = () => {
     ],
   );
 
+  const handleRemoveProduct = useCallback(
+    async (idProduct: string | number, storeId?: number | null) => {
+      if (
+        removingProductRef.current ||
+        loadingRemoveProduct ||
+        changingSucursalRef.current ||
+        creatingOrderRef.current
+      ) {
+        return;
+      }
+
+      removingProductRef.current = true;
+      setRemovingProductKey(checkoutLineUiKey(idProduct, storeId));
+      setLoadingRemoveProduct(true);
+
+      const checkoutModeNow = resolveCheckoutMode(
+        checkoutMode,
+        buyNowProduct,
+        dataCart,
+      );
+      const isBuyNowLine = isBuyNowCheckoutLine(
+        idProduct,
+        checkoutModeNow,
+        buyNowProduct,
+      );
+
+      try {
+        if (isBuyNowLine) {
+          const { restoredCart } = abandonBuyNow();
+          if (!restoredCart) {
+            onRouterLink("/principal");
+            return;
+          }
+          await refreshDeliveryState();
+          await fetchSummary();
+          return;
+        }
+
+        const cartLine = (dataCart ?? []).find(
+          (item) =>
+            productIdsMatch(item.idProduct, idProduct) &&
+            (storeId == null ||
+              normalizeStoreId(item.storeId) === normalizeStoreId(storeId)),
+        );
+        const resolvedStoreId = normalizeStoreId(storeId ?? cartLine?.storeId);
+
+        const matchesLine = (item: ProductI) =>
+          productIdsMatch(item.idProduct, idProduct) &&
+          normalizeStoreId(item.storeId) === resolvedStoreId;
+
+        if (!hasToken) {
+          const remaining = (dataCart ?? []).filter((item) => !matchesLine(item));
+          setDataCart(remaining);
+          handleWriteStorageDataCart(remaining);
+          if (remaining.length === 0) {
+            onRouterLink("/principal");
+            return;
+          }
+          await refreshDeliveryState();
+          await fetchSummary(remaining);
+          return;
+        }
+
+        const resp = await requestPost(
+          { idProduct, storeId: resolvedStoreId },
+          "/cart/removeProduct",
+        );
+
+        if (resp?.status !== 200) return;
+
+        const remaining = await refreshCartFromServer({ force: true });
+        if (remaining.length === 0) {
+          onRouterLink("/principal");
+          return;
+        }
+
+        await refreshDeliveryState();
+        await fetchSummary(remaining);
+      } catch {
+        setDataModal({
+          isOpen: true,
+          type: "error",
+          title: "Error",
+          message: "Error al eliminar el producto",
+          showActions: true,
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
+      } finally {
+        removingProductRef.current = false;
+        setRemovingProductKey(null);
+        setLoadingRemoveProduct(false);
+      }
+    },
+    [
+      abandonBuyNow,
+      buyNowProduct,
+      checkoutMode,
+      dataCart,
+      fetchSummary,
+      handleWriteStorageDataCart,
+      hasToken,
+      loadingRemoveProduct,
+      onRouterLink,
+      refreshCartFromServer,
+      refreshDeliveryState,
+      requestPost,
+      setDataCart,
+      setDataModal,
+    ],
+  );
+
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
     productSubtotal: Number(summary?.subtotal) || totalPrice,
     changingSucursal,
+    loadingRemoveProduct,
+    removingProductKey,
     onChangeSucursal: handleChangeSucursal,
+    onRemoveProduct: handleRemoveProduct,
   });
 
   const productsKey = useMemo(
@@ -404,8 +532,11 @@ const useResumen = () => {
     isMobileCheckout,
     handleCreateOrder,
     handleChangeSucursal,
+    handleRemoveProduct,
     handleSelectedFactura,
     loadingSummary,
+    loadingRemoveProduct,
+    removingProductKey,
   };
 };
 

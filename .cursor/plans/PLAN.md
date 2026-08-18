@@ -1,14 +1,12 @@
-# Plan: Ocultar acciones del encabezado en tablas
+# Plan: Spinner de eliminar solo en esa línea
 
 ## Objetivo
-En todas las tablas (DataGrid), no mostrar al hover la flecha de orden ni el menú de tres puntos.
+Al eliminar un producto en `/confirma-productos` y `/resumen`, el spinner va solo en ese botón. Los demás se deshabilitan hasta que termine la petición (éxito o error).
 
 ## Archivos
-- `src/app/components/table/Table.tsx` (único DataGrid compartido)
-
-## Pasos
-1. Desactivar menú y sort del DataGrid.
-2. Ocultar iconos del header por CSS por si el hover aún los pinta.
+- `utils/checkoutStorage.ts` — key de línea
+- `confirma-productos/useConfirmaProductos.tsx`, `gridConfirmaProductos.tsx`, `ConfirmaProductCards.tsx`
+- `resumen/useResumen.tsx`, `gridResumen.tsx`, `ResumenProductCards.tsx`
 
 ## Fuera de alcance
-Cambiar paginación, columnas o datos de las tablas.
+Cambiar qty, sucursal overlay o el API de remove.

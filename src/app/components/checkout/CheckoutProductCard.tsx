@@ -51,7 +51,9 @@ type ReadonlyProps = SharedProps & {
 type BranchProps = SharedProps & {
   mode: "branch";
   controlsDisabled?: boolean;
+  loadingRemove?: boolean;
   onBranchChange: (newStoreId: number) => void | Promise<void>;
+  onRemove: () => void;
 };
 
 export type CheckoutProductCardProps =
@@ -271,7 +273,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
         </div>
       </div>
 
-      {mode === "editable" ? (
+      {mode === "editable" || mode === "branch" ? (
         <div className={styles.footerActions}>
           <button
             type="button"

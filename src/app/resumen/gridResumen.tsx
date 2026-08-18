@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { MdAutorenew, MdDelete } from "react-icons/md";
 import useService from "../services/useService";
 import { getBranchDisplayName } from "@/app/utils/branchDisplay";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 
 function filterValidBranches(branches: any[] | null | undefined) {
   if (!Array.isArray(branches)) return [];
@@ -23,12 +25,18 @@ const GridResumen = ({
   isSmallScreen,
   productSubtotal,
   changingSucursal,
+  loadingRemoveProduct,
+  removingProductKey,
   onChangeSucursal,
+  onRemoveProduct,
 }: {
   isSmallScreen: boolean;
   productSubtotal?: number;
   changingSucursal: boolean;
+  loadingRemoveProduct: boolean;
+  removingProductKey: string | null;
   onChangeSucursal: (row: any, newStoreId: number) => void | Promise<void>;
+  onRemoveProduct: (idProduct: string | number, storeId?: number | null) => void;
 }) => {
   const { formatCurrency } = useService();
   const { productsToShow } = useService();
@@ -47,8 +55,8 @@ const GridResumen = ({
         sucursal: itemCart.product_stock,
         storeId: Number(itemCart?.storeId),
         stock: itemCart.stock,
-        // 'price' ahora es el precio total por línea de producto (precio unitario * cantidad)
-        price: Number(itemCart.lineTotal ?? itemCart.price),
+        unitPrice: Number(itemCart.price),
+        price: Number(itemCart.price) * Number(itemCart.quantity),
       }))
     : [];
 
@@ -128,7 +136,7 @@ const GridResumen = ({
             <select
               className="form-select border-gray-300"
               value={selectValue}
-              disabled={changingSucursal}
+              disabled={changingSucursal || loadingRemoveProduct}
               onChange={(e) => {
                 void onChangeSucursal(params.row, Number(e.target.value));
               }}
@@ -159,6 +167,50 @@ const GridResumen = ({
           </span>
         </div>
       ),
+    },
+    {
+      field: "action",
+      headerName: "",
+      flex: 0.3,
+      minWidth: 50,
+      sortable: false,
+      filterable: false,
+      disableColumnMenu: true,
+      renderCell: (params: any) => {
+        const rowKey = checkoutLineUiKey(
+          params.row?.idProduct ?? params.row?.id,
+          params.row?.storeId,
+        );
+        const isRemovingThis = removingProductKey === rowKey;
+
+        return (
+        <div
+          className="flex justify-center items-center"
+          style={{
+            height: "100%",
+          }}
+        >
+          <button
+            type="button"
+            disabled={loadingRemoveProduct || changingSucursal}
+            onClick={() => {
+              onRemoveProduct(
+                params.row?.idProduct ?? params.row?.id,
+                params.row?.storeId,
+              );
+            }}
+            className="p-1 flex justify-center items-center"
+            aria-label="Eliminar producto"
+          >
+            {isRemovingThis ? (
+              <MdAutorenew size={20} className="the-spinner" />
+            ) : (
+              <MdDelete size={25} color="red" />
+            )}
+          </button>
+        </div>
+        );
+      },
     },
   ];
 

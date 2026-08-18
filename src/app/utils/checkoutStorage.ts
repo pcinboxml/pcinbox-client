@@ -97,6 +97,13 @@ export function snapshotLineKey(line: CartLineRef): string {
   return `${line.idProduct}-${line.storeId ?? "null"}`;
 }
 
+export function checkoutLineUiKey(
+  idProduct: string | number | null | undefined,
+  storeId?: unknown,
+): string {
+  return `${String(idProduct ?? "")}:${normalizeStoreId(storeId) ?? "null"}`;
+}
+
 export function toBuyNowSession(product: ProductI, quantity: number): BuyNowSession {
   return {
     idProduct: String(product.idProduct),

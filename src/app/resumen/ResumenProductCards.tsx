@@ -3,13 +3,17 @@
 import CheckoutProductCard, {
   CheckoutProductCardsList,
 } from "@/app/components/checkout/CheckoutProductCard";
+import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 
 type ResumenProductCardsProps = {
   rows: any[];
   productsToShow?: any[];
   formatCurrency: (value: number) => string;
   changingSucursal: boolean;
+  loadingRemoveProduct: boolean;
+  removingProductKey: string | null;
   onChangeSucursal: (row: any, newStoreId: number) => void | Promise<void>;
+  onRemoveProduct: (idProduct: string | number, storeId?: number | null) => void;
 };
 
 function resolveProductImage(productsToShow: any[] | undefined, id: any) {
@@ -28,20 +32,28 @@ export default function ResumenProductCards({
   productsToShow,
   formatCurrency,
   changingSucursal,
+  loadingRemoveProduct,
+  removingProductKey,
   onChangeSucursal,
+  onRemoveProduct,
 }: ResumenProductCardsProps) {
   return (
     <CheckoutProductCardsList>
       {rows.map((row) => {
         const idProduct = row.idProduct ?? row.id;
+        const key = checkoutLineUiKey(idProduct, row.storeId);
         return (
           <CheckoutProductCard
-            key={`${idProduct}-${row.storeId ?? "na"}`}
+            key={key}
             mode="branch"
             formatCurrency={formatCurrency}
-            controlsDisabled={changingSucursal}
+            controlsDisabled={changingSucursal || loadingRemoveProduct}
+            loadingRemove={removingProductKey === key}
             onBranchChange={(newStoreId) => {
               void onChangeSucursal(row, newStoreId);
+            }}
+            onRemove={() => {
+              onRemoveProduct(idProduct, row.storeId);
             }}
             item={{
               id: idProduct,

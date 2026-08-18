@@ -90,16 +90,25 @@ const Resumen = () => {
 
     handleChangeSucursal,
 
+    handleRemoveProduct,
+
     handleSelectedFactura,
 
     loadingSummary,
 
     changingSucursal,
 
+    loadingRemoveProduct,
+
+    removingProductKey,
+
   } = useResumen();
 
   useBeforeUnloadGuard(
-    loadingCreateOrder || validatingPhone || changingSucursal,
+    loadingCreateOrder ||
+      validatingPhone ||
+      changingSucursal ||
+      loadingRemoveProduct,
   );
 
   const techSmartGabineteNotice = useMemo(
@@ -275,7 +284,10 @@ const Resumen = () => {
                   productsToShow={productsToShow}
                   formatCurrency={formatCurrency}
                   changingSucursal={changingSucursal}
+                  loadingRemoveProduct={loadingRemoveProduct}
+                  removingProductKey={removingProductKey}
                   onChangeSucursal={handleChangeSucursal}
+                  onRemoveProduct={handleRemoveProduct}
                 />
               ) : (
                 <Table rowsDataGrid={rows} columnsDataGrid={columns} />

@@ -5,12 +5,14 @@ import CheckoutProductCard, {
   CheckoutProductCardsList,
 } from "@/app/components/checkout/CheckoutProductCard";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 
 type ConfirmaProductCardsProps = {
   rows: any[];
   productsToShow?: any[];
   formatCurrency: (value: number) => string;
   loadingRemoveProduct: boolean;
+  removingProductKey: string | null;
   handleRemoveProduct: (
     idProduct: string | number,
     storeId?: number | null,
@@ -41,7 +43,7 @@ function productIdOf(row: { id?: any; idProduct?: any }) {
 }
 
 function lineKey(row: { id?: any; idProduct?: any; storeId?: any }) {
-  return `${String(productIdOf(row))}:${String(row.storeId ?? "null")}`;
+  return checkoutLineUiKey(productIdOf(row), row.storeId);
 }
 
 function withStoreId(row: any, storeId: number, quantity: number) {
@@ -60,6 +62,7 @@ export default function ConfirmaProductCards({
   productsToShow,
   formatCurrency,
   loadingRemoveProduct,
+  removingProductKey,
   handleRemoveProduct,
   setRowsConfirmProducts,
   isBuyNowFlow,
@@ -86,7 +89,7 @@ export default function ConfirmaProductCards({
   };
 
   const handleQuantityChange = async (row: any, newQty: number) => {
-    if (changingSucursal) return;
+    if (changingSucursal || loadingRemoveProduct) return;
     const key = lineKey(row);
     if (!lockLine(key)) return;
     try {
@@ -115,6 +118,7 @@ export default function ConfirmaProductCards({
 
   const handleBranchChange = async (row: any, newStoreId: number) => {
     if (Number(newStoreId) === Number(row.storeId)) return;
+    if (changingSucursal || loadingRemoveProduct) return;
     const key = lineKey(row);
     if (!lockLine(key)) return;
     try {
@@ -206,8 +210,10 @@ export default function ConfirmaProductCards({
             key={key}
             mode="editable"
             formatCurrency={formatCurrency}
-            loadingRemove={loadingRemoveProduct || lineBusy || changingSucursal}
-            controlsDisabled={changingSucursal || lineBusy}
+            loadingRemove={removingProductKey === key}
+            controlsDisabled={
+              changingSucursal || lineBusy || loadingRemoveProduct
+            }
             item={{
               id: idProduct,
               products: row.products,

@@ -59,6 +59,7 @@ const ConfirmaProducts = () => {
     loadingClearCar,
     loadingCotizacion,
     loadingRemoveProduct,
+    removingProductKey,
     changingSucursal,
     beginChangingSucursal,
     endChangingSucursal,
@@ -266,6 +267,7 @@ const ConfirmaProducts = () => {
                   productsToShow={productsToShow}
                   formatCurrency={formatCurrency}
                   loadingRemoveProduct={loadingRemoveProduct}
+                  removingProductKey={removingProductKey}
                   handleRemoveProduct={handleRemoveProduct}
                   setRowsConfirmProducts={setRowsConfirmProducts}
                   isBuyNowFlow={isBuyNowFlow}

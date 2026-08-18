@@ -15,6 +15,7 @@ import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCartSync from "../hooks/useCartSync";
 import { Eye, EyeOff } from "lucide-react";
 import {
+  checkoutLineUiKey,
   clearCheckoutLocalStorage,
   isBuyNowCheckoutLine,
   normalizeStoreId,
@@ -238,6 +239,9 @@ const useConfirmaProductos = () => {
 
   const [loadingClearCar, setLoadingClearCar] = useState(false);
   const [loadingRemoveProduct, setLoadingRemoveProduct] = useState(false);
+  const [removingProductKey, setRemovingProductKey] = useState<string | null>(
+    null,
+  );
   const [changingSucursal, setChangingSucursal] = useState(false);
   const [isGeneratingQuote, setIsGeneratingQuote] = useState(false);
   const [isAwaitingAssemblyPassword, setIsAwaitingAssemblyPassword] =
@@ -414,6 +418,8 @@ const useConfirmaProductos = () => {
     }
 
     removingProductRef.current = true;
+    setRemovingProductKey(checkoutLineUiKey(idProduct, storeId));
+    setLoadingRemoveProduct(true);
 
     const isBuyNowLine = isBuyNowCheckoutLine(
       idProduct,
@@ -422,7 +428,6 @@ const useConfirmaProductos = () => {
     );
 
     if (isBuyNowLine) {
-      setLoadingRemoveProduct(true);
       try {
         const { restoredCart } = abandonBuyNow();
         if (!restoredCart) {
@@ -430,6 +435,7 @@ const useConfirmaProductos = () => {
         }
       } finally {
         removingProductRef.current = false;
+        setRemovingProductKey(null);
         setLoadingRemoveProduct(false);
       }
       return;
@@ -448,8 +454,6 @@ const useConfirmaProductos = () => {
       normalizeStoreId(item.storeId) === resolvedStoreId;
 
     try {
-      setLoadingRemoveProduct(true);
-
       if (!hasToken) {
         const remaining = (dataCart ?? []).filter((item) => !matchesLine(item));
         setDataCart(remaining);
@@ -487,6 +491,7 @@ const useConfirmaProductos = () => {
       });
     } finally {
       removingProductRef.current = false;
+      setRemovingProductKey(null);
       setLoadingRemoveProduct(false);
     }
   };
@@ -936,6 +941,7 @@ const useConfirmaProductos = () => {
     isSmallScreen,
     formatCurrency,
     loadingRemoveProduct,
+    removingProductKey,
     handleRemoveProduct,
     rowsConfirmProducts,
     setRowsConfirmProducts,
@@ -954,6 +960,7 @@ const useConfirmaProductos = () => {
     columns,
     loadingClearCar,
     loadingRemoveProduct,
+    removingProductKey,
     changingSucursal,
     beginChangingSucursal,
     endChangingSucursal,
