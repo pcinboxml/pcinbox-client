@@ -250,7 +250,7 @@ export default function PhoneNumberForm({
 
   return (
     <form
-      className={`${styles.form} ${isEmbedded ? styles.embedded : styles.inModal}`}
+      className={`${styles.form} ${isEmbedded ? styles.embedded : `${styles.inModal} app-modal-split`}`}
       onSubmit={handleSubmit}
     >
       <div className={isEmbedded ? undefined : styles.scrollBody}>
@@ -311,7 +311,7 @@ export default function PhoneNumberForm({
       ) : null}
       </div>
 
-      <div className={`${styles.actions} ${isEmbedded ? "" : styles.actionsSticky}`}>
+      <div className={`${styles.actions} ${isEmbedded ? "" : "app-modal-actions"}`}>
         {isEmbedded && hasPhone && editing ? (
           <button
             type="button"

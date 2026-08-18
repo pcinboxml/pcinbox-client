@@ -22,10 +22,10 @@ const FormFactura = () => {
 
   return (
     <form
-      className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden"
+      className="app-modal-split"
       onSubmit={onSubmit2}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-5 py-4">
+      <div className="app-modal-scroll px-5 py-4">
         <span className="text-[#BB3D4B] text-xl font-bold">
           Datos de Facturación
         </span>
@@ -203,7 +203,7 @@ const FormFactura = () => {
         </div>
       </div>
 
-      <div className="shrink-0 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
+      <div className="app-modal-actions">
         <button
           type="submit"
           className="w-full min-h-[42px] p-2 bg-[#BB3D4B] text-white font-bold disabled:opacity-60 disabled:cursor-not-allowed"

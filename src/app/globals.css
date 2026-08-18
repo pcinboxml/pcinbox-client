@@ -434,6 +434,90 @@ section {
 }
 .animate-modal-scale { animation: modalFadeInScale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards; }
 
+/* Modal: altura del viewport visible (svh) para que el footer no quede detrás de la barra del browser. */
+.app-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: max(1rem, env(safe-area-inset-top, 0px))
+    max(1rem, env(safe-area-inset-right, 0px))
+    max(1rem, env(safe-area-inset-bottom, 0px))
+    max(1rem, env(safe-area-inset-left, 0px));
+}
+
+.app-modal-panel {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  flex: 0 1 auto;
+  max-height: 100%;
+}
+
+/* Móvil/tablet: usa el alto visible; el cuerpo scrollea si no cabe. */
+.app-modal-panel--fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+}
+
+/* Desktop: el panel crece con el contenido; no scrollea salvo que no entre en la ventana. */
+@media (min-width: 1024px) {
+  .app-modal-panel--fill {
+    flex: 0 1 auto;
+    max-height: 100%;
+  }
+}
+
+.app-modal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 0.5rem;
+}
+
+.app-modal-split {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.app-modal-actions {
+  flex-shrink: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+}
+
 @keyframes slideDownMenu {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }

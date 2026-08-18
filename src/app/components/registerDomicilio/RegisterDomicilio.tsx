@@ -369,12 +369,12 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
   const formBusy = loadingRegisterAddress || loadingPostalCode;
 
   return (
-    <form className="flex flex-col flex-1 min-h-0 w-full" aria-busy={formBusy}>
-      <fieldset
-        disabled={loadingRegisterAddress}
-        className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden border-0 p-0 m-0"
-      >
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+    <form className="app-modal-split" aria-busy={formBusy}>
+      <div className="app-modal-scroll px-5 py-4">
+        <fieldset
+          disabled={loadingRegisterAddress}
+          className="min-w-0 border-0 p-0 m-0"
+        >
           <div className="mb-3">
             <label
               htmlFor="street"
@@ -654,9 +654,10 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               </div>
             </div>
           </div>
-        </div>
+        </fieldset>
+      </div>
 
-        <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
+        <div className="app-modal-actions grid grid-cols-2 gap-3">
           <button
             type="button"
             className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
@@ -686,7 +687,6 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             </LoadingButtonContent>
           </button>
         </div>
-      </fieldset>
     </form>
   );
 };

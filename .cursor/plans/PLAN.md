@@ -1,18 +1,15 @@
-# Plan: Layout estable en todos los modales
+# Plan: Scroll de modales por dispositivo
 
 ## Objetivo
-Que ningún modal recorte footer ni tenga overlay scrolleable: caben en viewport; scrollea el cuerpo; acciones fijas abajo.
+Móvil/tablet: scroll vertical en el cuerpo solo si no cabe. Desktop: el panel crece con el contenido y no scrollea salvo que ni así entre en la ventana.
 
-## Archivos a tocar
-- `src/app/components/modal/ModalComponent.tsx` (shell para message y children)
-- Formularios/listas anidados: `FormFactura`, `PhoneNumberForm`, `BranchSelector`, `RemoveAccountComponent`, ubicación sucursal
-- Wrappers extra (`border`, `branchSelectorWrapper`) que rompen el flex
-- Cropper de perfil (overlay propio)
+## Causa
+`max-height: min(720px, 100%)` recorta formularios en escritorio y obliga a scroll aunque haya espacio.
 
 ## Pasos
-1. Shell: cuerpo anidado si hay JSX y `showActions: false`; si hay acciones del modal, el cuerpo scrollea y el footer no se recorta
-2. Cada cuerpo con botones propios: flex + overflow interno + footer `shrink-0`
-3. Quitar wrappers que impiden que el contenido tome altura
+1. En `< 1024px` mantener fill + scroll si hace falta
+2. En `≥ 1024px` quitar el tope de 720px; `max-height: 100%` del overlay
+3. `overflow-y: auto` se queda como red de seguridad
 
 ## Fuera de alcance
 Cambiar copy o lógica de negocio.

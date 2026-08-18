@@ -29,7 +29,6 @@ const ModalComponent = ({
   confirmLoading = false,
   compact = false,
   preventClose = false,
-  source,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -131,14 +130,13 @@ const ModalComponent = ({
     Boolean(title) && (isFormModal || hasNestedContent) && !useOuterFrameClose;
   const canDismiss = !isBusy;
   /** JSX en message o children, con sus propios botones: el shell no scrollea el footer. */
-  const isNestedBody =
-    hasNestedContent && !showActions && source !== "session-expired";
+  const isNestedBody = hasNestedContent && !showActions;
 
   const panelWidth =
     isNestedBody || isFormModal ? "max-w-[560px]" : "max-w-[440px]";
 
   const nestedSlotClassName = isNestedBody
-    ? "flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden"
+    ? "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
     : "w-full min-w-0";
 
   const closeButtonClassName = useOuterFrameClose
@@ -147,7 +145,7 @@ const ModalComponent = ({
 
   const modalNode = (
     <div
-      className="fixed inset-0 z-[11000] flex items-center justify-center p-4 overflow-hidden"
+      className="app-modal-overlay"
       role="presentation"
       aria-busy={isBusy || undefined}
     >
@@ -170,14 +168,15 @@ const ModalComponent = ({
 
       <div
         ref={boxRef}
-        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(calc(100dvh-2rem),720px)] min-h-0 overflow-hidden animate-modal-scale`}
+        className={`app-modal-panel animate-modal-scale ${panelWidth} ${
+          isNestedBody ? "app-modal-panel--fill" : ""
+        }`}
         style={{
           background: "#E6E6E6",
           borderRadius: "12px",
           padding: useOuterFrameClose ? "36px 14px 10px" : "10px 14px",
           border: "1px solid #d4d4d4",
           boxShadow: "0 24px 48px rgba(15, 23, 42, 0.18)",
-          // Evita quedar invisible si la animación no llega a aplicarse (tests / reduced-motion).
           opacity: 1,
         }}
         role="dialog"
@@ -196,7 +195,7 @@ const ModalComponent = ({
           </button>
         ) : null}
 
-        <div className="relative flex flex-col flex-1 min-h-0 bg-white rounded-lg overflow-hidden min-w-0">
+        <div className="app-modal-card">
         {useToolbarHeader ? (
           <div className="flex items-center justify-between gap-3 border-b border-gray-200 shrink-0"
             style={{ padding: "1rem 1.25rem" }}
@@ -260,8 +259,8 @@ const ModalComponent = ({
         <div
           className={`flex-1 min-h-0 min-w-0 ${
             isNestedBody
-              ? "flex flex-col overflow-hidden"
-              : "overflow-y-auto overflow-x-hidden"
+              ? "flex h-full min-h-0 flex-col overflow-hidden"
+              : "app-modal-scroll"
           }`}
           style={
             isNestedBody
@@ -282,7 +281,7 @@ const ModalComponent = ({
         </div>
 
         {showActions && (
-          <div className="shrink-0 flex flex-nowrap justify-center gap-2 sm:gap-3 px-4 sm:px-5 py-4 border-t border-gray-200">
+          <div className="app-modal-actions flex flex-nowrap justify-center gap-2 sm:gap-3">
             {Boolean(cancelLabel) && (
               <button
                 type="button"
@@ -313,87 +312,68 @@ const ModalComponent = ({
       {/* Modal de confirmación de cierre secundario — no abrir/usar si hay petición */}
       {showConfirmClose && canDismiss && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: 12000,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-            backgroundColor: "rgba(0, 0, 0, 0.6)",
-          }}
+          className="app-modal-overlay"
+          style={{ zIndex: 12000, backgroundColor: "rgba(0, 0, 0, 0.6)" }}
           role="presentation"
         >
           <div
+            className="app-modal-panel max-w-[360px]"
+            onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: "#ffffff",
               borderRadius: "16px",
               padding: "24px",
               boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
-              width: "100%",
-              maxWidth: "360px",
             }}
-            onClick={(e) => e.stopPropagation()}
           >
-            <MdWarningAmber size={48} color="#eab308" style={{ marginBottom: "16px" }} />
-            <h3 style={{ fontSize: "20px", fontWeight: "bold", color: "#1f2937", margin: "0 0 8px 0", fontFamily: "inherit" }}>
-              ¿Descartar cambios?
-            </h3>
-            <p style={{ color: "#4b5563", margin: "0 0 24px 0", fontSize: "14px", lineHeight: "1.5", fontFamily: "inherit" }}>
-              Tienes datos sin guardar. ¿Estás seguro de que deseas cerrar y perder la información?
-            </p>
-            <div style={{ display: "flex", gap: "12px", width: "100%", flexDirection: "row" }}>
-              <button
-                type="button"
-                onClick={() => setShowConfirmClose(false)}
-                style={{
-                  flex: 1,
-                  backgroundColor: "#f3f4f6",
-                  color: "#374151",
-                  fontWeight: "600",
-                  padding: "10px 16px",
-                  borderRadius: "8px",
-                  border: "none",
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  fontSize: "14px",
-                  transition: "background-color 0.2s"
-                }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#e5e7eb"}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
-              >
-                No, volver
-              </button>
-              <button
-                type="button"
-                onClick={forceClose}
-                style={{
-                  flex: 1,
-                  backgroundColor: "#dc2626",
-                  color: "#ffffff",
-                  fontWeight: "600",
-                  padding: "10px 16px",
-                  borderRadius: "8px",
-                  border: "none",
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  fontSize: "14px",
-                  transition: "background-color 0.2s",
-                  boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
-                }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#b91c1c"}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#dc2626"}
-              >
-                Sí, cerrar
-              </button>
+            <div className="app-modal-split text-center">
+              <div className="app-modal-scroll">
+                <MdWarningAmber size={48} color="#eab308" style={{ margin: "0 auto 16px" }} />
+                <h3 style={{ fontSize: "20px", fontWeight: "bold", color: "#1f2937", margin: "0 0 8px 0", fontFamily: "inherit" }}>
+                  ¿Descartar cambios?
+                </h3>
+                <p style={{ color: "#4b5563", margin: "0 0 8px 0", fontSize: "14px", lineHeight: "1.5", fontFamily: "inherit" }}>
+                  Tienes datos sin guardar. ¿Estás seguro de que deseas cerrar y perder la información?
+                </p>
+              </div>
+              <div className="app-modal-actions" style={{ display: "flex", gap: "12px", padding: "16px 0 0", borderTop: "none" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmClose(false)}
+                  style={{
+                    flex: 1,
+                    backgroundColor: "#f3f4f6",
+                    color: "#374151",
+                    fontWeight: "600",
+                    padding: "10px 16px",
+                    borderRadius: "8px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    fontSize: "14px",
+                  }}
+                >
+                  No, volver
+                </button>
+                <button
+                  type="button"
+                  onClick={forceClose}
+                  style={{
+                    flex: 1,
+                    backgroundColor: "#dc2626",
+                    color: "#ffffff",
+                    fontWeight: "600",
+                    padding: "10px 16px",
+                    borderRadius: "8px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    fontSize: "14px",
+                  }}
+                >
+                  Sí, cerrar
+                </button>
+              </div>
             </div>
           </div>
         </div>

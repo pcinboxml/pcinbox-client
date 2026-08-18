@@ -153,7 +153,7 @@ const BranchSelector = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden">
+    <div className="app-modal-split">
       {branches && branches.length > 0 ? (
         <>
           <div className="shrink-0 px-4 pt-3">
@@ -165,7 +165,7 @@ const BranchSelector = ({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 mt-2 px-3 pb-4 overflow-y-auto overflow-x-hidden">
+          <div className="app-modal-scroll mt-2 px-3 pb-4">
             {/* ── Desktop / Tablet landscape: tabla normal ── */}
             <table
               className="branch-table w-full max-w-full border-collapse hidden sm:table"

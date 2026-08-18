@@ -651,6 +651,11 @@
   transform: translate(-50%, -50%);
   width: 96%;
   max-width: 1100px;
+  max-height: calc(100svh - 2rem);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   background: var(--dp-surface);
   border: 1px solid var(--dp-border);
   border-radius: var(--dp-radius-lg);
@@ -689,6 +694,8 @@
   grid-template-columns: 1fr 160px;
   gap: 16px;
   align-items: start;
+  min-height: 0;
+  overflow: auto;
 }
 
 /* Columna izquierda: imagen sobre panel de zoom */

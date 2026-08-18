@@ -11,8 +11,7 @@ import {
 import { requestAppScrollTop } from "../utils/scrollUtils";
 import { HistoryComprasI } from "../interfaces/compras/historyCompras.interface";
 import CancelledCompra from "../components/cancelledCompra/CancelledCompra";
-import { Clock } from "lucide-react";
-import { MdLocationOn } from "react-icons/md";
+import StoreLocationModalContent from "../components/modal/StoreLocationModalContent";
 import {
   formatPaymentMethodLabel,
   getCancelRefundMessage,
@@ -311,210 +310,14 @@ const useHistorialDeCompras = () => {
     });
   };
 
-  const showUbicationStore = (storeId: string): void => {
-    const horarios: { horarios: { dia: string; hora: string }[]; storeId: string }[] =
-      [
-        {
-          storeId: "PCinBOX-SFD",
-          horarios: [
-            { dia: "Lunes a Viernes", hora: "9:00am a 6:30pm" },
-            { dia: "Sábado", hora: "9:00am a 2:30pm" },
-            { dia: "Domingo", hora: "Cerrado" },
-          ],
-        },
-        {
-          storeId: "PCinBOX-AG2D",
-          horarios: [
-            { dia: "Lunes a Viernes", hora: "9:00am a 7:00pm" },
-            { dia: "Sábado", hora: "9:00am a 3:00pm" },
-            { dia: "Domingo", hora: "Cerrado" },
-          ],
-        },
-        {
-          storeId: "PCinBOX-León",
-          horarios: [
-            { dia: "Lunes a Viernes", hora: "10:30am a 7:00pm" },
-            { dia: "Sábado", hora: "10:30am a 3:00pm" },
-            { dia: "Domingo", hora: "Cerrado" },
-          ],
-        },
-        {
-          storeId: "PCinBOX-AGD",
-          horarios: [
-            { dia: "Lunes a Viernes", hora: "9:00am a 6:30pm" },
-            { dia: "Sábado", hora: "9:00am a 2:30pm" },
-            { dia: "Domingo", hora: "Cerrado" },
-          ],
-        },
-      ];
 
+  const showUbicationStore = (storeId: string): void => {
     setDataModal({
       isOpen: true,
       type: "info",
       title: "Ubicación de sucursal",
       showActions: false,
-      message: (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            flex: 1,
-            minHeight: 0,
-            overflowY: "auto",
-            overflowX: "hidden",
-            gap: "1.15rem",
-            padding: "1rem 1.25rem 1.15rem",
-            boxSizing: "border-box",
-            width: "100%",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                color: "#64748b",
-                textTransform: "uppercase",
-                letterSpacing: "0.04em",
-              }}
-            >
-              Ubicación
-            </p>
-            <p
-              style={{
-                margin: 0,
-                color: "#334155",
-                fontWeight: 500,
-                lineHeight: 1.55,
-                fontSize: "0.9rem",
-              }}
-            >
-              {(() => {
-                switch (storeId) {
-                  case "PCinBOX-SFD":
-                    return "Carretera Panamericana #708 Condominio Santa Fe Tecno Park Jesús María, Ciudad: Aguascalientes.";
-                  case "PCinBOX-AG2D":
-                    return "Av. Convención de 1914 Norte #1405 Col. Arboledas, Ciudad: Aguascalientes.";
-                  case "PCinBOX-AGD":
-                    return "Av. Convención de 1914 Norte #201 Col. Gremial CP:20030 Aguascalientes Aguascalientes.";
-                  case "PCinBOX-León":
-                    return "Blvd. Juan Alonso de Torres Pte. No. 1917 Local 1 Colonia Unión Comunitaria de León C.P 37239 Ciudad de León, Guanajuato, México";
-                  default:
-                    return "Tienda desconocida";
-                }
-              })()}
-            </p>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                color: "#64748b",
-                textTransform: "uppercase",
-                letterSpacing: "0.04em",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.4rem",
-              }}
-            >
-              <Clock className="w-4 h-4" />
-              Horarios
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-              {(
-                horarios.find((itemF) => itemF.storeId === storeId)?.horarios ||
-                []
-              ).map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                    padding: "0.55rem 0.75rem",
-                    background: "#f8fafc",
-                    borderRadius: 8,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "0.875rem",
-                      fontWeight: 500,
-                      color: "#334155",
-                    }}
-                  >
-                    {item.dia}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "0.875rem",
-                      fontWeight: 700,
-                      color: item.hora === "Cerrado" ? "#dc2626" : "#059669",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {item.hora}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              let url = "";
-              switch (storeId) {
-                case "PCinBOX-SFD":
-                  url =
-                    "https://www.google.com/maps/place/CEDIS+DICOTECH/@22.0252284,-102.2861256,17z";
-                  break;
-                case "PCinBOX-León":
-                  url =
-                    "https://www.google.com/maps/place/pcinbox/@21.145074,-101.649971,17z";
-                  break;
-                case "PCinBOX-AG2D":
-                  url =
-                    "https://www.google.com/maps/place/Zegucom+c%C3%B3mputo+AGUASCALIENTES/@21.8984101,-102.3046535,17z";
-                  break;
-                case "PCinBOX-AGD":
-                case "PCinBOX-AG":
-                  url =
-                    "https://www.google.com/maps/place/DICOTECH+Gremial/@21.8995775,-102.3018894,16z";
-                  break;
-                default:
-                  url = "";
-              }
-              if (url) window.open(url, "_blank");
-            }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "0.5rem",
-              width: "100%",
-              marginTop: "0.35rem",
-              marginBottom: "0.15rem",
-              padding: "0.85rem 1rem",
-              boxSizing: "border-box",
-              background: "#0f172a",
-              color: "#fff",
-              fontWeight: 700,
-              borderRadius: 8,
-              cursor: "pointer",
-              border: "none",
-            }}
-          >
-            <MdLocationOn className="w-4 h-4" />
-            Ver en Google Maps
-          </button>
-        </div>
-      ),
+      message: <StoreLocationModalContent storeId={storeId} />,
       children: undefined,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));

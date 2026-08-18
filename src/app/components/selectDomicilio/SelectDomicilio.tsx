@@ -78,11 +78,11 @@ const SelectDomicilio = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full">
+    <div className="app-modal-split">
       {addresses.length > 0 ? (
         <>
           <div
-            className="flex-1 min-h-0 overflow-y-auto flex flex-col"
+            className="app-modal-scroll flex flex-col"
             style={{ padding: "1rem 1.35rem", gap: "0.75rem" }}
           >
             {addresses.map((address) => {
@@ -170,7 +170,7 @@ const SelectDomicilio = ({
             })}
           </div>
 
-          <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
+          <div className="app-modal-actions grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => {
@@ -212,12 +212,14 @@ const SelectDomicilio = ({
           </div>
         </>
       ) : (
-        <div className="mx-5 my-4 flex flex-col gap-3">
+        <div className="app-modal-scroll px-5 py-4 flex flex-col gap-3">
           <Alert severity="info">No hay domicilios disponibles</Alert>
+        </div>
+        <div className="app-modal-actions">
           <button
             type="button"
             onClick={openRegisterAddress}
-            className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
+            className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
           >
             Agregar domicilio
           </button>

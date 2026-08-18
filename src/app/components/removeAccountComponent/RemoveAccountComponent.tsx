@@ -83,12 +83,12 @@ const RemoveAccountComponent = () => {
 
   return (
     <form
-      className="flex flex-col flex-1 min-h-0 w-full overflow-hidden"
+      className="app-modal-split"
       onSubmit={(event) => {
         event.preventDefault();
       }}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+      <div className="app-modal-scroll px-5 py-4">
         <span className="block text-center text-gray-700">
           ¿Estas seguro de {authGoogle ? "desvincular" : "eliminar"} tu cuenta?
           esto no se puede deshacer
@@ -110,7 +110,7 @@ const RemoveAccountComponent = () => {
         ) : null}
       </div>
 
-      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
+      <div className="app-modal-actions grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => {

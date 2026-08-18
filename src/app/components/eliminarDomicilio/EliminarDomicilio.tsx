@@ -70,8 +70,8 @@ const EliminarDomicilio = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full">
-      <div className="px-5 py-4 text-center">
+    <div className="app-modal-split">
+      <div className="app-modal-scroll px-5 py-4 text-center">
         <p className="m-0 mb-4 text-base font-semibold text-gray-700">
           ¿Seguro que deseas eliminar el domicilio?
         </p>
@@ -86,7 +86,7 @@ const EliminarDomicilio = ({
         </div>
       </div>
 
-      <div className="shrink-0 grid grid-cols-2 gap-3 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
+      <div className="app-modal-actions grid grid-cols-2 gap-3">
         <button
           type="button"
           className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
