@@ -9,6 +9,10 @@ import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "../utils/formFieldValidation";
 
 const CambiarContrasena = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -19,6 +23,7 @@ const CambiarContrasena = () => {
     dataForm,
     loadingChangePassword,
     typeStrength,
+    fieldErrors,
   } = useCambiarContrasena();
 
   useBeforeUnloadGuard(loadingChangePassword);
@@ -48,13 +53,17 @@ const CambiarContrasena = () => {
 
           <div className={styles.containerForm}>
             <form className="w-[500px] m-auto" onSubmit={onSubmit}>
-              <div className="grid grid-cols-[180px_1fr] gap-2 items-center mt-4 relative">
-                <label className="text-[#808080] text-base text-end">
+              <div className="grid grid-cols-[180px_1fr] gap-2 items-start mt-4 relative">
+                <label
+                  htmlFor="currentPassword"
+                  className="text-[#808080] text-base text-end pt-2"
+                >
                   Contraseña actual:
                 </label>
 
                 <div className="relative">
                   <input
+                    id="currentPassword"
                     type={
                       dataForm.currentPassword.showPassword
                         ? "text"
@@ -63,7 +72,15 @@ const CambiarContrasena = () => {
                     name="currentPassword"
                     onChange={handleInputChange}
                     value={dataForm.currentPassword.value}
-                    className={`form-control ${styles.inputPassword} w-full px-2 py-1 border rounded`}
+                    className={`form-control ${styles.inputPassword} w-full px-2 py-1 border rounded ${invalidFieldClass(Boolean(fieldErrors.currentPassword))}`}
+                    aria-invalid={
+                      Boolean(fieldErrors.currentPassword) || undefined
+                    }
+                    aria-describedby={
+                      fieldErrors.currentPassword
+                        ? "currentPassword-error"
+                        : undefined
+                    }
                   />
 
                   <button
@@ -77,26 +94,35 @@ const CambiarContrasena = () => {
                       <EyeClosed size={21} />
                     )}
                   </button>
+                  <FieldError
+                    id="currentPassword-error"
+                    message={fieldErrors.currentPassword}
+                  />
                 </div>
               </div>
 
-              <div className="grid grid-cols-[180px_1fr] gap-2 items-center mt-4 relative">
+              <div className="grid grid-cols-[180px_1fr] gap-2 items-start mt-4 relative">
                 <label
-                  htmlFor=""
-                  className="text-[#808080] text-base shrink-0 text-end"
+                  htmlFor="newPassword"
+                  className="text-[#808080] text-base shrink-0 text-end pt-2"
                 >
                   Nueva Contraseña:
                 </label>
 
                 <div className="relative">
                   <input
+                    id="newPassword"
                     type={
                       dataForm.newPassword.showPassword ? "text" : "password"
                     }
                     name="newPassword"
                     onChange={handleInputChange}
                     value={dataForm.newPassword.value}
-                    className={`form-control ${styles.inputPassword}`}
+                    className={`form-control ${styles.inputPassword} ${invalidFieldClass(Boolean(fieldErrors.newPassword))}`}
+                    aria-invalid={Boolean(fieldErrors.newPassword) || undefined}
+                    aria-describedby={
+                      fieldErrors.newPassword ? "newPassword-error" : undefined
+                    }
                   />
                   <button
                     type="button"
@@ -109,19 +135,24 @@ const CambiarContrasena = () => {
                       <EyeClosed size={21} />
                     )}
                   </button>
+                  <FieldError
+                    id="newPassword-error"
+                    message={fieldErrors.newPassword}
+                  />
                 </div>
               </div>
 
-              <div className="grid grid-cols-[180px_1fr] gap-2 items-center mt-4 relative">
+              <div className="grid grid-cols-[180px_1fr] gap-2 items-start mt-4 relative">
                 <label
-                  htmlFor=""
-                  className="text-[#808080] text-base mx-2 shrink-0 text-end"
+                  htmlFor="confirmPassword"
+                  className="text-[#808080] text-base mx-2 shrink-0 text-end pt-2"
                 >
                   Confirmar Nueva <br /> Contraseña:
                 </label>
 
                 <div className="relative">
                   <input
+                    id="confirmPassword"
                     type={
                       dataForm.confirmPassword.showPassword
                         ? "text"
@@ -130,7 +161,15 @@ const CambiarContrasena = () => {
                     name="confirmPassword"
                     onChange={handleInputChange}
                     value={dataForm.confirmPassword.value}
-                    className={`form-control ${styles.inputPassword}`}
+                    className={`form-control ${styles.inputPassword} ${invalidFieldClass(Boolean(fieldErrors.confirmPassword))}`}
+                    aria-invalid={
+                      Boolean(fieldErrors.confirmPassword) || undefined
+                    }
+                    aria-describedby={
+                      fieldErrors.confirmPassword
+                        ? "confirmPassword-error"
+                        : undefined
+                    }
                   />
 
                   <button
@@ -145,6 +184,10 @@ const CambiarContrasena = () => {
                       <EyeClosed size={21} />
                     )}
                   </button>
+                  <FieldError
+                    id="confirmPassword-error"
+                    message={fieldErrors.confirmPassword}
+                  />
                 </div>
               </div>
 

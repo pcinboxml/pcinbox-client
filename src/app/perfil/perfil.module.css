@@ -252,6 +252,15 @@
   background: #fff;
 }
 
+.invalid {
+  border-color: #f87171;
+}
+
+.invalid:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
 .control:disabled,
 .select:disabled {
   background: #f3f4f6;

@@ -1,15 +1,16 @@
-# Plan: Scroll de modales por dispositivo
+# Plan: Validación inline en toda la app
 
 ## Objetivo
-Móvil/tablet: scroll vertical en el cuerpo solo si no cabe. Desktop: el panel crece con el contenido y no scrollea salvo que ni así entre en la ventana.
+Las validaciones de formulario no abren otro modal: leyenda en el campo y scroll al primer error, como en domicilio.
 
-## Causa
-`max-height: min(720px, 100%)` recorta formularios en escritorio y obliga a scroll aunque haya espacio.
+## Hecho
+Helper `src/app/utils/formFieldValidation.tsx` y aplicación en:
 
-## Pasos
-1. En `< 1024px` mantener fill + scroll si hace falta
-2. En `≥ 1024px` quitar el tope de 720px; `max-height: 100%` del overlay
-3. `overflow-y: auto` se queda como red de seguridad
+- Perfil (envío + facturación)
+- Formulario de factura (modal)
+- Registro, verificar correo, recuperar/cambiar contraseña
+- Login (navbar, móvil, sesión expirada)
+- Reseñas, reservas (alta y reprogramar), eliminar cuenta, teléfono WhatsApp
 
-## Fuera de alcance
-Cambiar copy o lógica de negocio.
+## Fuera de alcance (se mantiene modal)
+Éxito, error de servidor, confirmaciones, checkout de stock/domicilio faltante, sesión requerida y domicilio duplicado.

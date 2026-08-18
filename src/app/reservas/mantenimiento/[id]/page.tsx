@@ -22,6 +22,10 @@ import {
   MdRefresh,
 } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
+import {
+  FieldError,
+  showFieldErrors,
+} from "@/app/utils/formFieldValidation";
 
 const SERVICES = [
   {
@@ -180,6 +184,9 @@ function ReservationDetailContent() {
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState("");
+  const [rescheduleErrors, setRescheduleErrors] = useState<
+    Partial<Record<"date" | "time", string>>
+  >({});
   const [busySlots, setBusySlots] = useState<string[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -330,14 +337,22 @@ ${timeLabel} ${timeStr}
     setErrorMsg("");
     setSuccessMsg("");
 
+    const errors: Partial<Record<"date" | "time", string>> = {};
     if (!selectedDate) {
-      showErrorModal("Por favor, selecciona un día para tu cita.");
-      return;
+      errors.date = "Selecciona un día para tu cita.";
     }
     if (!selectedTime) {
-      showErrorModal("Por favor, selecciona un horario disponible.");
+      errors.time = "Selecciona un horario disponible.";
+    }
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setRescheduleErrors, ["date", "time"], {
+        date: "reschedule-date",
+        time: "reschedule-time",
+      });
       return;
     }
+    if (!selectedDate) return;
+    setRescheduleErrors({});
 
     setIsSubmitting(true);
     const yyyy = selectedDate.getFullYear();
@@ -769,7 +784,7 @@ ${timeLabel} ${timeStr}
                 </div>
 
                 {/* Calendario */}
-                <div style={{ display: "flex", overflowX: "auto", gap: "8px", paddingBottom: "8px", width: "100%" }}>
+                <div id="reschedule-date" tabIndex={-1} style={{ display: "flex", overflowX: "auto", gap: "8px", paddingBottom: "8px", width: "100%" }}>
                   {availableDates.map((date, idx) => {
                     const isSame = selectedDate?.toDateString() === date.toDateString();
                     return (
@@ -778,6 +793,12 @@ ${timeLabel} ${timeStr}
                         onClick={() => {
                           setSelectedDate(date);
                           setSelectedTime("");
+                          setRescheduleErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.date;
+                            delete next.time;
+                            return next;
+                          });
                         }}
                         className={`rounded-lg border text-center cursor-pointer min-w-[70px] transition-all flex flex-col justify-center items-center ${isSame
                           ? "border-[#BB3D4B] bg-[#BB3D4B] text-white shadow-md shadow-[#BB3D4B]/20"
@@ -798,10 +819,11 @@ ${timeLabel} ${timeStr}
                     );
                   })}
                 </div>
+                <FieldError id="reschedule-date-error" message={rescheduleErrors.date} />
 
                 {/* Selector de horas */}
                 {selectedDate && (
-                  <div>
+                  <div id="reschedule-time" tabIndex={-1}>
                     {isLoadingSlots ? (
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#808080", fontSize: "12px", padding: "8px 0" }}>
                         <MdAutorenew className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} size={16} />
@@ -818,7 +840,15 @@ ${timeLabel} ${timeStr}
                               type="button"
                               disabled={isBusy}
                               key={slot.time}
-                              onClick={() => setSelectedTime(slot.time)}
+                              onClick={() => {
+                                setSelectedTime(slot.time);
+                                setRescheduleErrors((prev) => {
+                                  if (!prev.time) return prev;
+                                  const next = { ...prev };
+                                  delete next.time;
+                                  return next;
+                                });
+                              }}
                               className={`rounded-full border transition-all duration-200 flex items-center justify-between ${isBusy
                                 ? "bg-zinc-100 dark:bg-zinc-800/40 text-zinc-300 dark:text-zinc-700 border-zinc-200 dark:border-zinc-800 cursor-not-allowed"
                                 : isSelected
@@ -852,6 +882,7 @@ ${timeLabel} ${timeStr}
                         })}
                       </div>
                     )}
+                    <FieldError id="reschedule-time-error" message={rescheduleErrors.time} />
                   </div>
                 )}
 

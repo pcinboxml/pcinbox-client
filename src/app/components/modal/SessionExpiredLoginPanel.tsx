@@ -7,6 +7,10 @@ import { MdClose } from "react-icons/md";
 import useLogin from "@/app/services/useLogin";
 import { buildAbsoluteReturnUrl } from "@/app/utils/sessionExpiredModal";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "@/app/utils/formFieldValidation";
 
 type Props = {
   returnUrl: string;
@@ -24,6 +28,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
     setFormData,
     closeAlert,
     onLoginGoogle,
+    fieldErrors,
   } = useLogin({ returnUrl });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -42,12 +47,20 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
             id="session-expired-email"
             type="email"
             placeholder="Email"
-            className="border w-full"
+            className={`border w-full ${invalidFieldClass(Boolean(fieldErrors.email))}`}
             value={formData.email}
             disabled={loadingLogin || loadingLoginGoogle}
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
               setFormData((prev) => ({ ...prev, email: event.target.value }))
             }
+            aria-invalid={Boolean(fieldErrors.email) || undefined}
+            aria-describedby={
+              fieldErrors.email ? "session-expired-email-error" : undefined
+            }
+          />
+          <FieldError
+            id="session-expired-email-error"
+            message={fieldErrors.email}
           />
         </div>
 
@@ -57,12 +70,22 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
             id="session-expired-password"
             type="password"
             placeholder="Contraseña"
-            className="border w-full"
+            className={`border w-full ${invalidFieldClass(Boolean(fieldErrors.password))}`}
             value={formData.password}
             disabled={loadingLogin || loadingLoginGoogle}
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
               setFormData((prev) => ({ ...prev, password: event.target.value }))
             }
+            aria-invalid={Boolean(fieldErrors.password) || undefined}
+            aria-describedby={
+              fieldErrors.password
+                ? "session-expired-password-error"
+                : undefined
+            }
+          />
+          <FieldError
+            id="session-expired-password-error"
+            message={fieldErrors.password}
           />
         </div>
 

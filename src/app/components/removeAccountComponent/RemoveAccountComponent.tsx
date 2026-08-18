@@ -4,9 +4,16 @@ import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import { useEffect, useRef, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
+import {
+  FieldError,
+  focusFirstInvalidField,
+  invalidFieldClass,
+  isBlankValue,
+} from "@/app/utils/formFieldValidation";
 
 const RemoveAccountComponent = () => {
   const [pass, setPass] = useState<string>("");
+  const [passwordError, setPasswordError] = useState("");
   const [loadingRemoveAccount, setLoadingRemoveAccount] =
     useState<boolean>(false);
   const [authGoogle, setAuthGoogle] = useState<boolean | null>(null);
@@ -31,9 +38,12 @@ const RemoveAccountComponent = () => {
 
   const handleOnRemoveAccount = async () => {
     if (submittingRef.current || loadingRemoveAccount) return;
-    if (authGoogle == false && (pass.trim() == "" || pass.trim().length == 0)) {
+    if (authGoogle == false && isBlankValue(pass)) {
+      setPasswordError("Ingresa tu contraseña para confirmar.");
+      focusFirstInvalidField(["remove-account-password"]);
       return;
     }
+    setPasswordError("");
     try {
       submittingRef.current = true;
       setLoadingRemoveAccount(true);
@@ -94,19 +104,33 @@ const RemoveAccountComponent = () => {
           esto no se puede deshacer
         </span>
         {authGoogle == false ? (
-          <input
-            type="password"
-            value={pass}
-            onChange={(event) => setPass(event.target.value)}
-            className="w-full border p-2 mt-3 rounded"
-            placeholder="Confirma tu contraseña:"
-            onKeyDown={async (event) => {
-              if (event.key === "Enter") {
-                if (submittingRef.current || loadingRemoveAccount) return;
-                await handleOnRemoveAccount();
+          <>
+            <input
+              id="remove-account-password"
+              type="password"
+              value={pass}
+              onChange={(event) => {
+                setPass(event.target.value);
+                setPasswordError("");
+              }}
+              className={`w-full border p-2 mt-3 rounded ${invalidFieldClass(Boolean(passwordError))}`}
+              placeholder="Confirma tu contraseña:"
+              aria-invalid={Boolean(passwordError) || undefined}
+              aria-describedby={
+                passwordError ? "remove-account-password-error" : undefined
               }
-            }}
-          />
+              onKeyDown={async (event) => {
+                if (event.key === "Enter") {
+                  if (submittingRef.current || loadingRemoveAccount) return;
+                  await handleOnRemoveAccount();
+                }
+              }}
+            />
+            <FieldError
+              id="remove-account-password-error"
+              message={passwordError}
+            />
+          </>
         ) : null}
       </div>
 

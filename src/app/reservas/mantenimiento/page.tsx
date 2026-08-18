@@ -22,6 +22,12 @@ import {
   MdRefresh,
 } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
+import {
+  EMAIL_REGEX,
+  FieldError,
+  isBlankValue,
+  showFieldErrors,
+} from "@/app/utils/formFieldValidation";
 
 // Estructura de servicios de mantenimiento (Solo 3 opciones)
 const SERVICES = [
@@ -227,6 +233,23 @@ function MaintenanceBookingPageContent() {
   const [contactPhone, setContactPhone] = useState("");
 
   const [isAgreed, setIsAgreed] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<
+      Record<
+        | "service"
+        | "device"
+        | "brand"
+        | "description"
+        | "date"
+        | "time"
+        | "contactName"
+        | "contactEmail"
+        | "contactPhone"
+        | "terms",
+        string
+      >
+    >
+  >({});
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -341,46 +364,87 @@ function MaintenanceBookingPageContent() {
     e.preventDefault();
     setSuccessMsg("");
 
+    const errors: Partial<
+      Record<
+        | "service"
+        | "device"
+        | "brand"
+        | "description"
+        | "date"
+        | "time"
+        | "contactName"
+        | "contactEmail"
+        | "contactPhone"
+        | "terms",
+        string
+      >
+    > = {};
+
     if (!selectedService) {
-      showErrorModal("Por favor, selecciona un servicio de mantenimiento.");
-      return;
+      errors.service = "Selecciona un servicio de mantenimiento.";
     }
     if (!deviceType) {
-      showErrorModal("Por favor, selecciona si tu equipo es Laptop o PC de Escritorio.");
-      return;
+      errors.device = "Selecciona si tu equipo es Laptop o PC de Escritorio.";
     }
     if (!brand.trim()) {
-      showErrorModal("Por favor, ingresa la marca de tu dispositivo.");
-      return;
+      errors.brand = "Ingresa la marca de tu dispositivo.";
     }
     if (description.trim().length < 10) {
-      showErrorModal("Por favor, describe la falla o síntomas en al menos 10 caracteres.");
-      return;
+      errors.description =
+        "Describe la falla o síntomas en al menos 10 caracteres.";
     }
     if (!selectedDate) {
-      showErrorModal("Por favor, selecciona un día para tu cita.");
-      return;
+      errors.date = "Selecciona un día para tu cita.";
     }
     if (!selectedTime) {
-      showErrorModal("Por favor, selecciona un horario disponible.");
-      return;
+      errors.time = "Selecciona un horario disponible.";
     }
-    if (!contactName.trim()) {
-      showErrorModal("Por favor, ingresa tu nombre completo.");
-      return;
+    if (isBlankValue(contactName)) {
+      errors.contactName = "Ingresa tu nombre completo.";
     }
-    if (!contactEmail.trim() || !contactEmail.includes("@")) {
-      showErrorModal("Por favor, ingresa un correo electrónico válido.");
-      return;
+    if (isBlankValue(contactEmail) || !EMAIL_REGEX.test(contactEmail.trim())) {
+      errors.contactEmail = "Ingresa un correo electrónico válido.";
     }
     if (contactPhone.trim().length < 10) {
-      showErrorModal("El teléfono celular debe tener al menos 10 dígitos.");
-      return;
+      errors.contactPhone = "El teléfono celular debe tener 10 dígitos.";
     }
     if (!isAgreed) {
-      showErrorModal("Debes aceptar los términos de recepción de equipos para proceder.");
+      errors.terms = "Debes aceptar los términos de recepción de equipos.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(
+        errors,
+        setFieldErrors,
+        [
+          "service",
+          "device",
+          "brand",
+          "description",
+          "date",
+          "time",
+          "contactName",
+          "contactEmail",
+          "contactPhone",
+          "terms",
+        ],
+        {
+          service: "booking-service",
+          device: "booking-device",
+          brand: "booking-brand",
+          description: "booking-description",
+          date: "booking-date",
+          time: "booking-time",
+          contactName: "contactName",
+          contactEmail: "contactEmail",
+          contactPhone: "contactPhone",
+          terms: "booking-terms",
+        },
+      );
       return;
     }
+    if (!selectedDate) return;
+    setFieldErrors({});
 
     const yyyy = selectedDate.getFullYear();
     const mm = String(selectedDate.getMonth() + 1).padStart(2, "0");
@@ -551,6 +615,8 @@ function MaintenanceBookingPageContent() {
                 <p className="text-xs text-zinc-400">Elige el tipo de mantenimiento que requiere tu equipo.</p>
               </div>
               <div
+                id="booking-service"
+                tabIndex={-1}
                 className="grid grid-cols-1 sm:grid-cols-3"
                 style={{
                   gap: "12px"
@@ -562,7 +628,15 @@ function MaintenanceBookingPageContent() {
                   return (
                     <div
                       key={srv.id}
-                      onClick={() => setSelectedService(srv.id)}
+                      onClick={() => {
+                        setSelectedService(srv.id);
+                        setFieldErrors((prev) => {
+                          if (!prev.service) return prev;
+                          const next = { ...prev };
+                          delete next.service;
+                          return next;
+                        });
+                      }}
                       className={`rounded-xl border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between ${isSelected
                         ? "border-[#BB3D4B] bg-red-50/20 dark:bg-[#BB3D4B]/5"
                         : "border-zinc-100 dark:border-zinc-800 hover:border-zinc-200 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/50"
@@ -598,6 +672,7 @@ function MaintenanceBookingPageContent() {
                   );
                 })}
               </div>
+              <FieldError id="booking-service-error" message={fieldErrors.service} />
             </div>
 
             {/* Sección 2: Especificaciones del Dispositivo */}
@@ -617,6 +692,8 @@ function MaintenanceBookingPageContent() {
 
               {/* Tipo de Equipo (PC o Laptop) */}
               <div
+                id="booking-device"
+                tabIndex={-1}
                 className="grid grid-cols-2"
                 style={{
                   display: "grid",
@@ -631,6 +708,12 @@ function MaintenanceBookingPageContent() {
                     if (brand === "Generic/Ensamblada (Custom PC)") {
                       setBrand("");
                     }
+                    setFieldErrors((prev) => {
+                      if (!prev.device) return prev;
+                      const next = { ...prev };
+                      delete next.device;
+                      return next;
+                    });
                   }}
                   className={`rounded-xl border cursor-pointer text-center flex items-center justify-center transition-all ${deviceType === "laptop"
                     ? "border-[#BB3D4B] bg-red-50/20 dark:bg-[#BB3D4B]/5 font-bold"
@@ -650,6 +733,12 @@ function MaintenanceBookingPageContent() {
                     setDeviceType("pc");
                     setBrand("Generic/Ensamblada (Custom PC)");
                     setIsCustomBrand(false);
+                    setFieldErrors((prev) => {
+                      const next = { ...prev };
+                      delete next.device;
+                      delete next.brand;
+                      return next;
+                    });
                   }}
                   className={`rounded-xl border cursor-pointer text-center flex items-center justify-center transition-all ${deviceType === "pc"
                     ? "border-[#BB3D4B] bg-red-50/20 dark:bg-[#BB3D4B]/5 font-bold"
@@ -664,6 +753,7 @@ function MaintenanceBookingPageContent() {
                   <span className="text-xs text-zinc-900 dark:text-white">PC Escritorio</span>
                 </div>
               </div>
+              <FieldError id="booking-device-error" message={fieldErrors.device} />
 
               {/* Marca y Modelo: columna en móvil/tablet, fila desde desktop (lg) */}
               <div
@@ -688,8 +778,10 @@ function MaintenanceBookingPageContent() {
                     <>
                       {/* Selector principal */}
                       <div
+                        id="booking-brand"
+                        tabIndex={-1}
                         onClick={() => setIsBrandDropdownOpen(!isBrandDropdownOpen)}
-                        className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs cursor-pointer flex justify-between items-center select-none"
+                        className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs cursor-pointer flex justify-between items-center select-none ${fieldErrors.brand ? "border-red-400" : "border-zinc-200 dark:border-zinc-800"}`}
                         style={{
                           width: "100%",
                           boxSizing: "border-box",
@@ -742,6 +834,12 @@ function MaintenanceBookingPageContent() {
                                   setBrand("");
                                 } else {
                                   setBrand(b);
+                                  setFieldErrors((prev) => {
+                                    if (!prev.brand) return prev;
+                                    const next = { ...prev };
+                                    delete next.brand;
+                                    return next;
+                                  });
                                 }
                                 setIsBrandDropdownOpen(false);
                                 setBrandSearch("");
@@ -773,10 +871,19 @@ function MaintenanceBookingPageContent() {
                     <div className="flex gap-2">
                       {/* Input libre */}
                       <input
+                        id="booking-brand"
                         type="text"
                         placeholder="Ej. Alienware, Compaq"
                         value={brand}
-                        onChange={(e) => setBrand(e.target.value)}
+                        onChange={(e) => {
+                          setBrand(e.target.value);
+                          setFieldErrors((prev) => {
+                            if (!prev.brand) return prev;
+                            const next = { ...prev };
+                            delete next.brand;
+                            return next;
+                          });
+                        }}
                         className="flex-grow rounded-lg border border-[#BB3D4B] bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none"
                         style={{
                           boxSizing: "border-box",
@@ -801,6 +908,7 @@ function MaintenanceBookingPageContent() {
                       </button>
                     </div>
                   )}
+                  <FieldError id="booking-brand-error" message={fieldErrors.brand} />
                 </div>
                 <div>
                   <label
@@ -839,11 +947,26 @@ function MaintenanceBookingPageContent() {
                   Descripción de la falla (min. 10 caract.)
                 </label>
                 <textarea
+                  id="booking-description"
                   rows={4}
                   placeholder="Ej. El ventilador hace ruido y el equipo se calienta demasiado al jugar."
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B] resize-none"
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    setFieldErrors((prev) => {
+                      if (!prev.description) return prev;
+                      const next = { ...prev };
+                      delete next.description;
+                      return next;
+                    });
+                  }}
+                  className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none resize-none ${fieldErrors.description ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                  aria-invalid={Boolean(fieldErrors.description) || undefined}
+                  aria-describedby={
+                    fieldErrors.description
+                      ? "booking-description-error"
+                      : undefined
+                  }
                   style={{
                     width: "100%",
                     boxSizing: "border-box",
@@ -853,6 +976,10 @@ function MaintenanceBookingPageContent() {
                     paddingBottom: "10px"
                   }}
                 ></textarea>
+                <FieldError
+                  id="booking-description-error"
+                  message={fieldErrors.description}
+                />
               </div>
             </div>
 
@@ -874,6 +1001,8 @@ function MaintenanceBookingPageContent() {
               {/* Carrusel de Fechas */}
               <div>
                 <div
+                  id="booking-date"
+                  tabIndex={-1}
                   className="flex overflow-x-auto"
                   style={{
                     display: "flex",
@@ -891,6 +1020,12 @@ function MaintenanceBookingPageContent() {
                         onClick={() => {
                           setSelectedDate(date);
                           setSelectedTime("");
+                          setFieldErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.date;
+                            delete next.time;
+                            return next;
+                          });
                         }}
                         className={`rounded-lg border text-center cursor-pointer min-w-[70px] transition-all flex flex-col justify-center items-center ${isSame
                           ? "border-[#BB3D4B] bg-[#BB3D4B] text-white shadow-md shadow-[#BB3D4B]/20"
@@ -933,11 +1068,12 @@ function MaintenanceBookingPageContent() {
                     );
                   })}
                 </div>
+                <FieldError id="booking-date-error" message={fieldErrors.date} />
               </div>
 
               {/* Horarios Disponibles */}
               {selectedDate && (
-                <div>
+                <div id="booking-time" tabIndex={-1}>
                   {isLoadingSlots ? (
                     <div
                       style={{
@@ -976,7 +1112,15 @@ function MaintenanceBookingPageContent() {
                             type="button"
                             disabled={isBusy}
                             key={slot.time}
-                            onClick={() => setSelectedTime(slot.time)}
+                            onClick={() => {
+                              setSelectedTime(slot.time);
+                              setFieldErrors((prev) => {
+                                if (!prev.time) return prev;
+                                const next = { ...prev };
+                                delete next.time;
+                                return next;
+                              });
+                            }}
                             className={`rounded-full border transition-all duration-200 flex items-center justify-between ${isBusy
                               ? "bg-zinc-100 dark:bg-zinc-800/40 text-zinc-300 dark:text-zinc-700 border-zinc-200 dark:border-zinc-800 cursor-not-allowed"
                               : isSelected
@@ -1045,6 +1189,7 @@ function MaintenanceBookingPageContent() {
                       })}
                     </div>
                   )}
+                  <FieldError id="booking-time-error" message={fieldErrors.time} />
                 </div>
               )}
             </div>
@@ -1116,12 +1261,25 @@ function MaintenanceBookingPageContent() {
                     Nombre Completo
                   </label>
                   <input
+                    id="contactName"
                     type="text"
                     autoComplete="off"
                     placeholder="Ej. Juan Pérez"
                     value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"
+                    onChange={(e) => {
+                      setContactName(e.target.value);
+                      setFieldErrors((prev) => {
+                        if (!prev.contactName) return prev;
+                        const next = { ...prev };
+                        delete next.contactName;
+                        return next;
+                      });
+                    }}
+                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactName ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                    aria-invalid={Boolean(fieldErrors.contactName) || undefined}
+                    aria-describedby={
+                      fieldErrors.contactName ? "contactName-error" : undefined
+                    }
                     style={{
                       width: "100%",
                       boxSizing: "border-box",
@@ -1130,6 +1288,10 @@ function MaintenanceBookingPageContent() {
                       paddingTop: "10px",
                       paddingBottom: "10px"
                     }}
+                  />
+                  <FieldError
+                    id="contactName-error"
+                    message={fieldErrors.contactName}
                   />
                 </div>
 
@@ -1143,12 +1305,27 @@ function MaintenanceBookingPageContent() {
                     Correo Electrónico
                   </label>
                   <input
+                    id="contactEmail"
                     type="email"
                     autoComplete="off"
                     placeholder="tucorreo@ejemplo.com"
                     value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"
+                    onChange={(e) => {
+                      setContactEmail(e.target.value);
+                      setFieldErrors((prev) => {
+                        if (!prev.contactEmail) return prev;
+                        const next = { ...prev };
+                        delete next.contactEmail;
+                        return next;
+                      });
+                    }}
+                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactEmail ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                    aria-invalid={Boolean(fieldErrors.contactEmail) || undefined}
+                    aria-describedby={
+                      fieldErrors.contactEmail
+                        ? "contactEmail-error"
+                        : undefined
+                    }
                     style={{
                       width: "100%",
                       boxSizing: "border-box",
@@ -1157,6 +1334,10 @@ function MaintenanceBookingPageContent() {
                       paddingTop: "10px",
                       paddingBottom: "10px"
                     }}
+                  />
+                  <FieldError
+                    id="contactEmail-error"
+                    message={fieldErrors.contactEmail}
                   />
                 </div>
 
@@ -1195,13 +1376,30 @@ function MaintenanceBookingPageContent() {
                       <option value="+51">🇵🇪 +51</option>
                     </select>
                     <input
+                      id="contactPhone"
                       type="tel"
                       autoComplete="off"
                       maxLength={10}
                       placeholder="10 dígitos celulares"
                       value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value.replace(/\D/g, ""))}
-                      className="flex-grow rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"
+                      onChange={(e) => {
+                        setContactPhone(e.target.value.replace(/\D/g, ""));
+                        setFieldErrors((prev) => {
+                          if (!prev.contactPhone) return prev;
+                          const next = { ...prev };
+                          delete next.contactPhone;
+                          return next;
+                        });
+                      }}
+                      className={`flex-grow rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactPhone ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                      aria-invalid={
+                        Boolean(fieldErrors.contactPhone) || undefined
+                      }
+                      aria-describedby={
+                        fieldErrors.contactPhone
+                          ? "contactPhone-error"
+                          : undefined
+                      }
                       style={{
                         paddingLeft: "12px",
                         paddingRight: "12px",
@@ -1213,6 +1411,10 @@ function MaintenanceBookingPageContent() {
                       }}
                     />
                   </div>
+                  <FieldError
+                    id="contactPhone-error"
+                    message={fieldErrors.contactPhone}
+                  />
                 </div>
               </div>
 
@@ -1220,16 +1422,30 @@ function MaintenanceBookingPageContent() {
               <div>
                 <label className="flex items-start cursor-pointer" style={{ gap: "8px" }}>
                   <input
+                    id="booking-terms"
                     type="checkbox"
                     checked={isAgreed}
-                    onChange={(e) => setIsAgreed(e.target.checked)}
+                    onChange={(e) => {
+                      setIsAgreed(e.target.checked);
+                      setFieldErrors((prev) => {
+                        if (!prev.terms) return prev;
+                        const next = { ...prev };
+                        delete next.terms;
+                        return next;
+                      });
+                    }}
                     className="rounded text-[#BB3D4B] focus:ring-[#BB3D4B] border-zinc-300 dark:border-zinc-700"
+                    aria-invalid={Boolean(fieldErrors.terms) || undefined}
+                    aria-describedby={
+                      fieldErrors.terms ? "booking-terms-error" : undefined
+                    }
                     style={{ marginTop: "3px" }}
                   />
                   <span className="text-[10px] text-zinc-400 leading-tight">
                     Acepto los términos de recepción de equipos y autorizo el diagnóstico técnico previo del dispositivo.
                   </span>
                 </label>
+                <FieldError id="booking-terms-error" message={fieldErrors.terms} />
               </div>
 
               {/* Botón de Confirmación final */}

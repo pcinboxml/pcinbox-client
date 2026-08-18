@@ -6,6 +6,11 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import { signIn } from "next-auth/react";
 import { Strength } from "./../interfaces/Strength/strength.interface";
+import {
+  EMAIL_REGEX,
+  isBlankValue,
+  showFieldErrors,
+} from "../utils/formFieldValidation";
 
 const useRegister = () => {
   const [formData, setFormData] = useState<RegisterI>({
@@ -24,6 +29,9 @@ const useRegister = () => {
   const [loadingRegisterGoogle, setLoadingRegisterGoogle] =
     useState<boolean>(false);
   const [typeStrength, setTypeStrength] = useState<Strength>("");
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<keyof RegisterI, string>>
+  >({});
   const submittingRef = useRef(false);
 
   const { setDataModal } = useTheContext();
@@ -57,64 +65,54 @@ const useRegister = () => {
       ...prev,
       [name]: value,
     }));
+    setFieldErrors((prev) => {
+      if (!prev[name as keyof RegisterI]) return prev;
+      const next = { ...prev };
+      delete next[name as keyof RegisterI];
+      if (name === "password" || name === "confirmPassword") {
+        delete next.password;
+        delete next.confirmPassword;
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     if (submittingRef.current || loadingRegister) return;
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    const isEmpty = Object.values(formData).some((value) => value.trim() == "");
-
-    if (isEmpty) {
-      setDataModal({
-        isOpen: true,
-        message: "Completa los campos",
-        type: "error",
-        title: "Error",
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-      });
-      return;
+    const errors: Partial<Record<keyof RegisterI, string>> = {};
+    if (isBlankValue(formData.name)) errors.name = "Ingresa tu nombre.";
+    if (isBlankValue(formData.lastname)) errors.lastname = "Ingresa tus apellidos.";
+    if (!/^\d{10}$/.test(formData.phone.trim())) {
+      errors.phone = "Ingresa un teléfono de 10 dígitos.";
+    }
+    if (isBlankValue(formData.email)) {
+      errors.email = "Ingresa tu correo electrónico.";
+    } else if (!EMAIL_REGEX.test(formData.email)) {
+      errors.email = `El correo ${formData.email} no tiene el formato correcto.`;
+    }
+    if (isBlankValue(formData.password)) {
+      errors.password = "Ingresa una contraseña.";
+    }
+    if (isBlankValue(formData.confirmPassword)) {
+      errors.confirmPassword = "Confirma tu contraseña.";
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = "Las contraseñas no coinciden.";
     }
 
-    if (!emailRegex.test(formData.email)) {
-      setDataModal({
-        isOpen: true,
-        message: `El correo ${formData.email} no tiene el formato correcto`,
-        type: "error",
-        title: "Error",
-        onClose: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-      });
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setFieldErrors, [
+        "name",
+        "lastname",
+        "phone",
+        "email",
+        "password",
+        "confirmPassword",
+      ]);
       return;
     }
-
-    if (
-      formData.password != formData.confirmPassword ||
-      formData.confirmPassword != formData.password
-    ) {
-      setDataModal({
-        isOpen: true,
-        message: "Las contraseñas no coinciden",
-        title: "Error",
-        type: "error",
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => {
-          setDataModal((prev) => ({ ...prev, isOpen: false }));
-        },
-      });
-      return;
-    }
+    setFieldErrors({});
 
     submittingRef.current = true;
     setLoadingRegister(true);
@@ -197,6 +195,7 @@ const useRegister = () => {
     loadingRegister,
     typeStrength,
     loadingRegisterGoogle,
+    fieldErrors,
     handleInputChange,
     handleSubmit,
     setShowPassword,

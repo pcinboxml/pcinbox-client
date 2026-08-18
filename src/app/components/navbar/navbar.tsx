@@ -16,6 +16,10 @@ import useService from "@/app/services/useService";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "@/app/utils/formFieldValidation";
 import { FcGoogle } from "react-icons/fc";
 import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
@@ -63,6 +67,7 @@ const Navbar = () => {
     onSubmit,
     setFormData,
     onLoginGoogle,
+    fieldErrors,
   } = useLogin();
 
   const {
@@ -363,6 +368,21 @@ const Navbar = () => {
                                     email: event.target.value,
                                   }))
                                 }
+                                className={invalidFieldClass(
+                                  Boolean(fieldErrors.email),
+                                )}
+                                aria-invalid={
+                                  Boolean(fieldErrors.email) || undefined
+                                }
+                                aria-describedby={
+                                  fieldErrors.email
+                                    ? "navbar-email-error"
+                                    : undefined
+                                }
+                              />
+                              <FieldError
+                                id="navbar-email-error"
+                                message={fieldErrors.email}
                               />
                             </div>
 
@@ -384,6 +404,21 @@ const Navbar = () => {
                                     password: event.target.value,
                                   }))
                                 }
+                                className={invalidFieldClass(
+                                  Boolean(fieldErrors.password),
+                                )}
+                                aria-invalid={
+                                  Boolean(fieldErrors.password) || undefined
+                                }
+                                aria-describedby={
+                                  fieldErrors.password
+                                    ? "navbar-password-error"
+                                    : undefined
+                                }
+                              />
+                              <FieldError
+                                id="navbar-password-error"
+                                message={fieldErrors.password}
                               />
                             </div>
 

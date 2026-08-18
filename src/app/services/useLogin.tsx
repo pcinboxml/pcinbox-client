@@ -11,6 +11,11 @@ import {
   getGoogleSignInCallbackUrl,
   getPostLoginRedirectPath,
 } from "@/app/utils/postLoginRedirect";
+import {
+  EMAIL_REGEX,
+  isBlankValue,
+  showFieldErrors,
+} from "@/app/utils/formFieldValidation";
 
 type UseLoginOptions = {
   returnUrl?: string;
@@ -28,6 +33,9 @@ const useLogin = (options: UseLoginOptions = {}) => {
   const { requestPost, requestGet } = useService();
   const [showAlert, setShowAlert] = useState<boolean>(false);
   const [messageError, setMessageError] = useState<string>("");
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<"email" | "password", string>>
+  >({});
   const { setTotalFavorites, setDataModal, setHasToken } = useTheContext();
   const loginRef = useRef(false);
   const googleRef = useRef(false);
@@ -44,24 +52,36 @@ const useLogin = (options: UseLoginOptions = {}) => {
       return;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = EMAIL_REGEX;
+    const errors: Partial<Record<"email" | "password", string>> = {};
 
-    if (
-      !formData.email ||
-      formData.email == "" ||
-      !formData.password ||
-      formData.password == ""
-    ) {
-      return;
+    if (isBlankValue(formData.email)) {
+      errors.email = "Ingresa tu correo electrónico.";
+    } else if (!emailRegex.test(formData.email)) {
+      errors.email = `El correo ${formData.email} no tiene el formato correcto.`;
+    }
+    if (isBlankValue(formData.password)) {
+      errors.password = "Ingresa tu contraseña.";
     }
 
-    if (!emailRegex.test(formData.email)) {
-      setMessageError(
-        `El correo ${formData.email} no tiene el formato correcto`,
-      );
-
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setFieldErrors, ["email", "password"], {
+        email: [
+          "navbar-email",
+          "navbar-email-mobile",
+          "session-expired-email",
+          "drawer-login-email",
+        ],
+        password: [
+          "navbar-password",
+          "navbar-password-mobile",
+          "session-expired-password",
+          "drawer-login-password",
+        ],
+      });
       return;
     }
+    setFieldErrors({});
 
     loginRef.current = true;
     setLoadingLogin(true);
@@ -147,6 +167,11 @@ const useLogin = (options: UseLoginOptions = {}) => {
     }
   };
 
+  const updateFormData: typeof setFormData = (updater) => {
+    setFormData(updater);
+    setFieldErrors({});
+  };
+
   const closeAlert = () => {
     setShowAlert(false);
     setMessageError("");
@@ -160,10 +185,11 @@ const useLogin = (options: UseLoginOptions = {}) => {
     messageError,
     loadingLoginGoogle,
     onSubmit,
-    setFormData,
+    setFormData: updateFormData,
     setShowPassword,
     closeAlert,
     onLoginGoogle,
+    fieldErrors,
   };
 };
 

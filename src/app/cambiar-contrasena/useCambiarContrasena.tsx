@@ -5,6 +5,10 @@ import ChangePasswordI from "../interfaces/changePassword/changePassword.interfa
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import { Strength } from "./../interfaces/Strength/strength.interface";
+import {
+  isBlankValue,
+  showFieldErrors,
+} from "../utils/formFieldValidation";
 
 const useCambiarContrasena = () => {
   const [dataForm, setDataForm] = useState<ChangePasswordI>({
@@ -27,6 +31,11 @@ const useCambiarContrasena = () => {
   const submittingRef = useRef(false);
 
   const [typeStrength, setTypeStrength] = useState<Strength>("");
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<
+      Record<"currentPassword" | "newPassword" | "confirmPassword", string>
+    >
+  >({});
 
   const { setDataModal } = useTheContext();
   const { requestPost } = useService();
@@ -61,6 +70,16 @@ const useCambiarContrasena = () => {
         value: value,
       },
     }));
+    setFieldErrors((prev) => {
+      const key = name as keyof typeof prev;
+      const next = { ...prev };
+      delete next[key];
+      if (name === "newPassword" || name === "confirmPassword") {
+        delete next.newPassword;
+        delete next.confirmPassword;
+      }
+      return next;
+    });
   };
 
   const handleShowPassword = (name: keyof ChangePasswordI) => {
@@ -77,31 +96,33 @@ const useCambiarContrasena = () => {
     event.preventDefault();
     if (submittingRef.current || loadingChangePassword) return;
 
-    if (
-      dataForm.confirmPassword.value == "" ||
-      dataForm.confirmPassword.value == null ||
-      dataForm.currentPassword.value == "" ||
-      dataForm.currentPassword.value == null ||
-      dataForm.newPassword.value == "" ||
-      dataForm.newPassword.value == null
+    const errors: Partial<
+      Record<"currentPassword" | "newPassword" | "confirmPassword", string>
+    > = {};
+
+    if (isBlankValue(dataForm.currentPassword.value)) {
+      errors.currentPassword = "Ingresa tu contraseña actual.";
+    }
+    if (isBlankValue(dataForm.newPassword.value)) {
+      errors.newPassword = "Ingresa la nueva contraseña.";
+    }
+    if (isBlankValue(dataForm.confirmPassword.value)) {
+      errors.confirmPassword = "Confirma la nueva contraseña.";
+    } else if (
+      dataForm.newPassword.value !== dataForm.confirmPassword.value
     ) {
-      return;
+      errors.confirmPassword = "Las contraseñas no coinciden.";
     }
 
-    if (
-      dataForm.newPassword.value != dataForm.confirmPassword.value ||
-      dataForm.confirmPassword.value != dataForm.newPassword.value
-    ) {
-      setDataModal({
-        isOpen: true,
-        message: "Las contraseñas no coinciden",
-        title: "Error",
-        type: "error",
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setFieldErrors, [
+        "currentPassword",
+        "newPassword",
+        "confirmPassword",
+      ]);
       return;
     }
+    setFieldErrors({});
 
     submittingRef.current = true;
     setLoadingChangePassword(true);
@@ -172,6 +193,7 @@ const useCambiarContrasena = () => {
     dataForm,
     loadingChangePassword,
     typeStrength,
+    fieldErrors,
   };
 };
 

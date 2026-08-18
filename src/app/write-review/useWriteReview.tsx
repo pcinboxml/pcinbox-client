@@ -3,6 +3,10 @@
 import { useState } from "react";
 import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
+import {
+  isBlankValue,
+  showFieldErrors,
+} from "../utils/formFieldValidation";
 
 const useWriteReview = () => {
   const { setDataModal } = useTheContext();
@@ -20,30 +24,31 @@ const useWriteReview = () => {
   });
 
   const [loadingAddReview, setLoadingAddReview] = useState<boolean>(false);
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<"rating" | "title" | "message", string>>
+  >({});
 
   const handleAddReview = async () => {
     if (dataAddReview.idProduct) {
-      if (
-        !dataAddReview.message.trim() ||
-        !dataAddReview.rating ||
-        !dataAddReview.title.trim()
-      ) {
-        setDataModal({
-          isOpen: true,
-          message: "Completa los campos",
-          title: "Error",
-          type: "error",
-          onClose: () => {
-            setDataModal((prev) => ({ ...prev, isOpen: false }));
-          },
-          onConfirm: () => {
-            {
-              setDataModal((prev) => ({ ...prev, isOpen: false }));
-            }
-          },
+      const errors: Partial<Record<"rating" | "title" | "message", string>> = {};
+      if (!dataAddReview.rating) {
+        errors.rating = "Califica el producto.";
+      }
+      if (isBlankValue(dataAddReview.title)) {
+        errors.title = "Ingresa un título.";
+      }
+      if (isBlankValue(dataAddReview.message)) {
+        errors.message = "Escribe tu opinión.";
+      }
+      if (Object.keys(errors).length > 0) {
+        showFieldErrors(errors, setFieldErrors, ["rating", "title", "message"], {
+          rating: "review-rating",
+          title: "review-title",
+          message: "review-message",
         });
         return;
       }
+      setFieldErrors({});
 
       try {
         setLoadingAddReview(true);
@@ -98,6 +103,8 @@ const useWriteReview = () => {
     handleAddReview,
     loadingAddReview,
     dataAddReview,
+    fieldErrors,
+    setFieldErrors,
   };
 };
 

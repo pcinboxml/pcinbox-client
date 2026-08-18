@@ -8,11 +8,15 @@ import styles from "./write-review.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { useRouter } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "../utils/formFieldValidation";
 
 const WriteReview = () => {
   const router = useRouter();
   const { setDataModal } = useTheContext();
-  const { setDataAddReview, handleAddReview, loadingAddReview, dataAddReview } =
+  const { setDataAddReview, handleAddReview, loadingAddReview, dataAddReview, fieldErrors, setFieldErrors } =
     useWriteReview();
   const [fullName, setFullName] = useState<string>("");
   const [idProduct, setIdProduct] = useState("");
@@ -95,7 +99,7 @@ const WriteReview = () => {
         </div>
 
         <div className={styles.cardBody}>
-          <div className={styles.ratingBlock}>
+          <div className={styles.ratingBlock} id="review-rating" tabIndex={-1}>
             <label className={styles.ratingHint}>
               Califica el producto
             </label>
@@ -106,43 +110,77 @@ const WriteReview = () => {
               onChange={(_e: SyntheticEvent, value: number | null) => {
                 if (value) {
                   setDataAddReview((prev) => ({ ...prev, rating: value }));
+                  setFieldErrors((prev) => {
+                    if (!prev.rating) return prev;
+                    const next = { ...prev };
+                    delete next.rating;
+                    return next;
+                  });
                 }
               }}
             />
+            <FieldError id="review-rating-error" message={fieldErrors.rating} />
           </div>
 
           <div className={styles.fieldGroup}>
-            <label className={styles.fieldLabel}>
+            <label className={styles.fieldLabel} htmlFor="review-title">
               Título de tu opinión
             </label>
             <input
+              id="review-title"
               type="text"
-              className={styles.fieldInput}
+              className={`${styles.fieldInput} ${invalidFieldClass(Boolean(fieldErrors.title))}`}
               value={dataAddReview.title}
               placeholder="Ej. Excelente producto, muy recomendado"
-              onChange={(event) =>
+              onChange={(event) => {
                 setDataAddReview((prev) => ({
                   ...prev,
                   title: event.target.value,
-                }))
+                }));
+                setFieldErrors((prev) => {
+                  if (!prev.title) return prev;
+                  const next = { ...prev };
+                  delete next.title;
+                  return next;
+                });
+              }}
+              aria-invalid={Boolean(fieldErrors.title) || undefined}
+              aria-describedby={
+                fieldErrors.title ? "review-title-error" : undefined
               }
             />
+            <FieldError id="review-title-error" message={fieldErrors.title} />
           </div>
 
           <div className={styles.fieldGroup}>
-            <label className={styles.fieldLabel}>
+            <label className={styles.fieldLabel} htmlFor="review-message">
               Tu opinión detallada
             </label>
             <textarea
-              className={styles.fieldTextarea}
+              id="review-message"
+              className={`${styles.fieldTextarea} ${invalidFieldClass(Boolean(fieldErrors.message))}`}
               value={dataAddReview.message}
               placeholder="Escribe aquí tu experiencia completa con el producto..."
-              onChange={(event) =>
+              onChange={(event) => {
                 setDataAddReview((prev) => ({
                   ...prev,
                   message: event.target.value,
-                }))
+                }));
+                setFieldErrors((prev) => {
+                  if (!prev.message) return prev;
+                  const next = { ...prev };
+                  delete next.message;
+                  return next;
+                });
+              }}
+              aria-invalid={Boolean(fieldErrors.message) || undefined}
+              aria-describedby={
+                fieldErrors.message ? "review-message-error" : undefined
               }
+            />
+            <FieldError
+              id="review-message-error"
+              message={fieldErrors.message}
             />
           </div>
 
@@ -156,7 +194,7 @@ const WriteReview = () => {
           </div>
 
           <button
-            disabled={loadingAddReview || !dataAddReview.title || !dataAddReview.message || dataAddReview.rating === 0}
+            disabled={loadingAddReview}
             onClick={handleAddReview}
             className={styles.submitBtn}
           >

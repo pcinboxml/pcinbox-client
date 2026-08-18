@@ -9,6 +9,20 @@ import {
   FacturacionI,
 } from "../../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
+import {
+  isBlankValue,
+  showFieldErrors,
+} from "../../utils/formFieldValidation";
+
+type BillingFieldKey =
+  | "companyName"
+  | "rfc"
+  | "CFDI"
+  | "taxRegimen"
+  | "methodPay"
+  | "codePostal"
+  | "state"
+  | "city";
 
 const useFormFactura = () => {
   const { setDataModal, setRutaImgPerfil } = useTheContext();
@@ -69,6 +83,9 @@ const useFormFactura = () => {
     useState<boolean>(false);
   const submittingAddressRef = useRef(false);
   const submittingBillingRef = useRef(false);
+  const [billingFieldErrors, setBillingFieldErrors] = useState<
+    Partial<Record<BillingFieldKey, string>>
+  >({});
 
   const onChangeUploadPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
@@ -199,6 +216,13 @@ const useFormFactura = () => {
       ...prev,
       [name]: value,
     }));
+    setBillingFieldErrors((prev) => {
+      const key = name as BillingFieldKey;
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -216,14 +240,6 @@ const useFormFactura = () => {
       .map(([key]) => key);
 
     if (emptyFields.length > 0) {
-      setDataModal({
-        isOpen: true,
-        message: "Completa los campos",
-        title: "Error",
-        type: "error",
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
       return;
     }
 
@@ -269,27 +285,55 @@ const useFormFactura = () => {
     event.preventDefault();
     if (submittingBillingRef.current || loadingDataFacturacion) return;
 
-    const excludeKeys = ["noInt", "observations"];
+    const errors: Partial<Record<BillingFieldKey, string>> = {};
+    const postal = String(dataFacturacion.codePostal ?? "").replace(/\D/g, "");
 
-    const emptyFields = Object.entries(dataFacturacion)
-      .filter(
-        ([key, value]) =>
-          !excludeKeys.includes(key) &&
-          (value === "" || value === null || value === undefined),
-      )
-      .map(([key]) => key);
+    if (isBlankValue(dataFacturacion.companyName)) {
+      errors.companyName = "Ingresa la razón social.";
+    }
+    if (isBlankValue(dataFacturacion.rfc)) errors.rfc = "Ingresa el RFC.";
+    if (isBlankValue(dataFacturacion.CFDI)) {
+      errors.CFDI = "Selecciona el uso de CFDI.";
+    }
+    if (isBlankValue(dataFacturacion.taxRegimen)) {
+      errors.taxRegimen = "Selecciona el régimen fiscal.";
+    }
+    if (isBlankValue(dataFacturacion.methodPay)) {
+      errors.methodPay = "Selecciona el método de pago.";
+    }
+    if (postal.length !== 5) {
+      errors.codePostal = "Ingresa un código postal de 5 dígitos.";
+    }
+    if (isBlankValue(dataFacturacion.state)) {
+      errors.state = "Selecciona un estado.";
+    }
+    if (isBlankValue(dataFacturacion.city)) {
+      errors.city = "Selecciona una ciudad.";
+    }
 
-    if (emptyFields.length > 0) {
-      //   setDataModal({
-      //     isOpen: true,
-      //     message: "Completa los campos",
-      //     title: "Error",
-      //     type: "error",
-      //     onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      //     onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      //   });
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setBillingFieldErrors, [
+        "companyName",
+        "rfc",
+        "CFDI",
+        "taxRegimen",
+        "methodPay",
+        "codePostal",
+        "state",
+        "city",
+      ], {
+        CFDI: "factura-cfdi",
+        codePostal: "factura-cp",
+        state: "factura-state",
+        city: "factura-city",
+        companyName: "factura-companyName",
+        rfc: "factura-rfc",
+        taxRegimen: "factura-taxRegimen",
+        methodPay: "factura-methodPay",
+      });
       return;
     }
+    setBillingFieldErrors({});
 
     try {
       submittingBillingRef.current = true;
@@ -372,6 +416,13 @@ const useFormFactura = () => {
         ...prev,
         [name]: value,
       }));
+      setBillingFieldErrors((prev) => {
+        const key = name as BillingFieldKey;
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
     } else {
       setDataFacturacion((prev) => ({
         ...prev,
@@ -379,6 +430,12 @@ const useFormFactura = () => {
         state: postalCodes2[0].adminName1,
         city: postalCodes2[0].adminName3,
       }));
+      setBillingFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.state;
+        delete next.city;
+        return next;
+      });
     }
   };
 
@@ -414,6 +471,7 @@ const useFormFactura = () => {
     handleOnSelect,
     handleOnSelect2,
     getCatalagoCfdi,
+    billingFieldErrors,
     //  getAddressAuth,
   };
 };

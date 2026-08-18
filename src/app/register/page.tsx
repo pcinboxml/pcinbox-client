@@ -7,6 +7,10 @@ import { Eye, EyeClosed } from "lucide-react";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "../utils/formFieldValidation";
 
 const Register = () => {
   const {
@@ -21,6 +25,7 @@ const Register = () => {
     loadingRegister,
     loadingRegisterGoogle,
     handleRegisterGoogle,
+    fieldErrors,
   } = useRegister();
 
   useBeforeUnloadGuard(loadingRegister || loadingRegisterGoogle);
@@ -54,24 +59,34 @@ const Register = () => {
         <form className="w-[80%]" onSubmit={handleSubmit}>
           <div className="input-group mb-3">
             <input
+              id="name"
               type="text"
               placeholder="Nombre(s):"
               name="name"
               value={formData.name}
-              className="w-[100%] border p-1"
+              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.name))}`}
               onChange={handleInputChange}
+              aria-invalid={Boolean(fieldErrors.name) || undefined}
+              aria-describedby={fieldErrors.name ? "name-error" : undefined}
             />
+            <FieldError id="name-error" message={fieldErrors.name} />
           </div>
 
           <div className="input-group mb-3">
             <input
+              id="lastname"
               type="text"
               name="lastname"
               value={formData.lastname}
               placeholder="Apellidos:"
-              className="w-[100%] border p-1"
+              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.lastname))}`}
               onChange={handleInputChange}
+              aria-invalid={Boolean(fieldErrors.lastname) || undefined}
+              aria-describedby={
+                fieldErrors.lastname ? "lastname-error" : undefined
+              }
             />
+            <FieldError id="lastname-error" message={fieldErrors.lastname} />
           </div>
 
           <div className="input-group mb-3 flex items-stretch">
@@ -92,12 +107,15 @@ const Register = () => {
               <option value="+58">+58</option>
             </select>
             <input
+              id="phone"
               type="tel"
               name="phone"
               maxLength={10}
               value={formData.phone}
               placeholder="Teléfono (10 dígitos):"
-              className={`w-full border p-1 flex-1 outline-none ${styles.phoneInput}`}
+              className={`w-full border p-1 flex-1 outline-none ${styles.phoneInput} ${invalidFieldClass(Boolean(fieldErrors.phone))}`}
+              aria-invalid={Boolean(fieldErrors.phone) || undefined}
+              aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
               onChange={(e) => {
                 const val = e.target.value;
                 // Permitir solo números y máximo 10 caracteres
@@ -107,26 +125,36 @@ const Register = () => {
               }}
             />
           </div>
+          <FieldError id="phone-error" message={fieldErrors.phone} />
 
           <div className="input-group mb-3">
             <input
+              id="email"
               type="email"
               value={formData.email}
-              className="w-[100%] border p-1"
+              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.email))}`}
               name="email"
               onChange={handleInputChange}
               placeholder="Ingresa tu email:"
+              aria-invalid={Boolean(fieldErrors.email) || undefined}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
             />
+            <FieldError id="email-error" message={fieldErrors.email} />
           </div>
 
           <div className="input-group mb-3 relative">
             <input
+              id="password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
-              className="w-[100%] border"
+              className={`w-[100%] border ${invalidFieldClass(Boolean(fieldErrors.password))}`}
               placeholder="Crea tu contraseña:"
               name="password"
               onChange={handleInputChange}
+              aria-invalid={Boolean(fieldErrors.password) || undefined}
+              aria-describedby={
+                fieldErrors.password ? "password-error" : undefined
+              }
             />
 
             <button
@@ -136,16 +164,24 @@ const Register = () => {
             >
               {!showPassword ? <Eye size={21} /> : <EyeClosed size={21} />}
             </button>
+            <FieldError id="password-error" message={fieldErrors.password} />
           </div>
 
           <div className="input-group mb-3">
             <input
+              id="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
               value={formData.confirmPassword}
-              className="w-[100%] border p-1"
+              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.confirmPassword))}`}
               placeholder="Confirma tu contraseña:"
               name="confirmPassword"
               onChange={handleInputChange}
+              aria-invalid={Boolean(fieldErrors.confirmPassword) || undefined}
+              aria-describedby={
+                fieldErrors.confirmPassword
+                  ? "confirmPassword-error"
+                  : undefined
+              }
             />
 
             <button
@@ -159,6 +195,10 @@ const Register = () => {
                 <EyeClosed size={21} />
               )}
             </button>
+            <FieldError
+              id="confirmPassword-error"
+              message={fieldErrors.confirmPassword}
+            />
           </div>
 
           {typeStrength != "" ? (

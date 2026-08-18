@@ -24,6 +24,10 @@ import useService from "@/app/services/useService";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Alert } from "@mui/material";
 import useLogin from "@/app/services/useLogin";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "@/app/utils/formFieldValidation";
 import { FcGoogle } from "react-icons/fc";
 import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
@@ -68,6 +72,7 @@ const NavbarResponsive = () => {
     onSubmit,
     setFormData,
     onLoginGoogle,
+    fieldErrors,
   } = useLogin();
 
   const {
@@ -372,6 +377,21 @@ const NavbarResponsive = () => {
                                   email: e.target.value,
                                 }))
                               }
+                              className={invalidFieldClass(
+                                Boolean(fieldErrors.email),
+                              )}
+                              aria-invalid={
+                                Boolean(fieldErrors.email) || undefined
+                              }
+                              aria-describedby={
+                                fieldErrors.email
+                                  ? "navbar-email-mobile-error"
+                                  : undefined
+                              }
+                            />
+                            <FieldError
+                              id="navbar-email-mobile-error"
+                              message={fieldErrors.email}
                             />
                           </div>
                           <div className="form-group">
@@ -389,6 +409,21 @@ const NavbarResponsive = () => {
                                   password: e.target.value,
                                 }))
                               }
+                              className={invalidFieldClass(
+                                Boolean(fieldErrors.password),
+                              )}
+                              aria-invalid={
+                                Boolean(fieldErrors.password) || undefined
+                              }
+                              aria-describedby={
+                                fieldErrors.password
+                                  ? "navbar-password-mobile-error"
+                                  : undefined
+                              }
+                            />
+                            <FieldError
+                              id="navbar-password-mobile-error"
+                              message={fieldErrors.password}
                             />
                           </div>
 
@@ -961,11 +996,12 @@ const NavbarResponsive = () => {
                   }}
                 >
                   <div className="drawer-form-group">
-                    <label>Email</label>
+                    <label htmlFor="drawer-login-email">Email</label>
                     <input
+                      id="drawer-login-email"
                       type="email"
                       placeholder="tucorreo@ejemplo.com"
-                      className="drawer-input"
+                      className={`drawer-input ${invalidFieldClass(Boolean(fieldErrors.email))}`}
                       value={formData.email}
                       disabled={loadingLogin || loadingLoginGoogle}
                       onChange={(e: ChangeEvent<HTMLInputElement>) =>
@@ -974,14 +1010,25 @@ const NavbarResponsive = () => {
                           email: e.target.value,
                         }))
                       }
+                      aria-invalid={Boolean(fieldErrors.email) || undefined}
+                      aria-describedby={
+                        fieldErrors.email
+                          ? "drawer-login-email-error"
+                          : undefined
+                      }
+                    />
+                    <FieldError
+                      id="drawer-login-email-error"
+                      message={fieldErrors.email}
                     />
                   </div>
                   <div className="drawer-form-group">
-                    <label>Contraseña</label>
+                    <label htmlFor="drawer-login-password">Contraseña</label>
                     <input
+                      id="drawer-login-password"
                       type="password"
                       placeholder="••••••••"
-                      className="drawer-input"
+                      className={`drawer-input ${invalidFieldClass(Boolean(fieldErrors.password))}`}
                       value={formData.password}
                       disabled={loadingLogin || loadingLoginGoogle}
                       onChange={(e: ChangeEvent<HTMLInputElement>) =>
@@ -990,6 +1037,16 @@ const NavbarResponsive = () => {
                           password: e.target.value,
                         }))
                       }
+                      aria-invalid={Boolean(fieldErrors.password) || undefined}
+                      aria-describedby={
+                        fieldErrors.password
+                          ? "drawer-login-password-error"
+                          : undefined
+                      }
+                    />
+                    <FieldError
+                      id="drawer-login-password-error"
+                      message={fieldErrors.password}
                     />
                   </div>
 

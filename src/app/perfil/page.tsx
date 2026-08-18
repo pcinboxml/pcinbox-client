@@ -18,6 +18,7 @@ import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import useAuthGuard from "../hooks/useAuthGuard";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import { FieldError } from "../utils/formFieldValidation";
 
 const MiCuenta = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -48,6 +49,8 @@ const MiCuenta = () => {
     handleOnChange2,
     getCatalagoCfdi,
     loadSavedAddressAndBilling,
+    addressFieldErrors,
+    billingFieldErrors,
   } = usePerfil();
 
   useBeforeUnloadGuard(loadingDataAddress || loadingDataFacturacion);
@@ -253,11 +256,16 @@ const MiCuenta = () => {
                 <input
                   id="street"
                   type="text"
-                  className={styles.control}
+                  className={`${styles.control} ${addressFieldErrors.street ? styles.invalid : ""}`}
                   name="street"
                   value={dataAddress.street}
                   onChange={handleOnChange}
+                  aria-invalid={Boolean(addressFieldErrors.street) || undefined}
+                  aria-describedby={
+                    addressFieldErrors.street ? "street-error" : undefined
+                  }
                 />
+                <FieldError id="street-error" message={addressFieldErrors.street} />
               </div>
 
               <div className={`${styles.field} ${styles.fieldWide}`}>
@@ -266,12 +274,18 @@ const MiCuenta = () => {
                   <div className={styles.inlineField}>
                     <span className={styles.subLabel}>Exterior</span>
                     <input
+                      id="noExt"
                       type="text"
-                      className={styles.control}
+                      className={`${styles.control} ${addressFieldErrors.noExt ? styles.invalid : ""}`}
                       name="noExt"
                       value={dataAddress.noExt}
                       onChange={handleOnChange}
+                      aria-invalid={Boolean(addressFieldErrors.noExt) || undefined}
+                      aria-describedby={
+                        addressFieldErrors.noExt ? "noExt-error" : undefined
+                      }
                     />
+                    <FieldError id="noExt-error" message={addressFieldErrors.noExt} />
                   </div>
                   <div className={styles.inlineField}>
                     <span className={styles.subLabel}>Interior (opcional)</span>
@@ -294,11 +308,23 @@ const MiCuenta = () => {
                   id="shipping-cp"
                   type="number"
                   name="codePostal"
-                  className={styles.control}
+                  className={`${styles.control} ${addressFieldErrors.codePostal ? styles.invalid : ""}`}
                   onChange={handleOnChange}
                   value={
                     dataAddress.codePostal === 0 ? "" : dataAddress.codePostal
                   }
+                  aria-invalid={
+                    Boolean(addressFieldErrors.codePostal) || undefined
+                  }
+                  aria-describedby={
+                    addressFieldErrors.codePostal
+                      ? "shipping-cp-error"
+                      : undefined
+                  }
+                />
+                <FieldError
+                  id="shipping-cp-error"
+                  message={addressFieldErrors.codePostal}
                 />
               </div>
 
@@ -309,10 +335,16 @@ const MiCuenta = () => {
                 <select
                   id="shipping-cologne"
                   name="cologne"
-                  className={styles.select}
+                  className={`${styles.select} ${addressFieldErrors.cologne ? styles.invalid : ""}`}
                   disabled={postalCodes.length === 0}
                   onChange={handleOnSelect}
                   value={dataAddress.cologne ?? ""}
+                  aria-invalid={Boolean(addressFieldErrors.cologne) || undefined}
+                  aria-describedby={
+                    addressFieldErrors.cologne
+                      ? "shipping-cologne-error"
+                      : undefined
+                  }
                 >
                   {postalCodes.length > 0 ? (
                     <>
@@ -327,6 +359,10 @@ const MiCuenta = () => {
                     <option value="">Selecciona una colonia</option>
                   )}
                 </select>
+                <FieldError
+                  id="shipping-cologne-error"
+                  message={addressFieldErrors.cologne}
+                />
               </div>
 
               <div className={styles.field}>
@@ -336,10 +372,14 @@ const MiCuenta = () => {
                 <select
                   id="shipping-state"
                   name="state"
-                  className={styles.select}
+                  className={`${styles.select} ${addressFieldErrors.state ? styles.invalid : ""}`}
                   disabled={postalCodes.length === 0}
                   onChange={handleOnSelect}
                   value={dataAddress.state ?? ""}
+                  aria-invalid={Boolean(addressFieldErrors.state) || undefined}
+                  aria-describedby={
+                    addressFieldErrors.state ? "shipping-state-error" : undefined
+                  }
                 >
                   <option value="">
                     {postalCodes.length > 0
@@ -347,6 +387,10 @@ const MiCuenta = () => {
                       : "Selecciona un estado"}
                   </option>
                 </select>
+                <FieldError
+                  id="shipping-state-error"
+                  message={addressFieldErrors.state}
+                />
               </div>
 
               <div className={styles.field}>
@@ -356,10 +400,14 @@ const MiCuenta = () => {
                 <select
                   id="shipping-city"
                   name="city"
-                  className={styles.select}
+                  className={`${styles.select} ${addressFieldErrors.city ? styles.invalid : ""}`}
                   disabled={postalCodes.length === 0}
                   onChange={handleOnSelect}
                   value={dataAddress.city ?? ""}
+                  aria-invalid={Boolean(addressFieldErrors.city) || undefined}
+                  aria-describedby={
+                    addressFieldErrors.city ? "shipping-city-error" : undefined
+                  }
                 >
                   {postalCodes.length > 0 ? (
                     <option
@@ -373,6 +421,10 @@ const MiCuenta = () => {
                     <option value="">Selecciona una ciudad</option>
                   )}
                 </select>
+                <FieldError
+                  id="shipping-city-error"
+                  message={addressFieldErrors.city}
+                />
               </div>
 
               <div className={styles.field}>
@@ -382,11 +434,16 @@ const MiCuenta = () => {
                 <input
                   id="phone1"
                   type="text"
-                  className={styles.control}
+                  className={`${styles.control} ${addressFieldErrors.phone1 ? styles.invalid : ""}`}
                   name="phone1"
                   onChange={handleOnChange}
                   value={dataAddress.phone1}
+                  aria-invalid={Boolean(addressFieldErrors.phone1) || undefined}
+                  aria-describedby={
+                    addressFieldErrors.phone1 ? "phone1-error" : undefined
+                  }
                 />
+                <FieldError id="phone1-error" message={addressFieldErrors.phone1} />
               </div>
 
               <div className={styles.field}>
@@ -396,12 +453,17 @@ const MiCuenta = () => {
                 <input
                   id="phone2"
                   type="text"
-                  className={styles.control}
+                  className={`${styles.control} ${addressFieldErrors.phone2 ? styles.invalid : ""}`}
                   name="phone2"
                   onChange={handleOnChange}
                   value={dataAddress.phone2}
                   placeholder="Opcional"
+                  aria-invalid={Boolean(addressFieldErrors.phone2) || undefined}
+                  aria-describedby={
+                    addressFieldErrors.phone2 ? "phone2-error" : undefined
+                  }
                 />
+                <FieldError id="phone2-error" message={addressFieldErrors.phone2} />
               </div>
 
               <div className={styles.formActions}>
@@ -428,10 +490,22 @@ const MiCuenta = () => {
                 <input
                   id="companyName"
                   type="text"
-                  className={styles.control}
+                  className={`${styles.control} ${billingFieldErrors.companyName ? styles.invalid : ""}`}
                   name="companyName"
                   onChange={handleOnChange2}
                   value={dataFacturacion.companyName}
+                  aria-invalid={
+                    Boolean(billingFieldErrors.companyName) || undefined
+                  }
+                  aria-describedby={
+                    billingFieldErrors.companyName
+                      ? "companyName-error"
+                      : undefined
+                  }
+                />
+                <FieldError
+                  id="companyName-error"
+                  message={billingFieldErrors.companyName}
                 />
               </div>
 
@@ -442,11 +516,16 @@ const MiCuenta = () => {
                 <input
                   id="rfc"
                   type="text"
-                  className={styles.control}
+                  className={`${styles.control} ${billingFieldErrors.rfc ? styles.invalid : ""}`}
                   name="rfc"
                   value={dataFacturacion.rfc}
                   onChange={handleOnChange2}
+                  aria-invalid={Boolean(billingFieldErrors.rfc) || undefined}
+                  aria-describedby={
+                    billingFieldErrors.rfc ? "rfc-error" : undefined
+                  }
                 />
+                <FieldError id="rfc-error" message={billingFieldErrors.rfc} />
               </div>
 
               <div className={styles.field}>
@@ -456,10 +535,14 @@ const MiCuenta = () => {
                 <select
                   id="cfdi"
                   name="CFDI"
-                  className={styles.select}
+                  className={`${styles.select} ${billingFieldErrors.CFDI ? styles.invalid : ""}`}
                   disabled={catalagoCFDi == null}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.CFDI ?? ""}
+                  aria-invalid={Boolean(billingFieldErrors.CFDI) || undefined}
+                  aria-describedby={
+                    billingFieldErrors.CFDI ? "cfdi-error" : undefined
+                  }
                 >
                   {catalagoCFDi ? (
                     <>
@@ -476,6 +559,7 @@ const MiCuenta = () => {
                     <option value="">Selecciona una opción</option>
                   )}
                 </select>
+                <FieldError id="cfdi-error" message={billingFieldErrors.CFDI} />
               </div>
 
               <div className={styles.field}>
@@ -485,10 +569,18 @@ const MiCuenta = () => {
                 <select
                   id="taxRegimen"
                   name="taxRegimen"
-                  className={styles.select}
+                  className={`${styles.select} ${billingFieldErrors.taxRegimen ? styles.invalid : ""}`}
                   disabled={catalagoCFDi == null}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.taxRegimen}
+                  aria-invalid={
+                    Boolean(billingFieldErrors.taxRegimen) || undefined
+                  }
+                  aria-describedby={
+                    billingFieldErrors.taxRegimen
+                      ? "taxRegimen-error"
+                      : undefined
+                  }
                 >
                   {catalagoCFDi ? (
                     <>
@@ -505,6 +597,10 @@ const MiCuenta = () => {
                     <option value="">Selecciona una opción</option>
                   )}
                 </select>
+                <FieldError
+                  id="taxRegimen-error"
+                  message={billingFieldErrors.taxRegimen}
+                />
               </div>
 
               <div className={styles.field}>
@@ -514,9 +610,17 @@ const MiCuenta = () => {
                 <select
                   id="methodPay"
                   name="methodPay"
-                  className={styles.select}
+                  className={`${styles.select} ${billingFieldErrors.methodPay ? styles.invalid : ""}`}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.methodPay ?? ""}
+                  aria-invalid={
+                    Boolean(billingFieldErrors.methodPay) || undefined
+                  }
+                  aria-describedby={
+                    billingFieldErrors.methodPay
+                      ? "methodPay-error"
+                      : undefined
+                  }
                 >
                   <option value="" disabled>
                     Selecciona una opción
@@ -528,6 +632,10 @@ const MiCuenta = () => {
                     Transferencia bancaria
                   </option>
                 </select>
+                <FieldError
+                  id="methodPay-error"
+                  message={billingFieldErrors.methodPay}
+                />
               </div>
 
               <div className={styles.field}>
@@ -537,7 +645,7 @@ const MiCuenta = () => {
                 <input
                   id="billing-cp"
                   type="number"
-                  className={styles.control}
+                  className={`${styles.control} ${billingFieldErrors.codePostal ? styles.invalid : ""}`}
                   name="codePostal"
                   value={
                     dataFacturacion.codePostal === 0
@@ -545,6 +653,18 @@ const MiCuenta = () => {
                       : dataFacturacion.codePostal
                   }
                   onChange={handleOnChange2}
+                  aria-invalid={
+                    Boolean(billingFieldErrors.codePostal) || undefined
+                  }
+                  aria-describedby={
+                    billingFieldErrors.codePostal
+                      ? "billing-cp-error"
+                      : undefined
+                  }
+                />
+                <FieldError
+                  id="billing-cp-error"
+                  message={billingFieldErrors.codePostal}
                 />
               </div>
 
@@ -555,10 +675,14 @@ const MiCuenta = () => {
                 <select
                   id="billing-state"
                   name="state"
-                  className={styles.select}
+                  className={`${styles.select} ${billingFieldErrors.state ? styles.invalid : ""}`}
                   disabled={postalCodes2.length === 0}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.state ?? ""}
+                  aria-invalid={Boolean(billingFieldErrors.state) || undefined}
+                  aria-describedby={
+                    billingFieldErrors.state ? "billing-state-error" : undefined
+                  }
                 >
                   <option value="">
                     {postalCodes2.length > 0
@@ -566,6 +690,10 @@ const MiCuenta = () => {
                       : "Selecciona un estado"}
                   </option>
                 </select>
+                <FieldError
+                  id="billing-state-error"
+                  message={billingFieldErrors.state}
+                />
               </div>
 
               <div className={styles.field}>
@@ -575,10 +703,14 @@ const MiCuenta = () => {
                 <select
                   id="billing-city"
                   name="city"
-                  className={styles.select}
+                  className={`${styles.select} ${billingFieldErrors.city ? styles.invalid : ""}`}
                   disabled={postalCodes2.length === 0}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.city ?? ""}
+                  aria-invalid={Boolean(billingFieldErrors.city) || undefined}
+                  aria-describedby={
+                    billingFieldErrors.city ? "billing-city-error" : undefined
+                  }
                 >
                   {postalCodes2.length > 0 ? (
                     <option
@@ -594,6 +726,10 @@ const MiCuenta = () => {
                     <option value="">Selecciona una ciudad</option>
                   )}
                 </select>
+                <FieldError
+                  id="billing-city-error"
+                  message={billingFieldErrors.city}
+                />
               </div>
 
               <div className={styles.formActions}>

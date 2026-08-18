@@ -5,9 +5,13 @@ import useForgotPassword from "./useForgotPassword";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "../utils/formFieldValidation";
 
 const ForgotPassword = () => {
-  const { emailR, handleInputChange, loading, handleClick, handleKeyup } =
+  const { emailR, handleInputChange, loading, handleClick, handleKeyup, fieldErrors } =
     useForgotPassword();
 
   useBeforeUnloadGuard(loading);
@@ -37,7 +41,7 @@ const ForgotPassword = () => {
                     Te enviaremos un correo con instrucciones para recuperarla
                   </span>
                   <br />
-                  <form className={styles.form}>
+                  <form className={styles.form} onSubmit={handleClick}>
                     <div className={styles.containerinput}>
                       <div className={styles.containericonoemail}>
                         <svg
@@ -52,19 +56,30 @@ const ForgotPassword = () => {
                         </svg>
                       </div>
                       <input
-                        className={styles.input}
+                        id="forgot-password-email"
+                        className={`${styles.input} ${invalidFieldClass(Boolean(fieldErrors.email))}`}
                         type="email"
                         placeholder="Correo Electronico"
                         onKeyUp={handleKeyup}
                         onChange={handleInputChange}
                         value={emailR}
                         data-cy="forgot-password-email"
+                        aria-invalid={Boolean(fieldErrors.email) || undefined}
+                        aria-describedby={
+                          fieldErrors.email
+                            ? "forgot-password-email-error"
+                            : undefined
+                        }
                       />
                     </div>
+                    <FieldError
+                      id="forgot-password-email-error"
+                      message={fieldErrors.email}
+                    />
                     <button
                       className={styles.button}
-                      onClick={handleClick}
-                      disabled={loading || !emailR}
+                      type="submit"
+                      disabled={loading}
                       data-cy="forgot-password-submit"
                     >
                       <LoadingButtonContent loading={loading} spinnerSize={20}>

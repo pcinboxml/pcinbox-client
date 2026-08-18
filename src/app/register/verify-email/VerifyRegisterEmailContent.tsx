@@ -9,6 +9,11 @@ import useService from "../../services/useService";
 import { setAuthSession } from "../../utils/authStorage";
 import styles from "../register.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import {
+  FieldError,
+  invalidFieldClass,
+  showFieldErrors,
+} from "../../utils/formFieldValidation";
 
 const PENDING_EMAIL_KEY = "registerPendingEmail";
 
@@ -28,6 +33,9 @@ export default function VerifyRegisterEmailContent() {
   const [loadingResend, setLoadingResend] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [resendsRemaining, setResendsRemaining] = useState<number | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"code", string>>>(
+    {},
+  );
   const confirmingRef = useRef(false);
   const resendingRef = useRef(false);
 
@@ -77,16 +85,15 @@ export default function VerifyRegisterEmailContent() {
 
     const normalizedCode = code.replace(/\s+/g, "");
     if (!/^\d{6}$/.test(normalizedCode)) {
-      setDataModal({
-        isOpen: true,
-        type: "error",
-        title: "Código inválido",
-        message: "Ingresa el código de 6 dígitos que enviamos a tu correo.",
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
+      showFieldErrors(
+        { code: "Ingresa el código de 6 dígitos que enviamos a tu correo." },
+        setFieldErrors,
+        ["code"],
+        { code: "register-verify-code" },
+      );
       return;
     }
+    setFieldErrors({});
 
     const flightKey = `${email}:${normalizedCode}`;
     if (confirmInFlightKeys.has(flightKey)) return;
@@ -234,18 +241,28 @@ export default function VerifyRegisterEmailContent() {
         <form className="w-[80%]" onSubmit={handleConfirm}>
           <div className="input-group mb-3">
             <input
+              id="register-verify-code"
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
               placeholder="Código de 6 dígitos"
-              className="w-[100%] border p-1"
+              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.code))}`}
               value={code}
               onChange={(e) => {
                 const next = e.target.value.replace(/\D/g, "").slice(0, 6);
                 setCode(next);
+                setFieldErrors((prev) => (prev.code ? {} : prev));
               }}
+              aria-invalid={Boolean(fieldErrors.code) || undefined}
+              aria-describedby={
+                fieldErrors.code ? "register-verify-code-error" : undefined
+              }
               data-cy="register-verify-code"
+            />
+            <FieldError
+              id="register-verify-code-error"
+              message={fieldErrors.code}
             />
           </div>
 

@@ -5,6 +5,7 @@ import { MdAutorenew } from "react-icons/md";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import styles from "./phoneNumberForm.module.css";
+import { focusFirstInvalidField } from "@/app/utils/formFieldValidation";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
@@ -150,6 +151,7 @@ export default function PhoneNumberForm({
     if (!/^\d{10}$/.test(number)) {
       setError("Ingresa un teléfono de 10 dígitos.");
       setSuccess("");
+      focusFirstInvalidField(["user-phone"]);
       return;
     }
 
@@ -291,16 +293,19 @@ export default function PhoneNumberForm({
             value={number}
             autoFocus={autoFocus || (isEmbedded && editing)}
             disabled={busy}
-            onChange={(event) =>
-              setNumber(event.target.value.replace(/\D/g, "").slice(0, 10))
-            }
-            className={styles.input}
+            onChange={(event) => {
+              setNumber(event.target.value.replace(/\D/g, "").slice(0, 10));
+              setError("");
+            }}
+            className={`${styles.input} ${error ? styles.inputError : ""}`}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "user-phone-error" : undefined}
           />
         </div>
       </div>
 
       {error ? (
-        <p role="alert" className={styles.error}>
+        <p id="user-phone-error" role="alert" className={styles.error}>
           {error}
         </p>
       ) : null}

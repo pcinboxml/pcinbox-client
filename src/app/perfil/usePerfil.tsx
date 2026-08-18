@@ -17,6 +17,30 @@ import {
   setCachedProfilePhotoUrl,
   clearCachedProfilePhotoUrl,
 } from "../utils/profilePhoto";
+import {
+  isBlankValue,
+  showFieldErrors,
+} from "../utils/formFieldValidation";
+
+type AddressFieldKey =
+  | "street"
+  | "noExt"
+  | "codePostal"
+  | "cologne"
+  | "state"
+  | "city"
+  | "phone1"
+  | "phone2";
+
+type BillingFieldKey =
+  | "companyName"
+  | "rfc"
+  | "CFDI"
+  | "taxRegimen"
+  | "methodPay"
+  | "codePostal"
+  | "state"
+  | "city";
 
 const usePerfil = () => {
   const { setDataModal, setRutaImgPerfil } = useTheContext();
@@ -78,6 +102,12 @@ const usePerfil = () => {
     useState<boolean>(false);
   const submittingAddressRef = useRef(false);
   const submittingBillingRef = useRef(false);
+  const [addressFieldErrors, setAddressFieldErrors] = useState<
+    Partial<Record<AddressFieldKey, string>>
+  >({});
+  const [billingFieldErrors, setBillingFieldErrors] = useState<
+    Partial<Record<BillingFieldKey, string>>
+  >({});
   const uploadingPhotoRef = useRef(false);
   const deletingPhotoRef = useRef(false);
   const onChangeUploadPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -292,6 +322,13 @@ const usePerfil = () => {
       ...prev,
       [name]: value,
     }));
+    setAddressFieldErrors((prev) => {
+      const key = name as AddressFieldKey;
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
 
   const handleOnChange2 = async (
@@ -331,35 +368,66 @@ const usePerfil = () => {
       ...prev,
       [name]: value,
     }));
+    setBillingFieldErrors((prev) => {
+      const key = name as BillingFieldKey;
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submittingAddressRef.current || loadingDataAddress) return;
 
-    const excludeKeys = ["noInt", "phone2"];
+    const errors: Partial<Record<AddressFieldKey, string>> = {};
+    const postal = String(dataAddress.codePostal ?? "").replace(/\D/g, "");
+    const phone1 = String(dataAddress.phone1 ?? "").replace(/\D/g, "");
+    const phone2 = String(dataAddress.phone2 ?? "").replace(/\D/g, "");
 
-    const emptyFields = Object.entries(dataAddress)
-      .filter(([key, value]) => {
-        if (excludeKeys.includes(key)) return false;
-        if (key === "codePostal") {
-          return value === "" || value === null || value === undefined || Number(value) === 0;
-        }
-        return value === "" || value === null || value === undefined;
-      })
-      .map(([key]) => key);
+    if (isBlankValue(dataAddress.street)) errors.street = "Ingresa la calle.";
+    if (isBlankValue(dataAddress.noExt)) {
+      errors.noExt = "Ingresa el número exterior.";
+    }
+    if (postal.length !== 5) {
+      errors.codePostal = "Ingresa un código postal de 5 dígitos.";
+    }
+    if (isBlankValue(dataAddress.cologne)) {
+      errors.cologne = "Selecciona una colonia.";
+    }
+    if (isBlankValue(dataAddress.state)) {
+      errors.state = "Selecciona un estado.";
+    }
+    if (isBlankValue(dataAddress.city)) {
+      errors.city = "Selecciona una ciudad.";
+    }
+    if (phone1.length !== 10) {
+      errors.phone1 = "Ingresa un teléfono de 10 dígitos.";
+    }
+    if (phone2 && phone2.length !== 10) {
+      errors.phone2 = "Ingresa un teléfono de 10 dígitos o déjalo vacío.";
+    }
 
-    if (emptyFields.length > 0) {
-      setDataModal({
-        isOpen: true,
-        message: "Completa los campos",
-        title: "Error",
-        type: "error",
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setAddressFieldErrors, [
+        "street",
+        "noExt",
+        "codePostal",
+        "cologne",
+        "state",
+        "city",
+        "phone1",
+        "phone2",
+      ], {
+        codePostal: "shipping-cp",
+        cologne: "shipping-cologne",
+        state: "shipping-state",
+        city: "shipping-city",
       });
       return;
     }
+    setAddressFieldErrors({});
 
     submittingAddressRef.current = true;
     setLoadingDataAddress(true);
@@ -403,27 +471,51 @@ const usePerfil = () => {
     event.preventDefault();
     if (submittingBillingRef.current || loadingDataFacturacion) return;
 
-    const excludeKeys = ["noInt", "observations"];
+    const errors: Partial<Record<BillingFieldKey, string>> = {};
+    const postal = String(dataFacturacion.codePostal ?? "").replace(/\D/g, "");
 
-    const emptyFields = Object.entries(dataFacturacion)
-      .filter(
-        ([key, value]) =>
-          !excludeKeys.includes(key) &&
-          (value === "" || value === null || value === undefined)
-      )
-      .map(([key]) => key);
+    if (isBlankValue(dataFacturacion.companyName)) {
+      errors.companyName = "Ingresa la razón social.";
+    }
+    if (isBlankValue(dataFacturacion.rfc)) errors.rfc = "Ingresa el RFC.";
+    if (isBlankValue(dataFacturacion.CFDI)) {
+      errors.CFDI = "Selecciona el uso de CFDI.";
+    }
+    if (isBlankValue(dataFacturacion.taxRegimen)) {
+      errors.taxRegimen = "Selecciona el régimen fiscal.";
+    }
+    if (isBlankValue(dataFacturacion.methodPay)) {
+      errors.methodPay = "Selecciona el método de pago.";
+    }
+    if (postal.length !== 5) {
+      errors.codePostal = "Ingresa un código postal de 5 dígitos.";
+    }
+    if (isBlankValue(dataFacturacion.state)) {
+      errors.state = "Selecciona un estado.";
+    }
+    if (isBlankValue(dataFacturacion.city)) {
+      errors.city = "Selecciona una ciudad.";
+    }
 
-    if (emptyFields.length > 0) {
-      setDataModal({
-        isOpen: true,
-        message: "Completa los campos",
-        title: "Error",
-        type: "error",
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors, setBillingFieldErrors, [
+        "companyName",
+        "rfc",
+        "CFDI",
+        "taxRegimen",
+        "methodPay",
+        "codePostal",
+        "state",
+        "city",
+      ], {
+        CFDI: "cfdi",
+        codePostal: "billing-cp",
+        state: "billing-state",
+        city: "billing-city",
       });
       return;
     }
+    setBillingFieldErrors({});
 
     try {
       submittingBillingRef.current = true;
@@ -499,6 +591,13 @@ const usePerfil = () => {
       state: first?.adminName1 || prev.state,
       city: first?.adminName3 || first?.adminName2 || prev.city,
     }));
+    setAddressFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[name as AddressFieldKey];
+      delete next.state;
+      delete next.city;
+      return next;
+    });
   };
 
   const handleOnSelect2 = async (
@@ -511,6 +610,13 @@ const usePerfil = () => {
         ...prev,
         [name]: value,
       }));
+      setBillingFieldErrors((prev) => {
+        const key = name as BillingFieldKey;
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
     } else {
       const first = postalCodes2?.[0];
       setDataFacturacion((prev) => ({
@@ -518,6 +624,12 @@ const usePerfil = () => {
         state: first?.adminName1 || prev.state,
         city: first?.adminName3 || first?.adminName2 || prev.city,
       }));
+      setBillingFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.state;
+        delete next.city;
+        return next;
+      });
     }
   };
 
@@ -650,6 +762,8 @@ const usePerfil = () => {
     getCatalagoCfdi,
     loadProfileFromStorage,
     loadSavedAddressAndBilling,
+    addressFieldErrors,
+    billingFieldErrors,
   };
 };
 
