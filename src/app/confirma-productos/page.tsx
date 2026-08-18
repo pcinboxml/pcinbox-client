@@ -36,6 +36,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import ConfirmaProductCards from "./ConfirmaProductCards";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import { MdAutorenew } from "react-icons/md";
+import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -217,20 +218,22 @@ const ConfirmaProducts = () => {
   return (
     <section>
       {changingSucursal ? (
-        <div
-          className={style.sucursalOverlay}
-          role="status"
-          aria-live="assertive"
-          aria-busy="true"
-        >
-          <div className={style.sucursalOverlayCard}>
-            <MdAutorenew size={42} className="the-spinner" aria-hidden />
-            <p className={style.sucursalOverlayTitle}>Cambiando sucursal…</p>
-            <p className={style.sucursalOverlayHint}>
-              Espera un momento. No cierres ni recargues la página.
-            </p>
+        <ClientPortal>
+          <div
+            className={style.sucursalOverlay}
+            role="status"
+            aria-live="assertive"
+            aria-busy="true"
+          >
+            <div className={style.sucursalOverlayCard}>
+              <MdAutorenew size={42} className="the-spinner" aria-hidden />
+              <p className={style.sucursalOverlayTitle}>Cambiando sucursal…</p>
+              <p className={style.sucursalOverlayHint}>
+                Espera un momento. No cierres ni recargues la página.
+              </p>
+            </div>
           </div>
-        </div>
+        </ClientPortal>
       ) : null}
       {productsToShow && productsToShow.length > 0 ? (
         <>

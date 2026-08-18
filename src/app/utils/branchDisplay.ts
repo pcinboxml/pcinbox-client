@@ -75,14 +75,53 @@ export function shouldShowBranchStockTooltip(
   );
 }
 
+/** Orden fijo en el tooltip “Stock por sucursal”. */
+const TECHSMART_TOOLTIP_BRANCH_ORDER = ["GDL", "CDMX"] as const;
+const DICOTECH_TOOLTIP_BRANCH_ORDER = ["leon2", "santafe"] as const;
+
+function tooltipBranchOrderIndex(
+  providerId: number,
+  rawName?: string | null,
+): number {
+  const name = String(rawName || "").trim();
+
+  if (providerId === TECHSMART_PROVIDER_ID) {
+    const idx = TECHSMART_TOOLTIP_BRANCH_ORDER.findIndex(
+      (branch) => branch.toUpperCase() === name.toUpperCase(),
+    );
+    return idx < 0 ? Number.MAX_SAFE_INTEGER : idx;
+  }
+
+  if (providerId === DICOTECH_PROVIDER_ID) {
+    const idx = DICOTECH_TOOLTIP_BRANCH_ORDER.findIndex(
+      (branch) => branch.toLowerCase() === name.toLowerCase(),
+    );
+    return idx < 0 ? Number.MAX_SAFE_INTEGER : idx;
+  }
+
+  return 0;
+}
+
+function sortTooltipBranches(
+  providerId: number,
+  branches: BranchStockRow[],
+): BranchStockRow[] {
+  return [...branches].sort(
+    (a, b) =>
+      tooltipBranchOrderIndex(providerId, a.rawName) -
+      tooltipBranchOrderIndex(providerId, b.rawName),
+  );
+}
+
 export function getFilteredBranchStocks(product: ProductI): BranchStockRow[] {
   if (!product.product_stock?.length) return [];
+
+  const providerId = Number(product.providerId);
 
   const branches = product.product_stock
     .filter(
       (productStock) =>
-        Number(productStock.branches?.providerId) ===
-        Number(product.providerId),
+        Number(productStock.branches?.providerId) === providerId,
     )
     .map((productStock) => ({
       id: productStock.idProductStock,
@@ -91,15 +130,13 @@ export function getFilteredBranchStocks(product: ProductI): BranchStockRow[] {
       rawName: productStock.branches?.name,
     }));
 
-  if (Number(product.providerId) === DICOTECH_PROVIDER_ID) {
+  if (providerId === DICOTECH_PROVIDER_ID) {
     const allowed = ["santafe", "leon2"];
-
-    return branches.filter((branch) => allowed.includes(branch.rawName ?? ""));
+    return sortTooltipBranches(
+      providerId,
+      branches.filter((branch) => allowed.includes(branch.rawName ?? "")),
+    );
   }
 
-  if (Number(product.providerId) === TECHSMART_PROVIDER_ID) {
-    return branches;
-  }
-
-  return branches;
+  return sortTooltipBranches(providerId, branches);
 }

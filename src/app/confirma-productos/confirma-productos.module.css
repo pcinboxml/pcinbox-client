@@ -15,11 +15,12 @@
 .sucursalOverlay {
   position: fixed;
   inset: 0;
-  z-index: 9900;
+  /* Navbar desktop usa 9999; cart 10050; modal 11000 */
+  z-index: 10040;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.58);
   cursor: wait;
 }
 

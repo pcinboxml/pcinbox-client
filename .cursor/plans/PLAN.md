@@ -1,19 +1,14 @@
-# Plan: Overlay al cambiar sucursal
+# Plan: Orden de sucursales en tooltip + overlay
 
 ## Objetivo
-En `/confirma-productos`, al cambiar la sucursal de un producto (select), mostrar carga y bloquear la pantalla hasta que termine.
+1. En todos los tooltips “Stock por sucursal”, ordenar sucursales por proveedor:
+   - `providerId` 2 (TechSmart): PCinBOX-GDL, luego PCinBOX-CDMX
+   - `providerId` 3 (DicoTech): PCinBOX-León, luego PCinBOX-SFD
+2. El overlay de cambio de sucursal en `/confirma-productos` cubre toda la pantalla (incluido navbar desktop) con fondo semioscuro.
 
 ## Archivos
-- `useConfirmaProductos.tsx` — estado `changingSucursal` + begin/end
-- `gridConfirmaProductos.tsx` — overlay en API + deshabilitar select/qty/eliminar
-- `ConfirmaProductCards.tsx` + `CheckoutProductCard.tsx` — igual en móvil
-- `page.tsx` + CSS — overlay de pantalla completa
-
-## Pasos
-1. Estado y ref en el hook; no overlay en buy-now (cambio local instantáneo).
-2. Envolver `POST /cart/changeSucursal` + `refreshCartFromServer` con begin/end.
-3. Overlay fijo con spinner y texto “Cambiando sucursal…”.
-4. Deshabilitar select, cantidad, eliminar y botones del footer mientras dura.
+- `src/app/utils/branchDisplay.ts` — orden fijo en `getFilteredBranchStocks`
+- `confirma-productos.module.css` + `page.tsx` — portal a `body`, z-index 10040 (navbar real: 9999)
 
 ## Fuera de alcance
-Cambiar reglas de stock, filtros de sucursal o el API `/cart/changeSucursal`.
+Cambiar filtros de sucursales, API de stock o el flujo de cambio de sucursal.
