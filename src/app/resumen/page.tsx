@@ -35,11 +35,13 @@ import {
   openPhonePromptModal,
 } from "../utils/phonePromptModal";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
+import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
 
-  const { hasToken, setDataModal } = useTheContext();
+  const { hasToken, setDataModal, dataCart, buyNowProduct } = useTheContext();
 
   const { onRouterLink, formatCurrency, productsToShow, requestGet } = useService();
   const {
@@ -86,6 +88,8 @@ const Resumen = () => {
     handleCreateOrder,
 
     handleSelectedFactura,
+
+    loadingSummary,
 
   } = useResumen();
 
@@ -287,6 +291,10 @@ const Resumen = () => {
               </Alert>
             )}
 
+            {loadingSummary && !summary ? (
+              <CheckoutSummarySkeleton />
+            ) : (
+              <>
             <div className="w-full mt-4 flex flex-col gap-3 sm:gap-2">
               {Number(costoEnvio) > 0 && (
                 <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
@@ -347,6 +355,8 @@ const Resumen = () => {
                   : null}
               </span>
             </div>
+              </>
+            )}
 
 
 
@@ -491,10 +501,10 @@ const Resumen = () => {
 
         </>
 
+      ) : dataCart?.length || buyNowProduct ? (
+        <CheckoutFlowSkeleton activeStep={3} />
       ) : (
-
         <Alert severity="info">Sin contenido disponible</Alert>
-
       )}
 
     </section>

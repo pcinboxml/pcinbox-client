@@ -95,7 +95,7 @@ const getStatusConfig = (status: string) => {
 export default function BookingHistoryPage() {
   const router = useRouter();
   const pathname = usePathname();
-  const { requestGet, requestPost } = useService();
+  const { requestGet, requestPost, onRouterLink } = useService();
   const { setDataModal, socketServer } = useTheContext();
 
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -509,7 +509,7 @@ export default function BookingHistoryPage() {
               <button
                 type="button"
                 className={style.primaryBtn}
-                onClick={() => router.push("/reservas/mantenimiento")}
+                onClick={() => onRouterLink("/reservas/mantenimiento")}
               >
                 Agendar mantenimiento
               </button>
@@ -558,7 +558,7 @@ export default function BookingHistoryPage() {
                           type="button"
                           className={style.actionBtn}
                           onClick={() =>
-                            router.push(
+                            onRouterLink(
                               `/reservas/mantenimiento?reschedule=${res.reference}`,
                             )
                           }

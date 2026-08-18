@@ -7,13 +7,13 @@ import { useTheContext } from "../services/globalContext";
 import { useEffect, useState } from "react";
 import GoogleReviewsCarousel from "../components/GoogleReviewsCarousel/GoogleReviewsCarousel";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
-import { useRouter } from "next/navigation";
+import useService from "../services/useService";
 import { getPrincipalBannerUrls } from "@/app/lib/imageKit";
 
 const PrincipalComponent = () => {
   const { socketServer } = useTheContext();
   const [banners, setBanners] = useState<string[]>(getPrincipalBannerUrls);
-  const router = useRouter();
+  const { onRouterLink } = useService();
 
   useEffect(() => {
     if (!socketServer.current) {
@@ -56,7 +56,7 @@ const PrincipalComponent = () => {
 
           <div className="w-full flex flex-col md:flex-row justify-center items-center my-8">
             <div
-              onClick={() => router.push("/pc-gamer")}
+              onClick={() => onRouterLink("/pc-gamer")}
               className="group relative cursor-pointer overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] w-full md:w-1/2"
             >
               <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl" />
@@ -77,7 +77,7 @@ const PrincipalComponent = () => {
             </div>
 
             <div
-              onClick={() => router.push("/workstation")}
+              onClick={() => onRouterLink("/workstation")}
               className="group relative cursor-pointer overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] w-full md:w-1/2"
             >
               <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl" />

@@ -7,6 +7,7 @@ import { publicEnv } from "@/app/config/env";
 import { getAuthToken } from "@/app/utils/authStorage";
 import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
 import { tryOpenStockShortageModal } from "@/app/utils/openStockShortageModal";
+import { beginNavigationLoader } from "@/app/components/UI/GlobalLoader/navigationLoader";
 import {
   resolveCheckoutMode,
   resolveCheckoutProducts,
@@ -15,7 +16,7 @@ import useStorage from "../useStorage";
 import ProductI from "@/app/interfaces/products/product.interface";
 
 const usePasarelaDePagos = () => {
-  const { setDataModal, dataCart, buyNowProduct } = useTheContext();
+  const { setDataModal, dataCart, buyNowProduct, setHttpLoadingCount } = useTheContext();
   const { checkoutMode } = useStorage();
   const pathName = usePathname();
   const router = useRouter();
@@ -45,7 +46,12 @@ const usePasarelaDePagos = () => {
             setDataModal,
             message: String(rawMessage),
             products: productsRef.current,
-            onReviewProducts: () => router.push("/confirma-productos"),
+            onReviewProducts: () => {
+              if (beginNavigationLoader()) {
+                setHttpLoadingCount((count) => count + 1);
+              }
+              router.push("/confirma-productos");
+            },
           });
 
           if (!opened) {

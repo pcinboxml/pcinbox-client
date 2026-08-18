@@ -292,6 +292,7 @@ const useResumen = () => {
     isMobileCheckout,
     handleCreateOrder,
     handleSelectedFactura,
+    loadingSummary,
   };
 };
 

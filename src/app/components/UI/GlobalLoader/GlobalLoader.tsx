@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTheContext } from "@/app/services/globalContext";
 import {
+  beginNavigationLoader,
   consumeNavigationLoaderBump,
   resetNavigationLoaderBumps,
 } from "./navigationLoader";
@@ -86,6 +87,50 @@ function GlobalLoaderInner() {
       }
     }
   }, [pathname, searchParams, setHttpLoadingCount]);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      const anchor = (event.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+
+      const href = anchor.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:") ||
+        href.startsWith("javascript:")
+      ) {
+        return;
+      }
+
+      let url: URL;
+      try {
+        url = new URL(href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+
+      const nextPath = `${url.pathname}${url.search}`;
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      if (nextPath === currentPath) return;
+
+      if (beginNavigationLoader()) {
+        setHttpLoadingCount((count) => count + 1);
+      }
+    };
+
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [setHttpLoadingCount]);
 
   useEffect(() => {
     if (httpLoadingCount > 0) {

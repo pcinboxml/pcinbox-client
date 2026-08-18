@@ -4,6 +4,10 @@ import axios from "axios";
 import { useRouter, usePathname } from "next/navigation";
 import { sanitizeErrorMessage } from "../utils/errorSanitizer";
 import { useTheContext } from "./globalContext";
+import {
+  beginNavigationLoader,
+  cancelNavigationLoader,
+} from "../components/UI/GlobalLoader/navigationLoader";
 import { signOut } from "next-auth/react";
 import ProductI from "../interfaces/products/product.interface";
 import {
@@ -57,6 +61,7 @@ const useService = () => {
     setRutaImgPerfil,
     setDataCart,
     setHasToken,
+    setHttpLoadingCount,
     hasToken,
   } = useTheContext();
   const { dataCartStorege, checkoutMode, setCheckoutMode, clearAccountCheckoutState } =
@@ -287,16 +292,28 @@ const useService = () => {
     }
   }, [api, setDataModal, setHasToken]);
 
+  const startRouteLoader = () => {
+    if (beginNavigationLoader()) {
+      setHttpLoadingCount((count) => count + 1);
+    }
+  };
+
+  const cancelRouteLoader = () => {
+    if (cancelNavigationLoader()) {
+      setHttpLoadingCount((count) => Math.max(0, count - 1));
+    }
+  };
+
   const onRouterLink = (route: string): void => {
     try {
-      // const isDetails = route.startsWith("/detailsProduct/");
-
+      startRouteLoader();
       router.prefetch(route);
       router.push(
         route,
         { scroll: false }, // true -> scroll top, false -> mantener
       );
     } catch (error) {
+      cancelRouteLoader();
       setDataModal({
         isOpen: true,
         title: "Error",
@@ -745,6 +762,8 @@ const useService = () => {
     requestPost,
     requestDelete,
     onRouterLink,
+    startRouteLoader,
+    cancelRouteLoader,
     onRouterHref,
     formatCurrency,
     Logout,

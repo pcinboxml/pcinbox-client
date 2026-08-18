@@ -6,14 +6,17 @@ import useSidebarMiCuenta from "./useSidebarMiCuenta";
 import { useEffect, useState } from "react";
 import {
   ACCOUNT_LOGOUT_LABEL,
+  ACCOUNT_PREFETCH_PATHS,
   ACCOUNT_SECTION_TITLE,
   getAccountNavLinks,
 } from "@/app/utils/accountNavLinks";
 import { isAuthGoogle } from "@/app/utils/authStorage";
+import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();
   const { Logout, onRouterLink } = useService();
+  usePrefetchRoute([...ACCOUNT_PREFETCH_PATHS]);
 
   const [idUser, setIdUser] = useState<string | null>(null);
   const [navLinks, setNavLinks] = useState(() => getAccountNavLinks());

@@ -37,16 +37,20 @@ import ConfirmaProductCards from "./ConfirmaProductCards";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import { MdAutorenew } from "react-icons/md";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
+import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
+import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 
 const ConfirmaProducts = () => {
-  const { buyNowProduct, setDataModal, hasToken } = useTheContext();
-  const { formatCurrency, onRouterLink, productsToShow } = useService();
+  const { buyNowProduct, setDataModal, hasToken, dataCart } = useTheContext();
+  const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
   const { bottomSentinelRef, stickyActionsClassName } =
     useStickyCheckoutActions();
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
+
+  usePrefetchRoute("/opciones-entrega");
 
   const {
     columns,
@@ -135,12 +139,15 @@ const ConfirmaProducts = () => {
       if (continuingRef.current) return;
       continuingRef.current = true;
       setContinuing(true);
+      startRouteLoader();
       try {
         writeCheckoutSnapshot(currentSnapshot);
         setCheckoutStep(CheckoutStep.OPCIONES_ENTREGA);
 
+        onRouterLink("/opciones-entrega");
+
         if (hasToken) {
-          await saveDraft({
+          void saveDraft({
             checkoutMode: checkoutMode as "cart" | "buy_now",
             checkoutStep: CheckoutStep.OPCIONES_ENTREGA,
             buyNow:
@@ -153,11 +160,10 @@ const ConfirmaProducts = () => {
                 : null,
           });
         }
-
-        onRouterLink("/opciones-entrega");
-      } finally {
+      } catch {
         continuingRef.current = false;
         setContinuing(false);
+        cancelRouteLoader();
       }
     };
 
@@ -348,6 +354,8 @@ const ConfirmaProducts = () => {
             />
           </div>
         </>
+      ) : dataCart?.length || buyNowProduct ? (
+        <CheckoutFlowSkeleton activeStep={0} />
       ) : (
         <Alert severity="info">Sin contenido disponible</Alert>
       )}

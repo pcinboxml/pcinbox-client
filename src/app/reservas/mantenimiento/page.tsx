@@ -202,7 +202,7 @@ const formatDateFull = (date: Date) => {
 function MaintenanceBookingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { requestPost, requestGet } = useService();
+  const { requestPost, requestGet, onRouterLink } = useService();
   const { setDataModal } = useTheContext();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -475,7 +475,7 @@ function MaintenanceBookingPageContent() {
       if (response && (response.status === 201 || response.status === 200)) {
         const dateFormatted = formatDateFull(selectedDate);
         sendWhatsAppNotification(randomRef, dateFormatted, selectedTime, serviceDetails?.name || "", "crear");
-        router.push(`/reservas/mantenimiento/${randomRef}`);
+        onRouterLink(`/reservas/mantenimiento/${randomRef}`);
       }
     } catch (error: any) {
       showErrorModal(

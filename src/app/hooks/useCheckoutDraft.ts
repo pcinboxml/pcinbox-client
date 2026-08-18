@@ -6,6 +6,7 @@ import ProductI from "../interfaces/products/product.interface";
 import {
   getCheckoutDraftCached,
   invalidateCheckoutDraftCache,
+  mergeCheckoutDraftCache,
   setCheckoutDraftCache,
 } from "../utils/checkoutDraftCache";
 import { getAuthToken } from "../utils/authStorage";
@@ -74,6 +75,7 @@ export default function useCheckoutDraft() {
       saveDraftInFlightRef.current = true;
       setSavingDraft(true);
       try {
+        mergeCheckoutDraftCache(partial);
         const resp = await requestPost(partial, "/checkout/saveDraft", {
           suppressErrorModal: true,
         });

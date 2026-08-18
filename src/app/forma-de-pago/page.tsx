@@ -20,7 +20,9 @@ import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import style from "./forma-de-pago.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
+import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -41,12 +43,13 @@ const FormaDePago = () => {
     buyNowProduct,
     hasToken,
   } = useTheContext();
-  const { onRouterLink, productsToShow } = useService();
+  const { onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
 
+  usePrefetchRoute("/resumen");
   useBeforeUnloadGuard(continuing || savingDraft);
   const {
     needsWarning,
@@ -384,6 +387,7 @@ const FormaDePago = () => {
 
                     continuingRef.current = true;
                     setContinuing(true);
+                    startRouteLoader();
                     try {
                       handleWriteStorageProgressPay({
                         methodPay: {
@@ -415,9 +419,10 @@ const FormaDePago = () => {
                       setCheckoutStep(CheckoutStep.RESUMEN);
 
                       onRouterLink("/resumen");
-                    } finally {
+                    } catch {
                       continuingRef.current = false;
                       setContinuing(false);
+                      cancelRouteLoader();
                     }
                   }}
                 >
@@ -429,6 +434,8 @@ const FormaDePago = () => {
             )}
           </div>
         </>
+      ) : dataCart?.length || buyNowProduct ? (
+        <CheckoutFlowSkeleton activeStep={2} />
       ) : (
         <Alert severity="info">Sin contenido disponible</Alert>
       )}

@@ -29,6 +29,7 @@ import PaginationComponent from "../components/pagination/PaginationComponent";
 import Link from "next/link";
 import useCheckoutSession from "../hooks/useCheckoutSession";
 import useAuthGuard from "../hooks/useAuthGuard";
+import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 
 const Ordenes = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -42,7 +43,7 @@ const Ordenes = () => {
     handleRemoveStorageDataCart,
     handleWriteStorageDataCart,
   } = useStorage();
-  const { formatCurrency, onRouterLink, productsToShow } = useService();
+  const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const {
     handleRemoveItemCart,
     loadingRmAllCart,
@@ -50,6 +51,8 @@ const Ordenes = () => {
   } = useCart();
   const { syncCartLineQuantity, refreshCartFromServer } = useCartSync();
   const { enterCartCheckout } = useCheckoutSession();
+  const [goingToCheckout, setGoingToCheckout] = useState(false);
+  usePrefetchRoute("/confirma-productos");
   const {
     page,
     items,
@@ -270,15 +273,26 @@ const Ordenes = () => {
                 <button
                   type="button"
                   className={styles.cta}
+                  disabled={goingToCheckout}
                   onClick={async () => {
-                    const fullCart = hasToken
-                      ? await refreshCartFromServer({ force: true })
-                      : (dataCart ?? items);
-                    enterCartCheckout(fullCart.length ? fullCart : items);
-                    onRouterLink("/confirma-productos");
+                    if (goingToCheckout) return;
+                    setGoingToCheckout(true);
+                    startRouteLoader();
+                    try {
+                      const fullCart = hasToken
+                        ? await refreshCartFromServer({ force: true })
+                        : (dataCart ?? items);
+                      enterCartCheckout(fullCart.length ? fullCart : items);
+                      onRouterLink("/confirma-productos");
+                    } catch {
+                      cancelRouteLoader();
+                      setGoingToCheckout(false);
+                    }
                   }}
                 >
-                  Ver carrito completo
+                  <LoadingButtonContent loading={goingToCheckout}>
+                    Ver carrito completo
+                  </LoadingButtonContent>
                 </button>
               </div>
             </div>

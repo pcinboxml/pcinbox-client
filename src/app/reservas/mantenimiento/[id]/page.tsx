@@ -160,7 +160,7 @@ function ReservationDetailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const id = params.id as string;
-  const { requestGet, requestPost } = useService();
+  const { requestGet, requestPost, onRouterLink } = useService();
   const { setDataModal, socketServer } = useTheContext();
 
   const [reservation, setReservation] = useState<any>(null);
@@ -462,7 +462,7 @@ ${timeLabel} ${timeStr}
             <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">Comprobante no encontrado</h3>
             <p className="text-xs text-zinc-500 mb-6">{errorMsg}</p>
             <button
-              onClick={() => router.push("/reservas/mantenimiento")}
+              onClick={() => onRouterLink("/reservas/mantenimiento")}
               className="w-full bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 rounded-xl transition-all cursor-pointer"
             >
               Ir a Reservas de Mantenimiento

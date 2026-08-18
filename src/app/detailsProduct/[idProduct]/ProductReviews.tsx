@@ -5,6 +5,7 @@ import { FaStar, FaRegStar, FaSearch } from "react-icons/fa";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import { useTheContext } from "@/app/services/globalContext";
+import useService from "@/app/services/useService";
 import "./ProductReviews.css";
 
 interface ReviewI {
@@ -42,6 +43,7 @@ export default function ProductReviews({
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { requestGetProveedor } = useProveedores();
+  const { onRouterLink } = useService();
 
   const [reviews, setReviews] = useState<ReviewI[]>([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -165,7 +167,7 @@ export default function ProductReviews({
         },
         onConfirm: () => {
           setDataModal((prev: any) => ({ ...prev, isOpen: false }));
-          router.push("/");
+          onRouterLink("/");
         },
       });
       return;
@@ -174,7 +176,7 @@ export default function ProductReviews({
     const url = `/write-review?idProduct=${productId}&image_url=${encodeURIComponent(
       productImage
     )}&description=${encodeURIComponent(productName)}`;
-    router.push(url);
+    onRouterLink(url);
   };
 
   if (!loading && reviews.length === 0 && search === "") {

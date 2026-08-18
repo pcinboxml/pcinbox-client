@@ -32,6 +32,7 @@ import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import useCartPagedList from "@/app/hooks/useCartPagedList";
 import PaginationComponent from "@/app/components/pagination/PaginationComponent";
 import Link from "next/link";
+import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 
 export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
@@ -64,7 +65,7 @@ export const ModalCart = ({
     handleRemoveStorageDataCart,
     handleWriteStorageDataCart,
   } = useStorage();
-  const { formatCurrency, onRouterLink, productsToShow } = useService();
+  const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const {
     handleRemoveItemCart,
     handleConfirmEmptyCart,
@@ -75,6 +76,9 @@ export const ModalCart = ({
   const { syncCartLineQuantity, refreshCartFromServer } = useCartSync();
   const { enterCartCheckout } = useCheckoutSession();
   const [updatingQtyKey, setUpdatingQtyKey] = useState<string | null>(null);
+  const [goingToCheckout, setGoingToCheckout] = useState(false);
+
+  usePrefetchRoute("/confirma-productos");
 
   const {
     page,
@@ -524,18 +528,27 @@ export const ModalCart = ({
                 type="button"
                 className="cart-btn-primary"
                 data-cy="cart-checkout"
-                disabled={!hasAvailableLines}
+                disabled={!hasAvailableLines || goingToCheckout}
                 onClick={async () => {
-                  if (!hasAvailableLines) return;
-                  const fullCart = hasToken
-                    ? await refreshCartFromServer({ force: true })
-                    : (dataCart ?? items);
-                  enterCartCheckout(fullCart.length ? fullCart : items);
-                  onRouterLink("/confirma-productos");
-                  closeCartNow();
+                  if (!hasAvailableLines || goingToCheckout) return;
+                  setGoingToCheckout(true);
+                  startRouteLoader();
+                  try {
+                    const fullCart = hasToken
+                      ? await refreshCartFromServer({ force: true })
+                      : (dataCart ?? items);
+                    enterCartCheckout(fullCart.length ? fullCart : items);
+                    onRouterLink("/confirma-productos");
+                    closeCartNow();
+                  } catch {
+                    cancelRouteLoader();
+                    setGoingToCheckout(false);
+                  }
                 }}
               >
-                Ver carrito completo
+                <LoadingButtonContent loading={goingToCheckout}>
+                  Ver carrito completo
+                </LoadingButtonContent>
               </button>
             </div>
           </footer>

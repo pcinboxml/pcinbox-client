@@ -26,6 +26,7 @@ import {
 import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import useAuthGuard from "../hooks/useAuthGuard";
+import { useRouter } from "next/navigation";
 
 function HistoryPaginationBar({
   count,
@@ -71,6 +72,7 @@ const HistoryShop = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountEmail, setAccountEmail] = useState("");
   const { formatCurrency, onRouterLink } = useService();
+  const router = useRouter();
   const { hasToken } = useTheContext();
 
   useEffect(() => {
@@ -331,6 +333,9 @@ const HistoryShop = () => {
             <button
               type="button"
               className={style.detailBtn}
+              onMouseEnter={() =>
+                router.prefetch(`/detalles-pedido/${historyCompra.idOrder}`)
+              }
               onClick={() =>
                 onRouterLink(`/detalles-pedido/${historyCompra.idOrder}`)
               }

@@ -32,8 +32,9 @@ import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
 import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
-import { getAccountNavLinks } from "@/app/utils/accountNavLinks";
+import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountNavLinks";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
+import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 
 const Navbar = () => {
   const cyReady = useCyReady();
@@ -81,6 +82,7 @@ const Navbar = () => {
     socketPagos,
     dataCategories,
   } = useTheContext();
+  usePrefetchRoute(hasToken ? [...ACCOUNT_PREFETCH_PATHS] : []);
   const [totalItems, setTotalItems] = useState<number>(0);
   const accountNavItems = useMemo(
     () =>

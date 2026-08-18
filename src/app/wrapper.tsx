@@ -21,6 +21,7 @@ import useProtectedRoute from "./middleware/protectedRoute";
 import NavbarResponsive from "./components/navbarMobile/NavbarMobile";
 import { useScrollRestoration } from "./services/useScrollRestauration";
 import FabDock from "./components/UI/FabDock/FabDock";
+import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
 import useService from "./services/useService";
 import { getAuthUserId } from "./utils/authStorage";
 import useMissingPhoneReminder from "./hooks/useMissingPhoneReminder";
@@ -206,6 +207,7 @@ export default function AppWrapper({
       />
 
       {showFab && <FabDock />}
+      <GlobalLoader />
     </SessionProvider>
   );
 }

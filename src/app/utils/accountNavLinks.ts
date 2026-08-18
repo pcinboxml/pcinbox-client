@@ -20,3 +20,8 @@ export function getAccountNavLinks(options?: {
 }
 
 export const ACCOUNT_LOGOUT_LABEL = "Cerrar sesión";
+
+export const ACCOUNT_PREFETCH_PATHS = [
+  ...ACCOUNT_NAV_LINKS.map((link) => link.path),
+  "/favorites",
+] as const;

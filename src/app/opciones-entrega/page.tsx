@@ -59,6 +59,8 @@ import style from "./opciones-entrega.module.css";
 import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
+import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -87,6 +89,8 @@ const OpcionesEntrega = () => {
     totalPrice,
     calcPesoPaquete,
     productsToShow,
+    startRouteLoader,
+    cancelRouteLoader,
   } = useService();
   const {
     handleOnChangeOptionEnvio,
@@ -116,6 +120,7 @@ const OpcionesEntrega = () => {
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
 
+  usePrefetchRoute("/forma-de-pago");
   useBeforeUnloadGuard(continuing || savingDraft);
 
   const {
@@ -1418,6 +1423,7 @@ const OpcionesEntrega = () => {
 
                   continuingRef.current = true;
                   setContinuing(true);
+                  startRouteLoader();
                   try {
                     const deliveryGroups: Record<string, any> = {};
 
@@ -1451,9 +1457,10 @@ const OpcionesEntrega = () => {
                     setCheckoutStep(CheckoutStep.FORMA_DE_PAGO);
 
                     onRouterLink("/forma-de-pago");
-                  } finally {
+                  } catch {
                     continuingRef.current = false;
                     setContinuing(false);
+                    cancelRouteLoader();
                   }
                 }}
               >
@@ -1468,6 +1475,8 @@ const OpcionesEntrega = () => {
           {/* Elemento fantasma al final para detectar cuando el scroll llega al final */}
           <div ref={bottomSentinelRef} style={{ height: "1px", width: "100%" }} />
         </>
+      ) : dataCart?.length || buyNowProduct ? (
+        <CheckoutFlowSkeleton activeStep={1} />
       ) : (
         <Alert severity="info">No hay datos para mostrar</Alert>
       )}
