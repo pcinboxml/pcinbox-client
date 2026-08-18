@@ -153,10 +153,10 @@ const BranchSelector = ({
   };
 
   return (
-    <div className="flex flex-col w-full min-w-0 overflow-x-hidden">
+    <div className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden">
       {branches && branches.length > 0 ? (
         <>
-          <div className="shrink-0">
+          <div className="shrink-0 px-4 pt-3">
             <span className="block text-white text-base text-center bg-[#bb3d4b] py-2 px-3 rounded">
               Selecciona la sucursal que atenderá tu pedido:
             </span>
@@ -165,7 +165,7 @@ const BranchSelector = ({
             </span>
           </div>
 
-          <div className="mt-2 min-w-0 overflow-x-hidden">
+          <div className="flex-1 min-h-0 mt-2 px-3 pb-4 overflow-y-auto overflow-x-hidden">
             {/* ── Desktop / Tablet landscape: tabla normal ── */}
             <table
               className="branch-table w-full max-w-full border-collapse hidden sm:table"
@@ -353,7 +353,9 @@ const BranchSelector = ({
           </div>
         </>
       ) : (
-        <Alert severity="info">No hay contenido disponible</Alert>
+        <Alert severity="info" className="m-4">
+          No hay contenido disponible
+        </Alert>
       )}
     </div>
   );

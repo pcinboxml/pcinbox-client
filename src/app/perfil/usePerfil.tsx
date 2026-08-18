@@ -595,11 +595,7 @@ const usePerfil = () => {
       isOpen: true,
       type: "warning",
       title: "Eliminación de cuenta",
-      message: (
-        <div>
-          <RemoveAccountComponent />
-        </div>
-      ),
+      message: <RemoveAccountComponent />,
       showActions: false,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false }));

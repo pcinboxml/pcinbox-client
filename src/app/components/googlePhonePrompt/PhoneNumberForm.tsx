@@ -250,9 +250,10 @@ export default function PhoneNumberForm({
 
   return (
     <form
-      className={`${styles.form} ${isEmbedded ? styles.embedded : ""}`}
+      className={`${styles.form} ${isEmbedded ? styles.embedded : styles.inModal}`}
       onSubmit={handleSubmit}
     >
+      <div className={isEmbedded ? undefined : styles.scrollBody}>
       <p className={styles.intro}>
         {required
           ? "Para confirmar tu compra necesitamos tu número de WhatsApp. Es obligatorio si aún no lo tienes registrado."
@@ -308,8 +309,9 @@ export default function PhoneNumberForm({
           {success}
         </p>
       ) : null}
+      </div>
 
-      <div className={styles.actions}>
+      <div className={`${styles.actions} ${isEmbedded ? "" : styles.actionsSticky}`}>
         {isEmbedded && hasPhone && editing ? (
           <button
             type="button"

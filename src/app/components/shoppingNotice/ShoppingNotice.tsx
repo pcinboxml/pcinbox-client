@@ -67,14 +67,12 @@ export default function ShippingNotice() {
                       isOpen: true,
                       type: "info",
                       message: (
-                        <div className="max-w-2xl mx-auto p-6">
-                          <div className="bg-white overflow-hidden">
-                            <div className="p-2">
-                              <div className="grid grid-cols-4 md:grid-cols-4 gap-3">
+                        <div className="w-full min-w-0">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {zones.map((zone, index) => (
                                   <div
                                     key={index}
-                                    className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-300 transition-colors"
+                                    className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200 min-w-0"
                                   >
                                     <div className="flex-shrink-0">
                                       <svg
@@ -89,18 +87,15 @@ export default function ShippingNotice() {
                                         />
                                       </svg>
                                     </div>
-                                    <span className="text-gray-700 font-medium">
+                                    <span className="text-gray-700 font-medium break-words">
                                       {zone}
                                     </span>
                                   </div>
                                 ))}
                               </div>
 
-                              <div
-                                className="mt-6 pt-6 border-t border-gray-200"
-                                style={{ marginTop: "10px" }}
-                              >
-                                <p className="text-sm text-gray-600 flex items-start gap-2">
+                              <div className="mt-4 pt-4 border-t border-gray-200">
+                                <p className="text-sm text-gray-600 flex items-start gap-2 m-0">
                                   <svg
                                     className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5"
                                     fill="currentColor"
@@ -119,8 +114,6 @@ export default function ShippingNotice() {
                                   </span>
                                 </p>
                               </div>
-                            </div>
-                          </div>
                         </div>
                       ),
                       title: "Destinos especificos",

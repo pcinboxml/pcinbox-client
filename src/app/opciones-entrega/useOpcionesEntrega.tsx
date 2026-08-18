@@ -602,8 +602,12 @@ const useOpcionesEntrega = () => {
           style={{
             display: "flex",
             flexDirection: "column",
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            overflowX: "hidden",
             gap: "1.15rem",
-            padding: "0.15rem 0.1rem 0.35rem",
+            padding: "1rem 1.25rem 1.15rem",
             boxSizing: "border-box",
             width: "100%",
           }}

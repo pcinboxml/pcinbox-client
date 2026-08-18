@@ -372,7 +372,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
     <form className="flex flex-col flex-1 min-h-0 w-full" aria-busy={formBusy}>
       <fieldset
         disabled={loadingRegisterAddress}
-        className="flex flex-col flex-1 min-h-0 w-full min-w-0 border-0 p-0 m-0"
+        className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden border-0 p-0 m-0"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
           <div className="mb-3">

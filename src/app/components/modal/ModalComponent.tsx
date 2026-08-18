@@ -130,12 +130,16 @@ const ModalComponent = ({
   const useToolbarHeader =
     Boolean(title) && (isFormModal || hasNestedContent) && !useOuterFrameClose;
   const canDismiss = !isBusy;
+  /** JSX en message o children, con sus propios botones: el shell no scrollea el footer. */
+  const isNestedBody =
+    hasNestedContent && !showActions && source !== "session-expired";
 
-  const panelWidth = isFormModal
-    ? "max-w-[540px]"
-    : hasNestedContent && !showActions
-      ? "max-w-[560px]"
-      : "max-w-[440px]";
+  const panelWidth =
+    isNestedBody || isFormModal ? "max-w-[560px]" : "max-w-[440px]";
+
+  const nestedSlotClassName = isNestedBody
+    ? "flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden"
+    : "w-full min-w-0";
 
   const closeButtonClassName = useOuterFrameClose
     ? "flex items-center justify-center w-7 h-7 shrink-0 rounded-md text-gray-600 border-0 bg-transparent cursor-pointer hover:bg-black/10 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
@@ -143,7 +147,7 @@ const ModalComponent = ({
 
   const modalNode = (
     <div
-      className="fixed inset-0 z-[11000] flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-[11000] flex items-center justify-center p-4 overflow-hidden"
       role="presentation"
       aria-busy={isBusy || undefined}
     >
@@ -166,7 +170,7 @@ const ModalComponent = ({
 
       <div
         ref={boxRef}
-        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(90vh,720px)] min-h-0 overflow-hidden animate-modal-scale my-auto`}
+        className={`relative z-10 flex flex-col w-full ${panelWidth} max-h-[min(calc(100dvh-2rem),720px)] min-h-0 overflow-hidden animate-modal-scale`}
         style={{
           background: "#E6E6E6",
           borderRadius: "12px",
@@ -254,17 +258,15 @@ const ModalComponent = ({
         )}
 
         <div
-          className={`flex-1 min-h-0 ${
-            // Solo los formularios (children) manejan su propio padding.
-            // Mensajes JSX (p. ej. ubicación de sucursal) necesitan aire aquí.
-            Boolean(children) && !showActions && source !== "session-expired"
+          className={`flex-1 min-h-0 min-w-0 ${
+            isNestedBody
               ? "flex flex-col overflow-hidden"
               : "overflow-y-auto overflow-x-hidden"
           }`}
           style={
-            Boolean(children) && !showActions && source !== "session-expired"
+            isNestedBody
               ? undefined
-              : { padding: "1rem 1rem 1.15rem", boxSizing: "border-box" }
+              : { padding: "1rem 1.25rem 1.15rem", boxSizing: "border-box" }
           }
         >
           {typeof message === "string" && message ? (
@@ -272,10 +274,10 @@ const ModalComponent = ({
               {message}
             </p>
           ) : isCustomBody ? (
-            <div className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-x-hidden">{message}</div>
+            <div className={nestedSlotClassName}>{message}</div>
           ) : null}
           {children ? (
-            <div className="flex flex-col flex-1 min-h-0 w-full">{children}</div>
+            <div className={nestedSlotClassName}>{children}</div>
           ) : null}
         </div>
 

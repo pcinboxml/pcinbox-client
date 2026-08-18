@@ -125,7 +125,7 @@ export default function useMissingPhoneReminder() {
             type: "info",
             title: REMINDER_TITLE,
             message: (
-              <div className="px-5 py-4">
+              <div className="flex flex-col flex-1 min-h-0 w-full">
                 <PhoneNumberForm
                   initialHasPhone={false}
                   initialPhoneMasked={null}

@@ -293,9 +293,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                         setDataModal({
                           isOpen: true,
                           message: (
-                            <div className="border">
-                              <BranchSelector productSelected={product} />
-                            </div>
+                            <BranchSelector productSelected={product} />
                           ),
                           title: "",
                           type: "success",

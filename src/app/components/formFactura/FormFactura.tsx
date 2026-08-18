@@ -1,8 +1,8 @@
 "use client";
 
-import { MdAutorenew } from "react-icons/md";
 import useFormFactura from "./useFormFactura";
 import { useEffect } from "react";
+import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 
 const FormFactura = () => {
   const {
@@ -21,17 +21,20 @@ const FormFactura = () => {
   }, []);
 
   return (
-    <div className="w-full">
-      <span className="text-[#BB3D4B] text-xl font-bold">
-        Datos de Facturación
-      </span>
-      <form className="w-[100%] my-3 mx-auto" onSubmit={onSubmit2}>
-        <div className="grid grid-cols-[auto_auto] gap-2 items-center mt-2 relative">
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+    <form
+      className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-hidden"
+      onSubmit={onSubmit2}
+    >
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-5 py-4">
+        <span className="text-[#BB3D4B] text-xl font-bold">
+          Datos de Facturación
+        </span>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start mt-3 min-w-0">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Razón social:
             </label>
-
             <input
               type="text"
               className="form-control"
@@ -41,11 +44,10 @@ const FormFactura = () => {
             />
           </div>
 
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               RFC:
             </label>
-
             <input
               type="text"
               className="form-control"
@@ -56,12 +58,11 @@ const FormFactura = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-[auto_auto] gap-2 items-center mt-2 relative">
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start mt-3 min-w-0">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Uso de CFDI:
             </label>
-
             <select
               name="CFDI"
               className="form-select"
@@ -86,11 +87,10 @@ const FormFactura = () => {
             </select>
           </div>
 
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Régimen Fiscal:
             </label>
-
             <select
               name="taxRegimen"
               className="form-select"
@@ -116,12 +116,11 @@ const FormFactura = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-[auto_auto] gap-2 items-center mt-2 relative">
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start mt-3 min-w-0">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Método de pago:
             </label>
-
             <select
               name="methodPay"
               className="form-select"
@@ -137,11 +136,10 @@ const FormFactura = () => {
               <option value="transferencia_bancaria">
                 Transferencia bancaria
               </option>
-              {/* <option value="Mercado_Pago">Mercado Pago</option> */}
             </select>
           </div>
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Código Postal *:
             </label>
             <input
@@ -158,9 +156,9 @@ const FormFactura = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-[auto_auto] gap-2 items-center mt-2 relative">
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start mt-3 min-w-0">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Estado:
             </label>
             <select
@@ -178,8 +176,8 @@ const FormFactura = () => {
             </select>
           </div>
 
-          <div>
-            <label htmlFor="" className="text-[#808080] text-base text-end">
+          <div className="min-w-0">
+            <label htmlFor="" className="text-[#808080] text-base">
               Ciudad:
             </label>
             <select
@@ -203,23 +201,21 @@ const FormFactura = () => {
             </select>
           </div>
         </div>
+      </div>
 
-        <div className={`grid grid-cols-[2fr] gap-2  mt-4 relative`}>
-          <button
-            type="submit"
-            className="p-2 bg-[#BB3D4B] text-white font-bold mt-4"
-            style={{ borderRadius: "10px" }}
-            disabled={loadingDataFacturacion}
-          >
-            {loadingDataFacturacion ? (
-              <MdAutorenew size={20} className="m-auto the-spinner" />
-            ) : (
-              "Guardar"
-            )}
-          </button>
-        </div>
-      </form>
-    </div>
+      <div className="shrink-0 px-5 pt-4 pb-5 border-t border-gray-200 bg-white">
+        <button
+          type="submit"
+          className="w-full min-h-[42px] p-2 bg-[#BB3D4B] text-white font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+          style={{ borderRadius: "10px" }}
+          disabled={loadingDataFacturacion}
+        >
+          <LoadingButtonContent loading={loadingDataFacturacion} spinnerSize={20}>
+            Guardar
+          </LoadingButtonContent>
+        </button>
+      </div>
+    </form>
   );
 };
 

@@ -131,9 +131,12 @@ const Resumen = () => {
         modal: {
           type: "warning",
           title: "WhatsApp requerido",
-          message: (
-            <div className="px-5 py-4" data-cy="checkout-required-phone-modal">
-              <PhoneNumberForm
+            message: (
+              <div
+                className="flex flex-col flex-1 min-h-0 w-full"
+                data-cy="checkout-required-phone-modal"
+              >
+                <PhoneNumberForm
                 initialHasPhone={false}
                 initialPhoneMasked={null}
                 autoFocus

@@ -77,9 +77,7 @@ export default function RectangularProductCard({
     setDataModal({
       isOpen: true,
       message: (
-        <div className="border">
-          <BranchSelector productSelected={product} comprarAhora={true} />
-        </div>
+        <BranchSelector productSelected={product} comprarAhora={true} />
       ),
       title: "",
       type: "success",
@@ -99,11 +97,7 @@ export default function RectangularProductCard({
     ) {
       setDataModal({
         isOpen: true,
-        message: (
-          <div className="border">
-            <BranchSelector productSelected={product} />
-          </div>
-        ),
+        message: <BranchSelector productSelected={product} />,
         title: "",
         type: "success",
         showActions: false,

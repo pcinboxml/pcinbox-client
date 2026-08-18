@@ -1283,11 +1283,9 @@ const SearchCategoryContent = () => {
                                   setDataModal({
                                     isOpen: true,
                                     message: (
-                                      <div className="border">
-                                        <BranchSelector
-                                          productSelected={item}
-                                        />
-                                      </div>
+                                      <BranchSelector
+                                        productSelected={item}
+                                      />
                                     ),
                                     title: "",
                                     type: "success",
@@ -1564,11 +1562,9 @@ const SearchCategoryContent = () => {
                                         setDataModal({
                                           isOpen: true,
                                           message: (
-                                            <div className="border">
-                                              <BranchSelector
-                                                productSelected={item}
-                                              />
-                                            </div>
+                                            <BranchSelector
+                                              productSelected={item}
+                                            />
                                           ),
                                           title: "",
                                           type: "success",

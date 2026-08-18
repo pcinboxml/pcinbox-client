@@ -233,9 +233,7 @@ const Favorites = () => {
         setDataModal({
           isOpen: true,
           message: (
-            <div className={favStyles.branchSelectorWrapper}>
-              <BranchSelector productSelected={product} />
-            </div>
+            <BranchSelector productSelected={product} />
           ),
           title: "",
           type: "success",

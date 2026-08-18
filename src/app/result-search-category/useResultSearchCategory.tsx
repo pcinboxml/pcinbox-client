@@ -172,9 +172,7 @@ const useResultSearchCategory = () => {
     setDataModal({
       isOpen: true,
       message: (
-        <div className="border">
-          <BranchSelector productSelected={dataProduct} comprarAhora={true} />
-        </div>
+        <BranchSelector productSelected={dataProduct} comprarAhora={true} />
       ),
       title: "",
       type: "success",

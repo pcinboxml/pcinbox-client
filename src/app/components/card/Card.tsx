@@ -221,11 +221,7 @@ const Card = ({ product }: { product: ProductI }) => {
                 ) {
                   setDataModal({
                     isOpen: true,
-                    message: (
-                      <div className="border">
-                        <BranchSelector productSelected={product} />
-                      </div>
-                    ),
+                    message: <BranchSelector productSelected={product} />,
                     title: "",
                     type: "success",
                     showActions: false,

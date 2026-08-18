@@ -134,9 +134,7 @@ const DetailsProduct = () => {
       setDataModal({
         isOpen: true,
         message: (
-          <div className="border">
-            <BranchSelector productSelected={dataProduct} />
-          </div>
+          <BranchSelector productSelected={dataProduct} />
         ),
         title: "",
         type: "success",
@@ -180,9 +178,7 @@ const DetailsProduct = () => {
       setDataModal({
         isOpen: true,
         message: (
-          <div className="border">
-            <BranchSelector productSelected={dataProduct} comprarAhora={true} />
-          </div>
+          <BranchSelector productSelected={dataProduct} comprarAhora={true} />
         ),
         title: "",
         type: "success",
