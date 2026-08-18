@@ -1,10 +1,9 @@
-# Plan: Flecha compacta más chica en móvil/tablet
+# Plan: Modal sucursales TechSmart + habilitar CDMX
 
-## Objetivo
-En vista cuadricular, el botón de la flecha no debe verse más grande que las estrellas en celular/tablet.
+## Hecho
+- CDMX habilitada en client (`checkoutProviders`) y server (`branches.constants`)
+- Tooltip/modal ya no marcan CDMX como “no disponible”
+- Modal sucursales: sin scroll horizontal (`overflow-x-hidden` + tabla `fixed`)
 
-## Causa
-`@media (max-width: 639px) .trigger { 32px }` pisa `.triggerCompact`.
-
-## Fix
-Excluir compact del agrande móvil; reducir tamaño compacto (~18px) alineado a estrellas small.
+## Fuera de alcance
+Otras sucursales Dicotech; rediseño completo del modal.

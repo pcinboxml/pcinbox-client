@@ -153,7 +153,7 @@ const BranchSelector = ({
   };
 
   return (
-    <div className="flex flex-col w-full min-h-0 max-h-[min(58vh,520px)]">
+    <div className="flex flex-col w-full min-w-0 overflow-x-hidden">
       {branches && branches.length > 0 ? (
         <>
           <div className="shrink-0">
@@ -165,9 +165,18 @@ const BranchSelector = ({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain mt-2 p-1">
+          <div className="mt-2 min-w-0 overflow-x-hidden">
             {/* ── Desktop / Tablet landscape: tabla normal ── */}
-            <table className="branch-table w-full border-collapse hidden sm:table">
+            <table
+              className="branch-table w-full max-w-full border-collapse hidden sm:table"
+              style={{ tableLayout: "fixed" }}
+            >
+              <colgroup>
+                <col style={{ width: "28%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "32%" }} />
+              </colgroup>
               <thead>
                 <tr style={{ backgroundColor: "#f8f9fa" }}>
                   {["Sucursal", "Existencia (Stock)", "Precio", ""].map(
@@ -175,11 +184,12 @@ const BranchSelector = ({
                       <th
                         key={i}
                         style={{
-                          padding: "12px",
+                          padding: "10px 8px",
                           textAlign: i === 3 ? "left" : "center",
                           borderBottom: "2px solid #dee2e6",
                           color: "#495057",
                           fontWeight: 600,
+                          fontSize: 13,
                         }}
                       >
                         {h}
@@ -202,9 +212,10 @@ const BranchSelector = ({
                   >
                     <td
                       style={{
-                        padding: "12px",
+                        padding: "10px 8px",
                         color: branchDisabled ? "#adb5bd" : "#495057",
                         textAlign: "center",
+                        wordBreak: "break-word",
                       }}
                     >
                       {getBranchDisplayName(sucursal)}
@@ -224,7 +235,7 @@ const BranchSelector = ({
                     </td>
                     <td
                       style={{
-                        padding: "12px",
+                        padding: "10px 8px",
                         color: branchDisabled ? "#adb5bd" : "black",
                         fontWeight: 600,
                         textAlign: "center",
@@ -234,15 +245,16 @@ const BranchSelector = ({
                     </td>
                     <td
                       style={{
-                        padding: "12px",
+                        padding: "10px 8px",
                         color: branchDisabled ? "#adb5bd" : "#4a5568",
-                        fontSize: "16px",
+                        fontSize: "15px",
                         textAlign: "center",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       {formatCurrency(Number(sucursal?.price))}
                     </td>
-                    <td style={{ padding: "12px" }}>
+                    <td style={{ padding: "10px 8px", overflow: "hidden" }}>
                       <QuantityCartRow
                         sucursal={sucursal}
                         quantities={quantities}
@@ -372,7 +384,15 @@ const QuantityCartRow = ({
   const isDisabled = outOfStock || branchDisabled || isLoading;
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        minWidth: 0,
+        flexWrap: "nowrap",
+      }}
+    >
       <CartQtyInput
         qty={Number(quantities[sucursal.id] ?? 1)}
         maxStock={sucursal.stock}

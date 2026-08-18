@@ -192,7 +192,7 @@ const ModalComponent = ({
           </button>
         ) : null}
 
-        <div className="relative flex flex-col flex-1 min-h-0 bg-white rounded-lg overflow-hidden">
+        <div className="relative flex flex-col flex-1 min-h-0 bg-white rounded-lg overflow-hidden min-w-0">
         {useToolbarHeader ? (
           <div className="flex items-center justify-between gap-3 border-b border-gray-200 shrink-0"
             style={{ padding: "1rem 1.25rem" }}
@@ -259,12 +259,12 @@ const ModalComponent = ({
             // Mensajes JSX (p. ej. ubicación de sucursal) necesitan aire aquí.
             Boolean(children) && !showActions && source !== "session-expired"
               ? "flex flex-col overflow-hidden"
-              : "overflow-y-auto"
+              : "overflow-y-auto overflow-x-hidden"
           }`}
           style={
             Boolean(children) && !showActions && source !== "session-expired"
               ? undefined
-              : { padding: "1rem 1.35rem 1.15rem" }
+              : { padding: "1rem 1rem 1.15rem", boxSizing: "border-box" }
           }
         >
           {typeof message === "string" && message ? (
@@ -272,7 +272,7 @@ const ModalComponent = ({
               {message}
             </p>
           ) : isCustomBody ? (
-            <div className="flex flex-col flex-1 min-h-0 w-full">{message}</div>
+            <div className="flex flex-col flex-1 min-h-0 w-full min-w-0 overflow-x-hidden">{message}</div>
           ) : null}
           {children ? (
             <div className="flex flex-col flex-1 min-h-0 w-full">{children}</div>

@@ -3,10 +3,10 @@ export const TECHSMART_PROVIDER_ID = 2;
 export const DICOTECH_PROVIDER_ID = 3;
 
 /** Sucursales TechSmart habilitadas para checkout. */
-export const TECHSMART_ENABLED_BRANCH_NAMES = ["GDL"] as const;
+export const TECHSMART_ENABLED_BRANCH_NAMES = ["GDL", "CDMX"] as const;
 
 /** Sucursales TechSmart no disponibles para compra. */
-export const TECHSMART_DISABLED_BRANCH_NAMES = ["CDMX"] as const;
+export const TECHSMART_DISABLED_BRANCH_NAMES = [] as const;
 
 export function normalizeBranchName(name?: string | null): string {
   return String(name || "").trim().toUpperCase();
@@ -65,7 +65,7 @@ export function validateTechSmartCartBranches(
 
     const branchName = resolveTechSmartBranchNameFromProduct(product);
     if (branchName && isTechSmartBranchDisabled(branchName)) {
-      return "La sucursal CDMX no está disponible para estos productos. Selecciona GDL.";
+      return "Hay una sucursal TechSmart no disponible para estos productos.";
     }
 
     if (
@@ -79,7 +79,7 @@ export function validateTechSmartCartBranches(
           isTechSmartBranchDisabled(row.branches?.name),
       );
       if (disabledMatch) {
-        return "La sucursal CDMX no está disponible para estos productos. Selecciona GDL.";
+        return "Hay una sucursal TechSmart no disponible para estos productos.";
       }
     }
   }
@@ -93,7 +93,7 @@ type BranchStockRow = {
   branches?: { name?: string | null; providerId?: number | string | null };
 };
 
-/** Filtra sucursales no comprables (p. ej. CDMX para TechSmart). */
+/** Filtra sucursales no comprables del proveedor. */
 export function filterPurchasableBranchStocks<
   T extends BranchStockRow,
 >(
