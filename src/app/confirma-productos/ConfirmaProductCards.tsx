@@ -20,6 +20,9 @@ type ConfirmaProductCardsProps = {
   updateBuyNowStore: (storeId: number) => void;
   refreshCartFromServer: () => Promise<unknown>;
   requestPost: (...args: any[]) => Promise<any>;
+  changingSucursal: boolean;
+  beginChangingSucursal: () => boolean;
+  endChangingSucursal: () => void;
 };
 
 function resolveProductImage(productsToShow: any[] | undefined, id: any) {
@@ -63,6 +66,9 @@ export default function ConfirmaProductCards({
   updateBuyNowStore,
   refreshCartFromServer,
   requestPost,
+  changingSucursal,
+  beginChangingSucursal,
+  endChangingSucursal,
 }: ConfirmaProductCardsProps) {
   const inFlightRef = useRef<Set<string>>(new Set());
   const [inFlightKeys, setInFlightKeys] = useState<string[]>([]);
@@ -80,6 +86,7 @@ export default function ConfirmaProductCards({
   };
 
   const handleQuantityChange = async (row: any, newQty: number) => {
+    if (changingSucursal) return;
     const key = lineKey(row);
     if (!lockLine(key)) return;
     try {
@@ -107,6 +114,7 @@ export default function ConfirmaProductCards({
   };
 
   const handleBranchChange = async (row: any, newStoreId: number) => {
+    if (Number(newStoreId) === Number(row.storeId)) return;
     const key = lineKey(row);
     if (!lockLine(key)) return;
     try {
@@ -151,25 +159,34 @@ export default function ConfirmaProductCards({
         return;
       }
 
-      const resp = await requestPost(
-        { idProduct: productIdOf(row), storeId: newStoreId },
-        "/cart/changeSucursal",
-      );
+      if (!beginChangingSucursal()) return;
 
-      if (resp.status === 200) {
-        await refreshCartFromServer();
-        setRowsConfirmProducts((prev) =>
-          prev.map((r) =>
-            String(r.id) === String(row.id)
-              ? withStoreId(r, newStoreId, finalQuantity)
-              : r,
-          ),
+      let didApply = false;
+      try {
+        const resp = await requestPost(
+          { idProduct: productIdOf(row), storeId: newStoreId },
+          "/cart/changeSucursal",
         );
-        if (showQuantityAlert) {
-          alert(
-            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+
+        if (resp.status === 200) {
+          await refreshCartFromServer();
+          setRowsConfirmProducts((prev) =>
+            prev.map((r) =>
+              String(r.id) === String(row.id)
+                ? withStoreId(r, newStoreId, finalQuantity)
+                : r,
+            ),
           );
+          didApply = true;
         }
+      } finally {
+        endChangingSucursal();
+      }
+
+      if (didApply && showQuantityAlert) {
+        alert(
+          `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+        );
       }
     } catch (error) {
       console.error("Error al actualizar sucursal:", error);
@@ -189,7 +206,8 @@ export default function ConfirmaProductCards({
             key={key}
             mode="editable"
             formatCurrency={formatCurrency}
-            loadingRemove={loadingRemoveProduct || lineBusy}
+            loadingRemove={loadingRemoveProduct || lineBusy || changingSucursal}
+            controlsDisabled={changingSucursal || lineBusy}
             item={{
               id: idProduct,
               products: row.products,

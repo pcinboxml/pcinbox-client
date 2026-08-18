@@ -18,6 +18,9 @@ const GridConfirmaProductos = ({
   updateBuyNowStore,
   refreshCartFromServer,
   requestPost,
+  changingSucursal,
+  beginChangingSucursal,
+  endChangingSucursal,
 }: {
   isSmallScreen: boolean;
   formatCurrency: any;
@@ -29,6 +32,9 @@ const GridConfirmaProductos = ({
   updateBuyNowStore: (storeId: number) => void;
   refreshCartFromServer: () => Promise<unknown>;
   requestPost: (...args: any[]) => Promise<any>;
+  changingSucursal: boolean;
+  beginChangingSucursal: () => boolean;
+  endChangingSucursal: () => void;
 }) => {
   const columns: GridColDef[] = [
     {
@@ -77,8 +83,9 @@ const GridConfirmaProductos = ({
                 }
                 return 999;
               })()}
-              disabled={params.row.isUnavailable}
+              disabled={params.row.isUnavailable || changingSucursal}
               onChange={async (newQty) => {
+                if (changingSucursal) return;
                 try {
                   const resp = await requestPost(
                     {
@@ -125,6 +132,8 @@ const GridConfirmaProductos = ({
       minWidth: 150,
       renderCell: (params: any) => {
         const handleChangeSucursal = async (newStoreId: number) => {
+          if (Number(newStoreId) === Number(params.row.storeId)) return;
+
           try {
             const sucursalesValidas = Array.isArray(params.row.sucursal) ? params.row.sucursal : [];
             const newBranchInfo = sucursalesValidas.find((s: any) => s.branchId === newStoreId);
@@ -159,33 +168,41 @@ const GridConfirmaProductos = ({
               return;
             }
 
-            const resp = await requestPost(
-              {
-                idProduct: params.row.idProduct ?? params.row.id,
-                storeId: newStoreId,
-              },
-              "/cart/changeSucursal",
-            );
+            if (!beginChangingSucursal()) return;
 
-            if (resp.status === 200) {
-              await refreshCartFromServer();
-              setRowsConfirmProducts((prevRowsConfirmProducts) =>
-                prevRowsConfirmProducts.map((row) => {
-                  if (String(row.id) !== String(params.row.id)) return row;
-                  const idProduct = row.idProduct ?? row.id;
-                  return {
-                    ...row,
-                    id: `${idProduct}:${newStoreId}`,
-                    idProduct,
-                    storeId: Number(newStoreId),
-                    quantity: finalQuantity,
-                  };
-                }),
+            let didApply = false;
+            try {
+              const resp = await requestPost(
+                {
+                  idProduct: params.row.idProduct ?? params.row.id,
+                  storeId: newStoreId,
+                },
+                "/cart/changeSucursal",
               );
-              
-              if (showQuantityAlert) {
-                alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
+
+              if (resp.status === 200) {
+                await refreshCartFromServer();
+                setRowsConfirmProducts((prevRowsConfirmProducts) =>
+                  prevRowsConfirmProducts.map((row) => {
+                    if (String(row.id) !== String(params.row.id)) return row;
+                    const idProduct = row.idProduct ?? row.id;
+                    return {
+                      ...row,
+                      id: `${idProduct}:${newStoreId}`,
+                      idProduct,
+                      storeId: Number(newStoreId),
+                      quantity: finalQuantity,
+                    };
+                  }),
+                );
+                didApply = true;
               }
+            } finally {
+              endChangingSucursal();
+            }
+
+            if (didApply && showQuantityAlert) {
+              alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
             }
           } catch (error) {
             console.error("Error al actualizar sucursal:", error);
@@ -249,6 +266,7 @@ const GridConfirmaProductos = ({
                   <select
                     className="form-select border-gray-300"
                     value={selectValue}
+                    disabled={changingSucursal || Boolean(params.row.isUnavailable)}
                     onChange={(e) =>
                       handleChangeSucursal(Number(e.target.value))
                     }
@@ -363,7 +381,7 @@ const GridConfirmaProductos = ({
           }}
         >
           <button
-            disabled={loadingRemoveProduct}
+            disabled={loadingRemoveProduct || changingSucursal}
             onClick={() => {
               handleRemoveProduct(
                 params.row?.idProduct ?? params.row?.id,

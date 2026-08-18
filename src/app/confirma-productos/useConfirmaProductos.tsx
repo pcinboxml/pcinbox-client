@@ -238,6 +238,7 @@ const useConfirmaProductos = () => {
 
   const [loadingClearCar, setLoadingClearCar] = useState(false);
   const [loadingRemoveProduct, setLoadingRemoveProduct] = useState(false);
+  const [changingSucursal, setChangingSucursal] = useState(false);
   const [isGeneratingQuote, setIsGeneratingQuote] = useState(false);
   const [isAwaitingAssemblyPassword, setIsAwaitingAssemblyPassword] =
     useState(false);
@@ -245,10 +246,23 @@ const useConfirmaProductos = () => {
 
   const generatingQuoteRef = useRef(false);
   const removingProductRef = useRef(false);
+  const changingSucursalRef = useRef(false);
   const quotePhaseRef = useRef<QuoteUiPhase>("idle");
   const quoteFlowIdRef = useRef(0);
 
   const { isSaving, saveQuote, clearPendingQuote } = useQuotePersistence();
+
+  const beginChangingSucursal = () => {
+    if (changingSucursalRef.current) return false;
+    changingSucursalRef.current = true;
+    setChangingSucursal(true);
+    return true;
+  };
+
+  const endChangingSucursal = () => {
+    changingSucursalRef.current = false;
+    setChangingSucursal(false);
+  };
 
   const isQuoteBusy = () =>
     quotePhaseRef.current !== "idle" ||
@@ -929,6 +943,9 @@ const useConfirmaProductos = () => {
     updateBuyNowStore,
     refreshCartFromServer,
     requestPost,
+    changingSucursal,
+    beginChangingSucursal,
+    endChangingSucursal,
   });
 
   return {
@@ -937,6 +954,9 @@ const useConfirmaProductos = () => {
     columns,
     loadingClearCar,
     loadingRemoveProduct,
+    changingSucursal,
+    beginChangingSucursal,
+    endChangingSucursal,
     loadingCotizacion:
       isGeneratingQuote || isSaving || isAwaitingAssemblyPassword,
     isBuyNowFlow,

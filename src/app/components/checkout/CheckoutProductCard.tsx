@@ -38,6 +38,7 @@ type SharedProps = {
 type EditableProps = SharedProps & {
   mode: "editable";
   loadingRemove?: boolean;
+  controlsDisabled?: boolean;
   onQuantityChange: (newQty: number) => void | Promise<void>;
   onBranchChange: (newStoreId: number) => void | Promise<void>;
   onRemove: () => void;
@@ -160,7 +161,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
         </div>
       </div>
 
-      {mode === "editable" ? (
+          {mode === "editable" ? (
         <div className={styles.controls}>
           <div className={styles.controlRow}>
             <span className={styles.controlLabel}>Cantidad</span>
@@ -168,7 +169,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
               <CartQtyInput
                 qty={item.quantity}
                 maxStock={resolveMaxStock(item)}
-                disabled={Boolean(item.isUnavailable)}
+                disabled={Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)}
                 onChange={(newQty) => {
                   void props.onQuantityChange(newQty);
                 }}
@@ -182,7 +183,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
               <select
                 className={styles.select}
                 value={selectValue}
-                disabled={Boolean(item.isUnavailable)}
+                disabled={Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)}
                 onChange={(e) => {
                   void props.onBranchChange(Number(e.target.value));
                 }}
@@ -228,7 +229,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
           <button
             type="button"
             className={styles.deleteBtn}
-            disabled={Boolean(props.loadingRemove)}
+            disabled={Boolean(props.loadingRemove) || Boolean(props.controlsDisabled)}
             onClick={props.onRemove}
             aria-label="Eliminar producto"
           >

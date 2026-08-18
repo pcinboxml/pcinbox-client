@@ -35,6 +35,7 @@ import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ConfirmaProductCards from "./ConfirmaProductCards";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
+import { MdAutorenew } from "react-icons/md";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken } = useTheContext();
@@ -53,6 +54,9 @@ const ConfirmaProducts = () => {
     loadingClearCar,
     loadingCotizacion,
     loadingRemoveProduct,
+    changingSucursal,
+    beginChangingSucursal,
+    endChangingSucursal,
     isBuyNowFlow,
     isMobileCheckout,
     handleGenerateCotizacion,
@@ -68,7 +72,8 @@ const ConfirmaProducts = () => {
       savingDraft ||
       loadingClearCar ||
       loadingCotizacion ||
-      loadingRemoveProduct,
+      loadingRemoveProduct ||
+      changingSucursal,
   );
 
   const {
@@ -97,7 +102,7 @@ const ConfirmaProducts = () => {
   }, [productsToShow]);
 
   const handleNextStep = async () => {
-    if (continuingRef.current || continuing || savingDraft) return;
+    if (continuingRef.current || continuing || savingDraft || changingSucursal) return;
     if (!productsToShow?.length) return;
 
     if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
@@ -211,6 +216,22 @@ const ConfirmaProducts = () => {
   // -------------------------------
   return (
     <section>
+      {changingSucursal ? (
+        <div
+          className={style.sucursalOverlay}
+          role="status"
+          aria-live="assertive"
+          aria-busy="true"
+        >
+          <div className={style.sucursalOverlayCard}>
+            <MdAutorenew size={42} className="the-spinner" aria-hidden />
+            <p className={style.sucursalOverlayTitle}>Cambiando sucursal…</p>
+            <p className={style.sucursalOverlayHint}>
+              Espera un momento. No cierres ni recargues la página.
+            </p>
+          </div>
+        </div>
+      ) : null}
       {productsToShow && productsToShow.length > 0 ? (
         <>
           <TimelineComponent activeStep={0} />
@@ -242,6 +263,9 @@ const ConfirmaProducts = () => {
                   updateBuyNowStore={updateBuyNowStore}
                   refreshCartFromServer={refreshCartFromServer}
                   requestPost={requestPost}
+                  changingSucursal={changingSucursal}
+                  beginChangingSucursal={beginChangingSucursal}
+                  endChangingSucursal={endChangingSucursal}
                 />
               ) : (
                 <Table
@@ -281,7 +305,7 @@ const ConfirmaProducts = () => {
               <button
                 className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
-                disabled={loadingClearCar}
+                disabled={loadingClearCar || changingSucursal}
                 data-cy="checkout-empty-cart"
               >
                 <LoadingButtonContent loading={loadingClearCar}>
@@ -290,7 +314,7 @@ const ConfirmaProducts = () => {
               </button>
 
               <button
-                disabled={loadingCotizacion}
+                disabled={loadingCotizacion || changingSucursal}
                 onClick={() => handleGenerateCotizacion(productsToShow)}
                 className="relative w-full rounded bg-[#666666] px-4 py-2 text-center text-white sm:w-auto"
                 data-cy="checkout-generate-quote"
@@ -305,7 +329,7 @@ const ConfirmaProducts = () => {
                 onClick={() => {
                   void handleNextStep();
                 }}
-                disabled={!canPay || continuing || savingDraft}
+                disabled={!canPay || continuing || savingDraft || changingSucursal}
                 className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-next-step"
                 aria-busy={continuing || savingDraft}
