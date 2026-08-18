@@ -1,16 +1,13 @@
-# Plan: Validación inline en toda la app
+# Plan: Leyendas de validación más visibles
 
 ## Objetivo
-Las validaciones de formulario no abren otro modal: leyenda en el campo y scroll al primer error, como en domicilio.
+Que el usuario identifique de inmediato el campo inválido y sepa qué corregir: leyenda con icono/fondo y borde marcado.
 
-## Hecho
-Helper `src/app/utils/formFieldValidation.tsx` y aplicación en:
+## Archivos
+- `src/app/globals.css` — estilos globales `.app-field-error` y `.app-field-invalid`
+- `src/app/utils/formFieldValidation.tsx` — leyenda con icono
+- `RegisterDomicilio.tsx` — usar el helper compartido
+- Perfil / teléfono — alinear bordes y leyendas
 
-- Perfil (envío + facturación)
-- Formulario de factura (modal)
-- Registro, verificar correo, recuperar/cambiar contraseña
-- Login (navbar, móvil, sesión expirada)
-- Reseñas, reservas (alta y reprogramar), eliminar cuenta, teléfono WhatsApp
-
-## Fuera de alcance (se mantiene modal)
-Éxito, error de servidor, confirmaciones, checkout de stock/domicilio faltante, sesión requerida y domicilio duplicado.
+## Fuera de alcance
+Cambiar textos de negocio ni volver a modales de validación.

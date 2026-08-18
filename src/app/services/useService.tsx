@@ -31,6 +31,7 @@ import {
 } from "../utils/authSessionGuard";
 import { isJwtExpired } from "../utils/jwt.utils";
 import { tryOpenStockShortageModal } from "../utils/openStockShortageModal";
+import { bypassBeforeUnloadOnce } from "../hooks/useBeforeUnloadGuard";
 
 /** Evita doble click / requests en paralelo al mismo producto. */
 const favoriteToggleInFlight = new Set<number>();
@@ -352,6 +353,7 @@ const useService = () => {
           await signOut({ redirect: false });
           clearAuthSession();
           setRutaImgPerfil("");
+          bypassBeforeUnloadOnce();
           window.location.href = "/principal";
         } catch (error) {
           console.error("Error al cerrar sesión:", error);

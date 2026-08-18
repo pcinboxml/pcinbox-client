@@ -533,3 +533,49 @@ section {
 .MuiPaginationItem-root.Mui-selected:hover { background-color: #a32d39 !important; }
 .MuiPaginationItem-previousNext { background-color: transparent !important; }
 
+@keyframes app-field-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #fff1f2;
+  border: 1px solid #fda4af;
+  color: #9f1239;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  animation: app-field-error-in 0.22s ease-out;
+}
+
+.app-field-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #bb3d4b;
+}
+
+.app-field-invalid {
+  border-color: #bb3d4b !important;
+  border-width: 2px !important;
+  background-color: #fff7f8 !important;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.2) !important;
+}
+
+.app-field-invalid:focus {
+  border-color: #9f1239 !important;
+  box-shadow: 0 0 0 4px rgba(187, 61, 75, 0.28) !important;
+  outline: none;
+}
+

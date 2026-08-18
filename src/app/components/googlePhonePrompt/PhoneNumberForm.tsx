@@ -5,7 +5,10 @@ import { MdAutorenew } from "react-icons/md";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import styles from "./phoneNumberForm.module.css";
-import { focusFirstInvalidField } from "@/app/utils/formFieldValidation";
+import {
+  FieldError,
+  focusFirstInvalidField,
+} from "@/app/utils/formFieldValidation";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
 
@@ -305,9 +308,7 @@ export default function PhoneNumberForm({
       </div>
 
       {error ? (
-        <p id="user-phone-error" role="alert" className={styles.error}>
-          {error}
-        </p>
+        <FieldError id="user-phone-error" message={error} />
       ) : null}
       {success ? (
         <p role="status" className={styles.success}>

@@ -15,8 +15,8 @@ const Footer = () => {
           <div className="site-footer-col site-footer-col-start">
             <span className="site-footer-title">Horarios de atención</span>
             <div className="site-footer-text">
-              <p>Lunes a Viernes | 10am a 6pm</p>
-              <p>Sábado | 10am a 2pm</p>
+              <p>Lunes a Viernes | 10am a 7pm</p>
+              <p>Sábado | 10am a 3pm</p>
               <p>Domingo cerrado</p>
             </div>
 

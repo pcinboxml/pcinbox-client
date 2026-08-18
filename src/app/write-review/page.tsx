@@ -99,7 +99,11 @@ const WriteReview = () => {
         </div>
 
         <div className={styles.cardBody}>
-          <div className={styles.ratingBlock} id="review-rating" tabIndex={-1}>
+          <div
+            className={`${styles.ratingBlock} ${fieldErrors.rating ? "app-field-invalid rounded-xl p-2" : ""}`}
+            id="review-rating"
+            tabIndex={-1}
+          >
             <label className={styles.ratingHint}>
               Califica el producto
             </label>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch, SetStateAction } from "react";
+import { CircleAlert } from "lucide-react";
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,7 +12,7 @@ export function isBlankValue(value: unknown) {
 }
 
 export function invalidFieldClass(hasError: boolean) {
-  return hasError ? "border-red-400 focus:border-red-500" : "";
+  return hasError ? "app-field-invalid" : "";
 }
 
 export function focusFirstInvalidField(fieldIds: string[]) {
@@ -35,12 +36,9 @@ export function FieldError({
 }) {
   if (!message) return null;
   return (
-    <p
-      id={id}
-      role="alert"
-      className="mt-1.5 mb-0 text-xs text-[#bb3d4b] leading-snug"
-    >
-      {message}
+    <p id={id} role="alert" className="app-field-error">
+      <CircleAlert size={16} strokeWidth={2.5} aria-hidden />
+      <span>{message}</span>
     </p>
   );
 }

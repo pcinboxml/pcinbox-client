@@ -253,12 +253,15 @@
 }
 
 .invalid {
-  border-color: #f87171;
+  border-color: #bb3d4b !important;
+  border-width: 2px;
+  background-color: #fff7f8;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.2);
 }
 
 .invalid:focus {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+  border-color: #9f1239;
+  box-shadow: 0 0 0 4px rgba(187, 61, 75, 0.28);
 }
 
 .control:disabled,

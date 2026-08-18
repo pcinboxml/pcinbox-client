@@ -617,7 +617,7 @@ function MaintenanceBookingPageContent() {
               <div
                 id="booking-service"
                 tabIndex={-1}
-                className="grid grid-cols-1 sm:grid-cols-3"
+                className={`grid grid-cols-1 sm:grid-cols-3 rounded-xl ${fieldErrors.service ? "app-field-invalid p-1" : ""}`}
                 style={{
                   gap: "12px"
                 }}
@@ -694,7 +694,7 @@ function MaintenanceBookingPageContent() {
               <div
                 id="booking-device"
                 tabIndex={-1}
-                className="grid grid-cols-2"
+                className={`grid grid-cols-2 rounded-xl ${fieldErrors.device ? "app-field-invalid p-1" : ""}`}
                 style={{
                   display: "grid",
                   gridTemplateColumns: "1fr 1fr",
@@ -781,7 +781,7 @@ function MaintenanceBookingPageContent() {
                         id="booking-brand"
                         tabIndex={-1}
                         onClick={() => setIsBrandDropdownOpen(!isBrandDropdownOpen)}
-                        className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs cursor-pointer flex justify-between items-center select-none ${fieldErrors.brand ? "border-red-400" : "border-zinc-200 dark:border-zinc-800"}`}
+                        className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs cursor-pointer flex justify-between items-center select-none ${fieldErrors.brand ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800"}`}
                         style={{
                           width: "100%",
                           boxSizing: "border-box",
@@ -960,7 +960,7 @@ function MaintenanceBookingPageContent() {
                       return next;
                     });
                   }}
-                  className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none resize-none ${fieldErrors.description ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                  className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none resize-none ${fieldErrors.description ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
                   aria-invalid={Boolean(fieldErrors.description) || undefined}
                   aria-describedby={
                     fieldErrors.description
@@ -1003,7 +1003,7 @@ function MaintenanceBookingPageContent() {
                 <div
                   id="booking-date"
                   tabIndex={-1}
-                  className="flex overflow-x-auto"
+                  className={`flex overflow-x-auto rounded-xl ${fieldErrors.date ? "app-field-invalid p-1" : ""}`}
                   style={{
                     display: "flex",
                     overflowX: "auto",
@@ -1073,7 +1073,11 @@ function MaintenanceBookingPageContent() {
 
               {/* Horarios Disponibles */}
               {selectedDate && (
-                <div id="booking-time" tabIndex={-1}>
+                <div
+                  id="booking-time"
+                  tabIndex={-1}
+                  className={fieldErrors.time ? "app-field-invalid rounded-xl p-1" : ""}
+                >
                   {isLoadingSlots ? (
                     <div
                       style={{
@@ -1275,7 +1279,7 @@ function MaintenanceBookingPageContent() {
                         return next;
                       });
                     }}
-                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactName ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactName ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
                     aria-invalid={Boolean(fieldErrors.contactName) || undefined}
                     aria-describedby={
                       fieldErrors.contactName ? "contactName-error" : undefined
@@ -1319,7 +1323,7 @@ function MaintenanceBookingPageContent() {
                         return next;
                       });
                     }}
-                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactEmail ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactEmail ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
                     aria-invalid={Boolean(fieldErrors.contactEmail) || undefined}
                     aria-describedby={
                       fieldErrors.contactEmail
@@ -1391,7 +1395,7 @@ function MaintenanceBookingPageContent() {
                           return next;
                         });
                       }}
-                      className={`flex-grow rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactPhone ? "border-red-400 focus:border-red-500" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                      className={`flex-grow rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactPhone ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
                       aria-invalid={
                         Boolean(fieldErrors.contactPhone) || undefined
                       }

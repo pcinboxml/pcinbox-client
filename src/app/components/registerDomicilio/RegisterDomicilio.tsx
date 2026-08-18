@@ -16,6 +16,10 @@ import {
 import { MdAutorenew } from "react-icons/md";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
+import {
+  FieldError,
+  invalidFieldClass,
+} from "@/app/utils/formFieldValidation";
 
 type Props = {
   envioKey?: string;
@@ -48,27 +52,13 @@ const FIELD_ORDER: FieldKey[] = [
   "phone2",
 ];
 
-const FieldError = ({ id, message }: { id: string; message?: string }) => {
-  if (!message) return null;
-  return (
-    <p
-      id={id}
-      role="alert"
-      className="mt-1.5 mb-0 text-xs text-[#bb3d4b] leading-snug"
-    >
-      {message}
-    </p>
-  );
-};
-
 const isBlank = (value: unknown) => {
   if (value === null || value === undefined) return true;
   if (typeof value === "number") return value === 0 || Number.isNaN(value);
   return String(value).trim() === "";
 };
 
-const invalidClass = (hasError: boolean) =>
-  hasError ? "border-red-400 focus:border-red-500" : "";
+const invalidClass = (hasError: boolean) => invalidFieldClass(hasError);
 
 const getLadaAndNum = (phone: string = "") => {
   if (phone.startsWith("+")) {
