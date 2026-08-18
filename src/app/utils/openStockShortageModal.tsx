@@ -16,6 +16,20 @@ type OpenStockShortageModalArgs = {
   onReviewProducts?: () => void;
 };
 
+function normalizePath(path: string | null | undefined): string {
+  if (!path) return "";
+  if (path.length > 1 && path.endsWith("/")) return path.slice(0, -1);
+  return path;
+}
+
+/** En estas rutas ya se puede cambiar sucursal; no hace falta salir. */
+export function canAdjustCheckoutProductsOnPath(
+  pathname: string | null | undefined,
+): boolean {
+  const path = normalizePath(pathname);
+  return path === "/resumen" || path === "/confirma-productos";
+}
+
 export function tryOpenStockShortageModal({
   setDataModal,
   message,

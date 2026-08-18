@@ -3,23 +3,30 @@
 import { useMediaQuery } from "@mui/material";
 import { useTheContext } from "../services/globalContext";
 import GridResumen from "./gridResumen";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useService from "../services/useService";
 import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos";
 import FormFactura from "../components/formFactura/FormFactura";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
+import useCheckoutSession from "../hooks/useCheckoutSession";
+import useCartSync from "../hooks/useCartSync";
+import useStorage from "../services/useStorage";
 import { checkoutLineStockSignature } from "../utils/catalogLiveSync.utils";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { markCheckoutOrderPendingCleanup } from "../utils/checkoutOrderCleanup";
 import { bypassBeforeUnloadOnce } from "../hooks/useBeforeUnloadGuard";
+import { resolveCheckoutMode } from "../utils/checkoutStorage";
+import ProductI from "../interfaces/products/product.interface";
 
 const useResumen = () => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
   const creatingOrderRef = useRef(false);
-  const { setDataModal } = useTheContext();
+  const { setDataModal, dataCart, buyNowProduct } = useTheContext();
   const [selectedFactura, setSelectedFactura] = useState<boolean>(false);
   const [billingData, setBillingData] = useState(null);
+  const [changingSucursal, setChangingSucursal] = useState(false);
+  const changingSucursalRef = useRef(false);
 
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", {
     noSsr: true,
@@ -28,9 +35,12 @@ const useResumen = () => {
     noSsr: true,
   });
 
-  const { requestGet, totalPrice, productsToShow } = useService();
+  const { requestGet, requestPost, totalPrice, productsToShow } = useService();
   const { fetchSummary, summary, buildPaymentPayload, loadingSummary } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
+  const { checkoutMode } = useStorage();
+  const { updateBuyNowStore } = useCheckoutSession();
+  const { refreshCartFromServer } = useCartSync();
   const {
     refresh: refreshDeliveryState,
     goToDeliveryOptions,
@@ -39,9 +49,100 @@ const useResumen = () => {
     invalidShippingKeys,
   } = useDeliveryReconfiguration();
 
+  const beginChangingSucursal = () => {
+    if (changingSucursalRef.current) return false;
+    changingSucursalRef.current = true;
+    setChangingSucursal(true);
+    return true;
+  };
+
+  const endChangingSucursal = () => {
+    changingSucursalRef.current = false;
+    setChangingSucursal(false);
+  };
+
+  const handleChangeSucursal = useCallback(
+    async (row: any, newStoreId: number) => {
+      if (Number(newStoreId) === Number(row.storeId)) return;
+      if (creatingOrderRef.current) return;
+      if (!beginChangingSucursal()) return;
+
+      try {
+        const branches = Array.isArray(row.sucursal) ? row.sucursal : [];
+        const newBranchInfo = branches.find(
+          (branch: any) => Number(branch.branchId) === Number(newStoreId),
+        );
+        const newStockMax =
+          newBranchInfo?.stock != null && !Number.isNaN(Number(newBranchInfo.stock))
+            ? Number(newBranchInfo.stock)
+            : 999;
+
+        let finalQuantity = Number(row.quantity);
+        let showQuantityAlert = false;
+        if (finalQuantity > newStockMax) {
+          finalQuantity = newStockMax;
+          showQuantityAlert = true;
+        }
+
+        const idProduct = row.idProduct ?? row.id;
+        const isBuyNowFlow =
+          resolveCheckoutMode(checkoutMode, buyNowProduct, dataCart) ===
+          "buy_now";
+
+        let nextProducts: ProductI[] | undefined;
+
+        if (isBuyNowFlow) {
+          updateBuyNowStore(Number(newStoreId));
+          nextProducts = (productsToShow ?? []).map((product) =>
+            String(product.idProduct) === String(idProduct)
+              ? {
+                  ...product,
+                  storeId: Number(newStoreId),
+                  quantity: finalQuantity,
+                }
+              : product,
+          );
+        } else {
+          const resp = await requestPost(
+            { idProduct, storeId: newStoreId },
+            "/cart/changeSucursal",
+          );
+          if (resp?.status !== 200) return;
+          nextProducts = await refreshCartFromServer({ force: true });
+        }
+
+        await refreshDeliveryState();
+        await fetchSummary(nextProducts);
+
+        if (showQuantityAlert) {
+          alert(
+            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+          );
+        }
+      } catch (error) {
+        console.error("Error al actualizar sucursal:", error);
+      } finally {
+        endChangingSucursal();
+      }
+    },
+    [
+      buyNowProduct,
+      checkoutMode,
+      dataCart,
+      fetchSummary,
+      productsToShow,
+      refreshCartFromServer,
+      refreshDeliveryState,
+      requestPost,
+      updateBuyNowStore,
+    ],
+  );
+
   const { columns, rows, totalPagar } = GridResumen({
     isSmallScreen,
     productSubtotal: Number(summary?.subtotal) || totalPrice,
+    changingSucursal,
+    onChangeSucursal: handleChangeSucursal,
   });
 
   const productsKey = useMemo(
@@ -84,7 +185,12 @@ const useResumen = () => {
   }, [summary?.dataPurchase]);
 
   const handleCreateOrder = async () => {
-    if (creatingOrderRef.current || loadingCreateOrder) return;
+    if (
+      creatingOrderRef.current ||
+      loadingCreateOrder ||
+      changingSucursalRef.current
+    )
+      return;
 
     if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) {
       return;
@@ -241,7 +347,12 @@ const useResumen = () => {
     event: React.SyntheticEvent,
     checked: boolean,
   ) => {
-    if (creatingOrderRef.current || loadingCreateOrder) return;
+    if (
+      creatingOrderRef.current ||
+      loadingCreateOrder ||
+      changingSucursalRef.current
+    )
+      return;
 
     setSelectedFactura(checked);
 
@@ -280,6 +391,7 @@ const useResumen = () => {
 
   return {
     loadingCreateOrder,
+    changingSucursal,
     columns,
     rows,
     totalPrice,
@@ -291,6 +403,7 @@ const useResumen = () => {
     costoSeguro,
     isMobileCheckout,
     handleCreateOrder,
+    handleChangeSucursal,
     handleSelectedFactura,
     loadingSummary,
   };

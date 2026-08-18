@@ -34,7 +34,10 @@ import {
   resetSessionExpiredGuard,
 } from "../utils/authSessionGuard";
 import { isJwtExpired } from "../utils/jwt.utils";
-import { tryOpenStockShortageModal } from "../utils/openStockShortageModal";
+import {
+  canAdjustCheckoutProductsOnPath,
+  tryOpenStockShortageModal,
+} from "../utils/openStockShortageModal";
 import { bypassBeforeUnloadOnce } from "../hooks/useBeforeUnloadGuard";
 
 /** Evita doble click / requests en paralelo al mismo producto. */
@@ -117,8 +120,9 @@ const useService = () => {
             setDataModal,
             message: String(rawMessage),
             products: checkoutProductsRef.current,
-            onReviewProducts: () =>
-              routerRef.current.push("/confirma-productos"),
+            onReviewProducts: canAdjustCheckoutProductsOnPath(pathName)
+              ? undefined
+              : () => routerRef.current.push("/confirma-productos"),
           });
 
           if (!opened) {

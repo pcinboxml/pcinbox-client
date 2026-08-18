@@ -2,69 +2,35 @@
 
 import Link from "next/link";
 import useService from "../services/useService";
+import { getBranchDisplayName } from "@/app/utils/branchDisplay";
+import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 
-// Función auxiliar para limpiar la lógica de nombres de sucursal
-const getBranchDisplayName = (branch: any) => {
-  if (!branch || !branch.branches) return "PCinBOX-León"; // Valor por defecto
-
-  const { name, providerId } = branch.branches;
-
-  if (providerId === 3) {
-    switch (name) {
-      case "santafe":
-        return "PCinBOX-SFD";
-      case "leon2":
-        return "PCinBOX-León";
-      case "dicoags2":
-        return "PCinBOX-AG2D";
-      case "Arboledas":
-        return "PCinBOX-AGD";
-      case "CDMX":
-        return "PCinBOX-CDMX";
-      case "GDL":
-        return "PCinBOX-GDL";
-      default:
-        return name;
+function filterValidBranches(branches: any[] | null | undefined) {
+  if (!Array.isArray(branches)) return [];
+  return branches.filter((branch) => {
+    const providerId = Number(branch?.branches?.providerId);
+    if (providerId === 3) {
+      return ["leon2", "santafe"].includes(String(branch?.branches?.name));
     }
-    // switch (name) {
-    //   case "santafe":
-    //     return "PCinBOX-SFD";
-    //   case "leon2":
-    //     return "PCinBOX-León";
-    //   case "dicoags2":
-    //     return "PCinBOX-AG2D";
-    //   case "Arboledas":
-    //     return "PCinBOX-AGD";
-    //   default:
-    //     return name;
-    // }
-  }
-
-  if (providerId === 2) {
-    switch (name) {
-      case "GDL":
-        return "PCinBOX-GDL";
-      case "CDMX":
-        return "PCinBOX-CDMX";
-      default:
-        return name;
+    if (providerId === 2) {
+      return !isTechSmartBranchDisabled(branch?.branches?.name);
     }
-  }
-
-  return name; // Valor por defecto final
-};
+    return Boolean(branch?.branchId);
+  });
+}
 
 const GridResumen = ({
   isSmallScreen,
   productSubtotal,
+  changingSucursal,
+  onChangeSucursal,
 }: {
   isSmallScreen: boolean;
   productSubtotal?: number;
+  changingSucursal: boolean;
+  onChangeSucursal: (row: any, newStoreId: number) => void | Promise<void>;
 }) => {
   const { formatCurrency } = useService();
-  // El hook useStorage no se usaba en la lógica final, se puede omitir si no es necesario.
-  // const { checkoutMode } = useStorage();
-  // const { buyNowProduct, dataCart } = useTheContext();
   const { productsToShow } = useService();
 
   // const productsToShow =
@@ -80,6 +46,7 @@ const GridResumen = ({
         quantity: Number(itemCart.quantity),
         sucursal: itemCart.product_stock,
         storeId: Number(itemCart?.storeId),
+        stock: itemCart.stock,
         // 'price' ahora es el precio total por línea de producto (precio unitario * cantidad)
         price: Number(itemCart.lineTotal ?? itemCart.price),
       }))
@@ -125,24 +92,57 @@ const GridResumen = ({
       flex: 1,
       minWidth: 150,
       renderCell: (params: any) => {
-        const { sucursal, storeId } = params.row;
-        let displayBranch = "PCinBOX-León"; // Valor por defecto
+        const sucursalesValidas = filterValidBranches(params.row.sucursal);
+        const storeIdValido = sucursalesValidas.some(
+          (sucursal: any) =>
+            Number(sucursal.branchId) === Number(params.row.storeId),
+        );
+        const selectValue = storeIdValido
+          ? String(params.row.storeId)
+          : String(sucursalesValidas[0]?.branchId ?? "");
 
-        if (Array.isArray(sucursal) && sucursal.length > 0) {
-          const foundBranch = sucursal.find((b: any) => b.branchId === storeId);
-          if (foundBranch) {
-            displayBranch = getBranchDisplayName(foundBranch);
+        if (sucursalesValidas.length === 0) {
+          let stockProvider1 = 999;
+          if (
+            params.row.stock !== undefined &&
+            params.row.stock !== null &&
+            !Number.isNaN(params.row.stock)
+          ) {
+            stockProvider1 = params.row.stock;
           }
+
+          return (
+            <div className="flex justify-center items-center min-h-[100%]">
+              <span
+                className="text-[#808080] block text-center"
+                style={{ fontSize: "18px", fontWeight: "600" }}
+              >
+                {stockProvider1 === 999 ? "León" : `León (${stockProvider1})`}
+              </span>
+            </div>
+          );
         }
 
         return (
           <div className="flex justify-center items-center min-h-[100%]">
-            <span
-              className="text-[#808080] block text-center"
-              style={{ fontSize: "18px", fontWeight: "600" }}
+            <select
+              className="form-select border-gray-300"
+              value={selectValue}
+              disabled={changingSucursal}
+              onChange={(e) => {
+                void onChangeSucursal(params.row, Number(e.target.value));
+              }}
             >
-              {displayBranch}
-            </span>
+              {sucursalesValidas.map((sucursal: any) => (
+                <option
+                  key={String(sucursal.idProductStock ?? sucursal.branchId)}
+                  value={String(sucursal.branchId)}
+                  disabled={Number(sucursal.stock) === 0}
+                >
+                  {getBranchDisplayName(sucursal)} ({sucursal.stock ?? 0})
+                </option>
+              ))}
+            </select>
           </div>
         );
       },

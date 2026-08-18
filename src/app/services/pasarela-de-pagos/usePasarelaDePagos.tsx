@@ -6,7 +6,10 @@ import { useMemo, useRef } from "react";
 import { publicEnv } from "@/app/config/env";
 import { getAuthToken } from "@/app/utils/authStorage";
 import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
-import { tryOpenStockShortageModal } from "@/app/utils/openStockShortageModal";
+import {
+  canAdjustCheckoutProductsOnPath,
+  tryOpenStockShortageModal,
+} from "@/app/utils/openStockShortageModal";
 import { beginNavigationLoader } from "@/app/components/UI/GlobalLoader/navigationLoader";
 import {
   resolveCheckoutMode,
@@ -46,12 +49,14 @@ const usePasarelaDePagos = () => {
             setDataModal,
             message: String(rawMessage),
             products: productsRef.current,
-            onReviewProducts: () => {
-              if (beginNavigationLoader()) {
-                setHttpLoadingCount((count) => count + 1);
-              }
-              router.push("/confirma-productos");
-            },
+            onReviewProducts: canAdjustCheckoutProductsOnPath(pathName)
+              ? undefined
+              : () => {
+                  if (beginNavigationLoader()) {
+                    setHttpLoadingCount((count) => count + 1);
+                  }
+                  router.push("/confirma-productos");
+                },
           });
 
           if (!opened) {

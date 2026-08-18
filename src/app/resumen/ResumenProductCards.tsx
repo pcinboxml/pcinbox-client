@@ -8,6 +8,8 @@ type ResumenProductCardsProps = {
   rows: any[];
   productsToShow?: any[];
   formatCurrency: (value: number) => string;
+  changingSucursal: boolean;
+  onChangeSucursal: (row: any, newStoreId: number) => void | Promise<void>;
 };
 
 function resolveProductImage(productsToShow: any[] | undefined, id: any) {
@@ -25,25 +27,35 @@ export default function ResumenProductCards({
   rows,
   productsToShow,
   formatCurrency,
+  changingSucursal,
+  onChangeSucursal,
 }: ResumenProductCardsProps) {
   return (
     <CheckoutProductCardsList>
-      {rows.map((row) => (
-        <CheckoutProductCard
-          key={`${row.id}-${row.storeId ?? "na"}`}
-          mode="readonly"
-          formatCurrency={formatCurrency}
-          item={{
-            id: row.id,
-            products: row.products,
-            quantity: Number(row.quantity),
-            sucursal: row.sucursal,
-            storeId: row.storeId,
-            lineTotal: Number(row.price),
-            imageUrl: resolveProductImage(productsToShow, row.id),
-          }}
-        />
-      ))}
+      {rows.map((row) => {
+        const idProduct = row.idProduct ?? row.id;
+        return (
+          <CheckoutProductCard
+            key={`${idProduct}-${row.storeId ?? "na"}`}
+            mode="branch"
+            formatCurrency={formatCurrency}
+            controlsDisabled={changingSucursal}
+            onBranchChange={(newStoreId) => {
+              void onChangeSucursal(row, newStoreId);
+            }}
+            item={{
+              id: idProduct,
+              products: row.products,
+              quantity: Number(row.quantity),
+              sucursal: row.sucursal,
+              storeId: row.storeId,
+              lineTotal: Number(row.price),
+              stock: row.stock,
+              imageUrl: resolveProductImage(productsToShow, idProduct),
+            }}
+          />
+        );
+      })}
     </CheckoutProductCardsList>
   );
 }

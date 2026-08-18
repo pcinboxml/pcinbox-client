@@ -48,7 +48,16 @@ type ReadonlyProps = SharedProps & {
   mode: "readonly";
 };
 
-export type CheckoutProductCardProps = EditableProps | ReadonlyProps;
+type BranchProps = SharedProps & {
+  mode: "branch";
+  controlsDisabled?: boolean;
+  onBranchChange: (newStoreId: number) => void | Promise<void>;
+};
+
+export type CheckoutProductCardProps =
+  | EditableProps
+  | ReadonlyProps
+  | BranchProps;
 
 function filterValidBranches(
   branches: CheckoutProductCardBranch[] | null | undefined,
@@ -160,6 +169,44 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
           ) : null}
         </div>
       </div>
+
+      {mode === "branch" ? (
+        <div className={styles.controls}>
+          <div className={styles.controlRow}>
+            <span className={styles.controlLabel}>Cantidad</span>
+            <span className={styles.qtyReadonly}>{item.quantity}</span>
+          </div>
+          <div className={styles.controlRow}>
+            <span className={styles.controlLabel}>Sucursal</span>
+            {validBranches.length > 0 ? (
+              <select
+                className={styles.select}
+                value={selectValue}
+                disabled={
+                  Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)
+                }
+                onChange={(e) => {
+                  void props.onBranchChange(Number(e.target.value));
+                }}
+              >
+                {validBranches.map((branch) => (
+                  <option
+                    key={String(branch.idProductStock ?? branch.branchId)}
+                    value={String(branch.branchId)}
+                    disabled={Number(branch.stock) === 0}
+                  >
+                    {getBranchDisplayName(branch)} ({branch.stock ?? 0})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className={styles.branchFallback}>
+                {resolveBranchLabel(item)}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
 
           {mode === "editable" ? (
         <div className={styles.controls}>

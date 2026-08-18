@@ -1,12 +1,16 @@
-# Plan: Loader colgado en carrito desktop
+# Plan: Stock insuficiente se queda en /resumen
 
 ## Objetivo
-Al clic en el modal del carrito (desktop), el efecto de carga no debe quedarse.
+Si en `/resumen` hay error de stock (sucursal/producto/proveedor), no redirigir a `/confirma-productos`. El usuario ya puede cambiar sucursal en esa pantalla.
 
-## Causa
-Overlay del GlobalLoader (z 999999) tapa el carrito; si la ruta no cambia (ya estás en confirma) o el Link se desmonta, el bump no se consume.
+## Archivos
+- `utils/openStockShortageModal.tsx` — helper: en resumen/confirma no navegar
+- `services/useService.tsx` — interceptor HTTP
+- `services/pasarela-de-pagos/usePasarelaDePagos.tsx` — interceptor de pagos
 
-## Cambio
-- Quitar overlay bloqueante; solo barra superior
-- Si `onRouterLink` va a la ruta actual, cancelar loader
-- “Ver carrito completo”: no encender loader antes del fetch; resetear spinner
+## Pasos
+1. Si la ruta actual es `/resumen` o `/confirma-productos`, el modal solo cierra (botón Entendido).
+2. En el resto de rutas, “Revisar productos” sigue yendo a `/confirma-productos`.
+
+## Fuera de alcance
+Cambiar el parseo del mensaje de stock o el flujo de entrega/pago.

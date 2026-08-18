@@ -37,6 +37,7 @@ import {
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
+import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
@@ -87,13 +88,19 @@ const Resumen = () => {
 
     handleCreateOrder,
 
+    handleChangeSucursal,
+
     handleSelectedFactura,
 
     loadingSummary,
 
+    changingSucursal,
+
   } = useResumen();
 
-  useBeforeUnloadGuard(loadingCreateOrder || validatingPhone);
+  useBeforeUnloadGuard(
+    loadingCreateOrder || validatingPhone || changingSucursal,
+  );
 
   const techSmartGabineteNotice = useMemo(
     () =>
@@ -107,7 +114,13 @@ const Resumen = () => {
   );
 
   const requirePhoneAndCreateOrder = async () => {
-    if (validatingPhoneRef.current || validatingPhone || loadingCreateOrder) return;
+    if (
+      validatingPhoneRef.current ||
+      validatingPhone ||
+      loadingCreateOrder ||
+      changingSucursal
+    )
+      return;
     validatingPhoneRef.current = true;
     setValidatingPhone(true);
 
@@ -188,6 +201,24 @@ const Resumen = () => {
   return (
 
     <section>
+      {changingSucursal ? (
+        <ClientPortal>
+          <div
+            className={style.sucursalOverlay}
+            role="status"
+            aria-live="assertive"
+            aria-busy="true"
+          >
+            <div className={style.sucursalOverlayCard}>
+              <MdAutorenew size={42} className="the-spinner" aria-hidden />
+              <p className={style.sucursalOverlayTitle}>Cambiando sucursal…</p>
+              <p className={style.sucursalOverlayHint}>
+                Espera un momento. No cierres ni recargues la página.
+              </p>
+            </div>
+          </div>
+        </ClientPortal>
+      ) : null}
 
       {productsToShow && productsToShow.length > 0 ? (
 
@@ -243,6 +274,8 @@ const Resumen = () => {
                   rows={rows}
                   productsToShow={productsToShow}
                   formatCurrency={formatCurrency}
+                  changingSucursal={changingSucursal}
+                  onChangeSucursal={handleChangeSucursal}
                 />
               ) : (
                 <Table rowsDataGrid={rows} columnsDataGrid={columns} />
@@ -366,19 +399,21 @@ const Resumen = () => {
               <div
 
                 className={`w-full flex justify-end items-center gap-5 ${style.rowButtonsActions} ${stickyActionsClassName} ${
-                  loadingCreateOrder ? "pointer-events-none opacity-70" : ""
+                  loadingCreateOrder || changingSucursal
+                    ? "pointer-events-none opacity-70"
+                    : ""
                 }`}
 
               >
 
                 <FormControlLabel
 
-                  disabled={loadingCreateOrder}
+                  disabled={loadingCreateOrder || changingSucursal}
 
                   control={
                     <Checkbox
                       checked={selectedFactura}
-                      disabled={loadingCreateOrder}
+                      disabled={loadingCreateOrder || changingSucursal}
                       data-cy="checkout-invoice-checkbox"
                     />
                   }
@@ -393,9 +428,9 @@ const Resumen = () => {
 
                 <button
                   type="button"
-                  disabled={loadingCreateOrder}
+                  disabled={loadingCreateOrder || changingSucursal}
                   onClick={() => {
-                    if (loadingCreateOrder) return;
+                    if (loadingCreateOrder || changingSucursal) return;
                     onRouterLink("/forma-de-pago");
                   }}
                   className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
@@ -408,11 +443,16 @@ const Resumen = () => {
 
                 <button
                   type="button"
-                  disabled={loadingCreateOrder || validatingPhone || !canPay}
+                  disabled={
+                    loadingCreateOrder ||
+                    validatingPhone ||
+                    changingSucursal ||
+                    !canPay
+                  }
                   className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px] disabled:opacity-50"
                   data-cy="checkout-confirm-purchase"
                   onClick={() => {
-                    if (loadingCreateOrder || !canPay) return;
+                    if (loadingCreateOrder || changingSucursal || !canPay) return;
 
                     if (needsWarning) {
                       openDeliveryReconfigModal({
