@@ -212,18 +212,20 @@ const SelectDomicilio = ({
           </div>
         </>
       ) : (
-        <div className="app-modal-scroll px-5 py-4 flex flex-col gap-3">
-          <Alert severity="info">No hay domicilios disponibles</Alert>
-        </div>
-        <div className="app-modal-actions">
-          <button
-            type="button"
-            onClick={openRegisterAddress}
-            className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
-          >
-            Agregar domicilio
-          </button>
-        </div>
+        <>
+          <div className="app-modal-scroll px-5 py-4 flex flex-col gap-3">
+            <Alert severity="info">No hay domicilios disponibles</Alert>
+          </div>
+          <div className="app-modal-actions">
+            <button
+              type="button"
+              onClick={openRegisterAddress}
+              className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
+            >
+              Agregar domicilio
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
