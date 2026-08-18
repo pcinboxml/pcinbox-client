@@ -29,7 +29,7 @@ const useResumen = () => {
   });
 
   const { requestGet, totalPrice, productsToShow } = useService();
-  const { fetchSummary, summary, buildPaymentPayload } = useCheckoutDraft();
+  const { fetchSummary, summary, buildPaymentPayload, loadingSummary } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
   const {
     refresh: refreshDeliveryState,
