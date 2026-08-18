@@ -65,7 +65,7 @@ export const ModalCart = ({
     handleRemoveStorageDataCart,
     handleWriteStorageDataCart,
   } = useStorage();
-  const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
+  const { formatCurrency, onRouterLink, productsToShow, cancelRouteLoader } = useService();
   const {
     handleRemoveItemCart,
     handleConfirmEmptyCart,
@@ -430,7 +430,11 @@ export const ModalCart = ({
                       <Link
                         href={`/detailsProduct/${product.idProduct}`}
                         className="cart-item-name-link"
-                        onClick={closeCartNow}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          closeCartNow();
+                          onRouterLink(`/detailsProduct/${product.idProduct}`);
+                        }}
                       >
                         <h3 className="cart-item-name" title={product.name}>
                           {product.name}
@@ -532,16 +536,16 @@ export const ModalCart = ({
                 onClick={async () => {
                   if (!hasAvailableLines || goingToCheckout) return;
                   setGoingToCheckout(true);
-                  startRouteLoader();
                   try {
                     const fullCart = hasToken
                       ? await refreshCartFromServer({ force: true })
                       : (dataCart ?? items);
                     enterCartCheckout(fullCart.length ? fullCart : items);
-                    onRouterLink("/confirma-productos");
                     closeCartNow();
+                    onRouterLink("/confirma-productos");
                   } catch {
                     cancelRouteLoader();
+                  } finally {
                     setGoingToCheckout(false);
                   }
                 }}

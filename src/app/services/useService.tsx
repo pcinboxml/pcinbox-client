@@ -306,6 +306,19 @@ const useService = () => {
 
   const onRouterLink = (route: string): void => {
     try {
+      const targetPath = (route.split("?")[0] || "/").replace(/\/$/, "") || "/";
+      const currentPath = (pathName || "/").replace(/\/$/, "") || "/";
+      const targetSearch = route.includes("?")
+        ? route.slice(route.indexOf("?"))
+        : "";
+      const currentSearch =
+        typeof window !== "undefined" ? window.location.search : "";
+
+      if (targetPath === currentPath && targetSearch === currentSearch) {
+        cancelRouteLoader();
+        return;
+      }
+
       startRouteLoader();
       router.prefetch(route);
       router.push(

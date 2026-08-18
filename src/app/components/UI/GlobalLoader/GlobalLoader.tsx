@@ -97,6 +97,7 @@ function GlobalLoaderInner() {
 
       const anchor = (event.target as HTMLElement | null)?.closest("a");
       if (!anchor) return;
+      if (anchor.closest(".cart-modal-panel")) return;
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
 
@@ -143,45 +144,18 @@ function GlobalLoaderInner() {
     }
   }, [httpLoadingCount, visible, startProgress, finishProgress]);
 
-  useEffect(() => {
-    if (!visible) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " " || e.key === "Tab") {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown, true);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown, true);
-    };
-  }, [visible]);
-
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   if (!visible) return null;
 
   return (
-    <>
-      <div
-        className={`global-loader-bar${completing ? " global-loader-bar--done" : ""}`}
-        style={{ width: `${progress}%` }}
-        role="progressbar"
-        aria-label="Cargando..."
-        aria-hidden="true"
-      />
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          backgroundColor: "transparent",
-          zIndex: 999999,
-          cursor: "wait",
-        }}
-      />
-    </>
+    <div
+      className={`global-loader-bar${completing ? " global-loader-bar--done" : ""}`}
+      style={{ width: `${progress}%`, pointerEvents: "none" }}
+      role="progressbar"
+      aria-label="Cargando..."
+      aria-hidden="true"
+    />
   );
 }
 

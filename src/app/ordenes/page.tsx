@@ -43,7 +43,7 @@ const Ordenes = () => {
     handleRemoveStorageDataCart,
     handleWriteStorageDataCart,
   } = useStorage();
-  const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
+  const { formatCurrency, onRouterLink, productsToShow, cancelRouteLoader } = useService();
   const {
     handleRemoveItemCart,
     loadingRmAllCart,
@@ -277,7 +277,6 @@ const Ordenes = () => {
                   onClick={async () => {
                     if (goingToCheckout) return;
                     setGoingToCheckout(true);
-                    startRouteLoader();
                     try {
                       const fullCart = hasToken
                         ? await refreshCartFromServer({ force: true })
@@ -286,6 +285,7 @@ const Ordenes = () => {
                       onRouterLink("/confirma-productos");
                     } catch {
                       cancelRouteLoader();
+                    } finally {
                       setGoingToCheckout(false);
                     }
                   }}
