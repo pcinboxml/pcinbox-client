@@ -1,16 +1,14 @@
-# Plan: Stock insuficiente se queda en /resumen
+# Plan: Ocultar acciones del encabezado en tablas
 
 ## Objetivo
-Si en `/resumen` hay error de stock (sucursal/producto/proveedor), no redirigir a `/confirma-productos`. El usuario ya puede cambiar sucursal en esa pantalla.
+En todas las tablas (DataGrid), no mostrar al hover la flecha de orden ni el menú de tres puntos.
 
 ## Archivos
-- `utils/openStockShortageModal.tsx` — helper: en resumen/confirma no navegar
-- `services/useService.tsx` — interceptor HTTP
-- `services/pasarela-de-pagos/usePasarelaDePagos.tsx` — interceptor de pagos
+- `src/app/components/table/Table.tsx` (único DataGrid compartido)
 
 ## Pasos
-1. Si la ruta actual es `/resumen` o `/confirma-productos`, el modal solo cierra (botón Entendido).
-2. En el resto de rutas, “Revisar productos” sigue yendo a `/confirma-productos`.
+1. Desactivar menú y sort del DataGrid.
+2. Ocultar iconos del header por CSS por si el hover aún los pinta.
 
 ## Fuera de alcance
-Cambiar el parseo del mensaje de stock o el flujo de entrega/pago.
+Cambiar paginación, columnas o datos de las tablas.

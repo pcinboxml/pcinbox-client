@@ -15,6 +15,9 @@ const Table = ({
       <DataGrid
         rows={rowsDataGrid || []}
         columns={columnsDataGrid || []}
+        disableColumnMenu
+        disableColumnSorting
+        disableColumnFilter
         localeText={{
           noRowsLabel: "Sin datos para mostrar",
           paginationRowsPerPage: "Número de pagina",
@@ -42,6 +45,10 @@ const Table = ({
             display: "block",
             margin: "auto",
           },
+          "& .MuiDataGrid-iconButtonContainer, & .MuiDataGrid-menuIcon, & .MuiDataGrid-sortIcon":
+            {
+              display: "none",
+            },
           "& .MuiDataGrid-footerContainer": {
             justifyContent: "flex-end",
           },
