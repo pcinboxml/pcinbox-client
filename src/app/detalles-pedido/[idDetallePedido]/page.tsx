@@ -590,7 +590,10 @@ const DetallesPedido = () => {
                                   : styles.productDeliveryUnknown
                           }`}
                           onClick={() =>
-                            scrollToDeliveryAnchor(deliveryInfo.anchorId)
+                            scrollToDeliveryAnchor(
+                              deliveryInfo.anchorId,
+                              styles.deliveryHighlight,
+                            )
                           }
                           disabled={!deliveryInfo.anchorId}
                           title={

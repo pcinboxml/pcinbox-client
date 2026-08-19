@@ -725,13 +725,17 @@ export function getOrderHeroContent(
   };
 }
 
-export function scrollToDeliveryAnchor(anchorId: string | null): void {
+export function scrollToDeliveryAnchor(
+  anchorId: string | null,
+  highlightClassName?: string,
+): void {
   if (!anchorId || typeof document === "undefined") return;
   const el = document.getElementById(anchorId);
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "start" });
-  el.classList.add("delivery-highlight");
-  window.setTimeout(() => el.classList.remove("delivery-highlight"), 1600);
+  if (!highlightClassName) return;
+  el.classList.add(highlightClassName);
+  window.setTimeout(() => el.classList.remove(highlightClassName), 1600);
 }
 
 export function getOrderDetailHeader(

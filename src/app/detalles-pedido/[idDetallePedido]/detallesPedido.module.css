@@ -319,7 +319,7 @@
   word-break: break-word;
 }
 
-:global(.delivery-highlight) {
+.addressCard.deliveryHighlight {
   animation: deliveryCardPulse 1.6s ease;
 }
 
