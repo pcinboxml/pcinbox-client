@@ -682,12 +682,16 @@ const OpcionesEntrega = () => {
                             <Alert severity="info">
                               Esta compra es de licencia(s) digital(es). No
                               requiere envío físico. Cuando tu pago esté
-                              confirmado, el equipo PCInbox enviará la
+                              confirmado, el equipo PCinBOX enviará la
                               información de activación al correo{" "}
                               <strong>
                                 {accountEmailMasked || "tu***@***.com"}
                               </strong>
                               .
+                              <span className="block mt-2 text-sm">
+                                Si deseas recibir la licencia en otro correo,
+                                contacta a PCinBOX antes o después de tu compra.
+                              </span>
                             </Alert>
                           </div>
                         ) : null}

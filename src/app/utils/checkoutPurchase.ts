@@ -18,17 +18,28 @@ const HOME_DELIVERY_METHODS = new Set([
   "estafeta",
 ]);
 
-/** Misma regla que buildGroupKey en server-pasarela-de-pagos/paymentValidation.ts */
+/** Misma regla que checkoutValidation / server-pasarela-de-pagos. */
 export function buildDeliveryGroupKey(
   storeId?: string | number | null,
   providerId?: string | number | null,
+  licenseType?: string | null,
 ): string {
   const normalizedStoreId =
     storeId == null || storeId === "" || String(storeId) === "null"
       ? "null"
       : String(storeId);
 
-  return `${normalizedStoreId}-${Number(providerId)}`;
+  const base = `${normalizedStoreId}-${Number(providerId)}`;
+  const normalizedLicense = String(licenseType ?? "").toLowerCase();
+  if (
+    normalizedLicense === "windows" ||
+    normalizedLicense === "antivirus" ||
+    normalizedLicense === "office"
+  ) {
+    return `${base}-digital`;
+  }
+
+  return base;
 }
 
 export function resolvePurchaseAddressId(
