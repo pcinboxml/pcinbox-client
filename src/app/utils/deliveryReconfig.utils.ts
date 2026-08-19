@@ -1,10 +1,11 @@
 import ProductI from "../interfaces/products/product.interface";
 import { DIGITAL_SHIPPING_METHOD, isDigitalOnlyGroup } from "./digitalLicense";
 import {
+  deliveryGroupKey,
   deliveryGroupKeyFromProduct,
   getUniqueDeliveryGroups,
-  deliveryGroupKey,
 } from "./checkoutValidation";
+import { groupProductsByDeliveryKey } from "./checkoutShippingEligibility";
 
 /** Método de envío considerado “configurado” (no vacío). */
 export function isConfiguredShippingMethod(
@@ -27,14 +28,7 @@ export function buildAutoDigitalShippingSelections(
   }
 
   const groups = getUniqueDeliveryGroups(products);
-  const productsByKey = new Map<string, ProductI[]>();
-
-  for (const product of products) {
-    const key = deliveryGroupKeyFromProduct(product);
-    const list = productsByKey.get(key) ?? [];
-    list.push(product);
-    productsByKey.set(key, list);
-  }
+  const productsByKey = groupProductsByDeliveryKey(products);
 
   const nextSelections = { ...currentSelections };
   const autoKeys: string[] = [];
@@ -42,7 +36,7 @@ export function buildAutoDigitalShippingSelections(
 
   for (const group of groups) {
     const key = deliveryGroupKey(group);
-    const groupProducts = productsByKey.get(key) ?? [];
+    const groupProducts = productsByKey[key] ?? [];
     if (!isDigitalOnlyGroup(groupProducts)) continue;
 
     if (nextSelections[key] !== DIGITAL_SHIPPING_METHOD) {

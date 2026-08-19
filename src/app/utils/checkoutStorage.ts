@@ -22,6 +22,7 @@ export type CartLineRef = {
   quantity: number;
   storeId: number | null;
   providerId?: string | number | null;
+  licenseType?: string | null;
 };
 
 export type ProductCheckoutSnapshot = CartLineRef;
@@ -79,13 +80,17 @@ export function normalizeStoreId(id: unknown): number | null {
 }
 
 export function toCartLineRef(
-  product: Pick<ProductI, "idProduct" | "quantity" | "storeId" | "providerId">,
+  product: Pick<
+    ProductI,
+    "idProduct" | "quantity" | "storeId" | "providerId" | "licenseType"
+  >,
 ): CartLineRef {
   return {
     idProduct: product.idProduct,
     quantity: Number(product.quantity) || 1,
     storeId: normalizeStoreId(product.storeId),
     providerId: product.providerId ?? null,
+    licenseType: product.licenseType ?? null,
   };
 }
 

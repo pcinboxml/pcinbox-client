@@ -2,6 +2,9 @@ import ProductI from "../interfaces/products/product.interface";
 
 export const DIGITAL_SHIPPING_METHOD = "digital";
 
+/** Sufijo en claves de grupo de /opciones-entrega para licencias. Ej: `null-1-digital` */
+export const DIGITAL_DELIVERY_GROUP_SUFFIX = "-digital";
+
 export type LicenseLikeProduct = Pick<ProductI, "licenseType">;
 
 /** Producto de licencia digital (Windows / Office / Antivirus). */
@@ -34,6 +37,10 @@ export function isDigitalShippingMethod(
   method: string | null | undefined,
 ): boolean {
   return String(method || "").toLowerCase() === DIGITAL_SHIPPING_METHOD;
+}
+
+export function isDigitalDeliveryGroupKey(groupKey: string): boolean {
+  return groupKey.endsWith(DIGITAL_DELIVERY_GROUP_SUFFIX);
 }
 
 /**

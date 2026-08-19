@@ -1,5 +1,9 @@
 import ProductI from "../interfaces/products/product.interface";
 import {
+  isDigitalLicenseProduct,
+  DIGITAL_DELIVERY_GROUP_SUFFIX,
+} from "./digitalLicense";
+import {
   CartLineRef,
   ProductCheckoutSnapshot,
   normalizeStoreId,
@@ -11,25 +15,31 @@ import {
 export type DeliveryGroup = {
   providerId: string;
   storeId: number | null;
+  isDigital?: boolean;
 };
 
 export function deliveryGroupKey(group: DeliveryGroup): string {
-  return `${group.storeId ?? "null"}-${group.providerId}`;
+  const base = `${group.storeId ?? "null"}-${group.providerId}`;
+  if (group.isDigital) {
+    return `${base}${DIGITAL_DELIVERY_GROUP_SUFFIX}`;
+  }
+  return base;
 }
 
-/** Alias alineado con opciones-entrega y borrador del servidor. */
+/** Clave de grupo: licencias digitales van en bloque aparte (`-digital`). */
 export function deliveryGroupKeyFromProduct(
-  product: Pick<ProductI, "providerId" | "storeId">,
+  product: Pick<ProductI, "providerId" | "storeId" | "licenseType">,
 ): string {
   return deliveryGroupKey(getDeliveryGroup(product));
 }
 
 export function getDeliveryGroup(
-  product: Pick<ProductI, "providerId" | "storeId">,
+  product: Pick<ProductI, "providerId" | "storeId" | "licenseType">,
 ): DeliveryGroup {
   return {
     providerId: String(product.providerId ?? ""),
     storeId: normalizeStoreId(product.storeId),
+    isDigital: isDigitalLicenseProduct(product),
   };
 }
 
@@ -47,10 +57,11 @@ export function snapshotToDeliveryGroups(
 ): DeliveryGroup[] {
   const map = new Map<string, DeliveryGroup>();
   for (const line of snapshot) {
-    const group: DeliveryGroup = {
-      providerId: String(line.providerId ?? ""),
-      storeId: normalizeStoreId(line.storeId),
-    };
+    const group = getDeliveryGroup({
+      providerId: line.providerId,
+      storeId: line.storeId,
+      licenseType: line.licenseType ?? null,
+    });
     map.set(deliveryGroupKey(group), group);
   }
   return Array.from(map.values());
@@ -82,17 +93,33 @@ export function hasCartLinesChanged(
 export function snapshotToConfiguredGroupKeys(
   snapshot: ProductCheckoutSnapshot[],
 ): Set<string> {
-  return new Set(snapshotToDeliveryGroups(snapshot).map(deliveryGroupKey));
+  return new Set(
+    snapshot.map((line) =>
+      deliveryGroupKeyFromProduct({
+        providerId: line.providerId,
+        storeId: line.storeId,
+        licenseType: line.licenseType ?? null,
+      }),
+    ),
+  );
 }
 
 export function parseDeliveryGroupKey(key: string): DeliveryGroup {
-  const separatorIndex = key.indexOf("-");
-  if (separatorIndex < 0) {
-    return { storeId: null, providerId: key };
+  let baseKey = key;
+  let isDigital = false;
+
+  if (key.endsWith(DIGITAL_DELIVERY_GROUP_SUFFIX)) {
+    isDigital = true;
+    baseKey = key.slice(0, -DIGITAL_DELIVERY_GROUP_SUFFIX.length);
   }
 
-  const storePart = key.slice(0, separatorIndex);
-  const providerPart = key.slice(separatorIndex + 1);
+  const separatorIndex = baseKey.indexOf("-");
+  if (separatorIndex < 0) {
+    return { storeId: null, providerId: baseKey, isDigital };
+  }
+
+  const storePart = baseKey.slice(0, separatorIndex);
+  const providerPart = baseKey.slice(separatorIndex + 1);
 
   return {
     storeId:
@@ -100,6 +127,7 @@ export function parseDeliveryGroupKey(key: string): DeliveryGroup {
         ? null
         : normalizeStoreId(storePart),
     providerId: providerPart,
+    isDigital,
   };
 }
 
@@ -117,6 +145,7 @@ export function isGroupCoveredByConfigured(
   for (const cfgKey of configuredList) {
     const cfg = parseDeliveryGroupKey(cfgKey);
     if (cfg.providerId !== group.providerId) continue;
+    if (Boolean(cfg.isDigital) !== Boolean(group.isDigital)) continue;
 
     const sameStore =
       cfg.storeId === group.storeId ||
@@ -127,11 +156,14 @@ export function isGroupCoveredByConfigured(
     if (sameStore) return true;
   }
 
-  // Producto sin sucursal explícita pero el proveedor ya tiene un solo grupo configurado
   if (group.storeId == null) {
     const providerConfigs = configuredList
       .map(parseDeliveryGroupKey)
-      .filter((cfg) => cfg.providerId === group.providerId);
+      .filter(
+        (cfg) =>
+          cfg.providerId === group.providerId &&
+          Boolean(cfg.isDigital) === Boolean(group.isDigital),
+      );
     if (providerConfigs.length === 1) return true;
   }
 
@@ -145,9 +177,14 @@ export function getUnconfiguredDeliveryGroupKeys(
   const configured = [...configuredKeys];
   if (!products.length || !configured.length) return [];
 
-  return getUniqueDeliveryGroups(products)
-    .filter((group) => !isGroupCoveredByConfigured(group, configured))
-    .map(deliveryGroupKey);
+  const keys = new Set<string>();
+  for (const product of products) {
+    keys.add(deliveryGroupKeyFromProduct(product));
+  }
+
+  return [...keys].filter(
+    (key) => !isGroupCoveredByConfigured(parseDeliveryGroupKey(key), configured),
+  );
 }
 
 export function requiresDeliveryReconfiguration(
@@ -156,14 +193,25 @@ export function requiresDeliveryReconfiguration(
 ): boolean {
   if (!previousSnapshot.length || !currentProducts.length) return false;
 
-  const previousGroups = snapshotToDeliveryGroups(previousSnapshot);
-  const currentGroups = getUniqueDeliveryGroups(currentProducts);
-
-  const previousKeys = new Set(previousGroups.map(deliveryGroupKey));
-
-  return currentGroups.some(
-    (group) => !previousKeys.has(deliveryGroupKey(group)),
+  const previousKeys = new Set(
+    previousSnapshot.map((line) =>
+      deliveryGroupKeyFromProduct({
+        providerId: line.providerId,
+        storeId: line.storeId,
+        licenseType: line.licenseType ?? null,
+      }),
+    ),
   );
+
+  const currentKeys = new Set(
+    currentProducts.map((product) => deliveryGroupKeyFromProduct(product)),
+  );
+
+  for (const key of currentKeys) {
+    if (!previousKeys.has(key)) return true;
+  }
+
+  return false;
 }
 
 export type CheckoutProceedResult = {
@@ -198,6 +246,7 @@ export function normalizeSnapshotFromLegacy(
     quantity: Number(item.quantity) || 1,
     storeId: normalizeStoreId(item.storeId),
     providerId: item.providerId ?? null,
+    licenseType: item.licenseType ?? null,
   }));
 }
 

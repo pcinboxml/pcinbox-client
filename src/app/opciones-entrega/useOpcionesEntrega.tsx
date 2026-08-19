@@ -22,6 +22,7 @@ import {
   findInvalidShippingSelections,
   groupProductsByDeliveryKey,
 } from "../utils/checkoutShippingEligibility";
+import { deliveryGroupKeyFromProduct } from "../utils/checkoutValidation";
 
 const useOpcionesEntrega = () => {
   const IVA = 0.16;
@@ -191,8 +192,7 @@ const useOpcionesEntrega = () => {
 
     if (productsToShow && productsToShow.length > 0) {
       const groupProducts = productsToShow.filter(
-        (item) =>
-          `${item.storeId ?? "null"}-${item.providerId}` === envioKey,
+        (item) => deliveryGroupKeyFromProduct(item) === envioKey,
       );
 
       if (groupProducts.length > 0) {
@@ -412,7 +412,7 @@ const useOpcionesEntrega = () => {
       if (productsToShow?.length) {
         for (const [key, selection] of Object.entries(draft.deliveryGroups)) {
           const groupProducts = productsToShow.filter(
-            (p) => `${p.storeId ?? "null"}-${p.providerId}` === key,
+            (p) => deliveryGroupKeyFromProduct(p) === key,
           );
           if (!groupProducts.length) continue;
 

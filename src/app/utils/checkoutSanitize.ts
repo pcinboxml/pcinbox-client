@@ -6,6 +6,7 @@ const ALLOWED_SHIPPING_METHODS = new Set([
   "envioLeon",
   "paqueteexpress",
   "estafeta",
+  "digital",
 ]);
 
 const ALLOWED_PAY_METHODS = new Set([

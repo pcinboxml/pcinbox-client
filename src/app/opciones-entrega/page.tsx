@@ -52,10 +52,11 @@ import {
 import { TECHSMART_PROVIDER_ID } from "../utils/checkoutProviders";
 import {
   DIGITAL_SHIPPING_METHOD,
-  groupHasDigitalLicense,
+  isDigitalDeliveryGroupKey,
   isDigitalOnlyGroup,
   maskEmail,
 } from "../utils/digitalLicense";
+import { deliveryGroupKeyFromProduct } from "../utils/checkoutValidation";
 import style from "./opciones-entrega.module.css";
 import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -170,7 +171,7 @@ const OpcionesEntrega = () => {
     }
 
     for (const product of productsToShow) {
-      const groupKey = `${product.storeId ?? "null"}-${product.providerId}`;
+      const groupKey = deliveryGroupKeyFromProduct(product);
       if (!groups[groupKey]) {
         groups[groupKey] = { products: [] };
       }
@@ -329,11 +330,11 @@ const OpcionesEntrega = () => {
     if (!productsToShow?.length) return [];
 
     productsToShow.forEach((product) => {
-      // Crear una clave única basada en storeId y providerId
-      const groupKey = `${product.storeId || "null"}-${product.providerId}`;
+      const groupKey = deliveryGroupKeyFromProduct(product);
 
       if (!groups[groupKey]) {
         groups[groupKey] = {
+          groupKey,
           storeId: product.storeId,
           providerId: product.providerId,
           products: [],
@@ -357,8 +358,11 @@ const OpcionesEntrega = () => {
       const next = { ...prev };
 
       for (const group of groupedProducts) {
-        const groupKey = `${group.storeId || "null"}-${group.providerId}`;
-        if (isDigitalOnlyGroup(group.products)) {
+        const groupKey = group.groupKey as string;
+        if (
+          isDigitalDeliveryGroupKey(groupKey) ||
+          isDigitalOnlyGroup(group.products)
+        ) {
           if (next[groupKey] !== DIGITAL_SHIPPING_METHOD) {
             next[groupKey] = DIGITAL_SHIPPING_METHOD;
             changed = true;
@@ -447,9 +451,7 @@ const OpcionesEntrega = () => {
     if (!showContent || !groupedProducts?.length) return;
     if (focusHighlightAppliedRef.current) return;
 
-    const groupKeys = groupedProducts.map(
-      (group: any) => `${group.storeId || "null"}-${group.providerId}`,
-    );
+    const groupKeys = groupedProducts.map((group: any) => group.groupKey as string);
     const fromReconfig = peekDeliveryReconfigFocusKeys().filter((key) =>
       groupKeys.includes(key),
     );
@@ -588,16 +590,16 @@ const OpcionesEntrega = () => {
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             groupedProducts.map((group: any) => {
               // Crear una clave única para el grupo
-              const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+              const groupKey = group.groupKey as string;
               const techSmartGabineteCount = countTechSmartGabineteUnits(
                 group.products,
               );
               const showTechSmartGabineteNotice =
                 Number(group.providerId) === TECHSMART_PROVIDER_ID &&
                 techSmartGabineteCount > 0;
-              const digitalOnly = isDigitalOnlyGroup(group.products);
-              const mixedWithLicense =
-                !digitalOnly && groupHasDigitalLicense(group.products);
+              const digitalOnly =
+                isDigitalDeliveryGroupKey(groupKey) ||
+                isDigitalOnlyGroup(group.products);
 
               const groupTotal = group.products.reduce((sum: number, p: any) => sum + (Number(p.price) * (p.quantity || 1)), 0);
 
@@ -633,6 +635,11 @@ const OpcionesEntrega = () => {
                         data-cy="delivery-group-focus-badge"
                       >
                         Configurar entrega
+                      </span>
+                    ) : null}
+                    {digitalOnly ? (
+                      <span className={style.deliveryGroupHighlightBadge}>
+                        Licencias de software
                       </span>
                     ) : null}
                   </div>
@@ -683,16 +690,6 @@ const OpcionesEntrega = () => {
                               .
                             </Alert>
                           </div>
-                        ) : null}
-
-                        {mixedWithLicense ? (
-                          <Alert severity="info" className="mb-3">
-                            Este grupo incluye licencia(s) digital(es). El
-                            hardware se entrega por la opción que elijas abajo;
-                            la información de la(s) licencia(s) la enviará el
-                            equipo PCInbox por correo cuando el pago esté
-                            confirmado.
-                          </Alert>
                         ) : null}
 
                         {!digitalOnly ? (
@@ -1433,7 +1430,7 @@ const OpcionesEntrega = () => {
                     const deliveryGroups: Record<string, any> = {};
 
                     groupedProducts.forEach((group: any) => {
-                      const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                      const groupKey = group.groupKey as string;
                       const shippingMethod = optionEnvio[groupKey];
                       const seguro = seguroEnvio[groupKey];
                       const theAddressByStore = addressByStore[groupKey];
