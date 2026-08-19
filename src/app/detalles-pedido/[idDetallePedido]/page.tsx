@@ -14,18 +14,24 @@ import {
   Truck,
   CheckCircle2,
   ArrowLeft,
+  Store,
+  Mail,
+  MapPin,
 } from "lucide-react";
 import { MdAccountBalance, MdAutorenew, MdEmail, MdMoney } from "react-icons/md";
 import {
   formatDeliveryAddressLines,
   formatShipmentMethodLabel,
-  getOrderDetailHeader,
   getOrderDeliveryAddresses,
   getOrderDeliverySummary,
   getOrderDigitalDeliveries,
+  getOrderHeroContent,
   getOrderPickupLocations,
+  getSaleDeliveryInfo,
   resolveOrderDetailMode,
+  scrollToDeliveryAnchor,
   shouldShowShipmentTracking,
+  type SaleDeliveryKind,
 } from "../../utils/orderDetailHelpers";
 import {
   formatPaymentMethodLabel,
@@ -39,6 +45,19 @@ function resolvePayLabel(payMethod?: string | null) {
   if (payMethod === "tarjeta_de_credito") return "Tarjeta de Crédito";
   if (payMethod === "transferencia_bancaria") return "Transferencia bancaria";
   return formatPaymentMethodLabel(payMethod ?? undefined);
+}
+
+function DeliveryKindIcon({
+  kind,
+  size = 16,
+}: {
+  kind: SaleDeliveryKind;
+  size?: number;
+}) {
+  if (kind === "pickup") return <Store size={size} aria-hidden />;
+  if (kind === "digital") return <Mail size={size} aria-hidden />;
+  if (kind === "home") return <Truck size={size} aria-hidden />;
+  return <MapPin size={size} aria-hidden />;
 }
 
 const DetallesPedido = () => {
@@ -61,13 +80,8 @@ const DetallesPedido = () => {
 
   const detailMode = resolveOrderDetailMode(dataSalesByUser);
   const deliverySummary = getOrderDeliverySummary(dataSalesByUser);
-  const header = detailMode
-    ? getOrderDetailHeader(detailMode, {
-        isMixed: deliverySummary.isMixed,
-        hasDigital: deliverySummary.hasDigital,
-        hasPickup: deliverySummary.hasPickup,
-        hasHomeDelivery: deliverySummary.hasHomeDelivery,
-      })
+  const heroContent = detailMode
+    ? getOrderHeroContent(dataSalesByUser, detailMode, deliverySummary)
     : null;
   const isCancelled = detailMode === "cancelled";
 
@@ -84,7 +98,7 @@ const DetallesPedido = () => {
     );
   }
 
-  if (!dataSalesByUser || !detailMode || !header) {
+  if (!dataSalesByUser || !detailMode || !heroContent) {
     return (
       <EmptyState
         title="Detalles no disponibles"
@@ -145,8 +159,13 @@ const DetallesPedido = () => {
                 <Package size={32} color="white" />
               </div>
               <div>
-                <p className={styles.heroLabel}>{header.label}</p>
+                <p className={styles.heroLabel}>{heroContent.label}</p>
                 <h1 className={styles.heroTitle}>#{idDetallePedido}</h1>
+                {productsCount > 0 ? (
+                  <p className={styles.heroProductCount}>
+                    {productsCount} producto{productsCount !== 1 ? "s" : ""}
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -156,8 +175,30 @@ const DetallesPedido = () => {
                 color={isCancelled ? "#fecaca" : "#86efac"}
                 style={{ flexShrink: 0, marginTop: 2 }}
               />
-              <span>{header.subtitle}</span>
+              <span>{heroContent.subtitle}</span>
             </p>
+
+            {heroContent.chips.length > 0 ? (
+              <div className={styles.heroChips} aria-label="Resumen de entregas">
+                {heroContent.chips.map((chip) => (
+                  <span
+                    key={chip.kind}
+                    className={`${styles.heroChip} ${
+                      chip.kind === "home"
+                        ? styles.heroChipHome
+                        : chip.kind === "pickup"
+                          ? styles.heroChipPickup
+                          : chip.kind === "digital"
+                            ? styles.heroChipDigital
+                            : ""
+                    }`}
+                  >
+                    <DeliveryKindIcon kind={chip.kind} size={14} />
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </header>
 
@@ -204,6 +245,19 @@ const DetallesPedido = () => {
                   </div>
                 </div>
 
+                {heroContent.isMixed ? (
+                  <div className={styles.mixedDeliveryIntro}>
+                    <p className={styles.mixedDeliveryIntroTitle}>
+                      Entregas de este pedido
+                    </p>
+                    <p className={styles.mixedDeliveryIntroText}>
+                      Cada producto puede tener un método distinto. Usa las
+                      tarjetas siguientes o el badge en la lista de productos
+                      para ver el detalle.
+                    </p>
+                  </div>
+                ) : null}
+
                 {deliverySummary.hasHomeDelivery &&
                 deliveryAddresses.length > 0 ? (
                   <div className={styles.deliveryAddressesSection}>
@@ -228,6 +282,7 @@ const DetallesPedido = () => {
                           return (
                             <article
                               key={item.idShipment}
+                              id={`delivery-shipment-${item.idShipment}`}
                               className={styles.addressCard}
                             >
                               <div className={styles.addressCardHeader}>
@@ -317,6 +372,7 @@ const DetallesPedido = () => {
                         {pickupLocations.map((location, index) => (
                           <article
                             key={location.idShipment}
+                            id={`delivery-shipment-${location.idShipment}`}
                             className={`${styles.addressCard} ${styles.pickupCard}`}
                           >
                             <div className={styles.addressCardHeader}>
@@ -385,6 +441,7 @@ const DetallesPedido = () => {
                         {digitalDeliveries.map((delivery, index) => (
                           <article
                             key={delivery.idShipment}
+                            id={`delivery-shipment-${delivery.idShipment}`}
                             className={`${styles.addressCard} ${styles.pickupCard}`}
                           >
                             <div className={styles.addressCardHeader}>
@@ -494,7 +551,14 @@ const DetallesPedido = () => {
                   manyProducts ? styles.productsScroll : styles.productsList
                 }
               >
-                {dataSalesByUser.sales?.map((product, indexProduct) => (
+                {dataSalesByUser.sales?.map((product, indexProduct) => {
+                  const deliveryInfo = getSaleDeliveryInfo(
+                    dataSalesByUser,
+                    product,
+                    indexProduct,
+                  );
+
+                  return (
                   <article
                     key={product.idSale ?? indexProduct}
                     className={styles.productItem}
@@ -514,6 +578,40 @@ const DetallesPedido = () => {
                       </div>
 
                       <div className={styles.productContent}>
+                        <button
+                          type="button"
+                          className={`${styles.productDeliveryBadge} ${
+                            deliveryInfo.kind === "home"
+                              ? styles.productDeliveryHome
+                              : deliveryInfo.kind === "pickup"
+                                ? styles.productDeliveryPickup
+                                : deliveryInfo.kind === "digital"
+                                  ? styles.productDeliveryDigital
+                                  : styles.productDeliveryUnknown
+                          }`}
+                          onClick={() =>
+                            scrollToDeliveryAnchor(deliveryInfo.anchorId)
+                          }
+                          disabled={!deliveryInfo.anchorId}
+                          title={
+                            deliveryInfo.anchorId
+                              ? "Ver detalle de entrega"
+                              : undefined
+                          }
+                        >
+                          <span className={styles.productDeliveryBadgeIcon}>
+                            <DeliveryKindIcon kind={deliveryInfo.kind} />
+                          </span>
+                          <span className={styles.productDeliveryBadgeText}>
+                            <span className={styles.productDeliveryType}>
+                              {deliveryInfo.typeLabel}
+                            </span>
+                            <span className={styles.productDeliveryDetail}>
+                              {deliveryInfo.detailLabel}
+                            </span>
+                          </span>
+                        </button>
+
                         <h3
                           className={styles.productName}
                           title={product.products?.name || undefined}
@@ -561,7 +659,8 @@ const DetallesPedido = () => {
                       </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
           </div>

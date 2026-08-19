@@ -469,6 +469,271 @@ export function resolveOrderDetailMode(
   return null;
 }
 
+export type SaleDeliveryKind = "home" | "pickup" | "digital" | "unknown";
+
+export type SaleDeliveryInfo = {
+  kind: SaleDeliveryKind;
+  typeLabel: string;
+  detailLabel: string;
+  shipmentId: number | null;
+  anchorId: string | null;
+};
+
+export type HeroDeliveryChip = {
+  kind: SaleDeliveryKind;
+  label: string;
+  count: number;
+};
+
+export type OrderHeroContent = {
+  label: string;
+  subtitle: string;
+  chips: HeroDeliveryChip[];
+  isMixed: boolean;
+};
+
+function resolveSaleShipmentId(
+  data: SalesByUserI,
+  sale: SalesByUserI["sales"][number],
+  saleIndex: number,
+): number | null {
+  const shipments = [...(data.shipments ?? [])].sort(
+    (a, b) => Number(a.idShipment) - Number(b.idShipment),
+  );
+  const hasLinkedShipmentIds = (data.sales ?? []).some(
+    (item) => item.shipmentId != null && Number(item.shipmentId) > 0,
+  );
+
+  let shipmentId = Number(sale.shipmentId ?? 0);
+  if (!shipmentId && !hasLinkedShipmentIds && shipments[saleIndex]) {
+    shipmentId = Number(shipments[saleIndex].idShipment);
+  }
+
+  return shipmentId > 0 ? shipmentId : null;
+}
+
+function classifyShipmentKind(
+  shipment: SalesByUserI["shipments"][number],
+): SaleDeliveryKind {
+  if (isDigitalShipment(shipment)) return "digital";
+  if (isPickupShipment(shipment)) return "pickup";
+  if (isHomeDeliveryShipment(shipment)) return "home";
+  return "unknown";
+}
+
+function buildSaleDeliveryInfo(
+  data: SalesByUserI,
+  sale: SalesByUserI["sales"][number],
+  saleIndex: number,
+): SaleDeliveryInfo {
+  const shipmentId = resolveSaleShipmentId(data, sale, saleIndex);
+  const shipment = shipmentId
+    ? data.shipments?.find((item) => Number(item.idShipment) === shipmentId)
+    : null;
+
+  if (!shipment) {
+    return {
+      kind: "unknown",
+      typeLabel: "Entrega",
+      detailLabel: "Consulta el detalle del pedido",
+      shipmentId: null,
+      anchorId: null,
+    };
+  }
+
+  const kind = classifyShipmentKind(shipment);
+  const anchorId = `delivery-shipment-${shipmentId}`;
+
+  if (kind === "digital") {
+    return {
+      kind,
+      typeLabel: "Entrega digital",
+      detailLabel: "Licencia por correo electrónico",
+      shipmentId,
+      anchorId,
+    };
+  }
+
+  if (kind === "pickup") {
+    const branchName = formatBranchDisplayName(
+      shipment.branch,
+      shipment.storeId ?? null,
+    );
+    return {
+      kind,
+      typeLabel: "Recoger en sucursal",
+      detailLabel: branchName,
+      shipmentId,
+      anchorId,
+    };
+  }
+
+  if (kind === "home") {
+    const method = formatShipmentMethodLabel(shipment.shipping_method);
+    const address = shipment.addresses;
+    const cityLine = address
+      ? [address.city, address.postalCode ? `CP ${address.postalCode}` : ""]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+    const detailParts = [method, cityLine].filter(Boolean);
+
+    return {
+      kind,
+      typeLabel: "Envío a domicilio",
+      detailLabel: detailParts.join(" · ") || "Dirección registrada",
+      shipmentId,
+      anchorId,
+    };
+  }
+
+  return {
+    kind: "unknown",
+    typeLabel: "Entrega",
+    detailLabel: "Consulta el detalle del pedido",
+    shipmentId,
+    anchorId,
+  };
+}
+
+export function getSaleDeliveryInfo(
+  data: SalesByUserI | null,
+  sale: SalesByUserI["sales"][number],
+  saleIndex = 0,
+): SaleDeliveryInfo {
+  if (!data) {
+    return {
+      kind: "unknown",
+      typeLabel: "Entrega",
+      detailLabel: "Consulta el detalle del pedido",
+      shipmentId: null,
+      anchorId: null,
+    };
+  }
+
+  return buildSaleDeliveryInfo(data, sale, saleIndex);
+}
+
+export function getOrderHeroContent(
+  data: SalesByUserI | null,
+  mode: OrderDetailMode,
+  summary: OrderDeliverySummary,
+): OrderHeroContent {
+  const header = getOrderDetailHeader(mode, {
+    isMixed: summary.isMixed,
+    hasDigital: summary.hasDigital,
+    hasPickup: summary.hasPickup,
+    hasHomeDelivery: summary.hasHomeDelivery,
+  });
+
+  if (!data?.sales?.length) {
+    return {
+      label: header.label,
+      subtitle: header.subtitle,
+      chips: [],
+      isMixed: summary.isMixed,
+    };
+  }
+
+  const kindCounts: Record<SaleDeliveryKind, number> = {
+    home: 0,
+    pickup: 0,
+    digital: 0,
+    unknown: 0,
+  };
+
+  data.sales.forEach((sale, index) => {
+    const info = buildSaleDeliveryInfo(data, sale, index);
+    kindCounts[info.kind] += 1;
+  });
+
+  const chips: HeroDeliveryChip[] = [];
+  if (kindCounts.home > 0) {
+    chips.push({
+      kind: "home",
+      label: kindCounts.home === 1 ? "1 envío a domicilio" : `${kindCounts.home} envíos a domicilio`,
+      count: kindCounts.home,
+    });
+  }
+  if (kindCounts.pickup > 0) {
+    chips.push({
+      kind: "pickup",
+      label:
+        kindCounts.pickup === 1
+          ? "1 recogida en sucursal"
+          : `${kindCounts.pickup} recogidas en sucursal`,
+      count: kindCounts.pickup,
+    });
+  }
+  if (kindCounts.digital > 0) {
+    chips.push({
+      kind: "digital",
+      label:
+        kindCounts.digital === 1
+          ? "1 entrega digital"
+          : `${kindCounts.digital} entregas digitales`,
+      count: kindCounts.digital,
+    });
+  }
+
+  const productsCount = data.sales.length;
+  let subtitle = header.subtitle;
+
+  if (mode === "cancelled") {
+    subtitle = header.subtitle;
+  } else if (summary.isMixed) {
+    subtitle = `${productsCount} producto${productsCount !== 1 ? "s" : ""} con entrega mixta. Revisa abajo cómo llegó cada uno.`;
+  } else if (productsCount === 1) {
+    const onlyInfo = buildSaleDeliveryInfo(data, data.sales[0], 0);
+    if (onlyInfo.kind === "pickup") {
+      subtitle = `Recogido en ${onlyInfo.detailLabel}`;
+    } else if (onlyInfo.kind === "home") {
+      subtitle = `Enviado a domicilio · ${onlyInfo.detailLabel}`;
+    } else if (onlyInfo.kind === "digital") {
+      subtitle = "Licencia enviada por correo electrónico";
+    }
+  } else if (productsCount > 1 && chips.length === 1) {
+    const chip = chips[0];
+    if (chip.kind === "pickup") {
+      const locations = getOrderPickupLocations(data);
+      const branchHint =
+        locations.length === 1
+          ? ` en ${locations[0].branchName}`
+          : locations.length > 1
+            ? ` en ${locations.length} sucursales`
+            : "";
+      subtitle = `${productsCount} productos recogidos${branchHint}`;
+    } else if (chip.kind === "home") {
+      const addresses = getOrderDeliveryAddresses(data);
+      const addressHint =
+        addresses.length === 1
+          ? ` · ${formatShipmentMethodLabel(addresses[0].shippingMethod) || "Domicilio"}`
+          : addresses.length > 1
+            ? ` · ${addresses.length} direcciones`
+            : "";
+      subtitle = `${productsCount} productos enviados a domicilio${addressHint}`;
+    } else if (chip.kind === "digital") {
+      subtitle = `${productsCount} licencias digitales por correo`;
+    }
+  }
+
+  return {
+    label: header.label,
+    subtitle,
+    chips,
+    isMixed: summary.isMixed,
+  };
+}
+
+export function scrollToDeliveryAnchor(anchorId: string | null): void {
+  if (!anchorId || typeof document === "undefined") return;
+  const el = document.getElementById(anchorId);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.classList.add("delivery-highlight");
+  window.setTimeout(() => el.classList.remove("delivery-highlight"), 1600);
+}
+
 export function getOrderDetailHeader(
   mode: OrderDetailMode,
   options?: { isMixed?: boolean; hasDigital?: boolean; hasPickup?: boolean; hasHomeDelivery?: boolean },
