@@ -16,12 +16,10 @@ const COMPLETED_SHIPMENT_STATUSES = new Set([
   "completado",
 ]);
 
-const PICKUP_SHIPPING_METHODS = new Set(["sucursal", "sucursalext"]);
+const PICKUP_SHIPPING_METHOD = "sucursal";
 
-export function shouldShowShipmentTracking(status?: string | null): boolean {
-  const normalized = String(status ?? "").toLowerCase();
-  return normalized !== "entregado" && normalized !== "cancelado";
-}
+/** Sucursal fija de recogida cuando shipping_method es sucursal. */
+const PCINBOX_PICKUP_BRANCH_DISPLAY_NAME = "PCinBOX-León";
 
 const HOME_DELIVERY_SHIPPING_METHODS = new Set([
   "estafeta",
@@ -29,20 +27,24 @@ const HOME_DELIVERY_SHIPPING_METHODS = new Set([
   "envioleon",
 ]);
 
+export function normalizeShippingMethod(method?: string | null): string {
+  return String(method ?? "").trim().toLowerCase();
+}
+
+export function getOrderCustomerEmail(data: SalesByUserI | null): string | null {
+  const email = String(data?.customerEmail ?? "").trim();
+  return email || null;
+}
+
 export function isDigitalShippingMethod(
   method?: string | null,
 ): boolean {
-  return String(method ?? "").toLowerCase() === "digital";
+  return normalizeShippingMethod(method) === "digital";
 }
 
-function shipmentHasDeliveryAddress(
-  shipment: SalesByUserI["shipments"][number],
-): boolean {
-  if (shipment.addressId != null && Number(shipment.addressId) > 0) {
-    return true;
-  }
-
-  return Boolean(shipment.addresses?.street?.trim());
+export function shouldShowShipmentTracking(status?: string | null): boolean {
+  const normalized = String(status ?? "").toLowerCase();
+  return normalized !== "entregado" && normalized !== "cancelado";
 }
 
 function isDigitalShipment(
@@ -54,21 +56,17 @@ function isDigitalShipment(
 function isPickupShipment(
   shipment: SalesByUserI["shipments"][number],
 ): boolean {
-  const shipmentMethod = String(shipment.shipping_method ?? "").toLowerCase();
-  if (isDigitalShippingMethod(shipmentMethod)) return false;
-  if (PICKUP_SHIPPING_METHODS.has(shipmentMethod)) return true;
-  if (HOME_DELIVERY_SHIPPING_METHODS.has(shipmentMethod)) return false;
-  return !shipmentHasDeliveryAddress(shipment);
+  return (
+    normalizeShippingMethod(shipment.shipping_method) === PICKUP_SHIPPING_METHOD
+  );
 }
 
 function isHomeDeliveryShipment(
   shipment: SalesByUserI["shipments"][number],
 ): boolean {
-  const shipmentMethod = String(shipment.shipping_method ?? "").toLowerCase();
-  if (isDigitalShippingMethod(shipmentMethod)) return false;
-  if (HOME_DELIVERY_SHIPPING_METHODS.has(shipmentMethod)) return true;
-  if (PICKUP_SHIPPING_METHODS.has(shipmentMethod)) return false;
-  return shipmentHasDeliveryAddress(shipment);
+  return HOME_DELIVERY_SHIPPING_METHODS.has(
+    normalizeShippingMethod(shipment.shipping_method),
+  );
 }
 
 export type OrderDeliverySummary = {
@@ -312,6 +310,24 @@ export function formatBranchDisplayName(
   return "PCinBOX";
 }
 
+/** Nombre de sucursal para UI: pickup usa shipping_method del shipment, no storeId de compra. */
+export function resolveShipmentBranchDisplayName(
+  shipment: Pick<
+    SalesByUserI["shipments"][number],
+    "shipping_method" | "branch" | "storeId"
+  >,
+): string {
+  if (
+    normalizeShippingMethod(shipment.shipping_method) === PICKUP_SHIPPING_METHOD
+  ) {
+    return PCINBOX_PICKUP_BRANCH_DISPLAY_NAME;
+  }
+  return formatBranchDisplayName(
+    shipment.branch,
+    shipment.storeId ?? null,
+  );
+}
+
 /**
  * Una tarjeta por envío/pickup (no agrupar solo por storeId):
  * mismos productos en la misma sucursal pero distinto proveedor = 2 entregas.
@@ -339,10 +355,7 @@ export function getOrderPickupLocations(
     result.push({
       idShipment: shipmentId,
       storeId,
-      branchName: formatBranchDisplayName(
-        shipment.branch,
-        storeId > 0 ? storeId : null,
-      ),
+      branchName: resolveShipmentBranchDisplayName(shipment),
       providerId,
       providerLabel: formatOrderProviderLabel(providerId),
       status: shipment.status ?? null,
@@ -406,14 +419,12 @@ export function getOrderDeliveryAddresses(
 }
 
 export function formatShipmentMethodLabel(method?: string | null): string {
-  const normalized = String(method ?? "").toLowerCase();
+  const normalized = normalizeShippingMethod(method);
   if (normalized === "estafeta") return "Estafeta";
   if (normalized === "paqueteexpress") return "Paquete Express";
   if (normalized === "envioleon") return "Envío León";
   if (normalized === "digital") return "Entrega digital";
-  if (normalized === "sucursal" || normalized === "sucursalext") {
-    return "Recoger en sucursal";
-  }
+  if (normalized === "sucursal") return "Recoger en sucursal";
   return "";
 }
 
@@ -442,19 +453,10 @@ export function formatDeliveryAddressLines(
 export function isPickupOrder(data: SalesByUserI | null): boolean {
   if (!data) return false;
 
-  const orderMethod = String(data.shipping_method ?? "").toLowerCase();
-  if (PICKUP_SHIPPING_METHODS.has(orderMethod)) return true;
-  if (HOME_DELIVERY_SHIPPING_METHODS.has(orderMethod)) return false;
-
   const shipments = data.shipments ?? [];
   if (shipments.length === 0) return false;
 
-  return shipments.every((shipment) => {
-    const shipmentMethod = String(shipment.shipping_method ?? "").toLowerCase();
-    if (PICKUP_SHIPPING_METHODS.has(shipmentMethod)) return true;
-    if (HOME_DELIVERY_SHIPPING_METHODS.has(shipmentMethod)) return false;
-    return !shipmentHasDeliveryAddress(shipment);
-  });
+  return shipments.every((shipment) => isPickupShipment(shipment));
 }
 
 export function isHomeDeliveryOrder(data: SalesByUserI | null): boolean {
@@ -587,20 +589,18 @@ function buildSaleDeliveryInfo(
   const anchorId = `delivery-shipment-${shipmentId}`;
 
   if (kind === "digital") {
+    const email = getOrderCustomerEmail(data);
     return {
       kind,
       typeLabel: "Entrega digital",
-      detailLabel: "Licencia por correo electrónico",
+      detailLabel: email ?? "Licencia por correo electrónico",
       shipmentId,
       anchorId,
     };
   }
 
   if (kind === "pickup") {
-    const branchName = formatBranchDisplayName(
-      shipment.branch,
-      shipment.storeId ?? null,
-    );
+    const branchName = resolveShipmentBranchDisplayName(shipment);
     return {
       kind,
       typeLabel: "Recoger en sucursal",

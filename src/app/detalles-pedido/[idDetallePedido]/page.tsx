@@ -5,7 +5,7 @@ import useService from "../../services/useService";
 import useDetallesPedido, {
   ORDER_SALES_PAGE_SIZE,
 } from "./useDetallesPedido";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, type ChangeEvent } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import PaginationComponent from "@/app/components/pagination/PaginationComponent";
 import EmptyState from "@/app/components/emptyState/EmptyState";
@@ -25,6 +25,7 @@ import { MdAccountBalance, MdAutorenew, MdEmail, MdMoney } from "react-icons/md"
 import {
   formatDeliveryAddressLines,
   formatShipmentMethodLabel,
+  getOrderCustomerEmail,
   getOrderDeliveryAddresses,
   getOrderDeliverySummary,
   getOrderDigitalDeliveries,
@@ -72,7 +73,6 @@ const DetallesPedido = () => {
     productsLoading,
     handleGetSalesByUser,
   } = useDetallesPedido();
-  const [customerEmail, setCustomerEmail] = useState("");
   const productsSectionRef = useRef<HTMLElement | null>(null);
   const orderLoadedRef = useRef(false);
 
@@ -94,9 +94,7 @@ const DetallesPedido = () => {
     orderLoadedRef.current = true;
   }, [idDetallePedido, salesPage]);
 
-  useEffect(() => {
-    setCustomerEmail(localStorage.getItem("email") || "");
-  }, []);
+  const customerEmail = getOrderCustomerEmail(dataSalesByUser);
 
   const detailMode = resolveOrderDetailMode(dataSalesByUser);
   const deliverySummary = getOrderDeliverySummary(dataSalesByUser);

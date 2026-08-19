@@ -1,6 +1,7 @@
 export interface SalesByUserI {
   idOrder: number;
   userId: number;
+  customerEmail?: string | null;
   totalAmount: string;
   stripePaymentIntentId: any;
   status: string;
