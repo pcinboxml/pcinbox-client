@@ -13,7 +13,7 @@ import "../principal/principal.css";
 const PC_GAMER_SESSION_KEY = "pc-gamer-pages";
 
 const PcGamerPage = () => {
-  const { products } = useProducts();
+  const { products } = useProducts({ isPc: true });
   const [pages, setPages] = useState<Record<string, number>>(() => {
     const session = readListViewSession<{ filters: Record<string, number> }>(
       PC_GAMER_SESSION_KEY,

@@ -13,7 +13,7 @@ import "../principal/principal.css";
 const WORKSTATION_SESSION_KEY = "workstation-pages";
 
 const WorkstationPage = () => {
-  const { products } = useProducts();
+  const { products } = useProducts({ isPc: true });
   const [pages, setPages] = useState<Record<string, number>>(() => {
     const session = readListViewSession<{ filters: Record<string, number> }>(
       WORKSTATION_SESSION_KEY,

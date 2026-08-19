@@ -1,12 +1,16 @@
-# Plan: Spinner de eliminar solo en esa línea
+# Plan: 500 en PC Gamer / Workstation
 
 ## Objetivo
-Al eliminar un producto en `/confirma-productos` y `/resumen`, el spinner va solo en ese botón. Los demás se deshabilitan hasta que termine la petición (éxito o error).
+Que `/pc-gamer` y `/workstation` dejen de devolver 500. El error de Prisma (`Failed to convert rust String into napi string`) suele ser un campo de `products` con UTF-8 inválido.
 
 ## Archivos
-- `utils/checkoutStorage.ts` — key de línea
-- `confirma-productos/useConfirmaProductos.tsx`, `gridConfirmaProductos.tsx`, `ConfirmaProductCards.tsx`
-- `resumen/useResumen.tsx`, `gridResumen.tsx`, `ResumenProductCards.tsx`
+- `server-proveedores/src/controllers/products.controller.ts` — `getAllProduct`
+- Client: `pc-gamer` / `workstation` (solo si hay query extra)
+
+## Pasos
+1. Ver el `findMany` (select/include) y qué campos pueden traer basura.
+2. Aislar o sanitizar el campo problemático (p. ej. `caracteristicas`, `description`) para que el listado no falle entero.
+3. No cambiar el catálogo completo ni el sync de proveedores salvo lo mínimo.
 
 ## Fuera de alcance
-Cambiar qty, sucursal overlay o el API de remove.
+Limpiar toda la BD a mano; otras páginas de búsqueda salvo que usen el mismo endpoint.
