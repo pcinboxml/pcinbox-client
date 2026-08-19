@@ -2,9 +2,12 @@
 
 import styles from "./detallesPedido.module.css";
 import useService from "../../services/useService";
-import useDetallesPedido from "./useDetallesPedido";
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import useDetallesPedido, {
+  ORDER_SALES_PAGE_SIZE,
+} from "./useDetallesPedido";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import PaginationComponent from "@/app/components/pagination/PaginationComponent";
 import EmptyState from "@/app/components/emptyState/EmptyState";
 import { Alert } from "@mui/material";
 import {
@@ -27,6 +30,7 @@ import {
   getOrderDigitalDeliveries,
   getOrderHeroContent,
   getOrderPickupLocations,
+  getOrderSalesCount,
   getSaleDeliveryInfo,
   resolveOrderDetailMode,
   scrollToDeliveryAnchor,
@@ -62,17 +66,33 @@ function DeliveryKindIcon({
 
 const DetallesPedido = () => {
   const { formatCurrency, onRouterLink } = useService();
-  const { dataSalesByUser, loading, handleGetSalesByUser } = useDetallesPedido();
+  const {
+    dataSalesByUser,
+    loading,
+    productsLoading,
+    handleGetSalesByUser,
+  } = useDetallesPedido();
   const [customerEmail, setCustomerEmail] = useState("");
+  const productsSectionRef = useRef<HTMLElement | null>(null);
+  const orderLoadedRef = useRef(false);
 
   const router = useParams();
+  const nextRouter = useRouter();
+  const searchParams = useSearchParams();
   const { idDetallePedido } = router;
+  const salesPage = Math.max(1, Number(searchParams.get("page")) || 1);
 
   useEffect(() => {
-    if (idDetallePedido) {
-      handleGetSalesByUser(idDetallePedido);
-    }
+    orderLoadedRef.current = false;
   }, [idDetallePedido]);
+
+  useEffect(() => {
+    if (!idDetallePedido) return;
+    handleGetSalesByUser(String(idDetallePedido), salesPage, {
+      productsOnly: orderLoadedRef.current,
+    });
+    orderLoadedRef.current = true;
+  }, [idDetallePedido, salesPage]);
 
   useEffect(() => {
     setCustomerEmail(localStorage.getItem("email") || "");
@@ -124,10 +144,25 @@ const DetallesPedido = () => {
     return new Date(Math.max(...timestamps)).toISOString();
   })();
 
-  const productsCount = dataSalesByUser.sales?.length ?? 0;
+  const productsCount = getOrderSalesCount(dataSalesByUser);
+  const salesPagination = dataSalesByUser.salesPagination;
+  const salesTotalPages = salesPagination?.totalPages ?? 1;
+  const currentSalesPage = salesPagination?.page ?? salesPage;
   const grandTotal = costBreakdown?.grandTotal ?? 0;
   const payLabel = resolvePayLabel(dataSalesByUser.pay_method);
-  const manyProducts = productsCount > 3;
+
+  const handleSalesPageChange = (
+    _event: ChangeEvent<unknown>,
+    value: number,
+  ) => {
+    nextRouter.push(`/detalles-pedido/${idDetallePedido}?page=${value}`, {
+      scroll: false,
+    });
+    productsSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   return (
     <div className={styles.page}>
@@ -532,9 +567,8 @@ const DetallesPedido = () => {
             </section>
 
             <section
-              className={`${styles.card} ${styles.productsCard} ${
-                manyProducts ? styles.productsCardScrollable : ""
-              }`}
+              ref={productsSectionRef}
+              className={`${styles.card} ${styles.productsCard}`}
             >
               <div className={`${styles.cardHeaderDark} ${styles.stickyCardHeader}`}>
                 <h2 className={styles.cardHeaderTitle}>
@@ -546,16 +580,26 @@ const DetallesPedido = () => {
                 ) : null}
               </div>
 
+              {productsLoading ? (
+                <div className={styles.productsLoading}>
+                  <MdAutorenew size={22} className="the-spinner" />
+                  <span>Cargando productos...</span>
+                </div>
+              ) : null}
+
               <div
-                className={
-                  manyProducts ? styles.productsScroll : styles.productsList
-                }
+                className={`${styles.productsList} ${
+                  productsLoading ? styles.productsListLoading : ""
+                }`}
               >
-                {dataSalesByUser.sales?.map((product, indexProduct) => {
+                {(dataSalesByUser.sales ?? []).map((product, indexProduct) => {
+                  const globalProductIndex =
+                    (currentSalesPage - 1) * ORDER_SALES_PAGE_SIZE +
+                    indexProduct;
                   const deliveryInfo = getSaleDeliveryInfo(
                     dataSalesByUser,
                     product,
-                    indexProduct,
+                    globalProductIndex,
                   );
 
                   return (
@@ -665,6 +709,25 @@ const DetallesPedido = () => {
                   );
                 })}
               </div>
+
+              {salesTotalPages > 1 ? (
+                <div className={styles.productsPagination}>
+                  <p className={styles.productsPaginationMeta}>
+                    Mostrando{" "}
+                    {(currentSalesPage - 1) * ORDER_SALES_PAGE_SIZE + 1}-
+                    {Math.min(
+                      currentSalesPage * ORDER_SALES_PAGE_SIZE,
+                      productsCount,
+                    )}{" "}
+                    de {productsCount} productos
+                  </p>
+                  <PaginationComponent
+                    count={salesTotalPages}
+                    page={currentSalesPage}
+                    onChange={handleSalesPageChange}
+                  />
+                </div>
+              ) : null}
             </section>
           </div>
 

@@ -148,11 +148,53 @@ export type OrderDeliveryProduct = {
   quantity: number;
 };
 
+export function getOrderSalesCount(data: SalesByUserI | null): number {
+  if (!data) return 0;
+  if (data.salesPagination?.totalItems != null) {
+    return Number(data.salesPagination.totalItems) || 0;
+  }
+  if (data.salesOverview?.length) return data.salesOverview.length;
+  return data.sales?.length ?? 0;
+}
+
+type SaleGroupingRow = {
+  idSale: number;
+  shipmentId?: number | null;
+  productId: number;
+  quantity: number;
+  name: string;
+  providerId?: number | null;
+};
+
+function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
+  if (!data) return [];
+
+  if (data.salesOverview?.length) {
+    return data.salesOverview.map((sale) => ({
+      idSale: Number(sale.idSale),
+      shipmentId: sale.shipmentId,
+      productId: Number(sale.productId),
+      quantity: Number(sale.quantity) || 1,
+      name: sale.name?.trim() || "Producto",
+      providerId: sale.providerId ?? null,
+    }));
+  }
+
+  return (data.sales ?? []).map((sale) => ({
+    idSale: Number(sale.idSale),
+    shipmentId: sale.shipmentId,
+    productId: Number(sale.productId),
+    quantity: Number(sale.quantity) || 1,
+    name: sale.products?.name?.trim() || "Producto",
+    providerId: sale.products?.providerId ?? null,
+  }));
+}
+
 function buildSalesByShipmentMap(
   data: SalesByUserI | null,
 ): Map<number, OrderDeliveryProduct[]> {
   const map = new Map<number, OrderDeliveryProduct[]>();
-  const sales = data?.sales ?? [];
+  const sales = getSaleGroupingRows(data);
   const shipments = [...(data?.shipments ?? [])].sort(
     (a, b) => Number(a.idShipment) - Number(b.idShipment),
   );
@@ -173,7 +215,7 @@ function buildSalesByShipmentMap(
     list.push({
       idSale: Number(sale.idSale),
       idProduct: Number(sale.productId),
-      name: sale.products?.name?.trim() || "Producto",
+      name: sale.name,
       quantity: Number(sale.quantity) || 1,
     });
     map.set(shipmentId, list);
@@ -219,19 +261,19 @@ function resolveShipmentProviderId(
   shipmentId: number,
   products: OrderDeliveryProduct[],
 ): number | null {
-  const sales = data.sales ?? [];
+  const sales = getSaleGroupingRows(data);
   const linked = sales.find(
     (sale) => Number(sale.shipmentId) === Number(shipmentId),
   );
-  if (linked?.products?.providerId != null) {
-    return Number(linked.products.providerId);
+  if (linked?.providerId != null) {
+    return Number(linked.providerId);
   }
 
   const byProduct = sales.find((sale) =>
     products.some((product) => Number(product.idSale) === Number(sale.idSale)),
   );
-  if (byProduct?.products?.providerId != null) {
-    return Number(byProduct.products.providerId);
+  if (byProduct?.providerId != null) {
+    return Number(byProduct.providerId);
   }
 
   return null;
@@ -435,7 +477,7 @@ export function canViewOrderDetails(historyCompra: HistoryComprasI): boolean {
 export function resolveOrderDetailMode(
   data: SalesByUserI | null,
 ): OrderDetailMode | null {
-  if (!data?.sales?.length) return null;
+  if (!data || getOrderSalesCount(data) === 0) return null;
 
   const shipmentStatuses = (data.shipments ?? []).map((s) =>
     String(s.status ?? "").toLowerCase(),
@@ -614,6 +656,30 @@ export function getSaleDeliveryInfo(
   return buildSaleDeliveryInfo(data, sale, saleIndex);
 }
 
+function buildSaleDeliveryInfoFromGroupingRow(
+  data: SalesByUserI,
+  row: SaleGroupingRow,
+  index: number,
+): SaleDeliveryInfo {
+  const saleOnPage = data.sales?.find(
+    (sale) => Number(sale.idSale) === Number(row.idSale),
+  );
+  if (saleOnPage) {
+    return buildSaleDeliveryInfo(data, saleOnPage, index);
+  }
+
+  return buildSaleDeliveryInfo(
+    data,
+    {
+      idSale: row.idSale,
+      shipmentId: row.shipmentId,
+      productId: row.productId,
+      quantity: row.quantity,
+    } as SalesByUserI["sales"][number],
+    index,
+  );
+}
+
 export function getOrderHeroContent(
   data: SalesByUserI | null,
   mode: OrderDetailMode,
@@ -626,7 +692,7 @@ export function getOrderHeroContent(
     hasHomeDelivery: summary.hasHomeDelivery,
   });
 
-  if (!data?.sales?.length) {
+  if (!data || getOrderSalesCount(data) === 0) {
     return {
       label: header.label,
       subtitle: header.subtitle,
@@ -635,6 +701,7 @@ export function getOrderHeroContent(
     };
   }
 
+  const groupingRows = getSaleGroupingRows(data);
   const kindCounts: Record<SaleDeliveryKind, number> = {
     home: 0,
     pickup: 0,
@@ -642,8 +709,8 @@ export function getOrderHeroContent(
     unknown: 0,
   };
 
-  data.sales.forEach((sale, index) => {
-    const info = buildSaleDeliveryInfo(data, sale, index);
+  groupingRows.forEach((row, index) => {
+    const info = buildSaleDeliveryInfoFromGroupingRow(data, row, index);
     kindCounts[info.kind] += 1;
   });
 
@@ -676,7 +743,7 @@ export function getOrderHeroContent(
     });
   }
 
-  const productsCount = data.sales.length;
+  const productsCount = getOrderSalesCount(data);
   let subtitle = header.subtitle;
 
   if (mode === "cancelled") {
@@ -684,12 +751,14 @@ export function getOrderHeroContent(
   } else if (summary.isMixed) {
     subtitle = `${productsCount} producto${productsCount !== 1 ? "s" : ""} con entrega mixta. Revisa abajo cómo llegó cada uno.`;
   } else if (productsCount === 1) {
-    const onlyInfo = buildSaleDeliveryInfo(data, data.sales[0], 0);
-    if (onlyInfo.kind === "pickup") {
+    const onlyInfo = groupingRows[0]
+      ? buildSaleDeliveryInfoFromGroupingRow(data, groupingRows[0], 0)
+      : null;
+    if (onlyInfo?.kind === "pickup") {
       subtitle = `Recogido en ${onlyInfo.detailLabel}`;
-    } else if (onlyInfo.kind === "home") {
+    } else if (onlyInfo?.kind === "home") {
       subtitle = `Enviado a domicilio · ${onlyInfo.detailLabel}`;
-    } else if (onlyInfo.kind === "digital") {
+    } else if (onlyInfo?.kind === "digital") {
       subtitle = "Licencia enviada por correo electrónico";
     }
   } else if (productsCount > 1 && chips.length === 1) {

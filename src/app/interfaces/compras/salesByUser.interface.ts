@@ -13,6 +13,20 @@ export interface SalesByUserI {
   createdAt: string;
   updatedAt: string;
   requiredFactura: number;
+  salesPagination?: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
+  salesOverview?: {
+    idSale: number;
+    shipmentId?: number | null;
+    productId: number;
+    quantity: number;
+    name: string;
+    providerId?: number | null;
+  }[];
   shipments: {
     idShipment: number;
     orderId: number;

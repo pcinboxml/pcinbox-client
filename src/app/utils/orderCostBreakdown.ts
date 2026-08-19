@@ -55,11 +55,6 @@ export function getHistoryOrderCostBreakdown(
 export function getSalesByUserCostBreakdown(
   order: SalesByUserI,
 ): OrderCostBreakdown {
-  const productsSubtotal = (order.sales ?? []).reduce(
-    (sum, sale) => sum + toMoney(sale.quantity) * toMoney(sale.total),
-    0,
-  );
-
   const { shippingTotal, insuranceTotal } = (order.shipments ?? []).reduce(
     (acc, shipment) => {
       acc.shippingTotal += toMoney(shipment.shippingCost);
@@ -69,14 +64,32 @@ export function getSalesByUserCostBreakdown(
     { shippingTotal: 0, insuranceTotal: 0 },
   );
 
+  const roundedShipping = Math.round(shippingTotal * 100) / 100;
+  const roundedInsurance = Math.round(insuranceTotal * 100) / 100;
+
   const grandTotal = order.totalAmount
     ? toMoney(order.totalAmount)
-    : toMoney(productsSubtotal + shippingTotal + insuranceTotal);
+    : toMoney(
+        (order.sales ?? []).reduce(
+          (sum, sale) => sum + toMoney(sale.quantity) * toMoney(sale.total),
+          0,
+        ) +
+          roundedShipping +
+          roundedInsurance,
+      );
+
+  const productsSubtotal =
+    order.totalAmount || order.salesPagination
+      ? Math.max(0, toMoney(grandTotal - roundedShipping - roundedInsurance))
+      : (order.sales ?? []).reduce(
+          (sum, sale) => sum + toMoney(sale.quantity) * toMoney(sale.total),
+          0,
+        );
 
   return {
     productsSubtotal,
-    shippingTotal: Math.round(shippingTotal * 100) / 100,
-    insuranceTotal: Math.round(insuranceTotal * 100) / 100,
+    shippingTotal: roundedShipping,
+    insuranceTotal: roundedInsurance,
     grandTotal,
   };
 }

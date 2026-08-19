@@ -1,9 +1,9 @@
 .page {
   --order-sticky-top: 4.75rem;
   position: relative;
-  min-height: 100%;
+  min-height: auto;
   background: linear-gradient(160deg, #f8fafc 0%, #f3f4f6 45%, #fafafa 100%);
-  padding: 0.75rem 0.75rem 6.5rem;
+  padding: 0.75rem 0.75rem 5rem;
   box-sizing: border-box;
   overflow-x: clip;
 }
@@ -364,6 +364,34 @@
   overflow: visible;
 }
 
+.productsLoading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-top: 1px solid #f3f4f6;
+}
+
+.productsPagination {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1.1rem 1rem;
+  border-top: 1px solid #f3f4f6;
+  background: #fafafa;
+}
+
+.productsPaginationMeta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  text-align: center;
+}
+
 .productsCardScrollable {
   overflow: hidden;
 }
@@ -480,7 +508,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  max-height: min(22rem, 52vh);
+  max-height: none;
   scroll-margin-top: calc(var(--order-sticky-top) + 0.75rem);
 }
 
@@ -578,12 +606,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  max-height: 8.25rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #d1d5db transparent;
+  max-height: none;
+  overflow: visible;
 }
 
 .addressCardProductsList li {
@@ -695,6 +719,11 @@
 .productsList,
 .productsScroll {
   min-width: 0;
+}
+
+.productsListLoading {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .productsScroll {

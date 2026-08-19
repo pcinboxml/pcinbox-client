@@ -1,19 +1,17 @@
-# Plan: UX/UI detalles-pedido (entregas mixtas)
+# Plan: Paginación server detalles-pedido (4 por página)
 
 ## Objetivo
-Evitar confusión cuando hay muchos productos o métodos de entrega distintos: banner, entregas y lista de productos deben ser coherentes.
+Reducir scroll y espacio en blanco: productos paginados 4 en 4 desde el server. Entregas y resumen siguen completos.
 
 ## Archivos
-- `src/app/utils/orderDetailHelpers.ts` — helper por producto + chips del hero
-- `src/app/detalles-pedido/[idDetallePedido]/page.tsx`
-- `src/app/detalles-pedido/[idDetallePedido]/detallesPedido.module.css`
+- `pcinbox-server`: `sales.controller.ts` — paginar `sales`, devolver `salesOverview` + `salesPagination`
+- Client: `salesByUser.interface.ts`, `useDetallesPedido.tsx`, `page.tsx`, `orderDetailHelpers.ts`, CSS
 
 ## Pasos
-1. `getSaleDeliveryInfo` / `getOrderHeroDeliveryChips` por shipment.
-2. Hero: subtítulo contextual + chips (domicilio, sucursal, digital) + contador productos.
-3. Cada producto: badge de entrega + detalle (sucursal, paquetería, digital).
-4. Sección entregas: intro cuando es mixta; ids para anclar desde productos.
-5. Ajustes CSS (chips hero, badge producto, grid entregas).
+1. API: `page` / `pageSize` (default 4); overview ligero para tarjetas de entrega.
+2. Client: query `?page=`, paginador MUI, recarga al cambiar página.
+3. Helpers usan `salesOverview` para agrupación de entregas; conteos desde `salesPagination`.
+4. Quitar scroll forzado en lista; compactar tarjetas cuando hay pocos ítems.
 
 ## Fuera de alcance
-Cambiar API/backend o historial de compras.
+Paginar historial de compras u otras páginas.
