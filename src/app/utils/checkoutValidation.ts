@@ -18,6 +18,12 @@ export type DeliveryGroup = {
   isDigital?: boolean;
 };
 
+type DeliveryGroupProductInput = {
+  providerId?: string | number | null;
+  storeId?: unknown;
+  licenseType?: string | null;
+};
+
 export function deliveryGroupKey(group: DeliveryGroup): string {
   const base = `${group.storeId ?? "null"}-${group.providerId}`;
   if (group.isDigital) {
@@ -28,18 +34,20 @@ export function deliveryGroupKey(group: DeliveryGroup): string {
 
 /** Clave de grupo: licencias digitales van en bloque aparte (`-digital`). */
 export function deliveryGroupKeyFromProduct(
-  product: Pick<ProductI, "providerId" | "storeId" | "licenseType">,
+  product: DeliveryGroupProductInput,
 ): string {
   return deliveryGroupKey(getDeliveryGroup(product));
 }
 
 export function getDeliveryGroup(
-  product: Pick<ProductI, "providerId" | "storeId" | "licenseType">,
+  product: DeliveryGroupProductInput,
 ): DeliveryGroup {
   return {
     providerId: String(product.providerId ?? ""),
     storeId: normalizeStoreId(product.storeId),
-    isDigital: isDigitalLicenseProduct(product),
+    isDigital: isDigitalLicenseProduct({
+      licenseType: product.licenseType as ProductI["licenseType"],
+    }),
   };
 }
 
