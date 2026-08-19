@@ -1,16 +1,17 @@
-# Plan: 500 en PC Gamer / Workstation
+# Plan: Barra de filtros móviles más visible
 
 ## Objetivo
-Que `/pc-gamer` y `/workstation` dejen de devolver 500. El error de Prisma (`Failed to convert rust String into napi string`) suele ser un campo de `products` con UTF-8 inválido.
+La barra sticky de “Búsqueda avanzada y Filtros” / Ordenar+Filtrar no debe camuflarse con el contenido. Debe resaltar con sombra y un borde más claro.
 
 ## Archivos
-- `server-proveedores/src/controllers/products.controller.ts` — `getAllProduct`
-- Client: `pc-gamer` / `workstation` (solo si hay query extra)
+- `src/app/result-search-category/result-search-category.module.css` (clase `.mobileBottomBar` compartida)
 
-## Pasos
-1. Ver el `findMany` (select/include) y qué campos pueden traer basura.
-2. Aislar o sanitizar el campo problemático (p. ej. `caracteristicas`, `description`) para que el listado no falle entero.
-3. No cambiar el catálogo completo ni el sync de proveedores salvo lo mínimo.
+## Páginas que heredan el estilo
+- Historial de compras
+- Catálogo / búsqueda por categoría
+- Software
+- Marca
+- Favoritos
 
 ## Fuera de alcance
-Limpiar toda la BD a mano; otras páginas de búsqueda salvo que usen el mismo endpoint.
+Cambiar el drawer de filtros o el copy de los botones.

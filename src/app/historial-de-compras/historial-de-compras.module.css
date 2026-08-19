@@ -478,19 +478,61 @@
   border-bottom: none;
 }
 
-.itemImage {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  object-fit: cover;
+.itemImageWrap {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
   border: 2px solid #f0f0f0;
+  background: #f8f9fa;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.itemImageWrap :global(.image-fallback-wrapper),
+.itemImage {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .itemDetails {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.clampClosed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.clampOpen {
+  display: block;
+}
+
+.clampToggle {
+  display: inline-block;
+  margin-top: 4px;
+  border: none;
+  background: none;
+  color: #bb3d4b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
 }
 
 .itemName {
@@ -498,11 +540,37 @@
   color: #333;
   font-size: 1rem;
   line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .itemVariant {
   color: #666;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.itemAddress {
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.itemAddress strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #374151;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.itemAddressBody {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .itemMeta {
@@ -605,29 +673,39 @@
   }
 
   .item {
-    padding: 15px;
-    flex-direction: column;
+    padding: 16px;
+    flex-direction: row;
     align-items: flex-start;
+    gap: 16px;
   }
 
-  .itemImage {
-    width: 100%;
-    height: 200px;
-    margin-bottom: 10px;
+  .itemImageWrap {
+    flex-basis: 96px;
+    width: 96px;
+    height: 96px;
   }
 
   .itemDetails {
     width: 100%;
+    gap: 10px;
   }
 
   .itemMeta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
   }
 
   .itemPrice {
-    align-self: flex-end;
+    align-self: auto;
+  }
+
+  .orderCostBreakdown,
+  .itemShippingCosts {
+    justify-content: flex-start;
+    gap: 6px 12px;
   }
 
   .contentHeaderCard {
@@ -670,27 +748,52 @@
   }
 
   .item {
-    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 14px;
   }
 
-  .itemImage {
-    height: 150px;
+  .itemImageWrap {
+    align-self: center;
+    flex: 0 0 132px;
+    width: 132px;
+    height: 132px;
+  }
+
+  .itemDetails {
+    gap: 12px;
   }
 
   .itemName {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
   }
 
   .itemVariant {
     font-size: 0.85rem;
   }
 
+  .itemAddress {
+    font-size: 0.82rem;
+  }
+
   .itemMeta {
     font-size: 0.85rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .itemPrice {
-    font-size: 1rem;
+    font-size: 1.05rem;
+    align-self: auto;
+  }
+
+  .itemShippingCosts {
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
   }
 
   .status,
@@ -703,11 +806,11 @@
 /* Móviles pequeños */
 @media (max-width: 480px) {
   .content {
-    padding: 12px 8px 24px;
+    padding: 14px 12px 24px;
   }
 
   .orderHeader {
-    padding: 10px;
+    padding: 14px;
   }
 
   .orderNumber {
@@ -719,19 +822,28 @@
   }
 
   .item {
-    padding: 10px;
+    padding: 16px 14px;
+    gap: 12px;
   }
 
-  .itemImage {
+  .itemImageWrap {
+    flex: 0 0 120px;
+    width: 120px;
     height: 120px;
   }
 
   .itemName {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
 
   .itemVariant {
     font-size: 0.8rem;
+  }
+
+  .itemAddress {
+    font-size: 0.8rem;
+    line-height: 1.5;
   }
 
   .itemMeta {
@@ -739,7 +851,7 @@
   }
 
   .itemPrice {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   .status,

@@ -1025,15 +1025,19 @@
     left: 0;
     width: 100%;
     height: 56px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    background: #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(187, 61, 75, 0.18);
+    border-bottom: 3px solid #bb3d4b;
+    box-shadow:
+      0 2px 4px rgba(15, 23, 42, 0.06),
+      0 8px 22px rgba(15, 23, 42, 0.14);
     z-index: 100;
     display: flex;
-    border-bottom: 1px solid #f0f0f0;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
     margin-top: 0;
+    border-radius: 10px;
   }
 
   .mobileBottomBtn {

@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import sharedStyles from "../result-search-category/result-search-category.module.css";
@@ -42,6 +50,60 @@ function HistoryPaginationBar({
   return (
     <div className={style.paginationBar}>
       <PaginationComponent count={count} page={page} onChange={onChange} />
+    </div>
+  );
+}
+
+function ClampText({
+  children,
+  className,
+  lines = 2,
+}: {
+  children: ReactNode;
+  className?: string;
+  lines?: number;
+}) {
+  const textRef = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [canToggle, setCanToggle] = useState(false);
+
+  const measureOverflow = useCallback(() => {
+    const el = textRef.current;
+    if (!el || expanded) return;
+    setCanToggle(el.scrollHeight > el.clientHeight + 1);
+  }, [expanded]);
+
+  useLayoutEffect(() => {
+    measureOverflow();
+    const el = textRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measureOverflow());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measureOverflow, children]);
+
+  return (
+    <div>
+      <div
+        ref={textRef}
+        className={`${className || ""} ${expanded ? style.clampOpen : style.clampClosed}`.trim()}
+        style={
+          expanded
+            ? undefined
+            : ({ WebkitLineClamp: lines, lineClamp: lines } as CSSProperties)
+        }
+      >
+        {children}
+      </div>
+      {canToggle || expanded ? (
+        <button
+          type="button"
+          className={style.clampToggle}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? "Ver menos" : "Ver más"}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -193,16 +255,22 @@ const HistoryShop = () => {
                 className={style.item}
                 key={`${historyCompra.idOrder}-${indexD}`}
               >
-                <ImgWithFallback
-                  src={imageSrc}
-                  alt={d?.name || "Producto"}
-                  className={style.itemImage}
-                  loading="lazy"
-                />
+                <div className={style.itemImageWrap}>
+                  <ImgWithFallback
+                    src={imageSrc}
+                    alt={d?.name || "Producto"}
+                    className={style.itemImage}
+                    loading="lazy"
+                  />
+                </div>
                 <div className={style.itemDetails}>
-                  <div className={style.itemName}>{d?.name || "Producto"}</div>
+                  <ClampText className={style.itemName} lines={2}>
+                    {d?.name || "Producto"}
+                  </ClampText>
                   {d?.description ? (
-                    <div className={style.itemVariant}>{d.description}</div>
+                    <ClampText className={style.itemVariant} lines={2}>
+                      {d.description}
+                    </ClampText>
                   ) : null}
 
                   {d.statusShip === "disponible" && (
@@ -235,14 +303,16 @@ const HistoryShop = () => {
                         </div>
                       </Alert>
                     ) : address ? (
-                      <div>
+                      <div className={style.itemAddress}>
                         <strong>Dirección de envío:</strong>
-                        <div>{address.street}</div>
-                        <div>{address.cologne}</div>
-                        <div>
-                          {address.city}, {address.state} {address.postalCode}
-                        </div>
-                        <div>{address.country}</div>
+                        <ClampText className={style.itemAddressBody} lines={2}>
+                          <div>{address.street}</div>
+                          <div>{address.cologne}</div>
+                          <div>
+                            {address.city}, {address.state} {address.postalCode}
+                          </div>
+                          <div>{address.country}</div>
+                        </ClampText>
                       </div>
                     ) : (
                       <span className={style.pickupRow}>
