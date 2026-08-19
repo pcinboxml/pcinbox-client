@@ -39,6 +39,29 @@ export function deliveryGroupKeyFromProduct(
   return deliveryGroupKey(getDeliveryGroup(product));
 }
 
+/**
+ * Clave canónica de un bloque en opciones-entrega.
+ * Usar SIEMPRE esto (o deliveryGroupKeyFromProduct) — nunca armar `storeId-providerId` a mano.
+ */
+export function resolveGroupedProductKey(group: {
+  groupKey?: string;
+  storeId?: unknown;
+  providerId?: string | number | null;
+  products?: DeliveryGroupProductInput[];
+}): string {
+  if (group.groupKey) return group.groupKey;
+
+  const first = group.products?.[0];
+  if (first) return deliveryGroupKeyFromProduct(first);
+
+  return deliveryGroupKey(
+    getDeliveryGroup({
+      providerId: group.providerId,
+      storeId: group.storeId,
+    }),
+  );
+}
+
 export function getDeliveryGroup(
   product: DeliveryGroupProductInput,
 ): DeliveryGroup {

@@ -1,20 +1,19 @@
-# Plan: Sales ↔ Shipments sin revolvedero
+# Plan: Correo licencia HTML + entregado en admin
 
 ## Objetivo
-Registrar cada pedido de forma trazable: 1 sale por línea de carrito, shipments agrupados por proveedor/tienda/método de envío (y 1 shipment por licencia digital), con vínculo `sales.shipmentId` determinístico — no por índice de array.
+1. Al enviar licencia por correo, marcar `shipStatus: entregado` y reflejarlo en admin (modal + grid).
+2. Reemplazar plantilla Resend `license-client` por HTML inline con imagen, UPC, SKU y descripción.
 
-## Cambios
-1. `shipments.groupKey` — clave estable `{store}-{provider}[-digital][::product:{id}]`
-2. Unificar creación en `createOrderSalesAndShipments` (OpenPay + MercadoPago)
-3. Webhook `linkSalesToShipments`: solo rellenar nulls, emparejar por `groupKey`, sin índices
-4. `buildShipmentCreateRowsForProductLines` incluye `groupKey` (compat)
-5. Retry pago: copiar `groupKey` y re-vincular sales por mapa old→new shipment
+## Archivos
+- `pcinbox-server/src/services/resend.service.ts` — HTML inline en `sendLicenseKeyEmail`
+- `pcinbox-server/src/controllers/sales/sales.controller.ts` — pasar UPC/SKU/descripción/cantidad
+- `pcinbox_admin`: `DataProducts.tsx`, `gridDashboard.tsx` — sync `rowsVentas` al enviar licencia
 
-## Modelo
-- **Sale** = 1 línea producto (productId, qty, total)
-- **Shipment** = 1 bloque de entrega (proveedor + tienda + método + costos); digital = 1 producto
-- **groupKey** = identidad del bloque; sale apunta al shipment correcto
+## Pasos
+1. Reescribir `sendLicenseKeyEmail` con `resend.emails.send({ html })`.
+2. Ampliar select de producto en `sendLicenseKeyEmailAdmin`.
+3. Propagar callback `onSaleLicenseDelivered` para actualizar `rowsVentas`.
 
 ## Fuera de alcance
-- Backfill masivo de pedidos históricos
-- Campo categoría en sales/shipments (categoría sigue en products)
+- Envío automático de licencia al pagar (solo admin manual por ahora).
+- Cambios en plantillas Resend existentes.

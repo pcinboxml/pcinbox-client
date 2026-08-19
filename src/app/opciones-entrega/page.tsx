@@ -56,7 +56,7 @@ import {
   isDigitalOnlyGroup,
   maskEmail,
 } from "../utils/digitalLicense";
-import { deliveryGroupKeyFromProduct } from "../utils/checkoutValidation";
+import { deliveryGroupKeyFromProduct, resolveGroupedProductKey } from "../utils/checkoutValidation";
 import style from "./opciones-entrega.module.css";
 import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -358,7 +358,7 @@ const OpcionesEntrega = () => {
       const next = { ...prev };
 
       for (const group of groupedProducts) {
-        const groupKey = group.groupKey as string;
+        const groupKey = resolveGroupedProductKey(group);
         if (
           isDigitalDeliveryGroupKey(groupKey) ||
           isDigitalOnlyGroup(group.products)
@@ -451,7 +451,9 @@ const OpcionesEntrega = () => {
     if (!showContent || !groupedProducts?.length) return;
     if (focusHighlightAppliedRef.current) return;
 
-    const groupKeys = groupedProducts.map((group: any) => group.groupKey as string);
+    const groupKeys = groupedProducts.map((group: any) =>
+      resolveGroupedProductKey(group),
+    );
     const fromReconfig = peekDeliveryReconfigFocusKeys().filter((key) =>
       groupKeys.includes(key),
     );
@@ -590,7 +592,7 @@ const OpcionesEntrega = () => {
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
             groupedProducts.map((group: any) => {
               // Crear una clave única para el grupo
-              const groupKey = group.groupKey as string;
+              const groupKey = resolveGroupedProductKey(group);
               const techSmartGabineteCount = countTechSmartGabineteUnits(
                 group.products,
               );
@@ -1326,7 +1328,7 @@ const OpcionesEntrega = () => {
 
                   const allOptionsSelected = groupedProducts.every(
                     (group: any) => {
-                      const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                      const groupKey = resolveGroupedProductKey(group);
                       const selectedOption = optionEnvio[groupKey];
 
                       if (!selectedOption || selectedOption === "") {
@@ -1358,7 +1360,7 @@ const OpcionesEntrega = () => {
 
                   // ✅ Verificar seguros para paqueteexpress y estafeta
                   for (const group of groupedProducts) {
-                    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                    const groupKey = resolveGroupedProductKey(group);
                     const shippingMethod = optionEnvio[groupKey];
 
                     if (
@@ -1395,7 +1397,7 @@ const OpcionesEntrega = () => {
 
                   // ✅ Verificar que haya un domicilio seleccionado si el método lo requiere
                   for (const group of groupedProducts) {
-                    const groupKey = `${group.storeId || "null"}-${group.providerId}`;
+                    const groupKey = resolveGroupedProductKey(group);
                     const shippingMethod = optionEnvio[groupKey];
                     const addressId = addressByStore[groupKey];
 
@@ -1434,7 +1436,7 @@ const OpcionesEntrega = () => {
                     const deliveryGroups: Record<string, any> = {};
 
                     groupedProducts.forEach((group: any) => {
-                      const groupKey = group.groupKey as string;
+                      const groupKey = resolveGroupedProductKey(group);
                       const shippingMethod = optionEnvio[groupKey];
                       const seguro = seguroEnvio[groupKey];
                       const theAddressByStore = addressByStore[groupKey];
