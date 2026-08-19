@@ -5,7 +5,7 @@ import Table from "../components/table/Table";
 import TimelineComponent from "../components/timeline/TimelineComponent";
 import useConfirmaProductos from "./useConfirmaProductos";
 import useService from "../services/useService";
-import { Alert } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
@@ -359,7 +359,11 @@ const ConfirmaProducts = () => {
       ) : dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={0} />
       ) : (
-        <Alert severity="info">Sin contenido disponible</Alert>
+        <EmptyState
+          title="Sin contenido disponible"
+          description="Agrega productos al carrito para continuar con tu compra."
+          icon="orders"
+        />
       )}
     </section>
   );

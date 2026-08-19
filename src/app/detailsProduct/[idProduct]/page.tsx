@@ -18,7 +18,8 @@ import {
   MdChevronRight,
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
-import { Alert, Box, Modal } from "@mui/material";
+import EmptyState from "@/app/components/emptyState/EmptyState";
+import { Box, Modal } from "@mui/material";
 import { useParams } from "next/navigation";
 import ReactPlayer from "react-player";
 import { useTheContext } from "@/app/services/globalContext";
@@ -224,7 +225,11 @@ const DetailsProduct = () => {
     <div className="dp-root">
       {dataProduct === null ? (
         <div className="dp-empty">
-          <Alert severity="info">Sin contenido disponible</Alert>
+          <EmptyState
+            title="Sin contenido disponible"
+            description="No encontramos información de este producto."
+            icon="products"
+          />
         </div>
       ) : (
         <div className="dp-wrapper">

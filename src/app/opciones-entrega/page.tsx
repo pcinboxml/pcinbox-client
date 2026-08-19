@@ -13,6 +13,7 @@ import TimelineComponent from "../components/timeline/TimelineComponent";
 import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
 import { Alert } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
 import useOpcionesEntrega from "./useOpcionesEntrega";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useStorage from "../services/useStorage";
@@ -1287,7 +1288,11 @@ const OpcionesEntrega = () => {
               );
             })
           ) : (
-            <Alert severity="info">No hay datos para mostrar</Alert>
+            <EmptyState
+              title="No hay datos para mostrar"
+              description="Agrega productos al carrito para configurar la entrega."
+              icon="orders"
+            />
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
             <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${stickyActionsClassName}`}>
@@ -1478,7 +1483,11 @@ const OpcionesEntrega = () => {
       ) : dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={1} />
       ) : (
-        <Alert severity="info">No hay datos para mostrar</Alert>
+        <EmptyState
+          title="No hay datos para mostrar"
+          description="Agrega productos al carrito para configurar la entrega."
+          icon="orders"
+        />
       )}
     </section>
   );

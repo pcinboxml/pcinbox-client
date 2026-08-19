@@ -3,6 +3,7 @@
 import styles from "../../result-search-category/result-search-category.module.css";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { Alert } from "@mui/material";
+import EmptyState from "../../components/emptyState/EmptyState";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import useProveedores from "../../services/proveedores/useProveedores";
 import useService from "../../services/useService";
@@ -1635,7 +1636,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                   </div>
                 )
               ) : (
-                <Alert severity="info">Sin contenido disponible</Alert>
+                <EmptyState
+                  title="Sin contenido disponible"
+                  description="No hay productos de esta marca con los filtros actuales."
+                  icon="search"
+                />
               )}
             </div>
           </div>

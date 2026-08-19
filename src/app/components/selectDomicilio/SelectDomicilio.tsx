@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheContext } from "@/app/services/globalContext";
-import { Alert } from "@mui/material";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import { CheckCircle } from "lucide-react";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import RegisterDomicilio from "../registerDomicilio/RegisterDomicilio";
@@ -214,7 +214,12 @@ const SelectDomicilio = ({
       ) : (
         <>
           <div className="app-modal-scroll px-5 py-4 flex flex-col gap-3">
-            <Alert severity="info">No hay domicilios disponibles</Alert>
+            <EmptyState
+              title="No hay domicilios disponibles"
+              description="Registra una dirección de envío para continuar."
+              icon="address"
+              compact
+            />
           </div>
           <div className="app-modal-actions">
             <button

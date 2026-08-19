@@ -8,7 +8,7 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import { useEffect, useRef, useState } from "react";
 import useStorage from "../services/useStorage";
-import { Alert } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
@@ -437,7 +437,11 @@ const FormaDePago = () => {
       ) : dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={2} />
       ) : (
-        <Alert severity="info">Sin contenido disponible</Alert>
+        <EmptyState
+          title="Sin contenido disponible"
+          description="Agrega productos al carrito para continuar con tu compra."
+          icon="orders"
+        />
       )}
     </section>
   );

@@ -8,6 +8,7 @@ import {
 } from "../components/pagination/listViewSession";
 import useProducts from "../hooks/products";
 import { scrollAppToElement } from "../utils/scrollUtils";
+import EmptyState from "../components/emptyState/EmptyState";
 import "../principal/principal.css";
 
 const PC_GAMER_SESSION_KEY = "pc-gamer-pages";
@@ -108,9 +109,11 @@ const PcGamerPage = () => {
         )}
 
         {!hasAnyProducts && (
-          <div className="w-full py-16 text-center text-zinc-500 font-medium bg-zinc-50 rounded-lg border border-dashed border-zinc-200">
-            No hay computadoras PC Gamer disponibles en este momento.
-          </div>
+          <EmptyState
+            title="Sin PC Gamer disponibles"
+            description="No hay computadoras PC Gamer disponibles en este momento."
+            icon="products"
+          />
         )}
       </div>
     </div>

@@ -1,17 +1,11 @@
-# Plan: Barra de filtros móviles más visible
+# Plan: Modernizar alertas de contenido vacío
 
 ## Objetivo
-La barra sticky de “Búsqueda avanzada y Filtros” / Ordenar+Filtrar no debe camuflarse con el contenido. Debe resaltar con sombra y un borde más claro.
+Reemplazar `<Alert severity="info">Sin contenido disponible</Alert>` y empty states simples por componente `EmptyState` moderno en pcinbox-client y pcinbox_admin.
 
-## Archivos
-- `src/app/result-search-category/result-search-category.module.css` (clase `.mobileBottomBar` compartida)
-
-## Páginas que heredan el estilo
-- Historial de compras
-- Catálogo / búsqueda por categoría
-- Software
-- Marca
-- Favoritos
+## Hecho
+- Componente `EmptyState` en ambos repos (icono, título, descripción, acción opcional, variante compact).
+- Reemplazos en checkout, catálogo, favoritos, historial, admin (dashboard, clientes, proveedores, etc.).
 
 ## Fuera de alcance
-Cambiar el drawer de filtros o el copy de los botones.
+Alerts informativos de flujo (instrucciones checkout, TechSmart), loading states, errores de validación.

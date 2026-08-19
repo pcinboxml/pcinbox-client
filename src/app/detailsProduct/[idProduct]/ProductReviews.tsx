@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { FaStar, FaRegStar, FaSearch } from "react-icons/fa";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
@@ -268,7 +269,12 @@ export default function ProductReviews({
       {loading ? (
         <div className="pr-loading">Cargando opiniones...</div>
       ) : reviews.length === 0 ? (
-        <div className="pr-empty">No se encontraron opiniones que coincidan con tu búsqueda.</div>
+        <EmptyState
+          title="Sin opiniones"
+          description="No se encontraron opiniones que coincidan con tu búsqueda."
+          icon="search"
+          compact
+        />
       ) : (
         <div className="pr-table-wrapper">
           <table className="pr-table">

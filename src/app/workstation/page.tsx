@@ -8,6 +8,7 @@ import {
 } from "../components/pagination/listViewSession";
 import useProducts from "../hooks/products";
 import { scrollAppToElement } from "../utils/scrollUtils";
+import EmptyState from "../components/emptyState/EmptyState";
 import "../principal/principal.css";
 
 const WORKSTATION_SESSION_KEY = "workstation-pages";
@@ -102,9 +103,11 @@ const WorkstationPage = () => {
         )}
 
         {!hasAnyProducts && (
-          <div className="w-full py-16 text-center text-zinc-500 font-medium bg-zinc-50 rounded-lg border border-dashed border-zinc-200">
-            No hay computadoras de trabajo disponibles en este momento.
-          </div>
+          <EmptyState
+            title="Sin workstations disponibles"
+            description="No hay computadoras de trabajo disponibles en este momento."
+            icon="products"
+          />
         )}
       </div>
     </div>

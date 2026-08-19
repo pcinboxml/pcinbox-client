@@ -11,7 +11,7 @@ import {
 import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
 import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
-import { Alert } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
 import { ChangeEvent, useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import useFavorites from "../services/useFavorites";
@@ -805,11 +805,19 @@ const Favorites = () => {
                 )}
               </>
             ) : (
-              <Alert severity="info">No se encontraron favoritos con ese criterio</Alert>
+              <EmptyState
+                title="Sin resultados"
+                description="No se encontraron favoritos con ese criterio de búsqueda."
+                icon="search"
+              />
             )}
           </>
         ) : (
-          <Alert severity="info">No hay datos para mostrar</Alert>
+          <EmptyState
+            title="Sin favoritos"
+            description="Guarda productos que te interesen para verlos aquí."
+            icon="favorites"
+          />
         )}
       </div>
     </section>

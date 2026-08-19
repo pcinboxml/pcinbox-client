@@ -5,6 +5,7 @@ import useService from "../../services/useService";
 import useDetallesPedido from "./useDetallesPedido";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import { Alert } from "@mui/material";
 import {
   Calendar,
@@ -85,12 +86,11 @@ const DetallesPedido = () => {
 
   if (!dataSalesByUser || !detailMode || !header) {
     return (
-      <div className={styles.emptyState}>
-        <Alert severity="info" className={styles.emptyAlert}>
-          Los detalles están disponibles cuando el pedido fue entregado,
-          completado o cancelado.
-        </Alert>
-      </div>
+      <EmptyState
+        title="Detalles no disponibles"
+        description="Los detalles están disponibles cuando el pedido fue entregado, completado o cancelado."
+        icon="orders"
+      />
     );
   }
 

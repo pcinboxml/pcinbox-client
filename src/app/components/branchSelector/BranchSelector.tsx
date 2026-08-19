@@ -2,7 +2,7 @@
 
 import ProductI from "@/app/interfaces/products/product.interface";
 import GridBranchSelector from "./gridBranchSelector";
-import { Alert } from "@mui/material";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import { useMemo } from "react";
 import useService from "@/app/services/useService";
 import { MdShoppingCart } from "react-icons/md";
@@ -353,9 +353,13 @@ const BranchSelector = ({
           </div>
         </>
       ) : (
-        <Alert severity="info" className="m-4">
-          No hay contenido disponible
-        </Alert>
+        <EmptyState
+          title="No hay contenido disponible"
+          description="No hay sucursales con existencia para este producto."
+          icon="products"
+          compact
+          className="m-4"
+        />
       )}
     </div>
   );

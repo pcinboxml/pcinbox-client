@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import EmptyState from "../components/emptyState/EmptyState";
 import { Alert, CircularProgress } from "@mui/material";
 import { LayoutGrid, Rows } from "lucide-react";
 import { MdArrowDropDown, MdFilterList } from "react-icons/md";
@@ -717,28 +718,38 @@ export default function SoftwareCategoryContent() {
           )}
 
           {showEmpty && (
-            <Alert severity="info" data-testid="software-empty">
-              {hasFilters
-                ? "No hay productos con los filtros seleccionados."
-                : "No hay productos disponibles en este momento."}
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  style={{
-                    marginLeft: 12,
-                    border: "none",
-                    background: "transparent",
-                    color: "#BB3D4B",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    textDecoration: "underline",
-                  }}
-                >
-                  Resetear Filtro
-                </button>
-              )}
-            </Alert>
+            <EmptyState
+              testId="software-empty"
+              title={
+                hasFilters
+                  ? "Sin resultados con estos filtros"
+                  : "Sin productos disponibles"
+              }
+              description={
+                hasFilters
+                  ? "Prueba con otros filtros o restablece la búsqueda."
+                  : "No hay productos de software disponibles en este momento."
+              }
+              icon="search"
+              action={
+                hasFilters ? (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    style={{
+                      border: "none",
+                      background: "transparent",
+                      color: "#BB3D4B",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      textDecoration: "underline",
+                    }}
+                  >
+                    Resetear filtro
+                  </button>
+                ) : undefined
+              }
+            />
           )}
 
           <SoftwareProductsPanel

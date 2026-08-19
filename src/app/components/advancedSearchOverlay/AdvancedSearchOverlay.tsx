@@ -8,6 +8,7 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import useService from "@/app/services/useService";
 import { getSearchHistory, addSearchHistory, setSearchDraft, removeSearchHistory, clearSearchHistory } from "@/app/utils/searchStorage";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import { highlightMatch } from "@/app/utils/searchHighlight";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
 
@@ -348,9 +349,12 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <div className={styles.loadingWrapper}>
-                    <span>No se encontraron resultados.</span>
-                  </div>
+                  <EmptyState
+                    title="Sin resultados"
+                    description="No se encontraron productos con esa búsqueda."
+                    icon="search"
+                    compact
+                  />
                 )}
               </div>
             </div>

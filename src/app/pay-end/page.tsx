@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import Barcode from "react-barcode";
@@ -80,7 +80,11 @@ const PayEnd = () => {
   return (
     <section className={styles.section} style={{ marginTop: "50px" }}>
       {idOrder == "" || dataOrderCash == null ? (
-        <Alert severity="info">Contenido no disponible</Alert>
+        <EmptyState
+          title="Contenido no disponible"
+          description="No encontramos la información de este pago."
+          icon="default"
+        />
       ) : (
         <div className="w-full">
           <span

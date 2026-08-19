@@ -2,7 +2,7 @@
 
 import useMisCompras from "@/app/mis-compras/useMisCompras";
 import useService from "@/app/services/useService";
-import { Alert } from "@mui/material";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import { CheckCircle, Circle, X } from "lucide-react";
 import { MdAutorenew } from "react-icons/md";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -243,7 +243,12 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
       );
     })
   ) : (
-    <Alert severity="info">No hay compras en curso</Alert>
+    <EmptyState
+      title="No hay compras en curso"
+      description="Cuando tengas un pedido activo, podrás ver su avance aquí."
+      icon="orders"
+      compact
+    />
   );
 };
 

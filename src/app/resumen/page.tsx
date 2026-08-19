@@ -14,6 +14,7 @@ import useService from "../services/useService";
 import useResumen from "./useResumen";
 
 import { Alert, Checkbox, FormControlLabel } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
 
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 
@@ -556,7 +557,11 @@ const Resumen = () => {
       ) : dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={3} />
       ) : (
-        <Alert severity="info">Sin contenido disponible</Alert>
+        <EmptyState
+          title="Sin contenido disponible"
+          description="Agrega productos al carrito para continuar con tu compra."
+          icon="orders"
+        />
       )}
 
     </section>

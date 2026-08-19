@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, Rating } from "@mui/material";
+import EmptyState from "../components/emptyState/EmptyState";
+import { Rating } from "@mui/material";
 import { useEffect, useState, type SyntheticEvent } from "react";
 import useWriteReview from "./useWriteReview";
 import { MdAutorenew } from "react-icons/md";
@@ -213,9 +214,11 @@ const WriteReview = () => {
     </div>
   ) : (
     <div className={styles.page}>
-      <div className={styles.emptyState}>
-        <Alert severity="warning">No se encontró información del producto.</Alert>
-      </div>
+      <EmptyState
+        title="Producto no encontrado"
+        description="No se encontró información del producto para escribir una reseña."
+        icon="products"
+      />
     </div>
   );
 };

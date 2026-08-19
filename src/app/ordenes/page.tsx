@@ -5,7 +5,8 @@ import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import styles from "./ordenes.module.css";
-import { ShoppingCart, Trash2 } from "lucide-react";
+import EmptyState from "../components/emptyState/EmptyState";
+import { Trash2 } from "lucide-react";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import useStorage from "../services/useStorage";
 import useCart from "../components/cart/useCart";
@@ -111,13 +112,11 @@ const Ordenes = () => {
               <p>Cargando…</p>
             </div>
           ) : isEmpty ? (
-            <div className={styles.emptyState}>
-              <ShoppingCart
-                className="mx-auto text-gray-300 mb-4"
-                size={64}
-              />
-              <p>Tu carrito está vacío</p>
-            </div>
+            <EmptyState
+              title="Tu carrito está vacío"
+              description="Explora el catálogo y agrega productos para continuar."
+              icon="orders"
+            />
           ) : (
             <div className={styles.list}>
               {loadingCartPage && items.length === 0 ? (

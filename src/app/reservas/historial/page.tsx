@@ -27,6 +27,7 @@ import {
   MdAutorenew,
   MdSearch,
 } from "react-icons/md";
+import EmptyState from "@/app/components/emptyState/EmptyState";
 import style from "./historial-reservas.module.css";
 
 const RESERVATIONS_PAGE_SIZE = 5;
@@ -483,38 +484,34 @@ export default function BookingHistoryPage() {
             <span>Cargando tus citas...</span>
           </div>
         ) : reservations.length === 0 ? (
-          <div className={style.emptyState}>
-            <div className={style.emptyIcon}>
-              {hasActiveFilters ? <MdSearch size={28} /> : <MdBuild size={28} />}
-            </div>
-            <h3 className={style.emptyTitle}>
-              {hasActiveFilters
-                ? "Sin resultados"
-                : "No tienes reservaciones"}
-            </h3>
-            <p className={style.emptyText}>
-              {hasActiveFilters
+          <EmptyState
+            title={hasActiveFilters ? "Sin resultados" : "No tienes reservaciones"}
+            description={
+              hasActiveFilters
                 ? "No se encontraron reservaciones que coincidan con los filtros seleccionados."
-                : "Agenda el mantenimiento de tu PC o Laptop hoy mismo en pocos pasos."}
-            </p>
-            {hasActiveFilters ? (
-              <button
-                type="button"
-                className={style.primaryBtn}
-                onClick={clearFilters}
-              >
-                Limpiar filtros
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={style.primaryBtn}
-                onClick={() => onRouterLink("/reservas/mantenimiento")}
-              >
-                Agendar mantenimiento
-              </button>
-            )}
-          </div>
+                : "Agenda el mantenimiento de tu PC o Laptop hoy mismo en pocos pasos."
+            }
+            icon={hasActiveFilters ? "search" : "default"}
+            action={
+              hasActiveFilters ? (
+                <button
+                  type="button"
+                  className={style.primaryBtn}
+                  onClick={clearFilters}
+                >
+                  Limpiar filtros
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={style.primaryBtn}
+                  onClick={() => onRouterLink("/reservas/mantenimiento")}
+                >
+                  Agendar mantenimiento
+                </button>
+              )
+            }
+          />
         ) : (
           <PaginationSection
             count={totalPages}

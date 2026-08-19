@@ -20,6 +20,7 @@ import useHistorialDeCompras, {
 } from "./useHistorialCompras";
 import { Alert } from "@mui/material";
 import useService from "../services/useService";
+import EmptyState from "../components/emptyState/EmptyState";
 import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
 import { X } from "lucide-react";
 import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
@@ -656,16 +657,15 @@ const HistoryShop = () => {
               {dataHistoryCompras.map(renderOrderCard)}
             </>
           ) : (
-            <div className={style.emptyState}>
-              <p className={style.emptyStateTitle}>
-                No hay compras para mostrar
-              </p>
-              <p>
-                {hasActiveFilters
+            <EmptyState
+              title="No hay compras para mostrar"
+              description={
+                hasActiveFilters
                   ? "Prueba con otros filtros o limpia la búsqueda."
-                  : "Realiza tu primera compra en PCInbox."}
-              </p>
-            </div>
+                  : "Realiza tu primera compra en PCInbox."
+              }
+              icon={hasActiveFilters ? "search" : "orders"}
+            />
           )}
         </div>
 
