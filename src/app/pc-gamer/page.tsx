@@ -7,7 +7,6 @@ import {
   writeListViewSession,
 } from "../components/pagination/listViewSession";
 import useProducts from "../hooks/products";
-import { scrollAppToElement } from "../utils/scrollUtils";
 import EmptyState from "../components/emptyState/EmptyState";
 import "../principal/principal.css";
 
@@ -30,11 +29,7 @@ const PcGamerPage = () => {
         writeListViewSession(PC_GAMER_SESSION_KEY, { filters: next });
         return next;
       });
-      // Mantener la sección en vista al paginar (sin saltar al top de la page).
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`pc-gamer-${tipo}`);
-        if (el) scrollAppToElement(el, { behavior: "smooth", offsetPx: 12 });
-      });
+      // Scroll: PaginationSection (useScrollOnPaginationChange → ancla de sección).
     };
 
   const tipos = [

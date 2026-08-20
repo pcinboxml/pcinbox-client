@@ -4,7 +4,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import "./cart.css";
 import { ShoppingCart, Trash2, X } from "lucide-react";
 import ProductI from "@/app/interfaces/products/product.interface";
-import { useEffect, useLayoutEffect, useMemo, useState, RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
@@ -93,6 +93,21 @@ export const ModalCart = ({
     setPage,
     refreshPage,
   } = useCartPagedList({ enabled: showDivCart });
+
+  const prevCartPageRef = useRef(page);
+  useEffect(() => {
+    if (!showDivCart) {
+      prevCartPageRef.current = page;
+      return;
+    }
+    if (prevCartPageRef.current === page) return;
+    prevCartPageRef.current = page;
+    // El modal scrollea su body, no #scroll-container.
+    const body = document.querySelector(
+      ".cart-modal-body",
+    ) as HTMLElement | null;
+    body?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page, showDivCart]);
 
   const itemCount = summary.quantityTotal;
 

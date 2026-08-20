@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import EmptyState from "../components/emptyState/EmptyState";
 import { Alert, CircularProgress } from "@mui/material";
 import { LayoutGrid, Rows } from "lucide-react";
@@ -163,13 +163,6 @@ function SoftwareProductsPanel({
   const [products, setProducts] = useState<ProductI[]>([]);
   const [loading, setLoading] = useState(true);
   const sectionAnchorId = "software-products";
-  const prevPageRef = useRef(page);
-
-  useEffect(() => {
-    if (prevPageRef.current === page) return;
-    prevPageRef.current = page;
-    scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
-  }, [page]);
 
   useEffect(() => {
     let active = true;
@@ -257,6 +250,7 @@ function SoftwareProductsPanel({
         page={safePage}
         onChange={changePage}
         anchorId={`${sectionAnchorId}-list`}
+        scrollAnchorId={LIST_RESULTS_HEADER_ID}
         listClassName={
           viewMode === "square"
             ? `${styles.productsGrid} ${styles.softwareSquareGrid}`

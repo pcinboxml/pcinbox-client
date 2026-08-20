@@ -26,8 +26,8 @@ const usePaginationComponent = () => {
 
   useEffect(() => {
     if (!isReady) return;
-    // Scroll lo maneja useScrollRestoration (clave incluye `page`).
-    // router.replace (no replaceState) para que useSearchParams actualice routeKey.
+    // Scroll al header lo hace la page (scrollAppToListPaginationTop).
+    // router.replace para que useSearchParams actualice routeKey.
     const params = withPageParam(window.location.search, page);
     router.replace(buildPathWithSearchParams(pathname, params), {
       scroll: false,

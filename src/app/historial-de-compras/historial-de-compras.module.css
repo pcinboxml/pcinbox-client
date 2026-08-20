@@ -396,8 +396,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.55rem;
   border-radius: 9999px;
+  border: 1px solid transparent;
   font-weight: 700;
   font-size: 0.72rem;
   text-transform: none;
@@ -405,26 +407,41 @@
   line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.statusIcon {
+  flex-shrink: 0;
 }
 
 .statusDelivered {
-  background: #dcfce7;
-  color: #166534;
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+
+.statusReady {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #86efac;
 }
 
 .statusShipped {
-  background: #dbeafe;
+  background: #eff6ff;
   color: #1d4ed8;
+  border-color: #93c5fd;
 }
 
 .statusProcessing {
-  background: #fef3c7;
-  color: #92400e;
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fcd34d;
 }
 
 .statusCancelled {
-  background: #fce8ea;
-  color: #bb3d4b;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fca5a5;
 }
 
 .orderTotal {

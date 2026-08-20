@@ -288,7 +288,7 @@ const useHistorialDeCompras = () => {
   ) => {
     setPage(value);
     syncHistoryPageToUrl(value);
-    // Scroll lo maneja useScrollRestoration (clave incluye `page`).
+    // Scroll al header: page.tsx (scrollAppToListPaginationTop), como result-search-category.
     void fetchHistory(value, filtersRef.current);
   };
 

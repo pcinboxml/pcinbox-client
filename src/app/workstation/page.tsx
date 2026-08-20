@@ -7,7 +7,6 @@ import {
   writeListViewSession,
 } from "../components/pagination/listViewSession";
 import useProducts from "../hooks/products";
-import { scrollAppToElement } from "../utils/scrollUtils";
 import EmptyState from "../components/emptyState/EmptyState";
 import "../principal/principal.css";
 
@@ -30,10 +29,7 @@ const WorkstationPage = () => {
         writeListViewSession(WORKSTATION_SESSION_KEY, { filters: next });
         return next;
       });
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`workstation-${tipo}`);
-        if (el) scrollAppToElement(el, { behavior: "smooth", offsetPx: 12 });
-      });
+      // Scroll: PaginationSection (useScrollOnPaginationChange → ancla de sección).
     };
 
   const tipos = [{ tipo: "workStation", label: "PC Estación de trabajo" }];

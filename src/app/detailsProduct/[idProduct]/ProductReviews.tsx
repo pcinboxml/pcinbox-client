@@ -7,6 +7,7 @@ import EmptyState from "@/app/components/emptyState/EmptyState";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
+import { useScrollOnPaginationChange } from "@/app/components/pagination/useScrollOnPaginationChange";
 import "./ProductReviews.css";
 
 interface ReviewI {
@@ -55,6 +56,8 @@ export default function ProductReviews({
   const search = searchParams.get("reviewSearch") || "";
   const page = parseInt(searchParams.get("reviewPage") || "1");
   const sort = searchParams.get("reviewSort") || "1";
+
+  useScrollOnPaginationChange(page, { anchorId: "opiniones" });
 
   // local state for input before submitting
   const [searchInput, setSearchInput] = useState(search);

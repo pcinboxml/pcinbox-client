@@ -27,6 +27,8 @@ import {
 } from "../utils/cartLineHelpers";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import PaginationComponent from "../components/pagination/PaginationComponent";
+import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
+import { LIST_RESULTS_HEADER_ID } from "../utils/scrollUtils";
 import Link from "next/link";
 import useCheckoutSession from "../hooks/useCheckoutSession";
 import useAuthGuard from "../hooks/useAuthGuard";
@@ -68,6 +70,8 @@ const Ordenes = () => {
     refreshPage,
   } = useCartPagedList({ enabled: isAuthenticated === true });
 
+  useScrollOnPaginationChange(page);
+
   useEffect(() => {
     if (!runCheckoutSync) return;
     syncCheckoutFromProducts(buyNowProduct, dataCart ?? [], productsToShow);
@@ -105,7 +109,9 @@ const Ordenes = () => {
       </div>
 
       <div className={styles.panel}>
-        <h1 className={styles.title}>Carrito de compras</h1>
+        <h1 id={LIST_RESULTS_HEADER_ID} className={styles.title}>
+          Carrito de compras
+        </h1>
 
         <div className={styles.listScroll}>
           {!ready && loadingCartPage ? (

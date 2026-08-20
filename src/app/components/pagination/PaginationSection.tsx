@@ -3,6 +3,8 @@
 import React from "react";
 import PaginationComponent from "./PaginationComponent";
 import styles from "./pagination.module.css";
+import { useScrollOnPaginationChange } from "./useScrollOnPaginationChange";
+import { LIST_RESULTS_HEADER_ID } from "@/app/utils/scrollUtils";
 
 type PaginationSectionProps = {
   count: number;
@@ -11,6 +13,15 @@ type PaginationSectionProps = {
   anchorId: string;
   children: React.ReactNode;
   listClassName?: string;
+  /**
+   * Ancla de scroll al cambiar page (default: LIST_RESULTS_HEADER_ID).
+   * En secciones multi-listado (pc-gamer) pasar el id de la sección.
+   */
+  scrollAnchorId?: string;
+  /** Default true. Desactivar si la page ya hace scroll (evitar doble). */
+  scrollOnPageChange?: boolean;
+  /** Hydrate/restore: no scrollear. */
+  suppressScroll?: boolean;
 };
 
 export function PaginationBar({
@@ -44,8 +55,17 @@ export default function PaginationSection({
   anchorId,
   children,
   listClassName,
+  scrollAnchorId,
+  scrollOnPageChange = true,
+  suppressScroll = false,
 }: PaginationSectionProps) {
   const showPagination = count > 1;
+
+  useScrollOnPaginationChange(page, {
+    enabled: scrollOnPageChange && showPagination,
+    suppress: suppressScroll,
+    anchorId: scrollAnchorId ?? LIST_RESULTS_HEADER_ID,
+  });
 
   return (
     <>

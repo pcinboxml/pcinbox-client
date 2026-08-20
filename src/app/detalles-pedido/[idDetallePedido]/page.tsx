@@ -44,6 +44,10 @@ import {
 } from "../../utils/historyPaymentMessages";
 import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import {
+  LIST_RESULTS_HEADER_ID,
+  scrollAppToListPaginationTop,
+} from "@/app/utils/scrollUtils";
 
 function resolvePayLabel(payMethod?: string | null) {
   if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
@@ -73,7 +77,6 @@ const DetallesPedido = () => {
     productsLoading,
     handleGetSalesByUser,
   } = useDetallesPedido();
-  const productsSectionRef = useRef<HTMLElement | null>(null);
   const orderLoadedRef = useRef(false);
   const pendingScrollToProductsRef = useRef(false);
   const seenProductsLoadingRef = useRef(false);
@@ -107,10 +110,7 @@ const DetallesPedido = () => {
     pendingScrollToProductsRef.current = false;
     seenProductsLoadingRef.current = false;
     const id = window.requestAnimationFrame(() => {
-      productsSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
     });
     return () => window.cancelAnimationFrame(id);
   }, [productsLoading, dataSalesByUser, salesPage]);
@@ -601,7 +601,7 @@ const DetallesPedido = () => {
             </section>
 
             <section
-              ref={productsSectionRef}
+              id={LIST_RESULTS_HEADER_ID}
               className={`${styles.card} ${styles.productsCard}`}
             >
               <div className={`${styles.cardHeaderDark} ${styles.stickyCardHeader}`}>

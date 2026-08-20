@@ -50,6 +50,7 @@ export default function PaginatedProductTypeSection({
         page={page}
         onChange={onPageChange}
         anchorId={`${sectionAnchorId}-list`}
+        scrollAnchorId={sectionAnchorId}
         listClassName={listClassName}
       >
         {products.map((product) => (

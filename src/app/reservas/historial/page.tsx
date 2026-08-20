@@ -9,7 +9,6 @@ import PaginationSection from "@/app/components/pagination/PaginationSection";
 import { getAuthToken } from "@/app/utils/authStorage";
 import {
   LIST_RESULTS_HEADER_ID,
-  scrollAppToListPaginationTop,
 } from "@/app/utils/scrollUtils";
 import {
   buildPathWithSearchParams,
@@ -112,7 +111,6 @@ export default function BookingHistoryPage() {
   const [endDate, setEndDate] = useState("");
   const cancelingRef = useRef(false);
   const fetchGenRef = useRef(0);
-  const prevPageRef = useRef<number | null>(null);
   const isRestoringRef = useRef(true);
   const skipSearchPageResetRef = useRef(true);
 
@@ -184,18 +182,7 @@ export default function BookingHistoryPage() {
     });
   }, [page, debouncedSearch, status, startDate, endDate, isReady, pathname, router]);
 
-  // Igual que result-search-category: al cambiar page, scroll al header del listado.
-  useEffect(() => {
-    if (!isReady || isRestoringRef.current) return;
-    if (prevPageRef.current == null) {
-      prevPageRef.current = page;
-      return;
-    }
-    if (prevPageRef.current !== page) {
-      scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
-    }
-    prevPageRef.current = page;
-  }, [page, isReady]);
+  // Scroll al paginar: PaginationSection (useScrollOnPaginationChange).
 
   useEffect(() => {
     if (!socketServer || !socketServer.current) return;
@@ -555,6 +542,8 @@ export default function BookingHistoryPage() {
             page={Math.min(page, totalPages)}
             onChange={handleChangePage}
             anchorId={LIST_ANCHOR_ID}
+            scrollAnchorId={LIST_RESULTS_HEADER_ID}
+            suppressScroll={isRestoringRef.current}
             listClassName={style.reservationList}
           >
             {reservations.map((res) => {

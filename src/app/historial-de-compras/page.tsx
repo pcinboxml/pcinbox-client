@@ -23,13 +23,18 @@ import useService from "../services/useService";
 import EmptyState from "../components/emptyState/EmptyState";
 import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
 import {
+  CheckCircle2,
+  Clock3,
   ExternalLink,
   Mail,
   MapPin,
   Package,
+  Store,
   Truck,
   X,
+  XCircle,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
@@ -44,6 +49,10 @@ import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import useAuthGuard from "../hooks/useAuthGuard";
 import { useRouter } from "next/navigation";
+import {
+  LIST_RESULTS_HEADER_ID,
+} from "../utils/scrollUtils";
+import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
 
 function HistoryPaginationBar({
   count,
@@ -117,17 +126,67 @@ function ClampText({
   );
 }
 
+function normalizeShipmentStatus(status?: string | null): string {
+  return String(status ?? "procesando").trim().toLowerCase();
+}
+
 function getShipmentStatusLabel(status?: string | null): string {
-  const value = String(status ?? "procesando").toLowerCase();
+  const value = normalizeShipmentStatus(status);
   const labels: Record<string, string> = {
     procesando: "En preparación",
     enviado: "En camino",
     entregado: "Entregado",
     disponible: "Listo para recoger",
     cancelado: "Cancelado",
+    completada: "Completado",
+    completado: "Completado",
   };
   return labels[value] ?? value;
 }
+
+function getShipmentStatusConfig(status?: string | null): {
+  label: string;
+  className: string;
+  Icon: LucideIcon;
+} {
+  const value = normalizeShipmentStatus(status);
+  const label = getShipmentStatusLabel(value);
+
+  if (value === "cancelado") {
+    return { label, className: style.statusCancelled, Icon: XCircle };
+  }
+  if (value === "enviado") {
+    return { label, className: style.statusShipped, Icon: Truck };
+  }
+  if (value === "disponible") {
+    return { label, className: style.statusReady, Icon: Store };
+  }
+  if (
+    value === "entregado" ||
+    value === "completada" ||
+    value === "completado"
+  ) {
+    return { label, className: style.statusDelivered, Icon: CheckCircle2 };
+  }
+  // procesando y estados desconocidos → preparación
+  return { label, className: style.statusProcessing, Icon: Clock3 };
+}
+
+function ShipmentStatusBadge({ status }: { status?: string | null }) {
+  const { label, className, Icon } = getShipmentStatusConfig(status);
+  return (
+    <span className={`${style.status} ${className}`} title={label}>
+      <Icon
+        size={13}
+        strokeWidth={2.4}
+        aria-hidden
+        className={style.statusIcon}
+      />
+      {label}
+    </span>
+  );
+}
+
 
 function getTrackingUrl(shippingMethod?: string | null): string {
   return String(shippingMethod ?? "").toLowerCase() === "estafeta"
@@ -163,6 +222,7 @@ function HistoryShop() {
   const { formatCurrency, onRouterLink } = useService();
   const router = useRouter();
   const { hasToken } = useTheContext();
+  useScrollOnPaginationChange(page);
 
   useEffect(() => {
     if (isAuthenticated === true && hasToken) {
@@ -182,16 +242,6 @@ function HistoryShop() {
   );
 
   useShipmentStatusSocket(handleShipmentStatusChange);
-
-  const getStatusClass = (statusShip?: string) => {
-    if (statusShip === "procesando") return style.statusProcessing;
-    if (statusShip === "enviado") return style.statusShipped;
-    if (statusShip === "cancelado") return style.statusCancelled;
-    if (statusShip === "entregado" || statusShip === "disponible") {
-      return style.statusDelivered;
-    }
-    return "";
-  };
 
   if (isAuthenticated !== true) {
     return (
@@ -298,11 +348,7 @@ function HistoryShop() {
                         {d?.name || "Producto"}
                       </ClampText>
                     </div>
-                    <span
-                      className={`${style.status} ${getStatusClass(d.statusShip)}`}
-                    >
-                      {getShipmentStatusLabel(d.statusShip)}
-                    </span>
+                    <ShipmentStatusBadge status={d.statusShip} />
                   </div>
 
                   {d?.description ? (
@@ -476,7 +522,7 @@ function HistoryShop() {
       </div>
 
       <div className={style.content}>
-        <header className={style.pageHeader}>
+        <header id={LIST_RESULTS_HEADER_ID} className={style.pageHeader}>
           <h1 className={style.pageTitle}>Mis compras</h1>
           <p className={style.pageSubtitle}>
             Consulta el historial de tus pedidos y su estado de envío

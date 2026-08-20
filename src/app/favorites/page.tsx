@@ -33,7 +33,11 @@ import styles from "../result-search-category/result-search-category.module.css"
 import favStyles from "./favorites.module.css";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import { buildPathWithSearchParams } from "../utils/urlQuery";
-import { requestAppScrollTop } from "../utils/scrollUtils";
+import {
+  LIST_RESULTS_HEADER_ID,
+  requestAppScrollTop,
+} from "../utils/scrollUtils";
+import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
 import useAuthGuard from "../hooks/useAuthGuard";
 
 const getProductImages = (favorite: FavoritesI) => {
@@ -166,6 +170,11 @@ const Favorites = () => {
     }
     setIsReady(true);
   }, []);
+
+  useScrollOnPaginationChange(page, {
+    enabled: isReady,
+    suppress: isRestoringRef.current,
+  });
 
   useEffect(() => {
     if (!isReady || isRestoringRef.current) return;
@@ -611,7 +620,9 @@ const Favorites = () => {
   return (
     <section className={styles.section}>
       <div className={styles.mainContent}>
-        <h3 className={styles.categoryTitle}>Mis Favoritos</h3>
+        <h3 id={LIST_RESULTS_HEADER_ID} className={styles.categoryTitle}>
+          Mis Favoritos
+        </h3>
 
         {!isReady ? (
           <div className={favStyles.hydrationPlaceholder} aria-hidden="true" />
