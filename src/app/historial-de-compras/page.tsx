@@ -22,13 +22,21 @@ import { Alert } from "@mui/material";
 import useService from "../services/useService";
 import EmptyState from "../components/emptyState/EmptyState";
 import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
-import { X } from "lucide-react";
+import {
+  ExternalLink,
+  Mail,
+  MapPin,
+  Package,
+  Truck,
+  X,
+} from "lucide-react";
 import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import {
   canViewOrderDetails,
+  formatShipmentMethodLabel,
   isDigitalShippingMethod,
   shouldShowShipmentTracking,
 } from "../utils/orderDetailHelpers";
@@ -109,7 +117,25 @@ function ClampText({
   );
 }
 
-const HistoryShop = () => {
+function getShipmentStatusLabel(status?: string | null): string {
+  const value = String(status ?? "procesando").toLowerCase();
+  const labels: Record<string, string> = {
+    procesando: "En preparación",
+    enviado: "En camino",
+    entregado: "Entregado",
+    disponible: "Listo para recoger",
+    cancelado: "Cancelado",
+  };
+  return labels[value] ?? value;
+}
+
+function getTrackingUrl(shippingMethod?: string | null): string {
+  return String(shippingMethod ?? "").toLowerCase() === "estafeta"
+    ? "https://www.estafeta.com/rastrear-envio?rastreo=true"
+    : "https://drenvio.com/es-MX/paqueterias/rastreo/paquetexpress";
+}
+
+function HistoryShop() {
   const { isAuthenticated } = useAuthGuard();
   const {
     dataHistoryCompras,
@@ -264,60 +290,87 @@ const HistoryShop = () => {
                     loading="lazy"
                   />
                 </div>
+
                 <div className={style.itemDetails}>
-                  <ClampText className={style.itemName} lines={2}>
-                    {d?.name || "Producto"}
-                  </ClampText>
+                  <div className={style.itemHeader}>
+                    <div className={style.itemTitle}>
+                      <ClampText className={style.itemName} lines={2}>
+                        {d?.name || "Producto"}
+                      </ClampText>
+                    </div>
+                    <span
+                      className={`${style.status} ${getStatusClass(d.statusShip)}`}
+                    >
+                      {getShipmentStatusLabel(d.statusShip)}
+                    </span>
+                  </div>
+
                   {d?.description ? (
                     <ClampText className={style.itemVariant} lines={2}>
                       {d.description}
                     </ClampText>
                   ) : null}
 
-                  {d.statusShip === "disponible" && (
-                    <Alert severity="success" sx={{ borderRadius: "10px" }}>
-                      Ya puedes recoger este producto en la sucursal PCinBOX-LEON
-                    </Alert>
-                  )}
+                  {d.statusShip === "disponible" ? (
+                    <div className={`${style.infoCard} ${style.infoCardSuccess}`}>
+                      <Package size={18} aria-hidden />
+                      <div className={style.infoCardBody}>
+                        <strong>Listo para recoger</strong>
+                        <p>
+                          Ya puedes recoger este producto en la sucursal
+                          PCinBOX-León.
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
 
-                  <div className={style.itemMeta}>
-                    {isDigitalShippingMethod(d.shipping_method) ? (
-                      <Alert
-                        severity={
-                          d.statusShip === "enviado" ||
-                          d.statusShip === "entregado"
-                            ? "success"
-                            : d.status === "paid"
-                              ? "info"
-                              : "warning"
-                        }
-                        sx={{ borderRadius: "10px", width: "100%" }}
-                      >
+                  {isDigitalShippingMethod(d.shipping_method) ? (
+                    <div
+                      className={`${style.infoCard} ${
+                        d.statusShip === "enviado" ||
+                        d.statusShip === "entregado"
+                          ? style.infoCardSuccess
+                          : style.infoCardInfo
+                      }`}
+                    >
+                      <Mail size={18} aria-hidden />
+                      <div className={style.infoCardBody}>
                         <strong>Entrega digital</strong>
-                        <div>
+                        <p>
                           {d.statusShip === "enviado" ||
                           d.statusShip === "entregado"
                             ? `Información de licencia enviada a ${accountEmail || "tu correo"}.`
                             : d.status === "paid"
-                              ? `Pago confirmado. El equipo PCInbox enviará la información de tu licencia a ${accountEmail || "tu correo"}.`
-                              : `Cuando se confirme el pago, el equipo PCInbox enviará la información de tu licencia a ${accountEmail || "tu correo"}.`}
-                        </div>
-                      </Alert>
-                    ) : address ? (
-                      <div className={style.itemAddress}>
-                        <strong>Dirección de envío:</strong>
-                        <ClampText className={style.itemAddressBody} lines={2}>
-                          <div>{address.street}</div>
-                          <div>{address.cologne}</div>
-                          <div>
-                            {address.city}, {address.state} {address.postalCode}
-                          </div>
-                          <div>{address.country}</div>
+                              ? `Pago confirmado. PCinBOX enviará tu licencia a ${accountEmail || "tu correo"}.`
+                              : `Al confirmar el pago, PCinBOX enviará tu licencia a ${accountEmail || "tu correo"}.`}
+                        </p>
+                      </div>
+                    </div>
+                  ) : address ? (
+                    <div className={`${style.infoCard} ${style.infoCardNeutral}`}>
+                      <MapPin size={18} aria-hidden />
+                      <div className={style.infoCardBody}>
+                        <strong>
+                          {formatShipmentMethodLabel(d.shipping_method) ||
+                            "Envío a domicilio"}
+                        </strong>
+                        <ClampText className={style.infoCardAddress} lines={3}>
+                          <span>{address.street}</span>
+                          <span>{address.cologne}</span>
+                          <span>
+                            {address.city}, {address.state}{" "}
+                            {address.postalCode}
+                          </span>
+                          <span>{address.country}</span>
                         </ClampText>
                       </div>
-                    ) : (
-                      <span className={style.pickupRow}>
-                        Recoger en Sucursal PCinBOX-LEÓN
+                    </div>
+                  ) : (
+                    <div className={`${style.infoCard} ${style.infoCardNeutral}`}>
+                      <MapPin size={18} aria-hidden />
+                      <div className={style.infoCardBody}>
+                        <strong>Recoger en sucursal</strong>
+                        <p>PCinBOX-León</p>
                         <button
                           type="button"
                           onClick={() => {
@@ -325,74 +378,71 @@ const HistoryShop = () => {
                           }}
                           className={style.locationLink}
                         >
-                          <MdLocationOn size={18} />
+                          <MdLocationOn size={16} />
                           Ver ubicación
                         </button>
-                      </span>
-                    )}
-                  </div>
+                      </div>
+                    </div>
+                  )}
 
-                  <div className={style.itemMeta}>
-                    <div className={style.itemQuantity}>
+                  {d.status === "paid" &&
+                  shouldShowShipmentTracking(d.statusShip) &&
+                  (d.shipping_method === "paqueteexpress" ||
+                    d.shipping_method === "estafeta") &&
+                  d.trackingNumber ? (
+                    <div className={style.trackingCard}>
+                      <div className={style.trackingCardTop}>
+                        <div className={style.trackingCardIcon}>
+                          <Truck size={20} aria-hidden />
+                        </div>
+                        <div className={style.trackingCardMeta}>
+                          <span className={style.trackingCarrier}>
+                            {formatShipmentMethodLabel(d.shipping_method)}
+                          </span>
+                          <span className={style.trackingHint}>
+                            Guía de rastreo
+                          </span>
+                        </div>
+                      </div>
+                      <div className={style.trackingNumberBox}>
+                        {d.trackingNumber}
+                      </div>
+                      <a
+                        href={getTrackingUrl(d.shipping_method)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={style.trackingBtn}
+                      >
+                        Rastrear paquete
+                        <ExternalLink size={15} aria-hidden />
+                      </a>
+                    </div>
+                  ) : null}
+
+                  <div className={style.itemFooter}>
+                    <span className={style.itemQuantityChip}>
                       Cantidad: {d.quantity}
-                    </div>
-                    <div className={style.itemPrice}>
+                    </span>
+                    <span className={style.itemPrice}>
                       {formatCurrency(Number(d.price) * Number(d.quantity))}
-                    </div>
+                    </span>
                   </div>
 
                   {(Number(d.shippingCost) > 0 ||
                     Number(d.insuranceCost) > 0) && (
-                      <div className={style.itemShippingCosts}>
-                        {Number(d.shippingCost) > 0 ? (
-                          <span>
-                            Costo Envío: {formatCurrency(Number(d.shippingCost))}
-                          </span>
-                        ) : null}
-                        {Number(d.insuranceCost) > 0 ? (
-                          <span>
-                            Costo Seguro: {formatCurrency(Number(d.insuranceCost))}
-                          </span>
-                        ) : null}
-                      </div>
-                    )}
-
-                  <div className={style.itemMeta}>
-                    <span
-                      className={`${style.status} ${getStatusClass(d.statusShip)}`}
-                    >
-                      {(d?.statusShip || "procesando").toUpperCase()}
-                    </span>
-                  </div>
-
-                  {d.status === "paid" &&
-                    shouldShowShipmentTracking(d.statusShip) &&
-                    (d.shipping_method === "paqueteexpress" ||
-                      d.shipping_method === "estafeta") &&
-                    d.trackingNumber && (
-                      <div className={style.trackingRow}>
-                        <span className={style.trackingLabel}>
-                          {d.shipping_method === "estafeta"
-                            ? "Estafeta"
-                            : "Paquete Express"}
+                    <div className={style.costPills}>
+                      {Number(d.shippingCost) > 0 ? (
+                        <span className={style.costPill}>
+                          Envío: {formatCurrency(Number(d.shippingCost))}
                         </span>
-                        <span className={style.trackingNumber}>
-                          {d.trackingNumber}
+                      ) : null}
+                      {Number(d.insuranceCost) > 0 ? (
+                        <span className={style.costPill}>
+                          Seguro: {formatCurrency(Number(d.insuranceCost))}
                         </span>
-                        <a
-                          href={
-                            d.shipping_method === "estafeta"
-                              ? "https://www.estafeta.com/rastrear-envio?rastreo=true"
-                              : "https://drenvio.com/es-MX/paqueterias/rastreo/paquetexpress"
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={style.trackingLink}
-                        >
-                          Dar seguimiento →
-                        </a>
-                      </div>
-                    )}
+                      ) : null}
+                    </div>
+                  )}
                 </div>
               </div>
             );

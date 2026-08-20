@@ -1,19 +1,16 @@
-# Plan: Correo licencia HTML + entregado en admin
+# Plan: Modernizar items del historial de compras
 
 ## Objetivo
-1. Al enviar licencia por correo, marcar `shipStatus: entregado` y reflejarlo en admin (modal + grid).
-2. Reemplazar plantilla Resend `license-client` por HTML inline con imagen, UPC, SKU y descripción.
+Mejorar legibilidad y aspecto de cada producto en `/historial-de-compras`: tracking de paquetería, entrega, estado, precios.
 
 ## Archivos
-- `pcinbox-server/src/services/resend.service.ts` — HTML inline en `sendLicenseKeyEmail`
-- `pcinbox-server/src/controllers/sales/sales.controller.ts` — pasar UPC/SKU/descripción/cantidad
-- `pcinbox_admin`: `DataProducts.tsx`, `gridDashboard.tsx` — sync `rowsVentas` al enviar licencia
+- `src/app/historial-de-compras/page.tsx`
+- `src/app/historial-de-compras/historial-de-compras.module.css`
 
 ## Pasos
-1. Reescribir `sendLicenseKeyEmail` con `resend.emails.send({ html })`.
-2. Ampliar select de producto en `sendLicenseKeyEmailAdmin`.
-3. Propagar callback `onSaleLicenseDelivered` para actualizar `rowsVentas`.
+1. Reestructurar JSX del item (header, panel entrega, tarjeta tracking, footer).
+2. CSS: tarjetas, badges, tipografía y responsive.
+3. Reutilizar `formatShipmentMethodLabel` para nombres de paquetería.
 
 ## Fuera de alcance
-- Envío automático de licencia al pagar (solo admin manual por ahora).
-- Cambios en plantillas Resend existentes.
+- Cambios en API/backend del historial.

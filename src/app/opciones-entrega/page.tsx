@@ -653,13 +653,13 @@ const OpcionesEntrega = () => {
                       <div className={`${style.shippingOptions} opcion-de-envio`}>
                         {digitalOnly ? (
                           <div className="flex flex-col gap-3">
-                            <div className="flex items-start">
+                            <div className={style.shippingOptionRow}>
                               <input
                                 type="radio"
                                 name={`envio-${groupKey}`}
                                 id={`digital-${groupKey}`}
                                 value={DIGITAL_SHIPPING_METHOD}
-                                style={{ marginRight: "10px", marginTop: "4px" }}
+                                className={style.shippingOptionRadio}
                                 checked={
                                   optionEnvio[groupKey] ===
                                   DIGITAL_SHIPPING_METHOD
@@ -668,16 +668,17 @@ const OpcionesEntrega = () => {
                                   handleOnChangeOptionEnvio(event, groupKey)
                                 }
                               />
-                              <MdEmail size={26} color="#BB3D4B" />
                               <label
-                                className="form-check-label"
+                                className={style.shippingOptionLabel}
                                 htmlFor={`digital-${groupKey}`}
                               >
-                                <span
-                                  className="text-[#666666] text-sm mx-2"
-                                  style={{ fontWeight: "bold" }}
-                                >
-                                  Entrega digital
+                                <span className={style.shippingOptionBrand}>
+                                  <span className={style.shippingOptionIcon}>
+                                    <MdEmail size={22} color="#BB3D4B" />
+                                  </span>
+                                  <span className={style.shippingOptionName}>
+                                    Entrega digital
+                                  </span>
                                 </span>
                               </label>
                             </div>
