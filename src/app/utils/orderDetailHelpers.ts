@@ -463,11 +463,21 @@ export function isHomeDeliveryOrder(data: SalesByUserI | null): boolean {
   return !isPickupOrder(data);
 }
 
-export type OrderDetailMode = "delivered" | "pickup" | "cancelled";
+export type OrderDetailMode =
+  | "delivered"
+  | "pickup"
+  | "cancelled"
+  | "in_progress";
 
 export function canViewOrderDetails(historyCompra: HistoryComprasI): boolean {
   const products = historyCompra.products || [];
   if (products.length === 0) return false;
+
+  // Pedido pagado o cancelado: permitir ver detalle (aunque envíos sigan en proceso).
+  const orderStatus = String(historyCompra.orderStatus ?? "").toLowerCase();
+  if (orderStatus === "paid" || orderStatus === "cancelled") {
+    return true;
+  }
 
   return products.every((item) =>
     DETAIL_ELIGIBLE_PRODUCT_STATUSES.has(
@@ -486,14 +496,19 @@ export function resolveOrderDetailMode(
   );
 
   if (
-    data.status === "cancelled" ||
+    String(data.status).toLowerCase() === "cancelled" ||
     shipmentStatuses.some((status) => status === "cancelado")
   ) {
     return "cancelled";
   }
 
-  if (data.status !== "paid" || shipmentStatuses.length === 0) {
+  if (String(data.status).toLowerCase() !== "paid") {
     return null;
+  }
+
+  // Pagado sin shipments aún (o sincronización pendiente): mostrar detalle.
+  if (shipmentStatuses.length === 0) {
+    return "in_progress";
   }
 
   const pickup = isPickupOrder(data);
@@ -510,7 +525,8 @@ export function resolveOrderDetailMode(
     return pickup ? "pickup" : "delivered";
   }
 
-  return null;
+  // Pagado con envíos en proceso / parciales.
+  return "in_progress";
 }
 
 export type SaleDeliveryKind = "home" | "pickup" | "digital" | "unknown";
@@ -746,7 +762,7 @@ export function getOrderHeroContent(
   const productsCount = getOrderSalesCount(data);
   let subtitle = header.subtitle;
 
-  if (mode === "cancelled") {
+  if (mode === "cancelled" || mode === "in_progress") {
     subtitle = header.subtitle;
   } else if (summary.isMixed) {
     subtitle = `${productsCount} producto${productsCount !== 1 ? "s" : ""} con entrega mixta. Revisa abajo cómo llegó cada uno.`;
@@ -818,6 +834,13 @@ export function getOrderDetailHeader(
     return {
       label: "Compra cancelada",
       subtitle: "Esta compra fue cancelada",
+    };
+  }
+
+  if (mode === "in_progress") {
+    return {
+      label: "Pedido en proceso",
+      subtitle: "Tu compra está en preparación o en camino",
     };
   }
 

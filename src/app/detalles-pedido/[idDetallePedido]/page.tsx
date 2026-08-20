@@ -75,6 +75,8 @@ const DetallesPedido = () => {
   } = useDetallesPedido();
   const productsSectionRef = useRef<HTMLElement | null>(null);
   const orderLoadedRef = useRef(false);
+  const pendingScrollToProductsRef = useRef(false);
+  const seenProductsLoadingRef = useRef(false);
 
   const router = useParams();
   const nextRouter = useRouter();
@@ -94,6 +96,25 @@ const DetallesPedido = () => {
     orderLoadedRef.current = true;
   }, [idDetallePedido, salesPage]);
 
+  useEffect(() => {
+    if (!pendingScrollToProductsRef.current) return;
+    if (productsLoading) {
+      seenProductsLoadingRef.current = true;
+      return;
+    }
+    // Esperar a que la carga de productos haya arrancado y terminado.
+    if (!seenProductsLoadingRef.current || !dataSalesByUser) return;
+    pendingScrollToProductsRef.current = false;
+    seenProductsLoadingRef.current = false;
+    const id = window.requestAnimationFrame(() => {
+      productsSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [productsLoading, dataSalesByUser, salesPage]);
+
   const customerEmail = getOrderCustomerEmail(dataSalesByUser);
 
   const detailMode = resolveOrderDetailMode(dataSalesByUser);
@@ -102,6 +123,7 @@ const DetallesPedido = () => {
     ? getOrderHeroContent(dataSalesByUser, detailMode, deliverySummary)
     : null;
   const isCancelled = detailMode === "cancelled";
+  const isInProgress = detailMode === "in_progress";
 
   const costBreakdown = dataSalesByUser
     ? getSalesByUserCostBreakdown(dataSalesByUser)
@@ -120,7 +142,7 @@ const DetallesPedido = () => {
     return (
       <EmptyState
         title="Detalles no disponibles"
-        description="Los detalles están disponibles cuando el pedido fue entregado, completado o cancelado."
+        description="No encontramos detalles para este pedido. Si acabas de pagar, espera un momento e inténtalo de nuevo."
         icon="orders"
       />
     );
@@ -153,12 +175,18 @@ const DetallesPedido = () => {
     _event: ChangeEvent<unknown>,
     value: number,
   ) => {
+    if (
+      !Number.isFinite(value) ||
+      value < 1 ||
+      value === salesPage ||
+      productsLoading
+    ) {
+      return;
+    }
+    pendingScrollToProductsRef.current = true;
+    seenProductsLoadingRef.current = false;
     nextRouter.push(`/detalles-pedido/${idDetallePedido}?page=${value}`, {
       scroll: false,
-    });
-    productsSectionRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
     });
   };
 
@@ -203,11 +231,19 @@ const DetallesPedido = () => {
             </div>
 
             <p className={styles.heroSubtitle}>
-              <CheckCircle2
-                size={20}
-                color={isCancelled ? "#fecaca" : "#86efac"}
-                style={{ flexShrink: 0, marginTop: 2 }}
-              />
+              {isInProgress ? (
+                <Truck
+                  size={20}
+                  color="#93c5fd"
+                  style={{ flexShrink: 0, marginTop: 2 }}
+                />
+              ) : (
+                <CheckCircle2
+                  size={20}
+                  color={isCancelled ? "#fecaca" : "#86efac"}
+                  style={{ flexShrink: 0, marginTop: 2 }}
+                />
+              )}
               <span>{heroContent.subtitle}</span>
             </p>
 

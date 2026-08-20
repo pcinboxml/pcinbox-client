@@ -41,7 +41,7 @@ const STORE_MAPS: Record<string, string> = {
   "PCinBOX-SFD":
     "https://www.google.com/maps/place/CEDIS+DICOTECH/@22.0252284,-102.2861256,17z",
   "PCinBOX-León":
-    "https://www.google.com/maps/place/pcinbox/@21.145074,-101.649971,17z",
+    "https://www.google.com/maps/place/pcinbox/@21.1450741,-101.647675,17z/data=!3m2!4b1!5s0x842bbec23a6339d7:0x97fd35425c83c996!4m6!3m5!1s0x842bbf44ccdc84cd:0x38a155fcdc248313!8m2!3d21.1450741!4d-101.6451001!16s%2Fg%2F11mvmjh65f?entry=ttu&g_ep=EgoyMDI2MDgxNy4wIKXMDSoASAFQAw%3D%3D",
   "PCinBOX-AG2D":
     "https://www.google.com/maps/place/Zegucom+c%C3%B3mputo+AGUASCALIENTES/@21.8984101,-102.3046535,17z",
   "PCinBOX-AGD":

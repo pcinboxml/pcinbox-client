@@ -362,6 +362,7 @@
 
 .productsCard {
   overflow: visible;
+  scroll-margin-top: calc(var(--order-sticky-top) + 0.75rem);
 }
 
 .productsLoading {
