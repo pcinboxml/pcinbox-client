@@ -7,6 +7,8 @@ import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import Link from "next/link";
+import { useTheContext } from "@/app/services/globalContext";
+import { openActionErrorModal } from "@/app/utils/actionErrorModal";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -39,6 +41,7 @@ const GridConfirmaProductos = ({
   beginChangingSucursal: () => boolean;
   endChangingSucursal: () => void;
 }) => {
+  const { setDataModal } = useTheContext();
   const columns: GridColDef[] = [
     {
       field: "products",
@@ -111,9 +114,19 @@ const GridConfirmaProductos = ({
                           : row
                       )
                     );
+                  } else {
+                    openActionErrorModal(setDataModal, {
+                      title: "No se actualizó la cantidad",
+                      message:
+                        "No pudimos guardar la nueva cantidad. Intenta de nuevo.",
+                    });
                   }
                 } catch (err) {
-                  console.error(err);
+                  openActionErrorModal(setDataModal, {
+                    title: "No se actualizó la cantidad",
+                    message:
+                      "Ocurrió un problema al cambiar la cantidad. Revisa tu conexión e intenta de nuevo.",
+                  });
                 }
               }}
               style={{
@@ -210,9 +223,19 @@ const GridConfirmaProductos = ({
 
             if (didApply && showQuantityAlert) {
               alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
+            } else if (!didApply) {
+              openActionErrorModal(setDataModal, {
+                title: "No se cambió la sucursal",
+                message:
+                  "No pudimos actualizar la sucursal del producto. Intenta de nuevo.",
+              });
             }
           } catch (error) {
-            console.error("Error al actualizar sucursal:", error);
+            openActionErrorModal(setDataModal, {
+              title: "No se cambió la sucursal",
+              message:
+                "Ocurrió un problema al cambiar de sucursal. Revisa tu conexión e intenta de nuevo.",
+            });
           }
         };
 

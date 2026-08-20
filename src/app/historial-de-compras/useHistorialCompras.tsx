@@ -6,7 +6,6 @@ import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
 import {
   buildPathWithSearchParams,
-  withPageParam,
 } from "../utils/urlQuery";
 import { requestAppScrollTop } from "../utils/scrollUtils";
 import { HistoryComprasI } from "../interfaces/compras/historyCompras.interface";
@@ -101,17 +100,45 @@ const useHistorialDeCompras = () => {
   const filtersRef = useRef(dataFilter);
   filtersRef.current = dataFilter;
 
-  const syncHistoryPageToUrl = useCallback(
-    (targetPage: number) => {
-      const params = withPageParam(
+  const syncHistoryFiltersToUrl = useCallback(
+    (targetPage: number, filters: HistoryFilterState) => {
+      const params = new URLSearchParams(
         typeof window !== "undefined" ? window.location.search : "",
-        targetPage,
       );
+
+      if (targetPage > 1) params.set("page", String(targetPage));
+      else params.delete("page");
+
+      if (filters.status && filters.status !== "allState") {
+        params.set("status", filters.status);
+      } else {
+        params.delete("status");
+      }
+
+      if (filters.startDate) params.set("startDate", filters.startDate);
+      else params.delete("startDate");
+
+      if (filters.endDate) params.set("endDate", filters.endDate);
+      else params.delete("endDate");
+
+      if (filters.searchProduct.trim()) {
+        params.set("search", filters.searchProduct.trim());
+      } else {
+        params.delete("search");
+      }
+
       router.replace(buildPathWithSearchParams(pathname, params), {
         scroll: false,
       });
     },
     [pathname, router],
+  );
+
+  const syncHistoryPageToUrl = useCallback(
+    (targetPage: number) => {
+      syncHistoryFiltersToUrl(targetPage, filtersRef.current);
+    },
+    [syncHistoryFiltersToUrl],
   );
 
   const fetchHistory = useCallback(
@@ -181,24 +208,37 @@ const useHistorialDeCompras = () => {
   );
 
   const initDataHistory = useCallback(() => {
-    const pageParam =
+    const params =
       typeof window !== "undefined"
-        ? Number(new URLSearchParams(window.location.search).get("page"))
-        : 1;
+        ? new URLSearchParams(window.location.search)
+        : new URLSearchParams();
+    const pageParam = Number(params.get("page"));
     const startPage =
       Number.isFinite(pageParam) && pageParam > 1 ? pageParam : 1;
-    void fetchHistory(startPage, filtersRef.current, { initial: true });
+
+    const restored: HistoryFilterState = {
+      status: params.get("status") || DEFAULT_HISTORY_FILTERS.status,
+      startDate: params.get("startDate") || "",
+      endDate: params.get("endDate") || "",
+      searchProduct: (params.get("search") || "").trim(),
+    };
+
+    setDataFilter(restored);
+    filtersRef.current = restored;
+    setSearchInput(restored.searchProduct);
+    void fetchHistory(startPage, restored, { initial: true });
   }, [fetchHistory]);
 
   const applyFilters = useCallback(
     (nextFilters: HistoryFilterState, targetPage = 1) => {
       setDataFilter(nextFilters);
+      filtersRef.current = nextFilters;
       setPage(targetPage);
-      syncHistoryPageToUrl(targetPage);
+      syncHistoryFiltersToUrl(targetPage, nextFilters);
       void fetchHistory(targetPage, nextFilters);
       requestAppScrollTop(0, { reason: "filter" });
     },
-    [fetchHistory, syncHistoryPageToUrl],
+    [fetchHistory, syncHistoryFiltersToUrl],
   );
 
   const updateFilter = (patch: Partial<Omit<HistoryFilterState, "searchProduct">>) => {

@@ -43,7 +43,10 @@ const PayEnd = () => {
 
   const {
     dataOrderCash,
+    loadingOrderCash,
+    orderCashError,
     loadingDownloadBar,
+    actionFeedback,
     handleGetOrderCash,
     formatDate,
     handleDownloadBar,
@@ -79,7 +82,18 @@ const PayEnd = () => {
 
   return (
     <section className={styles.section} style={{ marginTop: "50px" }}>
-      {idOrder == "" || dataOrderCash == null ? (
+      {loadingOrderCash ? (
+        <div className="w-full flex items-center justify-center gap-2 py-16 text-[#808080]">
+          <MdAutorenew size={22} className="the-spinner" />
+          <span>Cargando comprobante...</span>
+        </div>
+      ) : orderCashError ? (
+        <EmptyState
+          title="No se pudo cargar el pago"
+          description={orderCashError}
+          icon="default"
+        />
+      ) : idOrder == "" || dataOrderCash == null ? (
         <EmptyState
           title="Contenido no disponible"
           description="No encontramos la información de este pago."
@@ -87,6 +101,9 @@ const PayEnd = () => {
         />
       ) : (
         <div className="w-full">
+          {actionFeedback ? (
+            <p className="text-center text-sm text-[#606060] mb-2">{actionFeedback}</p>
+          ) : null}
           <span
             className={`text-[#808080] font-bold block text-center text-[18px] ${styles.readyTitle}`}
             style={{ fontStyle: "italic" }}

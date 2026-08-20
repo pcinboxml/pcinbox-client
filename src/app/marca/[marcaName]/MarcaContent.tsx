@@ -32,6 +32,8 @@ import {
 import ProductRatingSummary from "../../components/productRatingSummary/ProductRatingSummary";
 import { getShareProductUrl } from "../../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
+import useDebounced from "@/app/hooks/useDebounced";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
 const MarcaContent = ({ marcaName }: { marcaName: string }) => {
@@ -80,6 +82,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   >(null);
 
   const [searchText, setSearchText] = useState<string>("");
+  const debouncedSearchText = useDebounced(searchText, 300);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
   const [orderBy, setOrderBy] = useState<any>("");
@@ -106,6 +109,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     setBannerXCategoria,
   } = useResultSearchCategory();
   const { get } = useSafeSearchParams();
+  const pathname = usePathname();
 
   const idProduct = get("idProduct");
   const name = get("name");
@@ -213,9 +217,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     if (processorBrand || processorTipoMemoria || processorSocketProcesador) {
       filtered = filtered.filter((item: any) => {
         const caract =
-          typeof item.caracteristicas === "string"
-            ? JSON.parse(item.caracteristicas)
-            : item.caracteristicas;
+          parseProductCaracteristicas(item.caracteristicas);
 
         if (!Array.isArray(caract)) return false;
 
@@ -249,16 +251,15 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       });
     }
 
-    const term = searchText.toLowerCase().trim();
+    const term = normalizeSearchTerm(debouncedSearchText).trim();
     if (term.length >= 3) {
       filtered = filtered.filter((item: any) => {
-        return (
-          item.name?.toLowerCase().includes(term) ||
-          item.description?.toLowerCase().includes(term) ||
-          item.sku?.toLowerCase().includes(term) ||
-          item.upc?.toLowerCase().includes(term) ||
-          item.nameMarca?.toLowerCase().includes(term)
+        const haystack = normalizeSearchTerm(
+          [item.name, item.description, item.sku, item.upc, item.nameMarca]
+            .filter(Boolean)
+            .join(" "),
         );
+        return haystack.includes(term);
       });
     }
 
@@ -275,7 +276,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
-    searchText,
+    debouncedSearchText,
     orderBy,
   ]);
 
@@ -295,7 +296,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       processorBrand,
       processorTipoMemoria,
       processorSocketProcesador,
-      searchText,
+      searchText: debouncedSearchText,
       orderBy,
     };
 
@@ -323,7 +324,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
-    searchText,
+    debouncedSearchText,
     orderBy,
   ]);
 
@@ -470,7 +471,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   useEffect(() => {
     if (isRestoringRef.current) return;
 
-    updateURL("/result-search-category", {
+    updateURL(pathname || `/marca/${marcaName}`, {
       // Contexto de búsqueda (claves base — siempre presentes)
       idProduct,
       name,
@@ -483,7 +484,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       processorBrand: processorBrand || undefined,
       tipoMemoria: processorTipoMemoria || undefined,
       socketProcesador: processorSocketProcesador || undefined,
-      search: searchText || undefined,
+      search: debouncedSearchText || undefined,
     });
   }, [
     page,
@@ -492,11 +493,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
-    searchText,
+    debouncedSearchText,
     idProduct,
     name,
     categoryId,
     single,
+    pathname,
+    marcaName,
   ]);
 
   // ── Restaurar estado desde URL al montar (o al navegar atrás/adelante) ───
@@ -884,9 +887,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         {(["DDR4", "DDR5"] as const).map((tipoMemoria) => {
                           const lengthBrand = dataCopy.filter((item) => {
                             const caract =
-                              typeof item?.caracteristicas === "string"
-                                ? JSON.parse(item.caracteristicas)
-                                : item.caracteristicas;
+                              parseProductCaracteristicas(item.caracteristicas);
                             if (!Array.isArray(caract)) return false;
                             return caract.some(
                               (c) =>
@@ -944,9 +945,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         {(["INTEL", "AMD"] as const).map((brand) => {
                           const lengthBrand = dataCopy.filter((item: any) => {
                             const caract =
-                              typeof item?.caracteristicas === "string"
-                                ? JSON.parse(item.caracteristicas)
-                                : item.caracteristicas;
+                              parseProductCaracteristicas(item.caracteristicas);
                             if (!Array.isArray(caract)) return false;
                             return caract.some(
                               (c: any) =>
@@ -1002,9 +1001,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                           const lengthSocketProcesador = dataCopy.filter(
                             (item) => {
                               const caract =
-                                typeof item?.caracteristicas === "string"
-                                  ? JSON.parse(item.caracteristicas)
-                                  : item.caracteristicas;
+                                parseProductCaracteristicas(item.caracteristicas);
                               if (!Array.isArray(caract)) return false;
                               return caract.some(
                                 (c: any) =>
@@ -1447,10 +1444,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                     (() => {
                                       try {
                                         const caracs =
-                                          typeof item?.caracteristicas ===
-                                            "string"
-                                            ? JSON.parse(item.caracteristicas)
-                                            : item?.caracteristicas;
+                                          parseProductCaracteristicas(item.caracteristicas);
                                         if (
                                           Array.isArray(caracs) &&
                                           caracs.length > 0

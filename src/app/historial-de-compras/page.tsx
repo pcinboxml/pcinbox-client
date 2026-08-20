@@ -675,12 +675,34 @@ function HistoryShop() {
         </div>
 
         {errorMsg ? (
-          <Alert severity="error" sx={{ borderRadius: "12px", mb: 2 }}>
+          <Alert
+            severity="error"
+            sx={{ borderRadius: "12px", mb: 2 }}
+            data-cy="historial-compras-list-error"
+            action={
+              <button
+                type="button"
+                data-cy="historial-compras-list-retry"
+                onClick={() => initDataHistory()}
+                style={{
+                  background: "#bb3d4b",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 8,
+                  padding: "6px 12px",
+                  cursor: "pointer",
+                  fontWeight: 600,
+                }}
+              >
+                Reintentar
+              </button>
+            }
+          >
             {errorMsg}
           </Alert>
         ) : null}
 
-        {!loading && totalItems > 0 ? (
+        {!loading && !errorMsg && totalItems > 0 ? (
           <p className={style.resultsMeta}>
             Mostrando página {page} de {totalPages} · {totalItems} compra
             {totalItems !== 1 ? "s" : ""} en total
@@ -699,7 +721,7 @@ function HistoryShop() {
               <MdAutorenew size={28} className="the-spinner" />
               <span>Cargando compras...</span>
             </div>
-          ) : dataHistoryCompras.length > 0 ? (
+          ) : errorMsg ? null : dataHistoryCompras.length > 0 ? (
             <>
               {isSearching ? (
                 <p className={style.searchingHint}>Actualizando resultados...</p>

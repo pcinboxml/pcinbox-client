@@ -35,6 +35,7 @@ const useOpcionesEntrega = () => {
     hasToken,
   } = useTheContext();
 
+  const [addressesError, setAddressesError] = useState("");
   const [optionEnvio, setOptionEnvioState] = useState<Record<string, string>>({});
 
   const setOptionEnvio = (
@@ -457,17 +458,23 @@ const useOpcionesEntrega = () => {
   // --- FIN DE FUNCIÓN CORREGIDA ---
 
   const loadingAddressUser = async () => {
+    setAddressesError("");
     try {
       const resp = await requestGet("/address/hasAddressUser");
       if (resp!.status == 200) {
         const data: AddressI[] = await resp!.data.data.data;
-
         setDataUserAddress(data);
       } else {
         setDataUserAddress([]);
+        setAddressesError(
+          "No pudimos cargar tus domicilios. Intenta de nuevo.",
+        );
       }
-    } catch (error: any) {
+    } catch {
       setDataUserAddress([]);
+      setAddressesError(
+        "No pudimos cargar tus domicilios. Revisa tu conexión e intenta de nuevo.",
+      );
     } finally {
       setAddressesHydrated(true);
     }
@@ -544,10 +551,10 @@ const useOpcionesEntrega = () => {
         if (resp!.status === 200) {
           return resp!.data.data?.cost || 0;
         }
+        return null;
       } catch (error) {
         return null;
       }
-      return 0;
     },
     [requestPost],
   );
@@ -627,6 +634,7 @@ const useOpcionesEntrega = () => {
     calcPriceEnvio,
     shippingAdjustNotice,
     addressesHydrated,
+    addressesError,
   };
 };
 

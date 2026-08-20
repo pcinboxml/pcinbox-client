@@ -11,6 +11,8 @@ import type {
   CartPagePayload,
 } from "../utils/cartFetchCache";
 
+import { isListLoadEmpty } from "../utils/listLoadState";
+
 export const CART_PAGE_SIZE = 5;
 
 export type { CartPageSummary, CartPagination, CartPagePayload };
@@ -81,6 +83,7 @@ export default function useCartPagedList(
   });
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [listError, setListError] = useState("");
 
   const pageRef = useRef(page);
   pageRef.current = page;
@@ -108,6 +111,7 @@ export default function useCartPagedList(
 
     const requestId = ++requestIdRef.current;
     setLoading(true);
+    setListError("");
 
     try {
       let targetPage = Math.max(1, nextPage);
@@ -171,11 +175,9 @@ export default function useCartPagedList(
         }
 
         if (!cachedEntry) {
-          setItems([]);
-          setTotalRows(0);
-          setTotalPages(0);
-          setSummary({ quantityTotal: 0, subtotal: 0 });
-          setPageState(1);
+          setListError(
+            "No pudimos cargar tu carrito. Revisa tu conexión e intenta de nuevo.",
+          );
           setReady(true);
           return;
         }
@@ -207,16 +209,15 @@ export default function useCartPagedList(
           quantityTotal: Number(remoteSummary?.quantityTotal) || 0,
           subtotal: Number(remoteSummary?.subtotal) || 0,
         });
+        setListError("");
         setReady(true);
         return;
       }
     } catch {
       if (requestId !== requestIdRef.current) return;
-      setItems([]);
-      setTotalRows(0);
-      setTotalPages(0);
-      setSummary({ quantityTotal: 0, subtotal: 0 });
-      setPageState(1);
+      setListError(
+        "No pudimos cargar tu carrito. Revisa tu conexión e intenta de nuevo.",
+      );
       setReady(true);
     } finally {
       if (requestId === requestIdRef.current) {
@@ -261,7 +262,12 @@ export default function useCartPagedList(
     applyLocalPage(pageRef.current, dataCart ?? []);
   }, [enabled, hasToken, dataCart, applyLocalPage]);
 
-  const isEmpty = ready && !loading && totalRows === 0;
+  const isEmpty = isListLoadEmpty({
+    ready,
+    loading,
+    listError,
+    totalRows,
+  });
 
   return {
     page,
@@ -271,6 +277,7 @@ export default function useCartPagedList(
     summary,
     loading,
     ready,
+    listError,
     isEmpty,
     setPage,
     refreshPage,

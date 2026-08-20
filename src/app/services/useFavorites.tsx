@@ -6,6 +6,7 @@ import { useTheContext } from "./globalContext";
 import useService from "./useService";
 import useAddToCart from "../hooks/useAddToCart";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
+import { openActionErrorModal } from "../utils/actionErrorModal";
 
 const useFavorites = () => {
   const {
@@ -65,7 +66,7 @@ const useFavorites = () => {
         };
       }
     } catch (error) {
-      setDataFavorites([]);
+      // No vaciar favoritos: error ≠ lista vacía.
     }
     return null;
   };
@@ -127,13 +128,24 @@ const useFavorites = () => {
       }
     } catch (error) {
       setLoadingFavorite(false);
-      setDataFavorites([]);
+      openActionErrorModal(setDataModal, {
+        title: "No se pudo agregar a favoritos",
+        message:
+          "Revisa tu conexión e intenta de nuevo. Tus favoritos actuales se mantienen.",
+      });
     }
   };
 
   const handleAddFavoriteCart = async (product: FavoritesI) => {
     const stock = Number(product?.products?.stock);
-    if (stock <= 0) return;
+    if (stock <= 0) {
+      openActionErrorModal(setDataModal, {
+        title: "Sin stock",
+        message:
+          "Este producto ya no tiene existencias disponibles para agregar al carrito.",
+      });
+      return;
+    }
 
     setLoadingAddId(String(product.productId) || null);
     setLoadingAddCartFavorite(true);
@@ -267,6 +279,10 @@ const useFavorites = () => {
       }
     } catch (error) {
       setLoadingRemoveFavorite(false);
+      openActionErrorModal(setDataModal, {
+        title: "No se pudo quitar de favoritos",
+        message: "Revisa tu conexión e intenta de nuevo.",
+      });
     } finally {
       setLoadingRemoveId(null);
     }

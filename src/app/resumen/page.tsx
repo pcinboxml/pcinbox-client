@@ -79,6 +79,10 @@ const Resumen = () => {
 
     summary,
 
+    summaryError,
+
+    fetchSummary,
+
     costoTotalEnvio,
 
     costoEnvio,
@@ -339,6 +343,23 @@ const Resumen = () => {
 
             {loadingSummary && !summary ? (
               <CheckoutSummarySkeleton />
+            ) : summaryError ? (
+              <div
+                className="w-full mt-4 flex flex-col gap-3 px-1"
+                data-cy="checkout-summary-error"
+              >
+                <Alert severity="error">{summaryError}</Alert>
+                <button
+                  type="button"
+                  className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6]"
+                  data-cy="checkout-summary-retry"
+                  onClick={() => void fetchSummary(productsToShow)}
+                >
+                  Reintentar
+                </button>
+              </div>
+            ) : !summary ? (
+              <CheckoutSummarySkeleton />
             ) : (
               <>
             <div className="w-full mt-4 flex flex-col gap-3 sm:gap-2">
@@ -460,12 +481,23 @@ const Resumen = () => {
                     loadingCreateOrder ||
                     validatingPhone ||
                     changingSucursal ||
+                    loadingSummary ||
+                    Boolean(summaryError) ||
+                    !summary ||
                     !canPay
                   }
                   className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px] disabled:opacity-50"
                   data-cy="checkout-confirm-purchase"
                   onClick={() => {
-                    if (loadingCreateOrder || changingSucursal || !canPay) return;
+                    if (
+                      loadingCreateOrder ||
+                      changingSucursal ||
+                      loadingSummary ||
+                      summaryError ||
+                      !summary ||
+                      !canPay
+                    )
+                      return;
 
                     if (needsWarning) {
                       openDeliveryReconfigModal({

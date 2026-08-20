@@ -385,13 +385,20 @@ const useService = () => {
           if (userId) clearCachedProfilePhotoUrl(userId);
           clearAccountCheckoutState();
           await signOut({ redirect: false });
-          clearAuthSession();
-          setRutaImgPerfil("");
-          bypassBeforeUnloadOnce();
-          window.location.href = "/principal";
         } catch (error) {
           console.error("Error al cerrar sesión:", error);
-          setDataModal((prev) => ({ ...prev, confirmLoading: false }));
+        } finally {
+          // Siempre limpiar sesión local: el usuario pidió salir.
+          clearAuthSession();
+          setRutaImgPerfil("");
+          setHasToken(false);
+          setDataModal((prev) => ({
+            ...prev,
+            isOpen: false,
+            confirmLoading: false,
+          }));
+          bypassBeforeUnloadOnce();
+          window.location.href = "/principal";
         }
       },
       type: "info",
@@ -727,6 +734,16 @@ const useService = () => {
       }
     } catch {
       markFavoriteOnLists(Boolean(isFavorite));
+      setDataModal({
+        isOpen: true,
+        type: "error",
+        title: "No se actualizaron favoritos",
+        message:
+          "Ocurrió un problema al actualizar favoritos. Revisa tu conexión e intenta de nuevo.",
+        showActions: true,
+        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+      });
     } finally {
       favoriteToggleInFlight.delete(productId);
     }

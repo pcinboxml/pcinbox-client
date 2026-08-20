@@ -59,6 +59,7 @@ export type CheckoutSummary = {
 export default function useCheckoutDraft() {
   const { requestGet, requestPost, requestDelete } = useService();
   const [summary, setSummary] = useState<CheckoutSummary | null>(null);
+  const [summaryError, setSummaryError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const summaryFetchKeyRef = useRef<string | null>(null);
@@ -186,6 +187,7 @@ export default function useCheckoutDraft() {
 
       summaryFetchKeyRef.current = key;
       setLoadingSummary(true);
+      setSummaryError("");
 
       const task = (async () => {
         try {
@@ -197,11 +199,18 @@ export default function useCheckoutDraft() {
           if (resp?.status === 200) {
             const data = resp.data.data as CheckoutSummary;
             setSummary(data);
+            setSummaryError("");
             return data;
           }
-        } catch {
-          // Entrega incompleta / validación: no romper resumen ni overlay de Next.
           setSummary(null);
+          setSummaryError(
+            "No pudimos calcular el total de tu compra. Revisa entrega y productos e intenta de nuevo.",
+          );
+        } catch {
+          setSummary(null);
+          setSummaryError(
+            "No pudimos calcular el total de tu compra. Revisa tu conexión e intenta de nuevo.",
+          );
           return null;
         } finally {
           setLoadingSummary(false);
@@ -232,6 +241,7 @@ export default function useCheckoutDraft() {
 
   return {
     summary,
+    summaryError,
     loadingSummary,
     savingDraft,
     saveDraft,

@@ -47,7 +47,17 @@ export default function useConfirmEmptyCart() {
           }));
         } catch {
           confirmingRef.current = false;
-          setDataModal((prev) => ({ ...prev, confirmLoading: false }));
+          setDataModal((prev) => ({
+            ...prev,
+            confirmLoading: false,
+            type: "error",
+            title: "No se pudo vaciar el carrito",
+            message:
+              "Revisa tu conexión e intenta de nuevo. Tu carrito no se modificó.",
+            confirmLabel: "Entendido",
+            cancelLabel: undefined,
+            showActions: true,
+          }));
         }
       },
     });

@@ -14,7 +14,8 @@
     "export": "next export",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run",
-    "cypress:run:smoke": "cypress run --spec \"cypress/e2e/01-public-navigation.cy.js,cypress/e2e/02-auth.cy.js,cypress/e2e/09-legal-static.cy.js\""
+    "cypress:run:smoke": "cypress run --spec \"cypress/e2e/01-public-navigation.cy.js,cypress/e2e/02-auth.cy.js,cypress/e2e/09-legal-static.cy.js,cypress/e2e/15-checkout-smoke.cy.js,cypress/e2e/16-cart-favorites-error-smoke.cy.js,cypress/e2e/17-historial-error-smoke.cy.js\"",
+    "test:unit": "node --test scripts/listLoadState.test.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -48,7 +48,8 @@
 
 .pr-search-input {
   width: 100%;
-  padding: 0.7rem 1rem 0.7rem 2.5rem;
+  min-height: 44px;
+  padding: 0.7rem 2.5rem 0.7rem 2.5rem;
   background: #f9f9f9;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -60,6 +61,28 @@
 
 .pr-search-input:focus {
   border-color: #f72a44;
+}
+
+.pr-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: #ececec;
+  color: #555;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.pr-search-clear:hover {
+  background: #ddd;
+  color: #111;
 }
 
 .pr-sort-control {

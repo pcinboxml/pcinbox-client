@@ -24,6 +24,7 @@ import {
   resolveCheckoutMode,
 } from "../utils/checkoutStorage";
 import ProductI from "../interfaces/products/product.interface";
+import { openActionErrorModal } from "../utils/actionErrorModal";
 
 const useResumen = () => {
   const [loadingCreateOrder, setLoadingCreateOrder] = useState<boolean>(false);
@@ -49,7 +50,7 @@ const useResumen = () => {
 
   const { requestGet, requestPost, totalPrice, productsToShow, onRouterLink } =
     useService();
-  const { fetchSummary, summary, buildPaymentPayload, loadingSummary } = useCheckoutDraft();
+  const { fetchSummary, summary, summaryError, buildPaymentPayload, loadingSummary } = useCheckoutDraft();
   const { requestPostPagos } = usePasarelaDePagos();
   const { checkoutMode, handleWriteStorageDataCart } = useStorage();
   const { updateBuyNowStore, abandonBuyNow } = useCheckoutSession();
@@ -134,6 +135,11 @@ const useResumen = () => {
         }
       } catch (error) {
         console.error("Error al actualizar sucursal:", error);
+        openActionErrorModal(setDataModal, {
+          title: "No se cambió la sucursal",
+          message:
+            "Ocurrió un problema al cambiar de sucursal. Revisa tu conexión e intenta de nuevo.",
+        });
       } finally {
         endChangingSucursal();
       }
@@ -468,6 +474,11 @@ const useResumen = () => {
     } catch {
       creatingOrderRef.current = false;
       setLoadingCreateOrder(false);
+      openActionErrorModal(setDataModal, {
+        title: "No se pudo iniciar el pago",
+        message:
+          "Ocurrió un problema al confirmar tu compra. Revisa tu conexión e intenta de nuevo. Si el problema continúa, prueba otro método de pago.",
+      });
     }
   };
 
@@ -513,7 +524,14 @@ const useResumen = () => {
             setBillingData(data.data.data);
           }
         }
-      } catch (error) {}
+      } catch (error) {
+        setSelectedFactura(false);
+        openActionErrorModal(setDataModal, {
+          title: "No se cargó la facturación",
+          message:
+            "No pudimos obtener tus datos de facturación. Intenta de nuevo.",
+        });
+      }
     }
   };
 
@@ -526,6 +544,8 @@ const useResumen = () => {
     totalPagar,
     selectedFactura,
     summary,
+    summaryError,
+    fetchSummary,
     costoTotalEnvio,
     costoEnvio,
     costoSeguro,

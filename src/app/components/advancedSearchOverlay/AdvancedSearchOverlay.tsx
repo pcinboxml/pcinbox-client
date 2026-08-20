@@ -11,6 +11,8 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import EmptyState from "@/app/components/emptyState/EmptyState";
 import { highlightMatch } from "@/app/utils/searchHighlight";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
+import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import useDebounced from "@/app/hooks/useDebounced";
 
 interface AdvancedSearchOverlayProps {
   inputValue: string;
@@ -38,24 +40,24 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
   onClose,
 }) => {
   const { onRouterLink, formatCurrency } = useService();
-  const [debouncedInput, setDebouncedInput] = useState(inputValue);
+  const debouncedInput = useDebounced(inputValue, 300);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<"relevance" | "price_asc" | "price_desc">("relevance");
   const [historyCounter, setHistoryCounter] = useState(0);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedInput(inputValue);
-      setSearchDraft(inputValue);
-    }, 300);
-    return () => clearTimeout(handler);
+    setSearchDraft(inputValue);
   }, [inputValue]);
 
-  const { data: searchResultsRaw = [], isLoading } = useEnterpriseSearch(debouncedInput);
+  const { data: searchResultsRaw = [], isLoading, isError } = useEnterpriseSearch(
+    debouncedInput,
+    { debounceMs: 0 },
+  );
   
   // Fake recommended products to show in empty state
-  const { data: recommendedProductsRaw = [], isLoading: isLoadingRec } = useEnterpriseSearch("pc");
+  const { data: recommendedProductsRaw = [], isLoading: isLoadingRec } =
+    useEnterpriseSearch("pc", { debounceMs: 0 });
 
   const searchResults = useMemo(() => {
     const seen = new Set<string>();
@@ -131,8 +133,10 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
   }, [searchResults, selectedBrands, selectedCategories, sortBy]);
 
   const recentSearches = useMemo(() => {
-    const term = debouncedInput.trim().toLowerCase();
-    return getSearchHistory().filter((item) => !term || item.toLowerCase().includes(term)).slice(0, 10);
+    const term = normalizeSearchTerm(debouncedInput).trim();
+    return getSearchHistory()
+      .filter((item) => !term || normalizeSearchTerm(item).includes(term))
+      .slice(0, 10);
   }, [debouncedInput, historyCounter]);
 
   const popularSearches = ["gabinete", "monitor", "ssd", "rtx 4060", "micro sd", "disco duro", "imou", "laptop", "teclado", "fuente de poder"];
@@ -330,6 +334,13 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
                     <span className="the-spinner block mx-auto w-8 h-8 rounded-full border-4 border-[#bb3d4b] border-t-transparent animate-spin"></span>
                     <span>Buscando...</span>
                   </div>
+                ) : isError ? (
+                  <EmptyState
+                    title="No se pudo buscar"
+                    description="Hubo un problema al consultar productos. Revisa tu conexión e intenta de nuevo."
+                    icon="search"
+                    compact
+                  />
                 ) : filteredResults.length > 0 ? (
                   <div className={styles.resultsGrid}>
                     {filteredResults.map((product: ProductI) => (

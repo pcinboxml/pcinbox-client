@@ -1,16 +1,21 @@
-# Plan: Modernizar items del historial de compras
+# Plan: Ola 10 — Reintentar Dicotech + smoke filtro
 
-## Objetivo
-Mejorar legibilidad y aspecto de cada producto en `/historial-de-compras`: tracking de paquetería, entrega, estado, precios.
+## Estado: COMPLETADA
 
-## Archivos
-- `src/app/historial-de-compras/page.tsx`
-- `src/app/historial-de-compras/historial-de-compras.module.css`
+### Pasarela
+- `POST /orders/admin/retryDicotechPostPayment` (MiddleAdminRoute)
+- Service `retryDicotechPostPayment`: reusa `processDicotechOrderAfterPayment`
+- Rate limit path añadido en security middleware
 
-## Pasos
-1. Reestructurar JSX del item (header, panel entrega, tarjeta tracking, footer).
-2. CSS: tarjetas, badges, tipografía y responsive.
-3. Reutilizar `formatShipmentMethodLabel` para nombres de paquetería.
+### Admin
+- Botón **Reintentar Dicotech** en modal de productos (orden pagada + Dicotech)
+- Limpia `hasDicotechPendingProducts` si responde OK
+- Filtro `data-testid="ventas-provider-pending-filter"`
 
-## Fuera de alcance
-- Cambios en API/backend del historial.
+### Smoke
+- `pcinbox_admin/cypress/e2e/ventas-dicotech-pending.cy.ts`
+
+## Cómo verificar
+1. Admin → Ventas → Pendientes proveedor = Dicotech sin purchaseId → chip visible
+2. Abrir productos de orden pagada Dicotech → Reintentar Dicotech
+3. `cd pcinbox_admin && npx cypress run --spec cypress/e2e/ventas-dicotech-pending.cy.ts`

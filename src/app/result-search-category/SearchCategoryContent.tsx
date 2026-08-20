@@ -32,6 +32,8 @@ import {
 } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
+import useDebounced from "@/app/hooks/useDebounced";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
 const SearchCategoryContent = () => {
@@ -80,6 +82,7 @@ const SearchCategoryContent = () => {
   >(null);
 
   const [searchText, setSearchText] = useState<string>("");
+  const debouncedSearchText = useDebounced(searchText, 300);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
   const [orderBy, setOrderBy] = useState<any>("");
@@ -214,12 +217,8 @@ const SearchCategoryContent = () => {
 
     if (processorBrand || processorTipoMemoria || processorSocketProcesador) {
       filtered = filtered.filter((item: any) => {
-        const caract =
-          typeof item.caracteristicas === "string"
-            ? JSON.parse(item.caracteristicas)
-            : item.caracteristicas;
-
-        if (!Array.isArray(caract)) return false;
+        const caract = parseProductCaracteristicas(item.caracteristicas);
+        if (!caract) return false;
 
         const matchBrand = processorBrand
           ? caract.some(
@@ -251,16 +250,21 @@ const SearchCategoryContent = () => {
       });
     }
 
-    const term = searchText.toLowerCase().trim();
+    const term = normalizeSearchTerm(debouncedSearchText).trim();
     if (term.length >= 3) {
       filtered = filtered.filter((item: any) => {
-        return (
-          item.name?.toLowerCase().includes(term) ||
-          item.description?.toLowerCase().includes(term) ||
-          item.sku?.toLowerCase().includes(term) ||
-          item.upc?.toLowerCase().includes(term) ||
-          item.nameMarca?.toLowerCase().includes(term)
+        const haystack = normalizeSearchTerm(
+          [
+            item.name,
+            item.description,
+            item.sku,
+            item.upc,
+            item.nameMarca,
+          ]
+            .filter(Boolean)
+            .join(" "),
         );
+        return haystack.includes(term);
       });
     }
 
@@ -277,7 +281,7 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
-    searchText,
+    debouncedSearchText,
     orderBy,
   ]);
 
@@ -297,7 +301,7 @@ const SearchCategoryContent = () => {
       processorBrand,
       processorTipoMemoria,
       processorSocketProcesador,
-      searchText,
+      searchText: debouncedSearchText,
       orderBy,
     };
 
@@ -325,7 +329,7 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
-    searchText,
+    debouncedSearchText,
     orderBy,
   ]);
 
@@ -488,7 +492,7 @@ const SearchCategoryContent = () => {
       processorBrand: processorBrand || undefined,
       tipoMemoria: processorTipoMemoria || undefined,
       socketProcesador: processorSocketProcesador || undefined,
-      search: searchText || undefined,
+      search: debouncedSearchText || undefined,
     });
   }, [
     page,
@@ -497,7 +501,7 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
-    searchText,
+    debouncedSearchText,
     idProduct,
     name,
     categoryId,
@@ -889,9 +893,7 @@ const SearchCategoryContent = () => {
                         {(["DDR4", "DDR5"] as const).map((tipoMemoria) => {
                           const lengthBrand = dataCopy.filter((item) => {
                             const caract =
-                              typeof item?.caracteristicas === "string"
-                                ? JSON.parse(item.caracteristicas)
-                                : item.caracteristicas;
+                              parseProductCaracteristicas(item.caracteristicas);
                             if (!Array.isArray(caract)) return false;
                             return caract.some(
                               (c) =>
@@ -946,9 +948,7 @@ const SearchCategoryContent = () => {
                         {(["INTEL", "AMD"] as const).map((brand) => {
                           const lengthBrand = dataCopy.filter((item: any) => {
                             const caract =
-                              typeof item?.caracteristicas === "string"
-                                ? JSON.parse(item.caracteristicas)
-                                : item.caracteristicas;
+                              parseProductCaracteristicas(item.caracteristicas);
                             if (!Array.isArray(caract)) return false;
                             return caract.some(
                               (c: any) =>
@@ -1003,9 +1003,7 @@ const SearchCategoryContent = () => {
                           const lengthSocketProcesador = dataCopy.filter(
                             (item) => {
                               const caract =
-                                typeof item?.caracteristicas === "string"
-                                  ? JSON.parse(item.caracteristicas)
-                                  : item.caracteristicas;
+                                parseProductCaracteristicas(item.caracteristicas);
                               if (!Array.isArray(caract)) return false;
                               return caract.some(
                                 (c: any) =>
@@ -1447,10 +1445,7 @@ const SearchCategoryContent = () => {
                                     (() => {
                                       try {
                                         const caracs =
-                                          typeof item?.caracteristicas ===
-                                            "string"
-                                            ? JSON.parse(item.caracteristicas)
-                                            : item?.caracteristicas;
+                                          parseProductCaracteristicas(item.caracteristicas);
                                         if (
                                           Array.isArray(caracs) &&
                                           caracs.length > 0

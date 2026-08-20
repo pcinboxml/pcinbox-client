@@ -23,6 +23,8 @@ import LoadingButtonContent from "../components/loadingButtonContent/LoadingButt
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
+import { openActionErrorModal } from "../utils/actionErrorModal";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -295,28 +297,7 @@ const FormaDePago = () => {
                       return;
                     }
                     if (!hasToken) {
-                      setDataModal({
-                        isOpen: true,
-                        message:
-                          "Tu sesión expiró, debes iniciar sesión nuevamente.",
-                        title: "Sesión expirada",
-
-                        onClose: () => {
-                          setDataModal((prev) => ({
-                            ...prev,
-                            isOpen: false,
-                          }));
-                        },
-
-                        onConfirm: async () => {
-                          setDataModal((prev) => ({
-                            ...prev,
-                            isOpen: false,
-                          }));
-                        },
-
-                        type: "info",
-                      });
+                      openSessionExpiredModal(setDataModal);
                       return;
                     }
                     if (!idMethodPay) {
@@ -423,6 +404,11 @@ const FormaDePago = () => {
                       continuingRef.current = false;
                       setContinuing(false);
                       cancelRouteLoader();
+                      openActionErrorModal(setDataModal, {
+                        title: "No se pudo continuar",
+                        message:
+                          "No pudimos guardar tu método de pago. Revisa tu conexión e intenta de nuevo.",
+                      });
                     }
                   }}
                 >

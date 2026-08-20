@@ -71,7 +71,10 @@ const useNavbar = () => {
         const data = await resp.data;
         setDataCart(data.data);
       }
-    } catch (error: any) { }
+      // Si falla, conservar el carrito en memoria (no fingir vacío).
+    } catch {
+      /* soft: badge/drawer se refrescará en el próximo intento */
+    }
   };
 
   const handleDetectedScroll = () => {

@@ -13,7 +13,6 @@ import {
 } from "@/app/utils/scrollUtils";
 import {
   buildPathWithSearchParams,
-  withPageParam,
 } from "@/app/utils/urlQuery";
 import {
   MdBuild,
@@ -151,6 +150,15 @@ export default function BookingHistoryPage() {
     if (Number.isFinite(pageParam) && pageParam > 1) {
       setPage(Math.floor(pageParam));
     }
+    const searchParam = params.get("search") || "";
+    const statusParam = params.get("status") || "all";
+    const startParam = params.get("startDate") || "";
+    const endParam = params.get("endDate") || "";
+    setSearch(searchParam);
+    setDebouncedSearch(searchParam);
+    setStatus(statusParam);
+    setStartDate(startParam);
+    setEndDate(endParam);
     setIsReady(true);
     const timeoutId = window.setTimeout(() => {
       isRestoringRef.current = false;
@@ -160,11 +168,21 @@ export default function BookingHistoryPage() {
 
   useEffect(() => {
     if (!isReady || isRestoringRef.current) return;
-    const params = withPageParam(window.location.search, page);
+    const params = new URLSearchParams(window.location.search);
+    if (page > 1) params.set("page", String(page));
+    else params.delete("page");
+    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+    else params.delete("search");
+    if (status !== "all") params.set("status", status);
+    else params.delete("status");
+    if (startDate) params.set("startDate", startDate);
+    else params.delete("startDate");
+    if (endDate) params.set("endDate", endDate);
+    else params.delete("endDate");
     router.replace(buildPathWithSearchParams(pathname, params), {
       scroll: false,
     });
-  }, [page, isReady, pathname, router]);
+  }, [page, debouncedSearch, status, startDate, endDate, isReady, pathname, router]);
 
   // Igual que result-search-category: al cambiar page, scroll al header del listado.
   useEffect(() => {
@@ -248,9 +266,16 @@ export default function BookingHistoryPage() {
 
         setReservations(rows);
         setPagination(nextPagination);
+        setErrorMsg("");
+      } else {
+        setReservations([]);
+        setErrorMsg(
+          "No pudimos cargar tu historial de reservas. Intenta de nuevo.",
+        );
       }
     } catch {
       if (fetchGen !== fetchGenRef.current) return;
+      setReservations([]);
       setErrorMsg("Error al obtener tu historial de reservas.");
     } finally {
       if (fetchGen === fetchGenRef.current) {
@@ -472,9 +497,21 @@ export default function BookingHistoryPage() {
         {renderFilters()}
 
         {errorMsg ? (
-          <div className={style.errorBanner}>
+          <div
+            className={style.errorBanner}
+            data-cy="reservas-historial-list-error"
+            style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}
+          >
             <MdInfoOutline size={18} />
             <span>{errorMsg}</span>
+            <button
+              type="button"
+              data-cy="reservas-historial-list-retry"
+              className={style.primaryBtn}
+              onClick={() => void fetchHistory(page)}
+            >
+              Reintentar
+            </button>
           </div>
         ) : null}
 
@@ -483,7 +520,7 @@ export default function BookingHistoryPage() {
             <MdAutorenew size={36} className="the-spinner" />
             <span>Cargando tus citas...</span>
           </div>
-        ) : reservations.length === 0 ? (
+        ) : errorMsg ? null : reservations.length === 0 ? (
           <EmptyState
             title={hasActiveFilters ? "Sin resultados" : "No tienes reservaciones"}
             description={

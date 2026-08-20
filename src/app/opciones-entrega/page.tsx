@@ -27,6 +27,7 @@ import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
+import { openActionErrorModal } from "../utils/actionErrorModal";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 import {
   clearDeliveryReconfigFocusKeys,
@@ -114,6 +115,7 @@ const OpcionesEntrega = () => {
     showUbicationStore,
     shippingAdjustNotice,
     addressesHydrated,
+    addressesError,
   } = useOpcionesEntrega();
 
   const { checkoutMode } = useStorage();
@@ -587,6 +589,23 @@ const OpcionesEntrega = () => {
           {shippingAdjustNotice ? (
             <Alert severity="info" className="w-[90%] mx-auto my-3">
               {shippingAdjustNotice}
+            </Alert>
+          ) : null}
+          {addressesError ? (
+            <Alert
+              severity="error"
+              className="w-[90%] mx-auto my-3"
+              action={
+                <button
+                  type="button"
+                  className="underline text-sm font-semibold"
+                  onClick={() => void loadingAddressUser()}
+                >
+                  Reintentar
+                </button>
+              }
+            >
+              {addressesError}
             </Alert>
           ) : null}
           {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
@@ -1470,6 +1489,11 @@ const OpcionesEntrega = () => {
                     continuingRef.current = false;
                     setContinuing(false);
                     cancelRouteLoader();
+                    openActionErrorModal(setDataModal, {
+                      title: "No se pudo continuar",
+                      message:
+                        "No pudimos guardar tus opciones de entrega. Revisa tu conexión e intenta de nuevo.",
+                    });
                   }
                 }}
               >

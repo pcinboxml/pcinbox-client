@@ -62,6 +62,7 @@ const Ordenes = () => {
     summary,
     loading: loadingCartPage,
     ready,
+    listError,
     isEmpty,
     setPage,
     refreshPage,
@@ -110,6 +111,21 @@ const Ordenes = () => {
           {!ready && loadingCartPage ? (
             <div className={styles.emptyState}>
               <p>Cargando…</p>
+            </div>
+          ) : listError ? (
+            <div
+              className={styles.emptyState}
+              style={{ display: "grid", gap: 12 }}
+              data-cy="cart-page-list-error"
+            >
+              <p>{listError}</p>
+              <button
+                type="button"
+                data-cy="cart-page-list-retry"
+                onClick={() => void refreshPage()}
+              >
+                Reintentar
+              </button>
             </div>
           ) : isEmpty ? (
             <EmptyState

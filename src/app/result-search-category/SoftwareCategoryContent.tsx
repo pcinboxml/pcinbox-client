@@ -18,6 +18,8 @@ import {
 } from "../utils/scrollUtils";
 import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
+import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import useDebounced from "@/app/hooks/useDebounced";
 
 type LicenseType = "windows" | "antivirus" | "office";
 type SoftwareFilters = { search: string; marcaId: string; order: string };
@@ -73,6 +75,7 @@ async function fetchAllSoftwareLicensesForType(
   type: LicenseType,
   label: string,
   filters: SoftwareFilters,
+  isCancelled?: () => boolean,
 ): Promise<{ type: LicenseType; products: ProductI[]; count: number; error: string }> {
   try {
     const all: ProductI[] = [];
@@ -81,6 +84,10 @@ async function fetchAllSoftwareLicensesForType(
     let totalRows = 0;
 
     while (page <= totalPages) {
+      if (isCancelled?.()) {
+        return { type, products: [], count: 0, error: "" };
+      }
+
       const query = new URLSearchParams({
         type,
         page: String(page),
@@ -93,6 +100,10 @@ async function fetchAllSoftwareLicensesForType(
       const response = await requestGetProveedor(
         `/getSoftwareLicenses?${query.toString()}`,
       );
+      if (isCancelled?.()) {
+        return { type, products: [], count: 0, error: "" };
+      }
+
       const batch = (response.data?.data ?? []) as ProductI[];
       const pagination = response.data?.pagination;
       totalRows = Number(pagination?.totalRows ?? batch.length);
@@ -119,6 +130,9 @@ async function fetchAllSoftwareLicensesForType(
       error: "",
     };
   } catch {
+    if (isCancelled?.()) {
+      return { type, products: [], count: 0, error: "" };
+    }
     return {
       type,
       products: [],
@@ -159,6 +173,7 @@ function SoftwareProductsPanel({
 
   useEffect(() => {
     let active = true;
+    const isCancelled = () => !active;
     setLoading(true);
 
     for (const block of blocks) {
@@ -172,6 +187,7 @@ function SoftwareProductsPanel({
           block.type,
           block.label,
           filters,
+          isCancelled,
         ),
       ),
     )
@@ -272,6 +288,7 @@ export default function SoftwareCategoryContent() {
   const marcaId = searchParams.get("marca") || "";
   const order = searchParams.get("order") || "";
   const [searchText, setSearchText] = useState(searchParam);
+  const debouncedSearchText = useDebounced(searchText, 350);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [brandError, setBrandError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -317,15 +334,13 @@ export default function SoftwareCategoryContent() {
   }, [searchParam]);
 
   useEffect(() => {
-    const normalized = searchText.trim();
+    const normalized = normalizeSearchTerm(debouncedSearchText).trim();
     const nextSearch = normalized.length >= 3 ? normalized : "";
-    if (nextSearch === searchParam) return;
-    const timeout = window.setTimeout(() => {
-      replaceParams({ search: nextSearch });
-    }, 350);
-    return () => window.clearTimeout(timeout);
+    const current = normalizeSearchTerm(searchParam).trim();
+    if (nextSearch === current || (nextSearch === "" && !searchParam)) return;
+    replaceParams({ search: nextSearch });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParam, searchText]);
+  }, [searchParam, debouncedSearchText]);
 
   useEffect(() => {
     let active = true;
@@ -360,7 +375,10 @@ export default function SoftwareCategoryContent() {
   };
 
   const filters = {
-    search: searchParam.trim().length >= 3 ? searchParam.trim() : "",
+    search: (() => {
+      const normalized = normalizeSearchTerm(searchParam).trim();
+      return normalized.length >= 3 ? normalized : "";
+    })(),
     marcaId,
     order,
   };

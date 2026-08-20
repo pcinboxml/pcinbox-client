@@ -60,22 +60,19 @@ const buildAuthSession = (session = {}) => {
   };
 };
 
+const applyAuthSession = (win, session) => {
+  const data = buildAuthSession(session);
+  win.localStorage.setItem("token", data.token);
+  win.localStorage.setItem("idUser", data.idUser);
+  win.localStorage.setItem("email", data.email);
+  win.localStorage.setItem("name", data.name);
+  win.localStorage.setItem("lastname", data.lastname);
+  win.localStorage.setItem("authGoogle", data.authGoogle);
+};
+
+Cypress.Commands.add("setAuthSession", (session = {}) => {
   cy.window().then((win) => {
-    const resolvedToken =
-      token ||
-      `header.${win.btoa(
-        JSON.stringify({
-          idUser,
-          email,
-          exp: Math.floor(Date.now() / 1000) + 3600,
-        }),
-      )}.signature`;
-    win.localStorage.setItem("token", resolvedToken);
-    win.localStorage.setItem("idUser", String(idUser));
-    win.localStorage.setItem("email", email);
-    win.localStorage.setItem("name", name);
-    win.localStorage.setItem("lastname", lastname);
-    win.localStorage.setItem("authGoogle", authGoogle ? "true" : "false");
+    applyAuthSession(win, session);
   });
 });
 

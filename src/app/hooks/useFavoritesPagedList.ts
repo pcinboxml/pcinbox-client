@@ -55,6 +55,7 @@ export default function useFavoritesPagedList(
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [listError, setListError] = useState("");
 
   const requestGetRef = useRef(requestGet);
   requestGetRef.current = requestGet;
@@ -76,6 +77,7 @@ export default function useFavoritesPagedList(
 
     const requestId = ++requestIdRef.current;
     if (!opts?.silent) setLoading(true);
+    setListError("");
 
     try {
       const endpoint = buildFavoritesQuery({
@@ -93,16 +95,17 @@ export default function useFavoritesPagedList(
         setItems(list);
         setTotalItems(Number(payload.totalItems) || 0);
         setTotalPages(Number(payload.totalPages) || 0);
+        setListError("");
       } else {
-        setItems([]);
-        setTotalItems(0);
-        setTotalPages(0);
+        setListError(
+          "No pudimos cargar tus favoritos. Intenta de nuevo.",
+        );
       }
     } catch {
       if (requestId !== requestIdRef.current) return;
-      setItems([]);
-      setTotalItems(0);
-      setTotalPages(0);
+      setListError(
+        "No pudimos cargar tus favoritos. Revisa tu conexión e intenta de nuevo.",
+      );
     } finally {
       if (requestId === requestIdRef.current) {
         setLoading(false);
@@ -136,6 +139,7 @@ export default function useFavoritesPagedList(
     totalItems,
     loading,
     ready,
+    listError,
     refreshPage,
     removeItemLocally,
   };

@@ -6,9 +6,14 @@ import usePasarelaDePagos from "../services/pasarela-de-pagos/usePasarelaDePagos
 const usePayEnd = () => {
   const { requestPostPagos, requestGetPagos } = usePasarelaDePagos();
   const [dataOrderCash, setDataOrderCash] = useState<any | null>(null);
+  const [loadingOrderCash, setLoadingOrderCash] = useState(false);
+  const [orderCashError, setOrderCashError] = useState("");
   const [loadingDownloadBar, setLoadingDownloadBar] = useState<boolean>(false);
+  const [actionFeedback, setActionFeedback] = useState("");
 
   const handleGetOrderCash = async (idTransaction: any, idOrder: any) => {
+    setLoadingOrderCash(true);
+    setOrderCashError("");
     try {
       const resp = await requestPostPagos(
         {
@@ -21,11 +26,20 @@ const usePayEnd = () => {
 
       if (resp.status == 200) {
         const data = await resp.data;
-
         setDataOrderCash(data.data.data);
+      } else {
+        setDataOrderCash(null);
+        setOrderCashError(
+          "No encontramos la información de este pago. Intenta de nuevo.",
+        );
       }
-    } catch (error) {
+    } catch {
       setDataOrderCash(null);
+      setOrderCashError(
+        "No pudimos cargar el comprobante. Revisa tu conexión e intenta de nuevo.",
+      );
+    } finally {
+      setLoadingOrderCash(false);
     }
   };
 
@@ -65,6 +79,7 @@ const usePayEnd = () => {
       link.click();
     } catch (error) {
       console.error("Error al descargar el código de barras:", error);
+      setActionFeedback("No se pudo descargar el código de barras. Intenta de nuevo.");
     } finally {
       if (link?.parentNode) {
         link.parentNode.removeChild(link);
@@ -80,10 +95,10 @@ const usePayEnd = () => {
     navigator.clipboard
       .writeText(idOrder)
       .then(() => {
-        console.log("Texto copiado al portapapeles:", idOrder);
+        setActionFeedback("Referencia copiada.");
       })
-      .catch((err) => {
-        console.error("Error al copiar:", err);
+      .catch(() => {
+        setActionFeedback("No se pudo copiar la referencia. Intenta de nuevo.");
       });
   };
 
@@ -93,7 +108,10 @@ const usePayEnd = () => {
     handleDownloadBar,
     handleCopy,
     dataOrderCash,
+    loadingOrderCash,
+    orderCashError,
     loadingDownloadBar,
+    actionFeedback,
   };
 };
 

@@ -32,6 +32,7 @@ import { validateTechSmartCartBranches } from "../utils/checkoutProviders";
 import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils";
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
+import { openActionErrorModal } from "../utils/actionErrorModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ConfirmaProductCards from "./ConfirmaProductCards";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
@@ -165,6 +166,11 @@ const ConfirmaProducts = () => {
         continuingRef.current = false;
         setContinuing(false);
         cancelRouteLoader();
+        openActionErrorModal(setDataModal, {
+          title: "No se pudo continuar",
+          message:
+            "No pudimos avanzar al siguiente paso. Revisa tu conexión e intenta de nuevo.",
+        });
       }
     };
 

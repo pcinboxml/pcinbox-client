@@ -28,6 +28,7 @@ import BranchSelector from "../components/branchSelector/BranchSelector";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
 import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
 import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
+import { openActionErrorModal } from "../utils/actionErrorModal";
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
 import PaginationComponent from "../components/pagination/PaginationComponent";
@@ -108,6 +109,7 @@ const Favorites = () => {
     totalItems,
     loading: loadingFavorites,
     ready: listReady,
+    listError,
     refreshPage,
     removeItemLocally,
   } = useFavoritesPagedList({
@@ -169,7 +171,7 @@ const Favorites = () => {
     if (!isReady || isRestoringRef.current) return;
     const params = new URLSearchParams(window.location.search);
 
-    if (searchText) params.set("search", searchText);
+    if (debouncedSearch) params.set("search", debouncedSearch);
     else params.delete("search");
 
     if (sortValue !== "date") params.set("sort", sortValue);
@@ -181,7 +183,7 @@ const Favorites = () => {
     router.replace(buildPathWithSearchParams(pathname, params), {
       scroll: false,
     });
-  }, [searchText, sortValue, page, isReady, pathname, router]);
+  }, [debouncedSearch, sortValue, page, isReady, pathname, router]);
 
   useEffect(() => {
     if (!isReady || isRestoringRef.current) return;
@@ -202,6 +204,17 @@ const Favorites = () => {
     return () => clearTimeout(timeoutId);
   }, [page, searchText, sortValue, isReady]);
 
+  const clearFilters = () => {
+    setSearchText("");
+    setDebouncedSearch("");
+    setSortValue("date");
+    setPage(1);
+    setSidebarOpen(false);
+  };
+
+  const hasActiveFilters =
+    Boolean(searchText.trim()) || sortValue !== "date";
+
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement> | string) => {
     const val = typeof event === "string" ? event : event.target.value;
     setSortValue(val);
@@ -219,9 +232,23 @@ const Favorites = () => {
           const resp = await requestGetProveedor(`/getProduct/${product.idProduct}`);
           if (resp.status === 200 && resp.data?.data?.data) {
             product = { ...product, product_stock: resp.data.data.data.product_stock };
+          } else {
+            openActionErrorModal(setDataModal, {
+              title: "No se pudo cargar el stock",
+              message:
+                "No pudimos consultar la disponibilidad del producto. Intenta de nuevo.",
+            });
+            setLocalFetchingStockId(null);
+            return;
           }
-        } catch (err) {
-          console.error("Failed to fetch product stock", err);
+        } catch {
+          openActionErrorModal(setDataModal, {
+            title: "No se pudo cargar el stock",
+            message:
+              "Ocurrió un problema al consultar el inventario. Revisa tu conexión e intenta de nuevo.",
+          });
+          setLocalFetchingStockId(null);
+          return;
         }
         setLocalFetchingStockId(null);
       }
@@ -706,6 +733,24 @@ const Favorites = () => {
                   >
                     Mostrar resultados
                   </button>
+                  <button
+                    type="button"
+                    disabled={!hasActiveFilters}
+                    style={{
+                      width: "100%",
+                      padding: "12px",
+                      background: "transparent",
+                      color: hasActiveFilters ? "#BB3D4B" : "#999",
+                      border: "1px solid #ddd",
+                      borderRadius: "8px",
+                      marginTop: "12px",
+                      fontWeight: "bold",
+                      cursor: hasActiveFilters ? "pointer" : "not-allowed",
+                    }}
+                    onClick={clearFilters}
+                  >
+                    Limpiar filtros
+                  </button>
                 </div>
               </div>
             </aside>
@@ -724,6 +769,19 @@ const Favorites = () => {
               />
 
               <div className={styles.searchActions}>
+                <button
+                  type="button"
+                  className={styles.resetFiltersBtn}
+                  disabled={!hasActiveFilters}
+                  onClick={clearFilters}
+                  style={{
+                    opacity: hasActiveFilters ? 1 : 0.45,
+                    cursor: hasActiveFilters ? "pointer" : "not-allowed",
+                    marginRight: 8,
+                  }}
+                >
+                  Limpiar
+                </button>
                 <div className={styles.viewModeToggle}>
                   <button
                     type="button"
@@ -771,6 +829,25 @@ const Favorites = () => {
             {loadingFavorites ? (
               <div style={{ display: "flex", justifyContent: "center", padding: "3rem" }}>
                 <MdAutorenew size={40} className="the-spinner" />
+              </div>
+            ) : listError ? (
+              <div
+                style={{ display: "grid", gap: 12, justifyContent: "center", padding: "2rem" }}
+                data-cy="favorites-list-error"
+              >
+                <EmptyState
+                  title="No se pudieron cargar favoritos"
+                  description={listError}
+                  icon="favorites"
+                />
+                <button
+                  type="button"
+                  className="bg-[#BB3D4B] text-white px-4 py-2 rounded mx-auto"
+                  data-cy="favorites-list-retry"
+                  onClick={() => void refreshPage()}
+                >
+                  Reintentar
+                </button>
               </div>
             ) : totalItems > 0 ? (
               <>

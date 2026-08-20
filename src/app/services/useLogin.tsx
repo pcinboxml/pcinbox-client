@@ -122,6 +122,12 @@ const useLogin = (options: UseLoginOptions = {}) => {
         }
 
         window.location.href = returnUrl || getPostLoginRedirectPath();
+      } else {
+        setShowAlert(true);
+        setMessageError(
+          res?.data?.message ||
+            "No pudimos iniciar sesión. Verifica tu correo y contraseña.",
+        );
       }
     } catch (error: any) {
       console.log(error);

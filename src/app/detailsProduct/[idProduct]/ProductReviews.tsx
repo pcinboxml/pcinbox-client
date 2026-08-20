@@ -59,6 +59,10 @@ export default function ProductReviews({
   // local state for input before submitting
   const [searchInput, setSearchInput] = useState(search);
 
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
   const updateUrl = useCallback((updates: Record<string, string>) => {
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(updates).forEach(([key, value]) => {
@@ -247,7 +251,21 @@ export default function ProductReviews({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="pr-search-input"
+            aria-label="Buscar opiniones"
           />
+          {(searchInput || search) ? (
+            <button
+              type="button"
+              className="pr-search-clear"
+              aria-label="Limpiar búsqueda de opiniones"
+              onClick={() => {
+                setSearchInput("");
+                updateUrl({ reviewSearch: "", reviewPage: "1" });
+              }}
+            >
+              ×
+            </button>
+          ) : null}
         </form>
 
         <div className="pr-sort-control">

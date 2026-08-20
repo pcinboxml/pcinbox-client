@@ -10,7 +10,12 @@ import AccountLoading from "../components/authGuard/AccountLoading";
 
 const MisCompras = () => {
   const { isAuthenticated } = useAuthGuard();
-  const { handleMisCompras, dataHistoryCompras } = useMisCompras();
+  const {
+    handleMisCompras,
+    dataHistoryCompras,
+    listError,
+    loadingHistory,
+  } = useMisCompras();
 
   useEffect(() => {
     if (isAuthenticated === true) {
@@ -55,20 +60,29 @@ const MisCompras = () => {
           )
         </p>
 
-        {/* Seguimiento de pedido */}
-        <div className="bg-white mb-10">
-          <OrderTimeLine steps={trackingSteps} product={dataHistoryCompras} />
-        </div>
-
-        {/* Compras pasadas */}
-        {/* <div className="my-5">
-          <h3 className="text-lg font-semibold text-gray-800 mb-2">
-            Compras anteriores
-          </h3>
-          {pastPurchases.map((purchase, i) => (
-            <PurchaseCard key={i} {...purchase} />
-          ))}
-        </div> */}
+        {listError ? (
+          <div
+            className="mb-6 p-4 rounded border border-red-200 bg-red-50 text-red-800"
+            data-cy="mis-compras-list-error"
+            style={{ display: "grid", gap: 12 }}
+          >
+            <p>{listError}</p>
+            <button
+              type="button"
+              data-cy="mis-compras-list-retry"
+              className="justify-self-start px-4 py-2 rounded bg-[#bb3d4b] text-white"
+              onClick={() => void handleMisCompras()}
+            >
+              Reintentar
+            </button>
+          </div>
+        ) : loadingHistory ? (
+          <p className="text-gray-500 mb-6">Cargando tus compras...</p>
+        ) : (
+          <div className="bg-white mb-10">
+            <OrderTimeLine steps={trackingSteps} product={dataHistoryCompras} />
+          </div>
+        )}
       </main>
     </section>
   );

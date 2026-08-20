@@ -13,6 +13,9 @@ const useMisCompras = () => {
   const [loadingCancelledCompra, setLoadingCancelledCompra] =
     useState<boolean>(false);
 
+  const [listError, setListError] = useState("");
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
   const [dataHistoryCompras, setDataHistoryCompras] = useState<
     {
       createdAt: string;
@@ -31,15 +34,27 @@ const useMisCompras = () => {
   >([]);
 
   const handleMisCompras = async () => {
+    setListError("");
+    setLoadingHistory(true);
     try {
       const resp = await requestGet("/sales/historySalesByUser");
 
       if (resp.status == 200) {
         const data = await resp.data;
-        setDataHistoryCompras(data.data.data);
+        setDataHistoryCompras(data.data.data ?? []);
+      } else {
+        setDataHistoryCompras([]);
+        setListError(
+          "No pudimos cargar tus compras. Revisa tu conexión e intenta de nuevo.",
+        );
       }
     } catch {
       setDataHistoryCompras([]);
+      setListError(
+        "No pudimos cargar tus compras. Revisa tu conexión e intenta de nuevo.",
+      );
+    } finally {
+      setLoadingHistory(false);
     }
   };
 
@@ -89,6 +104,8 @@ const useMisCompras = () => {
 
   return {
     dataHistoryCompras,
+    listError,
+    loadingHistory,
     loadingCancelledCompra,
     handleCancelledCompra,
     handleMisCompras,

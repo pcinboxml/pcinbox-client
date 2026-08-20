@@ -58,7 +58,7 @@ export const ModalCart = ({
   const [isMobile, setIsMobile] = useState(false);
   const [isAnchoredDesktop, setIsAnchoredDesktop] = useState(false);
   const [runCheckoutSync, setRunCheckoutSync] = useState(false);
-  const { dataCart, setDataCart, buyNowProduct, hasToken, setDataNotification } =
+  const { dataCart, setDataCart, buyNowProduct, hasToken, setDataNotification, setDataModal } =
     useTheContext();
   const {
     dataCartStorege,
@@ -88,6 +88,7 @@ export const ModalCart = ({
     summary,
     loading: loadingCartPage,
     ready,
+    listError,
     isEmpty,
     setPage,
     refreshPage,
@@ -379,6 +380,22 @@ export const ModalCart = ({
             <div className="cart-empty-state">
               <p className="cart-empty-title">Cargando…</p>
             </div>
+          ) : listError ? (
+            <div
+              className="cart-empty-state"
+              style={{ display: "grid", gap: 12 }}
+              data-cy="cart-list-error"
+            >
+              <p className="cart-empty-title">{listError}</p>
+              <button
+                type="button"
+                className="cart-checkout-btn"
+                data-cy="cart-list-retry"
+                onClick={() => void refreshPage()}
+              >
+                Reintentar
+              </button>
+            </div>
           ) : isEmpty ? (
             <div className="cart-empty-state">
               <ShoppingCart
@@ -545,6 +562,18 @@ export const ModalCart = ({
                     onRouterLink("/confirma-productos");
                   } catch {
                     cancelRouteLoader();
+                    setDataModal({
+                      isOpen: true,
+                      type: "error",
+                      title: "No se pudo abrir el carrito",
+                      message:
+                        "Revisa tu conexión e intenta de nuevo en un momento.",
+                      showActions: true,
+                      onClose: () =>
+                        setDataModal((prev) => ({ ...prev, isOpen: false })),
+                      onConfirm: () =>
+                        setDataModal((prev) => ({ ...prev, isOpen: false })),
+                    });
                   } finally {
                     setGoingToCheckout(false);
                   }
