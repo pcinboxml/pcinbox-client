@@ -297,14 +297,21 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
       onConfirm: () => {},
     }));
 
+    const payload = {
+      ...finalAddress,
+      codePostal: postalDigits,
+      ...(isEditAddress.edit
+        ? { idAddress: isEditAddress.idAddress }
+        : {}),
+    };
+
     try {
       const resp = await requestPost(
-        isEditAddress.edit === false
-          ? finalAddress
-          : { ...finalAddress, idAddress: isEditAddress.idAddress },
+        payload,
         isEditAddress.edit === false
           ? "/address/registerAddress"
           : "/address/updatedAddress",
+        { suppressErrorModal: true },
       );
 
       savingRef.current = false;
@@ -375,19 +382,56 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               setDataModal((prev) => ({ ...prev, isOpen: false })),
           });
         });
+      } else {
+        const apiMessage =
+          resp?.data?.message ||
+          "No se pudo guardar el domicilio. Intenta de nuevo.";
+        setDataModal((prev) => ({
+          ...prev,
+          isOpen: false,
+          preventClose: false,
+          children: undefined,
+        }));
+        queueMicrotask(() => {
+          setDataModal({
+            isOpen: true,
+            message: apiMessage,
+            title: "Error",
+            type: "error",
+            children: undefined,
+            preventClose: false,
+            showActions: true,
+            onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () =>
+              setDataModal((prev) => ({ ...prev, isOpen: false })),
+          });
+        });
       }
     } catch (error: any) {
       savingRef.current = false;
       setLoadingRegisterAddress(false);
-      setDataModal({
-        isOpen: true,
-        message: error.response?.data?.message || "Ocurrió un error",
-        title: "Error",
-        type: "error",
-        children: undefined,
+      // Cerrar el form primero; si no, la cola global encola el error y solo
+      // aparece al cerrar "Registrar/Editar domicilio".
+      setDataModal((prev) => ({
+        ...prev,
+        isOpen: false,
         preventClose: false,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        children: undefined,
+      }));
+      queueMicrotask(() => {
+        setDataModal({
+          isOpen: true,
+          message:
+            error?.response?.data?.message ||
+            "No se pudo guardar el domicilio. Intenta de nuevo.",
+          title: "Error",
+          type: "error",
+          children: undefined,
+          preventClose: false,
+          showActions: true,
+          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+        });
       });
     }
   };

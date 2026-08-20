@@ -1,21 +1,9 @@
-# Plan: Ola 10 — Reintentar Dicotech + smoke filtro
+# Plan: Fix domicilio opciones-entrega — HECHO
 
-## Estado: COMPLETADA
+## Causa
+1. Prisma `postalCode` es String; create enviaba Int (`codePostal: 37408`).
+2. Cola global de modales: con el form abierto, el error se encolaba y solo salía al cerrar "Registrar/Editar domicilio".
 
-### Pasarela
-- `POST /orders/admin/retryDicotechPostPayment` (MiddleAdminRoute)
-- Service `retryDicotechPostPayment`: reusa `processDicotechOrderAfterPayment`
-- Rate limit path añadido en security middleware
-
-### Admin
-- Botón **Reintentar Dicotech** en modal de productos (orden pagada + Dicotech)
-- Limpia `hasDicotechPendingProducts` si responde OK
-- Filtro `data-testid="ventas-provider-pending-filter"`
-
-### Smoke
-- `pcinbox_admin/cypress/e2e/ventas-dicotech-pending.cy.ts`
-
-## Cómo verificar
-1. Admin → Ventas → Pendientes proveedor = Dicotech sin purchaseId → chip visible
-2. Abrir productos de orden pagada Dicotech → Reintentar Dicotech
-3. `cd pcinbox_admin && npx cypress run --spec cypress/e2e/ventas-dicotech-pending.cy.ts`
+## Fix
+- Server: `String(codePostal).trim()` en create/update; compare duplicados con `codePostal`.
+- Client `RegisterDomicilio`: payload `codePostal` como string de 5 dígitos; `suppressErrorModal`; cerrar form y luego mostrar error/success (mismo patrón que el éxito).
