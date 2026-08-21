@@ -4,6 +4,7 @@ import {
   clearGuestBuyNowAndCheckoutProgress,
 } from "./checkoutStorage";
 import { resetSessionExpiredGuard } from "./sessionExpiredState";
+import { clearAllQuerySessions } from "./querySession";
 
 export const AUTH_STORAGE_KEYS = {
   token: "token",
@@ -89,4 +90,5 @@ export function clearAuthSession() {
   if (!isBrowser()) return;
   Object.values(AUTH_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
   clearAccountScopedCheckoutStorage();
+  clearAllQuerySessions();
 }

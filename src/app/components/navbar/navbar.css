@@ -626,6 +626,57 @@
   text-decoration-thickness: 3px;
 }
 
+/* Dropdown Reservas: mismo hover que Mi cuenta */
+.menu-reservas-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 240px;
+}
+
+.menu-reservas-links li {
+  display: block;
+  padding: 0;
+  width: auto;
+  border: none;
+}
+
+.menu-reservas-links li + li {
+  border-top: 1px solid #f3f4f6;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+.menu-reservas-links li a {
+  color: #000;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+.menu-reservas-links li a span {
+  color: inherit;
+}
+
+.menu-reservas-links li a:hover {
+  color: #bb3d4b;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #a67845;
+  text-decoration-thickness: 3px;
+}
+
+.menu-reservas-links li a:hover span {
+  color: inherit;
+}
+
 .container-mi-cuenta .btn-logout {
   cursor: pointer;
   background: #808080;

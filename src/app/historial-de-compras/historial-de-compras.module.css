@@ -96,6 +96,29 @@
   min-width: 0;
 }
 
+.dateRange .filterControl[type="date"],
+.filterControl[type="date"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+  min-height: 44px;
+  position: relative;
+  color-scheme: light;
+  /* Espacio para el icono nativo del calendario */
+  padding-right: 2.5rem;
+}
+
+.dateRange .filterControl[type="date"]::-webkit-calendar-picker-indicator,
+.filterControl[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  cursor: pointer;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.75rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 .dateSeparator {
   color: #808080;
   flex-shrink: 0;

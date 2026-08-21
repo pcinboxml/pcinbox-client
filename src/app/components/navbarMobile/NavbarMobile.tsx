@@ -659,29 +659,29 @@ const NavbarResponsive = () => {
                         zIndex: "60",
                         top: "100%",
                         left: "-20px",
-                        padding: "4px",
+                        padding: "8px",
                       }}
                     >
-                      <div className="w-[240px] flex flex-col gap-1" style={{ padding: "8px" }}>
+                      <ul className="menu-reservas-links">
+                        <li>
                           <a
                             role="button"
-                            className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm"
-                            style={{ padding: "8px", textDecoration: "none" }}
                             onClick={() => onRouterLink("/reservas/mantenimiento")}
                           >
-                            <MdBuild size={18} color="#bb3d4b" />
-                            <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
+                            <MdBuild size={18} color="#bb3d4b" aria-hidden />
+                            <span>Mantenimiento de PC/Laptops</span>
                           </a>
+                        </li>
+                        <li>
                           <a
                             role="button"
-                            className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm border-t pt-2 mt-1"
-                            style={{ padding: "8px", textDecoration: "none" }}
                             onClick={() => onRouterLink("/reservas/historial")}
                           >
-                            <MdHistory size={18} color="#bb3d4b" />
-                            <span style={{ color: "black" }}>Historial de reservas</span>
+                            <MdHistory size={18} color="#bb3d4b" aria-hidden />
+                            <span>Historial de reservas</span>
                           </a>
-                        </div>
+                        </li>
+                      </ul>
                     </div>
                   </li>
                 )}
@@ -855,7 +855,7 @@ const NavbarResponsive = () => {
                         }}
                       >
                         <MdBuild size={20} color="#bb3d4b" />
-                        <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
+                        <span>Mantenimiento de PC/Laptops</span>
                         <MdChevronRight
                           size={18}
                           color="#ccc"

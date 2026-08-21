@@ -39,6 +39,7 @@ import {
 } from "../utils/scrollUtils";
 import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
 import useAuthGuard from "../hooks/useAuthGuard";
+import { useListQuerySession } from "../hooks/useListQuerySession";
 
 const getProductImages = (favorite: FavoritesI) => {
   const fromProduct = (favorite.products as any)?.image_url;
@@ -63,6 +64,7 @@ const parseCaracteristicas = (caracteristicas: unknown) => {
 };
 
 const Favorites = () => {
+  useListQuerySession();
   const { isAuthenticated } = useAuthGuard();
   const router = useRouter();
   const pathname = usePathname();

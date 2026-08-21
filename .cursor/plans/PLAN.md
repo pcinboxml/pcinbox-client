@@ -1,17 +1,15 @@
-# Plan: Modernizar estados de envío (historial de compras)
+# Plan: Hover unificado en menú Reservas
 
 ## Objetivo
-Que los estados de envío en Mis compras dejen de ser texto plano (“En preparación”) y se vean como badges modernos (color + ícono), fáciles de escanear.
+Que las opciones del dropdown de Reservas (Mantenimiento / Historial) tengan el mismo hover que las de “Mi cuenta”.
 
 ## Archivos
-- `src/app/historial-de-compras/page.tsx` — render del status
-- `src/app/historial-de-compras/historial-de-compras.module.css` — estilos de badge
-- Posible helper compartido si el label/status ya vive en utils
+- Navbar desktop (y mobile si aplica) donde viven ambos menús
 
 ## Pasos
-1. Revisar statuses actuales y clases existentes.
-2. Badge por estado: preparando / en camino / entregado / disponible / cancelado.
-3. Mantener labels; no rediseñar la card completa.
+1. Localizar estilos/clases de hover de “Mi cuenta”.
+2. Aplicar el mismo patrón a items de Reservas.
+3. Verificar que no rompa layout.
 
 ## Fuera de alcance
-Detalle de pedido, commits, admin.
+Rediseño del menú, commits.

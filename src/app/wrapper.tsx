@@ -193,8 +193,8 @@ export default function AppWrapper({
         isOpen={dataModal.isOpen}
         title={dataModal.title}
         message={dataModal.message}
-        onConfirm={() => dataModal.onConfirm()}
-        onClose={() => dataModal.onClose()}
+        onConfirm={dataModal.onConfirm}
+        onClose={dataModal.onClose}
         type={dataModal.type}
         children={dataModal.children}
         showActions={dataModal.showActions}

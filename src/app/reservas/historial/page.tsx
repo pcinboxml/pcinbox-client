@@ -6,6 +6,7 @@ import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
 import PaginationSection from "@/app/components/pagination/PaginationSection";
+import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
 import { getAuthToken } from "@/app/utils/authStorage";
 import {
   LIST_RESULTS_HEADER_ID,
@@ -27,6 +28,7 @@ import {
 } from "react-icons/md";
 import EmptyState from "@/app/components/emptyState/EmptyState";
 import style from "./historial-reservas.module.css";
+import { useListQuerySession } from "@/app/hooks/useListQuerySession";
 
 const RESERVATIONS_PAGE_SIZE = 5;
 const LIST_ANCHOR_ID = "reservas-historial-list";
@@ -92,6 +94,7 @@ const getStatusConfig = (status: string) => {
 };
 
 export default function BookingHistoryPage() {
+  useListQuerySession();
   const router = useRouter();
   const pathname = usePathname();
   const { requestGet, requestPost, onRouterLink } = useService();
@@ -425,12 +428,11 @@ export default function BookingHistoryPage() {
           <label className={style.filterLabel} htmlFor="reservas-from">
             Desde
           </label>
-          <input
+          <DateFilterInput
             id="reservas-from"
-            type="date"
             value={startDate}
-            onChange={(e) => {
-              setStartDate(e.target.value);
+            onChange={(value) => {
+              setStartDate(value);
               setPage(1);
             }}
             className={style.filterControl}
@@ -441,12 +443,11 @@ export default function BookingHistoryPage() {
           <label className={style.filterLabel} htmlFor="reservas-to">
             Hasta
           </label>
-          <input
+          <DateFilterInput
             id="reservas-to"
-            type="date"
             value={endDate}
-            onChange={(e) => {
-              setEndDate(e.target.value);
+            onChange={(value) => {
+              setEndDate(value);
               setPage(1);
             }}
             className={style.filterControl}

@@ -1001,7 +1001,8 @@
   }
 
   .sidebar.sidebarOpen {
-    transform: translateX(0);
+    /* Evitar transform activo: bloquea el date picker nativo en móvil. */
+    transform: none;
   }
 
   .sidebarOverlay {

@@ -26,6 +26,7 @@ import {
   FieldError,
   showFieldErrors,
 } from "@/app/utils/formFieldValidation";
+import useBeforeUnloadGuard from "@/app/hooks/useBeforeUnloadGuard";
 
 const SERVICES = [
   {
@@ -168,15 +169,42 @@ function ReservationDetailContent() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const showErrorModal = (msg: string) => {
+  const closeAppModal = () => {
+    setDataModal((prev: any) => ({ ...prev, isOpen: false }));
+  };
+
+  const showErrorModal = (
+    msg: string,
+    title = "No se pudo completar la acción",
+  ) => {
     setDataModal({
-      type: "info",
+      type: "error",
       isOpen: true,
-      title: "Faltan datos o hay un problema",
+      title,
       message: msg,
       showActions: true,
-      onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
-      onConfirm: () => setDataModal((prev: any) => ({ ...prev, isOpen: false }))
+      onClose: closeAppModal,
+      onConfirm: closeAppModal,
+    });
+  };
+
+  const showSuccessModal = (
+    msg: string,
+    title: string,
+    onAfterClose?: () => void,
+  ) => {
+    const finish = () => {
+      closeAppModal();
+      onAfterClose?.();
+    };
+    setDataModal({
+      type: "success",
+      isOpen: true,
+      title,
+      message: msg,
+      showActions: true,
+      onClose: finish,
+      onConfirm: finish,
     });
   };
 
@@ -190,7 +218,13 @@ function ReservationDetailContent() {
   const [busySlots, setBusySlots] = useState<string[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+
+  useBeforeUnloadGuard(
+    isSubmitting || isCancelling,
+    "Hay una operación en curso. Si recargas o sales ahora, el proceso se puede perder.",
+  );
 
   useEffect(() => {
     const updateViewport = () => setIsDesktop(window.innerWidth >= 1024);
@@ -331,7 +365,7 @@ ${timeLabel} ${timeStr}
     window.open(whatsappUrl, "_blank");
   };
 
-  // Enviar reprogramación
+  // Abrir modal de confirmación y luego reprogramar (loading + sin cerrar por X/backdrop).
   const handleRescheduleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
@@ -354,37 +388,118 @@ ${timeLabel} ${timeStr}
     if (!selectedDate) return;
     setRescheduleErrors({});
 
-    setIsSubmitting(true);
     const yyyy = selectedDate.getFullYear();
     const mm = String(selectedDate.getMonth() + 1).padStart(2, "0");
     const dd = String(selectedDate.getDate()).padStart(2, "0");
     const dateFormattedStr = `${yyyy}-${mm}-${dd}`;
+    const dateFormatted = formatDateFull(selectedDate);
+
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: "¿Confirmar reprogramación?",
+      message: (
+        <span>
+          Tu cita con referencia <strong className="font-mono">{id}</strong>{" "}
+          quedará para el <strong>{dateFormatted}</strong> a las{" "}
+          <strong>{selectedTime}</strong>.
+        </span>
+      ),
+      showActions: true,
+      confirmLabel: "Reprogramar",
+      cancelLabel: "Volver",
+      onClose: closeAppModal,
+      onConfirm: async () => {
+        await executeReschedule(dateFormattedStr, dateFormatted, selectedTime);
+      },
+    });
+  };
+
+  const executeReschedule = async (
+    dateFormattedStr: string,
+    dateFormatted: string,
+    time: string,
+  ) => {
+    setIsSubmitting(true);
+    setDataModal((prev) => ({
+      ...prev,
+      confirmLoading: true,
+      preventClose: true,
+      cancelLabel: "",
+    }));
 
     try {
-      const response = await requestPost({
-        reference: id,
-        date: dateFormattedStr,
-        time: selectedTime,
-      }, "/reservas/reschedule");
+      const response = await requestPost(
+        {
+          reference: id,
+          date: dateFormattedStr,
+          time,
+        },
+        "/reservas/reschedule",
+        { suppressErrorModal: true },
+      );
 
-      if (response && response.status === 200) {
+      // El server responde 201 (create-style) al reprogramar.
+      if (response && (response.status === 200 || response.status === 201)) {
+        const updated = response.data?.data ?? null;
         setSuccessMsg("Cita reprogramada con éxito.");
         setIsRescheduling(false);
 
-        // Actualizar datos locales
-        setReservation((prev: any) => ({
-          ...prev,
-          date: dateFormattedStr,
-          time: selectedTime,
-          status: "pending"
-        }));
+        if (updated) {
+          setReservation(updated);
+        } else {
+          setReservation((prev: any) => ({
+            ...prev,
+            date: dateFormattedStr,
+            time,
+            status: "pending",
+          }));
+        }
 
-        const dateFormatted = formatDateFull(selectedDate);
-        sendWhatsAppNotification(id, dateFormatted, selectedTime, reservation.service, "reprogramar");
+        // Refresco autoritativo por si el payload viene parcial.
+        try {
+          const fresh = await requestGet(`/reservas/get/${id}`, false);
+          if (fresh?.status === 200 && fresh.data?.data) {
+            setReservation(fresh.data.data);
+          }
+        } catch {
+          // Mantener estado local ya aplicado.
+        }
+
+        const displayDate = updated?.date
+          ? (() => {
+              const d = new Date(updated.date);
+              d.setMinutes(d.getMinutes() + d.getTimezoneOffset());
+              return formatDateFull(d);
+            })()
+          : dateFormatted;
+        const displayTime = updated?.time || time;
+
+        showSuccessModal(
+          `Tu cita quedó para el ${displayDate} a las ${displayTime}. Al continuar puedes notificar el cambio por WhatsApp.`,
+          "Cita reprogramada",
+          () =>
+            sendWhatsAppNotification(
+              id,
+              displayDate,
+              displayTime,
+              updated?.service || reservation.service,
+              "reprogramar",
+            ),
+        );
+      } else {
+        showErrorModal(
+          response?.data?.message ||
+            "No se pudo reprogramar la cita. Intenta de nuevo.",
+          "Error al reprogramar",
+        );
       }
     } catch (err: any) {
       console.error(err);
-      showErrorModal(err?.response?.data?.message || "Error al reprogramar la cita.");
+      showErrorModal(
+        err?.response?.data?.message || "Error al reprogramar la cita.",
+        "Error al reprogramar",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -392,50 +507,86 @@ ${timeLabel} ${timeStr}
 
   // Abrir Modal de Confirmación de Cancelación
   const handleCancelBooking = () => {
+    if (isSubmitting || isCancelling) return;
     setDataModal({
       isOpen: true,
       title: "¿Cancelar reservación?",
       message: (
         <span>
-          Esta acción modificará el estado de tu cita de mantenimiento con referencia{" "}
-          <strong className="font-mono">{id}</strong> a &quot;cancelada&quot;. No se puede revertir.
+          Esta acción modificará el estado de tu cita de mantenimiento con
+          referencia <strong className="font-mono">{id}</strong> a
+          &quot;cancelada&quot;. No se puede revertir.
         </span>
       ),
       type: "warning",
-      onClose: () => {
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
-      },
-      onConfirm: () => {
-        confirmCancellation();
+      showActions: true,
+      confirmLabel: "Cancelar cita",
+      cancelLabel: "Volver",
+      onClose: closeAppModal,
+      onConfirm: async () => {
+        await confirmCancellation();
       },
     });
   };
 
-  // Confirmar cancelación
+  // Confirmar cancelación (el modal permanece abierto con loading hasta terminar).
   const confirmCancellation = async () => {
-    setDataModal((prev) => ({ ...prev, isOpen: false }));
     setErrorMsg("");
     setSuccessMsg("");
+    setIsCancelling(true);
+    setDataModal((prev) => ({
+      ...prev,
+      confirmLoading: true,
+      preventClose: true,
+      cancelLabel: "",
+    }));
+
     try {
-      const response = await requestPost({ reference: id }, "/reservas/cancel");
+      const response = await requestPost(
+        { reference: id },
+        "/reservas/cancel",
+        { suppressErrorModal: true },
+      );
       if (response && response.status === 200) {
         setSuccessMsg("Cita cancelada correctamente.");
 
-        // Enviar WhatsApp de cancelación antes de cambiar el estado
         const dbDate = new Date(reservation.date);
-        // Ajustar desfase de zona horaria si es necesario
         dbDate.setMinutes(dbDate.getMinutes() + dbDate.getTimezoneOffset());
         const dateFormatted = formatDateFull(dbDate);
-        sendWhatsAppNotification(id, dateFormatted, reservation.time, reservation.service, "cancelar");
 
         setReservation((prev: any) => ({
           ...prev,
-          status: "cancelled"
+          status: "cancelled",
         }));
+
+        showSuccessModal(
+          `La cita con referencia ${id} fue cancelada. Al continuar puedes notificar por WhatsApp.`,
+          "Cita cancelada",
+          () =>
+            sendWhatsAppNotification(
+              id,
+              dateFormatted,
+              reservation.time,
+              reservation.service,
+              "cancelar",
+            ),
+        );
+      } else {
+        showErrorModal(
+          response?.data?.message ||
+            "Ocurrió un error al intentar cancelar la cita.",
+          "Error al cancelar",
+        );
       }
     } catch (err: any) {
       console.error(err);
-      showErrorModal("Ocurrió un error al intentar cancelar la cita.");
+      showErrorModal(
+        err?.response?.data?.message ||
+          "Ocurrió un error al intentar cancelar la cita.",
+        "Error al cancelar",
+      );
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -889,16 +1040,17 @@ ${timeLabel} ${timeStr}
                 <div style={{ display: "flex", gap: "12px", marginTop: "12px" }}>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="flex-1 rounded-xl bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 flex items-center justify-center gap-1 cursor-pointer"
+                    disabled={isSubmitting || isCancelling}
+                    className="flex-1 rounded-xl bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? <MdAutorenew className="animate-spin" size={16} /> : <MdCheckCircle size={16} />}
                     <span>Confirmar Cambios</span>
                   </button>
                   <button
                     type="button"
+                    disabled={isSubmitting || isCancelling}
                     onClick={() => setIsRescheduling(false)}
-                    className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-bold py-3 cursor-pointer"
+                    className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-bold py-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     Cancelar
                   </button>
@@ -1043,6 +1195,8 @@ ${timeLabel} ${timeStr}
                   {reservation.status === "pending" && (
                     <>
                       <button
+                        type="button"
+                        disabled={isSubmitting || isCancelling}
                         onClick={() => setIsRescheduling(true)}
                         style={{
                           flex: 1,
@@ -1053,7 +1207,11 @@ ${timeLabel} ${timeStr}
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",
-                          cursor: "pointer",
+                          cursor:
+                            isSubmitting || isCancelling
+                              ? "not-allowed"
+                              : "pointer",
+                          opacity: isSubmitting || isCancelling ? 0.6 : 1,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -1066,6 +1224,8 @@ ${timeLabel} ${timeStr}
                       </button>
 
                       <button
+                        type="button"
+                        disabled={isSubmitting || isCancelling}
                         onClick={handleCancelBooking}
                         style={{
                           flex: 1,
@@ -1076,7 +1236,11 @@ ${timeLabel} ${timeStr}
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",
-                          cursor: "pointer",
+                          cursor:
+                            isSubmitting || isCancelling
+                              ? "not-allowed"
+                              : "pointer",
+                          opacity: isSubmitting || isCancelling ? 0.6 : 1,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",

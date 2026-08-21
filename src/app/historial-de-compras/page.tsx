@@ -47,12 +47,14 @@ import {
 } from "../utils/orderDetailHelpers";
 import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
+import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
 import useAuthGuard from "../hooks/useAuthGuard";
 import { useRouter } from "next/navigation";
 import {
   LIST_RESULTS_HEADER_ID,
 } from "../utils/scrollUtils";
 import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
+import { useListQuerySession } from "../hooks/useListQuerySession";
 
 function HistoryPaginationBar({
   count,
@@ -196,6 +198,7 @@ function getTrackingUrl(shippingMethod?: string | null): string {
 
 function HistoryShop() {
   const { isAuthenticated } = useAuthGuard();
+  useListQuerySession();
   const {
     dataHistoryCompras,
     initDataHistory,
@@ -597,20 +600,18 @@ function HistoryShop() {
                 <div className={`${style.filterGroup} ${style.filterGroupPeriod}`}>
                   <span className={style.filterLabel}>Período</span>
                   <div className={style.dateRange}>
-                    <input
-                      type="date"
+                    <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha desde"
                       value={dataFilter.startDate || ""}
-                      onChange={(e) => updateFilter({ startDate: e.target.value })}
+                      onChange={(value) => updateFilter({ startDate: value })}
                     />
                     <span className={style.dateSeparator} aria-hidden="true">a</span>
-                    <input
-                      type="date"
+                    <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha hasta"
                       value={dataFilter.endDate || ""}
-                      onChange={(e) => updateFilter({ endDate: e.target.value })}
+                      onChange={(value) => updateFilter({ endDate: value })}
                     />
                   </div>
                 </div>
@@ -673,22 +674,20 @@ function HistoryShop() {
             <div className={`${style.filterGroup} ${style.filterGroupPeriod}`}>
               <span className={style.filterLabel}>Período</span>
               <div className={style.dateRange}>
-                <input
-                  type="date"
+                <DateFilterInput
                   className={style.filterControl}
                   aria-label="Fecha desde"
                   value={dataFilter.startDate || ""}
-                  onChange={(e) => updateFilter({ startDate: e.target.value })}
+                  onChange={(value) => updateFilter({ startDate: value })}
                 />
                 <span className={style.dateSeparator} aria-hidden="true">
                   a
                 </span>
-                <input
-                  type="date"
+                <DateFilterInput
                   className={style.filterControl}
                   aria-label="Fecha hasta"
                   value={dataFilter.endDate || ""}
-                  onChange={(e) => updateFilter({ endDate: e.target.value })}
+                  onChange={(value) => updateFilter({ endDate: value })}
                 />
               </div>
             </div>

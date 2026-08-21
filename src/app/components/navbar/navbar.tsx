@@ -669,29 +669,29 @@ const Navbar = () => {
                         zIndex: "60",
                         display: openSubmenu === "3" ? "block" : "none",
                         left: "-20px",
-                        padding: "4px",
+                        padding: "8px",
                       }}
                     >
-                      <div className="w-[240px] flex flex-col gap-1" style={{ padding: "8px" }}>
-                        <a
-                          role="button"
-                          className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm"
-                          style={{ padding: "8px", textDecoration: "none" }}
-                          onClick={() => onRouterLink("/reservas/mantenimiento")}
-                        >
-                          <MdBuild size={18} color="#bb3d4b" />
-                          <span style={{ color: "black" }}>Mantenimiento de PC/Laptops</span>
-                        </a>
-                        <a
-                          role="button"
-                          className="hover:!text-[#bb3d4b] hover:!font-semibold flex items-center gap-2 cursor-pointer text-sm border-t pt-2 mt-1"
-                          style={{ padding: "8px", textDecoration: "none" }}
-                          onClick={() => onRouterLink("/reservas/historial")}
-                        >
-                          <MdHistory size={18} color="#bb3d4b" />
-                          <span style={{ color: "black" }}>Historial de reservas</span>
-                        </a>
-                      </div>
+                      <ul className="menu-reservas-links">
+                        <li>
+                          <a
+                            role="button"
+                            onClick={() => onRouterLink("/reservas/mantenimiento")}
+                          >
+                            <MdBuild size={18} color="#bb3d4b" aria-hidden />
+                            <span>Mantenimiento de PC/Laptops</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            role="button"
+                            onClick={() => onRouterLink("/reservas/historial")}
+                          >
+                            <MdHistory size={18} color="#bb3d4b" aria-hidden />
+                            <span>Historial de reservas</span>
+                          </a>
+                        </li>
+                      </ul>
                     </div>
                   </li>
                 )}

@@ -79,6 +79,27 @@
   height: 42px;
 }
 
+.filterControl[type="date"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+  min-height: 44px;
+  height: auto;
+  position: relative;
+  color-scheme: light;
+  padding-right: 2.5rem;
+}
+
+.filterControl[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  cursor: pointer;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.75rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 .filterControl:focus {
   outline: none;
   border-color: #bb3d4b;
