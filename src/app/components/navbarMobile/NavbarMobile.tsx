@@ -666,6 +666,7 @@ const NavbarResponsive = () => {
                         <li>
                           <a
                             role="button"
+                            className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/mantenimiento")}
                           >
                             <MdBuild size={18} color="#bb3d4b" aria-hidden />
@@ -675,6 +676,7 @@ const NavbarResponsive = () => {
                         <li>
                           <a
                             role="button"
+                            className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/historial")}
                           >
                             <MdHistory size={18} color="#bb3d4b" aria-hidden />

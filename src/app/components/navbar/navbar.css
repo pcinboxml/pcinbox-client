@@ -627,7 +627,7 @@
 }
 
 /* Dropdown Reservas: mismo hover que Mi cuenta */
-.menu-reservas-links {
+.submenu .menu-reservas-links {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -637,44 +637,55 @@
   width: 240px;
 }
 
-.menu-reservas-links li {
+.submenu .menu-reservas-links li {
   display: block;
   padding: 0;
   width: auto;
   border: none;
+  min-height: 0;
 }
 
-.menu-reservas-links li + li {
+.submenu .menu-reservas-links li + li {
   border-top: 1px solid #f3f4f6;
   margin-top: 4px;
   padding-top: 4px;
 }
 
-.menu-reservas-links li a {
-  color: #000;
+.submenu .menu-reservas-links li a.menu-reservas-link {
+  color: #000 !important;
   font-size: 15px;
-  text-decoration: none;
+  font-weight: 400;
+  text-decoration: none !important;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px;
+  border-bottom: none;
+  white-space: normal;
 }
 
-.menu-reservas-links li a span {
-  color: inherit;
+.submenu .menu-reservas-links li a.menu-reservas-link span {
+  color: #000;
+  font-weight: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
 }
 
-.menu-reservas-links li a:hover {
-  color: #bb3d4b;
+/* text-decoration en flex casi no se ve: el underline va en el span */
+.submenu .menu-reservas-links li a.menu-reservas-link:hover,
+.submenu .menu-reservas-links li a.menu-reservas-link:focus-visible {
+  color: #bb3d4b !important;
+  font-weight: 600 !important;
+}
+
+.submenu .menu-reservas-links li a.menu-reservas-link:hover span,
+.submenu .menu-reservas-links li a.menu-reservas-link:focus-visible span {
+  color: #bb3d4b !important;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: #a67845;
   text-decoration-thickness: 3px;
-}
-
-.menu-reservas-links li a:hover span {
-  color: inherit;
 }
 
 .container-mi-cuenta .btn-logout {
