@@ -1,15 +1,18 @@
-# Plan: Reducir ícono calendario en date inputs
+# Plan: Íconos en menú Mi Cuenta (desktop)
 
 ## Objetivo
-Que el ícono nativo del calendario se vea proporcional en móvil/tablet/desktop.
-
-## Causa
-CSS de `::-webkit-calendar-picker-indicator` con ancho/alto grandes (área táctil).
+Que las opciones del dropdown “Mi Cuenta” muestren íconos al lado, como en el drawer/sidebar móvil.
 
 ## Archivos
-- `historial-de-compras.module.css`
-- `historial-reservas.module.css` / DateFilterInput styles
-- Cualquier otro `calendar-picker-indicator`
+- `src/app/utils/accountNavIcons.tsx` (mapa path → ícono)
+- `src/app/components/navbar/navbar.tsx`
+- `src/app/components/navbar/navbar.css`
+- `src/app/components/navbarMobile/NavbarMobile.tsx` (vista account, misma fuente)
+
+## Pasos
+1. Definir ícono por path (perfil, lock, cart, bag, build, history).
+2. Renderizar ícono + span en desktop; hover subrayado en el texto.
+3. Reutilizar en drawer móvil “Mi Cuenta”.
 
 ## Fuera de alcance
-Cambiar el componente DateFilterInput de comportamiento (showPicker).
+SidebarMiCuenta de páginas, rediseño, commits.

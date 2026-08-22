@@ -610,15 +610,32 @@
   width: auto;
 }
 
-.container-mi-cuenta .menu-cuenta-links li a {
+.container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link {
   color: #000;
   font-size: 15px;
+  font-weight: 400;
   text-decoration: none;
   cursor: pointer;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.container-mi-cuenta .menu-cuenta-links li a:hover {
+.container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link span {
+  color: #000;
+  font-weight: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:hover,
+.container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:focus-visible {
+  color: #bb3d4b;
+  font-weight: 600;
+}
+
+.container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:hover span,
+.container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:focus-visible span {
   color: #bb3d4b;
   font-weight: 600;
   text-decoration: underline;

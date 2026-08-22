@@ -33,6 +33,7 @@ import { useSession } from "next-auth/react";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
 import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
 import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountNavLinks";
+import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 
@@ -529,9 +530,11 @@ const Navbar = () => {
                                 <li key={item.path}>
                                   <a
                                     role="button"
+                                    className="menu-cuenta-link"
                                     onClick={() => onRouterLink(item.path)}
                                   >
-                                    {item.name}
+                                    <AccountNavIcon path={item.path} />
+                                    <span>{item.name}</span>
                                   </a>
                                 </li>
                               ))}
