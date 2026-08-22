@@ -787,12 +787,8 @@ const Favorites = () => {
                   className={styles.resetFiltersBtn}
                   disabled={!hasActiveFilters}
                   onClick={clearFilters}
-                  style={{
-                    opacity: hasActiveFilters ? 1 : 0.45,
-                    cursor: hasActiveFilters ? "pointer" : "not-allowed",
-                    marginRight: 8,
-                  }}
                 >
+                  <X size={14} strokeWidth={2.5} aria-hidden />
                   Limpiar
                 </button>
                 <div className={styles.viewModeToggle}>

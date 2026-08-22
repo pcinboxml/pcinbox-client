@@ -242,6 +242,37 @@
   flex-wrap: wrap;
 }
 
+.resetFiltersBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(187, 61, 75, 0.35);
+  background: #fff5f6;
+  color: #bb3d4b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.resetFiltersBtn:hover:not(:disabled) {
+  background: #fce8ea;
+  border-color: rgba(187, 61, 75, 0.5);
+}
+
+.resetFiltersBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #f9fafb;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+}
+
 .sortWrapper {
   display: flex;
   align-items: center;
