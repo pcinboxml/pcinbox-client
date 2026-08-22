@@ -1,15 +1,15 @@
-# Plan: Hover unificado en menú Reservas
+# Plan: Reducir ícono calendario en date inputs
 
 ## Objetivo
-Que las opciones del dropdown de Reservas (Mantenimiento / Historial) tengan el mismo hover que las de “Mi cuenta”.
+Que el ícono nativo del calendario se vea proporcional en móvil/tablet/desktop.
+
+## Causa
+CSS de `::-webkit-calendar-picker-indicator` con ancho/alto grandes (área táctil).
 
 ## Archivos
-- Navbar desktop (y mobile si aplica) donde viven ambos menús
-
-## Pasos
-1. Localizar estilos/clases de hover de “Mi cuenta”.
-2. Aplicar el mismo patrón a items de Reservas.
-3. Verificar que no rompa layout.
+- `historial-de-compras.module.css`
+- `historial-reservas.module.css` / DateFilterInput styles
+- Cualquier otro `calendar-picker-indicator`
 
 ## Fuera de alcance
-Rediseño del menú, commits.
+Cambiar el componente DateFilterInput de comportamiento (showPicker).
