@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
+import useIsLoggedIn from "@/app/hooks/useIsLoggedIn";
 import {
   MdBuild,
   MdLaptop,
@@ -163,6 +164,7 @@ function ReservationDetailContent() {
   const id = params.id as string;
   const { requestGet, requestPost, onRouterLink } = useService();
   const { setDataModal, socketServer } = useTheContext();
+  const isLoggedIn = useIsLoggedIn();
 
   const [reservation, setReservation] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -604,9 +606,11 @@ ${timeLabel} ${timeStr}
   if (errorMsg && !reservation) {
     return (
       <section className="w-full flex flex-col lg:flex-row min-h-screen bg-[#fafafa] dark:bg-zinc-950">
-        <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid #e4e4e7", paddingRight: "16px" }}>
-          <SidebarMiCuenta />
-        </div>
+        {isLoggedIn ? (
+          <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid #e4e4e7", paddingRight: "16px" }}>
+            <SidebarMiCuenta />
+          </div>
+        ) : null}
         <div className="w-full lg:flex-grow flex flex-col items-center justify-center p-10">
           <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl text-center">
             <MdInfoOutline size={48} className="text-[#BB3D4B] mx-auto mb-4" />
@@ -779,18 +783,20 @@ ${timeLabel} ${timeStr}
   return (
     <section style={pageSectionStyle}>
       {/* Sidebar de Cuenta */}
-      <div
-        style={{
-          display: isDesktop ? "block" : "none",
-          width: "280px",
-          flexShrink: 0,
-          border: "1px solid #e4e4e7",
-          paddingRight: "16px",
-          boxSizing: "border-box",
-        }}
-      >
-        <SidebarMiCuenta />
-      </div>
+      {isLoggedIn ? (
+        <div
+          style={{
+            display: isDesktop ? "block" : "none",
+            width: "280px",
+            flexShrink: 0,
+            border: "1px solid #e4e4e7",
+            paddingRight: "16px",
+            boxSizing: "border-box",
+          }}
+        >
+          <SidebarMiCuenta />
+        </div>
+      ) : null}
 
       {/* Sección de Contenido */}
       <div style={contentAreaStyle}>

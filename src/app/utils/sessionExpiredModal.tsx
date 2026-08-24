@@ -37,18 +37,27 @@ export function openAuthRequiredModal(
     }));
   };
 
-  setDataModal({
-    isOpen: true,
-    type: "info",
-    title: "Inicia sesión",
-    message: "Necesitas una cuenta para continuar con esta acción.",
-    showActions: false,
-    source: "session-expired",
-    children: (
-      <SessionExpiredLoginPanel returnUrl={redirectTo} onClose={closeModal} />
-    ),
-    onClose: closeModal,
-    onConfirm: closeModal,
+  setDataModal((prev) => {
+    if (
+      prev.isOpen &&
+      (prev.title === "Inicia sesión" || prev.title === "Sesión expirada")
+    ) {
+      return prev;
+    }
+
+    return {
+      isOpen: true,
+      type: "info",
+      title: "Inicia sesión",
+      message: "Necesitas una cuenta para continuar con esta acción.",
+      showActions: false,
+      source: "session-expired",
+      children: (
+        <SessionExpiredLoginPanel returnUrl={redirectTo} onClose={closeModal} />
+      ),
+      onClose: closeModal,
+      onConfirm: closeModal,
+    };
   });
 }
 

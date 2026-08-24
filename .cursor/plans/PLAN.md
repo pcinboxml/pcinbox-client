@@ -1,18 +1,16 @@
-# Plan: Íconos en menú Mi Cuenta (desktop)
+# Plan: Auth guard en todas las páginas + sidebar reservas
 
-## Objetivo
-Que las opciones del dropdown “Mi Cuenta” muestren íconos al lado, como en el drawer/sidebar móvil.
+## Problemas
+1. Faltan páginas con modal de sesión (historial reservas, write-review, detalles-pedido).
+2. `/reservas/mantenimiento` usa `isLoggedIn` local (solo mount); al iniciar sesión en navbar no aparece el sidebar.
 
 ## Archivos
-- `src/app/utils/accountNavIcons.tsx` (mapa path → ícono)
-- `src/app/components/navbar/navbar.tsx`
-- `src/app/components/navbar/navbar.css`
-- `src/app/components/navbarMobile/NavbarMobile.tsx` (vista account, misma fuente)
+- `useAuthGuard.ts` — opción `required: false` para carrito invitado
+- `useIsLoggedIn.ts` — estado reactivo desde `hasToken`
+- `reservas/historial`, `write-review`, `detalles-pedido`, `ordenes`
+- `reservas/mantenimiento/page.tsx`, `reservas/mantenimiento/[id]/page.tsx`
 
 ## Pasos
-1. Definir ícono por path (perfil, lock, cart, bag, build, history).
-2. Renderizar ícono + span en desktop; hover subrayado en el texto.
-3. Reutilizar en drawer móvil “Mi Cuenta”.
-
-## Fuera de alcance
-SidebarMiCuenta de páginas, rediseño, commits.
+1. `useAuthGuard({ required })` y hook `useIsLoggedIn`.
+2. Aplicar guard en páginas faltantes.
+3. Sidebar reservas condicionado a `useIsLoggedIn()`.

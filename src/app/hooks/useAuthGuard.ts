@@ -1,27 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
 import { isTokenExpired } from "../utils/authToken";
-import { clearAuthSession } from "../utils/authStorage";
+import { clearAuthSession, getAuthToken } from "../utils/authStorage";
+import {
+  openAuthRequiredModal,
+  openSessionExpiredModal,
+} from "../utils/sessionExpiredModal";
+import { resetSessionExpiredGuard } from "../utils/sessionExpiredState";
+
+type UseAuthGuardOptions = {
+  /** Si false, no muestra modal; solo expone isAuthenticated (p. ej. carrito invitado). */
+  required?: boolean;
+};
 
 /**
- * Redirige a /principal si no hay sesión activa o el token expiró.
+ * Protege páginas de cuenta: valida token y muestra modal si falta sesión o expiró.
  */
-export function useAuthGuard() {
-  const router = useRouter();
-  const { hasToken, setHasToken } = useTheContext();
+export function useAuthGuard(options: UseAuthGuardOptions = {}) {
+  const { required = true } = options;
+  const pathname = usePathname();
+  const { hasToken, setDataModal, setHasToken } = useTheContext();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const authPromptShownRef = useRef(false);
 
   useEffect(() => {
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const token = getAuthToken();
 
     if (!token) {
       setIsAuthenticated(false);
       setHasToken(false);
-      router.replace("/principal");
+      if (required && !authPromptShownRef.current) {
+        authPromptShownRef.current = true;
+        resetSessionExpiredGuard();
+        openAuthRequiredModal(setDataModal, pathname);
+      }
       return;
     }
 
@@ -29,12 +44,18 @@ export function useAuthGuard() {
       clearAuthSession();
       setHasToken(false);
       setIsAuthenticated(false);
-      router.replace("/principal");
+      if (required && !authPromptShownRef.current) {
+        authPromptShownRef.current = true;
+        openSessionExpiredModal(setDataModal, pathname);
+      }
       return;
     }
 
+    authPromptShownRef.current = false;
+    resetSessionExpiredGuard();
+    setHasToken(true);
     setIsAuthenticated(true);
-  }, [hasToken, router, setHasToken]);
+  }, [hasToken, pathname, required, setDataModal, setHasToken]);
 
   return { isAuthenticated };
 }

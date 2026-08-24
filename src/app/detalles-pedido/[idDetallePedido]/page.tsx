@@ -48,6 +48,8 @@ import {
   LIST_RESULTS_HEADER_ID,
   scrollAppToListPaginationTop,
 } from "@/app/utils/scrollUtils";
+import useAuthGuard from "@/app/hooks/useAuthGuard";
+import AccountLoading from "@/app/components/authGuard/AccountLoading";
 
 function resolvePayLabel(payMethod?: string | null) {
   if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
@@ -70,6 +72,7 @@ function DeliveryKindIcon({
 }
 
 const DetallesPedido = () => {
+  const { isAuthenticated } = useAuthGuard();
   const { formatCurrency, onRouterLink } = useService();
   const {
     dataSalesByUser,
@@ -92,12 +95,12 @@ const DetallesPedido = () => {
   }, [idDetallePedido]);
 
   useEffect(() => {
-    if (!idDetallePedido) return;
+    if (isAuthenticated !== true || !idDetallePedido) return;
     handleGetSalesByUser(String(idDetallePedido), salesPage, {
       productsOnly: orderLoadedRef.current,
     });
     orderLoadedRef.current = true;
-  }, [idDetallePedido, salesPage]);
+  }, [idDetallePedido, salesPage, isAuthenticated]);
 
   useEffect(() => {
     if (!pendingScrollToProductsRef.current) return;
@@ -128,6 +131,14 @@ const DetallesPedido = () => {
   const costBreakdown = dataSalesByUser
     ? getSalesByUserCostBreakdown(dataSalesByUser)
     : null;
+
+  if (isAuthenticated === null) {
+    return <AccountLoading label="Verificando sesión..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   if (loading) {
     return (

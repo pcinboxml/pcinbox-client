@@ -246,13 +246,17 @@ function HistoryShop() {
 
   useShipmentStatusSocket(handleShipmentStatusChange);
 
-  if (isAuthenticated !== true) {
+  if (isAuthenticated === null) {
     return (
       <div className={style.loadingState}>
         <MdAutorenew size={28} className="the-spinner" />
         <span>Verificando sesión...</span>
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return null;
   }
 
   const renderOrderCard = (historyCompra: (typeof dataHistoryCompras)[0]) => {

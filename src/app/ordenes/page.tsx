@@ -35,7 +35,7 @@ import useAuthGuard from "../hooks/useAuthGuard";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 
 const Ordenes = () => {
-  const { isAuthenticated } = useAuthGuard();
+  const { isAuthenticated } = useAuthGuard({ required: false });
   const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
   const { bottomSentinelRef, stickyActionsClassName } =
     useStickyCheckoutActions();

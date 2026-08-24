@@ -110,7 +110,7 @@ const MiCuenta = () => {
     .join(" ")
     .trim();
 
-  if (isAuthenticated !== true) {
+  if (isAuthenticated === null) {
     return (
       <section className={styles.section}>
         <div className={styles.content}>
@@ -118,6 +118,10 @@ const MiCuenta = () => {
         </div>
       </section>
     );
+  }
+
+  if (!isAuthenticated) {
+    return null;
   }
 
   return (

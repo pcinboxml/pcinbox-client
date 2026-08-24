@@ -23,8 +23,12 @@ const MisCompras = () => {
     }
   }, [isAuthenticated]);
 
-  if (isAuthenticated !== true) {
+  if (isAuthenticated === null) {
     return <AccountLoading label="Verificando sesión..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
   }
 
   return (

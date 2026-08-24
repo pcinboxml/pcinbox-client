@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
+import useIsLoggedIn from "@/app/hooks/useIsLoggedIn";
 import {
   MdBuild,
   MdLaptop,
@@ -204,7 +205,7 @@ function MaintenanceBookingPageContent() {
   const searchParams = useSearchParams();
   const { requestPost, requestGet, onRouterLink } = useService();
   const { setDataModal } = useTheContext();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const isLoggedIn = useIsLoggedIn();
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
@@ -258,15 +259,9 @@ function MaintenanceBookingPageContent() {
   const [busySlots, setBusySlots] = useState<string[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
-  // Precargar datos si el usuario ya inició sesión (reserva mixta: invitado o logueado)
+  // Precargar datos de contacto cuando hay sesión (p. ej. tras login en navbar).
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const token = localStorage.getItem("token");
-    const loggedIn = Boolean(token && token !== "null" && token !== "undefined");
-    setIsLoggedIn(loggedIn);
-
-    if (!loggedIn) return;
+    if (!isLoggedIn || typeof window === "undefined") return;
 
     const storedName = [
       localStorage.getItem("name"),
@@ -277,10 +272,9 @@ function MaintenanceBookingPageContent() {
       .trim();
 
     if (storedName) setContactName(storedName);
-    if (localStorage.getItem("email")) {
-      setContactEmail(localStorage.getItem("email") || "");
-    }
-  }, []);
+    const email = localStorage.getItem("email");
+    if (email) setContactEmail(email);
+  }, [isLoggedIn]);
 
   // Si viene con el parámetro reschedule, redirigir a la subruta dinámica
   useEffect(() => {

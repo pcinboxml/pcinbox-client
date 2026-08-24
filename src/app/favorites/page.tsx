@@ -297,7 +297,7 @@ const Favorites = () => {
     });
   };
 
-  if (isAuthenticated !== true) {
+  if (isAuthenticated === null) {
     return (
       <section className={styles.section}>
         <div className={styles.mainContent}>
@@ -317,6 +317,10 @@ const Favorites = () => {
         </div>
       </section>
     );
+  }
+
+  if (!isAuthenticated) {
+    return null;
   }
 
   const renderDeleteHeaderBtn = (favorite: FavoritesI) => (

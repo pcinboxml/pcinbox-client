@@ -7,7 +7,8 @@ import { useTheContext } from "@/app/services/globalContext";
 import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
 import PaginationSection from "@/app/components/pagination/PaginationSection";
 import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
-import { getAuthToken } from "@/app/utils/authStorage";
+import useAuthGuard from "@/app/hooks/useAuthGuard";
+import AccountLoading from "@/app/components/authGuard/AccountLoading";
 import {
   LIST_RESULTS_HEADER_ID,
 } from "@/app/utils/scrollUtils";
@@ -95,6 +96,7 @@ const getStatusConfig = (status: string) => {
 
 export default function BookingHistoryPage() {
   useListQuerySession();
+  const { isAuthenticated } = useAuthGuard();
   const router = useRouter();
   const pathname = usePathname();
   const { requestGet, requestPost, onRouterLink } = useService();
@@ -138,12 +140,6 @@ export default function BookingHistoryPage() {
     }, 450);
     return () => clearTimeout(handler);
   }, [search]);
-
-  useEffect(() => {
-    if (!getAuthToken()) {
-      router.push("/principal");
-    }
-  }, [router]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -275,10 +271,10 @@ export default function BookingHistoryPage() {
   };
 
   useEffect(() => {
-    if (!isReady) return;
+    if (isAuthenticated !== true || !isReady) return;
     void fetchHistory(page);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, status, debouncedSearch, startDate, endDate, isReady]);
+  }, [page, status, debouncedSearch, startDate, endDate, isReady, isAuthenticated]);
 
   const handleChangePage = (
     _event: React.ChangeEvent<unknown>,
@@ -467,6 +463,14 @@ export default function BookingHistoryPage() {
       </div>
     </div>
   );
+
+  if (isAuthenticated === null) {
+    return <AccountLoading label="Verificando sesión..." />;
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <section className={style.section}>
