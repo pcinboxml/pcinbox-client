@@ -1,21 +1,28 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import { getAuthToken } from "../utils/authStorage";
 import { isTokenExpired } from "../utils/authToken";
 
-/** Sesión activa reactiva (contexto + fallback localStorage mientras hasToken es null). */
+/**
+ * Sesión activa reactiva. En SSR/hidratación no lee localStorage para evitar mismatch.
+ */
 export function useIsLoggedIn(): boolean {
   const { hasToken } = useTheContext();
+  const [mounted, setMounted] = useState(false);
 
-  return useMemo(() => {
-    if (hasToken === true) return true;
-    if (hasToken === false) return false;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-    const token = getAuthToken();
-    return Boolean(token && !isTokenExpired(token));
-  }, [hasToken]);
+  if (hasToken === true) return true;
+  if (hasToken === false) return false;
+
+  if (!mounted) return false;
+
+  const token = getAuthToken();
+  return Boolean(token && !isTokenExpired(token));
 }
 
 export default useIsLoggedIn;
