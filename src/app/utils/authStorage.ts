@@ -1,4 +1,5 @@
 /** Claves de sesión de autenticación (única fuente de verdad). */
+import { isTokenExpired } from "./authToken";
 import {
   clearAccountScopedCheckoutStorage,
   clearGuestBuyNowAndCheckoutProgress,
@@ -57,6 +58,12 @@ export function isAuthGoogle(): boolean {
 
 export function hasAuthToken(): boolean {
   return Boolean(getAuthToken());
+}
+
+/** Token presente y no expirado. */
+export function hasValidAuthSession(): boolean {
+  const token = getAuthToken();
+  return Boolean(token && !isTokenExpired(token));
 }
 
 export function setAuthSession(session: AuthSession) {

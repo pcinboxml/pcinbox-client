@@ -5,7 +5,7 @@ import { clearAuthSession, getAuthToken } from "./authStorage";
 import { invalidateCheckoutDraftCache } from "./checkoutDraftCache";
 import type { ModalData } from "../services/globalContext";
 import { isJwtExpired } from "./jwt.utils";
-import { openSessionExpiredModal } from "./sessionExpiredModal";
+import { openSessionExpiredModal, closeAuthModal } from "./sessionExpiredModal";
 import {
   isSessionExpiredHandled,
   markSessionExpiredHandled,
@@ -45,6 +45,7 @@ export function handleSessionExpired({
   if (token && !isJwtExpired(token)) {
     resetSessionExpiredGuard();
     setHasToken?.(true);
+    closeAuthModal(setDataModal);
     return;
   }
 

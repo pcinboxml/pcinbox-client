@@ -3,7 +3,8 @@
 import { Alert, Button } from "@mui/material";
 import { usePathname } from "next/navigation";
 import { useTheContext } from "@/app/services/globalContext";
-import { openAuthRequiredModal } from "@/app/utils/sessionExpiredModal";
+import { openAuthRequiredModal, closeAuthModal } from "@/app/utils/sessionExpiredModal";
+import { hasValidAuthSession } from "@/app/utils/authStorage";
 
 type AccountAuthRequiredProps = {
   title?: string;
@@ -30,7 +31,13 @@ const AccountAuthRequired = ({
           <Button
             color="inherit"
             size="small"
-            onClick={() => openAuthRequiredModal(setDataModal, pathname)}
+            onClick={() => {
+              if (hasValidAuthSession()) {
+                closeAuthModal(setDataModal);
+                return;
+              }
+              openAuthRequiredModal(setDataModal, pathname);
+            }}
           >
             Iniciar sesión
           </Button>

@@ -3,6 +3,8 @@
 import { Dispatch, SetStateAction } from "react";
 import SessionExpiredLoginPanel from "../components/modal/SessionExpiredLoginPanel";
 import type { ModalData } from "../services/globalContext";
+import { hasValidAuthSession } from "./authStorage";
+import { removeQueuedBySource } from "./modalQueue";
 
 export function getCurrentReturnPath(): string {
   if (typeof window === "undefined") return "/principal";
@@ -23,10 +25,31 @@ export function buildAbsoluteReturnUrl(path?: string): string {
   return `${window.location.origin}${target.startsWith("/") ? target : `/${target}`}`;
 }
 
+/** Cierra modal de auth y limpia la cola para que no reaparezca tras login. */
+export function closeAuthModal(
+  setDataModal: Dispatch<SetStateAction<ModalData>>,
+) {
+  removeQueuedBySource("session-expired");
+  setDataModal((prev) => {
+    if (!prev.isOpen) return prev;
+    const isAuthModal =
+      prev.source === "session-expired" ||
+      prev.title === "Inicia sesión" ||
+      prev.title === "Sesión expirada";
+    if (!isAuthModal) return prev;
+    return { ...prev, isOpen: false, children: undefined };
+  });
+}
+
 export function openAuthRequiredModal(
   setDataModal: Dispatch<SetStateAction<ModalData>>,
   returnUrl?: string,
 ) {
+  if (hasValidAuthSession()) {
+    closeAuthModal(setDataModal);
+    return;
+  }
+
   const redirectTo = returnUrl || getCurrentReturnPath();
 
   const closeModal = () => {
@@ -65,6 +88,11 @@ export function openSessionExpiredModal(
   setDataModal: Dispatch<SetStateAction<ModalData>>,
   returnUrl?: string,
 ) {
+  if (hasValidAuthSession()) {
+    closeAuthModal(setDataModal);
+    return;
+  }
+
   const redirectTo = returnUrl || getCurrentReturnPath();
 
   const closeModal = () => {

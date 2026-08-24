@@ -6,6 +6,7 @@ import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import { signIn } from "next-auth/react";
 import { setAuthSession } from "@/app/utils/authStorage";
+import { closeAuthModal } from "@/app/utils/sessionExpiredModal";
 import { setCachedProfilePhotoUrl } from "@/app/utils/profilePhoto";
 import {
   getGoogleSignInCallbackUrl,
@@ -105,6 +106,7 @@ const useLogin = (options: UseLoginOptions = {}) => {
         });
         setTotalFavorites(data?.data?.totalFavorites);
         setHasToken(true);
+        closeAuthModal(setDataModal);
         setDataModal((prev) => ({
           ...prev,
           isOpen: false,
