@@ -72,7 +72,7 @@ const BranchSelector = ({
       else if (branchName.toUpperCase() === "CDMX") name = "PC-CDMX";
       else name = `PC-${branchName}`;
     }
-    return `${name} (${sucursal.stock})`;
+    return `${name}`;
   };
 
   const filteredBranches = useMemo(() => {
