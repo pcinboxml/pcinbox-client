@@ -7,7 +7,6 @@ import { isTokenExpired } from "../utils/authToken";
 import {
   clearAuthSession,
   getAuthToken,
-  hasValidAuthSession,
 } from "../utils/authStorage";
 import {
   closeAuthModal,
@@ -21,17 +20,10 @@ type UseAuthGuardOptions = {
   required?: boolean;
 };
 
-function readInitialAuthState(): boolean | null {
-  if (typeof window === "undefined") return null;
-  // Token válido en localStorage → autenticado de inmediato.
-  if (hasValidAuthSession()) return true;
-  // Sin token claro: esperar a que el contexto (navbar) termine de resolver.
-  return null;
-}
-
 /**
  * Protege páginas de cuenta: valida token y muestra modal si falta sesión o expiró.
- * isAuthenticated === null mientras se resuelve la sesión (hasToken aún null).
+ * isAuthenticated === null mientras se resuelve la sesión (post-mount / hasToken aún null).
+ * Estado inicial siempre null para evitar mismatch SSR vs localStorage en el cliente.
  */
 export function useAuthGuard(options: UseAuthGuardOptions = {}) {
   const { required = true } = options;
@@ -40,9 +32,7 @@ export function useAuthGuard(options: UseAuthGuardOptions = {}) {
   pathnameRef.current = pathname;
 
   const { hasToken, setDataModal, setHasToken } = useTheContext();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(
-    readInitialAuthState,
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const guestPromptedRef = useRef(false);
 
   useEffect(() => {
