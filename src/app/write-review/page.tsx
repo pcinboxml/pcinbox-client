@@ -9,6 +9,7 @@ import styles from "./write-review.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import {
   FieldError,
   invalidFieldClass,
@@ -56,7 +57,11 @@ const WriteReview = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return (
+      <div className={styles.page}>
+        <AccountAuthRequired />
+      </div>
+    );
   }
 
   return idProduct ? (

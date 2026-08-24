@@ -50,6 +50,7 @@ import {
 } from "@/app/utils/scrollUtils";
 import useAuthGuard from "@/app/hooks/useAuthGuard";
 import AccountLoading from "@/app/components/authGuard/AccountLoading";
+import AccountAuthRequired from "@/app/components/authGuard/AccountAuthRequired";
 
 function resolvePayLabel(payMethod?: string | null) {
   if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
@@ -137,7 +138,7 @@ const DetallesPedido = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   if (loading) {

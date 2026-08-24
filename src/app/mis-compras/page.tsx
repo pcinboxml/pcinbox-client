@@ -7,6 +7,7 @@ import { trackingSteps } from "./gridMisCompras";
 import useMisCompras from "./useMisCompras";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 
 const MisCompras = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -28,7 +29,7 @@ const MisCompras = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   return (

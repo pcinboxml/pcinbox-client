@@ -5,6 +5,7 @@ import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import useConfigUser from "./useConfigUser";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import { isAuthGoogle } from "../utils/authStorage";
 
 const ConfigUser = () => {
@@ -22,7 +23,7 @@ const ConfigUser = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   const displayName =

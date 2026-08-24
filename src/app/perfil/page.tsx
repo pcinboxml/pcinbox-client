@@ -16,6 +16,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import ProfileCropperModal from "../components/profileCropperModal/ProfileCropperModal";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import useAuthGuard from "../hooks/useAuthGuard";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import { FieldError } from "../utils/formFieldValidation";
@@ -121,7 +122,7 @@ const MiCuenta = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   return (

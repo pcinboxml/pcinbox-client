@@ -7,6 +7,7 @@ import useCambiarContrasena from "./useCambiarContrasena";
 import PasswordStrengthBar from "../components/password-strength-bar/PasswordStrengthBar";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import {
@@ -33,7 +34,7 @@ const CambiarContrasena = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   return (

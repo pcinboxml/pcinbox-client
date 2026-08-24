@@ -49,6 +49,7 @@ import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
 import useAuthGuard from "../hooks/useAuthGuard";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import { useRouter } from "next/navigation";
 import {
   LIST_RESULTS_HEADER_ID,
@@ -256,7 +257,7 @@ function HistoryShop() {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   const renderOrderCard = (historyCompra: (typeof dataHistoryCompras)[0]) => {

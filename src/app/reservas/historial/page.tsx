@@ -9,6 +9,7 @@ import PaginationSection from "@/app/components/pagination/PaginationSection";
 import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
 import useAuthGuard from "@/app/hooks/useAuthGuard";
 import AccountLoading from "@/app/components/authGuard/AccountLoading";
+import AccountAuthRequired from "@/app/components/authGuard/AccountAuthRequired";
 import {
   LIST_RESULTS_HEADER_ID,
 } from "@/app/utils/scrollUtils";
@@ -469,7 +470,7 @@ export default function BookingHistoryPage() {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   return (

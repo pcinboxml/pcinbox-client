@@ -39,6 +39,7 @@ import {
 } from "../utils/scrollUtils";
 import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
 import useAuthGuard from "../hooks/useAuthGuard";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import { useListQuerySession } from "../hooks/useListQuerySession";
 
 const getProductImages = (favorite: FavoritesI) => {
@@ -320,7 +321,13 @@ const Favorites = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return (
+      <section className={styles.section}>
+        <div className={styles.mainContent}>
+          <AccountAuthRequired />
+        </div>
+      </section>
+    );
   }
 
   const renderDeleteHeaderBtn = (favorite: FavoritesI) => (

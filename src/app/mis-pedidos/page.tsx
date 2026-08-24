@@ -9,6 +9,7 @@ import EmptyState from "../components/emptyState/EmptyState";
 import { Alert } from "@mui/material";
 import useAuthGuard from "../hooks/useAuthGuard";
 import AccountLoading from "../components/authGuard/AccountLoading";
+import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 
 const MisPedidos = () => {
   const { isAuthenticated } = useAuthGuard();
@@ -26,7 +27,7 @@ const MisPedidos = () => {
   }
 
   if (!isAuthenticated) {
-    return null;
+    return <AccountAuthRequired />;
   }
 
   return (
