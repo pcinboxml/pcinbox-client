@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
@@ -235,7 +235,11 @@ function ReservationDetailContent() {
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
-  const availableDates = useMemo(() => generateAvailableDates(), []);
+  const [availableDates, setAvailableDates] = useState<Date[]>([]);
+
+  useEffect(() => {
+    setAvailableDates(generateAvailableDates());
+  }, []);
 
   const fetchReservation = async () => {
     setIsLoading(true);
@@ -942,7 +946,12 @@ ${timeLabel} ${timeStr}
 
                 {/* Calendario */}
                 <div id="reschedule-date" tabIndex={-1} style={{ display: "flex", overflowX: "auto", gap: "8px", paddingBottom: "8px", width: "100%" }}>
-                  {availableDates.map((date, idx) => {
+                  {availableDates.length === 0 ? (
+                    <div className="text-xs text-zinc-400" style={{ padding: "12px 4px" }}>
+                      Cargando fechas disponibles…
+                    </div>
+                  ) : (
+                  availableDates.map((date, idx) => {
                     const isSame = selectedDate?.toDateString() === date.toDateString();
                     return (
                       <div
@@ -974,7 +983,8 @@ ${timeLabel} ${timeStr}
                         </span>
                       </div>
                     );
-                  })}
+                  })
+                  )}
                 </div>
                 <FieldError id="reschedule-date-error" message={rescheduleErrors.date} />
 

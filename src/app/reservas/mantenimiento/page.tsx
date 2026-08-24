@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
@@ -284,7 +284,11 @@ function MaintenanceBookingPageContent() {
     }
   }, [searchParams, router]);
 
-  const availableDates = useMemo(() => generateAvailableDates(), []);
+  const [availableDates, setAvailableDates] = useState<Date[]>([]);
+
+  useEffect(() => {
+    setAvailableDates(generateAvailableDates());
+  }, []);
 
   // Consultar disponibilidad de horarios en tiempo real
   useEffect(() => {
@@ -1006,7 +1010,15 @@ function MaintenanceBookingPageContent() {
                     width: "100%"
                   }}
                 >
-                  {availableDates.map((date, idx) => {
+                  {availableDates.length === 0 ? (
+                    <div
+                      className="text-xs text-zinc-400"
+                      style={{ padding: "12px 4px" }}
+                    >
+                      Cargando fechas disponibles…
+                    </div>
+                  ) : (
+                  availableDates.map((date, idx) => {
                     const isSame = selectedDate?.toDateString() === date.toDateString();
                     return (
                       <div
@@ -1060,7 +1072,8 @@ function MaintenanceBookingPageContent() {
                         </span>
                       </div>
                     );
-                  })}
+                  })
+                  )}
                 </div>
                 <FieldError id="booking-date-error" message={fieldErrors.date} />
               </div>
