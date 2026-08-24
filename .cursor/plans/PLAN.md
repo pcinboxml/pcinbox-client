@@ -1,19 +1,19 @@
-# Fix hydration mismatch en useAuthGuard
+# Fix: botón + faltante en BranchSelector
 
 ## Objetivo
-Eliminar el error de hidratación en `/historial-de-compras` (y demás páginas protegidas) causado porque el servidor renderiza loading y el cliente renderiza contenido al leer `localStorage` en el estado inicial.
+Restaurar visibilidad del botón `+` en el selector de cantidad por sucursal.
 
 ## Causa
-`readInitialAuthState()` devuelve `null` en SSR pero `true` en el primer render del cliente si hay token válido → HTML distinto.
+`CartQtyInput` sí renderiza `Plus`, pero el contenedor se encoge en el flex de `QuantityCartRow` y el `<td overflow:hidden>` recorta el lado derecho (el `+`).
 
 ## Archivos
-- `src/app/hooks/useAuthGuard.ts`
+- `src/app/components/UI/CartQtyInput.tsx`
+- `src/app/components/branchSelector/BranchSelector.tsx`
 
 ## Pasos
-1. Inicializar `isAuthenticated` siempre en `null` (SSR y cliente iguales).
-2. Resolver sesión solo en `useEffect` post-mount (ya existe la lógica).
-3. Eliminar `readInitialAuthState`.
+1. Evitar shrink del control (`shrink-0`).
+2. Quitar/ajustar `overflow: hidden` del td de acciones.
+3. Asegurar espacio mínimo para qty + carrito.
 
 ## Fuera de alcance
-- Cambios en navbar / Google OAuth.
-- Refactor de loading UI en cada página.
+- Cambios de lógica de stock/cantidad.

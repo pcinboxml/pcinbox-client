@@ -54,12 +54,13 @@ export const CartQtyInput = ({
   };
 
   return (
-    <div className="flex items-center border border-gray-300 rounded overflow-hidden bg-[#f8f9fa] w-fit">
+    <div className="inline-flex items-center border border-gray-300 rounded overflow-hidden bg-[#f8f9fa] shrink-0">
       <button
         type="button"
         onClick={handleMinus}
         disabled={disabled || (typeof localVal === "number" ? localVal : Number(localVal)) <= 1}
-        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        aria-label="Disminuir cantidad"
       >
         <Minus size={16} />
       </button>
@@ -95,13 +96,14 @@ export const CartQtyInput = ({
           }
         }}
         className={className}
-        style={{ ...style, outline: "none" }}
+        style={{ ...style, outline: "none", flexShrink: 0 }}
       />
       <button
         type="button"
         onClick={handlePlus}
         disabled={disabled || (typeof localVal === "number" ? localVal : Number(localVal)) >= maxStock}
-        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        aria-label="Aumentar cantidad"
       >
         <Plus size={16} />
       </button>

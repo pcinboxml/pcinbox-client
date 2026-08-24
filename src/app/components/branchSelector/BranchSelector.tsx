@@ -172,10 +172,10 @@ const BranchSelector = ({
               style={{ tableLayout: "fixed" }}
             >
               <colgroup>
-                <col style={{ width: "28%" }} />
-                <col style={{ width: "18%" }} />
-                <col style={{ width: "22%" }} />
-                <col style={{ width: "32%" }} />
+                <col style={{ width: "26%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "20%" }} />
+                <col style={{ width: "38%" }} />
               </colgroup>
               <thead>
                 <tr style={{ backgroundColor: "#f8f9fa" }}>
@@ -254,7 +254,7 @@ const BranchSelector = ({
                     >
                       {formatCurrency(Number(sucursal?.price))}
                     </td>
-                    <td style={{ padding: "10px 8px", overflow: "hidden" }}>
+                    <td style={{ padding: "10px 8px", overflow: "visible" }}>
                       <QuantityCartRow
                         sucursal={sucursal}
                         quantities={quantities}
@@ -397,6 +397,7 @@ const QuantityCartRow = ({
         gap: "8px",
         minWidth: 0,
         flexWrap: "nowrap",
+        width: fullWidth ? "100%" : "auto",
       }}
     >
       <CartQtyInput
@@ -412,6 +413,7 @@ const QuantityCartRow = ({
         className=""
         style={{
           width: "40px",
+          minWidth: "40px",
           textAlign: "center",
           opacity: outOfStock || branchDisabled ? 0.5 : 1,
           flexShrink: 0,
@@ -425,7 +427,7 @@ const QuantityCartRow = ({
             outOfStock || branchDisabled ? "#6c757d" : "#bb3d4b",
           color: "white",
           border: "none",
-          padding: "10px 16px",
+          padding: "10px 12px",
           borderRadius: "4px",
           cursor: isDisabled ? "not-allowed" : "pointer",
           fontWeight: 600,
@@ -434,7 +436,8 @@ const QuantityCartRow = ({
           alignItems: "center",
           justifyContent: "center",
           gap: "6px",
-          flex: fullWidth ? 1 : "initial",
+          flex: fullWidth ? 1 : "0 0 auto",
+          flexShrink: 0,
           minHeight: "40px",
         }}
       >
