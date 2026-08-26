@@ -93,14 +93,15 @@
 
 .mi-card .name-product {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: #bb3d4b;
   font-weight: 700;
   font-size: 14px;
   line-height: 1.35;
-  min-height: 2.7em;
+  min-height: 4.05em;
   cursor: pointer;
   word-break: break-word;
   text-align: left;

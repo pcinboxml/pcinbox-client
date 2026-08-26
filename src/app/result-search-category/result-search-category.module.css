@@ -569,10 +569,11 @@
   font-weight: bold;
   font-size: clamp(12px, 2.8vw, 14px);
   line-height: 1.4;
-  min-height: 2.8em;
+  min-height: 4.2em;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   text-decoration: none;
   cursor: pointer;
