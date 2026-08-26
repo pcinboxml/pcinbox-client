@@ -142,22 +142,25 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
   const popularSearches = ["gabinete", "monitor", "ssd", "rtx 4060", "micro sd", "disco duro", "imou", "laptop", "teclado", "fuente de poder"];
 
   const handleNavigate = (term: string, singleProduct?: ProductI) => {
-    if (term.trim()) addSearchHistory(term.trim());
+    const searchTerm = term.trim();
+    if (searchTerm) addSearchHistory(searchTerm);
     onClose();
 
     if (singleProduct) {
       onRouterLink(
         buildResultsUrl({
           idProduct: singleProduct.idProduct,
-          name: singleProduct.name,
+          name: searchTerm || singleProduct.name,
           categoryId: singleProduct.categoryId,
           single: true,
         }),
       );
     } else {
-      onRouterLink(buildResultsUrl({ name: term }));
+      onRouterLink(buildResultsUrl({ name: searchTerm }));
     }
   };
+
+  const activeSearchTerm = inputValue.trim() || debouncedInput.trim();
 
   const toggleBrand = (id: string) => {
     setSelectedBrands((prev) =>
@@ -246,7 +249,7 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
                       <div
                         key={product.idProduct}
                         className={styles.productCardRec}
-                        onClick={() => handleNavigate(product.name, product)}
+                        onClick={() => handleNavigate(activeSearchTerm, product)}
                       >
                         <ImgWithFallback
                           src={(product as any).image_url?.[0] ?? product.imageUrl?.[0] ?? "/imagen-no-encontrada.png"}
@@ -347,7 +350,7 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
                       <div
                         key={product.idProduct}
                         className={styles.productCard}
-                        onClick={() => handleNavigate(product.name, product)}
+                        onClick={() => handleNavigate(activeSearchTerm, product)}
                       >
                         <ImgWithFallback
                           src={(product as any).image_url?.[0] ?? product.imageUrl?.[0] ?? "/imagen-no-encontrada.png"}

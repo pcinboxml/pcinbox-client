@@ -1063,6 +1063,12 @@ const SearchCategoryContent = () => {
             >
               {visibleProducts.length > 0 ? (visibleProducts[0] as any).nameCategoria : ""}
             </h3>
+            {visibleProducts.length > 0 ? (
+              <p className={styles.categoryProductCount}>
+                {visibleProducts.length.toLocaleString()}{" "}
+                {visibleProducts.length === 1 ? "producto" : "productos"}
+              </p>
+            ) : null}
 
             {dataCopy && dataCopy.length > 0 && (
               <>

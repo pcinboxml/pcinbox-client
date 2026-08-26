@@ -153,15 +153,16 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
   };
 
   const navigateWithTerm = (term: string, singleProduct?: ProductI) => {
-    persistSearchTerm(term);
-    setInputValue(term);
+    const searchTerm = term.trim();
+    persistSearchTerm(searchTerm);
+    setInputValue(searchTerm);
     setIsFocusedSearch(false);
 
     if (singleProduct) {
       onRouterLink(
         buildResultsUrl({
           idProduct: singleProduct.idProduct,
-          name: singleProduct.name,
+          name: searchTerm || singleProduct.name,
           categoryId: singleProduct.categoryId,
           single: true,
         }),
@@ -171,7 +172,7 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
 
     onRouterLink(
       buildResultsUrl({
-        name: term,
+        name: searchTerm,
       }),
     );
   };
@@ -189,7 +190,7 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
       return;
     }
 
-    navigateWithTerm(value.name ?? "", value);
+    navigateWithTerm(inputValue.trim() || (value.name ?? ""), value);
   };
 
   const handleSubmit = (event: React.FormEvent) => {

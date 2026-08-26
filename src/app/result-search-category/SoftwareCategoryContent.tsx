@@ -641,6 +641,12 @@ export default function SoftwareCategoryContent() {
           <h3 id={LIST_RESULTS_HEADER_ID} className={styles.categoryTitle}>
             SOFTWARE
           </h3>
+          {totalProducts > 0 ? (
+            <p className={styles.categoryProductCount}>
+              {totalProducts.toLocaleString()}{" "}
+              {totalProducts === 1 ? "producto" : "productos"}
+            </p>
+          ) : null}
 
           {!hideFilters ? (
             <>

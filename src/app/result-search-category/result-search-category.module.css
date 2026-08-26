@@ -196,8 +196,15 @@
 .categoryTitle {
   color: #bb3d4b;
   font-weight: bold;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   word-break: break-word;
+}
+
+.categoryProductCount {
+  margin: 0 0 12px;
+  color: #6b7280;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 /* ─── Barra búsqueda ───────────────────────────────────────── */

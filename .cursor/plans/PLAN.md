@@ -1,19 +1,17 @@
-# Fix: botón + faltante en BranchSelector
+# Plan: contraseña cotización inline en confirma-productos
 
 ## Objetivo
-Restaurar visibilidad del botón `+` en el selector de cantidad por sucursal.
-
-## Causa
-`CartQtyInput` sí renderiza `Plus`, pero el contenedor se encoge en el flex de `QuantityCartRow` y el `<td overflow:hidden>` recorta el lado derecho (el `+`).
+Mostrar la contraseña especial de ensamble **al lado del badge Compra Segura** en `/confirma-productos`, sin modal.
 
 ## Archivos
-- `src/app/components/UI/CartQtyInput.tsx`
-- `src/app/components/branchSelector/BranchSelector.tsx`
+- `useConfirmaProductos.tsx` — quitar modal ensamble; leer input inline al generar PDF
+- `page.tsx` — campo junto a imagen compra segura
+- `confirma-productos.module.css` — estilos del campo inline
 
 ## Pasos
-1. Evitar shrink del control (`shrink-0`).
-2. Quitar/ajustar `overflow: hidden` del td de acciones.
-3. Asegurar espacio mínimo para qty + carrito.
+1. Exportar componente inline + `showAssemblyPasswordField`
+2. Tras modal de contacto, validar `#assembly-pwd-input` en página
+3. Error inline si contraseña incorrecta (sin modal)
 
 ## Fuera de alcance
-- Cambios de lógica de stock/cantidad.
+- Modal de contacto (nombre/teléfono) sigue igual

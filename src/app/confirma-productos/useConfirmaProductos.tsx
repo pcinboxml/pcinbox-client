@@ -30,7 +30,7 @@ import useQuotePersistence, {
 import { getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
 
-type QuoteUiPhase = "idle" | "contact" | "assembly" | "generating" | "result";
+type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
 
 type QuoteContactOverrides = {
   name: string;
@@ -39,34 +39,54 @@ type QuoteContactOverrides = {
 
 const LADA_OPTIONS = ["+52", "+1", "+34", "+54", "+57", "+56", "+51", "+58"];
 
-const AssemblyPasswordInput = ({ onConfirm }: { onConfirm: () => void }) => {
+const AssemblyPasswordInput = ({
+  onConfirm,
+  inputId = "assembly-pwd-input",
+  error,
+}: {
+  onConfirm?: () => void;
+  inputId?: string;
+  error?: string | null;
+}) => {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="relative mt-4">
-      <input
-        type={showPassword ? "text" : "password"}
-        id="assembly-pwd-input"
-        className="w-full rounded border border-gray-300 p-2 pr-11 text-black outline-none focus:border-blue-500"
-        placeholder="Contraseña..."
-        data-ignore-confirm="true"
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            onConfirm();
-          }
-        }}
-        autoFocus
-      />
-      <button
-        type="button"
-        onClick={() => setShowPassword((current) => !current)}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 hover:text-gray-700"
-        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-        aria-pressed={showPassword}
+    <div className="flex min-w-[200px] max-w-[240px] flex-col gap-1">
+      <label
+        htmlFor={inputId}
+        className="text-xs font-semibold uppercase tracking-wide text-[#666666]"
       >
-        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-      </button>
+        Contraseña ensamble
+      </label>
+      <div className="relative">
+        <input
+          type={showPassword ? "text" : "password"}
+          id={inputId}
+          className="w-full rounded border border-gray-300 p-2 pr-11 text-sm text-black outline-none focus:border-[#bb3d4b]"
+          placeholder="Contraseña..."
+          data-ignore-confirm="true"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && onConfirm) {
+              event.preventDefault();
+              onConfirm();
+            }
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => setShowPassword((current) => !current)}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 hover:text-gray-700"
+          aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+          aria-pressed={showPassword}
+        >
+          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+      {error ? (
+        <p className="m-0 text-xs leading-snug text-[#bb3d4b]" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 };
@@ -246,6 +266,9 @@ const useConfirmaProductos = () => {
   const [isGeneratingQuote, setIsGeneratingQuote] = useState(false);
   const [isAwaitingAssemblyPassword, setIsAwaitingAssemblyPassword] =
     useState(false);
+  const [assemblyPasswordError, setAssemblyPasswordError] = useState<
+    string | null
+  >(null);
   const [rowsConfirmProducts, setRowsConfirmProducts] = useState<any[]>([]);
 
   const generatingQuoteRef = useRef(false);
@@ -283,10 +306,8 @@ const useConfirmaProductos = () => {
 
   const setQuotePhase = (phase: QuoteUiPhase) => {
     quotePhaseRef.current = phase;
-    // Bloquea el botón de cotizar mientras hay modal de contacto o ensamble.
-    setIsAwaitingAssemblyPassword(
-      phase === "assembly" || phase === "contact",
-    );
+    // Bloquea el botón de cotizar mientras hay modal de contacto.
+    setIsAwaitingAssemblyPassword(phase === "contact");
   };
 
   /** Evita narrowing incorrecto de `quotePhaseRef` tras awaits. */
@@ -317,10 +338,7 @@ const useConfirmaProductos = () => {
       onConfirm?: () => void | Promise<void>;
     },
   ) => {
-    // Nunca pisar contacto o ensamble con cupo/éxito/error.
-    if (isQuotePhase("assembly") && phase !== "assembly") {
-      return;
-    }
+    // Nunca pisar contacto con cupo/éxito/error.
     if (isQuotePhase("contact") && phase !== "contact") {
       return;
     }
@@ -412,10 +430,6 @@ const useConfirmaProductos = () => {
     storeId?: number | null,
   ) => {
     if (removingProductRef.current || loadingRemoveProduct) return;
-    if (isQuotePhase("assembly")) {
-      // Evita que otro modal tape la contraseña especial.
-      return;
-    }
 
     removingProductRef.current = true;
     setRemovingProductKey(checkoutLineUiKey(idProduct, storeId));
@@ -478,7 +492,6 @@ const useConfirmaProductos = () => {
         }
       }
     } catch {
-      if (isQuotePhase("assembly")) return;
       setDataModal({
         isOpen: true,
         type: "error",
@@ -497,8 +510,7 @@ const useConfirmaProductos = () => {
   };
 
   const handleShowModalVaciarCarrito = () => {
-    if (isQuotePhase("assembly")) {
-      // Cancela el flujo de cotización; no mezclar con vaciar carrito.
+    if (isQuotePhase("contact")) {
       cancelQuoteFlow();
     }
 
@@ -604,8 +616,6 @@ const useConfirmaProductos = () => {
     flowId: number,
   ) => {
     if (!isActiveQuoteFlow(flowId)) return;
-    // Resultado solo después de salir de assembly.
-    if (isQuotePhase("assembly")) return;
 
     try {
       const saved = await saveQuote(quote);
@@ -725,32 +735,6 @@ const useConfirmaProductos = () => {
     }
   };
 
-  /** Cierra el modal actual y recién después genera el PDF (sin solapar UI). */
-  const proceedWithQuote = async (
-    products: ProductI[] | ProductI,
-    includeAssemblyService: boolean,
-    flowId: number,
-    contactOverrides: QuoteContactOverrides = { name: "", phone: "" },
-  ) => {
-    if (!isActiveQuoteFlow(flowId)) return;
-    // Evita doble disparo (Aceptar + onClose, o doble click).
-    if (isQuotePhase("generating") || generatingQuoteRef.current) {
-      return;
-    }
-
-    setQuotePhase("generating");
-    closeOwnedModal();
-    await waitForNextPaint();
-
-    if (!isActiveQuoteFlow(flowId)) return;
-    await buildPdf(
-      products,
-      includeAssemblyService,
-      flowId,
-      contactOverrides,
-    );
-  };
-
   const needsAssemblyPassword = (products: ProductI[] | ProductI) => {
     let currentEmail = "";
     try {
@@ -794,60 +778,27 @@ const useConfirmaProductos = () => {
     return assemblyPassword;
   };
 
-  const openAssemblyPasswordModal = (
-    products: ProductI[] | ProductI,
-    assemblyPassword: string,
-    flowId: number,
-    contactOverrides: QuoteContactOverrides,
-  ) => {
-    const handleConfirm = () => {
-      if (!isActiveQuoteFlow(flowId) || !isQuotePhase("assembly")) {
-        return;
-      }
+  const readInlineAssemblyPassword = () => {
+    const input = document.getElementById(
+      "assembly-pwd-input",
+    ) as HTMLInputElement | null;
+    return input?.value?.trim() || "";
+  };
 
-      const input = document.getElementById(
-        "assembly-pwd-input",
-      ) as HTMLInputElement | null;
-      const pwd = input?.value || "";
-
-      if (pwd === assemblyPassword) {
-        void proceedWithQuote(products, true, flowId, contactOverrides);
-        return;
-      }
-
-      // Contraseña incorrecta: modal intermedio, aún en fase assembly
-      // (bloquea cupo/éxito hasta que el usuario continúe).
-      openQuoteModal("assembly", {
-        type: "warning",
-        title: "Contraseña incorrecta",
-        message:
-          "La cotización se generará sin incluir el servicio de ensamble.",
-        confirmLabel: "Continuar",
-        cancelLabel: "",
-        children: undefined,
-        onConfirm: () => {
-          void proceedWithQuote(products, false, flowId, contactOverrides);
-        },
-        onClose: () => {
-          void proceedWithQuote(products, false, flowId, contactOverrides);
-        },
-      });
-    };
-
-    openQuoteModal("assembly", {
-      type: "info",
-      title: "Información",
-      message: "Ingresa la contraseña especial",
-      showActions: true,
-      confirmLabel: "Aceptar",
-      cancelLabel: "Cancelar",
-      children: <AssemblyPasswordInput onConfirm={handleConfirm} />,
-      onConfirm: handleConfirm,
-      onClose: () => {
-        // Cancelar / X / fuera = sin ensamble, pero sin solapar con otro modal.
-        void proceedWithQuote(products, false, flowId, contactOverrides);
-      },
-    });
+  const resolveAssemblyInclude = (assemblyPassword: string) => {
+    const pwd = readInlineAssemblyPassword();
+    if (pwd === assemblyPassword) {
+      setAssemblyPasswordError(null);
+      return true;
+    }
+    if (pwd) {
+      setAssemblyPasswordError(
+        "Contraseña incorrecta. La cotización se generará sin ensamble.",
+      );
+    } else {
+      setAssemblyPasswordError(null);
+    }
+    return false;
   };
 
   const continueQuoteAfterContact = async (
@@ -859,17 +810,11 @@ const useConfirmaProductos = () => {
 
     const assemblyPassword = needsAssemblyPassword(products);
     if (assemblyPassword) {
-      openAssemblyPasswordModal(
-        products,
-        assemblyPassword,
-        flowId,
-        contactOverrides,
-      );
+      const includeAssembly = resolveAssemblyInclude(assemblyPassword);
+      await buildPdf(products, includeAssembly, flowId, contactOverrides);
       return;
     }
 
-    // El modal de contacto ya se cerró; no pasar por proceedWithQuote
-    // (esa fase ya es "generating" y haría early-return).
     await buildPdf(products, false, flowId, contactOverrides);
   };
 
@@ -954,6 +899,15 @@ const useConfirmaProductos = () => {
     endChangingSucursal,
   });
 
+  const checkoutProducts = resolveCheckoutProducts(
+    activeMode,
+    buyNowProduct,
+    dataCart,
+  );
+  const showAssemblyPasswordField = Boolean(
+    needsAssemblyPassword(checkoutProducts),
+  );
+
   return {
     rowsConfirmProducts,
     setRowsConfirmProducts,
@@ -975,7 +929,11 @@ const useConfirmaProductos = () => {
     refreshCartFromServer,
     requestPost,
     formatCurrency,
+    showAssemblyPasswordField,
+    assemblyPasswordError,
   };
 };
+
+export { AssemblyPasswordInput };
 
 export default useConfirmaProductos;

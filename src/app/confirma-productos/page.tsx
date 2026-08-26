@@ -3,7 +3,9 @@
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
 import Table from "../components/table/Table";
 import TimelineComponent from "../components/timeline/TimelineComponent";
-import useConfirmaProductos from "./useConfirmaProductos";
+import useConfirmaProductos, {
+  AssemblyPasswordInput,
+} from "./useConfirmaProductos";
 import useService from "../services/useService";
 import EmptyState from "../components/emptyState/EmptyState";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
@@ -72,6 +74,8 @@ const ConfirmaProducts = () => {
     updateBuyNowStore,
     refreshCartFromServer,
     requestPost,
+    showAssemblyPasswordField,
+    assemblyPasswordError,
   } = useConfirmaProductos();
 
   useBeforeUnloadGuard(
@@ -298,12 +302,19 @@ const ConfirmaProducts = () => {
                 {/* Total de productos: {productsToShow.reduce((sum, item) => sum + (item.quantity || 1), 0)} productos */}
               </div>
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-                <ImgWithFallback
-                  src="compra_segura_gris.png"
-                  width="150"
-                  height="100"
-                  style={{ objectFit: "contain" }}
-                />
+                <div
+                  className={`flex flex-col sm:flex-row items-center gap-3 ${style.compraSeguraRow}`}
+                >
+                  <ImgWithFallback
+                    src="compra_segura_gris.png"
+                    width="150"
+                    height="100"
+                    style={{ objectFit: "contain" }}
+                  />
+                  {showAssemblyPasswordField ? (
+                    <AssemblyPasswordInput error={assemblyPasswordError} />
+                  ) : null}
+                </div>
                 <div className="flex items-center gap-2 border-t sm:border-t-0 border-[#ececec] pt-2 sm:pt-0">
                   <span className="font-bold text-[#666666] text-lg">
                     Sub total:
