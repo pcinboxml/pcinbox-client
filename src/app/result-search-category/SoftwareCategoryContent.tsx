@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import EmptyState from "../components/emptyState/EmptyState";
 import { Alert, CircularProgress } from "@mui/material";
 import { LayoutGrid, Rows } from "lucide-react";
@@ -20,6 +20,7 @@ import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import useDebounced from "@/app/hooks/useDebounced";
+import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
 import {
   formatCategoryResultsLabel,
   isDirectCategoryBrowse,
@@ -296,6 +297,8 @@ export default function SoftwareCategoryContent() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [brandError, setBrandError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  useStickySidebarMaxHeight(sidebarRef);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [sectionStatus, setSectionStatus] = useState<
@@ -502,6 +505,7 @@ export default function SoftwareCategoryContent() {
 
         {!hideFilters ? (
         <aside
+          ref={sidebarRef}
           className={`${styles.sidebar} ${
             sidebarOpen ? styles.sidebarOpen : ""
           }`}

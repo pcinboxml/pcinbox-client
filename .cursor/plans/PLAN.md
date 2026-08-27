@@ -1,16 +1,20 @@
-# Plan: scroll interno en sidebar de filtros
+# Plan: scroll filtros = espacio visible restante
 
 ## Objetivo
-Que el contenedor de filtros (Marcas, Tipo de memoria, etc.) tenga scroll propio y no obligue a scrollear toda la página.
+El sidebar de filtros debe mostrar **todo** su contenido con scroll propio, sin depender del scroll de la página.
+
+## Causa
+`max-height: calc(100dvh - 190px)` asume que el sidebar ya está pegado arriba; con banner/header encima, la caja se alarga debajo del fold y el scrollbar queda fuera de vista.
 
 ## Archivos
-- `src/app/result-search-category/result-search-category.module.css`
-- Revisar markup del `aside`/sidebar en `SearchCategoryContent.tsx` (y Marca si reutiliza estilos)
+- Hook `useStickySidebarMaxHeight` (o similar)
+- `SearchCategoryContent.tsx`, `MarcaContent.tsx`, `SoftwareCategoryContent.tsx` si aplica
+- CSS sidebar desktop
 
 ## Pasos
-1. Localizar `.sidebar` / contenedor sticky.
-2. Limitar altura (viewport / sticky) y `overflow-y: auto`.
-3. Verificar desktop; móvil drawer si aplica.
+1. Calcular `maxHeight = innerHeight - getBoundingClientRect().top - padding` en scroll/resize.
+2. Aplicar al `aside.sidebar`.
+3. Mantener `overflow-y: auto`.
 
 ## Fuera de alcance
-- Cambiar lógica de filtros.
+- Rediseño del layout/banner.

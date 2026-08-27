@@ -34,6 +34,7 @@ import { getShareProductUrl } from "../../lib/getSiteUrl";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
+import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
 import {
@@ -62,6 +63,8 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  useStickySidebarMaxHeight(sidebarRef);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -749,6 +752,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
               )}
 
               <aside
+                ref={sidebarRef}
                 className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
               >
                 <div className={styles.sidebarMobileOnlyContent}>

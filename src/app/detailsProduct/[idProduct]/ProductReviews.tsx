@@ -168,14 +168,14 @@ export default function ProductReviews({
       setDataModal({
         isOpen: true,
         title: "Atención",
-        message: "Debes iniciar sesión para poder acceder a esta página y dejar tu opinión.",
+        message:
+          "Debes iniciar sesión para poder dejar tu opinión.",
         type: "info",
         onClose: () => {
           setDataModal((prev: any) => ({ ...prev, isOpen: false }));
         },
         onConfirm: () => {
           setDataModal((prev: any) => ({ ...prev, isOpen: false }));
-          onRouterLink("/");
         },
       });
       return;
