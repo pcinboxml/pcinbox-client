@@ -20,6 +20,10 @@ import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import useDebounced from "@/app/hooks/useDebounced";
+import {
+  formatCategoryResultsLabel,
+  isDirectCategoryBrowse,
+} from "../utils/categoryBrowseMode";
 
 type LicenseType = "windows" | "antivirus" | "office";
 type SoftwareFilters = { search: string; marcaId: string; order: string };
@@ -281,6 +285,12 @@ export default function SoftwareCategoryContent() {
   const searchParam = searchParams.get("search") || "";
   const marcaId = searchParams.get("marca") || "";
   const order = searchParams.get("order") || "";
+  const categoryId = searchParams.get("categoryId") || "";
+  const nameParam = searchParams.get("name") || "";
+  const showDirectCategoryResultsLabel = isDirectCategoryBrowse({
+    categoryId,
+    name: nameParam,
+  });
   const [searchText, setSearchText] = useState(searchParam);
   const debouncedSearchText = useDebounced(searchText, 350);
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -641,10 +651,9 @@ export default function SoftwareCategoryContent() {
           <h3 id={LIST_RESULTS_HEADER_ID} className={styles.categoryTitle}>
             SOFTWARE
           </h3>
-          {totalProducts > 0 ? (
+          {showDirectCategoryResultsLabel && totalProducts > 0 ? (
             <p className={styles.categoryProductCount}>
-              {totalProducts.toLocaleString()}{" "}
-              {totalProducts === 1 ? "producto" : "productos"}
+              {formatCategoryResultsLabel(totalProducts, "Software")}
             </p>
           ) : null}
 

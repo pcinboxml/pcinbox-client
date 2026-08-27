@@ -1,17 +1,18 @@
-# Plan: contraseña cotización inline en confirma-productos
+# Plan: texto de resultados por categoría
 
 ## Objetivo
-Mostrar la contraseña especial de ensamble **al lado del badge Compra Segura** en `/confirma-productos`, sin modal.
+En `result-search-category`, mostrar **"X resultados para [Categoría]"** solo cuando el usuario entra directamente a una categoría (`?categoryId=...`). Si llegó desde búsqueda global (`?name=...`), no mostrar ese texto.
 
 ## Archivos
-- `useConfirmaProductos.tsx` — quitar modal ensamble; leer input inline al generar PDF
-- `page.tsx` — campo junto a imagen compra segura
-- `confirma-productos.module.css` — estilos del campo inline
+- `src/app/utils/categoryBrowseMode.ts` (nuevo, helper compartido)
+- `src/app/result-search-category/SearchCategoryContent.tsx`
+- `src/app/result-search-category/SoftwareCategoryContent.tsx`
 
 ## Pasos
-1. Exportar componente inline + `showAssemblyPasswordField`
-2. Tras modal de contacto, validar `#assembly-pwd-input` en página
-3. Error inline si contraseña incorrecta (sin modal)
+1. Helper `isDirectCategoryBrowse(categoryId, name)` y `formatCategoryResultsLabel(count, name)`.
+2. En `SearchCategoryContent`: reemplazar "N productos" por el nuevo texto condicional.
+3. Mismo criterio en `SoftwareCategoryContent` para categoría Software.
 
 ## Fuera de alcance
-- Modal de contacto (nombre/teléfono) sigue igual
+- Cambiar el título H3 de la categoría.
+- Marca, favoritos u otras páginas que reutilizan estilos.

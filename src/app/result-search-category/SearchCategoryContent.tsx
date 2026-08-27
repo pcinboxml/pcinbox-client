@@ -36,6 +36,10 @@ import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
+import {
+  formatCategoryResultsLabel,
+  isDirectCategoryBrowse,
+} from "../utils/categoryBrowseMode";
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -289,6 +293,22 @@ const SearchCategoryContent = () => {
     () => visibleProducts.slice(startIndex, endIndex),
     [visibleProducts, startIndex, endIndex],
   );
+
+  const showDirectCategoryResultsLabel = isDirectCategoryBrowse({
+    categoryId,
+    name,
+  });
+
+  const categoryDisplayName = useMemo(() => {
+    if (!categoryId) return "";
+    const fromCatalog = dataCategories.find(
+      (category) => Number(category.idCategorie) === Number(categoryId),
+    )?.name;
+    if (fromCatalog) return fromCatalog;
+    return visibleProducts.length > 0
+      ? String((visibleProducts[0] as ProductI & { nameCategoria?: string }).nameCategoria ?? "")
+      : "";
+  }, [categoryId, dataCategories, visibleProducts]);
 
   const isFilterChangeRef = useRef(false);
 
@@ -1063,10 +1083,14 @@ const SearchCategoryContent = () => {
             >
               {visibleProducts.length > 0 ? (visibleProducts[0] as any).nameCategoria : ""}
             </h3>
-            {visibleProducts.length > 0 ? (
+            {showDirectCategoryResultsLabel &&
+            visibleProducts.length > 0 &&
+            categoryDisplayName ? (
               <p className={styles.categoryProductCount}>
-                {visibleProducts.length.toLocaleString()}{" "}
-                {visibleProducts.length === 1 ? "producto" : "productos"}
+                {formatCategoryResultsLabel(
+                  visibleProducts.length,
+                  categoryDisplayName,
+                )}
               </p>
             ) : null}
 
