@@ -1,18 +1,14 @@
-# Plan: texto de resultados por categoría
+# Plan: $NaN en buscador global (QA)
 
-## Objetivo
-En `result-search-category`, mostrar **"X resultados para [Categoría]"** solo cuando el usuario entra directamente a una categoría (`?categoryId=...`). Si llegó desde búsqueda global (`?name=...`), no mostrar ese texto.
+## Causa
+`Prisma.Decimal` se convertía mal con `bigIntToNumber` → objeto `{s,e,d}` en Redis → `Number(price)` = NaN en el overlay.
 
-## Archivos
-- `src/app/utils/categoryBrowseMode.ts` (nuevo, helper compartido)
-- `src/app/result-search-category/SearchCategoryContent.tsx`
-- `src/app/result-search-category/SoftwareCategoryContent.tsx`
+## Fix aplicado
+- `server-proveedores/src/services/catalog-cache.service.ts`: Decimal → number; regenera índice si cache corrupto
+- `products.controller.ts`: `bigIntToNumber` maneja Decimal
+- `pcinbox-client` `formatCurrency`: nunca muestra `$NaN` (fallback 0)
 
-## Pasos
-1. Helper `isDirectCategoryBrowse(categoryId, name)` y `formatCategoryResultsLabel(count, name)`.
-2. En `SearchCategoryContent`: reemplazar "N productos" por el nuevo texto condicional.
-3. Mismo criterio en `SoftwareCategoryContent` para categoría Software.
-
-## Fuera de alcance
-- Cambiar el título H3 de la categoría.
-- Marca, favoritos u otras páginas que reutilizan estilos.
+## Deploy QA
+1. Redeploy `server-proveedores` (rama redis2)
+2. Opcional: `redis-cli -n 1 DEL ...` del key search-index (o esperar auto-regeneración)
+3. Probar buscador "gabinete"

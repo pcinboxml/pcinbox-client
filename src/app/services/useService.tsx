@@ -355,11 +355,14 @@ const useService = () => {
     }
   };
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat("es-MX", {
+  const formatCurrency = (value: number | string | null | undefined) => {
+    const amount = Number(value);
+    const safe = Number.isFinite(amount) ? amount : 0;
+    return new Intl.NumberFormat("es-MX", {
       style: "currency",
       currency: "MXN",
-    }).format(value);
+    }).format(safe);
+  };
 
   const handleGetAuth = async (setHasToken: any) => {
     try {

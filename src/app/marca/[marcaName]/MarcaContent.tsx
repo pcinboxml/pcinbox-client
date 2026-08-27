@@ -36,6 +36,12 @@ import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
+import {
+  MEMORY_TYPE_PROP,
+  collectMemoryTypesFromProducts,
+  countProductsByMemoryType,
+  productMatchesMemoryType,
+} from "../../utils/memoryTypeFilters";
 const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -73,9 +79,9 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   const [processorBrand, setProcessorBrand] = useState<"INTEL" | "AMD" | null>(
     null,
   );
-  const [processorTipoMemoria, setProcessorTipoMemoria] = useState<
-    "DDR4" | "DDR5" | null
-  >(null);
+  const [processorTipoMemoria, setProcessorTipoMemoria] = useState<string | null>(
+    null,
+  );
 
   const [processorSocketProcesador, setProcessorSocketProcesador] = useState<
     "AM4" | "AM5" | null
@@ -196,9 +202,14 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   };
 
   const handleOnSelectTipoMemoria = (event: ChangeEvent<HTMLInputElement>) => {
-    const type = event?.target?.value === "1" ? "DDR4" : "DDR5";
-    setProcessorTipoMemoria(type);
+    const type = String(event?.target?.value ?? "").trim();
+    setProcessorTipoMemoria(type || null);
   };
+
+  const availableMemoryTypes = useMemo(
+    () => collectMemoryTypesFromProducts(dataCopy),
+    [dataCopy],
+  );
 
   const handleOnSelectSocketProcesador = (
     event: ChangeEvent<HTMLInputElement>,
@@ -230,11 +241,10 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
           : true;
 
         const matchMemory = processorTipoMemoria
-          ? caract.some(
-            (c) =>
-              c.prop === "Tipo de memoria interna" &&
-              c.value?.toLowerCase() === processorTipoMemoria.toLowerCase(),
-          )
+          ? productMatchesMemoryType(
+              item.caracteristicas,
+              processorTipoMemoria,
+            )
           : true;
 
         const matchSocket = processorSocketProcesador
@@ -515,7 +525,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     const marcaParam = get("marca");
     const orderParam = get("order") || "";
     const processorBrandParam = get("processorBrand") as "INTEL" | "AMD" | null;
-    const tipoMemoriaParam = get("tipoMemoria") as "DDR4" | "DDR5" | null;
+    const tipoMemoriaParam = get("tipoMemoria")?.trim() || null;
     const socketProcesadorParam = get("socketProcesador") as "AM4" | "AM5" | null;
     const searchParam = get("search") || "";
 
@@ -878,51 +888,79 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                 {dataCategories.find(
                   (categorie) =>
                     Number(categorie?.idCategorie) === Number(categoryId),
-                )?.name === "MEMORIAS RAM Y FLASH" && (
+                )?.name === "MEMORIAS RAM Y FLASH" &&
+                  availableMemoryTypes.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <span className={styles?.sidebarTitle}>
-                        {"Tipo de memoria interna".toUpperCase()}
+                        {MEMORY_TYPE_PROP.toUpperCase()}
                       </span>
                       <ul className={styles.marcaList}>
-                        {(["DDR4", "DDR5"] as const).map((tipoMemoria) => {
-                          const lengthBrand = dataCopy.filter((item) => {
-                            const caract =
-                              parseProductCaracteristicas(item.caracteristicas);
-                            if (!Array.isArray(caract)) return false;
-                            return caract.some(
-                              (c) =>
-                                c.prop === "Tipo de memoria interna" &&
-                                c.value?.toLowerCase() ===
-                                tipoMemoria.toLowerCase(),
-                            );
-                          }).length;
+                        {availableMemoryTypes.map((tipoMemoria) => {
+                          const lengthBrand = countProductsByMemoryType(
+                            dataCopy,
+                            tipoMemoria,
+                          );
+                          const optionId = `tipo-memoria-${tipoMemoria
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}`;
 
                           return (
                             <li key={tipoMemoria}>
                               <label
-                                htmlFor={`tipo-memoria-${tipoMemoria.toLowerCase()}`}
+                                htmlFor={optionId}
                                 className={styles.marcaLabel}
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
-                                  setProcessorTipoMemoria(processorTipoMemoria === tipoMemoria ? null : tipoMemoria);
+                                  setProcessorTipoMemoria(
+                                    processorTipoMemoria === tipoMemoria
+                                      ? null
+                                      : tipoMemoria,
+                                  );
                                 }}
-                                style={{ display: "flex", alignItems: "center", cursor: lengthBrand === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthBrand === 0 ? 0.5 : 1 }}
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  cursor:
+                                    lengthBrand === 0
+                                      ? "not-allowed"
+                                      : "pointer",
+                                  width: "100%",
+                                  padding: "6px 0",
+                                  opacity: lengthBrand === 0 ? 0.5 : 1,
+                                }}
                               >
                                 <input
                                   type="radio"
-                                  id={`tipo-memoria-${tipoMemoria.toLowerCase()}`}
+                                  id={optionId}
                                   name="tipo-memoria"
                                   checked={processorTipoMemoria === tipoMemoria}
                                   disabled={lengthBrand === 0}
-                                  value={tipoMemoria === "DDR4" ? 1 : 2}
-                                  onChange={() => { }}
-                                  style={{ cursor: lengthBrand === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
+                                  value={tipoMemoria}
+                                  onChange={handleOnSelectTipoMemoria}
+                                  style={{
+                                    cursor:
+                                      lengthBrand === 0
+                                        ? "not-allowed"
+                                        : "pointer",
+                                    pointerEvents: "none",
+                                  }}
                                 />
-                                <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>
+                                <span
+                                  style={{
+                                    margin: "0 8px",
+                                    flex: 1,
+                                    userSelect: "none",
+                                  }}
+                                >
                                   {tipoMemoria}
                                 </span>
-                                <span style={{ margin: "0 4px", userSelect: "none" }}>
+                                <span
+                                  style={{
+                                    margin: "0 4px",
+                                    userSelect: "none",
+                                  }}
+                                >
                                   {`(${Number(lengthBrand).toLocaleString()})`}
                                 </span>
                               </label>
