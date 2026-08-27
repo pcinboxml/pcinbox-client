@@ -153,7 +153,7 @@ const BranchSelector = ({
   };
 
   return (
-    <div className="app-modal-split">
+    <div className="app-modal-split branch-selector-root">
       {branches && branches.length > 0 ? (
         <>
           <div className="shrink-0 px-4 pt-3">

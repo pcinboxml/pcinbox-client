@@ -470,6 +470,35 @@ section {
   max-height: 100%;
 }
 
+/*
+ * BranchSelector: no forzar panel a pantalla completa en móvil/tablet.
+ * Evita el hueco en blanco cuando hay pocas sucursales.
+ * No afecta otros modales (--fill sigue igual sin .branch-selector-root).
+ */
+@media (max-width: 1023px) {
+  .app-modal-panel--fill:has(.branch-selector-root) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(92dvh, 100%);
+  }
+
+  .app-modal-panel--fill:has(.branch-selector-root) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.branch-selector-root) .branch-selector-root {
+    height: auto;
+  }
+
+  .app-modal-panel--fill:has(.branch-selector-root)
+    .branch-selector-root
+    > .app-modal-scroll {
+    flex: 0 1 auto;
+    max-height: min(52dvh, 360px);
+  }
+}
+
 /* Desktop: el panel crece con el contenido; no scrollea salvo que no entre en la ventana. */
 @media (min-width: 1024px) {
   .app-modal-panel--fill {

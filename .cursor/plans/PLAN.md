@@ -1,20 +1,17 @@
-# Plan: scroll filtros = espacio visible restante
+# Plan: menos espacio vacío en BranchSelector (móvil/tablet)
 
 ## Objetivo
-El sidebar de filtros debe mostrar **todo** su contenido con scroll propio, sin depender del scroll de la página.
-
-## Causa
-`max-height: calc(100dvh - 190px)` asume que el sidebar ya está pegado arriba; con banner/header encima, la caja se alarga debajo del fold y el scrollbar queda fuera de vista.
+Quitar el exceso de espacio en blanco del modal BranchSelector en móvil y tablet, sin afectar desktop ni otros modales.
 
 ## Archivos
-- Hook `useStickySidebarMaxHeight` (o similar)
-- `SearchCategoryContent.tsx`, `MarcaContent.tsx`, `SoftwareCategoryContent.tsx` si aplica
-- CSS sidebar desktop
+- `BranchSelector` (componente + CSS)
+- Posible wrapper del modal global (solo si BranchSelector fuerza altura)
 
 ## Pasos
-1. Calcular `maxHeight = innerHeight - getBoundingClientRect().top - padding` en scroll/resize.
-2. Aplicar al `aside.sidebar`.
-3. Mantener `overflow-y: auto`.
+1. Localizar min-height / height fija del contenido BranchSelector o del modal cuando es BranchSelector.
+2. Ajustar solo en media queries ≤ tablet (p. ej. max-width 1024).
+3. Verificar que desktop y otros modals no cambian.
 
 ## Fuera de alcance
-- Rediseño del layout/banner.
+- Cambios globales al sistema de modales.
+- Lógica de stock/carrito.
