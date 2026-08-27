@@ -1,17 +1,18 @@
-# Plan: menos espacio vacío en BranchSelector (móvil/tablet)
+# Plan: “mostrar más” en características (detailsProduct)
 
 ## Objetivo
-Quitar el exceso de espacio en blanco del modal BranchSelector en móvil y tablet, sin afectar desktop ni otros modales.
+En `/detailsProduct/[idProduct]`, no listar todas las características de golpe: mostrar un bloque inicial y un botón con sombra para ir revelando más por partes hasta mostrar todas.
 
 ## Archivos
-- `BranchSelector` (componente + CSS)
-- Posible wrapper del modal global (solo si BranchSelector fuerza altura)
+- Componente/sección de características en `detailsProduct/[idProduct]`
+- CSS asociado (`detailsProduct.css` o módulo)
 
 ## Pasos
-1. Localizar min-height / height fija del contenido BranchSelector o del modal cuando es BranchSelector.
-2. Ajustar solo en media queries ≤ tablet (p. ej. max-width 1024).
-3. Verificar que desktop y otros modals no cambian.
+1. Localizar render de `caracteristicas`.
+2. Mostrar N iniciales (p. ej. 6–8).
+3. Botón “Ver más” con sombra; al click suma otro lote.
+4. Cuando ya no queden, ocultar el botón (o “Ver menos” solo si aporta; preferir ocultar).
 
 ## Fuera de alcance
-- Cambios globales al sistema de modales.
-- Lógica de stock/carrito.
+- Cambiar el formato/orden de características en BD.
+- Aplicar el mismo patrón fuera de detailsProduct (salvo reutilizar el mismo componente).

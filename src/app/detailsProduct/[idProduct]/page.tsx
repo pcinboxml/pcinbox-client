@@ -33,6 +33,7 @@ import ProductReviews from "./ProductReviews";
 import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 import ProductInstallments from "./ProductInstallments";
+import ProductSpecsList from "./ProductSpecsList";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
@@ -501,45 +502,16 @@ const DetailsProduct = () => {
           <div className="dp-bottom-row">
             <div className="dp-specs-card">
               <h4 className="dp-specs-title">Especificaciones técnicas</h4>
-              {(() => {
-                try {
-                  if (!dataProduct?.caracteristicas)
-                    return (
-                      <p className="dp-specs-empty">
-                        Sin especificaciones disponibles.
-                      </p>
-                    );
-                  const caracteristicas =
-                    typeof dataProduct.caracteristicas === "string"
-                      ? JSON.parse(dataProduct.caracteristicas)
-                      : dataProduct.caracteristicas;
-                  if (
-                    !Array.isArray(caracteristicas) ||
-                    caracteristicas.length === 0
-                  )
-                    return (
-                      <p className="dp-specs-empty">
-                        Sin especificaciones disponibles.
-                      </p>
-                    );
-
-                  return (
-                    <div className="dp-specs-table">
-                      {caracteristicas.map((item: any, i: number) => (
-                        <div
-                          key={i}
-                          className={`dp-spec-row ${i % 2 === 0 ? "dp-spec-row--even" : ""}`}
-                        >
-                          <span className="dp-spec-key">{item.prop}</span>
-                          <span className="dp-spec-val">{item.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                } catch {
-                  return null;
-                }
-              })()}
+              {!dataProduct?.caracteristicas ? (
+                <p className="dp-specs-empty">
+                  Sin especificaciones disponibles.
+                </p>
+              ) : (
+                <ProductSpecsList
+                  caracteristicas={dataProduct.caracteristicas}
+                  productKey={dataProduct.idProduct}
+                />
+              )}
             </div>
 
             {idProduct?.toString() === "14" && (
