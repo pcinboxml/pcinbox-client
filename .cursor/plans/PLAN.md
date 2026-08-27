@@ -1,14 +1,16 @@
-# Plan: $NaN en buscador global (QA)
+# Plan: scroll interno en sidebar de filtros
 
-## Causa
-`Prisma.Decimal` se convertía mal con `bigIntToNumber` → objeto `{s,e,d}` en Redis → `Number(price)` = NaN en el overlay.
+## Objetivo
+Que el contenedor de filtros (Marcas, Tipo de memoria, etc.) tenga scroll propio y no obligue a scrollear toda la página.
 
-## Fix aplicado
-- `server-proveedores/src/services/catalog-cache.service.ts`: Decimal → number; regenera índice si cache corrupto
-- `products.controller.ts`: `bigIntToNumber` maneja Decimal
-- `pcinbox-client` `formatCurrency`: nunca muestra `$NaN` (fallback 0)
+## Archivos
+- `src/app/result-search-category/result-search-category.module.css`
+- Revisar markup del `aside`/sidebar en `SearchCategoryContent.tsx` (y Marca si reutiliza estilos)
 
-## Deploy QA
-1. Redeploy `server-proveedores` (rama redis2)
-2. Opcional: `redis-cli -n 1 DEL ...` del key search-index (o esperar auto-regeneración)
-3. Probar buscador "gabinete"
+## Pasos
+1. Localizar `.sidebar` / contenedor sticky.
+2. Limitar altura (viewport / sticky) y `overflow-y: auto`.
+3. Verificar desktop; móvil drawer si aplica.
+
+## Fuera de alcance
+- Cambiar lógica de filtros.
