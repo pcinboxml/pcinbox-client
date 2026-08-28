@@ -24,6 +24,11 @@ type BillingFieldKey =
   | "state"
   | "city";
 
+const POSTAL_CODE_NOT_FOUND =
+  "Código postal no válido o no contemplado. Verifica e intenta de nuevo.";
+const POSTAL_CODE_LOOKUP_FAILED =
+  "No pudimos consultar el código postal. Intenta de nuevo.";
+
 const useFormFactura = () => {
   const { setDataModal, setRutaImgPerfil } = useTheContext();
   const { requestPost, requestGet } = useService();
@@ -163,17 +168,23 @@ const useFormFactura = () => {
     const { name, value } = event.target;
 
     if (name == "codePostal" && value.length == 5) {
-      const resp = await requestPost(
-        {
-          postalCode: value,
-        },
-        "/geonames/getAddressWithPostalCode",
-      );
+      try {
+        const resp = await requestPost(
+          {
+            postalCode: value,
+          },
+          "/geonames/getAddressWithPostalCode",
+          { suppressErrorModal: true },
+        );
 
-      if (resp!.status == 200) {
-        const dataResp = await resp!.data.data;
-
-        setPostalCodes(dataResp.postalcodes);
+        if (resp?.status == 200) {
+          const postalcodes = resp?.data?.data?.postalcodes;
+          setPostalCodes(Array.isArray(postalcodes) ? postalcodes : []);
+        } else {
+          setPostalCodes([]);
+        }
+      } catch {
+        setPostalCodes([]);
       }
     } else if (name == "codePostal" && value.length < 5) {
       setPostalCodes([]);
@@ -191,25 +202,75 @@ const useFormFactura = () => {
     const { name, value } = event.target;
 
     if (name == "codePostal" && value.length == 5) {
-      const resp = await requestPost(
-        {
-          postalCode: value,
-        },
-        "/geonames/getAddressWithPostalCode",
-      );
+      try {
+        const resp = await requestPost(
+          {
+            postalCode: value,
+          },
+          "/geonames/getAddressWithPostalCode",
+          { suppressErrorModal: true },
+        );
 
-      if (resp.status == 200) {
-        const dataResp = await resp.data.data;
+        if (resp?.status == 200) {
+          const postalcodes = resp?.data?.data?.postalcodes;
+          const list = Array.isArray(postalcodes) ? postalcodes : [];
+          setPostalCodes2(list);
 
-        setPostalCodes2(dataResp.postalcodes);
+          if (list.length > 0) {
+            setDataFacturacion((prev) => ({
+              ...prev,
+              state: list[0]?.adminName1 || "",
+              city: list[0]?.adminName3 || list[0]?.adminName2 || "",
+            }));
+            setBillingFieldErrors((prev) => {
+              const next = { ...prev };
+              delete next.codePostal;
+              delete next.state;
+              delete next.city;
+              return next;
+            });
+          } else {
+            setDataFacturacion((prev) => ({
+              ...prev,
+              state: "",
+              city: "",
+            }));
+            setBillingFieldErrors((prev) => ({
+              ...prev,
+              codePostal: POSTAL_CODE_NOT_FOUND,
+            }));
+          }
+        } else {
+          setPostalCodes2([]);
+          setDataFacturacion((prev) => ({
+            ...prev,
+            state: "",
+            city: "",
+          }));
+          setBillingFieldErrors((prev) => ({
+            ...prev,
+            codePostal: POSTAL_CODE_LOOKUP_FAILED,
+          }));
+        }
+      } catch {
+        setPostalCodes2([]);
         setDataFacturacion((prev) => ({
           ...prev,
-          state: dataResp.postalcodes[0].adminName1,
-          city: dataResp.postalcodes[0].adminName3,
+          state: "",
+          city: "",
+        }));
+        setBillingFieldErrors((prev) => ({
+          ...prev,
+          codePostal: POSTAL_CODE_LOOKUP_FAILED,
         }));
       }
     } else if (name == "codePostal" && value.length < 5) {
       setPostalCodes2([]);
+      setDataFacturacion((prev) => ({
+        ...prev,
+        state: "",
+        city: "",
+      }));
     }
 
     setDataFacturacion((prev) => ({
@@ -398,11 +459,12 @@ const useFormFactura = () => {
   ) => {
     const { name, value } = event.currentTarget;
 
+    const first = postalCodes?.[0];
     setDataAddress((prev) => ({
       ...prev,
-      cologne: name == "cologne" ? value : "",
-      state: postalCodes[0].adminName1,
-      city: postalCodes[0].adminName3,
+      cologne: name == "cologne" ? value : prev.cologne,
+      state: first?.adminName1 || prev.state,
+      city: first?.adminName3 || first?.adminName2 || prev.city,
     }));
   };
 
@@ -424,11 +486,12 @@ const useFormFactura = () => {
         return next;
       });
     } else {
+      const first = postalCodes2?.[0];
       setDataFacturacion((prev) => ({
         ...prev,
-        cologne: name == "cologne" ? value : "",
-        state: postalCodes2[0].adminName1,
-        city: postalCodes2[0].adminName3,
+        cologne: name == "cologne" ? value : prev.cologne,
+        state: first?.adminName1 || prev.state,
+        city: first?.adminName3 || first?.adminName2 || prev.city,
       }));
       setBillingFieldErrors((prev) => {
         const next = { ...prev };

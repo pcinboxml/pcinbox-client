@@ -4,8 +4,11 @@ import Head from "next/head";
 import React, { useState, useEffect } from "react";
 import { MdAutorenew, MdShoppingCart, MdStar } from "react-icons/md";
 import dynamic from "next/dynamic";
-import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
+import {
+  needsBranchSelector,
+  openBranchSelectorModal,
+} from "@/app/utils/branchSelectorModal";
 import { useTheContext } from "@/app/services/globalContext";
 import { getReviewsCount } from "@/app/utils/productRating";
 import { getAverageRating } from "@/app/utils/productRating";
@@ -263,55 +266,11 @@ export default function ProductPage({ params }: ProductPageProps) {
                     disabled={loading || maxStock <= 0}
                     className="bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2"
                     onClick={() => {
-                      if (!hasToken) {
-                        setDataModal({
-                          title: "Información",
-                          isOpen: true,
-                          message: "Necesitas iniciar sesión",
-                          type: "info",
-                          showActions: true,
-                          onClose: () => {
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            }));
-                          },
-                          onConfirm: () => {
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            }));
-                          },
-                        });
+                      if (needsBranchSelector(product)) {
+                        openBranchSelectorModal(setDataModal, hasToken, product);
                         return;
                       }
-                      if (
-                        (product?.isPC == 0 || product?.isPc == 0) &&
-                        product?.product_stock.length > 0 &&
-                        Number(product?.providerId) !== 1
-                      ) {
-                        setDataModal({
-                          isOpen: true,
-                          message: (
-                            <BranchSelector productSelected={product} />
-                          ),
-                          title: "",
-                          type: "success",
-                          showActions: false,
-                          onClose: () =>
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            })),
-                          onConfirm: () =>
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            })),
-                        });
-                      } else {
-                        handleAddProductCart(product);
-                      }
+                      handleAddProductCart(product);
                     }}
                   >
                     {product?.isPC == 0 &&
@@ -417,23 +376,13 @@ export default function ProductPage({ params }: ProductPageProps) {
               onClick={() => {
                 if (
                   (product?.isPC == 0 || product?.isPc == 0) &&
-                  product?.product_stock?.length > 0 &&
+                  (product?.product_stock?.length ?? 0) > 0 &&
                   Number(product?.providerId) === 3
                 ) {
-                  setDataModal({
-                    isOpen: true,
-                    message: <BranchSelector productSelected={product} />,
-                    title: "",
-                    type: "success",
-                    showActions: false,
-                    onClose: () =>
-                      setDataModal((prev) => ({ ...prev, isOpen: false })),
-                    onConfirm: () =>
-                      setDataModal((prev) => ({ ...prev, isOpen: false })),
-                  });
-                } else {
-                  handleAddProductCart(product);
+                  openBranchSelectorModal(setDataModal, hasToken, product);
+                  return;
                 }
+                handleAddProductCart(product);
               }}
             >
               {product?.isPC == 0 &&

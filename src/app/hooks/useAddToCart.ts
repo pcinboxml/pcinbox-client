@@ -18,6 +18,7 @@ import {
   resolveProductMaxStock,
 } from "../utils/cartLineHelpers";
 import { handlePostAddToCartCheckout } from "../utils/postAddToCartCheckout";
+import { openCartAuthRequiredModal } from "../utils/branchSelectorModal";
 
 type AddToCartOptions = {
   quantity?: number;
@@ -65,15 +66,7 @@ export default function useAddToCart() {
   );
 
   const showAuthModal = useCallback(() => {
-    setDataModal({
-      isOpen: true,
-      message: "Inicia sesión para agregar productos al carrito.",
-      title: "Sesión requerida",
-      type: "info",
-      showActions: true,
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-    });
+    openCartAuthRequiredModal(setDataModal, { replaceCurrent: true });
   }, [setDataModal]);
 
   const isAdding = useCallback(

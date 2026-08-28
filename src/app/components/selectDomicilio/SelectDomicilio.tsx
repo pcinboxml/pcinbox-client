@@ -61,6 +61,8 @@ const SelectDomicilio = ({
       type: "info",
       message: "",
       title: "Registrar domicilio",
+      // Sustituye el modal “sin domicilios” / selección; no esperar a cerrarlo.
+      replaceCurrent: true,
       children: (
         <RegisterDomicilio
           envioKey={envioKey}

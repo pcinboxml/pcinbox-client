@@ -224,7 +224,7 @@ const FormFactura = () => {
               id="factura-state"
               name="state"
               className={`form-select ${invalidFieldClass(Boolean(billingFieldErrors.state))}`}
-              disabled={postalCodes2.length === 0}
+              disabled={(postalCodes2?.length ?? 0) === 0}
               onChange={handleOnSelect2}
               value={dataFacturacion.state ?? ""}
               aria-invalid={Boolean(billingFieldErrors.state) || undefined}
@@ -233,8 +233,8 @@ const FormFactura = () => {
               }
             >
               <option value="">
-                {postalCodes2.length > 0
-                  ? postalCodes2[0].adminName1
+                {(postalCodes2?.length ?? 0) > 0
+                  ? postalCodes2?.[0]?.adminName1 || "Selecciona un estado"
                   : "Selecciona un estado"}
               </option>
             </select>
@@ -252,7 +252,7 @@ const FormFactura = () => {
               id="factura-city"
               name="city"
               className={`form-select ${invalidFieldClass(Boolean(billingFieldErrors.city))}`}
-              disabled={postalCodes2.length === 0}
+              disabled={(postalCodes2?.length ?? 0) === 0}
               onChange={handleOnSelect2}
               value={dataFacturacion.city ?? ""}
               aria-invalid={Boolean(billingFieldErrors.city) || undefined}
@@ -260,7 +260,7 @@ const FormFactura = () => {
                 billingFieldErrors.city ? "factura-city-error" : undefined
               }
             >
-              {postalCodes2.length > 0 ? (
+              {(postalCodes2?.length ?? 0) > 0 ? (
                 <option
                   value={
                     postalCodes2[0]?.adminName3 || postalCodes2[0]?.adminName2

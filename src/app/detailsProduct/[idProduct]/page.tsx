@@ -23,10 +23,14 @@ import { Box, Modal } from "@mui/material";
 import { useParams } from "next/navigation";
 import ReactPlayer from "react-player";
 import { useTheContext } from "@/app/services/globalContext";
-import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
+import {
+  needsBranchSelector,
+  openBranchSelectorModal,
+  openCartAuthRequiredModal,
+} from "@/app/utils/branchSelectorModal";
 import { ShareActionButton } from "@/app/components/productActionButtons/ProductActionButtons";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import ProductReviews from "./ProductReviews";
@@ -128,73 +132,26 @@ const DetailsProduct = () => {
     setAddedAnimation(true);
     setTimeout(() => setAddedAnimation(false), 1200);
 
-    if (
-      (dataProduct?.isPC == 0 || dataProduct?.isPc == 0) &&
-      dataProduct?.product_stock!.length > 0 &&
-      Number(dataProduct?.providerId) !== 1
-    ) {
-      setDataModal({
-        isOpen: true,
-        message: (
-          <BranchSelector productSelected={dataProduct} />
-        ),
-        title: "",
-        type: "success",
-        showActions: false,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
-    } else {
-      handleAddProductCart(dataProduct!, Number(quantity));
+    if (needsBranchSelector(dataProduct!)) {
+      openBranchSelectorModal(setDataModal, hasToken, dataProduct!);
+      return;
     }
+    handleAddProductCart(dataProduct!, Number(quantity));
   };
 
   const handleComprarAhora = () => {
+    if (needsBranchSelector(dataProduct!)) {
+      openBranchSelectorModal(setDataModal, hasToken, dataProduct!, {
+        comprarAhora: true,
+      });
+      return;
+    }
     if (!hasToken) {
-      setDataModal({
-        title: "Información",
-        isOpen: true,
-        message: "Necesitas iniciar sesión",
-        type: "info",
-        showActions: true,
-        onClose: () => {
-          setDataModal((prev) => ({
-            ...prev,
-            isOpen: false,
-          }));
-        },
-        onConfirm: () => {
-          setDataModal((prev) => ({
-            ...prev,
-            isOpen: false,
-          }));
-        },
-      });
+      openCartAuthRequiredModal(setDataModal);
       return;
     }
-    if (
-      (dataProduct?.isPC == 0 || dataProduct?.isPc == 0) &&
-      dataProduct?.product_stock!.length > 0 &&
-      Number(dataProduct?.providerId) !== 1
-    ) {
-      setDataModal({
-        isOpen: true,
-        message: (
-          <BranchSelector productSelected={dataProduct} comprarAhora={true} />
-        ),
-        title: "",
-        type: "success",
-        showActions: false,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
-    } else {
-      startBuyNow(dataProduct!, Number(quantity));
-      onRouterLink("/confirma-productos");
-      return;
-
-      // handleAddProductCart(dataProduct!, Number(quantity));
-    }
+    startBuyNow(dataProduct!, Number(quantity));
+    onRouterLink("/confirma-productos");
   };
 
   // ── Magnifier mouse handler ──

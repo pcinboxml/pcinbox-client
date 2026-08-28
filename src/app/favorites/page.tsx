@@ -24,8 +24,11 @@ import useService from "../services/useService";
 import useProveedores from "../services/proveedores/useProveedores";
 import ProductI from "../interfaces/products/product.interface";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
-import BranchSelector from "../components/branchSelector/BranchSelector";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
+import {
+  needsBranchSelector,
+  openBranchSelectorModal,
+} from "../utils/branchSelectorModal";
 import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
 import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
 import { openActionErrorModal } from "../utils/actionErrorModal";
@@ -265,21 +268,8 @@ const Favorites = () => {
         setLocalFetchingStockId(null);
       }
 
-      if (
-        (product.isPC == 0 || product.isPc == 0) &&
-        (product.product_stock?.length ?? 0) > 0
-      ) {
-        setDataModal({
-          isOpen: true,
-          message: (
-            <BranchSelector productSelected={product} />
-          ),
-          title: "",
-          type: "success",
-          showActions: false,
-          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        });
+      if (needsBranchSelector(product)) {
+        openBranchSelectorModal(setDataModal, hasToken, product);
         return;
       }
     }

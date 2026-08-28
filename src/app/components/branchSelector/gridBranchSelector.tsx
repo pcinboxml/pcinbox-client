@@ -6,12 +6,13 @@ import useService from "@/app/services/useService";
 import useAddToCart from "@/app/hooks/useAddToCart";
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import { SetStateAction, useState } from "react";
+import { openCartAuthRequiredModal } from "@/app/utils/branchSelectorModal";
 
 const GridBranchSelector = () => {
   const { onRouterLink } = useService();
   const { addToCart } = useAddToCart();
   const { startBuyNow } = useCheckoutSession();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, hasToken } = useTheContext();
   const [quantities, setQuantities] = useState<Record<number, number | "">>({});
 
   const [loadingByBranch, setLoadingByBranch] = useState<
@@ -23,6 +24,10 @@ const GridBranchSelector = () => {
     quantity: number,
     _sucursal: any,
   ) => {
+    if (!hasToken) {
+      openCartAuthRequiredModal(setDataModal, { replaceCurrent: true });
+      return;
+    }
     try {
       startBuyNow(
         {

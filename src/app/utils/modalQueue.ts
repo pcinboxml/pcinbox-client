@@ -74,11 +74,35 @@ export function removeQueuedBySource(source: ModalSource): void {
   queue = queue.filter((item) => (item.source || "default") !== source);
 }
 
+/** Modales de login encolados tras intentar carrito/compra con BranchSelector abierto. */
+export function isDeferredCartAuthModal(
+  modal: Pick<ModalData, "title" | "message">,
+): boolean {
+  const title = String(modal.title || "");
+  if (
+    title === "Sesión requerida" ||
+    title === "Inicia sesión" ||
+    title === "Sesión expirada"
+  ) {
+    return true;
+  }
+  if (title === "Información") {
+    const msg = typeof modal.message === "string" ? modal.message : "";
+    return /iniciar sesi[oó]n/i.test(msg);
+  }
+  return false;
+}
+
+export function discardDeferredCartAuthModals(): void {
+  queue = queue.filter((item) => !isDeferredCartAuthModal(item));
+}
+
 /**
  * Política de cola global:
  * - idle + open → mostrar
  * - open con otro visible → encolar (no pisar)
  * - update del modal actual → aplicar
+ * - replaceCurrent → reemplazar sin encolar el anterior
  * - close → aplicar (el context abre el siguiente)
  * - crítico → reemplaza y reencola el desplazado al frente
  */
@@ -99,6 +123,11 @@ export function resolveModalUpdate(
   // Patch del modal actual
   if (isUpdateToCurrent(previous, next)) {
     return next;
+  }
+
+  // Reemplazo explícito del flujo (mismo “paso” UX, otro contenido)
+  if (next.replaceCurrent) {
+    return { ...next, replaceCurrent: false };
   }
 
   // Crítico: interrumpe y el actual espera su turno después

@@ -6,7 +6,6 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import useCard from "@/app/components/card/useCard";
-import BranchSelector from "@/app/components/branchSelector/BranchSelector";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 import ProductImageCarousel from "@/app/components/productImageCarousel/ProductImageCarousel";
 import ProductRatingSummary from "@/app/components/productRatingSummary/ProductRatingSummary";
@@ -16,6 +15,12 @@ import {
   ShareActionButton,
 } from "@/app/components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
+import useCheckoutSession from "@/app/hooks/useCheckoutSession";
+import {
+  needsBranchSelector,
+  openBranchSelectorModal,
+  openCartAuthRequiredModal,
+} from "@/app/utils/branchSelectorModal";
 import styles from "@/app/result-search-category/result-search-category.module.css";
 
 function resolveProductImages(product: ProductI): string[] {
@@ -50,8 +55,9 @@ export default function RectangularProductCard({
 }: RectangularProductCardProps) {
   const { onRouterLink, formatCurrency, handleToggleFavorites, handleShare } =
     useService();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, hasToken } = useTheContext();
   const { handleAddProductCart, isAdding } = useCard();
+  const { startBuyNow } = useCheckoutSession();
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const noopSetProducts: Dispatch<SetStateAction<ProductI[]>> = () => undefined;
 
@@ -74,36 +80,23 @@ export default function RectangularProductCard({
   const isFavorite = Boolean((product as any)?.isFavorite);
 
   const handleBuyNow = () => {
-    setDataModal({
-      isOpen: true,
-      message: (
-        <BranchSelector productSelected={product} comprarAhora={true} />
-      ),
-      title: "",
-      type: "success",
-      showActions: false,
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-    });
+    if (needsBranchSelector(product)) {
+      openBranchSelectorModal(setDataModal, hasToken, product, {
+        comprarAhora: true,
+      });
+      return;
+    }
+    if (hasToken !== true) {
+      openCartAuthRequiredModal(setDataModal);
+      return;
+    }
+    startBuyNow(product, 1);
+    onRouterLink("/confirma-productos");
   };
 
   const handleAdd = () => {
-    const stockRows = product?.product_stock;
-    if (
-      (product?.isPC == 0 || (product as any)?.isPc == 0) &&
-      Array.isArray(stockRows) &&
-      stockRows.length > 0 &&
-      Number(product?.providerId) != 1
-    ) {
-      setDataModal({
-        isOpen: true,
-        message: <BranchSelector productSelected={product} />,
-        title: "",
-        type: "success",
-        showActions: false,
-        onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-        onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      });
+    if (needsBranchSelector(product)) {
+      openBranchSelectorModal(setDataModal, hasToken, product);
       return;
     }
     void handleAddProductCart(product);

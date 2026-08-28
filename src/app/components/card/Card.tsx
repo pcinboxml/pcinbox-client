@@ -9,7 +9,6 @@ import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import { getTopFeatures } from "./featureIcons";
 import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
-import BranchSelector from "../branchSelector/BranchSelector";
 import { useTheContext } from "@/app/services/globalContext";
 import ProductImageCarousel from "../productImageCarousel/ProductImageCarousel";
 import {
@@ -18,6 +17,10 @@ import {
   ShareActionButton,
 } from "@/app/components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "@/app/lib/getSiteUrl";
+import {
+  needsBranchSelector,
+  openBranchSelectorModal,
+} from "@/app/utils/branchSelectorModal";
 
 function resolveProductImages(product: ProductI): string[] {
   const raw =
@@ -34,7 +37,7 @@ function resolveProductImages(product: ProductI): string[] {
 const Card = ({ product }: { product: ProductI }) => {
   const { onRouterLink, formatCurrency, handleToggleFavorites, handleShare } =
     useService();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, hasToken } = useTheContext();
   const { handleAddProductCart, isAdding } = useCard();
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [isFavorite, setIsFavorite] = useState(
@@ -214,22 +217,8 @@ const Card = ({ product }: { product: ProductI }) => {
               className="add-btn"
               disabled={addingThisProduct || product.stock <= 0}
               onClick={() => {
-                if (
-                  (product?.isPC == 0 || product?.isPc == 0) &&
-                  (product?.product_stock?.length ?? 0) > 0 &&
-                  Number(product?.providerId) !== 1
-                ) {
-                  setDataModal({
-                    isOpen: true,
-                    message: <BranchSelector productSelected={product} />,
-                    title: "",
-                    type: "success",
-                    showActions: false,
-                    onClose: () =>
-                      setDataModal((prev) => ({ ...prev, isOpen: false })),
-                    onConfirm: () =>
-                      setDataModal((prev) => ({ ...prev, isOpen: false })),
-                  });
+                if (needsBranchSelector(product)) {
+                  openBranchSelectorModal(setDataModal, hasToken, product);
                   return;
                 }
                 handleAddProductCart(product);

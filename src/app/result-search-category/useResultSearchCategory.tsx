@@ -5,8 +5,10 @@ import useService from "../services/useService";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import BranchSelector from "../components/branchSelector/BranchSelector";
 import useAddToCart from "../hooks/useAddToCart";
+import {
+  openBranchSelectorModal,
+} from "../utils/branchSelectorModal";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -146,39 +148,8 @@ const useResultSearchCategory = () => {
   };
 
   const handleComprarAhora = (dataProduct: ProductI) => {
-    if (!hasToken) {
-      setDataModal({
-        title: "Información",
-        isOpen: true,
-        message: "Necesitas iniciar sesión",
-        type: "info",
-        showActions: true,
-        onClose: () => {
-          setDataModal((prev) => ({
-            ...prev,
-            isOpen: false,
-          }));
-        },
-        onConfirm: () => {
-          setDataModal((prev) => ({
-            ...prev,
-            isOpen: false,
-          }));
-        },
-      });
-      return;
-    }
-
-    setDataModal({
-      isOpen: true,
-      message: (
-        <BranchSelector productSelected={dataProduct} comprarAhora={true} />
-      ),
-      title: "",
-      type: "success",
-      showActions: false,
-      onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-      onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+    openBranchSelectorModal(setDataModal, hasToken, dataProduct, {
+      comprarAhora: true,
     });
   };
 

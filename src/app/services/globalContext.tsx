@@ -62,6 +62,11 @@ export interface ModalData {
   compact?: boolean;
   /** Si true: no cierra con X ni backdrop (p. ej. teléfono obligatorio en checkout). */
   preventClose?: boolean;
+  /**
+   * Si true y ya hay un modal abierto: reemplázalo en lugar de encolar
+   * (p. ej. “sin domicilios” → “Registrar domicilio”).
+   */
+  replaceCurrent?: boolean;
   /** Origen para cola global (dedupe / crítico / updates). */
   source?: ModalSource;
 }
