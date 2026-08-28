@@ -489,7 +489,6 @@ const useFormFactura = () => {
       const first = postalCodes2?.[0];
       setDataFacturacion((prev) => ({
         ...prev,
-        cologne: name == "cologne" ? value : prev.cologne,
         state: first?.adminName1 || prev.state,
         city: first?.adminName3 || first?.adminName2 || prev.city,
       }));
