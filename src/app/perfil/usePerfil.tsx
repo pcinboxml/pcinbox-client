@@ -21,6 +21,7 @@ import {
   isBlankValue,
   showFieldErrors,
 } from "../utils/formFieldValidation";
+import { billingPostalCodeForApi } from "../utils/billingPayload";
 
 type AddressFieldKey =
   | "street"
@@ -615,7 +616,7 @@ const usePerfil = () => {
           cfdi: dataFacturacion.CFDI,
           taxRegimen: dataFacturacion.taxRegimen,
           methodPay: dataFacturacion.methodPay,
-          codePostal: dataFacturacion.codePostal,
+          codePostal: billingPostalCodeForApi(dataFacturacion.codePostal),
           // cologne: dataFacturacion.cologne,
           state: dataFacturacion.state,
           city: dataFacturacion.city,

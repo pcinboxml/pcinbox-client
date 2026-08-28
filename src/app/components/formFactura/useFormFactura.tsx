@@ -13,6 +13,7 @@ import {
   isBlankValue,
   showFieldErrors,
 } from "../../utils/formFieldValidation";
+import { billingPostalCodeForApi } from "../../utils/billingPayload";
 
 type BillingFieldKey =
   | "companyName"
@@ -438,7 +439,7 @@ const useFormFactura = () => {
           cfdi: dataFacturacion.CFDI,
           taxRegimen: dataFacturacion.taxRegimen,
           methodPay: dataFacturacion.methodPay,
-          codePostal: dataFacturacion.codePostal,
+          codePostal: billingPostalCodeForApi(dataFacturacion.codePostal),
           state: dataFacturacion.state,
           city: dataFacturacion.city,
         },
