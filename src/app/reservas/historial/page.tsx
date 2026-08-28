@@ -27,9 +27,12 @@ import {
   MdRefresh,
   MdAutorenew,
   MdSearch,
+  MdFilterList,
 } from "react-icons/md";
+import { X } from "lucide-react";
 import EmptyState from "@/app/components/emptyState/EmptyState";
 import style from "./historial-reservas.module.css";
+import sharedStyles from "@/app/result-search-category/result-search-category.module.css";
 import { useListQuerySession } from "@/app/hooks/useListQuerySession";
 
 const RESERVATIONS_PAGE_SIZE = 5;
@@ -115,6 +118,7 @@ export default function BookingHistoryPage() {
   const [status, setStatus] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const cancelingRef = useRef(false);
   const fetchGenRef = useRef(0);
   const isRestoringRef = useRef(true);
@@ -379,17 +383,21 @@ export default function BookingHistoryPage() {
     }
   };
 
-  const renderFilters = () => (
-    <div className={style.filtersCard}>
+  const renderFilters = (opts?: { mobileIds?: boolean }) => {
+    const suffix = opts?.mobileIds ? "-mobile" : "";
+    return (
       <div className={style.filtersGrid}>
         <div className={style.filterGroup}>
-          <label className={style.filterLabel} htmlFor="reservas-search">
+          <label
+            className={style.filterLabel}
+            htmlFor={`reservas-search${suffix}`}
+          >
             Búsqueda
           </label>
           <div className={style.searchWrap}>
             <MdSearch size={18} className={style.searchIcon} />
             <input
-              id="reservas-search"
+              id={`reservas-search${suffix}`}
               type="search"
               placeholder="Folio, marca, modelo, servicio..."
               value={search}
@@ -401,11 +409,14 @@ export default function BookingHistoryPage() {
         </div>
 
         <div className={style.filterGroup}>
-          <label className={style.filterLabel} htmlFor="reservas-status">
+          <label
+            className={style.filterLabel}
+            htmlFor={`reservas-status${suffix}`}
+          >
             Estado
           </label>
           <select
-            id="reservas-status"
+            id={`reservas-status${suffix}`}
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
@@ -422,11 +433,14 @@ export default function BookingHistoryPage() {
         </div>
 
         <div className={style.filterGroup}>
-          <label className={style.filterLabel} htmlFor="reservas-from">
+          <label
+            className={style.filterLabel}
+            htmlFor={`reservas-from${suffix}`}
+          >
             Desde
           </label>
           <DateFilterInput
-            id="reservas-from"
+            id={`reservas-from${suffix}`}
             value={startDate}
             onChange={(value) => {
               setStartDate(value);
@@ -437,11 +451,11 @@ export default function BookingHistoryPage() {
         </div>
 
         <div className={style.filterGroup}>
-          <label className={style.filterLabel} htmlFor="reservas-to">
+          <label className={style.filterLabel} htmlFor={`reservas-to${suffix}`}>
             Hasta
           </label>
           <DateFilterInput
-            id="reservas-to"
+            id={`reservas-to${suffix}`}
             value={endDate}
             onChange={(value) => {
               setEndDate(value);
@@ -453,7 +467,11 @@ export default function BookingHistoryPage() {
 
         <div className={style.filterGroup}>
           {hasActiveFilters ? (
-            <button type="button" className={style.clearBtn} onClick={clearFilters}>
+            <button
+              type="button"
+              className={style.clearBtn}
+              onClick={clearFilters}
+            >
               <MdClose size={16} />
               Limpiar
             </button>
@@ -462,8 +480,8 @@ export default function BookingHistoryPage() {
           )}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   if (isAuthenticated === null) {
     return <AccountLoading label="Verificando sesión..." />;
@@ -487,7 +505,63 @@ export default function BookingHistoryPage() {
           </p>
         </header>
 
-        {renderFilters()}
+        <div
+          className={sharedStyles.mobileBottomBar}
+          style={{ gridTemplateColumns: "1fr" }}
+          data-list-sticky-filters
+        >
+          <button
+            type="button"
+            className={sharedStyles.mobileBottomBtn}
+            onClick={() => setSidebarOpen(true)}
+          >
+            <MdFilterList size={24} />
+            <span>Filtrar</span>
+            {hasActiveFilters ? (
+              <span className={style.filterActiveDot} aria-hidden />
+            ) : null}
+          </button>
+        </div>
+
+        <div
+          className={`${sharedStyles.sidebarOverlay} ${
+            sidebarOpen ? sharedStyles.overlayOpen : ""
+          }`}
+          onClick={() => setSidebarOpen(false)}
+        />
+        <aside
+          className={`${sharedStyles.sidebar} ${
+            sidebarOpen ? sharedStyles.sidebarOpen : ""
+          } ${style.hideOnDesktop}`}
+        >
+          <div className={sharedStyles.sidebarMobileOnlyContent}>
+            <div className={sharedStyles.sidebarMobileHeader}>
+              <h4 className={sharedStyles.sidebarMobileTitle}>Filtros</h4>
+              <button
+                type="button"
+                className={sharedStyles.sidebarMobileCloseBtn}
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Cerrar filtros"
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className={style.mobileFiltersBody}>
+              {renderFilters({ mobileIds: true })}
+              <button
+                type="button"
+                className={style.applyFiltersBtn}
+                onClick={() => setSidebarOpen(false)}
+              >
+                Aplicar
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div className={`${style.filtersCard} ${style.desktopOnlyFilters}`}>
+          {renderFilters()}
+        </div>
 
         {errorMsg ? (
           <div

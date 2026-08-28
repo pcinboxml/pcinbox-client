@@ -1,13 +1,11 @@
-# Ajuste UX: BranchSelector + login al carrito
+# Filtros móviles /reservas/historial como result-search-category
 
-## Objetivo
-- Abrir BranchSelector siempre (con o sin sesión) desde Agregar / Comprar Ahora.
-- Al click en el botón de carrito/compra sin sesión: mostrar login **al instante** (reemplazar BranchSelector), no al cerrarlo.
+## Hecho
+- Móvil/tablet (`≤1199px`): barra fija **Filtrar** (mismo estilo que `result-search-category` / `historial-de-compras`)
+- Click → drawer derecha con Búsqueda, Estado, Desde, Hasta + Limpiar + Aplicar
+- Desktop: filtros en card superior como antes
+- Dot rojo en Filtrar si hay filtros activos
 
 ## Archivos
-- `src/app/utils/branchSelectorModal.tsx` — quitar gate de auth al abrir selector
-- Mantener `replaceCurrent` en `useAddToCart` + `gridBranchSelector` (ya hecho)
-- Mantener descarte de auth encolado al cerrar selector (red de seguridad)
-
-## Fuera de alcance
-- Cambiar checkout invitado
+- `src/app/reservas/historial/page.tsx`
+- `src/app/reservas/historial/historial-reservas.module.css`
