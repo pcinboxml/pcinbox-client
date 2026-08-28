@@ -42,6 +42,11 @@ type BillingFieldKey =
   | "state"
   | "city";
 
+const POSTAL_CODE_NOT_FOUND =
+  "Código postal no válido o no contemplado. Verifica e intenta de nuevo.";
+const POSTAL_CODE_LOOKUP_FAILED =
+  "No pudimos consultar el código postal. Intenta de nuevo.";
+
 const usePerfil = () => {
   const { setDataModal, setRutaImgPerfil } = useTheContext();
   const { requestPost, requestGet, requestDelete } = useService();
@@ -97,6 +102,9 @@ const usePerfil = () => {
   });
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [postalCodes2, setPostalCodes2] = useState<PostalCodeLookupI[]>([]);
+  const [billingPostalCodeInput, setBillingPostalCodeInput] = useState("");
+  const [loadingBillingPostalCode, setLoadingBillingPostalCode] = useState(false);
+  const billingPostalLookupIdRef = useRef(0);
   const [loadingDataAddress, setLoadingDataAddress] = useState<boolean>(false);
   const [loadingDataFacturacion, setLoadingDataFacturacion] =
     useState<boolean>(false);
@@ -331,37 +339,116 @@ const usePerfil = () => {
     });
   };
 
+  const lookupBillingPostalCode = useCallback(
+    async (digits: string) => {
+      const lookupId = ++billingPostalLookupIdRef.current;
+      setLoadingBillingPostalCode(true);
+
+      try {
+        const resp = await requestPost(
+          { postalCode: digits },
+          "/geonames/getAddressWithPostalCode",
+          { suppressErrorModal: true },
+        );
+
+        if (lookupId !== billingPostalLookupIdRef.current) return;
+
+        if (resp?.status === 200) {
+          const postalcodes = resp?.data?.data?.postalcodes;
+          const list = Array.isArray(postalcodes) ? postalcodes : [];
+          setPostalCodes2(list);
+
+          if (list.length > 0) {
+            setDataFacturacion((prev) => ({
+              ...prev,
+              codePostal: Number(digits),
+              state: list[0]?.adminName1 || "",
+              city: list[0]?.adminName3 || list[0]?.adminName2 || "",
+            }));
+            setBillingFieldErrors((prev) => {
+              const next = { ...prev };
+              delete next.codePostal;
+              delete next.state;
+              delete next.city;
+              return next;
+            });
+          } else {
+            setDataFacturacion((prev) => ({
+              ...prev,
+              state: "",
+              city: "",
+            }));
+            setBillingFieldErrors((prev) => ({
+              ...prev,
+              codePostal: POSTAL_CODE_NOT_FOUND,
+            }));
+          }
+        } else {
+          setPostalCodes2([]);
+          setDataFacturacion((prev) => ({
+            ...prev,
+            state: "",
+            city: "",
+          }));
+          setBillingFieldErrors((prev) => ({
+            ...prev,
+            codePostal: POSTAL_CODE_LOOKUP_FAILED,
+          }));
+        }
+      } catch {
+        if (lookupId !== billingPostalLookupIdRef.current) return;
+        setPostalCodes2([]);
+        setDataFacturacion((prev) => ({
+          ...prev,
+          state: "",
+          city: "",
+        }));
+        setBillingFieldErrors((prev) => ({
+          ...prev,
+          codePostal: POSTAL_CODE_LOOKUP_FAILED,
+        }));
+      } finally {
+        if (lookupId === billingPostalLookupIdRef.current) {
+          setLoadingBillingPostalCode(false);
+        }
+      }
+    },
+    [requestPost],
+  );
+
   const handleOnChange2 = async (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = event.target;
 
-    if (name == "codePostal" && value.length == 5) {
-      try {
-        const resp = await requestPost(
-          { postalCode: value },
-          "/geonames/getAddressWithPostalCode",
-        );
+    if (name === "codePostal") {
+      const digits = value.replace(/\D/g, "").slice(0, 5);
+      setBillingPostalCodeInput(digits);
+      setDataFacturacion((prev) => ({
+        ...prev,
+        codePostal: digits === "" ? 0 : Number(digits),
+      }));
+      setBillingFieldErrors((prev) => {
+        if (!prev.codePostal) return prev;
+        const next = { ...prev };
+        delete next.codePostal;
+        return next;
+      });
 
-        if (resp.status == 200) {
-          const postalcodes = resp?.data?.data?.postalcodes;
-          const list = Array.isArray(postalcodes) ? postalcodes : [];
-          setPostalCodes2(list);
-          if (list.length > 0) {
-            setDataFacturacion((prev) => ({
-              ...prev,
-              state: list[0].adminName1 || "",
-              city: list[0].adminName3 || list[0].adminName2 || "",
-            }));
-          }
-        } else {
-          setPostalCodes2([]);
-        }
-      } catch {
+      if (digits.length < 5) {
+        billingPostalLookupIdRef.current += 1;
+        setLoadingBillingPostalCode(false);
         setPostalCodes2([]);
+        setDataFacturacion((prev) => ({
+          ...prev,
+          state: "",
+          city: "",
+        }));
+        return;
       }
-    } else if (name == "codePostal" && value.length < 5) {
-      setPostalCodes2([]);
+
+      await lookupBillingPostalCode(digits);
+      return;
     }
 
     setDataFacturacion((prev) => ({
@@ -685,6 +772,8 @@ const usePerfil = () => {
       const billingResp = await requestGet("/billing/getBillingByUser");
       if (billingResp?.status === 200 && billingResp.data?.data?.data) {
         const billing = billingResp.data.data.data;
+        const cpDigits = String(billing.codePostal ?? "").replace(/\D/g, "");
+        setBillingPostalCodeInput(cpDigits);
         setDataFacturacion({
           codePostal: Number(billing.codePostal || 0),
           state: billing.state || "",
@@ -696,11 +785,14 @@ const usePerfil = () => {
           taxRegimen: billing.taxRegimen || "",
           country: billing.country || "México",
         });
+        if (cpDigits.length === 5) {
+          void lookupBillingPostalCode(cpDigits);
+        }
       }
     } catch {
       /* sin facturación guardada */
     }
-  }, [requestGet]);
+  }, [lookupBillingPostalCode, requestGet]);
 
   const onRemoveAccount = async () => {
     setDataModal({
@@ -764,6 +856,8 @@ const usePerfil = () => {
     loadSavedAddressAndBilling,
     addressFieldErrors,
     billingFieldErrors,
+    billingPostalCodeInput,
+    loadingBillingPostalCode,
   };
 };
 

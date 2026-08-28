@@ -83,6 +83,9 @@ const useFormFactura = () => {
   });
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [postalCodes2, setPostalCodes2] = useState<PostalCodeLookupI[]>([]);
+  const [postalCodeInput, setPostalCodeInput] = useState("");
+  const [loadingPostalCode, setLoadingPostalCode] = useState(false);
+  const postalLookupIdRef = useRef(0);
   const [loadingDataAddress, setLoadingDataAddress] = useState<boolean>(false);
   const [loadingDataFacturacion, setLoadingDataFacturacion] =
     useState<boolean>(false);
@@ -201,17 +204,45 @@ const useFormFactura = () => {
   ) => {
     const { name, value } = event.target;
 
-    if (name == "codePostal" && value.length == 5) {
+    if (name === "codePostal") {
+      const digits = value.replace(/\D/g, "").slice(0, 5);
+      setPostalCodeInput(digits);
+      setDataFacturacion((prev) => ({
+        ...prev,
+        codePostal: digits === "" ? 0 : Number(digits),
+      }));
+      setBillingFieldErrors((prev) => {
+        if (!prev.codePostal) return prev;
+        const next = { ...prev };
+        delete next.codePostal;
+        return next;
+      });
+
+      if (digits.length < 5) {
+        postalLookupIdRef.current += 1;
+        setLoadingPostalCode(false);
+        setPostalCodes2([]);
+        setDataFacturacion((prev) => ({
+          ...prev,
+          state: "",
+          city: "",
+        }));
+        return;
+      }
+
+      const lookupId = ++postalLookupIdRef.current;
+      setLoadingPostalCode(true);
+
       try {
         const resp = await requestPost(
-          {
-            postalCode: value,
-          },
+          { postalCode: digits },
           "/geonames/getAddressWithPostalCode",
           { suppressErrorModal: true },
         );
 
-        if (resp?.status == 200) {
+        if (lookupId !== postalLookupIdRef.current) return;
+
+        if (resp?.status === 200) {
           const postalcodes = resp?.data?.data?.postalcodes;
           const list = Array.isArray(postalcodes) ? postalcodes : [];
           setPostalCodes2(list);
@@ -219,6 +250,7 @@ const useFormFactura = () => {
           if (list.length > 0) {
             setDataFacturacion((prev) => ({
               ...prev,
+              codePostal: Number(digits),
               state: list[0]?.adminName1 || "",
               city: list[0]?.adminName3 || list[0]?.adminName2 || "",
             }));
@@ -253,6 +285,7 @@ const useFormFactura = () => {
           }));
         }
       } catch {
+        if (lookupId !== postalLookupIdRef.current) return;
         setPostalCodes2([]);
         setDataFacturacion((prev) => ({
           ...prev,
@@ -263,14 +296,12 @@ const useFormFactura = () => {
           ...prev,
           codePostal: POSTAL_CODE_LOOKUP_FAILED,
         }));
+      } finally {
+        if (lookupId === postalLookupIdRef.current) {
+          setLoadingPostalCode(false);
+        }
       }
-    } else if (name == "codePostal" && value.length < 5) {
-      setPostalCodes2([]);
-      setDataFacturacion((prev) => ({
-        ...prev,
-        state: "",
-        city: "",
-      }));
+      return;
     }
 
     setDataFacturacion((prev) => ({
@@ -534,6 +565,8 @@ const useFormFactura = () => {
     handleOnSelect2,
     getCatalagoCfdi,
     billingFieldErrors,
+    postalCodeInput,
+    loadingPostalCode,
     //  getAddressAuth,
   };
 };

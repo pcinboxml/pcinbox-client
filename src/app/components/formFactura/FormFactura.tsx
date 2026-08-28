@@ -19,6 +19,8 @@ const FormFactura = () => {
     postalCodes2,
     loadingDataFacturacion,
     billingFieldErrors,
+    postalCodeInput,
+    loadingPostalCode,
   } = useFormFactura();
 
   useEffect(() => {
@@ -194,20 +196,32 @@ const FormFactura = () => {
             </label>
             <input
               id="factura-cp"
-              type="number"
+              type="text"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={5}
               className={`form-control ${invalidFieldClass(Boolean(billingFieldErrors.codePostal))}`}
               name="codePostal"
-              value={
-                dataFacturacion?.codePostal == 0
-                  ? ""
-                  : dataFacturacion?.codePostal
-              }
+              value={postalCodeInput}
               onChange={handleOnChange2}
+              disabled={loadingPostalCode}
               aria-invalid={Boolean(billingFieldErrors.codePostal) || undefined}
               aria-describedby={
-                billingFieldErrors.codePostal ? "factura-cp-error" : undefined
+                billingFieldErrors.codePostal
+                  ? "factura-cp-error"
+                  : loadingPostalCode
+                    ? "factura-cp-loading"
+                    : undefined
               }
             />
+            {loadingPostalCode ? (
+              <span
+                id="factura-cp-loading"
+                className="text-xs text-gray-500 mt-1 block"
+              >
+                Consultando código postal…
+              </span>
+            ) : null}
             <FieldError
               id="factura-cp-error"
               message={billingFieldErrors.codePostal}
@@ -224,7 +238,7 @@ const FormFactura = () => {
               id="factura-state"
               name="state"
               className={`form-select ${invalidFieldClass(Boolean(billingFieldErrors.state))}`}
-              disabled={(postalCodes2?.length ?? 0) === 0}
+              disabled={(postalCodes2?.length ?? 0) === 0 || loadingPostalCode}
               onChange={handleOnSelect2}
               value={dataFacturacion.state ?? ""}
               aria-invalid={Boolean(billingFieldErrors.state) || undefined}
@@ -232,11 +246,13 @@ const FormFactura = () => {
                 billingFieldErrors.state ? "factura-state-error" : undefined
               }
             >
-              <option value="">
-                {(postalCodes2?.length ?? 0) > 0
-                  ? postalCodes2?.[0]?.adminName1 || "Selecciona un estado"
-                  : "Selecciona un estado"}
-              </option>
+              {(postalCodes2?.length ?? 0) > 0 ? (
+                <option value={postalCodes2[0]?.adminName1 || ""}>
+                  {postalCodes2[0]?.adminName1 || "Selecciona un estado"}
+                </option>
+              ) : (
+                <option value="">Selecciona un estado</option>
+              )}
             </select>
             <FieldError
               id="factura-state-error"
@@ -252,7 +268,7 @@ const FormFactura = () => {
               id="factura-city"
               name="city"
               className={`form-select ${invalidFieldClass(Boolean(billingFieldErrors.city))}`}
-              disabled={(postalCodes2?.length ?? 0) === 0}
+              disabled={(postalCodes2?.length ?? 0) === 0 || loadingPostalCode}
               onChange={handleOnSelect2}
               value={dataFacturacion.city ?? ""}
               aria-invalid={Boolean(billingFieldErrors.city) || undefined}

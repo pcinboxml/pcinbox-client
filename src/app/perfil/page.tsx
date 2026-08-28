@@ -52,6 +52,8 @@ const MiCuenta = () => {
     loadSavedAddressAndBilling,
     addressFieldErrors,
     billingFieldErrors,
+    billingPostalCodeInput,
+    loadingBillingPostalCode,
   } = usePerfil();
 
   useBeforeUnloadGuard(loadingDataAddress || loadingDataFacturacion);
@@ -649,24 +651,34 @@ const MiCuenta = () => {
                 </label>
                 <input
                   id="billing-cp"
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={5}
                   className={`${styles.control} ${billingFieldErrors.codePostal ? styles.invalid : ""}`}
                   name="codePostal"
-                  value={
-                    dataFacturacion.codePostal === 0
-                      ? ""
-                      : dataFacturacion.codePostal
-                  }
+                  value={billingPostalCodeInput}
                   onChange={handleOnChange2}
+                  disabled={loadingBillingPostalCode}
                   aria-invalid={
                     Boolean(billingFieldErrors.codePostal) || undefined
                   }
                   aria-describedby={
                     billingFieldErrors.codePostal
                       ? "billing-cp-error"
-                      : undefined
+                      : loadingBillingPostalCode
+                        ? "billing-cp-loading"
+                        : undefined
                   }
                 />
+                {loadingBillingPostalCode ? (
+                  <span
+                    id="billing-cp-loading"
+                    style={{ fontSize: 12, color: "#808080", marginTop: 4, display: "block" }}
+                  >
+                    Consultando código postal…
+                  </span>
+                ) : null}
                 <FieldError
                   id="billing-cp-error"
                   message={billingFieldErrors.codePostal}
@@ -681,7 +693,7 @@ const MiCuenta = () => {
                   id="billing-state"
                   name="state"
                   className={`${styles.select} ${billingFieldErrors.state ? styles.invalid : ""}`}
-                  disabled={postalCodes2.length === 0}
+                  disabled={postalCodes2.length === 0 || loadingBillingPostalCode}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.state ?? ""}
                   aria-invalid={Boolean(billingFieldErrors.state) || undefined}
@@ -689,11 +701,13 @@ const MiCuenta = () => {
                     billingFieldErrors.state ? "billing-state-error" : undefined
                   }
                 >
-                  <option value="">
-                    {postalCodes2.length > 0
-                      ? postalCodes2[0].adminName1
-                      : "Selecciona un estado"}
-                  </option>
+                  {postalCodes2.length > 0 ? (
+                    <option value={postalCodes2[0]?.adminName1 || ""}>
+                      {postalCodes2[0]?.adminName1 || "Selecciona un estado"}
+                    </option>
+                  ) : (
+                    <option value="">Selecciona un estado</option>
+                  )}
                 </select>
                 <FieldError
                   id="billing-state-error"
@@ -709,7 +723,7 @@ const MiCuenta = () => {
                   id="billing-city"
                   name="city"
                   className={`${styles.select} ${billingFieldErrors.city ? styles.invalid : ""}`}
-                  disabled={postalCodes2.length === 0}
+                  disabled={postalCodes2.length === 0 || loadingBillingPostalCode}
                   onChange={handleOnSelect2}
                   value={dataFacturacion.city ?? ""}
                   aria-invalid={Boolean(billingFieldErrors.city) || undefined}
