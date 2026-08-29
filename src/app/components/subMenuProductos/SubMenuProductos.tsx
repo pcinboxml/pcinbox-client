@@ -90,23 +90,12 @@ const SubMenuProductos = ({
               </div>
             ) : (
               categories.map((categoria) => (
-                <li
-                  key={categoria.idCategorie}
-                  className="flex justify-items-start"
-                >
+                <li key={categoria.idCategorie} className={style.categoryItem}>
                   <a
-                    href={withPreservedOrder(`/result-search-category?categoryId=${categoria.idCategorie}`)}
-                    style={{
-                      wordBreak: "break-word",
-                      overflowWrap: "break-word",
-                      whiteSpace: "normal",
-                      display: "inline-block",
-                      maxWidth: "150px",
-                      textAlign: "start",
-                      color: "white",
-                      fontSize: "12px",
-                      fontWeight: "500",
-                    }}
+                    href={withPreservedOrder(
+                      `/result-search-category?categoryId=${categoria.idCategorie}`,
+                    )}
+                    className={style.categoryLink}
                   >
                     {categoria.name}
                   </a>

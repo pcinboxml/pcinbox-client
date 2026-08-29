@@ -221,7 +221,7 @@
 }
 
 .container-list-products ul li {
-  padding: 5px;
+  padding: 0;
 }
 
 /* .container-list-products ul li a {
@@ -230,6 +230,9 @@
 } */
 
 .container-list-products ul li a {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   color: #5f5f5f;
   text-decoration: none;
   border-bottom: 3px solid transparent;
