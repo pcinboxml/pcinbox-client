@@ -618,6 +618,14 @@ export default function SoftwareCategoryContent() {
                     brand.idMarca != null &&
                     !Number.isNaN(brand.idMarca),
                 )
+                .slice()
+                .sort((a, b) =>
+                  String(a?.name ?? "").localeCompare(
+                    String(b?.name ?? ""),
+                    "es",
+                    { sensitivity: "base" },
+                  ),
+                )
                 .map((brand) => (
                   <li key={brand.idMarca}>
                     <label

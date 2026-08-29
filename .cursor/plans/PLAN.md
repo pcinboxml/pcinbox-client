@@ -1,15 +1,9 @@
-# Responsive: Forgot Password
+# Precios del buscador global vs app
 
-## Objetivo
-Reestructurar la pantalla de recuperar contraseña para que se vea bien en móvil, tablet y desktop.
+## Hecho
+- Causa: buscador global (`enterprise-search`) no recibía patches del socket; React Query cacheaba 2 min.
+- `useCatalogLiveSync` ahora actualiza todas las queries `enterprise-search` (overlay desktop + móvil).
+- `staleTime` de búsqueda bajado a 15s para acercarse más a BD/Redis.
 
-## Archivos
-- Página / estilos de `forgotpassword` (o similar)
-
-## Pasos
-1. Localizar componente y CSS actuales.
-2. Layout fluido: contenedor centrado, tipografía y paddings por breakpoint.
-3. Input/botón full-width en móvil sin desbordes.
-
-## Fuera de alcance
-- Cambiar flujo de envío de correo
+## Nota
+Si el índice Redis del server sigue viejo hasta invalidar, un redeploy con invalidación cross-service (ya en redis2) sigue siendo necesario en VPS.

@@ -15,6 +15,21 @@ import {
   CatalogLiveUpdate,
   notifyCatalogLiveSync,
 } from "../utils/catalogLiveSyncBus";
+import { queryClient } from "../providers/ReactQueryProvider";
+
+function patchEnterpriseSearchCache(updates: CatalogLiveUpdate[]) {
+  if (!updates.length) return;
+
+  queryClient.setQueriesData(
+    { queryKey: ["enterprise-search"] },
+    (old: unknown) => {
+      if (!Array.isArray(old)) return old;
+      return (old as ProductI[]).map((item) =>
+        applyCatalogLiveUpdates(item, updates),
+      );
+    },
+  );
+}
 
 function mapCartLines(
   cart: ProductI[],
@@ -113,6 +128,7 @@ export default function useCatalogLiveSync() {
       );
 
       invalidateCartFetchCache();
+      patchEnterpriseSearchCache(updates);
       notifyCatalogLiveSync({
         updates,
         affectedProducts: affected,

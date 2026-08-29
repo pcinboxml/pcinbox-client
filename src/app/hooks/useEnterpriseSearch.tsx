@@ -39,7 +39,9 @@ const useEnterpriseSearch = (
     queryKey: ["enterprise-search", trimmedSearch],
     queryFn: () => fetchEnterpriseProducts(trimmedSearch),
     enabled: trimmedSearch.length >= 3,
-    staleTime: 1000 * 60 * 2,
+    // Precios/stock cambian por socket; no conviene cachear minutos.
+    staleTime: 15_000,
+    gcTime: 60_000,
   });
 };
 

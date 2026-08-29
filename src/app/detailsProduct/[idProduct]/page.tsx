@@ -46,10 +46,13 @@ const DetailsProduct = () => {
 
   // ── Magnifier lens ──
   const [lensVisible, setLensVisible] = useState(false);
+  const [modalLensVisible, setModalLensVisible] = useState(false);
   const [lensPos, setLensPos] = useState({ x: 0, y: 0 }); // porcentaje 0-100
   const imgStageRef = useRef<HTMLDivElement>(null);
+  const modalImgStageRef = useRef<HTMLDivElement>(null);
   const ZOOM_FACTOR = 2.5;
   const ZOOM_PANEL_SIZE = 380; // px del panel de zoom flotante
+  const MODAL_ZOOM_PANEL_SIZE = 320;
 
   const {
     quantity,
@@ -155,8 +158,11 @@ const DetailsProduct = () => {
   };
 
   // ── Magnifier mouse handler ──
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = imgStageRef.current?.getBoundingClientRect();
+  const updateLensFromEvent = (
+    e: React.MouseEvent<HTMLDivElement>,
+    stageEl: HTMLDivElement | null,
+  ) => {
+    const rect = stageEl?.getBoundingClientRect();
     if (!rect) return;
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -164,6 +170,14 @@ const DetailsProduct = () => {
       x: Math.min(100, Math.max(0, x)),
       y: Math.min(100, Math.max(0, y)),
     });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    updateLensFromEvent(e, imgStageRef.current);
+  };
+
+  const handleModalMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    updateLensFromEvent(e, modalImgStageRef.current);
   };
 
   const stockStatus =
@@ -503,29 +517,89 @@ const DetailsProduct = () => {
       {/* ── LIGHTBOX MODAL ── */}
       <Modal
         open={openModal}
-        onClose={() => setOpenModal(false)}
+        onClose={() => {
+          setOpenModal(false);
+          setModalLensVisible(false);
+        }}
         sx={{ zIndex: 9999 }}
       >
         <Box className="dp-modal-box">
           <button
+            type="button"
             className="dp-modal-close"
-            onClick={() => setOpenModal(false)}
+            onClick={() => {
+              setOpenModal(false);
+              setModalLensVisible(false);
+            }}
+            aria-label="Cerrar galería"
           >
             <MdClose size={22} />
           </button>
           <div className="dp-modal-grid">
-            <div className="dp-modal-main-img">
-              <ImgWithFallback src={changeImg} alt="Ampliada" />
+            <div className="dp-modal-img-wrapper">
+              <div
+                ref={modalImgStageRef}
+                className="dp-modal-main-img"
+                onMouseMove={handleModalMouseMove}
+                onMouseEnter={() => setModalLensVisible(true)}
+                onMouseLeave={() => setModalLensVisible(false)}
+              >
+                <ImgWithFallback
+                  src={changeImg}
+                  alt={dataProduct?.name || "Ampliada"}
+                  className="dp-modal-main-img-el"
+                />
+
+                {modalLensVisible && (
+                  <div
+                    className="dp-lens dp-lens--modal"
+                    style={{
+                      left: `calc(${lensPos.x}% - 55px)`,
+                      top: `calc(${lensPos.y}% - 55px)`,
+                    }}
+                  />
+                )}
+
+                {!modalLensVisible && (
+                  <span className="dp-zoom-hint dp-zoom-hint--modal">
+                    🔍 Pasa el cursor para ampliar
+                  </span>
+                )}
+              </div>
+
+              {modalLensVisible && changeImg ? (
+                <div
+                  className="dp-modal-zoom-panel"
+                  style={{
+                    width: `${MODAL_ZOOM_PANEL_SIZE}px`,
+                    height: `${MODAL_ZOOM_PANEL_SIZE}px`,
+                    backgroundImage: `url(${changeImg})`,
+                    backgroundSize: `${ZOOM_FACTOR * 100}%`,
+                    backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
+                  }}
+                />
+              ) : null}
             </div>
+
             <div className="dp-modal-thumbs">
               {dataProduct?.imageUrl?.map((img: string, i: number) => (
-                <div
+                <button
+                  type="button"
                   key={i}
-                  className={`dp-modal-thumb ${img === changeImg ? "dp-modal-thumb--active" : ""}`}
-                  onClick={() => setChangeImg(img)}
+                  className={`dp-modal-thumb ${
+                    img === changeImg ? "dp-modal-thumb--active" : ""
+                  }`}
+                  onClick={() => {
+                    setChangeImg(img);
+                    setActiveImgIndex(i);
+                  }}
                 >
-                  <ImgWithFallback src={img} loading="lazy" alt={`Imagen ${i + 1}`} />
-                </div>
+                  <ImgWithFallback
+                    src={img}
+                    loading="lazy"
+                    alt={`Imagen ${i + 1}`}
+                  />
+                </button>
               ))}
             </div>
           </div>

@@ -578,9 +578,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     const marcaIds = new Set(
       dataCopy.map((product: any) => Number(product.marcaId)),
     );
-    return (marcas as any[]).filter((marcaItem) =>
-      marcaIds.has(Number(marcaItem.idMarca)),
-    );
+    return (marcas as any[])
+      .filter((marcaItem) => marcaIds.has(Number(marcaItem.idMarca)))
+      .sort((a, b) =>
+        String(a?.name ?? "").localeCompare(String(b?.name ?? ""), "es", {
+          sensitivity: "base",
+        }),
+      );
   }, [marcas, dataCopy]);
 
   const hasSidebar =
@@ -988,7 +992,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         Marca del procesador
                       </span>
                       <ul className={styles.marcaList}>
-                        {(["INTEL", "AMD"] as const).map((brand) => {
+                        {(["AMD", "INTEL"] as const).map((brand) => {
                           const lengthBrand = dataCopy.filter((item: any) => {
                             const caract =
                               parseProductCaracteristicas(item.caracteristicas);
