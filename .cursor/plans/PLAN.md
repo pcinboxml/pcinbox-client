@@ -1,9 +1,15 @@
-# Precios del buscador global vs app
+# Filtro de sucursales en `/result-search-category`
 
-## Hecho
-- Causa: buscador global (`enterprise-search`) no recibía patches del socket; React Query cacheaba 2 min.
-- `useCatalogLiveSync` ahora actualiza todas las queries `enterprise-search` (overlay desktop + móvil).
-- `staleTime` de búsqueda bajado a 15s para acercarse más a BD/Redis.
+## Objetivo
+Agregar 4 checkboxes de sucursales (DicoTech: `leon2`, `santafe`; TechSmart: `GDL`, `CDMX`) para mostrar solo productos con stock > 0 en alguna de las sucursales seleccionadas. Responsive (sidebar desktop + drawer mobile).
 
-## Nota
-Si el índice Redis del server sigue viejo hasta invalidar, un redeploy con invalidación cross-service (ya en redis2) sigue siendo necesario en VPS.
+## Estado
+Implementado.
+
+## Archivos
+- `src/app/utils/branchStockFilters.ts` — opciones + match OR
+- `src/app/result-search-category/SearchCategoryContent.tsx` — estado, URL, UI
+- `src/app/result-search-category/result-search-category.module.css` — checkbox + spacing
+
+## Fuera de alcance
+- SoftwareCategoryContent / página de marca / backends

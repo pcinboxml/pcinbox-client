@@ -1,0 +1,102 @@
+import ProductI from "@/app/interfaces/products/product.interface";
+import {
+  DICOTECH_PROVIDER_ID,
+  TECHSMART_PROVIDER_ID,
+  normalizeBranchName,
+} from "./checkoutProviders";
+
+export type BranchStockFilterId = "leon2" | "santafe" | "GDL" | "CDMX";
+
+export type BranchStockFilterOption = {
+  id: BranchStockFilterId;
+  label: string;
+  providerId: number;
+  matchName: string;
+};
+
+/** Sucursales DicoTech + TechSmart para filtro de disponibilidad. */
+export const BRANCH_STOCK_FILTER_OPTIONS: readonly BranchStockFilterOption[] = [
+  {
+    id: "leon2",
+    label: "PCinBOX-León",
+    providerId: DICOTECH_PROVIDER_ID,
+    matchName: "leon2",
+  },
+  {
+    id: "santafe",
+    label: "PCinBOX-SFD",
+    providerId: DICOTECH_PROVIDER_ID,
+    matchName: "santafe",
+  },
+  {
+    id: "GDL",
+    label: "PCinBOX-GDL",
+    providerId: TECHSMART_PROVIDER_ID,
+    matchName: "GDL",
+  },
+  {
+    id: "CDMX",
+    label: "PCinBOX-CDMX",
+    providerId: TECHSMART_PROVIDER_ID,
+    matchName: "CDMX",
+  },
+] as const;
+
+const VALID_IDS = new Set(
+  BRANCH_STOCK_FILTER_OPTIONS.map((option) => option.id),
+);
+
+export function parseBranchStockFilterIds(
+  raw?: string | null,
+): BranchStockFilterId[] {
+  if (!raw?.trim()) return [];
+  return raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part): part is BranchStockFilterId =>
+      VALID_IDS.has(part as BranchStockFilterId),
+    );
+}
+
+export function serializeBranchStockFilterIds(
+  ids: BranchStockFilterId[],
+): string | undefined {
+  return ids.length > 0 ? ids.join(",") : undefined;
+}
+
+export function productHasStockInBranch(
+  product: Pick<ProductI, "product_stock">,
+  option: BranchStockFilterOption,
+): boolean {
+  if (!product.product_stock?.length) return false;
+
+  const target = normalizeBranchName(option.matchName);
+
+  return product.product_stock.some((row) => {
+    if (Number(row.branches?.providerId) !== option.providerId) return false;
+    if (normalizeBranchName(row.branches?.name) !== target) return false;
+    return Number(row.stock) > 0;
+  });
+}
+
+/** Sin selección → todos; con selección → stock > 0 en al menos una (OR). */
+export function productMatchesSelectedBranches(
+  product: Pick<ProductI, "product_stock">,
+  selectedIds: BranchStockFilterId[],
+): boolean {
+  if (!selectedIds.length) return true;
+
+  return selectedIds.some((id) => {
+    const option = BRANCH_STOCK_FILTER_OPTIONS.find((item) => item.id === id);
+    return option ? productHasStockInBranch(product, option) : false;
+  });
+}
+
+export function countProductsWithBranchStock(
+  products: Pick<ProductI, "product_stock">[],
+  option: BranchStockFilterOption,
+): number {
+  return products.filter((product) =>
+    productHasStockInBranch(product, option),
+  ).length;
+}

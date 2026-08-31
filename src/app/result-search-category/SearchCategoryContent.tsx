@@ -50,6 +50,14 @@ import {
   countProductsByMemoryType,
   productMatchesMemoryType,
 } from "../utils/memoryTypeFilters";
+import {
+  BRANCH_STOCK_FILTER_OPTIONS,
+  type BranchStockFilterId,
+  countProductsWithBranchStock,
+  parseBranchStockFilterIds,
+  productMatchesSelectedBranches,
+  serializeBranchStockFilterIds,
+} from "../utils/branchStockFilters";
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -100,6 +108,9 @@ const SearchCategoryContent = () => {
 
   const [searchText, setSearchText] = useState<string>("");
   const debouncedSearchText = useDebounced(searchText, 300);
+  const [selectedBranches, setSelectedBranches] = useState<
+    BranchStockFilterId[]
+  >([]);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
   const [orderBy, setOrderBy] = useState<any>("");
@@ -139,7 +150,16 @@ const SearchCategoryContent = () => {
     processorSocketProcesador,
     searchText,
     orderBy,
+    selectedBranches,
   });
+
+  const toggleBranchFilter = (branchId: BranchStockFilterId) => {
+    setSelectedBranches((prev) =>
+      prev.includes(branchId)
+        ? prev.filter((id) => id !== branchId)
+        : [...prev, branchId],
+    );
+  };
 
   /**
    * isRestoringRef — true durante el primer ciclo de efectos tras el montaje.
@@ -237,6 +257,12 @@ const SearchCategoryContent = () => {
       filtered = filtered.filter((item: any) => item.marcaId == marca);
     }
 
+    if (selectedBranches.length > 0) {
+      filtered = filtered.filter((item: any) =>
+        productMatchesSelectedBranches(item, selectedBranches),
+      );
+    }
+
     if (processorBrand || processorTipoMemoria || processorSocketProcesador) {
       filtered = filtered.filter((item: any) => {
         const caract = parseProductCaracteristicas(item.caracteristicas);
@@ -299,6 +325,7 @@ const SearchCategoryContent = () => {
   }, [
     dataCopy,
     marca,
+    selectedBranches,
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
@@ -340,6 +367,7 @@ const SearchCategoryContent = () => {
       processorSocketProcesador,
       searchText: debouncedSearchText,
       orderBy,
+      selectedBranches,
     };
 
     if (isRestoringRef.current) {
@@ -368,6 +396,7 @@ const SearchCategoryContent = () => {
     processorSocketProcesador,
     debouncedSearchText,
     orderBy,
+    selectedBranches,
   ]);
 
   // Al cambiar de page: scroll suave al paginado superior (no full top).
@@ -530,6 +559,7 @@ const SearchCategoryContent = () => {
       tipoMemoria: processorTipoMemoria || undefined,
       socketProcesador: processorSocketProcesador || undefined,
       search: debouncedSearchText || undefined,
+      branches: serializeBranchStockFilterIds(selectedBranches),
     });
   }, [
     page,
@@ -539,6 +569,7 @@ const SearchCategoryContent = () => {
     processorTipoMemoria,
     processorSocketProcesador,
     debouncedSearchText,
+    selectedBranches,
     idProduct,
     name,
     categoryId,
@@ -561,6 +592,7 @@ const SearchCategoryContent = () => {
     const tipoMemoriaParam = get("tipoMemoria")?.trim() || null;
     const socketProcesadorParam = get("socketProcesador") as "AM4" | "AM5" | null;
     const searchParam = get("search") || "";
+    const branchesParam = parseBranchStockFilterIds(get("branches"));
 
     // ── 1. Restaurar state ─────────────────────────────────────────────────
     setPage(pageParam);
@@ -571,6 +603,7 @@ const SearchCategoryContent = () => {
     if (tipoMemoriaParam) setProcessorTipoMemoria(tipoMemoriaParam);
     if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
     if (searchParam) setSearchText(searchParam);
+    if (branchesParam.length) setSelectedBranches(branchesParam);
 
     // ── 2. Sincronizar refs de comparación ─────────────────────────────────
     // Los refs se actualizan sincrónicamente aquí. Cuando React dispare el
@@ -584,6 +617,7 @@ const SearchCategoryContent = () => {
       processorSocketProcesador: socketProcesadorParam ?? null,
       searchText: searchParam,
       orderBy: orderParam,
+      selectedBranches: branchesParam,
     };
     prevFiltersRef.current = restoredFilters;
     prevPageRef.current = pageParam;
@@ -613,10 +647,7 @@ const SearchCategoryContent = () => {
       );
   }, [marcas, dataCopy]);
 
-  const hasSidebar =
-    single !== "1" &&
-    availableMarcas.length > 0 &&
-    availableMarcas[0]?.idMarca != null;
+  const hasSidebar = single !== "1";
 
   const handleResetFilters = () => {
     if (dataCategories) {
@@ -633,6 +664,7 @@ const SearchCategoryContent = () => {
       }
     }
     setMarca("");
+    setSelectedBranches([]);
     setOrderBy("");
     setFilterValue("");
     setSearchText("");
@@ -645,6 +677,7 @@ const SearchCategoryContent = () => {
       processorSocketProcesador: null,
       searchText: "",
       orderBy: "",
+      selectedBranches: [],
     };
   };
 
@@ -887,7 +920,50 @@ const SearchCategoryContent = () => {
                   <MdFilterList size={22} />
                 </button>
 
-                <span className={styles.sidebarTitle}>Marcas</span>
+                <span className={styles.sidebarTitle}>Sucursales</span>
+                <ul className={`${styles.marcaList} ${styles.branchFilterList}`}>
+                  {BRANCH_STOCK_FILTER_OPTIONS.map((branch) => {
+                    const count = countProductsWithBranchStock(dataCopy, branch);
+                    const checked = selectedBranches.includes(branch.id);
+                    const optionId = `branch-stock-${branch.id}`;
+
+                    return (
+                      <li key={branch.id}>
+                        <label
+                          htmlFor={optionId}
+                          className={`${styles.marcaLabel}${count === 0 ? ` ${styles.marcaLabelDisabled}` : ""}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (count === 0 && !checked) return;
+                            toggleBranchFilter(branch.id);
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            id={optionId}
+                            name="branch-stock"
+                            value={branch.id}
+                            checked={checked}
+                            onChange={() => {}}
+                            disabled={count === 0 && !checked}
+                            style={{ pointerEvents: "none" }}
+                          />
+                          <span className={styles.marcaName}>{branch.label}</span>
+                          <span className={styles.marcaCount}>
+                            {`(${count.toLocaleString()})`}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {availableMarcas.length > 0 &&
+                  availableMarcas[0]?.idMarca != null && (
+                  <>
+                <span className={`${styles.sidebarTitle} ${styles.sidebarTitleSpaced}`}>
+                  Marcas
+                </span>
                 <ul className={styles.marcaList}>
                   {marcas &&
                     availableMarcas
@@ -923,6 +999,8 @@ const SearchCategoryContent = () => {
                         </li>
                       ))}
                 </ul>
+                  </>
+                )}
                 {dataCategories.find(
                   (categorie) =>
                     Number(categorie?.idCategorie) === Number(categoryId),
