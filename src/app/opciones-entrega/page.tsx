@@ -6,6 +6,7 @@ import {
   MdDirectionsCar,
   MdEmail,
   MdLocationOn,
+  MdSchedule,
   MdStore,
 } from "react-icons/md";
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
@@ -58,6 +59,7 @@ import {
   maskEmail,
 } from "../utils/digitalLicense";
 import { deliveryGroupKeyFromProduct, resolveGroupedProductKey } from "../utils/checkoutValidation";
+import { resolveProductBranchLabel } from "../utils/branchDisplay";
 import style from "./opciones-entrega.module.css";
 import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -581,8 +583,23 @@ const OpcionesEntrega = () => {
     <section>
       {showContent === true ? (
         <>
-          {productsToShow && productsToShow?.length > 0 ? ( //antes dataCart
-            <TimelineComponent activeStep={1} />
+          {productsToShow && productsToShow?.length > 0 ? (
+            <>
+              <aside
+                className={style.deliveryLegend}
+                aria-label="Verificación de sucursales"
+              >
+                <span className={style.deliveryLegendIcon} aria-hidden>
+                  <MdSchedule size={22} />
+                </span>
+                <p className={style.deliveryLegendText}>
+                  Verifica que hayas seleccionado las{" "}
+                  <strong>sucursales correctas</strong> para que tu pedido no
+                  tenga retraso de entrega.
+                </p>
+              </aside>
+              <TimelineComponent activeStep={1} />
+            </>
           ) : null}
           <DeliveryReconfigAlert />
           <CheckoutAvailabilityAlert />
@@ -625,6 +642,12 @@ const OpcionesEntrega = () => {
               const groupTotal = group.products.reduce((sum: number, p: any) => sum + (Number(p.price) * (p.quantity || 1)), 0);
 
               const isHighlighted = highlightedGroupKeys.includes(groupKey);
+              const branchLabel = digitalOnly
+                ? "Licencias de software"
+                : resolveProductBranchLabel(
+                    group.products?.[0],
+                    group.storeId,
+                  );
 
               return (
                 <div
@@ -636,33 +659,33 @@ const OpcionesEntrega = () => {
                     isHighlighted ? style.deliveryGroupHighlight : ""
                   }`}
                 >
-                  <div
-                    className="header-container-tabla w-[100%] p-2 bg-[#666666] flex items-center"
-                    style={{
-                      borderTopLeftRadius: "10px",
-                      borderTopRightRadius: "10px",
-                    }}
-                  >
+                  <div className={style.deliveryGroupHeader}>
                     <ImgWithFallback
                       src="/logo_blanco_pcinbox.png"
                       width={70}
                       height={70}
-                      style={{ objectFit: "contain", marginLeft: "10px" }}
+                      className={style.deliveryGroupLogo}
                       loading="lazy"
                     />
-                    {isHighlighted ? (
-                      <span
-                        className={style.deliveryGroupHighlightBadge}
-                        data-cy="delivery-group-focus-badge"
-                      >
-                        Configurar entrega
-                      </span>
-                    ) : null}
-                    {digitalOnly ? (
-                      <span className={style.deliveryGroupHighlightBadge}>
-                        Licencias de software
-                      </span>
-                    ) : null}
+                    <span className={style.deliveryGroupBranchName}>
+                      <MdStore size={18} aria-hidden />
+                      {branchLabel}
+                    </span>
+                    <div className={style.deliveryGroupHeaderBadges}>
+                      {isHighlighted ? (
+                        <span
+                          className={style.deliveryGroupHighlightBadge}
+                          data-cy="delivery-group-focus-badge"
+                        >
+                          Configurar entrega
+                        </span>
+                      ) : null}
+                      {digitalOnly ? (
+                        <span className={style.deliveryGroupHighlightBadge}>
+                          Digital
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className={style.contentTablaOpcionesEntrega}>

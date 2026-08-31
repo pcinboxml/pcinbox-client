@@ -35,7 +35,6 @@ const WriteReview = () => {
     }
 
     const urlParams = new URLSearchParams(window.location.search);
-
     const idProductParam = urlParams.get("idProduct");
     const imageUrl = urlParams.get("image_url");
     const descrip = urlParams.get("description");

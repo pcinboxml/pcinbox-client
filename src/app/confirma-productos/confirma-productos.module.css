@@ -12,6 +12,67 @@
   }
 }
 
+.deliveryLegend {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(90%, 1100px);
+  margin: 12px auto 8px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid rgba(187, 61, 75, 0.22);
+  background:
+    linear-gradient(135deg, rgba(187, 61, 75, 0.08) 0%, rgba(255, 255, 255, 0.95) 48%),
+    #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.deliveryLegendIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(187, 61, 75, 0.12);
+  color: #bb3d4b;
+}
+
+.deliveryLegendText {
+  margin: 0;
+  min-width: 0;
+  color: #4b5563;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.deliveryLegendText strong {
+  color: #1f2937;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .deliveryLegend {
+    width: min(94%, 1100px);
+    margin-top: 10px;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .deliveryLegendIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .deliveryLegendText {
+    font-size: 0.875rem;
+  }
+}
+
 .sucursalOverlay {
   position: fixed;
   inset: 0;
@@ -60,4 +121,85 @@
 .compraSeguraRow {
   align-items: center;
 }
+
+/* Secciones por sucursal (sin panel Resumen) */
+.branchGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 0;
+}
+
+.branchSection {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.branchSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgb(102, 102, 102);
+  color: #fff;
+}
+
+.branchSectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.branchSectionCount {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.88;
+  white-space: nowrap;
+}
+
+.branchSectionList {
+  padding: 10px !important;
+  gap: 10px !important;
+}
+
+@media (min-width: 900px) {
+  .branchGroups {
+    padding: 16px 4px;
+    gap: 20px;
+  }
+
+  .branchSectionHeader {
+    padding: 14px 18px;
+  }
+
+  .branchSectionTitle {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 544px) {
+  .branchSectionHeader {
+    padding: 10px 12px;
+  }
+
+  .branchSectionTitle {
+    font-size: 14px;
+  }
+
+  .branchSectionCount {
+    font-size: 12px;
+  }
+}
+
 

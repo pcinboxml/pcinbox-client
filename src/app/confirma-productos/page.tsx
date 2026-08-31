@@ -1,7 +1,6 @@
 "use client";
 
 import LoadingButtonContent from "../components/loadingButtonContent/LoadingButtonContent";
-import Table from "../components/table/Table";
 import TimelineComponent from "../components/timeline/TimelineComponent";
 import useConfirmaProductos, {
   AssemblyPasswordInput,
@@ -38,7 +37,7 @@ import { openActionErrorModal } from "../utils/actionErrorModal";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ConfirmaProductCards from "./ConfirmaProductCards";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
-import { MdAutorenew } from "react-icons/md";
+import { MdAutorenew, MdSchedule } from "react-icons/md";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
@@ -56,7 +55,6 @@ const ConfirmaProducts = () => {
   usePrefetchRoute("/opciones-entrega");
 
   const {
-    columns,
     rowsConfirmProducts,
     setRowsConfirmProducts,
     loadingClearCar,
@@ -67,7 +65,6 @@ const ConfirmaProducts = () => {
     beginChangingSucursal,
     endChangingSucursal,
     isBuyNowFlow,
-    isMobileCheckout,
     handleGenerateCotizacion,
     handleShowModalVaciarCarrito,
     handleRemoveProduct,
@@ -254,46 +251,42 @@ const ConfirmaProducts = () => {
       ) : null}
       {productsToShow && productsToShow.length > 0 ? (
         <>
+          <aside className={style.deliveryLegend} aria-label="Tiempos de entrega">
+            <span className={style.deliveryLegendIcon} aria-hidden>
+              <MdSchedule size={22} />
+            </span>
+            <p className={style.deliveryLegendText}>
+              En sucursales de{" "}
+              <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong> y{" "}
+              <strong>PCinBOX-CDMX</strong> el tiempo de entrega es de{" "}
+              <strong>2 a 3 días hábiles</strong> a partir de que se ha
+              confirmado la compra.
+            </p>
+          </aside>
+
           <TimelineComponent activeStep={0} />
 
           <DeliveryReconfigAlert />
           <CheckoutAvailabilityAlert />
 
           <div className="container-tabla w-[90%] mx-auto my-3">
-            <div className="header-container-tabla w-full p-2 bg-[#666666] rounded-t-lg">
-              <ImgWithFallback
-                src="/logo_blanco_pcinbox.png"
-                width={70}
-                height={70}
-                style={{ objectFit: "contain", marginLeft: "10px" }}
-                loading="lazy"
-              />
-            </div>
-
             <div className="content-tabla-confirma-productos">
-              {isMobileCheckout ? (
-                <ConfirmaProductCards
-                  rows={rowsConfirmProducts}
-                  productsToShow={productsToShow}
-                  formatCurrency={formatCurrency}
-                  loadingRemoveProduct={loadingRemoveProduct}
-                  removingProductKey={removingProductKey}
-                  handleRemoveProduct={handleRemoveProduct}
-                  setRowsConfirmProducts={setRowsConfirmProducts}
-                  isBuyNowFlow={isBuyNowFlow}
-                  updateBuyNowStore={updateBuyNowStore}
-                  refreshCartFromServer={refreshCartFromServer}
-                  requestPost={requestPost}
-                  changingSucursal={changingSucursal}
-                  beginChangingSucursal={beginChangingSucursal}
-                  endChangingSucursal={endChangingSucursal}
-                />
-              ) : (
-                <Table
-                  rowsDataGrid={rowsConfirmProducts}
-                  columnsDataGrid={columns}
-                />
-              )}
+              <ConfirmaProductCards
+                rows={rowsConfirmProducts}
+                productsToShow={productsToShow}
+                formatCurrency={formatCurrency}
+                loadingRemoveProduct={loadingRemoveProduct}
+                removingProductKey={removingProductKey}
+                handleRemoveProduct={handleRemoveProduct}
+                setRowsConfirmProducts={setRowsConfirmProducts}
+                isBuyNowFlow={isBuyNowFlow}
+                updateBuyNowStore={updateBuyNowStore}
+                refreshCartFromServer={refreshCartFromServer}
+                requestPost={requestPost}
+                changingSucursal={changingSucursal}
+                beginChangingSucursal={beginChangingSucursal}
+                endChangingSucursal={endChangingSucursal}
+              />
             </div>
 
             {/* SUBTOTAL */}

@@ -16,6 +16,7 @@ import {
   MdStar,
   MdChevronLeft,
   MdChevronRight,
+  MdMouse,
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
 import EmptyState from "@/app/components/emptyState/EmptyState";
@@ -38,6 +39,10 @@ import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 import ProductInstallments from "./ProductInstallments";
 import ProductSpecsList from "./ProductSpecsList";
+import {
+  getFilteredBranchStocks,
+  shouldShowBranchStockTooltip,
+} from "@/app/utils/branchDisplay";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
@@ -52,7 +57,6 @@ const DetailsProduct = () => {
   const modalImgStageRef = useRef<HTMLDivElement>(null);
   const ZOOM_FACTOR = 2.5;
   const ZOOM_PANEL_SIZE = 380; // px del panel de zoom flotante
-  const MODAL_ZOOM_PANEL_SIZE = 320;
 
   const {
     quantity,
@@ -129,6 +133,24 @@ const DetailsProduct = () => {
         : activeImgIndex + 1;
     setActiveImgIndex(newIdx);
     setChangeImg(dataProduct.imageUrl[newIdx]);
+  };
+
+  /** Evita click-through: al cerrar, el mismo click no abre el carrito del navbar. */
+  const closeGalleryModal = (
+    event?: React.SyntheticEvent | Event,
+  ) => {
+    event?.preventDefault?.();
+    if (event && "stopPropagation" in event) {
+      event.stopPropagation();
+    }
+
+    const previousPointerEvents = document.body.style.pointerEvents;
+    document.body.style.pointerEvents = "none";
+    setOpenModal(false);
+    setModalLensVisible(false);
+    window.setTimeout(() => {
+      document.body.style.pointerEvents = previousPointerEvents;
+    }, 350);
   };
 
   const handleAddToCartWithAnimation = () => {
@@ -395,6 +417,16 @@ const DetailsProduct = () => {
                         : `En stock: ${dataProduct?.stock} pzas.`}
                   </span>
                 </BranchStockTooltip>
+                {dataProduct &&
+                shouldShowBranchStockTooltip(dataProduct) &&
+                getFilteredBranchStocks(dataProduct).length > 0 ? (
+                  <span className="dp-stock-hint" role="note">
+                    <MdMouse size={14} aria-hidden className="dp-stock-hint-icon" />
+                    <span className="dp-stock-hint-text">
+                      Pasa el cursor para ver stock por sucursal
+                    </span>
+                  </span>
+                ) : null}
               </div>
 
               {/* Quantity selector */}
@@ -517,9 +549,10 @@ const DetailsProduct = () => {
       {/* ── LIGHTBOX MODAL ── */}
       <Modal
         open={openModal}
-        onClose={() => {
-          setOpenModal(false);
-          setModalLensVisible(false);
+        onClose={(_, reason) => {
+          if (reason === "backdropClick" || reason === "escapeKeyDown") {
+            closeGalleryModal();
+          }
         }}
         sx={{ zIndex: 9999 }}
       >
@@ -527,10 +560,11 @@ const DetailsProduct = () => {
           <button
             type="button"
             className="dp-modal-close"
-            onClick={() => {
-              setOpenModal(false);
-              setModalLensVisible(false);
+            onMouseDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
             }}
+            onClick={closeGalleryModal}
             aria-label="Cerrar galería"
           >
             <MdClose size={22} />
@@ -565,20 +599,18 @@ const DetailsProduct = () => {
                     🔍 Pasa el cursor para ampliar
                   </span>
                 )}
-              </div>
 
-              {modalLensVisible && changeImg ? (
-                <div
-                  className="dp-modal-zoom-panel"
-                  style={{
-                    width: `${MODAL_ZOOM_PANEL_SIZE}px`,
-                    height: `${MODAL_ZOOM_PANEL_SIZE}px`,
-                    backgroundImage: `url(${changeImg})`,
-                    backgroundSize: `${ZOOM_FACTOR * 100}%`,
-                    backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
-                  }}
-                />
-              ) : null}
+                {modalLensVisible && changeImg ? (
+                  <div
+                    className="dp-modal-zoom-panel"
+                    style={{
+                      backgroundImage: `url(${changeImg})`,
+                      backgroundSize: `${ZOOM_FACTOR * 100}%`,
+                      backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
+                    }}
+                  />
+                ) : null}
+              </div>
             </div>
 
             <div className="dp-modal-thumbs">

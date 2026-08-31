@@ -109,10 +109,7 @@ function resolveBranchLabel(item: CheckoutProductCardItem): string {
 
 export default function CheckoutProductCard(props: CheckoutProductCardProps) {
   const { item, formatCurrency, mode } = props;
-  const title =
-    item.products?.length > 140
-      ? `${item.products.slice(0, 140)}...`
-      : item.products;
+  const title = item.products ?? "";
 
   const unitPrice = Number(item.unitPrice ?? 0);
   const lineTotal = Number(
@@ -173,124 +170,183 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
       </div>
 
       {mode === "branch" ? (
-        <div className={styles.controls}>
-          <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>Cantidad</span>
-            <span className={styles.qtyReadonly}>{item.quantity}</span>
-          </div>
-          <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>Sucursal</span>
-            {validBranches.length > 0 ? (
-              <select
-                className={styles.select}
-                value={selectValue}
-                disabled={
-                  Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)
-                }
-                onChange={(e) => {
-                  void props.onBranchChange(Number(e.target.value));
-                }}
-              >
-                {validBranches.map((branch) => (
-                  <option
-                    key={String(branch.idProductStock ?? branch.branchId)}
-                    value={String(branch.branchId)}
-                    disabled={Number(branch.stock) === 0}
-                  >
-                    {getBranchDisplayName(branch)} ({branch.stock ?? 0})
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className={styles.branchFallback}>
-                {resolveBranchLabel(item)}
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
-
-          {mode === "editable" ? (
-        <div className={styles.controls}>
-          <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>Cantidad</span>
-            <div className={styles.qtyControl}>
-              <CartQtyInput
-                qty={item.quantity}
-                maxStock={resolveMaxStock(item)}
-                disabled={Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)}
-                onChange={(newQty) => {
-                  void props.onQuantityChange(newQty);
-                }}
-              />
+        <div className={styles.metaBar}>
+          <div className={styles.controls}>
+            <div className={styles.controlRow}>
+              <span className={styles.controlLabel}>Cantidad</span>
+              <span className={styles.qtyReadonly}>{item.quantity}</span>
+            </div>
+            <div className={`${styles.controlRow} ${styles.controlRowBranch}`}>
+              <span className={styles.controlLabel}>Sucursal</span>
+              {validBranches.length > 0 ? (
+                <select
+                  className={styles.select}
+                  value={selectValue}
+                  disabled={
+                    Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)
+                  }
+                  onChange={(e) => {
+                    void props.onBranchChange(Number(e.target.value));
+                  }}
+                >
+                  {validBranches.map((branch) => (
+                    <option
+                      key={String(branch.idProductStock ?? branch.branchId)}
+                      value={String(branch.branchId)}
+                      disabled={Number(branch.stock) === 0}
+                    >
+                      {getBranchDisplayName(branch)} ({branch.stock ?? 0})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className={styles.branchFallback}>
+                  {resolveBranchLabel(item)}
+                </div>
+              )}
             </div>
           </div>
 
-          <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>Sucursal</span>
-            {validBranches.length > 0 ? (
-              <select
-                className={styles.select}
-                value={selectValue}
-                disabled={Boolean(item.isUnavailable) || Boolean(props.controlsDisabled)}
-                onChange={(e) => {
-                  void props.onBranchChange(Number(e.target.value));
-                }}
+          <div className={styles.prices}>
+            <div className={styles.priceBlock}>
+              <span className={styles.priceLabel}>Total</span>
+              <span
+                className={`${styles.priceValue} ${styles.priceTotal} ${styles.fieldValue}`}
               >
-                {validBranches.map((branch) => (
-                  <option
-                    key={String(branch.idProductStock ?? branch.branchId)}
-                    value={String(branch.branchId)}
-                    disabled={Number(branch.stock) === 0}
-                  >
-                    {getBranchDisplayName(branch)} ({branch.stock ?? 0})
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className={styles.branchFallback}>
-                {resolveBranchLabel(item)}
-              </div>
-            )}
+                {formatCurrency(lineTotal)}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.footerActions}>
+            <span className={styles.actionLabelSpacer} aria-hidden>
+              &nbsp;
+            </span>
+            <button
+              type="button"
+              className={styles.deleteBtn}
+              disabled={
+                Boolean(props.loadingRemove) || Boolean(props.controlsDisabled)
+              }
+              onClick={props.onRemove}
+              aria-label="Eliminar producto"
+            >
+              {props.loadingRemove ? (
+                <MdAutorenew size={18} className="the-spinner" />
+              ) : (
+                <>
+                  <MdDelete size={18} />
+                  <span className={styles.deleteBtnLabel}>Eliminar</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       ) : null}
 
-      <div className={styles.prices}>
-        {mode === "editable" ? (
+      {mode === "editable" ? (
+        <div className={styles.metaBar}>
+          <div className={styles.controls}>
+            <div className={styles.controlRow}>
+              <span className={styles.controlLabel}>Cantidad</span>
+              <div className={styles.qtyControl}>
+                <CartQtyInput
+                  qty={item.quantity}
+                  maxStock={resolveMaxStock(item)}
+                  disabled={
+                    Boolean(item.isUnavailable) ||
+                    Boolean(props.controlsDisabled)
+                  }
+                  onChange={(newQty) => {
+                    void props.onQuantityChange(newQty);
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className={`${styles.controlRow} ${styles.controlRowBranch}`}>
+              <span className={styles.controlLabel}>Sucursal</span>
+              {validBranches.length > 0 ? (
+                <select
+                  className={styles.select}
+                  value={selectValue}
+                  disabled={
+                    Boolean(item.isUnavailable) ||
+                    Boolean(props.controlsDisabled)
+                  }
+                  onChange={(e) => {
+                    void props.onBranchChange(Number(e.target.value));
+                  }}
+                >
+                  {validBranches.map((branch) => (
+                    <option
+                      key={String(branch.idProductStock ?? branch.branchId)}
+                      value={String(branch.branchId)}
+                      disabled={Number(branch.stock) === 0}
+                    >
+                      {getBranchDisplayName(branch)} ({branch.stock ?? 0})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className={styles.branchFallback}>
+                  {resolveBranchLabel(item)}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.prices}>
+            <div className={styles.priceBlock}>
+              <span className={styles.priceLabel}>Unitario</span>
+              <span className={`${styles.priceValue} ${styles.fieldValue}`}>
+                {formatCurrency(unitPrice)}
+              </span>
+            </div>
+            <div className={styles.priceBlock}>
+              <span className={styles.priceLabel}>Total</span>
+              <span
+                className={`${styles.priceValue} ${styles.priceTotal} ${styles.fieldValue}`}
+              >
+                {formatCurrency(lineTotal)}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.footerActions}>
+            <span className={styles.actionLabelSpacer} aria-hidden>
+              &nbsp;
+            </span>
+            <button
+              type="button"
+              className={styles.deleteBtn}
+              disabled={
+                Boolean(props.loadingRemove) || Boolean(props.controlsDisabled)
+              }
+              onClick={props.onRemove}
+              aria-label="Eliminar producto"
+            >
+              {props.loadingRemove ? (
+                <MdAutorenew size={18} className="the-spinner" />
+              ) : (
+                <>
+                  <MdDelete size={18} />
+                  <span className={styles.deleteBtnLabel}>Eliminar</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {mode === "readonly" ? (
+        <div className={styles.prices}>
           <div className={styles.priceBlock}>
-            <span className={styles.priceLabel}>Unitario</span>
-            <span className={styles.priceValue}>
-              {formatCurrency(unitPrice)}
+            <span className={styles.priceLabel}>Total</span>
+            <span className={`${styles.priceValue} ${styles.priceTotal}`}>
+              {formatCurrency(lineTotal)}
             </span>
           </div>
-        ) : null}
-        <div className={styles.priceBlock}>
-          <span className={styles.priceLabel}>Total</span>
-          <span className={`${styles.priceValue} ${styles.priceTotal}`}>
-            {formatCurrency(lineTotal)}
-          </span>
-        </div>
-      </div>
-
-      {mode === "editable" || mode === "branch" ? (
-        <div className={styles.footerActions}>
-          <button
-            type="button"
-            className={styles.deleteBtn}
-            disabled={Boolean(props.loadingRemove) || Boolean(props.controlsDisabled)}
-            onClick={props.onRemove}
-            aria-label="Eliminar producto"
-          >
-            {props.loadingRemove ? (
-              <MdAutorenew size={18} className="the-spinner" />
-            ) : (
-              <>
-                <MdDelete size={18} />
-                Eliminar
-              </>
-            )}
-          </button>
         </div>
       ) : null}
     </article>
@@ -299,8 +355,14 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
 
 export function CheckoutProductCardsList({
   children,
+  className,
 }: {
   children: ReactNode;
+  className?: string;
 }) {
-  return <div className={styles.list}>{children}</div>;
+  return (
+    <div className={className ? `${styles.list} ${className}` : styles.list}>
+      {children}
+    </div>
+  );
 }

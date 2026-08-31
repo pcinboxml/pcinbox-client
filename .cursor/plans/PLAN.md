@@ -1,15 +1,10 @@
-# Filtro de sucursales en `/result-search-category`
+# Leyenda hover stock en detailsProduct
 
 ## Objetivo
-Agregar 4 checkboxes de sucursales (DicoTech: `leon2`, `santafe`; TechSmart: `GDL`, `CDMX`) para mostrar solo productos con stock > 0 en alguna de las sucursales seleccionadas. Responsive (sidebar desktop + drawer mobile).
-
-## Estado
-Implementado.
+Al lado derecho de “En stock: X pzas.” una leyenda corta que indique que al pasar el puntero se ve el stock por sucursal.
 
 ## Archivos
-- `src/app/utils/branchStockFilters.ts` — opciones + match OR
-- `src/app/result-search-category/SearchCategoryContent.tsx` — estado, URL, UI
-- `src/app/result-search-category/result-search-category.module.css` — checkbox + spacing
+- `src/app/detailsProduct/[idProduct]/` (page / CSS / BranchStockTooltip)
 
 ## Fuera de alcance
-- SoftwareCategoryContent / página de marca / backends
+- Cambiar lógica de stock o tooltip.

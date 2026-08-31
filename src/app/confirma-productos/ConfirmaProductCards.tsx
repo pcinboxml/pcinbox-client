@@ -1,13 +1,16 @@
 "use client";
 
-import { Dispatch, SetStateAction, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useMemo, useRef, useState } from "react";
+import { MdStore } from "react-icons/md";
 import CheckoutProductCard, {
   CheckoutProductCardsList,
 } from "@/app/components/checkout/CheckoutProductCard";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { getBranchDisplayName } from "@/app/utils/branchDisplay";
 import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 import { useTheContext } from "@/app/services/globalContext";
 import { openActionErrorModal } from "@/app/utils/actionErrorModal";
+import styles from "./confirma-productos.module.css";
 
 type ConfirmaProductCardsProps = {
   rows: any[];
@@ -27,6 +30,12 @@ type ConfirmaProductCardsProps = {
   changingSucursal: boolean;
   beginChangingSucursal: () => boolean;
   endChangingSucursal: () => void;
+};
+
+type BranchGroup = {
+  key: string;
+  label: string;
+  rows: any[];
 };
 
 function resolveProductImage(productsToShow: any[] | undefined, id: any) {
@@ -59,6 +68,46 @@ function withStoreId(row: any, storeId: number, quantity: number) {
   };
 }
 
+function resolveRowBranchLabel(row: any): string {
+  const branches = Array.isArray(row.sucursal) ? row.sucursal : [];
+  const found = branches.find(
+    (b: any) => Number(b.branchId) === Number(row.storeId),
+  );
+  if (found) {
+    const name = getBranchDisplayName(found);
+    if (name) return name;
+  }
+  if (row.storeId == null || row.storeId === "") {
+    return "PCinBOX-León";
+  }
+  return `Sucursal ${row.storeId}`;
+}
+
+function groupRowsByBranch(rows: any[]): BranchGroup[] {
+  const map = new Map<string, BranchGroup>();
+
+  for (const row of rows) {
+    const key =
+      row.storeId == null || row.storeId === ""
+        ? "none"
+        : String(row.storeId);
+    const existing = map.get(key);
+    if (existing) {
+      existing.rows.push(row);
+    } else {
+      map.set(key, {
+        key,
+        label: resolveRowBranchLabel(row),
+        rows: [row],
+      });
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) =>
+    a.label.localeCompare(b.label, "es", { sensitivity: "base" }),
+  );
+}
+
 export default function ConfirmaProductCards({
   rows,
   productsToShow,
@@ -78,6 +127,8 @@ export default function ConfirmaProductCards({
   const { setDataModal } = useTheContext();
   const inFlightRef = useRef<Set<string>>(new Set());
   const [inFlightKeys, setInFlightKeys] = useState<string[]>([]);
+
+  const branchGroups = useMemo(() => groupRowsByBranch(rows), [rows]);
 
   const lockLine = (key: string) => {
     if (inFlightRef.current.has(key)) return false;
@@ -119,7 +170,7 @@ export default function ConfirmaProductCards({
             "No pudimos guardar la nueva cantidad. Intenta de nuevo.",
         });
       }
-    } catch (err) {
+    } catch {
       openActionErrorModal(setDataModal, {
         title: "No se actualizó la cantidad",
         message:
@@ -212,7 +263,7 @@ export default function ConfirmaProductCards({
             "No pudimos actualizar la sucursal del producto. Intenta de nuevo.",
         });
       }
-    } catch (error) {
+    } catch {
       openActionErrorModal(setDataModal, {
         title: "No se cambió la sucursal",
         message:
@@ -224,39 +275,60 @@ export default function ConfirmaProductCards({
   };
 
   return (
-    <CheckoutProductCardsList>
-      {rows.map((row) => {
-        const key = lineKey(row);
-        const lineBusy = inFlightKeys.includes(key);
-        const idProduct = productIdOf(row);
-        return (
-          <CheckoutProductCard
-            key={key}
-            mode="editable"
-            formatCurrency={formatCurrency}
-            loadingRemove={removingProductKey === key}
-            controlsDisabled={
-              changingSucursal || lineBusy || loadingRemoveProduct
-            }
-            item={{
-              id: idProduct,
-              products: row.products,
-              quantity: Number(row.quantity),
-              sucursal: row.sucursal,
-              storeId: row.storeId,
-              unitPrice: Number(row.totalConIva),
-              lineTotal: Number(row.total),
-              stock: row.stock,
-              imageUrl: resolveProductImage(productsToShow, idProduct),
-              isUnavailable: Boolean(row.isUnavailable),
-              availabilityMessage: row.availabilityMessage,
-            }}
-            onQuantityChange={(newQty) => handleQuantityChange(row, newQty)}
-            onBranchChange={(newStoreId) => handleBranchChange(row, newStoreId)}
-            onRemove={() => handleRemoveProduct(idProduct, row.storeId)}
-          />
-        );
-      })}
-    </CheckoutProductCardsList>
+    <div className={styles.branchGroups}>
+      {branchGroups.map((group) => (
+        <section key={group.key} className={styles.branchSection}>
+          <header className={styles.branchSectionHeader}>
+            <span className={styles.branchSectionTitle}>
+              <MdStore size={20} aria-hidden />
+              {group.label}
+            </span>
+            <span className={styles.branchSectionCount}>
+              {group.rows.length}{" "}
+              {group.rows.length === 1 ? "producto" : "productos"}
+            </span>
+          </header>
+
+          <CheckoutProductCardsList className={styles.branchSectionList}>
+            {group.rows.map((row) => {
+              const key = lineKey(row);
+              const lineBusy = inFlightKeys.includes(key);
+              const idProduct = productIdOf(row);
+              return (
+                <CheckoutProductCard
+                  key={key}
+                  mode="editable"
+                  formatCurrency={formatCurrency}
+                  loadingRemove={removingProductKey === key}
+                  controlsDisabled={
+                    changingSucursal || lineBusy || loadingRemoveProduct
+                  }
+                  item={{
+                    id: idProduct,
+                    products: row.products,
+                    quantity: Number(row.quantity),
+                    sucursal: row.sucursal,
+                    storeId: row.storeId,
+                    unitPrice: Number(row.totalConIva),
+                    lineTotal: Number(row.total),
+                    stock: row.stock,
+                    imageUrl: resolveProductImage(productsToShow, idProduct),
+                    isUnavailable: Boolean(row.isUnavailable),
+                    availabilityMessage: row.availabilityMessage,
+                  }}
+                  onQuantityChange={(newQty) =>
+                    handleQuantityChange(row, newQty)
+                  }
+                  onBranchChange={(newStoreId) =>
+                    handleBranchChange(row, newStoreId)
+                  }
+                  onRemove={() => handleRemoveProduct(idProduct, row.storeId)}
+                />
+              );
+            })}
+          </CheckoutProductCardsList>
+        </section>
+      ))}
+    </div>
   );
 }

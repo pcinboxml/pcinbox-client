@@ -358,7 +358,8 @@
 .dp-stock-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 .dp-stock-dot {
@@ -385,6 +386,37 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--dp-text-secondary);
+}
+
+.dp-stock-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(100%, 260px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  color: #64748b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  line-height: 1.25;
+}
+
+.dp-stock-hint-icon {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.dp-stock-hint-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .dp-stock-hint {
+    display: none;
+  }
 }
 
 /* Quantity */
@@ -783,12 +815,11 @@
   padding-right: 4px;
 }
 
-/* Columna izquierda: imagen + panel de zoom */
+/* Columna izquierda: imagen (zoom va encima, no debajo) */
 .dp-modal-img-wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
   min-width: 0;
   width: 100%;
 }
@@ -838,19 +869,20 @@
   right: 10px;
 }
 
-/* Panel de zoom debajo de la imagen en el modal (desktop) */
+/* Panel de zoom encima de la imagen en el modal (desktop) */
 .dp-modal-zoom-panel {
-  width: min(100%, 320px);
-  aspect-ratio: 1 / 1;
-  height: auto;
-  max-width: 320px;
-  border-radius: var(--dp-radius-md);
-  border: 1px solid var(--dp-border);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  border: none;
   background-repeat: no-repeat;
   background-color: #fff;
   background-position: center;
   animation: dp-zoom-in 0.12s ease both;
-  flex-shrink: 0;
+  pointer-events: none;
+  z-index: 15;
 }
 
 /* Thumbnails laterales en el modal */

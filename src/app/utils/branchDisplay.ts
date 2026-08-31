@@ -56,6 +56,31 @@ export function getBranchDisplayName(sucursal: {
   return name ?? sucursal?.name ?? "";
 }
 
+/** Nombre de sucursal para headers de checkout (confirma / opciones-entrega). */
+export function resolveProductBranchLabel(
+  product:
+    | Pick<ProductI, "product_stock" | "storeId">
+    | null
+    | undefined,
+  storeId?: number | string | null,
+): string {
+  const sid = storeId ?? product?.storeId ?? null;
+  const stocks = product?.product_stock ?? [];
+  const found = stocks.find(
+    (row) =>
+      Number(row.branchId) === Number(sid) ||
+      Number(row.branches?.idBranche) === Number(sid),
+  );
+
+  if (found) {
+    const name = getBranchDisplayName(found);
+    if (name) return name;
+  }
+
+  if (sid == null || sid === "") return "PCinBOX-León";
+  return `Sucursal ${sid}`;
+}
+
 export function shouldShowBranchStockTooltip(
   product: Pick<ProductI, "providerId" | "product_stock">,
 ): boolean {

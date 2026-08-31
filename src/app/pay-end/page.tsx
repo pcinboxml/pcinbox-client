@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import Barcode from "react-barcode";
 import usePayEnd from "./usePayEnd";
-import { MdAutorenew, MdCopyAll } from "react-icons/md";
+import { MdAutorenew, MdCopyAll, MdSchedule } from "react-icons/md";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useCheckoutSession from "../hooks/useCheckoutSession";
@@ -110,6 +110,22 @@ const PayEnd = () => {
           >
             ¡Todo Listo!
           </span>
+
+          <aside
+            className={styles.deliveryLegend}
+            aria-label="Tiempos de entrega"
+          >
+            <span className={styles.deliveryLegendIcon} aria-hidden>
+              <MdSchedule size={22} />
+            </span>
+            <p className={styles.deliveryLegendText}>
+              En sucursales de{" "}
+              <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong> y{" "}
+              <strong>PCinBOX-CDMX</strong> el tiempo de entrega es de{" "}
+              <strong>2 a 3 días hábiles</strong> a partir de que se ha
+              confirmado la compra.
+            </p>
+          </aside>
 
           <div className="w-full">
             {/* Header tabla */}
