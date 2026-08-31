@@ -593,9 +593,9 @@ const OpcionesEntrega = () => {
                   <MdSchedule size={22} />
                 </span>
                 <p className={style.deliveryLegendText}>
-                  Verifica que hayas seleccionado las{" "}
-                  <strong>sucursales correctas</strong> para que tu pedido no
-                  tenga retraso de entrega.
+                  Verifica que hayas seleccionado los{" "}
+                  <strong>productos de las sucursales correctas</strong> para
+                  que tu pedido no tenga retraso de entrega.
                 </p>
               </aside>
               <TimelineComponent activeStep={1} />
