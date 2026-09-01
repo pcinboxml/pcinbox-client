@@ -6,7 +6,13 @@ import {
   DICOTECH_PROVIDER_ID,
 } from "./checkoutProviders";
 
-export function getCartLineKey(product: Pick<ProductI, "idProduct" | "storeId">) {
+/** Referencia mínima a una línea del carrito (ids flexibles en runtime). */
+export type CartLineRef = {
+  idProduct: string | number;
+  storeId?: number | string | null;
+};
+
+export function getCartLineKey(product: Pick<ProductI, "idProduct" | "storeId"> | CartLineRef) {
   return `${product.idProduct}-${product.storeId ?? ""}`;
 }
 

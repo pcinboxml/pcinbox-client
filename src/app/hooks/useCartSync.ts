@@ -21,6 +21,7 @@ import { bumpCartMutationEpoch } from "../utils/cartSyncBus";
 import {
   getCartLineKey,
   resolveCartStoreId,
+  type CartLineRef,
 } from "../utils/cartLineHelpers";
 
 type ApplyCartOptions = {
@@ -241,10 +242,7 @@ export default function useCartSync() {
   );
 
   const changeCartLineQuantity = useCallback(
-    async (
-      product: Pick<ProductI, "idProduct" | "storeId"> & Partial<ProductI>,
-      quantity: number,
-    ): Promise<ProductI[]> => {
+    async (product: CartLineRef, quantity: number): Promise<ProductI[]> => {
       const storeId = resolveCartStoreId(product as ProductI);
       const cartProduct = {
         ...product,
@@ -282,7 +280,7 @@ export default function useCartSync() {
 
   const removeCartLine = useCallback(
     async (
-      product: Pick<ProductI, "idProduct" | "storeId"> & Partial<ProductI>,
+      product: CartLineRef,
       options: RemoveCartLineOptions = {},
     ): Promise<ProductI[]> => {
       const fullRefresh = options.fullRefresh ?? true;
@@ -323,7 +321,7 @@ export default function useCartSync() {
 
   const changeCartBranch = useCallback(
     async (
-      product: Pick<ProductI, "idProduct" | "storeId"> & Partial<ProductI>,
+      product: CartLineRef,
       newStoreId: number,
       quantity?: number,
     ): Promise<ProductI[]> => {

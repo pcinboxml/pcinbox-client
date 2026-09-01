@@ -8,6 +8,7 @@ import CheckoutProductCard, {
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { getBranchDisplayName } from "@/app/utils/branchDisplay";
 import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
+import type { CartLineRef } from "@/app/utils/cartLineHelpers";
 import { useTheContext } from "@/app/services/globalContext";
 import { openActionErrorModal } from "@/app/utils/actionErrorModal";
 import styles from "./confirma-productos.module.css";
@@ -26,11 +27,11 @@ type ConfirmaProductCardsProps = {
   isBuyNowFlow: boolean;
   updateBuyNowStore: (storeId: number) => void;
   changeCartLineQuantity: (
-    product: { idProduct: string | number; storeId?: number | string | null },
+    product: CartLineRef,
     quantity: number,
   ) => Promise<unknown>;
   changeCartBranch: (
-    product: { idProduct: string | number; storeId?: number | string | null },
+    product: CartLineRef,
     newStoreId: number,
     quantity?: number,
   ) => Promise<unknown>;

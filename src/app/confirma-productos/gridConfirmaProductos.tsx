@@ -5,7 +5,7 @@ import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
-import { invalidateCartFetchCache } from "@/app/utils/cartFetchCache";
+import type { CartLineRef } from "@/app/utils/cartLineHelpers";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import Link from "next/link";
 import { useTheContext } from "@/app/services/globalContext";
@@ -21,9 +21,8 @@ const GridConfirmaProductos = ({
   setRowsConfirmProducts,
   isBuyNowFlow,
   updateBuyNowStore,
-  refreshCartFromServer,
   changeCartLineQuantity,
-  requestPost,
+  changeCartBranch,
   changingSucursal,
   beginChangingSucursal,
   endChangingSucursal,
@@ -37,12 +36,15 @@ const GridConfirmaProductos = ({
   setRowsConfirmProducts: Dispatch<SetStateAction<any[]>>;
   isBuyNowFlow: boolean;
   updateBuyNowStore: (storeId: number) => void;
-  refreshCartFromServer: (options?: { force?: boolean }) => Promise<unknown>;
   changeCartLineQuantity: (
-    product: { idProduct: string | number; storeId?: number | string | null },
+    product: CartLineRef,
     quantity: number,
   ) => Promise<unknown>;
-  requestPost: (...args: any[]) => Promise<any>;
+  changeCartBranch: (
+    product: CartLineRef,
+    newStoreId: number,
+    quantity?: number,
+  ) => Promise<unknown>;
   changingSucursal: boolean;
   beginChangingSucursal: () => boolean;
   endChangingSucursal: () => void;
@@ -181,46 +183,28 @@ const GridConfirmaProductos = ({
 
             if (!beginChangingSucursal()) return;
 
-            let didApply = false;
             try {
-              const resp = await requestPost(
+              await changeCartBranch(
                 {
                   idProduct: params.row.idProduct ?? params.row.id,
-                  storeId: newStoreId,
+                  storeId: params.row.storeId,
                 },
-                "/cart/changeSucursal",
+                Number(newStoreId),
+                finalQuantity,
               );
-
-              if (resp.status === 200) {
-                invalidateCartFetchCache();
-                await refreshCartFromServer({ force: true });
-                setRowsConfirmProducts((prevRowsConfirmProducts) =>
-                  prevRowsConfirmProducts.map((row) => {
-                    if (String(row.id) !== String(params.row.id)) return row;
-                    const idProduct = row.idProduct ?? row.id;
-                    return {
-                      ...row,
-                      id: `${idProduct}:${newStoreId}`,
-                      idProduct,
-                      storeId: Number(newStoreId),
-                      quantity: finalQuantity,
-                    };
-                  }),
+              if (showQuantityAlert) {
+                alert(
+                  `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
                 );
-                didApply = true;
               }
-            } finally {
-              endChangingSucursal();
-            }
-
-            if (didApply && showQuantityAlert) {
-              alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
-            } else if (!didApply) {
+            } catch {
               openActionErrorModal(setDataModal, {
                 title: "No se cambió la sucursal",
                 message:
                   "No pudimos actualizar la sucursal del producto. Intenta de nuevo.",
               });
+            } finally {
+              endChangingSucursal();
             }
           } catch (error) {
             openActionErrorModal(setDataModal, {
