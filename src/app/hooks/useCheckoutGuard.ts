@@ -67,6 +67,11 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
       .join("|") ?? "";
 
   useEffect(() => {
+    lastRunKeyRef.current = "";
+    warnedSignatureRef.current = null;
+  }, [pathname]);
+
+  useEffect(() => {
     const currentPath = normalizePath(pathname);
     const runKey = `${requiredStep}|${currentPath}|${productsKey}|${checkoutMode}|${hasToken ? 1 : 0}`;
 
@@ -152,7 +157,11 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
 
         if (hasToken && hasAuthToken() && !isSessionExpiredHandled()) {
           try {
-            draft = await getDraftRef.current();
+            draft = await getDraftRef.current({
+              force:
+                requiredStep === CheckoutStep.RESUMEN ||
+                requiredStep === CheckoutStep.FORMA_DE_PAGO,
+            });
             if (typeof draft?.checkoutStep === "number" && step == null) {
               step = draft.checkoutStep as CheckoutStep;
               setCheckoutStep(step);

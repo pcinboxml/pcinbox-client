@@ -43,15 +43,7 @@ const PAYMENT_TERMS_PLACEHOLDER = (
       método de envío seleccionado. Los productos sujetos a disponibilidad de
       inventario al momento de confirmar.
     </p>
-    <p>
-      Para pagos con tarjeta o pasarela digital, el cargo se realiza al
-      autorizar la transacción. En recolección en sucursal, el pago se liquida
-      conforme al método elegido en el checkout.
-    </p>
-    <p>
-      (Texto temporal — las condiciones de pago definitivas se actualizarán
-      después.)
-    </p>
+    
   </>
 );
 

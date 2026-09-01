@@ -32,26 +32,35 @@ export default function useCheckoutBootstrap() {
   const { getDraft, fetchSummary } = useCheckoutDraft();
   const { refreshCartFromServer } = useCartSync();
   const hydratedForPathRef = useRef<string | null>(null);
-  const cartSyncedForPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasToken) {
       hydratedForPathRef.current = null;
-      cartSyncedForPathRef.current = null;
     }
   }, [hasToken]);
 
+  // Re-sincronizar carrito al entrar a checkout (incl. volver con flechas del navegador).
   useEffect(() => {
-    if (!hasToken || !isCheckoutPath(pathname)) return;
-    if (cartSyncedForPathRef.current === pathname) return;
-
-    cartSyncedForPathRef.current = pathname;
+    if (!isCheckoutPath(pathname)) return;
+    if (!hasToken) return;
     void refreshCartFromServer({ force: true });
   }, [hasToken, pathname, refreshCartFromServer]);
 
   useEffect(() => {
-    if (!hasToken || !isCheckoutPath(pathname)) return;
-    if (buyNowProduct) return;
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted || !isCheckoutPath(pathname)) return;
+      void refreshCartFromServer({ force: true });
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [pathname, refreshCartFromServer]);
+
+  useEffect(() => {
+    if (!isCheckoutPath(pathname)) {
+      hydratedForPathRef.current = null;
+      return;
+    }
+    if (!hasToken || buyNowProduct) return;
     if (hydratedForPathRef.current === pathname) return;
 
     let cancelled = false;

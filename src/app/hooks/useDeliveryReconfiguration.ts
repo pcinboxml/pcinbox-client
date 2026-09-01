@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useCheckoutDraft, { CheckoutDraft } from "./useCheckoutDraft";
+import { invalidateCheckoutDraftCache } from "../utils/checkoutDraftCache";
 import {
   CheckoutStep,
   checkoutRoutes,
@@ -42,6 +44,20 @@ import {
   collectPendingDeliveryKeys,
   writeDeliveryReconfigFocusKeys,
 } from "../utils/deliveryReconfigFocus";
+
+const CHECKOUT_RECONFIG_PATH_PREFIXES = [
+  "/confirma-productos",
+  "/opciones-entrega",
+  "/forma-de-pago",
+  "/resumen",
+];
+
+function isCheckoutReconfigPath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return CHECKOUT_RECONFIG_PATH_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix),
+  );
+}
 
 export function extractConfiguredDeliveryKeys(
   draft: CheckoutDraft | null,
@@ -227,6 +243,7 @@ export function evaluateDeliveryReconfigState(
 }
 
 export default function useDeliveryReconfiguration() {
+  const pathname = usePathname();
   const { hasToken } = useTheContext();
   const { productsToShow, onRouterLink } = useService();
   const { checkoutMode } = useStorage();
@@ -259,6 +276,7 @@ export default function useDeliveryReconfiguration() {
   const hasTokenRef = useRef(hasToken);
   const stateRef = useRef(state);
   const refreshInFlightRef = useRef(false);
+  const forceDraftRef = useRef(false);
 
   productsToShowRef.current = productsToShow;
   getDraftRef.current = getDraft;
@@ -279,9 +297,13 @@ export default function useDeliveryReconfiguration() {
 
       if (hasTokenRef.current) {
         try {
-          draft = await getDraftRef.current();
+          draft = await getDraftRef.current({
+            force: forceDraftRef.current,
+          });
         } catch {
           draft = null;
+        } finally {
+          forceDraftRef.current = false;
         }
       }
 
@@ -409,6 +431,27 @@ export default function useDeliveryReconfiguration() {
   useEffect(() => {
     void refresh();
   }, [refresh, productsKey, checkoutMode, hasToken]);
+
+  // Navegación (incl. flechas atrás/adelante) y bfcache: re-evaluar con draft fresco.
+  useEffect(() => {
+    if (!isCheckoutReconfigPath(pathname)) return;
+
+    forceDraftRef.current = true;
+    invalidateCheckoutDraftCache();
+    void refresh();
+  }, [pathname, refresh]);
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted || !isCheckoutReconfigPath(pathname)) return;
+      forceDraftRef.current = true;
+      invalidateCheckoutDraftCache();
+      void refresh();
+    };
+
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [pathname, refresh]);
 
   const goToDeliveryOptions = useCallback(
     (pendingKeys?: string[]) => {
