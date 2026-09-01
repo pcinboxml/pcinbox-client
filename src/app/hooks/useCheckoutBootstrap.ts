@@ -32,18 +32,26 @@ export default function useCheckoutBootstrap() {
   const { getDraft, fetchSummary } = useCheckoutDraft();
   const { refreshCartFromServer } = useCartSync();
   const hydratedForPathRef = useRef<string | null>(null);
+  const cartSyncedForPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasToken) {
       hydratedForPathRef.current = null;
+      cartSyncedForPathRef.current = null;
     }
   }, [hasToken]);
 
-  // Re-sincronizar carrito al entrar a checkout (incl. volver con flechas del navegador).
+  // Sincronizar carrito una vez al entrar a cada paso del checkout.
   useEffect(() => {
-    if (!isCheckoutPath(pathname)) return;
+    if (!isCheckoutPath(pathname)) {
+      cartSyncedForPathRef.current = null;
+      return;
+    }
     if (!hasToken) return;
-    void refreshCartFromServer({ force: true });
+    if (cartSyncedForPathRef.current === pathname) return;
+
+    cartSyncedForPathRef.current = pathname;
+    void refreshCartFromServer({ force: false });
   }, [hasToken, pathname, refreshCartFromServer]);
 
   useEffect(() => {

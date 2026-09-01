@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
-import { invalidateCartFetchCache } from "../utils/cartFetchCache";
+import { setCartFetchCache } from "../utils/cartFetchCache";
 import {
   applyCatalogLiveUpdate,
   applyCatalogLiveUpdates,
@@ -103,6 +103,10 @@ export default function useCatalogLiveSync() {
         return next;
       });
 
+      if (cartSnapshot.length > 0 || updates.length > 0) {
+        setCartFetchCache(cartSnapshot);
+      }
+
       setBuyNowProduct((prev) => {
         if (!prev) {
           buyNowSnapshot = null;
@@ -127,7 +131,6 @@ export default function useCatalogLiveSync() {
         prev.map((item) => applyCatalogLiveUpdates(item, updates)),
       );
 
-      invalidateCartFetchCache();
       patchEnterpriseSearchCache(updates);
       notifyCatalogLiveSync({
         updates,
@@ -171,8 +174,10 @@ export default function useCatalogLiveSync() {
     ) => {
       if (!Array.isArray(dataSocket)) return;
 
-      setDataCart((prev) =>
-        prev.map((item) => {
+      let cartSnapshot: ProductI[] = [];
+
+      setDataCart((prev) => {
+        cartSnapshot = prev.map((item) => {
           const match = dataSocket.find(
             (row) => Number(row.idProduct) === Number(item.idProduct),
           );
@@ -184,8 +189,11 @@ export default function useCatalogLiveSync() {
             stock: nextStock,
             source: "pagos",
           });
-        }),
-      );
+        });
+        return cartSnapshot;
+      });
+
+      setCartFetchCache(cartSnapshot);
 
       setBuyNowProduct((prev) => {
         if (!prev) return prev;
@@ -201,13 +209,13 @@ export default function useCatalogLiveSync() {
         });
       });
 
-      invalidateCartFetchCache();
       notifyCatalogLiveSync({
         updates: dataSocket.map((row) => ({
           idProduct: Number(row.idProduct),
           source: "pagos" as const,
         })),
         affectedProducts: [],
+        cartSnapshot,
       });
     };
 

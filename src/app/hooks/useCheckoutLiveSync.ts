@@ -19,11 +19,7 @@ import {
 } from "../utils/checkoutStorage";
 
 import useCheckoutDraft from "./useCheckoutDraft";
-
 import useDeliveryReconfiguration from "./useDeliveryReconfiguration";
-
-import useCartSync from "./useCartSync";
-
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 
 import { getAuthToken } from "../utils/authStorage";
@@ -94,89 +90,45 @@ export default function useCheckoutLiveSync() {
 
   const { refresh: refreshDeliveryState } = useDeliveryReconfiguration();
 
-  const { refreshCartFromServer } = useCartSync();
-
-
-
   useEffect(() => {
-
     return subscribeCatalogLiveSync((event) => {
-
       if (!isCheckoutRequotePath(pathname)) return;
 
       if (isSessionExpiredHandled() || !getAuthToken()) return;
 
-
-
       const mode = resolveCheckoutMode(
-
         checkoutMode,
-
         event.buyNowSnapshot ?? buyNowProduct,
-
         event.cartSnapshot ?? dataCart,
-
       );
 
       const products = resolveCheckoutProducts(
-
         mode,
-
         event.buyNowSnapshot ?? buyNowProduct,
-
         event.cartSnapshot ?? dataCart,
-
       );
 
       if (!products.length) return;
 
-
-
       void (async () => {
-
-        await refreshCartFromServer({ force: true });
-
-
-
         if (pathname?.startsWith("/opciones-entrega")) {
-
           await refreshDeliveryState();
-
           return;
-
         }
-
-
 
         if (isSummaryRequotePath(pathname)) {
-
           await refreshDeliveryState();
-
           await fetchSummary(products);
-
         }
-
       })();
-
     });
-
   }, [
-
     pathname,
-
     checkoutMode,
-
     buyNowProduct,
-
     dataCart,
-
     fetchSummary,
-
     refreshDeliveryState,
-
-    refreshCartFromServer,
-
   ]);
-
 }
 

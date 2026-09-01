@@ -21,6 +21,8 @@ export type CartPagePayload = {
 
 /** Solo para lecturas pasivas; mutaciones usan force: true. */
 const CART_CACHE_TTL_MS = 60_000;
+/** Evita ráfagas de getCart (cada una dispara preflight OPTIONS). */
+const CART_FORCE_MIN_INTERVAL_MS = 5_000;
 /** TTL corto para páginas del listado (modal/órdenes). */
 const CART_PAGE_CACHE_TTL_MS = 20_000;
 
@@ -67,7 +69,15 @@ export async function getCartCached(
     return cachedItems;
   }
 
-  if (!force && inFlight) {
+  if (
+    force &&
+    cachedItems !== undefined &&
+    now - cachedAt < CART_FORCE_MIN_INTERVAL_MS
+  ) {
+    return cachedItems;
+  }
+
+  if (inFlight) {
     return inFlight;
   }
 

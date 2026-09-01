@@ -1,6 +1,7 @@
 "use client";
 
 import ProductI from "../interfaces/products/product.interface";
+import { useCallback } from "react";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
@@ -47,72 +48,79 @@ export default function useCartSync() {
   const { requestGet, requestPost } = useService();
   const { handleWriteStorageDataCart } = useStorage();
 
-  const applyCartItems = (items: ProductI[], options: ApplyCartOptions = {}) => {
-    const { allowEmpty = false } = options;
+  const fetchCartFromNetwork = useCallback(
+    async (previousItems: ProductI[]): Promise<ProductI[]> => {
+      const resp = await requestGet("/cart/getCart", true);
 
-    setDataCart(items);
+      if (resp?.status === 200) {
+        const items = Array.isArray(resp.data?.data) ? resp.data.data : [];
 
-    if (cartHasItems(items)) {
-      if (!hasToken) {
-        writeLocalCartStorageFromProducts(items);
-      }
-      handleWriteStorageDataCart(items);
-      setCartFetchCache(items);
-      return;
-    }
+        if (!cartHasItems(items) && cartHasItems(previousItems)) {
+          await new Promise((resolve) => setTimeout(resolve, 350));
 
-    if (allowEmpty) {
-      clearLocalCartStorage();
-      handleWriteStorageDataCart([]);
-      setCartFetchCache([]);
-    }
-  };
-
-  const fetchCartFromNetwork = async (
-    previousItems: ProductI[],
-  ): Promise<ProductI[]> => {
-    const resp = await requestGet("/cart/getCart", true);
-
-    if (resp?.status === 200) {
-      const items = Array.isArray(resp.data?.data) ? resp.data.data : [];
-
-      if (!cartHasItems(items) && cartHasItems(previousItems)) {
-        await new Promise((resolve) => setTimeout(resolve, 350));
-
-        const retry = await requestGet("/cart/getCart", true);
-        if (retry?.status === 200) {
-          return Array.isArray(retry.data?.data) ? retry.data.data : [];
+          const retry = await requestGet("/cart/getCart", true);
+          if (retry?.status === 200) {
+            return Array.isArray(retry.data?.data) ? retry.data.data : [];
+          }
         }
+
+        return items;
       }
 
-      return items;
-    }
-
-    return previousItems;
-  };
-
-  const refreshCartFromServer = async (
-    options: RefreshCartOptions = { force: true },
-  ): Promise<ProductI[]> => {
-    if (!hasToken) {
-      return [];
-    }
-
-    const previousItems = dataCart ?? [];
-    const force = options.force ?? true;
-
-    try {
-      const items = await getCartCached(
-        () => fetchCartFromNetwork(previousItems),
-        { force },
-      );
-
-      applyCartItems(items, { allowEmpty: true });
-      return items;
-    } catch {
       return previousItems;
-    }
-  };
+    },
+    [requestGet],
+  );
+
+  const applyCartItems = useCallback(
+    (items: ProductI[], options: ApplyCartOptions = {}) => {
+      const { allowEmpty = false } = options;
+
+      setDataCart(items);
+
+      if (cartHasItems(items)) {
+        if (!hasToken) {
+          writeLocalCartStorageFromProducts(items);
+        }
+        handleWriteStorageDataCart(items);
+        setCartFetchCache(items);
+        return;
+      }
+
+      if (allowEmpty) {
+        clearLocalCartStorage();
+        handleWriteStorageDataCart([]);
+        setCartFetchCache([]);
+      }
+    },
+    [handleWriteStorageDataCart, hasToken, setDataCart],
+  );
+
+  const refreshCartFromServer = useCallback(
+    async (
+      options: RefreshCartOptions = { force: true },
+    ): Promise<ProductI[]> => {
+      if (!hasToken) {
+        return [];
+      }
+
+      const previousItems = dataCart ?? [];
+      const force = options.force ?? true;
+
+      try {
+        const items = await getCartCached(
+          () => fetchCartFromNetwork(previousItems),
+          { force },
+        );
+
+        applyCartItems(items, { allowEmpty: true });
+        return items;
+      } catch {
+        return previousItems;
+      }
+    },
+    [applyCartItems, dataCart, fetchCartFromNetwork, hasToken],
+  );
 
   const mergeLocalCartIntoServer = async () => {
     if (!hasToken) return refreshCartFromServer({ force: true });

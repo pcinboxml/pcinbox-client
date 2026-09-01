@@ -1,16 +1,16 @@
 "use client";
 
 import { useTheContext } from "@/app/services/globalContext";
-import useService from "@/app/services/useService";
+import useCartSync from "@/app/hooks/useCartSync";
 import { useRef, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const useNavbar = () => {
   const [navRefResponsive, setNavRefResponsive] = useState(false);
-  const { requestGet } = useService();
+  const { refreshCartFromServer } = useCartSync();
   const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const { hasToken, showProductsMenu, setShowProductsMenu, setDataCart } =
+  const { hasToken, showProductsMenu, setShowProductsMenu } =
     useTheContext();
 
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
@@ -66,12 +66,7 @@ const useNavbar = () => {
 
   const handleGetDataCart = async () => {
     try {
-      const resp = await requestGet("/cart/getCart", true);
-      if (resp && resp.status == 200) {
-        const data = await resp.data;
-        setDataCart(data.data);
-      }
-      // Si falla, conservar el carrito en memoria (no fingir vacío).
+      await refreshCartFromServer({ force: false });
     } catch {
       /* soft: badge/drawer se refrescará en el próximo intento */
     }
