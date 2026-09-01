@@ -22,6 +22,7 @@ import {
   markCartMutationFetch,
 } from "../utils/cartFetchCache";
 import { bumpCartMutationEpoch } from "../utils/cartSyncBus";
+import { handlePostAddToCartCheckout } from "../utils/postAddToCartCheckout";
 import { openCartAuthRequiredModal } from "../utils/branchSelectorModal";
 
 type AddToCartOptions = {
