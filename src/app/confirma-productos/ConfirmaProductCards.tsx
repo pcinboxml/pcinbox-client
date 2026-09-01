@@ -25,8 +25,15 @@ type ConfirmaProductCardsProps = {
   setRowsConfirmProducts: Dispatch<SetStateAction<any[]>>;
   isBuyNowFlow: boolean;
   updateBuyNowStore: (storeId: number) => void;
-  refreshCartFromServer: () => Promise<unknown>;
-  requestPost: (...args: any[]) => Promise<any>;
+  changeCartLineQuantity: (
+    product: { idProduct: string | number; storeId?: number | string | null },
+    quantity: number,
+  ) => Promise<unknown>;
+  changeCartBranch: (
+    product: { idProduct: string | number; storeId?: number | string | null },
+    newStoreId: number,
+    quantity?: number,
+  ) => Promise<unknown>;
   changingSucursal: boolean;
   beginChangingSucursal: () => boolean;
   endChangingSucursal: () => void;
@@ -118,8 +125,8 @@ export default function ConfirmaProductCards({
   setRowsConfirmProducts,
   isBuyNowFlow,
   updateBuyNowStore,
-  refreshCartFromServer,
-  requestPost,
+  changeCartLineQuantity,
+  changeCartBranch,
   changingSucursal,
   beginChangingSucursal,
   endChangingSucursal,
@@ -147,34 +154,20 @@ export default function ConfirmaProductCards({
     const key = lineKey(row);
     if (!lockLine(key)) return;
     try {
-      const resp = await requestPost(
+      await changeCartLineQuantity(
         {
           idProduct: productIdOf(row),
-          quantity: newQty,
           storeId: row.storeId,
         },
-        "/cart/changeQuantity",
+        newQty,
       );
-      if (resp?.status === 200) {
-        await refreshCartFromServer();
-        setRowsConfirmProducts((prev) =>
-          prev.map((r) =>
-            String(r.id) === String(row.id) ? { ...r, quantity: newQty } : r,
-          ),
-        );
-      } else {
-        openActionErrorModal(setDataModal, {
-          title: "No se actualizó la cantidad",
-          message:
-            resp?.data?.message ||
-            "No pudimos guardar la nueva cantidad. Intenta de nuevo.",
-        });
-      }
-    } catch {
+    } catch (error: unknown) {
       openActionErrorModal(setDataModal, {
         title: "No se actualizó la cantidad",
         message:
-          "Ocurrió un problema al cambiar la cantidad. Revisa tu conexión e intenta de nuevo.",
+          error instanceof Error
+            ? error.message
+            : "Ocurrió un problema al cambiar la cantidad. Revisa tu conexión e intenta de nuevo.",
       });
     } finally {
       unlockLine(key);
@@ -230,38 +223,28 @@ export default function ConfirmaProductCards({
 
       if (!beginChangingSucursal()) return;
 
-      let didApply = false;
       try {
-        const resp = await requestPost(
-          { idProduct: productIdOf(row), storeId: newStoreId },
-          "/cart/changeSucursal",
+        await changeCartBranch(
+          {
+            idProduct: productIdOf(row),
+            storeId: row.storeId,
+          },
+          Number(newStoreId),
+          finalQuantity,
         );
-
-        if (resp.status === 200) {
-          await refreshCartFromServer();
-          setRowsConfirmProducts((prev) =>
-            prev.map((r) =>
-              String(r.id) === String(row.id)
-                ? withStoreId(r, newStoreId, finalQuantity)
-                : r,
-            ),
+        if (showQuantityAlert) {
+          alert(
+            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
           );
-          didApply = true;
         }
-      } finally {
-        endChangingSucursal();
-      }
-
-      if (didApply && showQuantityAlert) {
-        alert(
-          `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
-        );
-      } else if (!didApply) {
+      } catch {
         openActionErrorModal(setDataModal, {
           title: "No se cambió la sucursal",
           message:
             "No pudimos actualizar la sucursal del producto. Intenta de nuevo.",
         });
+      } finally {
+        endChangingSucursal();
       }
     } catch {
       openActionErrorModal(setDataModal, {

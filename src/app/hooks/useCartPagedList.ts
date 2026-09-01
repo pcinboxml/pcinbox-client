@@ -5,6 +5,7 @@ import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import { getCartPageCached } from "../utils/cartFetchCache";
+import { subscribeCartMutation } from "../utils/cartSyncBus";
 import type {
   CartPageSummary,
   CartPagination,
@@ -253,9 +254,24 @@ export default function useCartPagedList(
       return;
     }
     if (!hasToken) return;
-    // force: evita página cache stale tras add/remove; también al cambiar dataCart.
-    void fetchServerPage(pageRef.current, true);
-  }, [enabled, hasToken, dataCart, fetchServerPage]);
+    void fetchServerPage(1, false);
+  }, [enabled, hasToken, fetchServerPage]);
+
+  useEffect(() => {
+    if (!hasToken) return;
+
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    return subscribeCartMutation(() => {
+      if (!enabledRef.current) return;
+
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        void fetchServerPage(pageRef.current, true);
+      }, 350);
+    });
+  }, [hasToken, fetchServerPage]);
 
   useEffect(() => {
     if (!enabled || hasToken) return;

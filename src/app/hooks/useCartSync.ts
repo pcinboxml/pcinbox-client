@@ -14,8 +14,10 @@ import {
 import {
   getCartCached,
   invalidateCartFetchCache,
+  markCartMutationFetch,
   setCartFetchCache,
 } from "../utils/cartFetchCache";
+import { bumpCartMutationEpoch } from "../utils/cartSyncBus";
 import {
   getCartLineKey,
   resolveCartStoreId,
@@ -39,8 +41,30 @@ type SyncCartLineOptions = {
   fullRefresh?: boolean;
 };
 
+type RemoveCartLineOptions = {
+  fullRefresh?: boolean;
+  suppressErrorModal?: boolean;
+};
+
 function cartHasItems(items: ProductI[]) {
   return items.length > 0;
+}
+
+function filterOutLine(
+  items: ProductI[],
+  lineKey: string,
+): ProductI[] {
+  return items.filter((item) => getCartLineKey(item) !== lineKey);
+}
+
+function patchLineQuantity(
+  items: ProductI[],
+  lineKey: string,
+  quantity: number,
+): ProductI[] {
+  return items.map((item) =>
+    getCartLineKey(item) === lineKey ? { ...item, quantity } : item,
+  );
 }
 
 export default function useCartSync() {
@@ -122,6 +146,29 @@ export default function useCartSync() {
     [applyCartItems, dataCart, fetchCartFromNetwork, hasToken],
   );
 
+  const reconcileAfterMutation = useCallback(
+    async (
+      nextItems: ProductI[],
+      options: { fullRefresh?: boolean } = {},
+    ): Promise<ProductI[]> => {
+      const fullRefresh = options.fullRefresh ?? true;
+
+      applyCartItems(nextItems, { allowEmpty: true });
+      bumpCartMutationEpoch();
+      invalidateCartFetchCache();
+
+      if (!fullRefresh || !hasToken) {
+        return nextItems;
+      }
+
+      markCartMutationFetch();
+      // La UI ya quedó optimista; el listado paginado se actualiza vía cartSyncBus.
+      // Solo confirmamos carrito completo con el servidor (una petición deduplicada).
+      return refreshCartFromServer({ force: true });
+    },
+    [applyCartItems, hasToken, refreshCartFromServer],
+  );
+
   const mergeLocalCartIntoServer = async () => {
     if (!hasToken) return refreshCartFromServer({ force: true });
 
@@ -148,6 +195,7 @@ export default function useCartSync() {
       }
     }
 
+    bumpCartMutationEpoch();
     invalidateCartFetchCache();
     return refreshCartFromServer({ force: true });
   };
@@ -157,54 +205,195 @@ export default function useCartSync() {
     return mergeLocalCartIntoServer();
   };
 
-  const syncCartLineQuantity = async (
-    product: ProductI,
-    quantity: number,
-    options: SyncCartLineOptions = {},
-  ) => {
-    const fullRefresh = options.fullRefresh ?? true;
-    const storeId = resolveCartStoreId(product);
-    const cartProduct = { ...product, storeId: storeId ?? undefined };
-    const lineKey = getCartLineKey(cartProduct);
+  const syncCartLineQuantity = useCallback(
+    async (
+      product: ProductI,
+      quantity: number,
+      options: SyncCartLineOptions = {},
+    ) => {
+      const fullRefresh = options.fullRefresh ?? true;
+      const storeId = resolveCartStoreId(product);
+      const cartProduct = { ...product, storeId: storeId ?? undefined };
+      const lineKey = getCartLineKey(cartProduct);
 
-    if (!hasToken) {
-      const localItems = dataCart.map((item) =>
-        getCartLineKey(item) === lineKey ? { ...item, quantity } : item,
+      if (!hasToken) {
+        const localItems = patchLineQuantity(dataCart ?? [], lineKey, quantity);
+        applyCartItems(localItems, { allowEmpty: true });
+        bumpCartMutationEpoch();
+        return localItems;
+      }
+
+      await requestPost(
+        {
+          idProduct: Number(cartProduct.idProduct),
+          quantity,
+          storeId: storeId,
+          isDetails: false,
+          quantityMode: "set",
+        },
+        "/cart/addProduct",
       );
 
-      applyCartItems(localItems, { allowEmpty: true });
-      return localItems;
-    }
+      const patched = patchLineQuantity(dataCart ?? [], lineKey, quantity);
+      return reconcileAfterMutation(patched, { fullRefresh });
+    },
+    [applyCartItems, dataCart, hasToken, reconcileAfterMutation, requestPost],
+  );
 
-    await requestPost(
-      {
-        idProduct: Number(cartProduct.idProduct),
-        quantity,
-        storeId: storeId,
-        isDetails: false,
-        quantityMode: "set",
-      },
-      "/cart/addProduct",
-    );
+  const changeCartLineQuantity = useCallback(
+    async (
+      product: Pick<ProductI, "idProduct" | "storeId"> & Partial<ProductI>,
+      quantity: number,
+    ): Promise<ProductI[]> => {
+      const storeId = resolveCartStoreId(product as ProductI);
+      const cartProduct = {
+        ...product,
+        storeId: storeId ?? undefined,
+      } as ProductI;
+      const lineKey = getCartLineKey(cartProduct);
 
-    invalidateCartFetchCache();
+      if (!hasToken) {
+        const localItems = patchLineQuantity(dataCart ?? [], lineKey, quantity);
+        applyCartItems(localItems, { allowEmpty: true });
+        bumpCartMutationEpoch();
+        return localItems;
+      }
 
-    if (!fullRefresh) {
-      const patched = (dataCart ?? []).map((item) =>
-        getCartLineKey(item) === lineKey ? { ...item, quantity } : item,
+      const resp = await requestPost(
+        {
+          idProduct: Number(cartProduct.idProduct),
+          quantity,
+          storeId,
+        },
+        "/cart/changeQuantity",
       );
-      applyCartItems(patched, { allowEmpty: true });
-      return patched;
-    }
 
-    return refreshCartFromServer({ force: true });
-  };
+      if (resp?.status !== 200) {
+        throw new Error(
+          resp?.data?.message || "No se pudo actualizar la cantidad",
+        );
+      }
+
+      const patched = patchLineQuantity(dataCart ?? [], lineKey, quantity);
+      return reconcileAfterMutation(patched, { fullRefresh: true });
+    },
+    [dataCart, hasToken, reconcileAfterMutation, requestPost],
+  );
+
+  const removeCartLine = useCallback(
+    async (
+      product: Pick<ProductI, "idProduct" | "storeId"> & Partial<ProductI>,
+      options: RemoveCartLineOptions = {},
+    ): Promise<ProductI[]> => {
+      const fullRefresh = options.fullRefresh ?? true;
+      const storeId = resolveCartStoreId(product as ProductI);
+      const cartProduct = {
+        ...product,
+        storeId: storeId ?? undefined,
+      } as ProductI;
+      const lineKey = getCartLineKey(cartProduct);
+
+      if (!hasToken) {
+        const remaining = filterOutLine(dataCart ?? [], lineKey);
+        applyCartItems(remaining, { allowEmpty: true });
+        bumpCartMutationEpoch();
+        return remaining;
+      }
+
+      const resp = await requestPost(
+        {
+          idProduct: cartProduct.idProduct,
+          storeId: storeId ?? null,
+        },
+        "/cart/removeProduct",
+        { suppressErrorModal: options.suppressErrorModal ?? false },
+      );
+
+      if (resp?.status !== 200) {
+        throw new Error(
+          resp?.data?.message || "No se pudo eliminar el producto",
+        );
+      }
+
+      const remaining = filterOutLine(dataCart ?? [], lineKey);
+      return reconcileAfterMutation(remaining, { fullRefresh });
+    },
+    [dataCart, hasToken, reconcileAfterMutation, requestPost],
+  );
+
+  const changeCartBranch = useCallback(
+    async (
+      product: Pick<ProductI, "idProduct" | "storeId"> & Partial<ProductI>,
+      newStoreId: number,
+      quantity?: number,
+    ): Promise<ProductI[]> => {
+      const storeId = resolveCartStoreId(product as ProductI);
+      const lineKey = getCartLineKey({
+        ...product,
+        storeId: storeId ?? undefined,
+      } as ProductI);
+
+      if (!hasToken) {
+        const nextQty =
+          quantity ?? Number((dataCart ?? []).find((i) => getCartLineKey(i) === lineKey)?.quantity) || 1;
+        const remaining = filterOutLine(dataCart ?? [], lineKey);
+        const moved = (dataCart ?? []).find((i) => getCartLineKey(i) === lineKey);
+        if (!moved) return dataCart ?? [];
+        const next = [
+          ...remaining,
+          {
+            ...moved,
+            storeId: Number(newStoreId),
+            quantity: nextQty,
+          },
+        ];
+        applyCartItems(next, { allowEmpty: true });
+        bumpCartMutationEpoch();
+        return next;
+      }
+
+      const resp = await requestPost(
+        {
+          idProduct: product.idProduct,
+          storeId: newStoreId,
+        },
+        "/cart/changeSucursal",
+      );
+
+      if (resp?.status !== 200) {
+        throw new Error(
+          resp?.data?.message || "No se pudo cambiar la sucursal",
+        );
+      }
+
+      const nextQty =
+        quantity ??
+        Number((dataCart ?? []).find((i) => getCartLineKey(i) === lineKey)?.quantity) ||
+        1;
+      const remaining = filterOutLine(dataCart ?? [], lineKey);
+      const moved = (dataCart ?? []).find((i) => getCartLineKey(i) === lineKey);
+      const patched = moved
+        ? [
+            ...remaining,
+            {
+              ...moved,
+              storeId: Number(newStoreId),
+              quantity: nextQty,
+            },
+          ]
+        : remaining;
+
+      return reconcileAfterMutation(patched, { fullRefresh: true });
+    },
+    [dataCart, hasToken, reconcileAfterMutation, requestPost],
+  );
 
   const clearCartEverywhere = async () => {
     if (hasToken) {
       await requestPost({}, "/cart/removeAllCart");
     }
 
+    bumpCartMutationEpoch();
     invalidateCartFetchCache();
     applyCartItems([], { allowEmpty: true });
   };
@@ -214,6 +403,9 @@ export default function useCartSync() {
     mergeLocalCartIntoServer,
     syncCartOnAuth,
     syncCartLineQuantity,
+    changeCartLineQuantity,
+    removeCartLine,
+    changeCartBranch,
     clearCartEverywhere,
   };
 }

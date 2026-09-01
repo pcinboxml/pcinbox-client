@@ -5,6 +5,7 @@ import { Dispatch, SetStateAction } from "react";
 import { MdAutorenew, MdDelete } from "react-icons/md";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
+import { invalidateCartFetchCache } from "@/app/utils/cartFetchCache";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import Link from "next/link";
 import { useTheContext } from "@/app/services/globalContext";
@@ -21,6 +22,7 @@ const GridConfirmaProductos = ({
   isBuyNowFlow,
   updateBuyNowStore,
   refreshCartFromServer,
+  changeCartLineQuantity,
   requestPost,
   changingSucursal,
   beginChangingSucursal,
@@ -35,7 +37,11 @@ const GridConfirmaProductos = ({
   setRowsConfirmProducts: Dispatch<SetStateAction<any[]>>;
   isBuyNowFlow: boolean;
   updateBuyNowStore: (storeId: number) => void;
-  refreshCartFromServer: () => Promise<unknown>;
+  refreshCartFromServer: (options?: { force?: boolean }) => Promise<unknown>;
+  changeCartLineQuantity: (
+    product: { idProduct: string | number; storeId?: number | string | null },
+    quantity: number,
+  ) => Promise<unknown>;
   requestPost: (...args: any[]) => Promise<any>;
   changingSucursal: boolean;
   beginChangingSucursal: () => boolean;
@@ -97,35 +103,20 @@ const GridConfirmaProductos = ({
               onChange={async (newQty) => {
                 if (changingSucursal || loadingRemoveProduct) return;
                 try {
-                  const resp = await requestPost(
+                  await changeCartLineQuantity(
                     {
                       idProduct: params.row.idProduct ?? params.row.id,
-                      quantity: newQty,
                       storeId: params.row.storeId,
                     },
-                    "/cart/changeQuantity"
+                    newQty,
                   );
-                  if (resp?.status === 200) {
-                    await refreshCartFromServer();
-                    setRowsConfirmProducts((prev) =>
-                      prev.map((row) =>
-                        String(row.id) === String(params.row.id)
-                          ? { ...row, quantity: newQty }
-                          : row
-                      )
-                    );
-                  } else {
-                    openActionErrorModal(setDataModal, {
-                      title: "No se actualizó la cantidad",
-                      message:
-                        "No pudimos guardar la nueva cantidad. Intenta de nuevo.",
-                    });
-                  }
-                } catch (err) {
+                } catch (error: unknown) {
                   openActionErrorModal(setDataModal, {
                     title: "No se actualizó la cantidad",
                     message:
-                      "Ocurrió un problema al cambiar la cantidad. Revisa tu conexión e intenta de nuevo.",
+                      error instanceof Error
+                        ? error.message
+                        : "Ocurrió un problema al cambiar la cantidad. Revisa tu conexión e intenta de nuevo.",
                   });
                 }
               }}
@@ -201,7 +192,8 @@ const GridConfirmaProductos = ({
               );
 
               if (resp.status === 200) {
-                await refreshCartFromServer();
+                invalidateCartFetchCache();
+                await refreshCartFromServer({ force: true });
                 setRowsConfirmProducts((prevRowsConfirmProducts) =>
                   prevRowsConfirmProducts.map((row) => {
                     if (String(row.id) !== String(params.row.id)) return row;

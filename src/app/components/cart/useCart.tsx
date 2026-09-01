@@ -6,7 +6,6 @@ import useStorage from "@/app/services/useStorage";
 import useCartSync from "@/app/hooks/useCartSync";
 import useCheckoutDraft from "@/app/hooks/useCheckoutDraft";
 import useConfirmEmptyCart from "@/app/hooks/useConfirmEmptyCart";
-import { invalidateCartFetchCache } from "@/app/utils/cartFetchCache";
 import { clearCheckoutProgressStorage } from "@/app/utils/checkoutStorage";
 import { useRef, useState } from "react";
 
@@ -17,7 +16,8 @@ const useCart = () => {
   const { requestPost } = useService();
   const { handleWriteStorageDataCart, handleRemoveStorageDataCart } =
     useStorage();
-  const { refreshCartFromServer, clearCartEverywhere } = useCartSync();
+  const { refreshCartFromServer, clearCartEverywhere, removeCartLine } =
+    useCartSync();
   const { confirmEmptyCart } = useConfirmEmptyCart();
   const { clearDraft } = useCheckoutDraft();
 
@@ -40,6 +40,9 @@ const useCart = () => {
     }
     setCartOpenMode(mode);
     setShowDivCart(true);
+    if (hasToken) {
+      void refreshCartFromServer({ force: false });
+    }
   };
 
   const onMouseEnterCart = () => {
@@ -79,6 +82,9 @@ const useCart = () => {
     setShowDivCart((prev) => {
       const next = !prev;
       setCartOpenMode(next ? "click" : null);
+      if (next && hasToken) {
+        void refreshCartFromServer({ force: false });
+      }
       return next;
     });
   };
@@ -99,40 +105,22 @@ const useCart = () => {
     try {
       if (hasToken) {
         try {
-          const resp = await requestPost(
-            {
-              idProduct: productProp.idProduct,
-              storeId: productProp.storeId ?? null,
-            },
-            "/cart/removeProduct",
-            { suppressErrorModal: true },
-          );
+          const remaining = await removeCartLine(productProp, {
+            fullRefresh,
+            suppressErrorModal: true,
+          });
 
-          if (resp && resp.status == 200) {
-            if (!fullRefresh) {
-              const remaining = (dataCartProp ?? []).filter(
-                (item: ProductI) =>
-                  !(
-                    String(item.idProduct) === String(productProp.idProduct) &&
-                    String(item.storeId ?? "") ===
-                      String(productProp.storeId ?? "")
-                  ),
-              );
-              invalidateCartFetchCache();
-              setDataCart(remaining);
-              handleWriteStorageDataCart(remaining);
-              if (remaining.length === 0) {
-                handleRemoveItemCartProp?.();
-              }
-              return remaining;
-            }
-
-            const remaining = await refreshCartFromServer();
+          if (!fullRefresh) {
             if (remaining.length === 0) {
-              handleRemoveItemCartProp();
+              handleRemoveItemCartProp?.();
             }
             return remaining;
           }
+
+          if (remaining.length === 0) {
+            handleRemoveItemCartProp();
+          }
+          return remaining;
         } catch (error: any) {
           setDataModal({
             isOpen: true,

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
 import useStorage from "../services/useStorage";
 import useCheckoutDraft from "./useCheckoutDraft";
-import useCartSync from "./useCartSync";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
 import { setCheckoutStep } from "../utils/checkoutStorage";
 
@@ -24,44 +23,20 @@ function isCheckoutPath(pathname: string | null): boolean {
 
 /**
  * Hidrata modo buy_now y producto desde el borrador del servidor (usuarios autenticados).
+ * La sync del carrito vive en useCartNavigationSync (wrapper).
  */
 export default function useCheckoutBootstrap() {
   const pathname = usePathname();
   const { hasToken, buyNowProduct, setBuyNowProduct } = useTheContext();
   const { setCheckoutMode } = useStorage();
   const { getDraft, fetchSummary } = useCheckoutDraft();
-  const { refreshCartFromServer } = useCartSync();
   const hydratedForPathRef = useRef<string | null>(null);
-  const cartSyncedForPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasToken) {
       hydratedForPathRef.current = null;
-      cartSyncedForPathRef.current = null;
     }
   }, [hasToken]);
-
-  // Sincronizar carrito una vez al entrar a cada paso del checkout.
-  useEffect(() => {
-    if (!isCheckoutPath(pathname)) {
-      cartSyncedForPathRef.current = null;
-      return;
-    }
-    if (!hasToken) return;
-    if (cartSyncedForPathRef.current === pathname) return;
-
-    cartSyncedForPathRef.current = pathname;
-    void refreshCartFromServer({ force: false });
-  }, [hasToken, pathname, refreshCartFromServer]);
-
-  useEffect(() => {
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (!event.persisted || !isCheckoutPath(pathname)) return;
-      void refreshCartFromServer({ force: true });
-    };
-    window.addEventListener("pageshow", onPageShow);
-    return () => window.removeEventListener("pageshow", onPageShow);
-  }, [pathname, refreshCartFromServer]);
 
   useEffect(() => {
     if (!isCheckoutPath(pathname)) {

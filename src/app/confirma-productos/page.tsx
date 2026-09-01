@@ -70,6 +70,8 @@ const ConfirmaProducts = () => {
     handleRemoveProduct,
     updateBuyNowStore,
     refreshCartFromServer,
+    changeCartLineQuantity,
+    changeCartBranch,
     requestPost,
     showAssemblyPasswordField,
     assemblyPasswordError,
@@ -281,8 +283,8 @@ const ConfirmaProducts = () => {
                 setRowsConfirmProducts={setRowsConfirmProducts}
                 isBuyNowFlow={isBuyNowFlow}
                 updateBuyNowStore={updateBuyNowStore}
-                refreshCartFromServer={refreshCartFromServer}
-                requestPost={requestPost}
+                changeCartLineQuantity={changeCartLineQuantity}
+                changeCartBranch={changeCartBranch}
                 changingSucursal={changingSucursal}
                 beginChangingSucursal={beginChangingSucursal}
                 endChangingSucursal={endChangingSucursal}

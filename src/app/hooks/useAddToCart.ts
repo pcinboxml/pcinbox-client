@@ -17,7 +17,11 @@ import {
   resolveCartStoreId,
   resolveProductMaxStock,
 } from "../utils/cartLineHelpers";
-import { handlePostAddToCartCheckout } from "../utils/postAddToCartCheckout";
+import {
+  invalidateCartFetchCache,
+  markCartMutationFetch,
+} from "../utils/cartFetchCache";
+import { bumpCartMutationEpoch } from "../utils/cartSyncBus";
 import { openCartAuthRequiredModal } from "../utils/branchSelectorModal";
 
 type AddToCartOptions = {
@@ -136,7 +140,10 @@ export default function useAddToCart() {
         );
 
         if (resp?.status === 200) {
-          const cartItems = await refreshCartFromServer();
+          bumpCartMutationEpoch();
+          invalidateCartFetchCache();
+          markCartMutationFetch();
+          const cartItems = await refreshCartFromServer({ force: true });
           const apiData = (resp.data?.data ?? {}) as AddToCartApiData & {
             alreadyAtMax?: boolean;
           };

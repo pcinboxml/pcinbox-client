@@ -251,7 +251,7 @@ const useConfirmaProductos = () => {
   const { handleRemoveStorageDataCart, handleWriteStorageDataCart, checkoutMode } =
     useStorage();
   const { abandonBuyNow, updateBuyNowStore } = useCheckoutSession();
-  const { refreshCartFromServer, clearCartEverywhere } = useCartSync();
+  const { refreshCartFromServer, clearCartEverywhere, changeCartLineQuantity, changeCartBranch } = useCartSync();
   const { confirmEmptyCart } = useConfirmEmptyCart();
   const { clearDraft } = useCheckoutDraft();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
@@ -893,6 +893,8 @@ const useConfirmaProductos = () => {
     isBuyNowFlow,
     updateBuyNowStore,
     refreshCartFromServer,
+    changeCartLineQuantity,
+    changeCartBranch,
     requestPost,
     changingSucursal,
     beginChangingSucursal,
@@ -927,6 +929,8 @@ const useConfirmaProductos = () => {
     handleRemoveProduct,
     updateBuyNowStore,
     refreshCartFromServer,
+    changeCartLineQuantity,
+    changeCartBranch,
     requestPost,
     formatCurrency,
     showAssemblyPasswordField,

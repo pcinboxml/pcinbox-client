@@ -13,6 +13,7 @@ import useStorage from "./services/useStorage";
 import useCartSync from "./hooks/useCartSync";
 import useCheckoutSession from "./hooks/useCheckoutSession";
 import useCheckoutBootstrap from "./hooks/useCheckoutBootstrap";
+import useCartNavigationSync from "./hooks/useCartNavigationSync";
 import useCatalogLiveSync from "./hooks/useCatalogLiveSync";
 import useCheckoutLiveSync from "./hooks/useCheckoutLiveSync";
 import useCheckoutLiveAvailability from "./hooks/useCheckoutLiveAvailability";
@@ -54,6 +55,7 @@ export default function AppWrapper({
   const { syncCartOnAuth } = useCartSync();
   const { clearCartAfterPaymentConfirmed } = useCheckoutSession();
   useCheckoutBootstrap();
+  useCartNavigationSync();
   useCatalogLiveSync();
   useCheckoutLiveSync();
   useCheckoutLiveAvailability();

@@ -21,14 +21,17 @@ export type CartPagePayload = {
 
 /** Solo para lecturas pasivas; mutaciones usan force: true. */
 const CART_CACHE_TTL_MS = 60_000;
-/** Evita ráfagas de getCart (cada una dispara preflight OPTIONS). */
+/** Evita ráfagas de getCart en lecturas pasivas (navegación, abrir modal). */
 const CART_FORCE_MIN_INTERVAL_MS = 5_000;
+/** Tras mutación explícita siempre se puede refrescar de inmediato. */
+const CART_MUTATION_FORCE_MIN_INTERVAL_MS = 400;
 /** TTL corto para páginas del listado (modal/órdenes). */
 const CART_PAGE_CACHE_TTL_MS = 20_000;
 
 let cachedItems: ProductI[] | undefined;
 let cachedAt = 0;
 let inFlight: Promise<ProductI[]> | null = null;
+let lastMutationFetchAt = 0;
 
 type CartPageCacheEntry = CartPagePayload & { at: number };
 
@@ -42,8 +45,13 @@ function pageCacheKey(page: number, limit: number) {
 export function invalidateCartFetchCache() {
   cachedItems = undefined;
   cachedAt = 0;
+  inFlight = null;
   pageCache.clear();
   pageInFlight.clear();
+}
+
+export function markCartMutationFetch() {
+  lastMutationFetchAt = Date.now();
 }
 
 export function setCartFetchCache(items: ProductI[]) {
@@ -72,7 +80,8 @@ export async function getCartCached(
   if (
     force &&
     cachedItems !== undefined &&
-    now - cachedAt < CART_FORCE_MIN_INTERVAL_MS
+    now - cachedAt < CART_FORCE_MIN_INTERVAL_MS &&
+    now - lastMutationFetchAt > CART_MUTATION_FORCE_MIN_INTERVAL_MS
   ) {
     return cachedItems;
   }
@@ -130,10 +139,10 @@ export async function getCartPageCached(
   if (!force) {
     const hit = getCachedCartPage(page, limit);
     if (hit) return hit;
-
-    const pending = pageInFlight.get(key);
-    if (pending) return pending;
   }
+
+  const pending = pageInFlight.get(key);
+  if (pending) return pending;
 
   const run = (async () => {
     try {
