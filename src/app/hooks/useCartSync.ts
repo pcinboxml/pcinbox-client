@@ -335,7 +335,10 @@ export default function useCartSync() {
 
       if (!hasToken) {
         const nextQty =
-          quantity ?? Number((dataCart ?? []).find((i) => getCartLineKey(i) === lineKey)?.quantity) || 1;
+          quantity ??
+          (Number(
+            (dataCart ?? []).find((i) => getCartLineKey(i) === lineKey)?.quantity,
+          ) || 1);
         const remaining = filterOutLine(dataCart ?? [], lineKey);
         const moved = (dataCart ?? []).find((i) => getCartLineKey(i) === lineKey);
         if (!moved) return dataCart ?? [];
@@ -368,8 +371,9 @@ export default function useCartSync() {
 
       const nextQty =
         quantity ??
-        Number((dataCart ?? []).find((i) => getCartLineKey(i) === lineKey)?.quantity) ||
-        1;
+        (Number(
+          (dataCart ?? []).find((i) => getCartLineKey(i) === lineKey)?.quantity,
+        ) || 1);
       const remaining = filterOutLine(dataCart ?? [], lineKey);
       const moved = (dataCart ?? []).find((i) => getCartLineKey(i) === lineKey);
       const patched = moved
