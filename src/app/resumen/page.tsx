@@ -20,6 +20,7 @@ import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import style from "./resumen.module.css";
 import ResumenProductCards from "./ResumenProductCards";
 import ResumenShippingAddresses from "./ResumenShippingAddresses";
+import ResumenPaymentMethod from "./ResumenPaymentMethod";
 import { collectResumenDeliveryEntries } from "./resumenAddress.utils";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import {
@@ -160,28 +161,6 @@ const Resumen = () => {
     () => deliveryEntries.filter((e) => e.kind === "home").length,
     [deliveryEntries],
   );
-
-  const paymentMethodLabel = useMemo(() => {
-    const name = summary?.paymentMethod?.name;
-    switch (name) {
-      case "tarjeta_debito_credito":
-        return "Tarjeta Crédito/Débito";
-      case "transferencia":
-        return "Transferencia";
-      case "efectivo_al_recoger":
-        return "Efectivo en sucursal";
-      case "tarjeta_al_recoger":
-        return "Tarjeta Crédito/Débito en sucursal";
-      case "efectivo":
-        return "Efectivo (OXXO)";
-      case "mercadopago":
-        return "Mercado Pago";
-      case "openpay":
-        return "OpenPay";
-      default:
-        return name ?? "—";
-    }
-  }, [summary?.paymentMethod?.name]);
 
   const techSmartGabineteNotice = useMemo(
     () =>
@@ -482,9 +461,13 @@ const Resumen = () => {
                             </strong>
                           </div>
                         ) : null}
-                        <div className={style.summaryRow}>
+                        <div
+                          className={`${style.summaryRow} ${style.summaryRowPayment}`}
+                        >
                           <span>Tipo de pago:</span>
-                          <strong>{paymentMethodLabel}</strong>
+                          <ResumenPaymentMethod
+                            methodName={summary?.paymentMethod?.name}
+                          />
                         </div>
                         <hr className={style.summaryDivider} />
                         <div className={style.summaryTotal}>

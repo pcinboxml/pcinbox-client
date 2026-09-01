@@ -1,17 +1,18 @@
-# Plan: sync carrito sin saturación
+# Plan: logos de tipo de pago en /resumen
 
 ## Objetivo
-Carrito consistente en todas las páginas y navegación, sin spam al API ni errores 429.
+Mostrar las imágenes de Mercado Pago y OpenPay en el resumen de compra en lugar de texto plano, con tamaño acotado y layout responsivo.
 
-## Salvaguardas implementadas
-1. **Caché + dedupe**: una petición `getCart` en vuelo compartida; TTL 60s lecturas pasivas.
-2. **Throttle pasivo**: navegar/abrir modal no repite red si caché < 5s.
-3. **Mutaciones**: UI optimista → invalidate → confirmación server (sin throttle de 5s).
-4. **cartSyncBus**: listado paginado solo refetch tras mutación, debounce 350ms.
-5. **Sockets**: parchean memoria, no disparan `getCart`.
-6. **useCartNavigationSync**: una sync suave por ruta; force solo en bfcache.
+## Archivos a tocar
+- `src/app/resumen/ResumenPaymentMethod.tsx` (nuevo)
+- `src/app/resumen/page.tsx`
+- `src/app/resumen/resumen.module.css`
 
-## Archivos clave
-- `cartFetchCache.ts`, `cartSyncBus.ts`
-- `useCartSync.ts`, `useCartNavigationSync.ts`, `useCartPagedList.ts`
-- `wrapper.tsx`
+## Pasos
+1. Crear componente que renderice logo (`/mercadopago.jpg`, `/openpay.png`) o texto para otros métodos.
+2. Reemplazar `{paymentMethodLabel}` en la fila "Tipo de pago".
+3. Añadir estilos responsivos para el logo en `.summaryRow`.
+
+## Fuera de alcance
+- Cambios en `/forma-de-pago` u otras páginas.
+- Nuevos assets o logos para métodos distintos de MP/OpenPay.
