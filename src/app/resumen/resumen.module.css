@@ -274,10 +274,8 @@
 }
 
 .addressScroll {
-  max-height: 220px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  /* Sin scroll interno: la navegación es por paginador; evita bloquear scroll de página */
+  overflow: visible;
 }
 
 .addressCard {
