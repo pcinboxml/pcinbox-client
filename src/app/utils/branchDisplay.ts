@@ -77,7 +77,15 @@ export function resolveProductBranchLabel(
     if (name) return name;
   }
 
-  if (sid == null || sid === "") return "PCinBOX-León";
+  // null/undefined/"" y Number(null)===0 (bug típico al coercear) → León
+  if (
+    sid == null ||
+    sid === "" ||
+    Number.isNaN(Number(sid)) ||
+    Number(sid) === 0
+  ) {
+    return "PCinBOX-León";
+  }
   return `Sucursal ${sid}`;
 }
 

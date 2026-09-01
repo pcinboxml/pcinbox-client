@@ -5,7 +5,10 @@ import { MdAutorenew, MdDelete } from "react-icons/md";
 import useService from "../services/useService";
 import { getBranchDisplayName } from "@/app/utils/branchDisplay";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
-import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
+import {
+  checkoutLineUiKey,
+  normalizeStoreId,
+} from "@/app/utils/checkoutStorage";
 
 function filterValidBranches(branches: any[] | null | undefined) {
   if (!Array.isArray(branches)) return [];
@@ -53,7 +56,9 @@ const GridResumen = ({
         products: `${itemCart.name} ${itemCart.description}`,
         quantity: Number(itemCart.quantity),
         sucursal: itemCart.product_stock,
-        storeId: Number(itemCart?.storeId),
+        storeId: normalizeStoreId(itemCart?.storeId),
+        providerId: itemCart.providerId ?? null,
+        licenseType: itemCart.licenseType ?? null,
         stock: itemCart.stock,
         unitPrice: Number(itemCart.price),
         price: Number(itemCart.price) * Number(itemCart.quantity),

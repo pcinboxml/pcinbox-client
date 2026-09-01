@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getScrollContainer } from "../utils/scrollUtils";
 
 const STICKY_BASE =
@@ -15,36 +15,37 @@ const STICKY_NATURAL = "shadow-none border-t border-transparent";
  */
 export function useStickyCheckoutActions() {
   const [isFloating, setIsFloating] = useState(false);
-  const bottomSentinelRef = useRef<HTMLDivElement>(null);
+  const [sentinelEl, setSentinelEl] = useState<HTMLDivElement | null>(null);
+
+  const bottomSentinelRef = useCallback((node: HTMLDivElement | null) => {
+    setSentinelEl(node);
+  }, []);
 
   useEffect(() => {
-    const sentinel = bottomSentinelRef.current;
-    if (!sentinel) return;
+    if (!sentinelEl) return;
 
     const root = getScrollContainer();
 
     const update = () => {
+      const sentinelRect = sentinelEl.getBoundingClientRect();
+
       if (!root) {
-        // Sin contenedor app: si el sentinel se ve en viewport, ya no flota.
-        const rect = sentinel.getBoundingClientRect();
-        setIsFloating(rect.top >= window.innerHeight - 1);
+        setIsFloating(sentinelRect.top >= window.innerHeight - 1);
         return;
       }
 
       const rootRect = root.getBoundingClientRect();
-      const sentinelRect = sentinel.getBoundingClientRect();
-      // Natural = el sentinel ya entró (o está) en el área visible del scroller.
       const atNatural = sentinelRect.top < rootRect.bottom - 1;
       setIsFloating(!atNatural);
     };
 
     update();
 
-    const observer = new IntersectionObserver(
-      () => update(),
-      { root: root ?? null, threshold: [0, 0.01, 1] },
-    );
-    observer.observe(sentinel);
+    const observer = new IntersectionObserver(() => update(), {
+      root: root ?? null,
+      threshold: [0, 0.01, 1],
+    });
+    observer.observe(sentinelEl);
 
     root?.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -54,7 +55,7 @@ export function useStickyCheckoutActions() {
       root?.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [sentinelEl]);
 
   const stickyActionsClassName = `${STICKY_BASE} ${
     isFloating ? STICKY_FLOATING : STICKY_NATURAL

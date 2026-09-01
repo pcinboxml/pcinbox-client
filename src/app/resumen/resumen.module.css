@@ -21,7 +21,6 @@
 .sucursalOverlay {
   position: fixed;
   inset: 0;
-  /* Navbar desktop usa 9999; cart 10050; modal 11000 */
   z-index: 10040;
   display: flex;
   align-items: center;
@@ -61,4 +60,419 @@
 
 .sucursalOverlayCard :global(.the-spinner) {
   color: #bb3d4b;
+}
+
+.pageShell {
+  width: min(94%, 1180px);
+  margin: 12px auto 28px;
+  /* Espacio para barra sticky de acciones en móvil/tablet */
+  padding-bottom: 8px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.mainCol,
+.sidebar,
+.sidebarSticky {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sidebarSticky {
+  gap: 0;
+}
+
+.panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  /* visible: overflow:hidden rompe position:sticky de las acciones */
+  overflow: visible;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgb(102, 102, 102);
+  color: #fff;
+  border-radius: 10px 10px 0 0;
+}
+
+.stickySentinel {
+  height: 1px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.checkoutActionsWrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.actionsSpacer {
+  height: calc(11.5rem + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.sidebarActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 0;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+/* Móvil / tablet: fixed a toda la pantalla al scrollear; natural al llegar al ancla */
+@media (max-width: 1023px) {
+  .pageShell {
+    padding-bottom: 8px;
+  }
+
+  .checkoutActionsWrap {
+    margin-top: 0;
+  }
+
+  .sidebarActions {
+    width: 100%;
+    max-width: 100%;
+    position: static !important;
+    bottom: auto !important;
+    margin-top: 0 !important;
+    z-index: 60;
+  }
+
+  /* Anula mt-4/p-4 del hook en móvil cuando no flota */
+  .sidebarActions:not(.sidebarActionsFloating) {
+    padding: 10px 16px 14px !important;
+    margin-top: 0 !important;
+    border-top: 1px solid #ececec;
+  }
+
+  .sidebarActionsFloating {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 12px 12px 0 0 !important;
+    border-top: 1px solid #e5e7eb !important;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12) !important;
+    background: #fff !important;
+    z-index: 60 !important;
+  }
+}
+
+/* Desktop: resumen + botones en un solo panel, sin espacio entre ellos */
+@media (min-width: 1024px) {
+  .pageShell {
+    --resumen-sticky-top: 11.25rem;
+    padding-bottom: 28px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.9fr);
+    gap: 20px;
+  }
+
+  .sidebarSticky {
+    position: sticky;
+    top: var(--resumen-sticky-top);
+    align-self: start;
+    gap: 0;
+  }
+
+  .sidebar {
+    gap: 0;
+  }
+
+  .summaryPanel {
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .summaryBody {
+    padding-bottom: 8px;
+  }
+
+  .checkoutActionsWrap {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .actionsSpacer {
+    display: none;
+  }
+
+  .sidebarActions {
+    position: static !important;
+    bottom: auto !important;
+    z-index: auto !important;
+    margin-top: 0 !important;
+    padding: 8px 16px 14px !important;
+    border: none !important;
+    border-top: 1px solid #ececec !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pageShell {
+    --resumen-sticky-top: 10.75rem;
+  }
+}
+
+.panelHeaderTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.panelHeaderMeta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.panelBody {
+  padding: 14px 16px;
+}
+
+.emptyHint {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.addressPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.addressScroll {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.addressCard {
+  padding: 12px;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.addressCardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #bb3d4b;
+  margin-bottom: 6px;
+}
+
+.addressTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.35;
+}
+
+.addressMethod {
+  margin: 0 0 6px;
+  color: #bb3d4b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.addressLine {
+  margin: 0;
+  color: #4b5563;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.addressMeta {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.addressPager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.addressPagerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+}
+
+.addressPagerBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.addressPagerLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  min-width: 48px;
+  text-align: center;
+}
+
+.branchGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.branchProductList {
+  padding: 10px !important;
+  gap: 10px !important;
+}
+
+.paymentTerms {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.paymentTerms p + p {
+  margin-top: 10px;
+}
+
+.summaryBody {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: #4b5563;
+  font-size: 0.92rem;
+}
+
+.summaryRow strong {
+  color: #1f2937;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryDivider {
+  border: 0;
+  border-top: 1px solid #ececec;
+  margin: 4px 0;
+}
+
+.summaryTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.summaryTotalLabel {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.summaryTotalValue {
+  text-align: right;
+}
+
+.summaryTotalAmount {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #bb3d4b;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryIva {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.confirmBtn {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: #bb3d4b;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.confirmBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.backBtn {
+  width: 100%;
+  min-height: 42px;
+  border: 2px solid #b92b3d;
+  border-radius: 8px;
+  background: #fff;
+  color: #b92b3d;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.backBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.facturaLabel {
+  margin: 0 !important;
+  width: 100%;
+  justify-content: flex-start !important;
 }

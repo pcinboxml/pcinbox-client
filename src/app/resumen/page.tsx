@@ -2,22 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MdAutorenew } from "react-icons/md";
-
-import Table from "../components/table/Table";
-
 import TimelineComponent from "../components/timeline/TimelineComponent";
-
 import { useTheContext } from "../services/globalContext";
-
 import useService from "../services/useService";
-
 import useResumen from "./useResumen";
-
 import { Alert, Checkbox, FormControlLabel } from "@mui/material";
 import EmptyState from "../components/emptyState/EmptyState";
-
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
-
 import { useCheckoutGuard } from "../hooks/useCheckoutGuard";
 import DeliveryReconfigAlert from "../components/checkout/DeliveryReconfigAlert";
 import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabilityAlert";
@@ -26,10 +17,10 @@ import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
 import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabineteShipping";
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
-
 import style from "./resumen.module.css";
-import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import ResumenProductCards from "./ResumenProductCards";
+import ResumenShippingAddresses from "./ResumenShippingAddresses";
+import { collectResumenDeliveryEntries } from "./resumenAddress.utils";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import {
   clearPendingPhonePrompt,
@@ -39,13 +30,45 @@ import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
+import { AddressI } from "../interfaces/address/address.interface";
+
+const PAYMENT_TERMS_PLACEHOLDER = (
+  <>
+    <p>
+      Los precios mostrados incluyen IVA. Al confirmar la orden aceptas los
+      términos de compra de PCinBOX vigentes al momento del pago.
+    </p>
+    <p>
+      El tiempo de procesamiento y entrega puede variar según la sucursal y el
+      método de envío seleccionado. Los productos sujetos a disponibilidad de
+      inventario al momento de confirmar.
+    </p>
+    <p>
+      Para pagos con tarjeta o pasarela digital, el cargo se realiza al
+      autorizar la transacción. En recolección en sucursal, el pago se liquida
+      conforme al método elegido en el checkout.
+    </p>
+    <p>
+      (Texto temporal — las condiciones de pago definitivas se actualizarán
+      después.)
+    </p>
+  </>
+);
 
 const Resumen = () => {
   useCheckoutGuard(CheckoutStep.RESUMEN);
 
-  const { hasToken, setDataModal, dataCart, buyNowProduct } = useTheContext();
+  const {
+    hasToken,
+    setDataModal,
+    dataCart,
+    buyNowProduct,
+    dataUserAddress,
+    setDataUserAddress,
+  } = useTheContext();
 
-  const { onRouterLink, formatCurrency, productsToShow, requestGet } = useService();
+  const { onRouterLink, formatCurrency, productsToShow, requestGet } =
+    useService();
   const {
     needsWarning,
     goToDeliveryOptions,
@@ -54,9 +77,12 @@ const Resumen = () => {
     invalidShippingKeys,
   } = useDeliveryReconfiguration();
   const { canPay } = useCheckoutAvailability();
-  const { bottomSentinelRef, stickyActionsClassName } =
+  const { bottomSentinelRef, stickyActionsClassName, isAtNaturalPosition } =
     useStickyCheckoutActions();
   const [validatingPhone, setValidatingPhone] = useState(false);
+  const [addressesHydrated, setAddressesHydrated] = useState(
+    () => (dataUserAddress?.length ?? 0) > 0,
+  );
   const validatingPhoneRef = useRef(false);
 
   useEffect(() => {
@@ -66,47 +92,24 @@ const Resumen = () => {
   }, []);
 
   const {
-
     rows,
-
-    columns,
-
     loadingCreateOrder,
-
     totalPagar,
-
     selectedFactura,
-
     summary,
-
     summaryError,
-
     fetchSummary,
-
     costoTotalEnvio,
-
     costoEnvio,
-
     costoSeguro,
-
-    isMobileCheckout,
-
     handleCreateOrder,
-
     handleChangeSucursal,
-
     handleRemoveProduct,
-
     handleSelectedFactura,
-
     loadingSummary,
-
     changingSucursal,
-
     loadingRemoveProduct,
-
     removingProductKey,
-
   } = useResumen();
 
   useBeforeUnloadGuard(
@@ -115,6 +118,78 @@ const Resumen = () => {
       changingSucursal ||
       loadingRemoveProduct,
   );
+
+  useEffect(() => {
+    if (!hasToken) return;
+    if (dataUserAddress?.length) {
+      setAddressesHydrated(true);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const resp = await requestGet("/address/hasAddressUser", false);
+        // Misma forma que opciones-entrega / perfil: resp.data.data.data
+        const list = (resp?.data?.data?.data ??
+          resp?.data?.data ??
+          []) as AddressI[];
+        if (!cancelled && Array.isArray(list)) {
+          setDataUserAddress(list);
+        }
+      } catch {
+        /* sin direcciones no bloquea el resumen */
+      } finally {
+        if (!cancelled) setAddressesHydrated(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasToken, dataUserAddress?.length, requestGet, setDataUserAddress]);
+
+  const deliveryEntries = useMemo(
+    () =>
+      collectResumenDeliveryEntries({
+        dataPurchase: summary?.dataPurchase,
+        deliveryGroups: summary?.draft?.deliveryGroups,
+        addresses: dataUserAddress ?? [],
+        // Evita "pendiente de confirmar" mientras carga /address.
+        waitForAddresses: !addressesHydrated,
+      }),
+    [
+      summary?.dataPurchase,
+      summary?.draft?.deliveryGroups,
+      dataUserAddress,
+      addressesHydrated,
+    ],
+  );
+
+  const homeDeliveryCount = useMemo(
+    () => deliveryEntries.filter((e) => e.kind === "home").length,
+    [deliveryEntries],
+  );
+
+  const paymentMethodLabel = useMemo(() => {
+    const name = summary?.paymentMethod?.name;
+    switch (name) {
+      case "tarjeta_debito_credito":
+        return "Tarjeta Crédito/Débito";
+      case "transferencia":
+        return "Transferencia";
+      case "efectivo_al_recoger":
+        return "Efectivo en sucursal";
+      case "tarjeta_al_recoger":
+        return "Tarjeta Crédito/Débito en sucursal";
+      case "efectivo":
+        return "Efectivo (OXXO)";
+      case "mercadopago":
+        return "Mercado Pago";
+      case "openpay":
+        return "OpenPay";
+      default:
+        return name ?? "—";
+    }
+  }, [summary?.paymentMethod?.name]);
 
   const techSmartGabineteNotice = useMemo(
     () =>
@@ -142,7 +217,6 @@ const Resumen = () => {
       const response = await requestGet("/user/getPhone", false);
       const hasPhone = Boolean(response?.data?.data?.hasPhone);
 
-      // Obligatorio si aún no hay teléfono en users.phone.
       if (hasPhone) {
         await handleCreateOrder();
         return;
@@ -162,12 +236,12 @@ const Resumen = () => {
         modal: {
           type: "warning",
           title: "WhatsApp requerido",
-            message: (
-              <div
-                className="flex flex-col flex-1 min-h-0 w-full"
-                data-cy="checkout-required-phone-modal"
-              >
-                <PhoneNumberForm
+          message: (
+            <div
+              className="flex flex-col flex-1 min-h-0 w-full"
+              data-cy="checkout-required-phone-modal"
+            >
+              <PhoneNumberForm
                 initialHasPhone={false}
                 initialPhoneMasked={null}
                 autoFocus
@@ -188,7 +262,6 @@ const Resumen = () => {
         },
       });
     } catch (error: any) {
-      // No pisar un modal ya abierto; si hay idle, mostrar el error.
       openPhonePromptModal({
         setDataModal,
         mode: "reminder",
@@ -212,8 +285,48 @@ const Resumen = () => {
     }
   };
 
-  return (
+  const handleConfirmClick = () => {
+    if (
+      loadingCreateOrder ||
+      changingSucursal ||
+      loadingSummary ||
+      summaryError ||
+      !summary ||
+      !canPay
+    )
+      return;
 
+    if (needsWarning) {
+      openDeliveryReconfigModal({
+        setDataModal,
+        message: warningMessage,
+        pendingGroupKeys: [...unconfiguredKeys, ...invalidShippingKeys],
+        onGoToDeliveryOptions: goToDeliveryOptions,
+      });
+      return;
+    }
+
+    if (!hasToken) {
+      setDataModal({
+        isOpen: true,
+        message: "Tu sesión expiró, debes iniciar sesión nuevamente.",
+        title: "Sesión expirada",
+        onClose: () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+        onConfirm: async () => {
+          setDataModal((prev) => ({ ...prev, isOpen: false }));
+        },
+        type: "info",
+      });
+    } else {
+      void requirePhoneAndCreateOrder();
+    }
+  };
+
+  const totalAmount = Number(summary?.total) || totalPagar + costoTotalEnvio;
+
+  return (
     <section>
       {changingSucursal ? (
         <ClientPortal>
@@ -235,55 +348,30 @@ const Resumen = () => {
       ) : null}
 
       {productsToShow && productsToShow.length > 0 ? (
-
         <>
-
           <TimelineComponent activeStep={3} />
-
           <DeliveryReconfigAlert />
           <CheckoutAvailabilityAlert />
 
-          <div className="container-tabla  w-[90%] mx-auto my-3">
+          <div className={style.pageShell}>
+            <div className={style.layout}>
+              <div className={style.mainCol}>
+                <section className={style.panel}>
+                  <header className={style.panelHeader}>
+                    <span className={style.panelHeaderTitle}>
+                      {homeDeliveryCount > 0
+                        ? "Dirección de envío"
+                        : "Entrega"}
+                    </span>
+                    {deliveryEntries.length > 1 ? (
+                      <span className={style.panelHeaderMeta}>
+                        {deliveryEntries.length} destinos
+                      </span>
+                    ) : null}
+                  </header>
+                  <ResumenShippingAddresses entries={deliveryEntries} />
+                </section>
 
-            <div
-
-              className="header-container-tabla w-[100%] p-2 bg-[#666666] flex items-center"
-
-              style={{
-
-                borderTopLeftRadius: "10px",
-
-                borderTopRightRadius: "10px",
-
-              }}
-
-            >
-
-              <ImgWithFallback
-
-                src="/logo_blanco_pcinbox.png"
-
-                width={70}
-
-                height={70}
-
-                style={{ objectFit: "contain", marginLeft: "10px" }}
-
-                loading="lazy"
-
-              />
-
-
-
-              <span className="text-[white] mx-2"> | RESUMEN</span>
-
-            </div>
-
-
-
-            <div className="grid grid-cols-[1fr]">
-
-              {isMobileCheckout ? (
                 <ResumenProductCards
                   rows={rows}
                   productsToShow={productsToShow}
@@ -294,298 +382,214 @@ const Resumen = () => {
                   onChangeSucursal={handleChangeSucursal}
                   onRemoveProduct={handleRemoveProduct}
                 />
-              ) : (
-                <Table rowsDataGrid={rows} columnsDataGrid={columns} />
-              )}
 
-            </div>
-
-            {techSmartGabineteNotice && (
-              <Alert severity="info" className="mx-4 my-3">
-                <strong>Importante — Envío de gabinetes:</strong> entre los
-                productos de tu pedido hay{" "}
-                <strong>{techSmartGabineteNotice.gabineteCount}</strong> gabinete
-                {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"}
-                {techSmartGabineteNotice.usesCarrierShipping ? (
-                  <>
-                    {" "}
-                    con envío por paquetería. Se cobra un{" "}
-                    <strong>envío por cada gabinete</strong>
-                    {Number(costoSeguro) > 0 ? (
+                {techSmartGabineteNotice ? (
+                  <Alert severity="info">
+                    <strong>Importante — Envío de gabinetes:</strong> entre los
+                    productos de tu pedido hay{" "}
+                    <strong>{techSmartGabineteNotice.gabineteCount}</strong>{" "}
+                    gabinete
+                    {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"}
+                    {techSmartGabineteNotice.usesCarrierShipping ? (
                       <>
                         {" "}
-                        y el <strong>seguro de envío</strong> también se calculó{" "}
-                        <strong>por separado para cada gabinete</strong>
+                        con envío por paquetería. Se cobra un{" "}
+                        <strong>envío por cada gabinete</strong>
+                        {Number(costoSeguro) > 0 ? (
+                          <>
+                            {" "}
+                            y el <strong>seguro de envío</strong> también se
+                            calculó{" "}
+                            <strong>por separado para cada gabinete</strong>
+                          </>
+                        ) : (
+                          <>
+                            ; si contratas <strong>seguro de envío</strong>,
+                            también se calcula{" "}
+                            <strong>por separado para cada gabinete</strong>
+                          </>
+                        )}
+                        . El resto de productos del mismo grupo comparten un
+                        solo envío
+                        {Number(costoSeguro) > 0 ? " y un solo seguro" : ""}.
                       </>
                     ) : (
                       <>
-                        ; si contratas <strong>seguro de envío</strong>, también
-                        se calcula{" "}
-                        <strong>por separado para cada gabinete</strong>
+                        . Si eliges <strong>Paquete Express</strong> o{" "}
+                        <strong>Estafeta</strong>, se cobra un{" "}
+                        <strong>envío por cada gabinete</strong> y el seguro de
+                        envío, si lo contratas, también se calcula por separado
+                        para cada gabinete; el resto de productos del grupo
+                        comparten un solo envío y un solo seguro.
                       </>
                     )}
-                    . El resto de productos del mismo grupo comparten un solo
-                    envío
-                    {Number(costoSeguro) > 0 ? " y un solo seguro" : ""}.
-                  </>
-                ) : (
-                  <>
-                    . Si eliges <strong>Paquete Express</strong> o{" "}
-                    <strong>Estafeta</strong>, se cobra un{" "}
-                    <strong>envío por cada gabinete</strong> y el seguro de
-                    envío, si lo contratas, también se calcula por separado para
-                    cada gabinete; el resto de productos del grupo comparten un
-                    solo envío y un solo seguro.
-                  </>
-                )}
-              </Alert>
-            )}
+                  </Alert>
+                ) : null}
 
-            {loadingSummary && !summary ? (
-              <CheckoutSummarySkeleton />
-            ) : summaryError ? (
-              <div
-                className="w-full mt-4 flex flex-col gap-3 px-1"
-                data-cy="checkout-summary-error"
-              >
-                <Alert severity="error">{summaryError}</Alert>
-                <button
-                  type="button"
-                  className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6]"
-                  data-cy="checkout-summary-retry"
-                  onClick={() => void fetchSummary(productsToShow)}
-                >
-                  Reintentar
-                </button>
-              </div>
-            ) : !summary ? (
-              <CheckoutSummarySkeleton />
-            ) : (
-              <>
-            <div className="w-full mt-4 flex flex-col gap-3 sm:gap-2">
-              {Number(costoEnvio) > 0 && (
-                <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
-                  <span className="text-[#808080] text-sm font-semibold sm:font-normal sm:text-right pr-2">
-                    Costo de envío:
-                  </span>
-                  <span className="text-[#808080] text-sm sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
-                    {productsToShow ? formatCurrency(Number(costoEnvio)) : null}
-                  </span>
-                </div>
-              )}
-              {Number(costoSeguro) > 0 && (
-                <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
-                  <span className="text-[#808080] text-sm font-semibold sm:font-normal sm:text-right pr-2">
-                    Costo del seguro de envío:
-                  </span>
-                  <span className="text-[#808080] text-sm sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
-                    {productsToShow ? formatCurrency(Number(costoSeguro)) : null}
-                  </span>
-                </div>
-              )}
-              <div className="flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
-                <span className="text-[#808080] text-sm font-semibold sm:font-normal sm:text-right pr-2">
-                  Tipo de pago:
-                </span>
-                <span className="text-[#808080] text-sm font-medium sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
-                  {summary?.paymentMethod?.name == "tarjeta_debito_credito"
-                    ? "Tarjeta Crédito/Débito"
-                    : summary?.paymentMethod?.name == "transferencia"
-                      ? "Transferencia"
-                      : summary?.paymentMethod?.name == "efectivo_al_recoger"
-                        ? "Efectivo en sucursal"
-                        : summary?.paymentMethod?.name == "tarjeta_al_recoger"
-                          ? "Tarjeta Crédito/Débito en sucursal"
-                          : summary?.paymentMethod?.name == "efectivo"
-                            ? "Efectivo (OXXO)"
-                            : summary?.paymentMethod?.name == "mercadopago"
-                              ? "Mercado Pago"
-                              : summary?.paymentMethod?.name == "openpay"
-                                ? "OpenPay"
-                                : summary?.paymentMethod?.name ?? "—"}
-                </span>
-              </div>
-            </div>
-
-            <hr className="my-4" />
-
-            <div className="w-full flex justify-between sm:grid sm:grid-cols-[4fr_1fr] items-center">
-              <span className="text-[#666666] font-bold text-lg sm:text-right pr-2">
-                Total a pagar:{" "}
-              </span>
-              <span className="text-[#bb3d4b] font-bold text-xl sm:text-center pl-2 sm:pl-0 sm:border-l-0 border-l-2 border-[#bb3d4b]">
-                {productsToShow
-                  ? formatCurrency(
-                      Number(summary?.total) ||
-                        totalPagar + costoTotalEnvio,
-                    )
-                  : null}
-              </span>
-            </div>
-              </>
-            )}
-
-
-
-            {productsToShow && productsToShow?.length > 0 && (
-
-              <>
-              <div
-
-                className={`w-full flex justify-end items-center gap-5 ${style.rowButtonsActions} ${stickyActionsClassName} ${
-                  loadingCreateOrder || changingSucursal
-                    ? "pointer-events-none opacity-70"
-                    : ""
-                }`}
-
-              >
-
-                <FormControlLabel
-
-                  disabled={loadingCreateOrder || changingSucursal}
-
-                  control={
-                    <Checkbox
-                      checked={selectedFactura}
-                      disabled={loadingCreateOrder || changingSucursal}
-                      data-cy="checkout-invoice-checkbox"
-                    />
-                  }
-
-                  label="Generar Factura"
-
-                  onChange={handleSelectedFactura}
-
-                />
-
-
-
-                <button
-                  type="button"
-                  disabled={loadingCreateOrder || changingSucursal}
-                  onClick={() => {
-                    if (loadingCreateOrder || changingSucursal) return;
-                    onRouterLink("/forma-de-pago");
-                  }}
-                  className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-                  data-cy="checkout-back"
-                >
-
-                  Atrás
-
-                </button>
-
-                <button
-                  type="button"
-                  disabled={
-                    loadingCreateOrder ||
-                    validatingPhone ||
-                    changingSucursal ||
-                    loadingSummary ||
-                    Boolean(summaryError) ||
-                    !summary ||
-                    !canPay
-                  }
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:cursor-not-allowed min-w-[160px] disabled:opacity-50"
-                  data-cy="checkout-confirm-purchase"
-                  onClick={() => {
-                    if (
-                      loadingCreateOrder ||
-                      changingSucursal ||
-                      loadingSummary ||
-                      summaryError ||
-                      !summary ||
-                      !canPay
-                    )
-                      return;
-
-                    if (needsWarning) {
-                      openDeliveryReconfigModal({
-                        setDataModal,
-                        message: warningMessage,
-                        pendingGroupKeys: [
-                          ...unconfiguredKeys,
-                          ...invalidShippingKeys,
-                        ],
-                        onGoToDeliveryOptions: goToDeliveryOptions,
-                      });
-                      return;
-                    }
-
-                    if (!hasToken) {
-
-                      setDataModal({
-
-                        isOpen: true,
-
-                        message:
-
-                          "Tu sesión expiró, debes iniciar sesión nuevamente.",
-
-                        title: "Sesión expirada",
-
-                        onClose: () => {
-
-                          setDataModal((prev) => ({
-
-                            ...prev,
-
-                            isOpen: false,
-
-                          }));
-
-                        },
-
-                        onConfirm: async () => {
-
-                          setDataModal((prev) => ({
-
-                            ...prev,
-
-                            isOpen: false,
-
-                          }));
-
-                        },
-
-                        type: "info",
-
-                      });
-
-                    } else {
-
-                      void requirePhoneAndCreateOrder();
-
-                    }
-
-                  }}
-
-                >
-
-                  {loadingCreateOrder || validatingPhone ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <MdAutorenew size={20} className="the-spinner" />
-                      {validatingPhone ? "Validando..." : "Redirigiendo..."}
+                <section className={style.panel}>
+                  <header className={style.panelHeader}>
+                    <span className={style.panelHeaderTitle}>
+                      Condiciones de pago
                     </span>
-                  ) : (
-                    <>Confirmar compra</>
-                  )}
-
-                </button>
-
+                  </header>
+                  <div className={`${style.panelBody} ${style.paymentTerms}`}>
+                    {PAYMENT_TERMS_PLACEHOLDER}
+                  </div>
+                </section>
               </div>
-              <div
-                ref={bottomSentinelRef}
-                style={{ height: "1px", width: "100%" }}
-              />
-              </>
 
-            )}
+              <div className={style.sidebarSticky}>
+                <aside className={style.sidebar}>
+                  <section className={`${style.panel} ${style.summaryPanel}`}>
+                  <header className={style.panelHeader}>
+                    <span className={style.panelHeaderTitle}>Resumen</span>
+                  </header>
+                  <div className={style.summaryBody}>
+                    {loadingSummary && !summary ? (
+                      <CheckoutSummarySkeleton />
+                    ) : summaryError ? (
+                      <div
+                        className="flex flex-col gap-3"
+                        data-cy="checkout-summary-error"
+                      >
+                        <Alert severity="error">{summaryError}</Alert>
+                        <button
+                          type="button"
+                          className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6]"
+                          data-cy="checkout-summary-retry"
+                          onClick={() => void fetchSummary(productsToShow)}
+                        >
+                          Reintentar
+                        </button>
+                      </div>
+                    ) : !summary ? (
+                      <CheckoutSummarySkeleton />
+                    ) : (
+                      <>
+                        <div className={style.summaryRow}>
+                          <span>Total de productos:</span>
+                          <strong>
+                            {formatCurrency(
+                              Number(summary.subtotal) || totalPagar,
+                            )}
+                          </strong>
+                        </div>
+                        {Number(costoEnvio) > 0 ? (
+                          <div className={style.summaryRow}>
+                            <span>Costo de envío:</span>
+                            <strong>
+                              {formatCurrency(Number(costoEnvio))}
+                            </strong>
+                          </div>
+                        ) : null}
+                        {Number(costoSeguro) > 0 ? (
+                          <div className={style.summaryRow}>
+                            <span>Seguro de envío:</span>
+                            <strong>
+                              {formatCurrency(Number(costoSeguro))}
+                            </strong>
+                          </div>
+                        ) : null}
+                        <div className={style.summaryRow}>
+                          <span>Tipo de pago:</span>
+                          <strong>{paymentMethodLabel}</strong>
+                        </div>
+                        <hr className={style.summaryDivider} />
+                        <div className={style.summaryTotal}>
+                          <span className={style.summaryTotalLabel}>
+                            Total a pagar:
+                          </span>
+                          <div className={style.summaryTotalValue}>
+                            <span className={style.summaryTotalAmount}>
+                              {formatCurrency(totalAmount)}
+                            </span>
+                            <span className={style.summaryIva}>
+                              IVA incluido
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
 
+                  <div className={style.checkoutActionsWrap}>
+                    {!isAtNaturalPosition ? (
+                      <div className={style.actionsSpacer} aria-hidden />
+                    ) : null}
+                    <div
+                      className={`${style.sidebarActions} ${style.rowButtonsActions} ${stickyActionsClassName} ${
+                        !isAtNaturalPosition ? style.sidebarActionsFloating : ""
+                      } ${
+                        loadingCreateOrder || changingSucursal
+                          ? "pointer-events-none opacity-70"
+                          : ""
+                      }`}
+                    >
+                      <FormControlLabel
+                        className={style.facturaLabel}
+                        disabled={loadingCreateOrder || changingSucursal}
+                        control={
+                          <Checkbox
+                            checked={selectedFactura}
+                            disabled={loadingCreateOrder || changingSucursal}
+                            data-cy="checkout-invoice-checkbox"
+                          />
+                        }
+                        label="Generar Factura"
+                        onChange={handleSelectedFactura}
+                      />
+
+                      <button
+                        type="button"
+                        className={style.confirmBtn}
+                        data-cy="checkout-confirm-purchase"
+                        disabled={
+                          loadingCreateOrder ||
+                          validatingPhone ||
+                          changingSucursal ||
+                          loadingSummary ||
+                          Boolean(summaryError) ||
+                          !summary ||
+                          !canPay
+                        }
+                        onClick={handleConfirmClick}
+                      >
+                        {loadingCreateOrder || validatingPhone ? (
+                          <span className="flex items-center justify-center gap-2">
+                            <MdAutorenew size={20} className="the-spinner" />
+                            {validatingPhone ? "Validando..." : "Redirigiendo..."}
+                          </span>
+                        ) : (
+                          "Confirmar orden"
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        className={style.backBtn}
+                        data-cy="checkout-back"
+                        disabled={loadingCreateOrder || changingSucursal}
+                        onClick={() => {
+                          if (loadingCreateOrder || changingSucursal) return;
+                          onRouterLink("/forma-de-pago");
+                        }}
+                      >
+                        Regresar
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    ref={bottomSentinelRef}
+                    className={style.stickySentinel}
+                    aria-hidden
+                  />
+                </section>
+                </aside>
+              </div>
+            </div>
           </div>
-
         </>
-
       ) : dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={3} />
       ) : (
@@ -595,14 +599,8 @@ const Resumen = () => {
           icon="orders"
         />
       )}
-
     </section>
-
   );
-
 };
 
-
-
 export default Resumen;
-
