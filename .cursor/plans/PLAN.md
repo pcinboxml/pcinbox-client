@@ -1,18 +1,20 @@
-# Plan: logos de tipo de pago en /resumen
+# Plan: tabla de stock por sucursal en /detailsProduct
 
 ## Objetivo
-Mostrar las imágenes de Mercado Pago y OpenPay en el resumen de compra en lugar de texto plano, con tamaño acotado y layout responsivo.
+En `/detailsProduct/[idProduct]`, reemplazar la leyenda/tooltip de stock por una tabla visible (solo providers 2 y 3) y quitar chips “Envío rápido” / “Producto original”.
 
 ## Archivos a tocar
-- `src/app/resumen/ResumenPaymentMethod.tsx` (nuevo)
-- `src/app/resumen/page.tsx`
-- `src/app/resumen/resumen.module.css`
+- `src/app/detailsProduct/[idProduct]/page.tsx`
+- `src/app/detailsProduct/[idProduct]/detailsProduct.css`
 
 ## Pasos
-1. Crear componente que renderice logo (`/mercadopago.jpg`, `/openpay.png`) o texto para otros métodos.
-2. Reemplazar `{paymentMethodLabel}` en la fila "Tipo de pago".
-3. Añadir estilos responsivos para el logo en `.summaryRow`.
+1. Quitar el bloque de trust chips (`Envío rápido`, `Producto original`).
+2. Quitar `BranchStockTooltip`, el label de stock agregado y la hint “Pasa el cursor…”.
+3. Para `providerId` 2 (TechSmart) y 3 (Dicotech): renderizar tabla con sucursal + stock usando `getFilteredBranchStocks` / `shouldShowBranchStockTooltip`.
+4. Para otros providers (p. ej. 1): dejar indicador de stock simple sin tooltip ni hint.
+5. Estilos modernos de tabla alineados a tokens `dp-*`.
 
 ## Fuera de alcance
-- Cambios en `/forma-de-pago` u otras páginas.
-- Nuevos assets o logos para métodos distintos de MP/OpenPay.
+- Cambiar tooltip en cards/listados (`BranchStockTooltip`).
+- Lógica de filtros en `branchDisplay.ts` (reutilizar la existente).
+- Cambios en otras páginas de producto.
