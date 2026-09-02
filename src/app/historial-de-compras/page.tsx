@@ -25,12 +25,16 @@ import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
 import {
   CheckCircle2,
   Clock3,
+  CreditCard,
   ExternalLink,
+  Info,
+  Landmark,
   Mail,
   MapPin,
   Package,
   Store,
   Truck,
+  Wallet,
   X,
   XCircle,
 } from "lucide-react";
@@ -219,7 +223,7 @@ function HistoryShop() {
     totalPages,
     totalItems,
     handleChangePage,
-    getCancelRefundMessage
+    getCancelRefundNotice,
   } = useHistorialDeCompras();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountEmail, setAccountEmail] = useState("");
@@ -263,6 +267,26 @@ function HistoryShop() {
   const renderOrderCard = (historyCompra: (typeof dataHistoryCompras)[0]) => {
     const cancelled = isOrderCancelled(historyCompra);
     const costBreakdown = getHistoryOrderCostBreakdown(historyCompra);
+    const refundNotice = cancelled
+      ? getCancelRefundNotice(historyCompra.payment_method)
+      : null;
+    const RefundIcon =
+      refundNotice?.tone === "card"
+        ? CreditCard
+        : refundNotice?.tone === "branch"
+          ? Landmark
+          : refundNotice?.tone === "cash"
+            ? Wallet
+            : Info;
+
+    const refundToneClass =
+      refundNotice?.tone === "card"
+        ? style.refundCallout_card
+        : refundNotice?.tone === "branch"
+          ? style.refundCallout_branch
+          : refundNotice?.tone === "cash"
+            ? style.refundCallout_cash
+            : style.refundCallout_default;
 
     return (
       <article className={style.orderCard} key={historyCompra.idOrder}>
@@ -289,11 +313,7 @@ function HistoryShop() {
             </div>
 
             <div className={style.contentHeaderCard}>
-              {cancelled ? (
-                <p className={style.refundNote}>
-                  {getCancelRefundMessage(historyCompra.payment_method)}
-                </p>
-              ) : canCancelOrder(historyCompra) ? (
+              {!cancelled && canCancelOrder(historyCompra) ? (
                 <button
                   type="button"
                   onClick={() => showModal(historyCompra)}
@@ -323,6 +343,24 @@ function HistoryShop() {
                 )}
             </div>
           </div>
+
+          {refundNotice ? (
+            <aside
+              className={`${style.refundCallout} ${refundToneClass}`}
+              role="status"
+              aria-label={refundNotice.title}
+            >
+              <span className={style.refundCalloutIcon} aria-hidden>
+                <RefundIcon size={18} strokeWidth={2.25} />
+              </span>
+              <div className={style.refundCalloutBody}>
+                <strong className={style.refundCalloutTitle}>
+                  {refundNotice.title}
+                </strong>
+                <p className={style.refundCalloutText}>{refundNotice.message}</p>
+              </div>
+            </aside>
+          ) : null}
         </div>
 
         <div className={style.orderItems}>

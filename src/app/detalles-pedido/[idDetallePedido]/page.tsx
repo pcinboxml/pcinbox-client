@@ -20,6 +20,9 @@ import {
   Store,
   Mail,
   MapPin,
+  Info,
+  Landmark,
+  Wallet,
 } from "lucide-react";
 import { MdAccountBalance, MdAutorenew, MdEmail, MdMoney } from "react-icons/md";
 import {
@@ -40,7 +43,7 @@ import {
 } from "../../utils/orderDetailHelpers";
 import {
   formatPaymentMethodLabel,
-  getCancelRefundMessage,
+  getCancelRefundNotice,
 } from "../../utils/historyPaymentMessages";
 import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -127,6 +130,18 @@ const DetallesPedido = () => {
     ? getOrderHeroContent(dataSalesByUser, detailMode, deliverySummary)
     : null;
   const isCancelled = detailMode === "cancelled";
+  const refundNotice =
+    isCancelled && dataSalesByUser
+      ? getCancelRefundNotice(dataSalesByUser.pay_method)
+      : null;
+  const RefundIcon =
+    refundNotice?.tone === "card"
+      ? CreditCard
+      : refundNotice?.tone === "branch"
+        ? Landmark
+        : refundNotice?.tone === "cash"
+          ? Wallet
+          : Info;
   const isInProgress = detailMode === "in_progress";
 
   const costBreakdown = dataSalesByUser
@@ -805,10 +820,32 @@ const DetallesPedido = () => {
                   >
                     {isCancelled ? "Cancelado" : "Pagado"}
                   </p>
-                  {isCancelled ? (
-                    <p className={styles.statusNote}>
-                      {getCancelRefundMessage(dataSalesByUser.pay_method)}
-                    </p>
+                  {refundNotice ? (
+                    <aside
+                      className={`${styles.refundCallout} ${
+                        refundNotice.tone === "card"
+                          ? styles.refundCallout_card
+                          : refundNotice.tone === "branch"
+                            ? styles.refundCallout_branch
+                            : refundNotice.tone === "cash"
+                              ? styles.refundCallout_cash
+                              : styles.refundCallout_default
+                      }`}
+                      role="status"
+                      aria-label={refundNotice.title}
+                    >
+                      <span className={styles.refundCalloutIcon} aria-hidden>
+                        <RefundIcon size={18} strokeWidth={2.25} />
+                      </span>
+                      <div className={styles.refundCalloutBody}>
+                        <strong className={styles.refundCalloutTitle}>
+                          {refundNotice.title}
+                        </strong>
+                        <p className={styles.refundCalloutText}>
+                          {refundNotice.message}
+                        </p>
+                      </div>
+                    </aside>
                   ) : null}
                 </div>
 

@@ -14,6 +14,7 @@ import StoreLocationModalContent from "../components/modal/StoreLocationModalCon
 import {
   formatPaymentMethodLabel,
   getCancelRefundMessage,
+  getCancelRefundNotice,
   getCancelSuccessMessage,
 } from "../utils/historyPaymentMessages";
 import { canViewOrderDetails } from "../utils/orderDetailHelpers";
@@ -490,6 +491,7 @@ const useHistorialDeCompras = () => {
     totalItems,
     handleChangePage,
     getCancelRefundMessage,
+    getCancelRefundNotice,
     canCancelOrder,
     isOrderCancelled,
   };
