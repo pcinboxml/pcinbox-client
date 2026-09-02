@@ -34,35 +34,37 @@ const CancelledCompra = ({
   };
 
   return (
-    <div className="cancel-compra-modal">
-      <p className="cancel-compra-modal__question">
-        ¿Seguro que deseas cancelar la compra{" "}
-        <strong>#{historyCompra?.idOrder}</strong>?
-      </p>
-
-      {hoursRemaining != null && hoursRemaining > 0 ? (
-        <p className="cancel-compra-modal__hint">
-          Tienes {hoursRemaining} hora{hoursRemaining === 1 ? "" : "s"} para
-          cancelar esta compra desde la fecha de tu pedido.
+    <div className="cancel-compra-modal app-modal-split">
+      <div className="app-modal-scroll cancel-compra-modal__body">
+        <p className="cancel-compra-modal__question">
+          ¿Seguro que deseas cancelar la compra{" "}
+          <strong>#{historyCompra?.idOrder}</strong>?
         </p>
-      ) : null}
 
-      <label className="cancel-compra-modal__label" htmlFor="cancel-reason">
-        Motivo de la cancelación
-      </label>
-      <textarea
-        id="cancel-reason"
-        className={`cancel-compra-modal__textarea${error ? " is-invalid" : ""}`}
-        rows={4}
-        placeholder="Cuéntanos por qué cancelas esta compra..."
-        value={reason}
-        disabled={loading}
-        onChange={(event) => {
-          setReason(event.target.value);
-          if (event.target.value.trim()) setError("");
-        }}
-      />
-      {error ? <p className="cancel-compra-modal__error">{error}</p> : null}
+        {hoursRemaining != null && hoursRemaining > 0 ? (
+          <p className="cancel-compra-modal__hint">
+            Tienes {hoursRemaining} hora{hoursRemaining === 1 ? "" : "s"} para
+            cancelar esta compra desde la fecha de tu pedido.
+          </p>
+        ) : null}
+
+        <label className="cancel-compra-modal__label" htmlFor="cancel-reason">
+          Motivo de la cancelación
+        </label>
+        <textarea
+          id="cancel-reason"
+          className={`cancel-compra-modal__textarea${error ? " is-invalid" : ""}`}
+          rows={4}
+          placeholder="Cuéntanos por qué cancelas esta compra..."
+          value={reason}
+          disabled={loading}
+          onChange={(event) => {
+            setReason(event.target.value);
+            if (event.target.value.trim()) setError("");
+          }}
+        />
+        {error ? <p className="cancel-compra-modal__error">{error}</p> : null}
+      </div>
 
       <div className="cancel-compra-modal__actions">
         <button

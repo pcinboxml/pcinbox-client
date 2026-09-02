@@ -1,18 +1,14 @@
-# Plan: Razón de cancelación (client + admin)
+# Plan: Cancelación completa (credenciales + status orden + client)
 
-## Objetivo
-Al cancelar (client y admin), pedir una razón escrita, guardarla en `order.cancelReason` y mostrarla en historial/detalles (client) y modal de orden (admin).
+## Respuesta clave
+- **No**: la cancelación no debe depender de que el reembolso OpenPay/MP funcione.
+- Antes, en cancel client/admin “directa”, si fallaba el refund **no** se marcaba la orden. Ya corregido: se cancela igual y el refund queda pendiente.
 
 ## Hecho
-1. Columna `order.cancelReason` en schemas (pasarela, pcinbox-server, proveedores) + ALTER aplicado.
-2. Persistencia en cancel client (`/orders/cancelOrder`), admin cancel y `updateStatusShipByOrden` → auto-cancel.
-3. Client: modal con textarea obligatorio; se muestra en historial y detalles.
-4. Admin: `ShipCancelReasonModal` al poner `cancelado`; se muestra en `DataProducts`.
+1. `executeOrderCancellation` / `executeAdminOrderCancellation`: marcar orden cancelada aunque falle el reembolso.
+2. `pcinbox-server` refuerza `order.status=cancelled` + sales/shipments + guarda `cancelReason`.
+3. Admin `getAllSales`: `statusPay` prioriza `order.status` cancelled/refunded; expone `cancelReason`.
+4. Client historial: captura razón → cancela + intenta reembolso; muestra aviso si refund pendiente.
 
-## Pendiente operativo
-- Reiniciar `server-proveedores` y correr `npx prisma generate` (el engine está bloqueado por el proceso en ejecución).
-- Reiniciar pasarela / pcinbox-server para cargar el client Prisma nuevo.
-
-## Fuera de alcance
-- Cambiar ventana 24 h / lógica de reembolso.
-- Motivo por producto (solo a nivel orden).
+## Operativo
+Reiniciar pasarela, pcinbox-server y proveedores (`prisma generate` si el engine está bloqueado).

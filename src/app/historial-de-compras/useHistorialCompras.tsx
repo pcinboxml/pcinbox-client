@@ -352,7 +352,7 @@ const useHistorialDeCompras = () => {
       type: "info",
       title: "Cancelar compra",
       showActions: false,
-      compact: true,
+      compact: false,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false, confirmLoading: false }));
       },
@@ -437,6 +437,10 @@ const useHistorialDeCompras = () => {
       setDataModal((prev) => ({ ...prev, confirmLoading: false }));
 
       if (resp.status == 200) {
+        const payload = resp.data?.data?.data ?? {};
+        const refundError =
+          payload.refundError != null ? String(payload.refundError) : null;
+
         setDataHistoryCompras((prev) =>
           prev.map((item) => {
             if (Number(item.idOrder) === Number(historyCompra.idOrder)) {
@@ -456,12 +460,19 @@ const useHistorialDeCompras = () => {
 
         setDataModal({
           isOpen: true,
-          type: "success",
-          message: getCancelSuccessMessage(
-            historyCompra.idOrder,
-            historyCompra.payment_method,
-          ),
-          title: "Compra cancelada",
+          type: refundError ? "warning" : "success",
+          message: refundError
+            ? `${getCancelSuccessMessage(
+                historyCompra.idOrder,
+                historyCompra.payment_method,
+              )} El reembolso automático quedó pendiente; PCInbox lo coordinará según tu método de pago.`
+            : getCancelSuccessMessage(
+                historyCompra.idOrder,
+                historyCompra.payment_method,
+              ),
+          title: refundError
+            ? "Compra cancelada · reembolso pendiente"
+            : "Compra cancelada",
           onConfirm: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           },
