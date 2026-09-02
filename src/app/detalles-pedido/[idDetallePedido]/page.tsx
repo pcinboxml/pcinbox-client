@@ -847,6 +847,16 @@ const DetallesPedido = () => {
                       </div>
                     </aside>
                   ) : null}
+                  {isCancelled && dataSalesByUser.cancelReason ? (
+                    <aside className={styles.cancelReasonCallout} role="note">
+                      <strong className={styles.cancelReasonTitle}>
+                        Motivo de cancelación
+                      </strong>
+                      <p className={styles.cancelReasonText}>
+                        {dataSalesByUser.cancelReason}
+                      </p>
+                    </aside>
+                  ) : null}
                 </div>
 
                 <div>

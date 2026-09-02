@@ -361,6 +361,17 @@ function HistoryShop() {
               </div>
             </aside>
           ) : null}
+
+          {cancelled && historyCompra.cancelReason ? (
+            <aside className={style.cancelReasonCallout} role="note">
+              <strong className={style.cancelReasonTitle}>
+                Motivo de cancelación
+              </strong>
+              <p className={style.cancelReasonText}>
+                {historyCompra.cancelReason}
+              </p>
+            </aside>
+          ) : null}
         </div>
 
         <div className={style.orderItems}>

@@ -334,20 +334,29 @@ const useHistorialDeCompras = () => {
 
     setDataModal({
       isOpen: true,
-      message: <CancelledCompra historyCompra={historyCompra} />,
+      message: (
+        <CancelledCompra
+          historyCompra={historyCompra}
+          onCancel={() => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+              confirmLoading: false,
+            }));
+          }}
+          onConfirm={async (cancelReason) => {
+            await handleCancelPedido(historyCompra, cancelReason);
+          }}
+        />
+      ),
       type: "info",
       title: "Cancelar compra",
-      showActions: true,
-      cancelLabel: "Cerrar",
-      confirmLabel: "Cancelar compra",
-      confirmLoading: false,
+      showActions: false,
       compact: true,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false, confirmLoading: false }));
       },
-      onConfirm: async () => {
-        await handleCancelPedido(historyCompra);
-      },
+      onConfirm: async () => {},
     });
   };
 
@@ -369,7 +378,10 @@ const useHistorialDeCompras = () => {
     });
   };
 
-  const handleCancelPedido = async (historyCompra: HistoryComprasI) => {
+  const handleCancelPedido = async (
+    historyCompra: HistoryComprasI,
+    cancelReason: string,
+  ) => {
     try {
       setLoadingCancelledCompra((prev) => ({
         ...prev,
@@ -403,8 +415,18 @@ const useHistorialDeCompras = () => {
         return;
       }
 
+      const trimmedReason = String(cancelReason || "").trim();
+      if (!trimmedReason) {
+        setLoadingCancelledCompra((prev) => ({
+          ...prev,
+          [historyCompra?.idOrder]: false,
+        }));
+        setDataModal((prev) => ({ ...prev, confirmLoading: false }));
+        return;
+      }
+
       const resp = await requestPost(
-        { idOrder: historyCompra.idOrder },
+        { idOrder: historyCompra.idOrder, cancelReason: trimmedReason },
         "/sales/cancelOrder",
       );
 
@@ -420,6 +442,8 @@ const useHistorialDeCompras = () => {
             if (Number(item.idOrder) === Number(historyCompra.idOrder)) {
               return {
                 ...item,
+                cancelReason: trimmedReason,
+                orderStatus: "cancelled",
                 products: item.products?.map((product) => ({
                   ...product,
                   statusShip: "cancelado",

@@ -1,15 +1,37 @@
 "use client";
 
+import { useState } from "react";
 import { getHoursRemainingToCancel } from "@/app/utils/orderCancellationWindow";
 import { HistoryComprasI } from "@/app/interfaces/compras/historyCompras.interface";
 import "./cancelledCompra.css";
 
 const CancelledCompra = ({
   historyCompra,
+  onCancel,
+  onConfirm,
 }: {
   historyCompra?: HistoryComprasI;
+  onCancel: () => void;
+  onConfirm: (cancelReason: string) => void | Promise<void>;
 }) => {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const hoursRemaining = getHoursRemainingToCancel(historyCompra);
+
+  const handleConfirm = async () => {
+    const trimmed = reason.trim();
+    if (!trimmed) {
+      setError("Escribe el motivo de la cancelación.");
+      return;
+    }
+    setLoading(true);
+    try {
+      await onConfirm(trimmed);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="cancel-compra-modal">
@@ -24,6 +46,42 @@ const CancelledCompra = ({
           cancelar esta compra desde la fecha de tu pedido.
         </p>
       ) : null}
+
+      <label className="cancel-compra-modal__label" htmlFor="cancel-reason">
+        Motivo de la cancelación
+      </label>
+      <textarea
+        id="cancel-reason"
+        className={`cancel-compra-modal__textarea${error ? " is-invalid" : ""}`}
+        rows={4}
+        placeholder="Cuéntanos por qué cancelas esta compra..."
+        value={reason}
+        disabled={loading}
+        onChange={(event) => {
+          setReason(event.target.value);
+          if (event.target.value.trim()) setError("");
+        }}
+      />
+      {error ? <p className="cancel-compra-modal__error">{error}</p> : null}
+
+      <div className="cancel-compra-modal__actions">
+        <button
+          type="button"
+          className="cancel-compra-modal__btn cancel-compra-modal__btn--secondary"
+          disabled={loading}
+          onClick={onCancel}
+        >
+          Cerrar
+        </button>
+        <button
+          type="button"
+          className="cancel-compra-modal__btn cancel-compra-modal__btn--danger"
+          disabled={loading || !reason.trim()}
+          onClick={() => void handleConfirm()}
+        >
+          {loading ? "Cancelando..." : "Cancelar compra"}
+        </button>
+      </div>
     </div>
   );
 };

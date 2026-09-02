@@ -8,6 +8,7 @@ export interface SalesByUserI {
   paidAtOxxo: any;
   shipping_method: string;
   pay_method: string;
+  cancelReason?: string | null;
   oxxo_reference: string;
   gatewayPaymentId: string;
   payment_plan: string;
