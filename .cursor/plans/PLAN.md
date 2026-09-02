@@ -1,18 +1,16 @@
-# Plan: logos de tipo de pago en /resumen
+# Plan: “orden” en emails + Ver detalles
 
-## Objetivo
-Mostrar las imágenes de Mercado Pago y OpenPay en el resumen de compra en lugar de texto plano, con tamaño acotado y layout responsivo.
+## Estado
+Hecho.
 
-## Archivos a tocar
-- `src/app/resumen/ResumenPaymentMethod.tsx` (nuevo)
-- `src/app/resumen/page.tsx`
-- `src/app/resumen/resumen.module.css`
+## Cambios
+1. Plantillas/correo: “pedido” → “orden” (delivery + purchase confirmation)
+2. `canViewOrderDetails`: solo si **todos** los productos están `entregado` o `cancelado` (ya no por solo estar pagada)
+3. `resolveOrderDetailMode`: no abre detalle mientras haya envíos en proceso
 
-## Pasos
-1. Crear componente que renderice logo (`/mercadopago.jpg`, `/openpay.png`) o texto para otros métodos.
-2. Reemplazar `{paymentMethodLabel}` en la fila "Tipo de pago".
-3. Añadir estilos responsivos para el logo en `.summaryRow`.
-
-## Fuera de alcance
-- Cambios en `/forma-de-pago` u otras páginas.
-- Nuevos assets o logos para métodos distintos de MP/OpenPay.
+## Archivos
+- `server-pasarela-de-pagos/src/templates/deliveryStatusEmail.ts`
+- `server-pasarela-de-pagos/src/templates/purchaseConfirmationEmail.ts`
+- `server-pasarela-de-pagos/src/services/*-email*.ts`
+- `pcinbox-client/src/app/utils/orderDetailHelpers.ts`
+- `pcinbox-client/src/app/historial-de-compras/page.tsx` (copy)

@@ -3,17 +3,12 @@ import { SalesByUserI } from "../interfaces/compras/salesByUser.interface";
 
 const DETAIL_ELIGIBLE_PRODUCT_STATUSES = new Set([
   "entregado",
-  "disponible",
   "cancelado",
-  "completada",
-  "completado",
 ]);
 
 const COMPLETED_SHIPMENT_STATUSES = new Set([
   "entregado",
-  "disponible",
-  "completada",
-  "completado",
+  "cancelado",
 ]);
 
 const PICKUP_SHIPPING_METHOD = "sucursal";
@@ -473,12 +468,7 @@ export function canViewOrderDetails(historyCompra: HistoryComprasI): boolean {
   const products = historyCompra.products || [];
   if (products.length === 0) return false;
 
-  // Pedido pagado o cancelado: permitir ver detalle (aunque envíos sigan en proceso).
-  const orderStatus = String(historyCompra.orderStatus ?? "").toLowerCase();
-  if (orderStatus === "paid" || orderStatus === "cancelled") {
-    return true;
-  }
-
+  // Solo cuando todos los productos están entregados o cancelados.
   return products.every((item) =>
     DETAIL_ELIGIBLE_PRODUCT_STATUSES.has(
       String(item.statusShip ?? "").toLowerCase(),
@@ -495,10 +485,7 @@ export function resolveOrderDetailMode(
     String(s.status ?? "").toLowerCase(),
   );
 
-  if (
-    String(data.status).toLowerCase() === "cancelled" ||
-    shipmentStatuses.some((status) => status === "cancelado")
-  ) {
+  if (String(data.status).toLowerCase() === "cancelled") {
     return "cancelled";
   }
 
@@ -506,27 +493,32 @@ export function resolveOrderDetailMode(
     return null;
   }
 
-  // Pagado sin shipments aún (o sincronización pendiente): mostrar detalle.
+  // Pagado sin shipments aún (o sincronización pendiente): no hay detalle final.
   if (shipmentStatuses.length === 0) {
-    return "in_progress";
+    return null;
   }
 
   const pickup = isPickupOrder(data);
 
-  if (shipmentStatuses.every((status) => status === "disponible")) {
-    return "pickup";
+  // Solo detalle completo cuando todos los envíos terminaron (entregado/cancelado).
+  if (!shipmentStatuses.every((status) => COMPLETED_SHIPMENT_STATUSES.has(status))) {
+    return null;
   }
 
-  if (
-    shipmentStatuses.every((status) => COMPLETED_SHIPMENT_STATUSES.has(status))
-  ) {
+  if (shipmentStatuses.every((status) => status === "cancelado")) {
+    return "cancelled";
+  }
+
+  if (shipmentStatuses.every((status) => status === "entregado")) {
     const summary = getOrderDeliverySummary(data);
     if (summary.isMixed) return "delivered";
     return pickup ? "pickup" : "delivered";
   }
 
-  // Pagado con envíos en proceso / parciales.
-  return "in_progress";
+  // Mezcla entregado + cancelado.
+  const summary = getOrderDeliverySummary(data);
+  if (summary.isMixed) return "delivered";
+  return pickup ? "pickup" : "delivered";
 }
 
 export type SaleDeliveryKind = "home" | "pickup" | "digital" | "unknown";

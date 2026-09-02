@@ -533,7 +533,7 @@ function HistoryShop() {
         <header id={LIST_RESULTS_HEADER_ID} className={style.pageHeader}>
           <h1 className={style.pageTitle}>Mis compras</h1>
           <p className={style.pageSubtitle}>
-            Consulta el historial de tus pedidos y su estado de envío
+            Consulta el historial de tus órdenes y su estado de envío
           </p>
         </header>
 
