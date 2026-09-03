@@ -193,20 +193,9 @@ function buildSalesByShipmentMap(
 ): Map<number, OrderDeliveryProduct[]> {
   const map = new Map<number, OrderDeliveryProduct[]>();
   const sales = getSaleGroupingRows(data);
-  const shipments = [...(data?.shipments ?? [])].sort(
-    (a, b) => Number(a.idShipment) - Number(b.idShipment),
-  );
-  const hasLinkedShipmentIds = sales.some(
-    (sale) => sale.shipmentId != null && Number(sale.shipmentId) > 0,
-  );
 
-  sales.forEach((sale, index) => {
-    let shipmentId = Number(sale.shipmentId ?? 0);
-
-    if (!shipmentId && !hasLinkedShipmentIds && shipments[index]) {
-      shipmentId = Number(shipments[index].idShipment);
-    }
-
+  sales.forEach((sale) => {
+    const shipmentId = Number(sale.shipmentId ?? 0);
     if (!shipmentId) return;
 
     const list = map.get(shipmentId) ?? [];
@@ -218,7 +207,6 @@ function buildSalesByShipmentMap(
     });
     map.set(shipmentId, list);
   });
-
   return map;
 }
 
@@ -555,20 +543,9 @@ export type OrderHeroContent = {
 function resolveSaleShipmentId(
   data: SalesByUserI,
   sale: SalesByUserI["sales"][number],
-  saleIndex: number,
+  _saleIndex: number,
 ): number | null {
-  const shipments = [...(data.shipments ?? [])].sort(
-    (a, b) => Number(a.idShipment) - Number(b.idShipment),
-  );
-  const hasLinkedShipmentIds = (data.sales ?? []).some(
-    (item) => item.shipmentId != null && Number(item.shipmentId) > 0,
-  );
-
-  let shipmentId = Number(sale.shipmentId ?? 0);
-  if (!shipmentId && !hasLinkedShipmentIds && shipments[saleIndex]) {
-    shipmentId = Number(shipments[saleIndex].idShipment);
-  }
-
+  const shipmentId = Number(sale.shipmentId ?? 0);
   return shipmentId > 0 ? shipmentId : null;
 }
 

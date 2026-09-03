@@ -1,12 +1,12 @@
-# Plan: Fecha de entrega solo si hay estatus de entrega
+# Plan: blindaje multi-proveedor / multi-sucursal
 
-## Estado
-Implementado.
+## Objetivo
+Evitar que estatus/fecha de un envío se asignen a productos de otro proveedor/sucursal por fallbacks incorrectos.
 
-## Regla
-- `statusChangedAt` solo se guarda con `entregado` | `disponible` | `cancelado`.
-- En `procesando` / `enviado` la fecha queda `NULL`.
-- UI `/detalles-pedido` solo muestra Fecha de entrega si el estatus es de entrega; si no → Pendiente.
+## Fixes
+1. `getAllSales`: quitar fallback `shipments[0]` si la sale no tiene `shipmentId`.
+2. `linkSalesToShipments`: no pegar todas las sales huérfanas al único shipment.
+3. Client `orderDetailHelpers`: no mapear sale↔shipment por índice de arreglo.
 
-## Ops
-Correr en QA/PROD: `scripts/clear-premature-statusChangedAt.sql`
+## Fuera de alcance
+- Separar shipments físicos del mismo store+provider (mismo paquete = mismo estatus, es intencional).
