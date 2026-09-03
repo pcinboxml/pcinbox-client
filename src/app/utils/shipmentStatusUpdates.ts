@@ -48,7 +48,12 @@ export function applyShipmentStatusToOrderDetail(
   if (!order || Number(order.idOrder) !== Number(data.idOrder)) return order;
 
   const statusChangedAt =
-    data.statusChangedAt ?? new Date().toISOString();
+    data.statusChangedAt ??
+    (["entregado", "disponible", "cancelado"].includes(
+      String(data.status ?? "").toLowerCase(),
+    )
+      ? new Date().toISOString()
+      : null);
 
   return {
     ...order,
@@ -62,8 +67,8 @@ export function applyShipmentStatusToOrderDetail(
         return {
           ...shipment,
           status: data.status,
-          statusChangedAt,
-          lastUpdated: statusChangedAt,
+          statusChangedAt: statusChangedAt ?? null,
+          lastUpdated: statusChangedAt ?? shipment.lastUpdated,
         };
       }
 
@@ -81,7 +86,8 @@ export function applyShipmentStatusToOrderDetail(
       if (matchesSale || matchesShipment || singleSale) {
         return {
           ...sale,
-          statusChangedAt,
+          shipStatus: data.status,
+          statusChangedAt: statusChangedAt ?? null,
         };
       }
 
