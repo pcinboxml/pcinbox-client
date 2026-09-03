@@ -1,14 +1,17 @@
-# Plan: Cancelación completa (credenciales + status orden + client)
+# Plan: QA OpenPay — webhook / cola / auto-cancel
 
-## Respuesta clave
-- **No**: la cancelación no debe depender de que el reembolso OpenPay/MP funcione.
-- Antes, en cancel client/admin “directa”, si fallaba el refund **no** se marcaba la orden. Ya corregido: se cancela igual y el refund queda pendiente.
+## Causas en los logs
+1. **`Custom Id cannot contain :`** → BullMQ `jobId: post-payment:${id}` (inválido). Ya corregido a `post-payment-${id}`.
+2. **Cola falla → sync** → el post-pago igual corre, pero el error ensucia logs.
+3. **`[auto-cancel] … Error al auto-cancelar orden`** → mensaje genérico (a menudo columna `cancelReason` faltante en QA o error OpenPay mal parseado). Mejorado el extractor.
+4. **Orden 462 pending** → webhook no aplicó (server caído / event perdido / `amount_mismatch`). Nuevo endpoint de reconciliación.
 
-## Hecho
-1. `executeOrderCancellation` / `executeAdminOrderCancellation`: marcar orden cancelada aunque falle el reembolso.
-2. `pcinbox-server` refuerza `order.status=cancelled` + sales/shipments + guarda `cancelReason`.
-3. Admin `getAllSales`: `statusPay` prioriza `order.status` cancelled/refunded; expone `cancelReason`.
-4. Client historial: captura razón → cancela + intenta reembolso; muestra aviso si refund pendiente.
+## Deploy QA
+1. SQL: `ALTER TABLE \`order\` ADD COLUMN cancelReason TEXT NULL;` (si no está).
+2. Desplegar pasarela + `pm2 restart`.
+3. Reconciliar 462:
+   `POST /api/v1/openpay/admin/reconcileOpenPayOrder` body `{ "idOrder": 462 }`
+   Si monto no cuadra: `{ "idOrder": 462, "force": true }`
 
-## Operativo
-Reiniciar pasarela, pcinbox-server y proveedores (`prisma generate` si el engine está bloqueado).
+## Fuera de alcance
+- Cambiar llaves OpenPay del VPS.
