@@ -916,6 +916,29 @@ export function getShipmentStatusChangedAt(
   return toValidIsoTimestamp(shipment?.statusChangedAt ?? null);
 }
 
+/** Fecha de un envío: shipment.statusChangedAt o, si falta, la de sus sales. */
+export function getShipmentDeliveryTimestamp(
+  data: SalesByUserI | null,
+  idShipment: number | null | undefined,
+): string | null {
+  const fromShipment = getShipmentStatusChangedAt(
+    findShipmentById(data, idShipment),
+  );
+  if (fromShipment) return fromShipment;
+
+  if (!data?.sales?.length || idShipment == null) return null;
+  const shipmentId = Number(idShipment);
+  const timestamps = data.sales
+    .filter((sale) => Number(sale.shipmentId) === shipmentId)
+    .map((sale) => toValidIsoTimestamp(sale.statusChangedAt ?? null))
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new Date(value).getTime())
+    .filter((value) => !Number.isNaN(value));
+
+  if (timestamps.length === 0) return null;
+  return new Date(Math.max(...timestamps)).toISOString();
+}
+
 export function findShipmentForSale(
   data: SalesByUserI | null,
   sale: { shipmentId?: number | null } | null | undefined,
@@ -931,8 +954,16 @@ export function findShipmentForSale(
 
 export function getSaleStatusChangedAt(
   data: SalesByUserI | null,
-  sale: { shipmentId?: number | null } | null | undefined,
+  sale:
+    | {
+        shipmentId?: number | null;
+        statusChangedAt?: string | Date | null;
+      }
+    | null
+    | undefined,
 ): string | null {
+  const fromSale = toValidIsoTimestamp(sale?.statusChangedAt ?? null);
+  if (fromSale) return fromSale;
   return getShipmentStatusChangedAt(findShipmentForSale(data, sale));
 }
 
@@ -949,16 +980,22 @@ export function findShipmentById(
   );
 }
 
-/** Fecha de entrega/cancelación a nivel pedido: último statusChangedAt de sus envíos. */
+/** Fecha de entrega/cancelación a nivel pedido: último statusChangedAt de envíos o ventas. */
 export function getOrderDeliveryTimestamp(
   data: SalesByUserI | null,
   options?: { isCancelled?: boolean },
 ): string | null {
   if (!data) return null;
 
-  const timestamps = (data.shipments ?? [])
+  const shipmentTimestamps = (data.shipments ?? [])
     .map((item) => getShipmentStatusChangedAt(item))
-    .filter((value): value is string => Boolean(value))
+    .filter((value): value is string => Boolean(value));
+
+  const saleTimestamps = (data.sales ?? [])
+    .map((item) => toValidIsoTimestamp(item.statusChangedAt ?? null))
+    .filter((value): value is string => Boolean(value));
+
+  const timestamps = [...shipmentTimestamps, ...saleTimestamps]
     .map((value) => new Date(value).getTime())
     .filter((value) => !Number.isNaN(value));
 

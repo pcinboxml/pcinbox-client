@@ -26,7 +26,6 @@ import {
   formatDeliveryAddressLines,
   formatOrderDateTime,
   formatShipmentMethodLabel,
-  findShipmentById,
   getOrderCustomerEmail,
   getOrderDeliveryAddresses,
   getOrderDeliverySummary,
@@ -37,7 +36,7 @@ import {
   getOrderSalesCount,
   getSaleDeliveryInfo,
   getSaleStatusChangedAt,
-  getShipmentStatusChangedAt,
+  getShipmentDeliveryTimestamp,
   resolveOrderDetailMode,
   scrollToDeliveryAnchor,
   shouldShowShipmentTracking,
@@ -354,11 +353,9 @@ const DetallesPedido = () => {
                             item.shippingMethod,
                           );
                           const shipmentDateLabel = formatOrderDateTime(
-                            getShipmentStatusChangedAt(
-                              findShipmentById(
-                                dataSalesByUser,
-                                item.idShipment,
-                              ),
+                            getShipmentDeliveryTimestamp(
+                              dataSalesByUser,
+                              item.idShipment,
                             ),
                           );
 
@@ -460,11 +457,9 @@ const DetallesPedido = () => {
                       <div className={styles.deliveryAddressGrid}>
                         {pickupLocations.map((location, index) => {
                           const pickupDateLabel = formatOrderDateTime(
-                            getShipmentStatusChangedAt(
-                              findShipmentById(
-                                dataSalesByUser,
-                                location.idShipment,
-                              ),
+                            getShipmentDeliveryTimestamp(
+                              dataSalesByUser,
+                              location.idShipment,
                             ),
                           );
 
@@ -546,11 +541,9 @@ const DetallesPedido = () => {
                       <div className={styles.deliveryAddressGrid}>
                         {digitalDeliveries.map((delivery, index) => {
                           const digitalDateLabel = formatOrderDateTime(
-                            getShipmentStatusChangedAt(
-                              findShipmentById(
-                                dataSalesByUser,
-                                delivery.idShipment,
-                              ),
+                            getShipmentDeliveryTimestamp(
+                              dataSalesByUser,
+                              delivery.idShipment,
                             ),
                           );
 

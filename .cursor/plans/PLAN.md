@@ -1,16 +1,16 @@
-# Plan: Fecha de entrega = statusChangedAt
-
-## Objetivo
-En `/detalles-pedido/[idDetallePedido]`, todas las “Fecha de entrega” usan `shipments.statusChangedAt` del envío de esa orden/producto.
+# Plan: alinear sales ↔ shipments (estatus envío)
 
 ## Estado
 Implementado.
 
-## Cambios
-- Helpers en `orderDetailHelpers.ts` (`getOrderDeliveryTimestamp`, `getSaleStatusChangedAt`, etc.).
-- Resumen del pedido, cards de domicilio/sucursal/digital y meta de cada producto.
-- Socket: actualiza `statusChangedAt` en vivo; pasarela lo emite al cambiar estatus.
-- Interface `SalesByUserI.shipments.statusChangedAt`.
+## Qué quedó
+- Helper `shipment-status-sync.service.ts`: al cambiar estatus actualiza **siempre** `shipments.status` + `statusChangedAt` y **todas** las `sales` del mismo envío (`shipStatus` + `statusChangedAt`).
+- `updateStatusShipByOrden` usa ese helper (falla si la sale no tiene shipmentId).
+- Webhook de pago también sincroniza sales.shipStatus al setear shipments.
+- Admin actualiza en UI todos los productos del mismo envío.
+- Backfill local ejecutado: `scripts/sync-sales-shipments-status.sql`.
 
-## Nota
-Si aún no hay cambio de estatus, se muestra “Pendiente”. `getSalesByUser` ya serializa el shipment completo; requiere columna + `prisma generate` en pcinbox-server.
+## Ops QA/PROD
+1. ALTER columnas si faltan (`scripts/add-statusChangedAt.sql`).
+2. Correr `scripts/sync-sales-shipments-status.sql`.
+3. `prisma generate` + reiniciar pasarela / proveedores / pcinbox-server.

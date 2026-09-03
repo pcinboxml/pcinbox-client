@@ -69,5 +69,23 @@ export function applyShipmentStatusToOrderDetail(
 
       return shipment;
     }),
+    sales: (order.sales ?? []).map((sale) => {
+      const matchesSale =
+        data.idSale != null && Number(sale.idSale) === Number(data.idSale);
+      const matchesShipment =
+        data.idShipment != null &&
+        sale.shipmentId != null &&
+        Number(sale.shipmentId) === Number(data.idShipment);
+      const singleSale = (order.sales ?? []).length === 1;
+
+      if (matchesSale || matchesShipment || singleSale) {
+        return {
+          ...sale,
+          statusChangedAt,
+        };
+      }
+
+      return sale;
+    }),
   };
 }

@@ -76,6 +76,7 @@ export interface SalesByUserI {
     total: string;
     status: string;
     shipmentId?: number | null;
+    statusChangedAt?: string | null;
     createdAt: string;
     products: {
       idProduct: number;
