@@ -24,15 +24,20 @@ import {
 import { MdAccountBalance, MdAutorenew, MdEmail, MdMoney } from "react-icons/md";
 import {
   formatDeliveryAddressLines,
+  formatOrderDateTime,
   formatShipmentMethodLabel,
+  findShipmentById,
   getOrderCustomerEmail,
   getOrderDeliveryAddresses,
   getOrderDeliverySummary,
+  getOrderDeliveryTimestamp,
   getOrderDigitalDeliveries,
   getOrderHeroContent,
   getOrderPickupLocations,
   getOrderSalesCount,
   getSaleDeliveryInfo,
+  getSaleStatusChangedAt,
+  getShipmentStatusChangedAt,
   resolveOrderDetailMode,
   scrollToDeliveryAnchor,
   shouldShowShipmentTracking,
@@ -163,18 +168,10 @@ const DetallesPedido = () => {
   const deliveryAddresses = getOrderDeliveryAddresses(dataSalesByUser);
   const pickupLocations = getOrderPickupLocations(dataSalesByUser);
   const digitalDeliveries = getOrderDigitalDeliveries(dataSalesByUser);
-  const deliveryTimestamp = (() => {
-    if (isCancelled) return dataSalesByUser.updatedAt;
-
-    const timestamps = (dataSalesByUser.shipments ?? [])
-      .map((item) => item.lastUpdated || item.createdAt)
-      .filter(Boolean)
-      .map((value) => new Date(String(value)).getTime())
-      .filter((value) => !Number.isNaN(value));
-
-    if (timestamps.length === 0) return dataSalesByUser.updatedAt;
-    return new Date(Math.max(...timestamps)).toISOString();
-  })();
+  const deliveryTimestamp = getOrderDeliveryTimestamp(dataSalesByUser, {
+    isCancelled,
+  });
+  const deliveryTimestampLabel = formatOrderDateTime(deliveryTimestamp);
 
   const productsCount = getOrderSalesCount(dataSalesByUser);
   const salesPagination = dataSalesByUser.salesPagination;
@@ -317,10 +314,7 @@ const DetallesPedido = () => {
                         Fecha de {isCancelled ? "cancelación" : "entrega"}
                       </p>
                       <p className={styles.infoValue}>
-                        {new Date(deliveryTimestamp).toLocaleString("es-MX", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
+                        {deliveryTimestampLabel ?? "Pendiente"}
                       </p>
                     </div>
                   </div>
@@ -359,6 +353,14 @@ const DetallesPedido = () => {
                           const methodLabel = formatShipmentMethodLabel(
                             item.shippingMethod,
                           );
+                          const shipmentDateLabel = formatOrderDateTime(
+                            getShipmentStatusChangedAt(
+                              findShipmentById(
+                                dataSalesByUser,
+                                item.idShipment,
+                              ),
+                            ),
+                          );
 
                           return (
                             <article
@@ -388,6 +390,12 @@ const DetallesPedido = () => {
                               </p>
                               <p className={styles.addressCardLineMuted}>
                                 {secondary}
+                              </p>
+                              <p className={styles.addressCardDate}>
+                                Fecha de entrega:{" "}
+                                <strong>
+                                  {shipmentDateLabel ?? "Pendiente"}
+                                </strong>
                               </p>
                               {item.trackingNumber &&
                               shouldShowShipmentTracking(item.status) ? (
@@ -450,7 +458,17 @@ const DetallesPedido = () => {
                       <div className={styles.deliveryFadeLeft} aria-hidden />
                       <div className={styles.deliveryFadeRight} aria-hidden />
                       <div className={styles.deliveryAddressGrid}>
-                        {pickupLocations.map((location, index) => (
+                        {pickupLocations.map((location, index) => {
+                          const pickupDateLabel = formatOrderDateTime(
+                            getShipmentStatusChangedAt(
+                              findShipmentById(
+                                dataSalesByUser,
+                                location.idShipment,
+                              ),
+                            ),
+                          );
+
+                          return (
                           <article
                             key={location.idShipment}
                             id={`delivery-shipment-${location.idShipment}`}
@@ -468,6 +486,12 @@ const DetallesPedido = () => {
                             </div>
                             <p className={styles.addressCardLine}>
                               {location.branchName}
+                            </p>
+                            <p className={styles.addressCardDate}>
+                              Fecha de entrega:{" "}
+                              <strong>
+                                {pickupDateLabel ?? "Pendiente"}
+                              </strong>
                             </p>
                             {location.products.length > 0 ? (
                               <div className={styles.addressCardProducts}>
@@ -496,7 +520,8 @@ const DetallesPedido = () => {
                               </div>
                             ) : null}
                           </article>
-                        ))}
+                          );
+                        })}
                       </div>
                       {pickupLocations.length > 1 ? (
                         <p className={styles.scrollHint}>
@@ -519,7 +544,17 @@ const DetallesPedido = () => {
                       <div className={styles.deliveryFadeLeft} aria-hidden />
                       <div className={styles.deliveryFadeRight} aria-hidden />
                       <div className={styles.deliveryAddressGrid}>
-                        {digitalDeliveries.map((delivery, index) => (
+                        {digitalDeliveries.map((delivery, index) => {
+                          const digitalDateLabel = formatOrderDateTime(
+                            getShipmentStatusChangedAt(
+                              findShipmentById(
+                                dataSalesByUser,
+                                delivery.idShipment,
+                              ),
+                            ),
+                          );
+
+                          return (
                           <article
                             key={delivery.idShipment}
                             id={`delivery-shipment-${delivery.idShipment}`}
@@ -552,6 +587,12 @@ const DetallesPedido = () => {
                               Correo de entrega:{" "}
                               <strong>
                                 {customerEmail || "de tu cuenta"}
+                              </strong>
+                            </p>
+                            <p className={styles.addressCardDate}>
+                              Fecha de entrega:{" "}
+                              <strong>
+                                {digitalDateLabel ?? "Pendiente"}
                               </strong>
                             </p>
                             <Alert
@@ -599,7 +640,8 @@ const DetallesPedido = () => {
                               </div>
                             ) : null}
                           </article>
-                        ))}
+                          );
+                        })}
                       </div>
                       {digitalDeliveries.length > 1 ? (
                         <p className={styles.scrollHint}>
@@ -646,6 +688,9 @@ const DetallesPedido = () => {
                     dataSalesByUser,
                     product,
                     globalProductIndex,
+                  );
+                  const productDeliveryDateLabel = formatOrderDateTime(
+                    getSaleStatusChangedAt(dataSalesByUser, product),
                   );
 
                   return (
@@ -746,6 +791,15 @@ const DetallesPedido = () => {
                                 Number(product.quantity) *
                                   Number(product.total),
                               )}
+                            </span>
+                          </div>
+
+                          <div className={styles.metaChip}>
+                            <span className={styles.metaChipLabel}>
+                              Fecha de entrega
+                            </span>
+                            <span className={styles.metaChipValue}>
+                              {productDeliveryDateLabel ?? "Pendiente"}
                             </span>
                           </div>
                         </div>

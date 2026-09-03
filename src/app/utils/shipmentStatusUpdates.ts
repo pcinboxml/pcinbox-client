@@ -10,16 +10,19 @@ export function applyShipmentStatusToHistory(
     if (Number(item.idOrder) !== Number(data.idOrder)) return item;
 
     const products = item.products ?? [];
-    const hasShipmentMatch = products.some(
-      (product) =>
-        product?.idShipment != null &&
-        Number(product.idShipment) === Number(data.idShipment),
-    );
+    const hasShipmentMatch =
+      data.idShipment != null &&
+      products.some(
+        (product) =>
+          product?.idShipment != null &&
+          Number(product.idShipment) === Number(data.idShipment),
+      );
 
     return {
       ...item,
       products: products.map((product) => {
         const matchesShipment =
+          data.idShipment != null &&
           product?.idShipment != null &&
           Number(product.idShipment) === Number(data.idShipment);
         const singleProductOrder = products.length === 1;
@@ -44,18 +47,23 @@ export function applyShipmentStatusToOrderDetail(
 ): SalesByUserI | null {
   if (!order || Number(order.idOrder) !== Number(data.idOrder)) return order;
 
+  const statusChangedAt =
+    data.statusChangedAt ?? new Date().toISOString();
+
   return {
     ...order,
     shipments: (order.shipments ?? []).map((shipment) => {
       const matchesShipment =
+        data.idShipment != null &&
         Number(shipment.idShipment) === Number(data.idShipment);
       const singleShipment = (order.shipments ?? []).length === 1;
 
-      if (matchesShipment || singleShipment) {
+      if (matchesShipment || (singleShipment && data.idShipment == null)) {
         return {
           ...shipment,
           status: data.status,
-          lastUpdated: new Date().toISOString(),
+          statusChangedAt,
+          lastUpdated: statusChangedAt,
         };
       }
 

@@ -65,7 +65,13 @@ const useDetallesPedido = () => {
   };
 
   const handleShipmentStatusChange = useCallback(
-    (data: { idShipment: number; idOrder: number; status: string }) => {
+    (data: {
+      idShipment: number | null;
+      idOrder: number;
+      status: string;
+      statusChangedAt?: string | null;
+      idSale?: number | null;
+    }) => {
       setDataSalesByUser((prev) => applyShipmentStatusToOrderDetail(prev, data));
     },
     [],

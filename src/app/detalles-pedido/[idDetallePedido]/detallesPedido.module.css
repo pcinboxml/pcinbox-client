@@ -568,6 +568,18 @@
   word-break: break-word;
 }
 
+.addressCardDate {
+  margin: 0.45rem 0 0;
+  font-size: 0.75rem;
+  color: #374151;
+  line-height: 1.4;
+}
+
+.addressCardDate strong {
+  font-weight: 700;
+  color: #111827;
+}
+
 .addressCardTracking {
   margin: 0.5rem 0 0;
   padding-top: 0.5rem;

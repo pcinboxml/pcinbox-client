@@ -888,3 +888,87 @@ export function getOrderDetailHeader(
     subtitle: "Entregado exitosamente",
   };
 }
+
+export function formatOrderDateTime(
+  value?: string | Date | null,
+): string | null {
+  if (value == null || value === "") return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString("es-MX", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function toValidIsoTimestamp(
+  value?: string | Date | null,
+): string | null {
+  if (value == null || value === "") return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
+export function getShipmentStatusChangedAt(
+  shipment?: SalesByUserI["shipments"][number] | null,
+): string | null {
+  return toValidIsoTimestamp(shipment?.statusChangedAt ?? null);
+}
+
+export function findShipmentForSale(
+  data: SalesByUserI | null,
+  sale: { shipmentId?: number | null } | null | undefined,
+): SalesByUserI["shipments"][number] | null {
+  if (!data?.shipments?.length || sale?.shipmentId == null) return null;
+  const shipmentId = Number(sale.shipmentId);
+  if (!Number.isFinite(shipmentId) || shipmentId <= 0) return null;
+  return (
+    data.shipments.find((item) => Number(item.idShipment) === shipmentId) ??
+    null
+  );
+}
+
+export function getSaleStatusChangedAt(
+  data: SalesByUserI | null,
+  sale: { shipmentId?: number | null } | null | undefined,
+): string | null {
+  return getShipmentStatusChangedAt(findShipmentForSale(data, sale));
+}
+
+export function findShipmentById(
+  data: SalesByUserI | null,
+  idShipment: number | null | undefined,
+): SalesByUserI["shipments"][number] | null {
+  if (!data?.shipments?.length || idShipment == null) return null;
+  const shipmentId = Number(idShipment);
+  if (!Number.isFinite(shipmentId) || shipmentId <= 0) return null;
+  return (
+    data.shipments.find((item) => Number(item.idShipment) === shipmentId) ??
+    null
+  );
+}
+
+/** Fecha de entrega/cancelación a nivel pedido: último statusChangedAt de sus envíos. */
+export function getOrderDeliveryTimestamp(
+  data: SalesByUserI | null,
+  options?: { isCancelled?: boolean },
+): string | null {
+  if (!data) return null;
+
+  const timestamps = (data.shipments ?? [])
+    .map((item) => getShipmentStatusChangedAt(item))
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new Date(value).getTime())
+    .filter((value) => !Number.isNaN(value));
+
+  if (timestamps.length > 0) {
+    return new Date(Math.max(...timestamps)).toISOString();
+  }
+
+  if (options?.isCancelled) {
+    return toValidIsoTimestamp(data.updatedAt);
+  }
+
+  return null;
+}

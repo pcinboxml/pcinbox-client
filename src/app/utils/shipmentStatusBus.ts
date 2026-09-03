@@ -1,7 +1,9 @@
 export type ShipmentStatusPayload = {
-  idShipment: number;
+  idShipment: number | null;
   idOrder: number;
   status: string;
+  statusChangedAt?: string | null;
+  idSale?: number | null;
 };
 
 type ShipmentStatusListener = (data: ShipmentStatusPayload) => void;

@@ -36,6 +36,7 @@ export interface SalesByUserI {
     lastStatus: string | null;
     lastLocation: string | null;
     lastUpdated: string | null;
+    statusChangedAt?: string | null;
     status: string;
     shipping_method?: string | null;
     storeId?: number | null;

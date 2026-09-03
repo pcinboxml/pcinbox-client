@@ -1,20 +1,16 @@
-# Plan: tabla de stock por sucursal en /detailsProduct
+# Plan: Fecha de entrega = statusChangedAt
 
 ## Objetivo
-En `/detailsProduct/[idProduct]`, reemplazar la leyenda/tooltip de stock por una tabla visible (solo providers 2 y 3) y quitar chips “Envío rápido” / “Producto original”.
+En `/detalles-pedido/[idDetallePedido]`, todas las “Fecha de entrega” usan `shipments.statusChangedAt` del envío de esa orden/producto.
 
-## Archivos a tocar
-- `src/app/detailsProduct/[idProduct]/page.tsx`
-- `src/app/detailsProduct/[idProduct]/detailsProduct.css`
+## Estado
+Implementado.
 
-## Pasos
-1. Quitar el bloque de trust chips (`Envío rápido`, `Producto original`).
-2. Quitar `BranchStockTooltip`, el label de stock agregado y la hint “Pasa el cursor…”.
-3. Para `providerId` 2 (TechSmart) y 3 (Dicotech): renderizar tabla con sucursal + stock usando `getFilteredBranchStocks` / `shouldShowBranchStockTooltip`.
-4. Para otros providers (p. ej. 1): dejar indicador de stock simple sin tooltip ni hint.
-5. Estilos modernos de tabla alineados a tokens `dp-*`.
+## Cambios
+- Helpers en `orderDetailHelpers.ts` (`getOrderDeliveryTimestamp`, `getSaleStatusChangedAt`, etc.).
+- Resumen del pedido, cards de domicilio/sucursal/digital y meta de cada producto.
+- Socket: actualiza `statusChangedAt` en vivo; pasarela lo emite al cambiar estatus.
+- Interface `SalesByUserI.shipments.statusChangedAt`.
 
-## Fuera de alcance
-- Cambiar tooltip en cards/listados (`BranchStockTooltip`).
-- Lógica de filtros en `branchDisplay.ts` (reutilizar la existente).
-- Cambios en otras páginas de producto.
+## Nota
+Si aún no hay cambio de estatus, se muestra “Pendiente”. `getSalesByUser` ya serializa el shipment completo; requiere columna + `prisma generate` en pcinbox-server.
