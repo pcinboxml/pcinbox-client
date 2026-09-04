@@ -1,11 +1,8 @@
-# Plan: Icono correo para entrega digital en PDF
+# Plan: Fix build useDeliveryOptionsQuote
 
 ## Objetivo
-En cotización PDF, método `digital` muestra imagen de correo (envelope).
+Corregir Syntax Error SWC: JSX en archivo `.ts`.
 
-## Archivos
-- `public/email-delivery.png` (o svg convertido) — asset nuevo
-- `Cotizacion.tsx` — mapear `digital` → asset
-
-## Fuera de alcance
-- Cambiar UI de opciones-entrega (sigue con MdEmail)
+## Pasos
+1. Renombrar `useDeliveryOptionsQuote.ts` → `.tsx`
+2. Actualizar import en `opciones-entrega/page.tsx` si hace falta (Next resuelve sin extensión)
