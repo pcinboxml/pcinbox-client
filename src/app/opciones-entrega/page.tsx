@@ -67,6 +67,7 @@ import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 import useDeliveryOptionsQuote from "../hooks/useDeliveryOptionsQuote";
+import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -128,7 +129,10 @@ const OpcionesEntrega = () => {
     canGenerateQuote,
     loadingCotizacion,
     handleGenerateDeliveryQuote,
-  } = useDeliveryOptionsQuote();
+    showAssemblyPasswordField,
+    assemblyPasswordError,
+    assemblyPasswordInputId,
+  } = useDeliveryOptionsQuote(productsToShow);
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
 
@@ -1348,6 +1352,22 @@ const OpcionesEntrega = () => {
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
             <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${stickyActionsClassName}`}>
+              {canGenerateQuote && showAssemblyPasswordField ? (
+                <AssemblyPasswordInput
+                  inputId={assemblyPasswordInputId}
+                  error={assemblyPasswordError}
+                  onConfirm={() =>
+                    handleGenerateDeliveryQuote({
+                      products: productsToShow,
+                      optionEnvio,
+                      seguroEnvio,
+                      addressByStore,
+                      costoEnvioProductByZone,
+                      addresses: dataUserAddress,
+                    })
+                  }
+                />
+              ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
                 className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"

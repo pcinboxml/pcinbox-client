@@ -1,11 +1,12 @@
-# Plan: Ocultar datos de envío en sucursal (PDF)
+# Plan: Ensamble en cotización de opciones-entrega
 
 ## Objetivo
-Si el método es **Recoger en sucursal**, no mostrar costo de envío, seguro ni domicilio en el PDF. Esos datos solo para paquetería (PE/Estafeta), seguro y envío personalizado.
+Replicar en `/opciones-entrega` el input de contraseña de ensamble (misma regla que confirma-productos): email assembly + build completa → password → `includeAssemblyService` en el PDF.
 
 ## Archivos
-- `Cotizacion.tsx` — render condicional por método
-- (opcional) totals: ocultar fila Envío si `shippingTotal === 0`
+- `useDeliveryOptionsQuote.tsx` — needsAssemblyPassword, resolve, PDF flag
+- `opciones-entrega/page.tsx` — mostrar `AssemblyPasswordInput` si aplica
+- Reutilizar componente/input de confirma si es exportable, o duplicar mínimo
 
-## Fuera de alcance
-- Cambiar validaciones del flujo de checkout
+## Estado
+Hecho: input contraseña ensamble en opciones-entrega (misma regla que confirma). Util compartido `assemblyQuote.ts` + componente `AssemblyPasswordInput`.

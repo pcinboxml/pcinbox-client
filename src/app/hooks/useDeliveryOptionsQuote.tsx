@@ -18,8 +18,11 @@ import {
   canGenerateAssemblyAuthorizedQuote,
   type DeliveryQuoteBreakdown,
 } from "../utils/deliveryQuoteBreakdown";
+import { needsAssemblyPassword } from "../utils/assemblyQuote";
 
 type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
+
+const DELIVERY_ASSEMBLY_PWD_INPUT_ID = "delivery-assembly-pwd-input";
 
 type QuoteContactOverrides = {
   name: string;
@@ -188,13 +191,18 @@ export type DeliveryQuoteInput = {
   addresses: AddressI[] | null | undefined;
 };
 
-export default function useDeliveryOptionsQuote() {
+export default function useDeliveryOptionsQuote(
+  products: ProductI[] | null | undefined = null,
+) {
   const { setDataModal, hasToken } = useTheContext();
   const { checkoutMode } = useStorage();
   const { isSaving, saveQuote, clearPendingQuote } = useQuotePersistence();
 
   const [isGeneratingQuote, setIsGeneratingQuote] = useState(false);
   const [awaitingContact, setAwaitingContact] = useState(false);
+  const [assemblyPasswordError, setAssemblyPasswordError] = useState<
+    string | null
+  >(null);
 
   const quoteFlowIdRef = useRef(0);
   const quotePhaseRef = useRef<QuoteUiPhase>("idle");
@@ -205,6 +213,12 @@ export default function useDeliveryOptionsQuote() {
     // Re-evalúa con token/sesión en cliente
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [hasToken],
+  );
+
+  const showAssemblyPasswordField = useMemo(
+    () => Boolean(needsAssemblyPassword(products)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [products, hasToken, canGenerateQuote],
   );
 
   const isQuoteBusy = () =>
@@ -391,6 +405,7 @@ export default function useDeliveryOptionsQuote() {
     breakdown: DeliveryQuoteBreakdown,
     flowId: number,
     contactOverrides: QuoteContactOverrides,
+    includeAssemblyService: boolean,
   ) => {
     if (!isActiveQuoteFlow(flowId) || generatingQuoteRef.current) return;
 
@@ -415,7 +430,7 @@ export default function useDeliveryOptionsQuote() {
           userName={userName}
           userEmail={userEmail}
           userPhone={userPhone}
-          includeAssemblyService={false}
+          includeAssemblyService={includeAssemblyService}
           deliveryBreakdown={breakdown}
         />,
       ).toBlob();
@@ -428,7 +443,7 @@ export default function useDeliveryOptionsQuote() {
           quoteNumber,
           totalAmount: breakdown.grandTotal,
           itemCount,
-          includeAssemblyService: false,
+          includeAssemblyService,
           checkoutContext: {
             mode: checkoutMode === "buy_now" ? "buy_now" : "cart",
             lines: productsArray.map((product) => ({
@@ -458,6 +473,29 @@ export default function useDeliveryOptionsQuote() {
       generatingQuoteRef.current = false;
       setIsGeneratingQuote(false);
     }
+  };
+
+  const readInlineAssemblyPassword = () => {
+    const input = document.getElementById(
+      DELIVERY_ASSEMBLY_PWD_INPUT_ID,
+    ) as HTMLInputElement | null;
+    return input?.value?.trim() || "";
+  };
+
+  const resolveAssemblyInclude = (assemblyPassword: string) => {
+    const pwd = readInlineAssemblyPassword();
+    if (pwd === assemblyPassword) {
+      setAssemblyPasswordError(null);
+      return true;
+    }
+    if (pwd) {
+      setAssemblyPasswordError(
+        "Contraseña incorrecta. La cotización se generará sin ensamble.",
+      );
+    } else {
+      setAssemblyPasswordError(null);
+    }
+    return false;
   };
 
   const handleGenerateDeliveryQuote = useCallback(
@@ -573,7 +611,19 @@ export default function useDeliveryOptionsQuote() {
         void (async () => {
           await waitForNextPaint();
           if (!isActiveQuoteFlow(flowId)) return;
-          await buildPdf(input, breakdown, flowId, overrides);
+
+          const assemblyPassword = needsAssemblyPassword(input.products);
+          const includeAssembly = assemblyPassword
+            ? resolveAssemblyInclude(assemblyPassword)
+            : false;
+
+          await buildPdf(
+            input,
+            breakdown,
+            flowId,
+            overrides,
+            includeAssembly,
+          );
         })();
       };
 
@@ -600,5 +650,8 @@ export default function useDeliveryOptionsQuote() {
     canGenerateQuote,
     loadingCotizacion: isGeneratingQuote || isSaving || awaitingContact,
     handleGenerateDeliveryQuote,
+    showAssemblyPasswordField,
+    assemblyPasswordError,
+    assemblyPasswordInputId: DELIVERY_ASSEMBLY_PWD_INPUT_ID,
   };
 }
