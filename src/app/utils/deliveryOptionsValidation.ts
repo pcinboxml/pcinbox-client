@@ -1,15 +1,22 @@
 import { AddressI } from "../interfaces/address/address.interface";
 import { resolveGroupedProductKey } from "./checkoutValidation";
 
-type DeliveryGroup = {
-  products?: Array<{ name?: string }>;
-  [key: string]: unknown;
+type DeliveryGroupForValidation = {
+  groupKey?: string;
+  storeId?: unknown;
+  providerId?: string | number | null;
+  products?: Array<{
+    name?: string;
+    providerId?: string | number | null;
+    storeId?: unknown;
+    licenseType?: string | null;
+  }>;
 };
 
 type SetDataModal = (value: any) => void;
 
 export type ValidateDeliveryOptionsParams = {
-  groupedProducts: DeliveryGroup[];
+  groupedProducts: DeliveryGroupForValidation[];
   optionEnvio: Record<string, string>;
   seguroEnvio: Record<string, { required?: string; costo?: number }>;
   addressByStore: Record<string, number>;
@@ -123,7 +130,7 @@ export function validateDeliveryOptionsBeforeProceed(
 
 /** Para cotización: también exige costo de envío personalizado ya calculado. */
 export function validateCustomShippingCostsForQuote(params: {
-  groupedProducts: DeliveryGroup[];
+  groupedProducts: DeliveryGroupForValidation[];
   optionEnvio: Record<string, string>;
   costoEnvioProductByZone: Record<string, number>;
   setDataModal: SetDataModal;
