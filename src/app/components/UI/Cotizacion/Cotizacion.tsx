@@ -62,6 +62,16 @@ const resolveShippingMethodLogoSrc = (
   }
 };
 
+/** Costos/domicilio/seguro solo para paquetería y envío personalizado. */
+const showsPhysicalShippingDetails = (method?: string | null): boolean => {
+  const normalized = String(method ?? "").trim().toLowerCase();
+  return (
+    normalized === "paqueteexpress" ||
+    normalized === "estafeta" ||
+    normalized === "envioleon"
+  );
+};
+
 const MONTHS = [
   "Enero",
   "Febrero",
@@ -273,12 +283,14 @@ const CotizacionPDF = ({
                     {formatCurrency(deliveryBreakdown.productsSubtotal)}
                   </Text>
                 </View>
-                <View style={styles.totalRowMuted}>
-                  <Text style={styles.totalLabelMuted}>Envío</Text>
-                  <Text style={styles.totalValueMuted}>
-                    {formatCurrency(deliveryBreakdown.shippingTotal)}
-                  </Text>
-                </View>
+                {deliveryBreakdown.shippingTotal > 0 ? (
+                  <View style={styles.totalRowMuted}>
+                    <Text style={styles.totalLabelMuted}>Envío</Text>
+                    <Text style={styles.totalValueMuted}>
+                      {formatCurrency(deliveryBreakdown.shippingTotal)}
+                    </Text>
+                  </View>
+                ) : null}
                 {deliveryBreakdown.insuranceTotal > 0 ? (
                   <View style={styles.totalRowMuted}>
                     <Text style={styles.totalLabelMuted}>Seguro</Text>
@@ -309,6 +321,9 @@ const CotizacionPDF = ({
             <Text style={styles.deliveryTitle}>Opciones de entrega</Text>
             {deliveryBreakdown.lines.map((line, index) => {
               const logoSrc = resolveShippingMethodLogoSrc(line.shippingMethod);
+              const showShippingDetails = showsPhysicalShippingDetails(
+                line.shippingMethod,
+              );
               return (
                 <View
                   key={`${line.groupLabel}-${index}`}
@@ -323,20 +338,24 @@ const CotizacionPDF = ({
                       Método: {line.shippingMethodLabel}
                     </Text>
                   </View>
-                  <Text style={styles.deliveryMeta}>
-                    Costo de envío: {formatCurrency(line.shippingCost)}
-                  </Text>
-                  {line.insuranceRequired === true ? (
-                    <Text style={styles.deliveryMeta}>
-                      Seguro: {formatCurrency(line.insuranceCost)}
-                    </Text>
-                  ) : line.insuranceRequired === false ? (
-                    <Text style={styles.deliveryMeta}>Seguro: No</Text>
-                  ) : null}
-                  {line.addressLabel ? (
-                    <Text style={styles.deliveryMeta}>
-                      Domicilio: {line.addressLabel}
-                    </Text>
+                  {showShippingDetails ? (
+                    <>
+                      <Text style={styles.deliveryMeta}>
+                        Costo de envío: {formatCurrency(line.shippingCost)}
+                      </Text>
+                      {line.insuranceRequired === true ? (
+                        <Text style={styles.deliveryMeta}>
+                          Seguro: {formatCurrency(line.insuranceCost)}
+                        </Text>
+                      ) : line.insuranceRequired === false ? (
+                        <Text style={styles.deliveryMeta}>Seguro: No</Text>
+                      ) : null}
+                      {line.addressLabel ? (
+                        <Text style={styles.deliveryMeta}>
+                          Domicilio: {line.addressLabel}
+                        </Text>
+                      ) : null}
+                    </>
                   ) : null}
                 </View>
               );

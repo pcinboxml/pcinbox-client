@@ -1,8 +1,11 @@
-# Plan: Fix build useDeliveryOptionsQuote
+# Plan: Ocultar datos de envío en sucursal (PDF)
 
 ## Objetivo
-Corregir Syntax Error SWC: JSX en archivo `.ts`.
+Si el método es **Recoger en sucursal**, no mostrar costo de envío, seguro ni domicilio en el PDF. Esos datos solo para paquetería (PE/Estafeta), seguro y envío personalizado.
 
-## Pasos
-1. Renombrar `useDeliveryOptionsQuote.ts` → `.tsx`
-2. Actualizar import en `opciones-entrega/page.tsx` si hace falta (Next resuelve sin extensión)
+## Archivos
+- `Cotizacion.tsx` — render condicional por método
+- (opcional) totals: ocultar fila Envío si `shippingTotal === 0`
+
+## Fuera de alcance
+- Cambiar validaciones del flujo de checkout
