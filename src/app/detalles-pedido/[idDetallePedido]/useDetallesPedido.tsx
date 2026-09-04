@@ -2,9 +2,7 @@
 
 import { SalesByUserI } from "@/app/interfaces/compras/salesByUser.interface";
 import useService from "../../services/useService";
-import useShipmentStatusSocket, {
-  type ShipmentStatusPayload,
-} from "../../hooks/useShipmentStatusSocket";
+import useShipmentStatusSocket from "../../hooks/useShipmentStatusSocket";
 import { applyShipmentStatusToOrderDetail } from "../../utils/shipmentStatusUpdates";
 import { useState, useCallback } from "react";
 
@@ -67,7 +65,7 @@ const useDetallesPedido = () => {
   };
 
   const handleShipmentStatusChange = useCallback(
-    (data: ShipmentStatusPayload) => {
+    (data: { idShipment: number; idOrder: number; status: string }) => {
       setDataSalesByUser((prev) => applyShipmentStatusToOrderDetail(prev, data));
     },
     [],
