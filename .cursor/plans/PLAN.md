@@ -1,12 +1,16 @@
-# Plan: Ensamble en cotización de opciones-entrega
+# Plan: Misma validación Continuar → Generar cotización
 
 ## Objetivo
-Replicar en `/opciones-entrega` el input de contraseña de ensamble (misma regla que confirma-productos): email assembly + build completa → password → `includeAssemblyService` en el PDF.
+En `/opciones-entrega`, el botón **Generar cotización** debe aplicar las mismas validaciones que **Continuar** (método por grupo, seguro PE/Estafeta, domicilio, etc.) antes de armar el PDF.
 
 ## Archivos
-- `useDeliveryOptionsQuote.tsx` — needsAssemblyPassword, resolve, PDF flag
-- `opciones-entrega/page.tsx` — mostrar `AssemblyPasswordInput` si aplica
-- Reutilizar componente/input de confirma si es exportable, o duplicar mínimo
+- Extraer validación compartida (util o función en page/hook)
+- `useDeliveryOptionsQuote.tsx` y/o `page.tsx` — reutilizar antes de generar
+
+## Pasos
+1. Identificar checks del onClick de Continuar.
+2. Extraer a función reutilizable que abra modales vía setDataModal.
+3. Llamarla desde Continuar y desde Generar cotización.
 
 ## Estado
-Hecho: input contraseña ensamble en opciones-entrega (misma regla que confirma). Util compartido `assemblyQuote.ts` + componente `AssemblyPasswordInput`.
+Hecho: Continuar y Generar cotización comparten `validateDeliveryOptionsBeforeProceed` (método, seguro, domicilio). Cotización además exige costo de envío personalizado calculado.
