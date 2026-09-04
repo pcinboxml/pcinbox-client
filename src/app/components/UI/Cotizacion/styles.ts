@@ -228,10 +228,68 @@ export const styles = StyleSheet.create({
     fontFamily: "Helvetica-Bold",
     color: C.black,
   },
+  totalRowMuted: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    marginTop: 4,
+  },
+  totalLabelMuted: {
+    fontSize: 9,
+    fontFamily: "Helvetica",
+    color: C.gray700,
+    marginRight: 20,
+  },
+  totalValueMuted: {
+    fontSize: 11,
+    fontFamily: "Helvetica",
+    color: C.gray900,
+  },
   ivaNote: {
     fontSize: 8,
     color: C.gray500,
     marginTop: 4,
+  },
+  deliveryBox: {
+    marginTop: 16,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: C.gray200,
+    backgroundColor: C.gray100,
+  },
+  deliveryTitle: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: C.black,
+    marginBottom: 8,
+  },
+  deliveryLine: {
+    marginBottom: 8,
+    paddingBottom: 6,
+    borderBottomWidth: 0.5,
+    borderBottomColor: C.gray200,
+  },
+  deliveryGroup: {
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    color: C.gray900,
+    marginBottom: 2,
+  },
+  deliveryMethodRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 2,
+  },
+  deliveryLogo: {
+    width: 48,
+    height: 20,
+    objectFit: "contain",
+    marginRight: 6,
+  },
+  deliveryMeta: {
+    fontSize: 9,
+    color: C.gray700,
+    marginTop: 1,
   },
 
   // ── CALLOUT BOXES ───────────────────────────────────────────────────────

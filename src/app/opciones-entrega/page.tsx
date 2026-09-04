@@ -66,6 +66,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useDeliveryOptionsQuote from "../hooks/useDeliveryOptionsQuote";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -123,6 +124,11 @@ const OpcionesEntrega = () => {
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
   const { canPay } = useCheckoutAvailability();
+  const {
+    canGenerateQuote,
+    loadingCotizacion,
+    handleGenerateDeliveryQuote,
+  } = useDeliveryOptionsQuote();
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
 
@@ -1349,6 +1355,29 @@ const OpcionesEntrega = () => {
               >
                 Atrás
               </button>
+              {canGenerateQuote ? (
+                <button
+                  type="button"
+                  disabled={loadingCotizacion || continuing || savingDraft}
+                  onClick={() =>
+                    handleGenerateDeliveryQuote({
+                      products: productsToShow,
+                      optionEnvio,
+                      seguroEnvio,
+                      addressByStore,
+                      costoEnvioProductByZone,
+                      addresses: dataUserAddress,
+                    })
+                  }
+                  className="relative w-full rounded bg-[#666666] px-4 py-2 text-center text-white sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-cy="checkout-delivery-generate-quote"
+                  aria-busy={loadingCotizacion}
+                >
+                  <LoadingButtonContent loading={loadingCotizacion}>
+                    Generar cotización
+                  </LoadingButtonContent>
+                </button>
+              ) : null}
               <button
                 className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-delivery-continue"

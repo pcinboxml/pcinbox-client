@@ -43,6 +43,25 @@ const resolveProductImageSrc = (product: ProductI): string => {
   return url;
 };
 
+const resolveShippingMethodLogoSrc = (
+  method?: string | null,
+): string | null => {
+  const normalized = String(method ?? "").trim().toLowerCase();
+  switch (normalized) {
+    case "paqueteexpress":
+      return "/paqueteexpress.png";
+    case "estafeta":
+      return "/estafeta.png";
+    case "envioleon":
+    case "sucursal":
+      return "/logo.png";
+    case "digital":
+      return "/email-delivery.png";
+    default:
+      return null;
+  }
+};
+
 const MONTHS = [
   "Enero",
   "Febrero",
@@ -84,6 +103,7 @@ const CotizacionPDF = ({
   userEmail,
   userPhone,
   includeAssemblyService,
+  deliveryBreakdown,
 }: {
   noCotizacion: string | number;
   products: ProductI[] | ProductI | null;
@@ -91,6 +111,21 @@ const CotizacionPDF = ({
   userEmail?: string | null;
   userPhone?: string | null;
   includeAssemblyService?: boolean;
+  deliveryBreakdown?: {
+    lines: Array<{
+      groupLabel: string;
+      shippingMethod?: string;
+      shippingMethodLabel: string;
+      shippingCost: number;
+      insuranceRequired: boolean | null;
+      insuranceCost: number;
+      addressLabel: string | null;
+    }>;
+    productsSubtotal: number;
+    shippingTotal: number;
+    insuranceTotal: number;
+    grandTotal: number;
+  } | null;
 }) => {
   const now = new Date();
   const expiry = new Date(now);
@@ -230,13 +265,84 @@ const CotizacionPDF = ({
             </Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>TOTAL</Text>
-              <Text style={styles.totalValue}>{formatCurrency(total)}</Text>
-            </View>
+            {deliveryBreakdown ? (
+              <>
+                <View style={styles.totalRowMuted}>
+                  <Text style={styles.totalLabelMuted}>Productos</Text>
+                  <Text style={styles.totalValueMuted}>
+                    {formatCurrency(deliveryBreakdown.productsSubtotal)}
+                  </Text>
+                </View>
+                <View style={styles.totalRowMuted}>
+                  <Text style={styles.totalLabelMuted}>Envío</Text>
+                  <Text style={styles.totalValueMuted}>
+                    {formatCurrency(deliveryBreakdown.shippingTotal)}
+                  </Text>
+                </View>
+                {deliveryBreakdown.insuranceTotal > 0 ? (
+                  <View style={styles.totalRowMuted}>
+                    <Text style={styles.totalLabelMuted}>Seguro</Text>
+                    <Text style={styles.totalValueMuted}>
+                      {formatCurrency(deliveryBreakdown.insuranceTotal)}
+                    </Text>
+                  </View>
+                ) : null}
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>TOTAL</Text>
+                  <Text style={styles.totalValue}>
+                    {formatCurrency(deliveryBreakdown.grandTotal)}
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>TOTAL</Text>
+                <Text style={styles.totalValue}>{formatCurrency(total)}</Text>
+              </View>
+            )}
             <Text style={styles.ivaNote}>Precios incluyen I.V.A.</Text>
           </View>
         </View>
+
+        {deliveryBreakdown && deliveryBreakdown.lines.length > 0 ? (
+          <View style={styles.deliveryBox} wrap={false}>
+            <Text style={styles.deliveryTitle}>Opciones de entrega</Text>
+            {deliveryBreakdown.lines.map((line, index) => {
+              const logoSrc = resolveShippingMethodLogoSrc(line.shippingMethod);
+              return (
+                <View
+                  key={`${line.groupLabel}-${index}`}
+                  style={styles.deliveryLine}
+                >
+                  <Text style={styles.deliveryGroup}>{line.groupLabel}</Text>
+                  <View style={styles.deliveryMethodRow}>
+                    {logoSrc ? (
+                      <Image src={logoSrc} style={styles.deliveryLogo} />
+                    ) : null}
+                    <Text style={styles.deliveryMeta}>
+                      Método: {line.shippingMethodLabel}
+                    </Text>
+                  </View>
+                  <Text style={styles.deliveryMeta}>
+                    Costo de envío: {formatCurrency(line.shippingCost)}
+                  </Text>
+                  {line.insuranceRequired === true ? (
+                    <Text style={styles.deliveryMeta}>
+                      Seguro: {formatCurrency(line.insuranceCost)}
+                    </Text>
+                  ) : line.insuranceRequired === false ? (
+                    <Text style={styles.deliveryMeta}>Seguro: No</Text>
+                  ) : null}
+                  {line.addressLabel ? (
+                    <Text style={styles.deliveryMeta}>
+                      Domicilio: {line.addressLabel}
+                    </Text>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
 
         <View style={styles.noteBox}>
           <Text style={styles.noteText}>
