@@ -130,15 +130,15 @@ const useResumen = () => {
 
         if (showQuantityAlert) {
           alert(
-            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva bodega.`,
           );
         }
       } catch (error) {
-        console.error("Error al actualizar sucursal:", error);
+        console.error("Error al actualizar bodega:", error);
         openActionErrorModal(setDataModal, {
-          title: "No se cambió la sucursal",
+          title: "No se cambió la bodega",
           message:
-            "Ocurrió un problema al cambiar de sucursal. Revisa tu conexión e intenta de nuevo.",
+            "Ocurrió un problema al cambiar de bodega. Revisa tu conexión e intenta de nuevo.",
         });
       } finally {
         endChangingSucursal();

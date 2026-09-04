@@ -119,7 +119,7 @@ const PayEnd = () => {
               <MdSchedule size={22} />
             </span>
             <p className={styles.deliveryLegendText}>
-              En sucursales de{" "}
+              En bodegas de{" "}
               <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong> y{" "}
               <strong>PCinBOX-CDMX</strong> el tiempo de entrega es de{" "}
               <strong>2 a 3 días hábiles</strong> a partir de que se ha

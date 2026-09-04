@@ -63,7 +63,7 @@ export function describeCheckoutLineIssue(
   }
 
   if (issue.kind === "out_of_stock") {
-    return `${name}: ya no tiene stock en la sucursal o proveedor seleccionado`;
+    return `${name}: ya no tiene stock en la bodega o proveedor seleccionado`;
   }
 
   return `${name}: pediste ${issue.requested} pero solo hay ${issue.available} disponible(s)`;

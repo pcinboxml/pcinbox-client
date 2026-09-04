@@ -68,7 +68,7 @@ const BranchStockTooltipContent = ({
             letterSpacing: "0.02em",
           }}
         >
-          Stock por sucursal
+          Stock por bodega
         </p>
       </div>
 
@@ -110,7 +110,7 @@ const BranchStockTooltipContent = ({
                       marginTop: 2,
                     }}
                   >
-                    Sucursal no disponible
+                    Bodega no disponible
                   </span>
                 )}
               </div>

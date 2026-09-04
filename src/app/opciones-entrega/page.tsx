@@ -587,14 +587,14 @@ const OpcionesEntrega = () => {
             <>
               <aside
                 className={style.deliveryLegend}
-                aria-label="Verificación de sucursales"
+                aria-label="Verificación de bodegas"
               >
                 <span className={style.deliveryLegendIcon} aria-hidden>
                   <MdSchedule size={22} />
                 </span>
                 <p className={style.deliveryLegendText}>
                   Verifica que hayas seleccionado los{" "}
-                  <strong>productos de las sucursales correctas</strong> para
+                  <strong>productos de las bodegas correctas</strong> para
                   que tu pedido no tenga retraso de entrega.
                 </p>
               </aside>

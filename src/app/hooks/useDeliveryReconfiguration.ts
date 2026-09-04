@@ -483,8 +483,8 @@ export default function useDeliveryReconfiguration() {
   const warningMessage =
     state.shippingWarningMessage ??
     (state.isPastDeliveryStep
-      ? "Agregaste productos de otro proveedor o sucursal sin opción de entrega. Configura la entrega de esos productos antes de continuar."
-      : "Tu carrito incluye productos de otro proveedor o sucursal. Configura la opción de entrega de cada bloque antes de continuar.");
+      ? "Agregaste productos de otro proveedor o bodega sin opción de entrega. Configura la entrega de esos productos antes de continuar."
+      : "Tu carrito incluye productos de otro proveedor o bodega. Configura la opción de entrega de cada bloque antes de continuar.");
 
   return {
     ...state,

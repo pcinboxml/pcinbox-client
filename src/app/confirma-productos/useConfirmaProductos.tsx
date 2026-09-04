@@ -417,7 +417,7 @@ const useConfirmaProductos = () => {
             ? issue.kind === "inactive"
               ? "Producto no disponible"
               : issue.kind === "out_of_stock"
-                ? "Sin stock en la sucursal seleccionada"
+                ? "Sin stock en la bodega seleccionada"
                 : `Solo hay ${issue.available} disponible(s)`
             : null,
         };
@@ -603,7 +603,7 @@ const useConfirmaProductos = () => {
     openQuoteModal("result", {
       type: "warning",
       title: "Límite de cotizaciones alcanzado",
-      message: `Ya generaste 3 cotizaciones para esta misma configuración. Podrás volver a generarla ${resetLabel}. También puedes modificar productos, cantidades o sucursal.`,
+      message: `Ya generaste 3 cotizaciones para esta misma configuración. Podrás volver a generarla ${resetLabel}. También puedes modificar productos, cantidades o bodega.`,
       confirmLabel: "Entendido",
       cancelLabel: "",
       onConfirm: dismissQuoteResult,

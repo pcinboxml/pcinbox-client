@@ -86,7 +86,7 @@ export function resolveProductBranchLabel(
   ) {
     return "PCinBOX-León";
   }
-  return `Sucursal ${sid}`;
+  return `Bodega ${sid}`;
 }
 
 export function shouldShowBranchStockTooltip(

@@ -101,7 +101,7 @@ const GridResumen = ({
     },
     {
       field: "sucursal",
-      headerName: "Sucursal",
+      headerName: "Bodega",
       flex: 1,
       minWidth: 150,
       renderCell: (params: any) => {
