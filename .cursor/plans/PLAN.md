@@ -1,17 +1,12 @@
-# Plan: UI “sucursal” → “bodega” (solo copy)
+# Plan: blindaje multi-proveedor / multi-sucursal
 
-## Estado
-Hecho en `stock-table-sucursal` (solo textos visibles).
+## Objetivo
+Evitar que estatus/fecha de un envío se asignen a productos de otro proveedor/sucursal por fallbacks incorrectos.
 
-## Cambiado
-- Tabla/tooltip stock: “Stock por bodega”, columna Bodega
-- Selector de bodega, filtros sidebar “Bodegas”
-- Labels checkout confirma/resumen “Bodega”
-- Mensajes de cambio de bodega / sin stock / overlays
-- Leyendas de tiempos / verificación de bodegas
+## Fixes
+1. `getAllSales`: quitar fallback `shipments[0]` si la sale no tiene `shipmentId`.
+2. `linkSalesToShipments`: no pegar todas las sales huérfanas al único shipment.
+3. Client `orderDetailHelpers`: no mapear sale↔shipment por índice de arreglo.
 
-## Sin tocar (a propósito)
-- Método de entrega “Recoger en sucursal”
-- Pagos “en sucursal” PCInbox
-- Historial/detalles de recogida en sucursal
-- Variables, APIs (`changeSucursal`), enums, CSS classes
+## Fuera de alcance
+- Separar shipments físicos del mismo store+provider (mismo paquete = mismo estatus, es intencional).
