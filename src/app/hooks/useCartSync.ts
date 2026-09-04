@@ -363,7 +363,7 @@ export default function useCartSync() {
 
       if (resp?.status !== 200) {
         throw new Error(
-          resp?.data?.message || "No se pudo cambiar la sucursal",
+          resp?.data?.message || "No se pudo cambiar la bodega",
         );
       }
 

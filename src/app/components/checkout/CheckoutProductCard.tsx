@@ -269,7 +269,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
             <span className={styles.qtyValue}>{item.quantity}</span>
           </Field>
 
-          <Field label="Sucursal" className={styles.fieldBranch}>
+          <Field label="Bodega" className={styles.fieldBranch}>
             <BranchSelect
               item={item}
               validBranches={validBranches}
@@ -319,7 +319,7 @@ export default function CheckoutProductCard(props: CheckoutProductCardProps) {
             </div>
           </Field>
 
-          <Field label="Sucursal" className={styles.fieldBranch}>
+          <Field label="Bodega" className={styles.fieldBranch}>
             <BranchSelect
               item={item}
               validBranches={validBranches}

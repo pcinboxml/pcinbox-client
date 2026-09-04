@@ -920,7 +920,7 @@ const SearchCategoryContent = () => {
                   <MdFilterList size={22} />
                 </button>
 
-                <span className={styles.sidebarTitle}>Sucursales</span>
+                <span className={styles.sidebarTitle}>Bodegas</span>
                 <ul className={`${styles.marcaList} ${styles.branchFilterList}`}>
                   {BRANCH_STOCK_FILTER_OPTIONS.map((branch) => {
                     const count = countProductsWithBranchStock(dataCopy, branch);

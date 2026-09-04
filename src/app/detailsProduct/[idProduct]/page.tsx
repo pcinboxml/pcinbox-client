@@ -409,13 +409,13 @@ const DetailsProduct = () => {
                   <div className="dp-branch-stock-header">
                     <MdStore size={18} className="dp-branch-stock-icon" />
                     <span className="dp-branch-stock-title">
-                      Stock por sucursal
+                      Stock por bodega
                     </span>
                   </div>
                   <table className="dp-branch-stock-table">
                     <thead>
                       <tr>
-                        <th scope="col">Sucursal</th>
+                        <th scope="col">Bodega</th>
                         <th scope="col">Stock</th>
                       </tr>
                     </thead>
@@ -445,7 +445,7 @@ const DetailsProduct = () => {
                               </span>
                               {isDisabled ? (
                                 <span className="dp-branch-stock-note">
-                                  Sucursal no disponible
+                                  Bodega no disponible
                                 </span>
                               ) : null}
                             </td>
