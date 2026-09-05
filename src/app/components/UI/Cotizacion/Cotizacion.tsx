@@ -324,38 +324,67 @@ const CotizacionPDF = ({
               const showShippingDetails = showsPhysicalShippingDetails(
                 line.shippingMethod,
               );
+              const isLast = index === deliveryBreakdown.lines.length - 1;
+              const insuranceLabel =
+                line.insuranceRequired === true
+                  ? formatCurrency(line.insuranceCost)
+                  : line.insuranceRequired === false
+                    ? "No"
+                    : null;
+
               return (
                 <View
                   key={`${line.groupLabel}-${index}`}
-                  style={styles.deliveryLine}
+                  style={
+                    isLast
+                      ? [styles.deliveryCard, styles.deliveryCardLast]
+                      : styles.deliveryCard
+                  }
                 >
-                  <Text style={styles.deliveryGroup}>{line.groupLabel}</Text>
-                  <View style={styles.deliveryMethodRow}>
+                  <View style={styles.deliveryCardHeader}>
+                    <Text style={styles.deliveryGroup}>{line.groupLabel}</Text>
                     {logoSrc ? (
-                      <Image src={logoSrc} style={styles.deliveryLogo} />
+                      <View style={styles.deliveryLogoBadge}>
+                        <Image src={logoSrc} style={styles.deliveryLogo} />
+                      </View>
                     ) : null}
-                    <Text style={styles.deliveryMeta}>
-                      Método: {line.shippingMethodLabel}
+                  </View>
+
+                  <View style={styles.deliveryMethodChip}>
+                    <Text style={styles.deliveryMethodChipText}>
+                      {line.shippingMethodLabel}
                     </Text>
                   </View>
+
                   {showShippingDetails ? (
-                    <>
-                      <Text style={styles.deliveryMeta}>
-                        Costo de envío: {formatCurrency(line.shippingCost)}
-                      </Text>
-                      {line.insuranceRequired === true ? (
-                        <Text style={styles.deliveryMeta}>
-                          Seguro: {formatCurrency(line.insuranceCost)}
+                    <View style={styles.deliveryDetails}>
+                      <View style={styles.deliveryDetailRow}>
+                        <Text style={styles.deliveryDetailLabel}>
+                          Costo de envío
                         </Text>
-                      ) : line.insuranceRequired === false ? (
-                        <Text style={styles.deliveryMeta}>Seguro: No</Text>
+                        <Text style={styles.deliveryDetailValue}>
+                          {formatCurrency(line.shippingCost)}
+                        </Text>
+                      </View>
+                      {insuranceLabel != null ? (
+                        <View style={styles.deliveryDetailRow}>
+                          <Text style={styles.deliveryDetailLabel}>Seguro</Text>
+                          <Text style={styles.deliveryDetailValue}>
+                            {insuranceLabel}
+                          </Text>
+                        </View>
                       ) : null}
                       {line.addressLabel ? (
-                        <Text style={styles.deliveryMeta}>
-                          Domicilio: {line.addressLabel}
-                        </Text>
+                        <View style={styles.deliveryAddressBox}>
+                          <Text style={styles.deliveryAddressLabel}>
+                            DOMICILIO
+                          </Text>
+                          <Text style={styles.deliveryAddressText}>
+                            {line.addressLabel}
+                          </Text>
+                        </View>
                       ) : null}
-                    </>
+                    </View>
                   ) : null}
                 </View>
               );
