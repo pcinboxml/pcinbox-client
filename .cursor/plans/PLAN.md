@@ -1,10 +1,10 @@
-# Plan: Alinear cant./precios en filas PDF
+# Plan: Columnas PDF sin descuadre
 
 ## Objetivo
-Que cantidad, P. unitario y subtotal no “floten” arriba cuando la descripción es larga; centrarlos verticalmente en la fila.
+Tabla de productos con columnas alineadas siempre (poca o mucha info): mismos anchos header/fila, cant./precios anclados, sin “flotación”.
 
 ## Archivos
-- `styles.ts` (`tableRow` / celdas)
+- `styles.ts` (+ ajuste menor en `Cotizacion.tsx` si hace falta)
 
-## Cambio
-`alignItems: "center"` en `tableRow` (y padding consistente en celdas de monto).
+## Estado
+Hecho: mismas columnas `colImg/colQty/colDesc/colUnit/colTotal` en header y filas (anchos fijos + descripción flexible).

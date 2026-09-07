@@ -191,17 +191,17 @@ const CotizacionPDF = ({
 
     return (
       <View key={product.idProduct} style={styles.tableRow}>
-        <View style={styles.tdImg}>
+        <View style={styles.colImg}>
           <Image src={imageSrc} style={styles.productImage} />
         </View>
 
-        <View style={styles.tdQty}>
+        <View style={styles.colQty}>
           <View style={styles.tdQtyBadge}>
             <Text style={styles.tdQtyText}>{qty}</Text>
           </View>
         </View>
 
-        <View style={styles.tdDesc}>
+        <View style={styles.colDesc}>
           <Text style={styles.productName}>{product.name}</Text>
 
           {product.description ? (
@@ -215,10 +215,10 @@ const CotizacionPDF = ({
           ))}
         </View>
 
-        <View style={styles.tdUnit}>
+        <View style={styles.colUnit}>
           <Text style={styles.tdUnitText}>{formatCurrency(price)}</Text>
         </View>
-        <View style={styles.tdTotal}>
+        <View style={styles.colTotal}>
           <Text style={styles.tdTotalText}>{formatCurrency(subtotal)}</Text>
         </View>
       </View>
@@ -263,11 +263,21 @@ const CotizacionPDF = ({
 
         {/* ── TABLE HEADER ───────────────────────────────────────────── */}
         <View style={styles.tableHeader}>
-          <Text style={styles.thImg}>Imagen</Text>
-          <Text style={styles.thQty}>Cant.</Text>
-          <Text style={styles.thDesc}>Descripción</Text>
-          <Text style={styles.thUnit}>P. Unitario</Text>
-          <Text style={styles.thTotal}>Subtotal</Text>
+          <View style={styles.colImg}>
+            <Text style={styles.thText}>Imagen</Text>
+          </View>
+          <View style={styles.colQty}>
+            <Text style={[styles.thText, styles.thTextCenter]}>Cant.</Text>
+          </View>
+          <View style={styles.colDesc}>
+            <Text style={styles.thText}>Descripción</Text>
+          </View>
+          <View style={styles.colUnit}>
+            <Text style={[styles.thText, styles.thTextRight]}>P. Unitario</Text>
+          </View>
+          <View style={styles.colTotal}>
+            <Text style={[styles.thText, styles.thTextRight]}>Subtotal</Text>
+          </View>
         </View>
         {/* ── ROWS ───────────────────────────────────────────────────── */}
         {productsArr.map(renderRow)}

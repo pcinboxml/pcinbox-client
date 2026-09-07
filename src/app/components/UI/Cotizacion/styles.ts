@@ -100,88 +100,80 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
-  // ── TABLE HEADER ────────────────────────────────────────────────────────
+  // ── TABLE (anchos fijos iguales en header y filas) ─────────────────────
+  // Content ~516pt (LETTER 612 - padding 48*2). Grid: 72+44+flex+88+88.
   tableHeader: {
     flexDirection: "row",
+    alignItems: "center",
     backgroundColor: C.gray100,
     paddingVertical: 7,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderRadius: 3,
     marginBottom: 2,
   },
-  thImg: {
-    width: "15%",
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: C.gray500,
-    textTransform: "uppercase",
-  },
-  thQty: {
-    width: "7%",
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: C.gray500,
-    textTransform: "uppercase",
-    textAlign: "center",
-  },
-  thDesc: {
-    width: "44%",
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: C.gray500,
-    textTransform: "uppercase",
-  },
-  thUnit: {
-    width: "17%",
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: C.gray500,
-    textTransform: "uppercase",
-    textAlign: "right",
-  },
-  thTotal: {
-    width: "17%",
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: C.gray500,
-    textTransform: "uppercase",
-    textAlign: "right",
-  },
-
-  // ── TABLE ROW ───────────────────────────────────────────────────────────
   tableRow: {
     flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 10,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderBottomColor: C.gray100,
-    alignItems: "center",
   },
-  tdImg: {
-    width: "15%",
-    paddingRight: 8,
+  colImg: {
+    width: 72,
+    paddingRight: 6,
     justifyContent: "center",
     alignItems: "flex-start",
   },
-  productImage: {
-    width: 64,
-    height: 64,
-    objectFit: "contain",
-  },
-  tdQty: {
-    width: "7%",
+  colQty: {
+    width: 44,
     justifyContent: "center",
     alignItems: "center",
-    alignSelf: "stretch",
+  },
+  colDesc: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    paddingRight: 10,
+    justifyContent: "center",
+  },
+  colUnit: {
+    width: 88,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  colTotal: {
+    width: 88,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  thText: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    color: C.gray500,
+    textTransform: "uppercase",
+  },
+  thTextCenter: {
+    textAlign: "center",
+    width: "100%",
+  },
+  thTextRight: {
+    textAlign: "right",
+    width: "100%",
+  },
+  productImage: {
+    width: 56,
+    height: 56,
+    objectFit: "contain",
   },
   tdQtyText: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Helvetica-Bold",
     color: C.black,
     textAlign: "center",
   },
   tdQtyBadge: {
-    minWidth: 22,
+    minWidth: 26,
     paddingVertical: 3,
     paddingHorizontal: 6,
     borderRadius: 3,
@@ -191,33 +183,18 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  tdDesc: {
-    width: "44%",
-    paddingRight: 10,
-    justifyContent: "center",
-  },
-  tdUnit: {
-    width: "17%",
-    justifyContent: "center",
-    alignItems: "flex-end",
-    alignSelf: "stretch",
-  },
   tdUnitText: {
     fontSize: 10,
     color: C.gray700,
     textAlign: "right",
-  },
-  tdTotal: {
-    width: "17%",
-    justifyContent: "center",
-    alignItems: "flex-end",
-    alignSelf: "stretch",
+    width: "100%",
   },
   tdTotalText: {
     fontSize: 10,
     fontFamily: "Helvetica-Bold",
     color: C.black,
     textAlign: "right",
+    width: "100%",
   },
   productName: {
     fontSize: 10,
