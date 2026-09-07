@@ -12,9 +12,8 @@ export function isProductPurchaseDisabled(
 ): boolean {
   if (!product) return true;
 
-  const activeRaw = product.active;
-  if (activeRaw != null && activeRaw !== "") {
-    if (Number(activeRaw) === 0) return true;
+  if (product.active != null && Number(product.active) === 0) {
+    return true;
   }
 
   const providerId = Number(product.providerId);
