@@ -1,12 +1,17 @@
-# Plan: Domicilio en PDF para recoger en sucursal
+# Plan: Fix layout PDF cotización (sin solapes)
 
 ## Objetivo
-Cuando el método sea **Recoger en sucursal (PCinBOX-León)**, el PDF debe mostrar el domicilio de la sucursal correspondiente.
+Que el PDF de cotización se vea bien con cualquier cantidad/tamaño de productos y bloques de entrega (carrito o comprar ahora), sin textos encima de otros.
 
 ## Archivos
-- `deliveryQuoteBreakdown.ts` — incluir addressLabel para sucursal
-- `Cotizacion.tsx` — mostrar domicilio también en sucursal (sin costo/seguro)
-- Ubicar dirección fija de PCinBOX-León en el código existente
+- `Cotizacion.tsx`
+- `styles.ts`
 
-## Fuera de alcance
-- Cambiar flujo de checkout / validaciones
+## Pasos
+1. Quitar `wrap={false}` donde comprime la sección de entrega.
+2. Evitar widths `%` + textAlign right que se solapan en react-pdf; usar filas en columna o flex estable.
+3. Separar totales del último producto (evitar que floten sobre filas largas).
+4. Cards de entrega con flujo vertical claro y márgenes.
+
+## Estado
+Hecho: filas de producto pueden paginar; totales en bloque estable; entrega en cards apiladas (label encima de valor) sin widths % ni wrap={false} del bloque completo.

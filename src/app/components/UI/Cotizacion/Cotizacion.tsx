@@ -190,11 +190,7 @@ const CotizacionPDF = ({
     const imageSrc = resolveProductImageSrc(product);
 
     return (
-      <View
-        key={product.idProduct}
-        style={styles.tableRow}
-        wrap={false}
-      >
+      <View key={product.idProduct} style={styles.tableRow}>
         <View style={styles.tdImg}>
           <Image src={imageSrc} style={styles.productImage} />
         </View>
@@ -268,57 +264,57 @@ const CotizacionPDF = ({
         {/* ── ROWS ───────────────────────────────────────────────────── */}
         {productsArr.map(renderRow)}
 
-        {/* ── TOTALES Y NOTAS (Fuera del fixed para que salgan solo al final) ── */}
-        <View wrap={false} style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8, alignItems: "flex-end" }}>
-          <View style={{ paddingBottom: 16 }}>
-            <Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold", color: "#000" }}>
+        {/* ── TOTALES ── */}
+        <View style={styles.totalsSection} wrap={false}>
+          <View style={styles.totalsHeaderRow}>
+            <Text style={styles.totalsProductCount}>
               TOTAL PRODUCTOS: {totalQty} Productos
             </Text>
-          </View>
-          <View style={{ alignItems: "flex-end" }}>
-            {deliveryBreakdown ? (
-              <>
-                <View style={styles.totalRowMuted}>
-                  <Text style={styles.totalLabelMuted}>Productos</Text>
-                  <Text style={styles.totalValueMuted}>
-                    {formatCurrency(deliveryBreakdown.productsSubtotal)}
-                  </Text>
-                </View>
-                {deliveryBreakdown.shippingTotal > 0 ? (
+            <View style={styles.totalsAmounts}>
+              {deliveryBreakdown ? (
+                <>
                   <View style={styles.totalRowMuted}>
-                    <Text style={styles.totalLabelMuted}>Envío</Text>
+                    <Text style={styles.totalLabelMuted}>Productos</Text>
                     <Text style={styles.totalValueMuted}>
-                      {formatCurrency(deliveryBreakdown.shippingTotal)}
+                      {formatCurrency(deliveryBreakdown.productsSubtotal)}
                     </Text>
                   </View>
-                ) : null}
-                {deliveryBreakdown.insuranceTotal > 0 ? (
-                  <View style={styles.totalRowMuted}>
-                    <Text style={styles.totalLabelMuted}>Seguro</Text>
-                    <Text style={styles.totalValueMuted}>
-                      {formatCurrency(deliveryBreakdown.insuranceTotal)}
+                  {deliveryBreakdown.shippingTotal > 0 ? (
+                    <View style={styles.totalRowMuted}>
+                      <Text style={styles.totalLabelMuted}>Envío</Text>
+                      <Text style={styles.totalValueMuted}>
+                        {formatCurrency(deliveryBreakdown.shippingTotal)}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {deliveryBreakdown.insuranceTotal > 0 ? (
+                    <View style={styles.totalRowMuted}>
+                      <Text style={styles.totalLabelMuted}>Seguro</Text>
+                      <Text style={styles.totalValueMuted}>
+                        {formatCurrency(deliveryBreakdown.insuranceTotal)}
+                      </Text>
+                    </View>
+                  ) : null}
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>TOTAL</Text>
+                    <Text style={styles.totalValue}>
+                      {formatCurrency(deliveryBreakdown.grandTotal)}
                     </Text>
                   </View>
-                ) : null}
+                </>
+              ) : (
                 <View style={styles.totalRow}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
-                  <Text style={styles.totalValue}>
-                    {formatCurrency(deliveryBreakdown.grandTotal)}
-                  </Text>
+                  <Text style={styles.totalValue}>{formatCurrency(total)}</Text>
                 </View>
-              </>
-            ) : (
-              <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>TOTAL</Text>
-                <Text style={styles.totalValue}>{formatCurrency(total)}</Text>
-              </View>
-            )}
-            <Text style={styles.ivaNote}>Precios incluyen I.V.A.</Text>
+              )}
+              <Text style={styles.ivaNote}>Precios incluyen I.V.A.</Text>
+            </View>
           </View>
         </View>
 
         {deliveryBreakdown && deliveryBreakdown.lines.length > 0 ? (
-          <View style={styles.deliveryBox} wrap={false}>
+          <View style={styles.deliveryBox}>
             <Text style={styles.deliveryTitle}>Opciones de entrega</Text>
             {deliveryBreakdown.lines.map((line, index) => {
               const logoSrc = resolveShippingMethodLogoSrc(line.shippingMethod);
@@ -336,6 +332,7 @@ const CotizacionPDF = ({
               return (
                 <View
                   key={`${line.groupLabel}-${index}`}
+                  wrap={false}
                   style={
                     isLast
                       ? [styles.deliveryCard, styles.deliveryCardLast]
@@ -359,7 +356,7 @@ const CotizacionPDF = ({
 
                   {showShippingDetails ? (
                     <View style={styles.deliveryDetails}>
-                      <View style={styles.deliveryDetailRow}>
+                      <View style={styles.deliveryDetailBlock}>
                         <Text style={styles.deliveryDetailLabel}>
                           Costo de envío
                         </Text>
@@ -368,7 +365,7 @@ const CotizacionPDF = ({
                         </Text>
                       </View>
                       {insuranceLabel != null ? (
-                        <View style={styles.deliveryDetailRow}>
+                        <View style={styles.deliveryDetailBlock}>
                           <Text style={styles.deliveryDetailLabel}>Seguro</Text>
                           <Text style={styles.deliveryDetailValue}>
                             {insuranceLabel}
