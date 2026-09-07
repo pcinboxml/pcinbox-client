@@ -1,16 +1,13 @@
-# Plan: Mejorar UI “Opciones de entrega” en PDF
+# Plan: Íconos PDF envío personalizado / sucursal
 
 ## Objetivo
-Hacer más legible y atractiva la sección de entrega en `CotizacionPDF` (método, costo, seguro, domicilio, logos), sin cambiar la lógica de negocio.
+En cotización PDF: envío personalizado → imagen de carrito (como opciones-entrega); sucursal → imagen de casita/tienda (como opciones-entrega).
 
 ## Archivos
-- `src/app/components/UI/Cotizacion/Cotizacion.tsx`
-- `src/app/components/UI/Cotizacion/styles.ts`
+- Assets en `public/` si no existen (crear íconos simples)
+- `Cotizacion.tsx` — `resolveShippingMethodLogoSrc`
 
 ## Pasos
-1. Reorganizar cada bloque: header con logo + método, filas de meta más claras.
-2. Estilos: cards por grupo, tipografía/jerarquía, chips de costo.
-3. Mantener reglas (sucursal sin datos de envío; PE/Estafeta/personalizado con detalle).
-
-## Estado
-Hecho: cada grupo en “Opciones de entrega” es una card con header (bodega + logo), chip de método, filas label/valor para costos y bloque de domicilio.
+1. Confirmar qué usa la UI (MdDirectionsCar / MdStore vs PNGs).
+2. Asegurar assets PNG compatibles con react-pdf.
+3. Mapear `envioLeon` y `sucursal` a esos assets (dejar de usar logo PCinBOX genérico).

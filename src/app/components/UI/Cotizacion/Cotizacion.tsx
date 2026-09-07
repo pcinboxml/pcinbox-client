@@ -53,8 +53,9 @@ const resolveShippingMethodLogoSrc = (
     case "estafeta":
       return "/estafeta.png";
     case "envioleon":
+      return "/envio-personalizado-car.png";
     case "sucursal":
-      return "/logo.png";
+      return "/sucursal-store.png";
     case "digital":
       return "/email-delivery.png";
     default:
