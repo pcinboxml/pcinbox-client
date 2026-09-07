@@ -195,7 +195,11 @@ const CotizacionPDF = ({
           <Image src={imageSrc} style={styles.productImage} />
         </View>
 
-        <Text style={styles.tdQty}>{qty}</Text>
+        <View style={styles.tdQty}>
+          <View style={styles.tdQtyBadge}>
+            <Text style={styles.tdQtyText}>{qty}</Text>
+          </View>
+        </View>
 
         <View style={styles.tdDesc}>
           <Text style={styles.productName}>{product.name}</Text>
@@ -211,8 +215,12 @@ const CotizacionPDF = ({
           ))}
         </View>
 
-        <Text style={styles.tdUnit}>{formatCurrency(price)}</Text>
-        <Text style={styles.tdTotal}>{formatCurrency(subtotal)}</Text>
+        <View style={styles.tdUnit}>
+          <Text style={styles.tdUnitText}>{formatCurrency(price)}</Text>
+        </View>
+        <View style={styles.tdTotal}>
+          <Text style={styles.tdTotalText}>{formatCurrency(subtotal)}</Text>
+        </View>
       </View>
     );
   };

@@ -1,8 +1,10 @@
-# Plan: Fix encabezado fijo + caja entrega vacía en PDF
+# Plan: Alinear cant./precios en filas PDF
 
 ## Objetivo
-1. Que IMAGEN/CANT./… no se repitan encima de “Opciones de entrega”.
-2. Evitar la caja gris grande vacía de “Opciones de entrega”.
+Que cantidad, P. unitario y subtotal no “floten” arriba cuando la descripción es larga; centrarlos verticalmente en la fila.
 
-## Estado
-Hecho: sin `fixed` en header de tabla; sección entrega sin caja envolvente que se parte; título con `minPresenceAhead` y cards individuales.
+## Archivos
+- `styles.ts` (`tableRow` / celdas)
+
+## Cambio
+`alignItems: "center"` en `tableRow` (y padding consistente en celdas de monto).
