@@ -1,10 +1,16 @@
-# Plan: Columnas PDF sin descuadre
+# Favoritos: deshabilitar compra sin stock / inactive
 
 ## Objetivo
-Tabla de productos con columnas alineadas siempre (poca o mucha info): mismos anchos header/fila, cant./precios anclados, sin “flotación”.
+En `/favorites`, deshabilitar Agregar y Comprar ahora si:
+- provider 2/3: stock 0 en ambas sucursales relevantes
+- provider 1: stock 0
+- o `active = 0`
 
-## Archivos
-- `styles.ts` (+ ajuste menor en `Cotizacion.tsx` si hace falta)
+## Hecho
+- `productPurchaseAvailability.ts` — `isProductPurchaseDisabled`
+- Favoritos: botones Agregar + Comprar Ahora deshabilitados + guard en handlers
+- Hidratación también sincroniza `stock`/`active` desde proveedores
 
-## Estado
-Hecho: mismas columnas `colImg/colQty/colDesc/colUnit/colTotal` en header y filas (anchos fijos + descripción flexible).
+## Fuera de alcance
+- Eliminar favoritos automáticamente
+- Cambiar criterio en result-search-category

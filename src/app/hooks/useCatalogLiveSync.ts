@@ -16,6 +16,7 @@ import {
   notifyCatalogLiveSync,
 } from "../utils/catalogLiveSyncBus";
 import { queryClient } from "../providers/ReactQueryProvider";
+import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
 
 function patchEnterpriseSearchCache(updates: CatalogLiveUpdate[]) {
   if (!updates.length) return;
@@ -24,9 +25,9 @@ function patchEnterpriseSearchCache(updates: CatalogLiveUpdate[]) {
     { queryKey: ["enterprise-search"] },
     (old: unknown) => {
       if (!Array.isArray(old)) return old;
-      return (old as ProductI[]).map((item) =>
-        applyCatalogLiveUpdates(item, updates),
-      );
+      return (old as ProductI[])
+        .map((item) => applyCatalogLiveUpdates(item, updates))
+        .filter((item) => isActiveCatalogSearchHit(item));
     },
   );
 }
