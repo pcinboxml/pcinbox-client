@@ -66,6 +66,12 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useDeliveryOptionsQuote from "../hooks/useDeliveryOptionsQuote";
+import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
+import {
+  validateCustomShippingCostsForQuote,
+  validateDeliveryOptionsBeforeProceed,
+} from "../utils/deliveryOptionsValidation";
 
 const OpcionesEntrega = () => {
   useCheckoutGuard(CheckoutStep.OPCIONES_ENTREGA);
@@ -123,6 +129,14 @@ const OpcionesEntrega = () => {
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
   const { canPay } = useCheckoutAvailability();
+  const {
+    canGenerateQuote,
+    loadingCotizacion,
+    handleGenerateDeliveryQuote,
+    showAssemblyPasswordField,
+    assemblyPasswordError,
+    assemblyPasswordInputId,
+  } = useDeliveryOptionsQuote(productsToShow);
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
 
@@ -352,6 +366,45 @@ const OpcionesEntrega = () => {
 
     return Object.values(groups);
   }, [productsToShow]);
+
+  const tryValidateDeliveryOptions = () =>
+    validateDeliveryOptionsBeforeProceed({
+      groupedProducts,
+      optionEnvio,
+      seguroEnvio,
+      addressByStore,
+      dataUserAddress,
+      setDataModal,
+    });
+
+  const tryStartDeliveryQuote = () => {
+    if (!productsToShow?.length) return;
+    if (blockCheckoutIfUnavailable(productsToShow, setDataModal)) return;
+    if (!hasToken) {
+      openSessionExpiredModal(setDataModal);
+      return;
+    }
+    if (!tryValidateDeliveryOptions()) return;
+    if (
+      !validateCustomShippingCostsForQuote({
+        groupedProducts,
+        optionEnvio,
+        costoEnvioProductByZone,
+        setDataModal,
+      })
+    ) {
+      return;
+    }
+
+    handleGenerateDeliveryQuote({
+      products: productsToShow,
+      optionEnvio,
+      seguroEnvio,
+      addressByStore,
+      costoEnvioProductByZone,
+      addresses: dataUserAddress,
+    });
+  };
 
   // Licencias digitales: forzar método "digital" (sin envío físico).
   useEffect(() => {
@@ -1342,6 +1395,13 @@ const OpcionesEntrega = () => {
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
             <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${stickyActionsClassName}`}>
+              {canGenerateQuote && showAssemblyPasswordField ? (
+                <AssemblyPasswordInput
+                  inputId={assemblyPasswordInputId}
+                  error={assemblyPasswordError}
+                  onConfirm={tryStartDeliveryQuote}
+                />
+              ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
                 className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
@@ -1349,6 +1409,20 @@ const OpcionesEntrega = () => {
               >
                 Atrás
               </button>
+              {canGenerateQuote ? (
+                <button
+                  type="button"
+                  disabled={loadingCotizacion || continuing || savingDraft}
+                  onClick={tryStartDeliveryQuote}
+                  className="relative w-full rounded bg-[#666666] px-4 py-2 text-center text-white sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-cy="checkout-delivery-generate-quote"
+                  aria-busy={loadingCotizacion}
+                >
+                  <LoadingButtonContent loading={loadingCotizacion}>
+                    Generar cotización
+                  </LoadingButtonContent>
+                </button>
+              ) : null}
               <button
                 className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-delivery-continue"
@@ -1365,112 +1439,9 @@ const OpcionesEntrega = () => {
                     return;
                   }
 
-                  // ✅ SOLUCIÓN: Verificar que CADA grupo ACTUAL tenga opción seleccionada
-                  // No importa si hay opciones "sobrantes" de grupos eliminados
-                  const missingOptionsGroups: string[] = [];
-
-                  const allOptionsSelected = groupedProducts.every(
-                    (group: any) => {
-                      const groupKey = resolveGroupedProductKey(group);
-                      const selectedOption = optionEnvio[groupKey];
-
-                      if (!selectedOption || selectedOption === "") {
-                        // Obtener nombre del primer producto del grupo para el mensaje
-                        const productName =
-                          group.products[0]?.name || "Producto";
-                        missingOptionsGroups.push(productName);
-                        return false;
-                      }
-                      return true;
-                    },
-                  );
-
-                  if (!allOptionsSelected) {
-                    setDataModal({
-                      isOpen: true,
-                      type: "error",
-                      message: `Falta seleccionar método de entrega para: ${missingOptionsGroups.join(", ")}`,
-                      title: "Métodos de entrega faltantes",
-                      onClose: () => {
-                        setDataModal((prev) => ({ ...prev, isOpen: false }));
-                      },
-                      onConfirm: () => {
-                        setDataModal((prev) => ({ ...prev, isOpen: false }));
-                      },
-                    });
+                  if (!tryValidateDeliveryOptions()) {
                     return;
                   }
-
-                  // ✅ Verificar seguros para paqueteexpress y estafeta
-                  for (const group of groupedProducts) {
-                    const groupKey = resolveGroupedProductKey(group);
-                    const shippingMethod = optionEnvio[groupKey];
-
-                    if (
-                      shippingMethod === "paqueteexpress" ||
-                      shippingMethod === "estafeta"
-                    ) {
-                      const seguro = seguroEnvio[groupKey];
-
-                      if (!seguro || !seguro.required) {
-                        const productName =
-                          group.products[0]?.name || "Producto";
-                        setDataModal({
-                          isOpen: true,
-                          type: "error",
-                          message: `Seleccione si desea agregar seguro o no al envío por ${shippingMethod} de: ${productName}`,
-                          title: "Seguro de envío faltante",
-                          onClose: () => {
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            }));
-                          },
-                          onConfirm: () => {
-                            setDataModal((prev) => ({
-                              ...prev,
-                              isOpen: false,
-                            }));
-                          },
-                        });
-                        return;
-                      }
-                    }
-                  }
-
-                  // ✅ Verificar que haya un domicilio seleccionado si el método lo requiere
-                  for (const group of groupedProducts) {
-                    const groupKey = resolveGroupedProductKey(group);
-                    const shippingMethod = optionEnvio[groupKey];
-                    const addressId = addressByStore[groupKey];
-
-                    if (
-                      shippingMethod === "paqueteexpress" ||
-                      shippingMethod === "estafeta" ||
-                      shippingMethod === "envioLeon"
-                    ) {
-                      const isValidAddress =
-                        dataUserAddress &&
-                        dataUserAddress.some(
-                          (addr: any) =>
-                            Number(addr.idAddress) === Number(addressId),
-                        );
-
-                      if (!addressId || addressId === 0 || !isValidAddress) {
-                        const productName = group.products[0]?.name || "Producto";
-                        setDataModal({
-                          isOpen: true,
-                          type: "error",
-                          message: `Debe tener un domicilio seleccionado para enviar: ${productName}`,
-                          title: "Domicilio faltante",
-                          onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-                          onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
-                        });
-                        return;
-                      }
-                    }
-                  }
-
 
                   continuingRef.current = true;
                   setContinuing(true);
