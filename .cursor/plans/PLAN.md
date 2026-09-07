@@ -1,13 +1,12 @@
-# Plan: Íconos PDF envío personalizado / sucursal
+# Plan: Domicilio en PDF para recoger en sucursal
 
 ## Objetivo
-En cotización PDF: envío personalizado → imagen de carrito (como opciones-entrega); sucursal → imagen de casita/tienda (como opciones-entrega).
+Cuando el método sea **Recoger en sucursal (PCinBOX-León)**, el PDF debe mostrar el domicilio de la sucursal correspondiente.
 
 ## Archivos
-- Assets en `public/` si no existen (crear íconos simples)
-- `Cotizacion.tsx` — `resolveShippingMethodLogoSrc`
+- `deliveryQuoteBreakdown.ts` — incluir addressLabel para sucursal
+- `Cotizacion.tsx` — mostrar domicilio también en sucursal (sin costo/seguro)
+- Ubicar dirección fija de PCinBOX-León en el código existente
 
-## Pasos
-1. Confirmar qué usa la UI (MdDirectionsCar / MdStore vs PNGs).
-2. Asegurar assets PNG compatibles con react-pdf.
-3. Mapear `envioLeon` y `sucursal` a esos assets (dejar de usar logo PCinBOX genérico).
+## Fuera de alcance
+- Cambiar flujo de checkout / validaciones

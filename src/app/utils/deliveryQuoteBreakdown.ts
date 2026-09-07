@@ -74,6 +74,11 @@ export function formatShippingMethodLabelForQuote(method?: string | null): strin
   }
 }
 
+/** Misma dirección que el modal “Ver ubicación” de PCinBOX-León. */
+export const PCINBOX_LEON_PICKUP_ADDRESS =
+  "Blvd. Juan Alonso de Torres Pte. No. 1917 Local 1 Colonia Unión Comunitaria de León C.P 37239 Ciudad de León, Guanajuato, México";
+
+
 export function formatAddressLabelForQuote(
   address?: AddressI | null,
 ): string | null {
@@ -150,7 +155,7 @@ export function buildDeliveryQuoteBreakdown(params: {
     }
 
     const addressId = addressByStore[groupKey];
-    const needsAddress =
+    const needsCustomerAddress =
       shippingMethod === "paqueteexpress" ||
       shippingMethod === "estafeta" ||
       shippingMethod === "envioLeon";
@@ -165,6 +170,13 @@ export function buildDeliveryQuoteBreakdown(params: {
       first?.name ||
       `Grupo ${groupKey}`;
 
+    let addressLabel: string | null = null;
+    if (shippingMethod === "sucursal") {
+      addressLabel = PCINBOX_LEON_PICKUP_ADDRESS;
+    } else if (needsCustomerAddress) {
+      addressLabel = formatAddressLabelForQuote(address ?? null);
+    }
+
     lines.push({
       groupKey,
       groupLabel,
@@ -173,9 +185,7 @@ export function buildDeliveryQuoteBreakdown(params: {
       shippingCost,
       insuranceRequired,
       insuranceCost,
-      addressLabel: needsAddress
-        ? formatAddressLabelForQuote(address ?? null)
-        : null,
+      addressLabel,
     });
   }
 

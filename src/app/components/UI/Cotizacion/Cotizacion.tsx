@@ -386,6 +386,15 @@ const CotizacionPDF = ({
                         </View>
                       ) : null}
                     </View>
+                  ) : line.addressLabel ? (
+                    <View style={styles.deliveryAddressBox}>
+                      <Text style={styles.deliveryAddressLabel}>
+                        DOMICILIO DE SUCURSAL
+                      </Text>
+                      <Text style={styles.deliveryAddressText}>
+                        {line.addressLabel}
+                      </Text>
+                    </View>
                   ) : null}
                 </View>
               );
