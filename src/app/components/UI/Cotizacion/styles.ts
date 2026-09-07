@@ -286,12 +286,19 @@ export const styles = StyleSheet.create({
     backgroundColor: "#fafafa",
     width: "100%",
   },
+  deliverySection: {
+    marginTop: 16,
+    width: "100%",
+  },
   deliveryTitle: {
     fontSize: 11,
     fontFamily: "Helvetica-Bold",
     color: C.black,
     marginBottom: 10,
     letterSpacing: 0.3,
+    paddingBottom: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: C.gray200,
   },
   deliveryCard: {
     marginBottom: 10,

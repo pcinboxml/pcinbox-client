@@ -254,7 +254,7 @@ const CotizacionPDF = ({
         <View style={styles.divider} />
 
         {/* ── TABLE HEADER ───────────────────────────────────────────── */}
-        <View style={styles.tableHeader} fixed>
+        <View style={styles.tableHeader}>
           <Text style={styles.thImg}>Imagen</Text>
           <Text style={styles.thQty}>Cant.</Text>
           <Text style={styles.thDesc}>Descripción</Text>
@@ -314,8 +314,13 @@ const CotizacionPDF = ({
         </View>
 
         {deliveryBreakdown && deliveryBreakdown.lines.length > 0 ? (
-          <View style={styles.deliveryBox}>
-            <Text style={styles.deliveryTitle}>Opciones de entrega</Text>
+          <View style={styles.deliverySection}>
+            <Text
+              style={styles.deliveryTitle}
+              minPresenceAhead={140}
+            >
+              Opciones de entrega
+            </Text>
             {deliveryBreakdown.lines.map((line, index) => {
               const logoSrc = resolveShippingMethodLogoSrc(line.shippingMethod);
               const showShippingDetails = showsPhysicalShippingDetails(
@@ -333,6 +338,7 @@ const CotizacionPDF = ({
                 <View
                   key={`${line.groupLabel}-${index}`}
                   wrap={false}
+                  minPresenceAhead={80}
                   style={
                     isLast
                       ? [styles.deliveryCard, styles.deliveryCardLast]
