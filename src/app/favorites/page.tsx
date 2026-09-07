@@ -25,10 +25,12 @@ import useProveedores from "../services/proveedores/useProveedores";
 import ProductI from "../interfaces/products/product.interface";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
+import { getFilteredBranchStocks, DICOTECH_PROVIDER_ID, TECHSMART_PROVIDER_ID } from "../utils/branchDisplay";
 import {
   needsBranchSelector,
   openBranchSelectorModal,
 } from "../utils/branchSelectorModal";
+import { isProductPurchaseDisabled } from "../utils/productPurchaseAvailability";
 import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
 import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
 import { openActionErrorModal } from "../utils/actionErrorModal";
@@ -236,17 +238,31 @@ const Favorites = () => {
     setSortMenuOpen(false);
   };
 
-  const handleAddToCart = async (favorite: FavoritesI) => {
+  const ensureFavoriteProductStock = async (
+    favorite: FavoritesI,
+  ): Promise<ProductI | null> => {
     let product: any = favorite.products;
-    if (!product) return;
+    if (!product) return null;
+
+    if (isProductPurchaseDisabled(product)) {
+      return null;
+    }
 
     if (Number(product.providerId) != 1) {
       if (!product.product_stock || product.product_stock.length === 0) {
         setLocalFetchingStockId(product.idProduct);
         try {
-          const resp = await requestGetProveedor(`/getProduct/${product.idProduct}`);
+          const resp = await requestGetProveedor(
+            `/getProduct/${product.idProduct}`,
+          );
           if (resp.status === 200 && resp.data?.data?.data) {
-            product = { ...product, product_stock: resp.data.data.data.product_stock };
+            const data = resp.data.data.data;
+            product = {
+              ...product,
+              product_stock: data.product_stock,
+              ...(data.stock != null ? { stock: Number(data.stock) } : {}),
+              ...(data.active != null ? { active: Number(data.active) } : {}),
+            };
           } else {
             openActionErrorModal(setDataModal, {
               title: "No se pudo cargar el stock",
@@ -254,7 +270,7 @@ const Favorites = () => {
                 "No pudimos consultar la disponibilidad del producto. Intenta de nuevo.",
             });
             setLocalFetchingStockId(null);
-            return;
+            return null;
           }
         } catch {
           openActionErrorModal(setDataModal, {
@@ -263,18 +279,38 @@ const Favorites = () => {
               "Ocurrió un problema al consultar el inventario. Revisa tu conexión e intenta de nuevo.",
           });
           setLocalFetchingStockId(null);
-          return;
+          return null;
         }
         setLocalFetchingStockId(null);
       }
 
-      if (needsBranchSelector(product)) {
-        openBranchSelectorModal(setDataModal, hasToken, product);
-        return;
+      if (isProductPurchaseDisabled(product)) {
+        return null;
       }
     }
 
+    return product;
+  };
+
+  const handleAddToCart = async (favorite: FavoritesI) => {
+    const product = await ensureFavoriteProductStock(favorite);
+    if (!product) return;
+
+    if (Number(product.providerId) != 1 && needsBranchSelector(product)) {
+      openBranchSelectorModal(setDataModal, hasToken, product);
+      return;
+    }
+
     handleAddFavoriteCart({ ...favorite, products: product });
+  };
+
+  const handleComprarAhora = async (favorite: FavoritesI) => {
+    const product = await ensureFavoriteProductStock(favorite);
+    if (!product) return;
+
+    openBranchSelectorModal(setDataModal, hasToken, product, {
+      comprarAhora: true,
+    });
   };
 
   const requestRemoveFavorite = (favorite: FavoritesI) => {
@@ -388,30 +424,42 @@ const Favorites = () => {
   };
 
   const renderStock = (product: ProductI, compact = false) => {
-    const stock = product.stock ?? 0;
+    const providerId = Number(product.providerId);
+    const branchStocks = getFilteredBranchStocks(product);
+    const stock =
+      (providerId === TECHSMART_PROVIDER_ID ||
+        providerId === DICOTECH_PROVIDER_ID) &&
+      branchStocks.length > 0
+        ? branchStocks.reduce((sum, branch) => sum + Number(branch.stock), 0)
+        : (product.stock ?? 0);
+    const inactive =
+      product.active != null && Number(product.active) === 0;
+    const displayStock = inactive ? 0 : stock;
     return (
       <div className={compact ? styles.squareStockRow : styles.stockRow}>
         <span
-          className={`${styles.stockDot} ${stock === undefined
+          className={`${styles.stockDot} ${displayStock === undefined
             ? styles.stockDotOut
-            : stock > 10
+            : displayStock > 10
               ? styles.stockDotHigh
-              : stock > 0
+              : displayStock > 0
                 ? styles.stockDotLow
                 : styles.stockDotOut
             }`}
         />
         <BranchStockTooltip product={product}>
           <span className={compact ? styles.squareStockText : styles.stockText}>
-            {stock === 0
-              ? "Sin stock"
-              : stock < 10
-                ? compact
-                  ? `¡Solo ${stock} pzas!`
-                  : `¡Solo quedan ${stock} pzas!`
-                : compact
-                  ? `${stock} pzas.`
-                  : `Disponibles: ${stock} pzas.`}
+            {inactive
+              ? "No disponible"
+              : displayStock === 0
+                ? "Sin stock"
+                : displayStock < 10
+                  ? compact
+                    ? `¡Solo ${displayStock} pzas!`
+                    : `¡Solo quedan ${displayStock} pzas!`
+                  : compact
+                    ? `${displayStock} pzas.`
+                    : `Disponibles: ${displayStock} pzas.`}
           </span>
         </BranchStockTooltip>
       </div>
@@ -481,14 +529,17 @@ const Favorites = () => {
             <button
               type="button"
               disabled={
-                loadingAddId == product.idProduct || localFetchingStockId == product.idProduct || product.stock == 0
+                loadingAddId == product.idProduct ||
+                localFetchingStockId == product.idProduct ||
+                isProductPurchaseDisabled(product)
               }
               className={styles.squareAddToCartBtn}
               onClick={() => handleAddToCart(favorite)}
             >
-              {loadingAddId == product.idProduct || localFetchingStockId == product.idProduct ? (
+              {loadingAddId == product.idProduct ||
+              localFetchingStockId == product.idProduct ? (
                 <MdAutorenew size={16} className="m-auto the-spinner" />
-              ) : product.stock == 0 ? (
+              ) : isProductPurchaseDisabled(product) ? (
                 "No disponible"
               ) : (
                 <>
@@ -500,17 +551,32 @@ const Favorites = () => {
 
             <button
               type="button"
-              className={favStyles.squareRemoveBtn}
-              disabled={loadingRemoveId === String(favorite.productId)}
-              onClick={() => requestRemoveFavorite(favorite)}
+              className={styles.squareBuyNowBtn}
+              disabled={
+                localFetchingStockId == product.idProduct ||
+                isProductPurchaseDisabled(product)
+              }
+              onClick={() => handleComprarAhora(favorite)}
             >
-              {loadingRemoveId === String(favorite.productId) ? (
-                <MdAutorenew size={16} className="m-auto the-spinner" />
-              ) : (
-                "Eliminar"
-              )}
+              {isProductPurchaseDisabled(product)
+                ? "No disponible"
+                : "Comprar Ahora"}
             </button>
           </div>
+
+          <button
+            type="button"
+            className={favStyles.squareRemoveBtn}
+            style={{ marginTop: 6 }}
+            disabled={loadingRemoveId === String(favorite.productId)}
+            onClick={() => requestRemoveFavorite(favorite)}
+          >
+            {loadingRemoveId === String(favorite.productId) ? (
+              <MdAutorenew size={16} className="m-auto the-spinner" />
+            ) : (
+              "Eliminar"
+            )}
+          </button>
         </div>
       </div>
     );
@@ -571,14 +637,17 @@ const Favorites = () => {
                   <button
                     type="button"
                     disabled={
-                      loadingAddId == product.idProduct || localFetchingStockId == product.idProduct || product.stock == 0
+                      loadingAddId == product.idProduct ||
+                      localFetchingStockId == product.idProduct ||
+                      isProductPurchaseDisabled(product)
                     }
                     className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
                     onClick={() => handleAddToCart(favorite)}
                   >
-                    {loadingAddId == product.idProduct || localFetchingStockId == product.idProduct ? (
+                    {loadingAddId == product.idProduct ||
+                    localFetchingStockId == product.idProduct ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
-                    ) : product.stock == 0 ? (
+                    ) : isProductPurchaseDisabled(product) ? (
                       "No disponible"
                     ) : (
                       <>
@@ -586,6 +655,21 @@ const Favorites = () => {
                         <MdShoppingCart size={20} color="white" />
                       </>
                     )}
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                    disabled={
+                      localFetchingStockId == product.idProduct ||
+                      isProductPurchaseDisabled(product)
+                    }
+                    onClick={() => handleComprarAhora(favorite)}
+                    style={{ marginTop: 8 }}
+                  >
+                    {isProductPurchaseDisabled(product)
+                      ? "No disponible"
+                      : "Comprar Ahora"}
                   </button>
 
                   <button

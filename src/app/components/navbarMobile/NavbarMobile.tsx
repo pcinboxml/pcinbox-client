@@ -4,6 +4,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import "./../navbar/navbar.css";
 import "./navbarResponsive.css";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
+import { formatBadgeCount } from "@/app/utils/badgeCount";
 import {
   MdArrowDropDown,
   MdClose,
@@ -554,7 +555,7 @@ const NavbarResponsive = () => {
                   onMouseLeave={() => onMouseLeaveSubMenu("2")}
                 >
                   <a href="#">
-                    Favoritos ({(totalFavorites ?? 0).toLocaleString()})
+                    Favoritos ({formatBadgeCount(totalFavorites)})
                     <MdArrowDropDown size={22} color="gray" />
                   </a>
                   <div
@@ -584,7 +585,7 @@ const NavbarResponsive = () => {
                               borderBottom: "3px solid #a67845",
                             }}
                           >
-                            {(totalFavorites ?? 0)} Articulos (predeterminada)
+                            {formatBadgeCount(totalFavorites)} Articulos (predeterminada)
                           </a>
                         </div>
                         <div
@@ -842,7 +843,7 @@ const NavbarResponsive = () => {
                   >
                     <MdFavorite size={20} color="#bb3d4b" />
                     <span>Favoritos</span>
-                    <span className="drawer-badge">{totalFavorites ?? 0}</span>
+                    <span className="drawer-badge">{formatBadgeCount(totalFavorites)}</span>
                     <MdChevronRight
                       size={18}
                       color="#ccc"
