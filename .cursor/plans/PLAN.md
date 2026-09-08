@@ -1,16 +1,13 @@
-# Favoritos: deshabilitar compra sin stock / inactive
+# Fix: paginado al elegir coincidencia del buscador global
 
-## Objetivo
-En `/favorites`, deshabilitar Agregar y Comprar ahora si:
-- provider 2/3: stock 0 en ambas sucursales relevantes
-- provider 1: stock 0
-- o `active = 0`
+## Causa
+En `/result-search-category` el componente no siempre se remonta al cambiar solo la query. Si el usuario estaba en `page>1` y elige una coincidencia (`single=1`), el state de `page` queda alto y el producto (única página) no se ve.
 
 ## Hecho
-- `productPurchaseAvailability.ts` — `isProductPurchaseDisabled`
-- Favoritos: botones Agregar + Comprar Ahora deshabilitados + guard en handlers
-- Hidratación también sincroniza `stock`/`active` desde proveedores
+- Al cambiar `idProduct|name|categoryId|single` → `setPage(1)`
+- Si `page` > totalPages → forzar 1
+- Con `single=1` no persistir `page` en la URL
+- Comentario en `buildResultsUrl` (overlay/móvil)
 
 ## Fuera de alcance
-- Eliminar favoritos automáticamente
-- Cambiar criterio en result-search-category
+- Ranking del buscador
