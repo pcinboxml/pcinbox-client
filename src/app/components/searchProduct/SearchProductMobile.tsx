@@ -58,6 +58,7 @@ const buildResultsUrl = (params: {
   if (params.categoryId) query.set("categoryId", String(params.categoryId));
   if (params.single) query.set("single", "1");
 
+  // No incluir `page`: al elegir coincidencia debe abrir siempre en página 1.
   return withPreservedOrder(`/result-search-category?${query.toString()}`);
 };
 
