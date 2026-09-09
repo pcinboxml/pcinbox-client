@@ -16,7 +16,7 @@ import {
   MdStar,
   MdChevronLeft,
   MdChevronRight,
-  MdMouse,
+  MdStore,
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
 import EmptyState from "@/app/components/emptyState/EmptyState";
@@ -36,13 +36,13 @@ import { ShareActionButton } from "@/app/components/productActionButtons/Product
 import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import ProductReviews from "./ProductReviews";
 import useProductLiveSync from "@/app/hooks/useProductLiveSync";
-import BranchStockTooltip from "@/app/components/branchStockTooltip/BranchStockTooltip";
 import ProductInstallments from "./ProductInstallments";
 import ProductSpecsList from "./ProductSpecsList";
 import {
   getFilteredBranchStocks,
   shouldShowBranchStockTooltip,
 } from "@/app/utils/branchDisplay";
+import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
@@ -210,6 +210,14 @@ const DetailsProduct = () => {
         : dataProduct.stock > 0
           ? "low"
           : "out";
+
+  const branchStocks = dataProduct
+    ? getFilteredBranchStocks(dataProduct)
+    : [];
+  const showBranchStockTable =
+    !!dataProduct &&
+    shouldShowBranchStockTooltip(dataProduct) &&
+    branchStocks.length > 0;
 
   // useEffect(() => {
   //   fnGetServerSession(idProduct);
@@ -384,16 +392,6 @@ const DetailsProduct = () => {
                 </p>
               )}
 
-              {/* Trust chips */}
-              <div className="dp-trust-row">
-                <span className="dp-chip">
-                  <MdLocalShipping size={14} /> Envío rápido
-                </span>
-                <span className="dp-chip">
-                  <MdVerified size={14} /> Producto original
-                </span>
-              </div>
-
               {/* Delivery */}
               <div className="dp-delivery-card">
                 <MdLocalShipping size={18} className="dp-delivery-icon" />
@@ -405,10 +403,72 @@ const DetailsProduct = () => {
                 </div>
               </div>
 
-              {/* Stock indicator */}
-              <div className="dp-stock-row">
-                <span className={`dp-stock-dot dp-stock-dot--${stockStatus}`} />
-                <BranchStockTooltip product={dataProduct!}>
+              {/* Stock: tabla por sucursal (providers 2 y 3) o indicador simple */}
+              {showBranchStockTable ? (
+                <div className="dp-branch-stock">
+                  <div className="dp-branch-stock-header">
+                    <MdStore size={18} className="dp-branch-stock-icon" />
+                    <span className="dp-branch-stock-title">
+                      Stock por bodega
+                    </span>
+                  </div>
+                  <table className="dp-branch-stock-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Bodega</th>
+                        <th scope="col">Stock</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {branchStocks.map((branch) => {
+                        const isDisabled =
+                          Number(dataProduct!.providerId) === 2 &&
+                          isTechSmartBranchDisabled(branch.rawName);
+                        const hasStock = branch.stock > 0 && !isDisabled;
+                        const isLow =
+                          branch.stock > 0 &&
+                          branch.stock <= 10 &&
+                          !isDisabled;
+                        const stockClass = isDisabled
+                          ? "dp-branch-stock-badge--disabled"
+                          : hasStock
+                            ? isLow
+                              ? "dp-branch-stock-badge--low"
+                              : "dp-branch-stock-badge--ok"
+                            : "dp-branch-stock-badge--out";
+
+                        return (
+                          <tr key={branch.id}>
+                            <td>
+                              <span className="dp-branch-stock-name">
+                                {branch.name}
+                              </span>
+                              {isDisabled ? (
+                                <span className="dp-branch-stock-note">
+                                  Bodega no disponible
+                                </span>
+                              ) : null}
+                            </td>
+                            <td>
+                              <span
+                                className={`dp-branch-stock-badge ${stockClass}`}
+                              >
+                                {branch.stock > 0
+                                  ? `${branch.stock} pzas.`
+                                  : "Agotado"}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="dp-stock-row">
+                  <span
+                    className={`dp-stock-dot dp-stock-dot--${stockStatus}`}
+                  />
                   <span className="dp-stock-text">
                     {stockStatus === "out"
                       ? "Sin stock"
@@ -416,18 +476,8 @@ const DetailsProduct = () => {
                         ? `¡Solo quedan ${dataProduct?.stock} pzas!`
                         : `En stock: ${dataProduct?.stock} pzas.`}
                   </span>
-                </BranchStockTooltip>
-                {dataProduct &&
-                shouldShowBranchStockTooltip(dataProduct) &&
-                getFilteredBranchStocks(dataProduct).length > 0 ? (
-                  <span className="dp-stock-hint" role="note">
-                    <MdMouse size={14} aria-hidden className="dp-stock-hint-icon" />
-                    <span className="dp-stock-hint-text">
-                      Pasa el cursor para ver stock por sucursal
-                    </span>
-                  </span>
-                ) : null}
-              </div>
+                </div>
+              )}
 
               {/* Quantity selector */}
               {Number(dataProduct?.providerId) === 1 && (

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
 import useService from "../services/useService";
+import useProveedores from "../services/proveedores/useProveedores";
+import { hydrateFavoritesBranchStock } from "../utils/hydrateFavoritesBranchStock";
 
 export const FAVORITES_PAGE_SIZE = 20;
 
@@ -49,6 +51,7 @@ export default function useFavoritesPagedList(
     pageSize = FAVORITES_PAGE_SIZE,
   } = options;
   const { requestGet } = useService();
+  const { requestGetProveedor } = useProveedores();
 
   const [items, setItems] = useState<FavoritesI[]>([]);
   const [totalPages, setTotalPages] = useState(0);
@@ -59,6 +62,8 @@ export default function useFavoritesPagedList(
 
   const requestGetRef = useRef(requestGet);
   requestGetRef.current = requestGet;
+  const requestGetProveedorRef = useRef(requestGetProveedor);
+  requestGetProveedorRef.current = requestGetProveedor;
   const requestIdRef = useRef(0);
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
@@ -96,6 +101,14 @@ export default function useFavoritesPagedList(
         setTotalItems(Number(payload.totalItems) || 0);
         setTotalPages(Number(payload.totalPages) || 0);
         setListError("");
+
+        // Tooltip por bodega: hidratar stock de providers 2/3 desde proveedores.
+        const enriched = await hydrateFavoritesBranchStock(
+          list,
+          requestGetProveedorRef.current,
+        );
+        if (requestId !== requestIdRef.current) return;
+        setItems(enriched);
       } else {
         setListError(
           "No pudimos cargar tus favoritos. Intenta de nuevo.",

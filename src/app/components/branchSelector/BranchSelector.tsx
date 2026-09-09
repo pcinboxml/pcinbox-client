@@ -158,7 +158,7 @@ const BranchSelector = ({
         <>
           <div className="shrink-0 px-4 pt-3">
             <span className="block text-white text-base text-center bg-[#bb3d4b] py-2 px-3 rounded">
-              Selecciona la sucursal que atenderá tu pedido:
+              Selecciona la bodega que atenderá tu pedido:
             </span>
             <span className="text-sm text-[#606060] block text-center mt-2 line-clamp-2">
               {productSelected.name || productSelected.description}
@@ -179,7 +179,7 @@ const BranchSelector = ({
               </colgroup>
               <thead>
                 <tr style={{ backgroundColor: "#f8f9fa" }}>
-                  {["Sucursal", "Existencia (Stock)", "Precio", ""].map(
+                  {["Bodega", "Existencia (Stock)", "Precio", ""].map(
                     (h, i) => (
                       <th
                         key={i}
@@ -229,7 +229,7 @@ const BranchSelector = ({
                             marginTop: "4px",
                           }}
                         >
-                          {`Sucursal ${getBranchDisplayName(sucursal)} no disponible`}
+                          {`Bodega ${getBranchDisplayName(sucursal)} no disponible`}
                         </span>
                       )}
                     </td>
@@ -305,7 +305,7 @@ const BranchSelector = ({
                           marginTop: "4px",
                         }}
                       >
-                        {`Sucursal ${getBranchDisplayName(sucursal)} no disponible`}
+                        {`Bodega ${getBranchDisplayName(sucursal)} no disponible`}
                       </span>
                     )}
                   </p>
@@ -355,7 +355,7 @@ const BranchSelector = ({
       ) : (
         <EmptyState
           title="No hay contenido disponible"
-          description="No hay sucursales con existencia para este producto."
+          description="No hay bodegas con existencia para este producto."
           icon="products"
           compact
           className="m-4"

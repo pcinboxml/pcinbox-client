@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import useDebounced from "./useDebounced";
 import { publicEnv } from "@/app/config/env";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import { isActiveCatalogSearchHit } from "@/app/utils/catalogSearchVisibility";
 
 const fetchEnterpriseProducts = async (search: string) => {
   if (!search) return [];
@@ -19,7 +20,8 @@ const fetchEnterpriseProducts = async (search: string) => {
   if (!res.ok) throw new Error("Error al buscar productos");
 
   const data = await res.json();
-  return data?.data ?? [];
+  const rows = Array.isArray(data?.data) ? data.data : [];
+  return rows.filter(isActiveCatalogSearchHit);
 };
 
 type EnterpriseSearchOptions = {

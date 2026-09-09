@@ -25,6 +25,7 @@ import {
   setSearchDraft,
 } from "@/app/utils/searchStorage";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
+import { isActiveCatalogSearchHit } from "@/app/utils/catalogSearchVisibility";
 import "./searchProduct.css";
 
 interface SearchProductProps {
@@ -57,6 +58,7 @@ const buildResultsUrl = (params: {
   if (params.categoryId) query.set("categoryId", String(params.categoryId));
   if (params.single) query.set("single", "1");
 
+  // No incluir `page`: al elegir coincidencia debe abrir siempre en página 1.
   return withPreservedOrder(`/result-search-category?${query.toString()}`);
 };
 
@@ -98,7 +100,7 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
   const searchResults = useMemo(() => {
     const seen = new Set<string>();
     return searchResultsRaw
-      .filter((item: ProductI) => Number(item.stock) > 0)
+      .filter((item: ProductI) => isActiveCatalogSearchHit(item))
       .filter((item: ProductI) => {
         const id = String(item.idProduct);
         if (seen.has(id)) return false;

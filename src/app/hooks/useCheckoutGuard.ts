@@ -205,7 +205,7 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
           : [];
         const reconfigMessage =
           reconfig?.shippingWarningMessage ||
-          "Agregaste productos de otro proveedor o sucursal sin opción de entrega. Configura la entrega de esos productos antes de continuar.";
+          "Agregaste productos de otro proveedor o bodega sin opción de entrega. Configura la entrega de esos productos antes de continuar.";
 
         // Bloques nuevos / entrega inválida → NUNCA bounce a confirma-productos.
         // Modal solo en forma-de-pago / resumen (no al agregar ni en confirma).

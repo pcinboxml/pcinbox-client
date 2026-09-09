@@ -140,7 +140,7 @@ const GridConfirmaProductos = ({
     },
     {
       field: "sucursal",
-      headerName: "Sucursal",
+      headerName: "Bodega",
       flex: 1,
       minWidth: 150,
       renderCell: (params: any) => {
@@ -176,7 +176,7 @@ const GridConfirmaProductos = ({
                 }),
               );
               if (showQuantityAlert) {
-                alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`);
+                alert(`La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva bodega.`);
               }
               return;
             }
@@ -194,23 +194,23 @@ const GridConfirmaProductos = ({
               );
               if (showQuantityAlert) {
                 alert(
-                  `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+                  `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva bodega.`,
                 );
               }
             } catch {
               openActionErrorModal(setDataModal, {
-                title: "No se cambió la sucursal",
+                title: "No se cambió la bodega",
                 message:
-                  "No pudimos actualizar la sucursal del producto. Intenta de nuevo.",
+                  "No pudimos actualizar la bodega del producto. Intenta de nuevo.",
               });
             } finally {
               endChangingSucursal();
             }
           } catch (error) {
             openActionErrorModal(setDataModal, {
-              title: "No se cambió la sucursal",
+              title: "No se cambió la bodega",
               message:
-                "Ocurrió un problema al cambiar de sucursal. Revisa tu conexión e intenta de nuevo.",
+                "Ocurrió un problema al cambiar de bodega. Revisa tu conexión e intenta de nuevo.",
             });
           }
         };
@@ -263,7 +263,7 @@ const GridConfirmaProductos = ({
                       className="text-[#808080] block text-center"
                       style={{ fontSize: "16px", fontWeight: "600" }}
                     >
-                      Sin sucursal
+                      Sin bodega
                     </span>
                   );
                 }

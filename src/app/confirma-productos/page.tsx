@@ -124,7 +124,7 @@ const ConfirmaProducts = () => {
       setDataModal({
         isOpen: true,
         type: "warning",
-        title: "Sucursal no disponible",
+        title: "Bodega no disponible",
         message: techSmartBranchError,
         showActions: true,
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -199,7 +199,7 @@ const ConfirmaProducts = () => {
         setDataModal,
         title: "Configura tu entrega",
         message:
-          "Tu carrito incluye productos de otra sucursal o proveedor. Debes configurar la opción de entrega antes de continuar.",
+          "Tu carrito incluye productos de otra bodega o proveedor. Debes configurar la opción de entrega antes de continuar.",
         pendingGroupKeys,
         onGoToDeliveryOptions: () => {
           void goToDelivery();
@@ -243,7 +243,7 @@ const ConfirmaProducts = () => {
           >
             <div className={style.sucursalOverlayCard}>
               <MdAutorenew size={42} className="the-spinner" aria-hidden />
-              <p className={style.sucursalOverlayTitle}>Cambiando sucursal…</p>
+              <p className={style.sucursalOverlayTitle}>Cambiando bodega…</p>
               <p className={style.sucursalOverlayHint}>
                 Espera un momento. No cierres ni recargues la página.
               </p>
@@ -258,7 +258,7 @@ const ConfirmaProducts = () => {
               <MdSchedule size={22} />
             </span>
             <p className={style.deliveryLegendText}>
-              En sucursales de{" "}
+              En bodegas de{" "}
               <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong> y{" "}
               <strong>PCinBOX-CDMX</strong> el tiempo de entrega es de{" "}
               <strong>2 a 3 días hábiles</strong> a partir de que se ha

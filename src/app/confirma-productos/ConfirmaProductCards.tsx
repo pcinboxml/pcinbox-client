@@ -88,7 +88,7 @@ function resolveRowBranchLabel(row: any): string {
   if (row.storeId == null || row.storeId === "") {
     return "PCinBOX-León";
   }
-  return `Sucursal ${row.storeId}`;
+  return `Bodega ${row.storeId}`;
 }
 
 function groupRowsByBranch(rows: any[]): BranchGroup[] {
@@ -216,7 +216,7 @@ export default function ConfirmaProductCards({
         );
         if (showQuantityAlert) {
           alert(
-            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva bodega.`,
           );
         }
         return;
@@ -235,23 +235,23 @@ export default function ConfirmaProductCards({
         );
         if (showQuantityAlert) {
           alert(
-            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva sucursal.`,
+            `La cantidad ha sido reducida a ${newStockMax} debido al inventario disponible en la nueva bodega.`,
           );
         }
       } catch {
         openActionErrorModal(setDataModal, {
-          title: "No se cambió la sucursal",
+          title: "No se cambió la bodega",
           message:
-            "No pudimos actualizar la sucursal del producto. Intenta de nuevo.",
+            "No pudimos actualizar la bodega del producto. Intenta de nuevo.",
         });
       } finally {
         endChangingSucursal();
       }
     } catch {
       openActionErrorModal(setDataModal, {
-        title: "No se cambió la sucursal",
+        title: "No se cambió la bodega",
         message:
-          "Ocurrió un problema al cambiar de sucursal. Revisa tu conexión e intenta de nuevo.",
+          "Ocurrió un problema al cambiar de bodega. Revisa tu conexión e intenta de nuevo.",
       });
     } finally {
       unlockLine(key);

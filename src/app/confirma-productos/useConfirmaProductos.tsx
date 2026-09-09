@@ -13,7 +13,6 @@ import useStorage from "../services/useStorage";
 import useConfirmEmptyCart from "../hooks/useConfirmEmptyCart";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCartSync from "../hooks/useCartSync";
-import { Eye, EyeOff } from "lucide-react";
 import {
   checkoutLineUiKey,
   clearCheckoutLocalStorage,
@@ -29,6 +28,8 @@ import useQuotePersistence, {
 } from "../hooks/useQuotePersistence";
 import { getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
+import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 
 type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
 
@@ -38,58 +39,6 @@ type QuoteContactOverrides = {
 };
 
 const LADA_OPTIONS = ["+52", "+1", "+34", "+54", "+57", "+56", "+51", "+58"];
-
-const AssemblyPasswordInput = ({
-  onConfirm,
-  inputId = "assembly-pwd-input",
-  error,
-}: {
-  onConfirm?: () => void;
-  inputId?: string;
-  error?: string | null;
-}) => {
-  const [showPassword, setShowPassword] = useState(false);
-
-  return (
-    <div className="flex min-w-[200px] max-w-[240px] flex-col gap-1">
-      <label
-        htmlFor={inputId}
-        className="text-xs font-semibold uppercase tracking-wide text-[#666666]"
-      >
-        Contraseña ensamble
-      </label>
-      <div className="relative">
-        <input
-          type={showPassword ? "text" : "password"}
-          id={inputId}
-          className="w-full rounded border border-gray-300 p-2 pr-11 text-sm text-black outline-none focus:border-[#bb3d4b]"
-          placeholder="Contraseña..."
-          data-ignore-confirm="true"
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && onConfirm) {
-              event.preventDefault();
-              onConfirm();
-            }
-          }}
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword((current) => !current)}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 hover:text-gray-700"
-          aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-          aria-pressed={showPassword}
-        >
-          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
-      </div>
-      {error ? (
-        <p className="m-0 text-xs leading-snug text-[#bb3d4b]" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-};
 
 /** Nombre y teléfono opcionales (lada como /register). */
 const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
@@ -417,7 +366,7 @@ const useConfirmaProductos = () => {
             ? issue.kind === "inactive"
               ? "Producto no disponible"
               : issue.kind === "out_of_stock"
-                ? "Sin stock en la sucursal seleccionada"
+                ? "Sin stock en la bodega seleccionada"
                 : `Solo hay ${issue.available} disponible(s)`
             : null,
         };
@@ -591,7 +540,7 @@ const useConfirmaProductos = () => {
     openQuoteModal("result", {
       type: "warning",
       title: "Límite de cotizaciones alcanzado",
-      message: `Ya generaste 3 cotizaciones para esta misma configuración. Podrás volver a generarla ${resetLabel}. También puedes modificar productos, cantidades o sucursal.`,
+      message: `Ya generaste 3 cotizaciones para esta misma configuración. Podrás volver a generarla ${resetLabel}. También puedes modificar productos, cantidades o bodega.`,
       confirmLabel: "Entendido",
       cancelLabel: "",
       onConfirm: dismissQuoteResult,
@@ -721,49 +670,6 @@ const useConfirmaProductos = () => {
       generatingQuoteRef.current = false;
       setIsGeneratingQuote(false);
     }
-  };
-
-  const needsAssemblyPassword = (products: ProductI[] | ProductI) => {
-    let currentEmail = "";
-    try {
-      const token =
-        typeof localStorage !== "undefined"
-          ? localStorage.getItem("token")
-          : null;
-      if (token) {
-        const payloadBase64 = token.split(".")[1];
-        const decodedPayload = atob(payloadBase64);
-        const payload = JSON.parse(decodedPayload);
-        currentEmail = payload.email || "";
-      }
-    } catch {
-      console.log("No se pudo decodificar el token para ensamble");
-    }
-
-    const authorizedEmail = process.env.NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL;
-    const assemblyPassword = process.env.NEXT_PUBLIC_ASSEMBLY_PASSWORD;
-    if (!currentEmail || currentEmail !== authorizedEmail || !assemblyPassword) {
-      return null;
-    }
-
-    const productsArr = Array.isArray(products) ? products : [products];
-    const hasComponent = (keywords: string[]) =>
-      productsArr.some((p) => {
-        const textToSearch =
-          `${p.name || ""} ${p.description || ""} ${JSON.stringify(p.caracteristicas || "")}`.toLowerCase();
-        return keywords.some((k) => textToSearch.includes(k));
-      });
-
-    const completeBuild =
-      hasComponent(["procesador", "cpu", "ryzen", "core i", "intel core"]) &&
-      hasComponent(["madre", "motherboard", "placa base", "tarjeta madre"]) &&
-      hasComponent(["ram", "memoria"]) &&
-      hasComponent(["ssd", "disco", "hdd", "estado solido", "nvme"]) &&
-      hasComponent(["gabinete", "case", "chasis", "torre"]) &&
-      hasComponent(["fuente", "psu", "power supply"]);
-
-    if (!completeBuild) return null;
-    return assemblyPassword;
   };
 
   const readInlineAssemblyPassword = () => {
@@ -925,5 +831,4 @@ const useConfirmaProductos = () => {
 };
 
 export { AssemblyPasswordInput };
-
 export default useConfirmaProductos;

@@ -40,7 +40,7 @@ const PAYMENT_TERMS_PLACEHOLDER = (
       términos de compra de PCinBOX vigentes al momento del pago.
     </p>
     <p>
-      El tiempo de procesamiento y entrega puede variar según la sucursal y el
+      El tiempo de procesamiento y entrega puede variar según la bodega y el
       método de envío seleccionado. Los productos sujetos a disponibilidad de
       inventario al momento de confirmar.
     </p>
@@ -309,7 +309,7 @@ const Resumen = () => {
           >
             <div className={style.sucursalOverlayCard}>
               <MdAutorenew size={42} className="the-spinner" aria-hidden />
-              <p className={style.sucursalOverlayTitle}>Cambiando sucursal…</p>
+              <p className={style.sucursalOverlayTitle}>Cambiando bodega…</p>
               <p className={style.sucursalOverlayHint}>
                 Espera un momento. No cierres ni recargues la página.
               </p>

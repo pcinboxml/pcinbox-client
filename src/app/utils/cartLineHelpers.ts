@@ -223,7 +223,7 @@ export function formatCartAvailabilityMeta(
   }
 
   if (options?.unavailable) {
-    return "Sin stock en la sucursal seleccionada";
+    return "Sin stock en la bodega seleccionada";
   }
 
   const stock =

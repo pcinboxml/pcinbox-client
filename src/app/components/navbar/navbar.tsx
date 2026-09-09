@@ -26,6 +26,7 @@ import { useTheContext } from "@/app/services/globalContext";
 import useCart from "../cart/useCart";
 import usePerfil from "@/app/perfil/usePerfil";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
+import { formatBadgeCount } from "@/app/utils/badgeCount";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
@@ -555,7 +556,7 @@ const Navbar = () => {
                   onMouseLeave={() => onMouseLeaveSubMenu("2")}
                 >
                   <a href="#">
-                    Favoritos ({(totalFavorites ?? 0).toLocaleString()})
+                    Favoritos ({formatBadgeCount(totalFavorites)})
                     <MdArrowDropDown size={22} color="gray" />
                   </a>
 
@@ -585,7 +586,7 @@ const Navbar = () => {
                               borderBottom: "3px solid #a67845",
                             }}
                           >
-                            {(totalFavorites ?? 0).toLocaleString()} Articulos
+                            {formatBadgeCount(totalFavorites)} Articulos
                             (predeterminada)
                           </a>
                         </div>

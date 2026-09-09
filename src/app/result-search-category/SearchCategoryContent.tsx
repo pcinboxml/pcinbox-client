@@ -170,12 +170,29 @@ const SearchCategoryContent = () => {
    * posterior es considerado acción del usuario y sí dispara esos efectos.
    */
   const isRestoringRef = useRef(true);
+  /** Contexto de búsqueda (id/name/category/single) para resetear page al elegir otra coincidencia sin remount. */
+  const prevSearchContextRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (idProduct || name || categoryId) {
-      handleGetData();
+    if (!(idProduct || name || categoryId)) return;
+
+    const nextKey = [
+      idProduct ?? "",
+      name ?? "",
+      categoryId ?? "",
+      single ?? "",
+    ].join("|");
+    const prevKey = prevSearchContextRef.current;
+
+    // Misma página Next: al cambiar la query (p. ej. click en coincidencia del
+    // buscador) el state de `page` no se reinicia solo → forzar página 1.
+    if (prevKey !== null && prevKey !== nextKey) {
+      setPage(1);
     }
-  }, [idProduct, name, categoryId]);
+    prevSearchContextRef.current = nextKey;
+
+    handleGetData();
+  }, [idProduct, name, categoryId, single]);
   // useEffect(() => {
   //   const allowedParams = [
   //     "idProduct",
@@ -337,6 +354,21 @@ const SearchCategoryContent = () => {
     () => visibleProducts.slice(startIndex, endIndex),
     [visibleProducts, startIndex, endIndex],
   );
+
+  // Si el page guardado/estado queda fuera de rango (p. ej. coincidencia single
+  // con page=3 de la búsqueda anterior), volver a 1 para que el producto se vea.
+  useEffect(() => {
+    if (isRestoringRef.current || loadingData) return;
+    if (visibleProducts.length === 0) return;
+
+    const totalPages = Math.max(
+      1,
+      Math.ceil(visibleProducts.length / itemsPerPage),
+    );
+    if (page > totalPages) {
+      setPage(1);
+    }
+  }, [visibleProducts.length, page, itemsPerPage, loadingData]);
 
   const showDirectCategoryResultsLabel = isDirectCategoryBrowse({
     categoryId,
@@ -552,7 +584,8 @@ const SearchCategoryContent = () => {
       categoryId,
       single,
       // Filtros de UX
-      page: page > 1 ? page : undefined,
+      // Coincidencia single: nunca persistir page>1 (el producto vive en página 1).
+      page: single === "1" ? undefined : page > 1 ? page : undefined,
       marca: marca || undefined,
       order: filterValue || undefined,
       processorBrand: processorBrand || undefined,
@@ -920,7 +953,7 @@ const SearchCategoryContent = () => {
                   <MdFilterList size={22} />
                 </button>
 
-                <span className={styles.sidebarTitle}>Sucursales</span>
+                <span className={styles.sidebarTitle}>Bodegas</span>
                 <ul className={`${styles.marcaList} ${styles.branchFilterList}`}>
                   {BRANCH_STOCK_FILTER_OPTIONS.map((branch) => {
                     const count = countProductsWithBranchStock(dataCopy, branch);
