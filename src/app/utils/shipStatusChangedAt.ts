@@ -2,17 +2,19 @@
 export function shipStatusChangedAtLabel(status?: string | null): string {
   switch (String(status || "").trim().toLowerCase()) {
     case "entregado":
-      return "Entregado";
+    case "completada":
+    case "completado":
+      return "Fecha de entrega";
     case "enviado":
-      return "Enviado";
+      return "Fecha de envío";
     case "cancelado":
-      return "Cancelado";
+      return "Fecha de cancelación";
     case "disponible":
-      return "Disponible";
+      return "Fecha de disponibilidad";
     case "procesando":
-      return "Procesando";
+      return "Fecha de preparación";
     default:
-      return "Actualizado";
+      return "Fecha de actualización";
   }
 }
 

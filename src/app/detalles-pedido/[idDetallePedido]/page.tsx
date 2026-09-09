@@ -17,6 +17,7 @@ import {
   Truck,
   CheckCircle2,
   ArrowLeft,
+  ChevronRight,
   Store,
   Mail,
   MapPin,
@@ -24,11 +25,11 @@ import {
   Landmark,
   Wallet,
   Clock3,
+  ShoppingCart,
   XCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { MdAccountBalance, MdAutorenew, MdEmail, MdMoney } from "react-icons/md";
-import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
 import {
   formatDeliveryAddressLines,
   formatShipmentMethodLabel,
@@ -40,16 +41,18 @@ import {
   getOrderPickupLocations,
   getOrderSalesCount,
   getSaleDeliveryInfo,
+  normalizeShippingMethod,
   resolveOrderDetailMode,
   scrollToDeliveryAnchor,
   shouldShowShipmentTracking,
+  type OrderDeliveryProduct,
   type SaleDeliveryKind,
 } from "../../utils/orderDetailHelpers";
 import {
   formatPaymentMethodLabel,
   getCancelRefundNotice,
 } from "../../utils/historyPaymentMessages";
-import { getSalesByUserCostBreakdown } from "../../utils/orderCostBreakdown";
+import { getSalesByUserCostBreakdown, getSaleLineTotal, getSaleUnitPrice } from "../../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import {
   LIST_RESULTS_HEADER_ID,
@@ -64,9 +67,25 @@ import {
   shipStatusChangedAtLabel,
 } from "@/app/utils/shipStatusChangedAt";
 
-function resolvePayLabel(payMethod?: string | null) {
-  if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
-  if (payMethod === "tarjeta_de_credito") return "Tarjeta de Crédito";
+function resolvePayLabel(
+  payMethod?: string | null,
+  cardLast4?: string | null,
+) {
+  const digits = String(cardLast4 ?? "")
+    .replace(/\D/g, "")
+    .slice(-4);
+  const withDigits =
+    digits.length === 4 ? ` terminada en ${digits}` : "";
+
+  if (payMethod === "tarjeta_de_debito") {
+    return `Tarjeta de Débito${withDigits}`;
+  }
+  if (payMethod === "tarjeta_de_credito") {
+    return `Tarjeta de Crédito${withDigits}`;
+  }
+  if (payMethod === "mercadopago") {
+    return `Mercado Pago${withDigits}`;
+  }
   if (payMethod === "transferencia_bancaria") return "Transferencia bancaria";
   return formatPaymentMethodLabel(payMethod ?? undefined);
 }
@@ -82,6 +101,68 @@ function DeliveryKindIcon({
   if (kind === "digital") return <Mail size={size} aria-hidden />;
   if (kind === "home") return <Truck size={size} aria-hidden />;
   return <MapPin size={size} aria-hidden />;
+}
+
+function ShippingMethodVisual({
+  method,
+  kind,
+  size = 16,
+}: {
+  method?: string | null;
+  kind?: SaleDeliveryKind;
+  size?: number;
+}) {
+  const normalized = normalizeShippingMethod(method);
+  if (normalized === "estafeta") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/estafeta.png"
+        alt="Estafeta"
+        className={styles.carrierLogo}
+        width={72}
+        height={24}
+      />
+    );
+  }
+  if (normalized === "paqueteexpress") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/paqueteexpress.png"
+        alt="Paquete Express"
+        className={styles.carrierLogo}
+        width={88}
+        height={24}
+      />
+    );
+  }
+  if (normalized === "envioleon") {
+    return <ShoppingCart size={size} aria-hidden />;
+  }
+  return <DeliveryKindIcon kind={kind ?? "unknown"} size={size} />;
+}
+
+function resolveOrderWideStatusDateLabel(opts: {
+  isCancelled: boolean;
+  shipStatuses: string[];
+}): string {
+  const { isCancelled, shipStatuses } = opts;
+  if (isCancelled) return "Fecha de cancelación";
+  const statuses = shipStatuses.filter(Boolean);
+  if (statuses.length === 0) return "Fecha de actualización";
+  if (statuses.every((s) => s === "enviado")) return "Fecha de envío";
+  if (statuses.every((s) => s === "disponible")) return "Fecha de disponibilidad";
+  if (statuses.every((s) => s === "procesando")) return "Fecha de preparación";
+  if (statuses.every((s) => s === "cancelado")) return "Fecha de cancelación";
+  if (
+    statuses.every(
+      (s) => s === "entregado" || s === "completado" || s === "completada",
+    )
+  ) {
+    return "Fecha de entrega";
+  }
+  return "Fecha de actualización";
 }
 
 function normalizeShip(status?: string | null) {
@@ -175,6 +256,30 @@ function buildProgressSteps(opts: {
   ];
 }
 
+function productImageSrc(imageUrl?: string | null) {
+  return imageUrl && imageUrl.trim() ? imageUrl : "/imagen-no-encontrada.png";
+}
+
+/** Suaviza nombres que vienen en MAYÚSCULAS desde el catálogo. */
+function formatProductDisplayName(name?: string | null): string {
+  const trimmed = String(name ?? "").trim();
+  if (!trimmed) return "Producto";
+
+  const letters = trimmed.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
+  if (!letters) return trimmed;
+
+  const upperCount = [...letters].filter(
+    (ch) => ch === ch.toUpperCase() && ch !== ch.toLowerCase(),
+  ).length;
+  if (upperCount / letters.length < 0.72) return trimmed;
+
+  return trimmed
+    .toLowerCase()
+    .replace(/(^|[\s(/\-.,])([\p{L}])/gu, (_m, sep: string, ch: string) => {
+      return `${sep}${ch.toUpperCase()}`;
+    });
+}
+
 const DetallesPedido = () => {
   const { isAuthenticated } = useAuthGuard();
   const { formatCurrency, onRouterLink } = useService();
@@ -255,11 +360,8 @@ const DetallesPedido = () => {
 
   if (loading) {
     return (
-      <section className={styles.shell}>
-        <div className={styles.sidebarWrap}>
-          <SidebarMiCuenta />
-        </div>
-        <div className={styles.content}>
+      <section className={styles.page}>
+        <div className={styles.container}>
           <div className={styles.loadingState}>
             <MdAutorenew size={24} className="the-spinner" />
             Cargando detalles del pedido...
@@ -271,16 +373,23 @@ const DetallesPedido = () => {
 
   if (!dataSalesByUser || !detailMode || !heroContent) {
     return (
-      <section className={styles.shell}>
-        <div className={styles.sidebarWrap}>
-          <SidebarMiCuenta />
-        </div>
-        <div className={styles.content}>
-          <EmptyState
-            title="Detalles no disponibles"
-            description="No encontramos detalles para este pedido. Si acabas de pagar, espera un momento e inténtalo de nuevo."
-            icon="orders"
-          />
+      <section className={styles.page}>
+        <div className={styles.container}>
+          <div className={styles.emptyWrap}>
+            <button
+              type="button"
+              className={styles.backBtn}
+              onClick={() => onRouterLink("/historial-de-compras")}
+            >
+              <ArrowLeft size={16} />
+              Mis compras
+            </button>
+            <EmptyState
+              title="Detalles no disponibles"
+              description="No encontramos detalles para este pedido. Si acabas de pagar, espera un momento e inténtalo de nuevo."
+              icon="orders"
+            />
+          </div>
         </div>
       </section>
     );
@@ -298,35 +407,15 @@ const DetallesPedido = () => {
       })),
     );
 
-  const statusDateLabel = (() => {
-    if (isCancelled) return "cancelación";
-    const sales = dataSalesByUser.sales ?? [];
-    const withDate = sales.filter((sale) => sale.statusChangedAt);
-    const source = withDate.length > 0 ? withDate : sales;
-    const statuses = source
-      .map((sale) => normalizeShip(sale.shipStatus))
-      .filter(Boolean);
+  const shipStatuses = [
+    ...(dataSalesByUser.sales ?? []).map((s) => normalizeShip(s.shipStatus)),
+    ...(dataSalesByUser.shipments ?? []).map((s) => normalizeShip(s.status)),
+  ].filter(Boolean);
 
-    if (statuses.length === 0) {
-      const shipmentStatuses = (dataSalesByUser.shipments ?? [])
-        .map((item) => normalizeShip(item.status))
-        .filter(Boolean);
-      if (shipmentStatuses.every((status) => status === "enviado")) return "envío";
-      if (shipmentStatuses.every((status) => status === "cancelado")) {
-        return "cancelación";
-      }
-      return "entrega";
-    }
-
-    if (statuses.every((status) => status === "enviado")) return "envío";
-    if (statuses.every((status) => status === "disponible")) {
-      return "disponibilidad";
-    }
-    if (statuses.every((status) => status === "procesando")) return "proceso";
-    if (statuses.every((status) => status === "cancelado")) return "cancelación";
-    if (statuses.every((status) => status === "entregado")) return "entrega";
-    return "actualización";
-  })();
+  const orderWideStatusDateLabel = resolveOrderWideStatusDateLabel({
+    isCancelled,
+    shipStatuses,
+  });
 
   const formattedStatusChangedAt = formatShipStatusChangedAt(
     statusChangedTimestamp,
@@ -337,12 +426,10 @@ const DetallesPedido = () => {
   const salesTotalPages = salesPagination?.totalPages ?? 1;
   const currentSalesPage = salesPagination?.page ?? salesPage;
   const grandTotal = costBreakdown?.grandTotal ?? 0;
-  const payLabel = resolvePayLabel(dataSalesByUser.pay_method);
-
-  const shipStatuses = [
-    ...(dataSalesByUser.sales ?? []).map((s) => normalizeShip(s.shipStatus)),
-    ...(dataSalesByUser.shipments ?? []).map((s) => normalizeShip(s.status)),
-  ].filter(Boolean);
+  const payLabel = resolvePayLabel(
+    dataSalesByUser.pay_method,
+    dataSalesByUser.cardLast4,
+  );
 
   const progressSteps = buildProgressSteps({
     isCancelled,
@@ -369,29 +456,34 @@ const DetallesPedido = () => {
     });
   };
 
-  const renderDeliveryProducts = (
-    products: { idSale: number; name: string; quantity: number }[],
-  ) => {
+  const renderDeliveryProducts = (products: OrderDeliveryProduct[]) => {
     if (!products.length) return null;
     return (
       <div className={styles.deliveryProducts}>
         <p className={styles.deliveryProductsLabel}>
           {products.length === 1
-            ? "Producto"
-            : `Productos (${products.length})`}
+            ? "Producto incluido"
+            : `${products.length} productos incluidos`}
         </p>
         <ul className={styles.deliveryProductsList}>
           {products.map((product) => (
-            <li
-              key={product.idSale}
-              title={
-                product.quantity > 1
-                  ? `${product.name} · x${product.quantity}`
-                  : product.name
-              }
-            >
-              {product.name}
-              {product.quantity > 1 ? ` · x${product.quantity}` : ""}
+            <li key={product.idSale} className={styles.deliveryProductRow}>
+              <div className={styles.deliveryProductThumb}>
+                <ImgWithFallback
+                  src={productImageSrc(product.imageUrl)}
+                  alt={product.name}
+                  className={styles.deliveryProductImage}
+                  loading="lazy"
+                />
+              </div>
+                  <div className={styles.deliveryProductMeta}>
+                <span className={styles.deliveryProductName} title={product.name}>
+                  {formatProductDisplayName(product.name)}
+                </span>
+                <span className={styles.deliveryProductQty}>
+                  Cantidad {product.quantity}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
@@ -400,13 +492,10 @@ const DetallesPedido = () => {
   };
 
   return (
-    <section className={styles.shell}>
-      <div className={styles.sidebarWrap}>
-        <SidebarMiCuenta />
-      </div>
-
-      <div className={styles.content}>
-        <div className={styles.topNav}>
+    <section className={styles.page}>
+      <div className={styles.bgGlow} aria-hidden />
+      <div className={styles.container}>
+        <div className={styles.topBar}>
           <button
             type="button"
             className={styles.backBtn}
@@ -415,22 +504,21 @@ const DetallesPedido = () => {
             <ArrowLeft size={16} />
             Mis compras
           </button>
-          <div className={styles.topNavMeta}>
-            <span className={styles.topNavOrder}>#{idDetallePedido}</span>
-            <span className={styles.topNavTotal}>
+          <div className={styles.topBarMeta}>
+            <span className={styles.topBarOrder}>Orden #{idDetallePedido}</span>
+            <span className={styles.topBarTotal}>
               {formatCurrency(grandTotal)}
             </span>
           </div>
         </div>
 
-        <header className={styles.identity}>
-          <div className={styles.identityTop}>
-            <div>
-              <p className={styles.identityEyebrow}>{heroContent.label}</p>
-              <h1 className={styles.identityTitle}>
-                Orden #{idDetallePedido}
-              </h1>
-              <p className={styles.identitySubtitle}>{heroContent.subtitle}</p>
+        <header className={styles.hero}>
+          <div className={styles.heroAccent} aria-hidden />
+          <div className={styles.heroTop}>
+            <div className={styles.heroCopy}>
+              <p className={styles.heroEyebrow}>{heroContent.label}</p>
+              <h1 className={styles.heroTitle}>Orden #{idDetallePedido}</h1>
+              <p className={styles.heroSubtitle}>{heroContent.subtitle}</p>
             </div>
             <span
               className={`${styles.statusBadge} ${
@@ -459,22 +547,28 @@ const DetallesPedido = () => {
           <div className={styles.metaRow}>
             <span className={styles.metaPill}>
               <Calendar size={15} aria-hidden />
-              Compra:{" "}
-              {new Date(dataSalesByUser.createdAt).toLocaleString("es-MX", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
+              <span>
+                <strong>Compra</strong>
+                {new Date(dataSalesByUser.createdAt).toLocaleString("es-MX", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </span>
             </span>
             <span className={styles.metaPill}>
               <Clock3 size={15} aria-hidden />
-              {statusDateLabel.charAt(0).toUpperCase() +
-                statusDateLabel.slice(1)}
-              : {formattedStatusChangedAt || "Pendiente"}
+              <span>
+                <strong>{orderWideStatusDateLabel}</strong>
+                {formattedStatusChangedAt || "Pendiente"}
+              </span>
             </span>
             {productsCount > 0 ? (
               <span className={styles.metaPill}>
                 <Package size={15} aria-hidden />
-                {productsCount} producto{productsCount !== 1 ? "s" : ""}
+                <span>
+                  <strong>Artículos</strong>
+                  {productsCount} producto{productsCount !== 1 ? "s" : ""}
+                </span>
               </span>
             ) : null}
           </div>
@@ -500,52 +594,47 @@ const DetallesPedido = () => {
               ))}
             </div>
           ) : null}
+
+          <div className={styles.progressBlock} aria-label="Progreso del pedido">
+            <p className={styles.progressTitle}>Seguimiento</p>
+            <div className={styles.progressTrack}>
+              {progressSteps.map((step) => (
+                <div
+                  key={step.key}
+                  className={`${styles.progressStep} ${
+                    step.state === "done"
+                      ? styles.progressStepDone
+                      : step.state === "active"
+                        ? styles.progressStepActive
+                        : ""
+                  }`}
+                >
+                  <span className={styles.progressDot}>
+                    {step.state === "done" ? (
+                      <CheckCircle2 size={14} aria-hidden />
+                    ) : (
+                      <span className={styles.progressDotInner} />
+                    )}
+                  </span>
+                  <span className={styles.progressLabel}>{step.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </header>
 
-        <div className={styles.progressCard} aria-label="Progreso del pedido">
-          <p className={styles.progressTitle}>Seguimiento</p>
-          <div className={styles.progressTrack}>
-            {progressSteps.map((step) => (
-              <div
-                key={step.key}
-                className={`${styles.progressStep} ${
-                  step.state === "done"
-                    ? styles.progressStepDone
-                    : step.state === "active"
-                      ? styles.progressStepActive
-                      : ""
-                }`}
-              >
-                <span className={styles.progressDot}>
-                  {step.state === "done" ? (
-                    <CheckCircle2 size={14} aria-hidden />
-                  ) : (
-                    <span
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: 99,
-                        background: "currentColor",
-                      }}
-                    />
-                  )}
-                </span>
-                <span className={styles.progressLabel}>{step.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.grid}>
+        <div className={styles.layout}>
           <div className={styles.mainCol}>
-            <section className={styles.card}>
-              <div className={styles.cardHeader}>
-                <h2 className={styles.cardTitle}>
-                  <MapPin size={18} aria-hidden />
+            <section className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelTitle}>
+                  <span className={styles.panelIcon}>
+                    <MapPin size={18} aria-hidden />
+                  </span>
                   Entrega
                 </h2>
               </div>
-              <div className={styles.cardBody}>
+              <div className={styles.panelBody}>
                 {heroContent.isMixed ? (
                   <div className={styles.mixedNote}>
                     <p className={styles.mixedNoteTitle}>
@@ -553,7 +642,7 @@ const DetallesPedido = () => {
                     </p>
                     <p className={styles.mixedNoteText}>
                       Cada producto puede tener un método distinto. Toca el
-                      badge en un producto para ir a su detalle de entrega.
+                      detalle en un producto para ir a su entrega.
                     </p>
                   </div>
                 ) : null}
@@ -567,59 +656,62 @@ const DetallesPedido = () => {
                         {deliveryAddresses.length}
                       </span>
                     </p>
-                    <div className={styles.deliveryScroller}>
-                      <div className={styles.deliveryFadeL} aria-hidden />
-                      <div className={styles.deliveryFadeR} aria-hidden />
-                      <div className={styles.deliveryGrid}>
-                        {deliveryAddresses.map((item, index) => {
-                          const { primary, secondary } =
-                            formatDeliveryAddressLines(item.address);
-                          const methodLabel = formatShipmentMethodLabel(
-                            item.shippingMethod,
-                          );
-                          return (
-                            <article
-                              key={item.idShipment}
-                              id={`delivery-shipment-${item.idShipment}`}
-                              className={styles.deliveryCard}
-                            >
-                              <div className={styles.deliveryCardHead}>
-                                <span
-                                  className={`${styles.badge} ${styles.badgeHome}`}
-                                >
-                                  A domicilio
-                                  {deliveryAddresses.length > 1
-                                    ? ` ${index + 1}`
-                                    : ""}
+                    <div className={styles.deliveryGrid}>
+                      {deliveryAddresses.map((item, index) => {
+                        const { primary, secondary } =
+                          formatDeliveryAddressLines(item.address);
+                        const methodLabel = formatShipmentMethodLabel(
+                          item.shippingMethod,
+                        );
+                        return (
+                          <article
+                            key={item.idShipment}
+                            id={`delivery-shipment-${item.idShipment}`}
+                            className={styles.deliveryCard}
+                          >
+                            <div className={styles.deliveryCardHead}>
+                              <span
+                                className={`${styles.badge} ${styles.badgeHome}`}
+                              >
+                                <Truck size={13} aria-hidden />
+                                A domicilio
+                                {deliveryAddresses.length > 1
+                                  ? ` ${index + 1}`
+                                  : ""}
+                              </span>
+                              {item.shippingMethod ? (
+                                <span className={styles.carrierPill}>
+                                  <ShippingMethodVisual
+                                    method={item.shippingMethod}
+                                    kind="home"
+                                    size={18}
+                                  />
+                                  {normalizeShippingMethod(
+                                    item.shippingMethod,
+                                  ) === "envioleon" ? (
+                                    <span>{methodLabel || "Envío León"}</span>
+                                  ) : null}
                                 </span>
-                                {methodLabel ? (
-                                  <div className={styles.pills}>
-                                    <span className={styles.methodPill}>
-                                      {methodLabel}
-                                    </span>
-                                  </div>
-                                ) : null}
-                              </div>
-                              <p className={styles.deliveryLine}>{primary}</p>
-                              <p className={styles.deliveryLineMuted}>
-                                {secondary}
-                              </p>
-                              {item.trackingNumber &&
-                              shouldShowShipmentTracking(item.status) ? (
-                                <p className={styles.trackingBox}>
-                                  Guía {item.trackingNumber}
-                                </p>
+                              ) : methodLabel ? (
+                                <span className={styles.methodPill}>
+                                  {methodLabel}
+                                </span>
                               ) : null}
-                              {renderDeliveryProducts(item.products)}
-                            </article>
-                          );
-                        })}
-                      </div>
-                      {deliveryAddresses.length > 1 ? (
-                        <p className={styles.scrollHint}>
-                          Desliza para ver más entregas
-                        </p>
-                      ) : null}
+                            </div>
+                            <p className={styles.deliveryLine}>{primary}</p>
+                            <p className={styles.deliveryLineMuted}>
+                              {secondary}
+                            </p>
+                            {item.trackingNumber &&
+                            shouldShowShipmentTracking(item.status) ? (
+                              <p className={styles.trackingBox}>
+                                Guía {item.trackingNumber}
+                              </p>
+                            ) : null}
+                            {renderDeliveryProducts(item.products)}
+                          </article>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : null}
@@ -632,38 +724,30 @@ const DetallesPedido = () => {
                         {pickupLocations.length}
                       </span>
                     </p>
-                    <div className={styles.deliveryScroller}>
-                      <div className={styles.deliveryFadeL} aria-hidden />
-                      <div className={styles.deliveryFadeR} aria-hidden />
-                      <div className={styles.deliveryGrid}>
-                        {pickupLocations.map((location, index) => (
-                          <article
-                            key={location.idShipment}
-                            id={`delivery-shipment-${location.idShipment}`}
-                            className={styles.deliveryCard}
-                          >
-                            <div className={styles.deliveryCardHead}>
-                              <span
-                                className={`${styles.badge} ${styles.badgePickup}`}
-                              >
-                                Sucursal
-                                {pickupLocations.length > 1
-                                  ? ` ${index + 1}`
-                                  : ""}
-                              </span>
-                            </div>
-                            <p className={styles.deliveryLine}>
-                              {location.branchName}
-                            </p>
-                            {renderDeliveryProducts(location.products)}
-                          </article>
-                        ))}
-                      </div>
-                      {pickupLocations.length > 1 ? (
-                        <p className={styles.scrollHint}>
-                          Desliza para ver más entregas
-                        </p>
-                      ) : null}
+                    <div className={styles.deliveryGrid}>
+                      {pickupLocations.map((location, index) => (
+                        <article
+                          key={location.idShipment}
+                          id={`delivery-shipment-${location.idShipment}`}
+                          className={styles.deliveryCard}
+                        >
+                          <div className={styles.deliveryCardHead}>
+                            <span
+                              className={`${styles.badge} ${styles.badgePickup}`}
+                            >
+                              <Store size={13} aria-hidden />
+                              Sucursal
+                              {pickupLocations.length > 1
+                                ? ` ${index + 1}`
+                                : ""}
+                            </span>
+                          </div>
+                          <p className={styles.deliveryLine}>
+                            {location.branchName}
+                          </p>
+                          {renderDeliveryProducts(location.products)}
+                        </article>
+                      ))}
                     </div>
                   </div>
                 ) : null}
@@ -676,69 +760,52 @@ const DetallesPedido = () => {
                         {digitalDeliveries.length}
                       </span>
                     </p>
-                    <div className={styles.deliveryScroller}>
-                      <div className={styles.deliveryFadeL} aria-hidden />
-                      <div className={styles.deliveryFadeR} aria-hidden />
-                      <div className={styles.deliveryGrid}>
-                        {digitalDeliveries.map((delivery, index) => (
-                          <article
-                            key={delivery.idShipment}
-                            id={`delivery-shipment-${delivery.idShipment}`}
-                            className={styles.deliveryCard}
-                          >
-                            <div className={styles.deliveryCardHead}>
-                              <span
-                                className={`${styles.badge} ${styles.badgePickup}`}
-                              >
-                                Licencia
-                                {digitalDeliveries.length > 1
-                                  ? ` ${index + 1}`
-                                  : ""}
-                              </span>
-                              <div className={styles.pills}>
-                                <span className={styles.methodPill}>
-                                  Entrega digital
-                                </span>
-                              </div>
-                            </div>
-                            <p className={styles.deliveryLine}>
-                              <MdEmail
-                                size={18}
-                                style={{
-                                  display: "inline",
-                                  verticalAlign: "middle",
-                                  marginRight: 6,
-                                }}
-                              />
-                              {customerEmail || "Correo de tu cuenta"}
-                            </p>
-                            <Alert
-                              severity={
-                                dataSalesByUser.status === "paid"
-                                  ? delivery.status === "enviado" ||
-                                    delivery.status === "entregado"
-                                    ? "success"
-                                    : "info"
-                                  : "warning"
-                              }
-                              sx={{ borderRadius: "10px" }}
+                    <div className={styles.deliveryGrid}>
+                      {digitalDeliveries.map((delivery, index) => (
+                        <article
+                          key={delivery.idShipment}
+                          id={`delivery-shipment-${delivery.idShipment}`}
+                          className={styles.deliveryCard}
+                        >
+                          <div className={styles.deliveryCardHead}>
+                            <span
+                              className={`${styles.badge} ${styles.badgeDigital}`}
                             >
-                              {delivery.status === "enviado" ||
-                              delivery.status === "entregado"
-                                ? "Ya enviamos la información de tu licencia. Revisa también spam."
-                                : dataSalesByUser.status === "paid"
-                                  ? "Pago confirmado. Te enviaremos la licencia a ese correo."
-                                  : "Al confirmar el pago, enviaremos la licencia a ese correo."}
-                            </Alert>
-                            {renderDeliveryProducts(delivery.products)}
-                          </article>
-                        ))}
-                      </div>
-                      {digitalDeliveries.length > 1 ? (
-                        <p className={styles.scrollHint}>
-                          Desliza para ver más entregas
-                        </p>
-                      ) : null}
+                              <Mail size={13} aria-hidden />
+                              Licencia
+                              {digitalDeliveries.length > 1
+                                ? ` ${index + 1}`
+                                : ""}
+                            </span>
+                            <span className={styles.methodPill}>
+                              Entrega digital
+                            </span>
+                          </div>
+                          <p className={styles.deliveryLine}>
+                            <MdEmail size={18} className={styles.inlineIcon} />
+                            {customerEmail || "Correo de tu cuenta"}
+                          </p>
+                          <Alert
+                            severity={
+                              dataSalesByUser.status === "paid"
+                                ? delivery.status === "enviado" ||
+                                  delivery.status === "entregado"
+                                  ? "success"
+                                  : "info"
+                                : "warning"
+                            }
+                            sx={{ borderRadius: "12px" }}
+                          >
+                            {delivery.status === "enviado" ||
+                            delivery.status === "entregado"
+                              ? "Ya enviamos la información de tu licencia. Revisa también spam."
+                              : dataSalesByUser.status === "paid"
+                                ? "Pago confirmado. Te enviaremos la licencia a ese correo."
+                                : "Al confirmar el pago, enviaremos la licencia a ese correo."}
+                          </Alert>
+                          {renderDeliveryProducts(delivery.products)}
+                        </article>
+                      ))}
                     </div>
                   </div>
                 ) : null}
@@ -747,15 +814,17 @@ const DetallesPedido = () => {
 
             <section
               id={LIST_RESULTS_HEADER_ID}
-              className={`${styles.card} ${styles.productsCard}`}
+              className={`${styles.panel} ${styles.productsPanel}`}
             >
-              <div className={`${styles.cardHeader} ${styles.stickyHeader}`}>
-                <h2 className={styles.cardTitle}>
-                  <Package size={18} aria-hidden />
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelTitle}>
+                  <span className={styles.panelIcon}>
+                    <Package size={18} aria-hidden />
+                  </span>
                   Productos
                 </h2>
                 {productsCount > 0 ? (
-                  <span className={styles.cardCount}>{productsCount}</span>
+                  <span className={styles.panelCount}>{productsCount}</span>
                 ) : null}
               </div>
 
@@ -782,62 +851,64 @@ const DetallesPedido = () => {
                   );
                   const ship = getShipBadge(product.shipStatus);
                   const ShipIcon = ship.Icon;
-                  const lineTotal =
-                    Number(product.quantity) * Number(product.total);
+                  const lineTotal = getSaleLineTotal(product);
+                  const unitPrice = getSaleUnitPrice(product);
+                  const productName = formatProductDisplayName(
+                    product.products?.name,
+                  );
+                  const imageSrc = productImageSrc(
+                    product.products?.image_url?.[0],
+                  );
+                  const statusDate = formatShipStatusChangedAt(
+                    product.statusChangedAt,
+                  );
 
                   return (
                     <article
                       key={product.idSale ?? indexProduct}
-                      className={styles.productItem}
+                      className={styles.productCard}
                     >
-                      <div className={styles.productThumb}>
+                      <div className={styles.productMedia}>
                         <ImgWithFallback
-                          src={
-                            product.products?.image_url?.length > 0
-                              ? product.products.image_url[0]
-                              : "/imagen-no-encontrada.png"
-                          }
-                          alt={product.products?.name || "Producto"}
+                          src={imageSrc}
+                          alt={productName}
                           className={styles.productImage}
                           loading="lazy"
                         />
                       </div>
 
                       <div className={styles.productBody}>
-                        <div className={styles.productHead}>
-                          <h3
-                            className={styles.productName}
-                            title={product.products?.name || undefined}
-                            onClick={() =>
-                              onRouterLink(
-                                `/detailsProduct/${product.products?.idProduct}`,
-                              )
-                            }
-                          >
-                            {product.products?.name}
-                          </h3>
-                          {product.shipStatus ? (
-                            <div className={styles.shipWrap}>
-                              <span
-                                className={`${styles.shipBadge} ${ship.className}`}
-                              >
-                                <ShipIcon size={13} strokeWidth={2.4} />
-                                {ship.label}
-                              </span>
-                              {formatShipStatusChangedAt(
-                                product.statusChangedAt,
-                              ) ? (
-                                <span className={styles.shipDate}>
+                        <h3
+                          className={styles.productName}
+                          title={productName}
+                          onClick={() =>
+                            onRouterLink(
+                              `/detailsProduct/${product.products?.idProduct}`,
+                            )
+                          }
+                        >
+                          {productName}
+                        </h3>
+
+                        {product.shipStatus ? (
+                          <div className={styles.shipBlock}>
+                            <span
+                              className={`${styles.shipBadge} ${ship.className}`}
+                            >
+                              <ShipIcon size={13} strokeWidth={2.4} />
+                              {ship.label}
+                            </span>
+                            {statusDate ? (
+                              <p className={styles.shipDate}>
+                                <span className={styles.shipDateLabel}>
                                   {shipStatusChangedAtLabel(product.shipStatus)}
-                                  :{" "}
-                                  {formatShipStatusChangedAt(
-                                    product.statusChangedAt,
-                                  )}
-                                </span>
-                              ) : null}
-                            </div>
-                          ) : null}
-                        </div>
+                                  :
+                                </span>{" "}
+                                {statusDate}
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
 
                         <button
                           type="button"
@@ -863,7 +934,13 @@ const DetallesPedido = () => {
                               : undefined
                           }
                         >
-                          <DeliveryKindIcon kind={deliveryInfo.kind} />
+                          <span className={styles.deliveryJumpIcon}>
+                            <ShippingMethodVisual
+                              method={deliveryInfo.shippingMethod}
+                              kind={deliveryInfo.kind}
+                              size={18}
+                            />
+                          </span>
                           <span className={styles.deliveryJumpText}>
                             <span className={styles.deliveryJumpType}>
                               {deliveryInfo.typeLabel}
@@ -872,16 +949,21 @@ const DetallesPedido = () => {
                               {deliveryInfo.detailLabel}
                             </span>
                           </span>
+                          {deliveryInfo.anchorId ? (
+                            <span className={styles.deliveryJumpChevron} aria-hidden>
+                              <ChevronRight size={18} />
+                            </span>
+                          ) : null}
                         </button>
 
                         <div className={styles.productFooter}>
                           <span className={styles.qtyChip}>
-                            Cantidad: {product.quantity}
+                            Cantidad {product.quantity}
                           </span>
                           <div className={styles.priceBlock}>
                             {Number(product.quantity) > 1 ? (
                               <span className={styles.unitPrice}>
-                                {formatCurrency(Number(product.total))} c/u
+                                {formatCurrency(unitPrice)} c/u
                               </span>
                             ) : null}
                             <span className={styles.linePrice}>
@@ -917,10 +999,12 @@ const DetallesPedido = () => {
           </div>
 
           <aside className={styles.sideCol}>
-            <section className={`${styles.card} ${styles.summary}`}>
-              <div className={styles.cardHeader}>
-                <h2 className={styles.cardTitle}>
-                  <CreditCard size={18} aria-hidden />
+            <section className={`${styles.panel} ${styles.summary}`}>
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelTitle}>
+                  <span className={styles.panelIcon}>
+                    <CreditCard size={18} aria-hidden />
+                  </span>
                   Resumen
                 </h2>
               </div>
@@ -931,16 +1015,28 @@ const DetallesPedido = () => {
                     isCancelled ? styles.payStatusCancelled : styles.payStatus
                   }
                 >
-                  <div className={styles.payStatusHead}>
-                    <CheckCircle2
-                      size={18}
-                      color={isCancelled ? "#bb3d4b" : "#047857"}
-                    />
-                    <p className={styles.payStatusLabel}>Estado del pago</p>
+                  <div className={styles.payStatusMain}>
+                    <span
+                      className={
+                        isCancelled
+                          ? styles.payStatusMarkCancelled
+                          : styles.payStatusMark
+                      }
+                      aria-hidden
+                    >
+                      {isCancelled ? (
+                        <XCircle size={22} strokeWidth={2.2} />
+                      ) : (
+                        <CheckCircle2 size={22} strokeWidth={2.2} />
+                      )}
+                    </span>
+                    <div className={styles.payStatusCopy}>
+                      <p className={styles.payStatusLabel}>Estado del pago</p>
+                      <p className={styles.payStatusValue}>
+                        {isCancelled ? "Cancelado" : "Pagado"}
+                      </p>
+                    </div>
                   </div>
-                  <p className={styles.payStatusValue}>
-                    {isCancelled ? "Cancelado" : "Pagado"}
-                  </p>
 
                   {refundNotice ? (
                     <aside
@@ -999,9 +1095,7 @@ const DetallesPedido = () => {
                   </div>
                 </div>
 
-                {costBreakdown &&
-                (costBreakdown.shippingTotal > 0 ||
-                  costBreakdown.insuranceTotal > 0) ? (
+                {costBreakdown ? (
                   <div className={styles.costList}>
                     <div className={styles.costRow}>
                       <span>Subtotal productos</span>
@@ -1025,6 +1119,10 @@ const DetallesPedido = () => {
                         </span>
                       </div>
                     ) : null}
+                    <div className={`${styles.costRow} ${styles.costRowTotal}`}>
+                      <span>Total</span>
+                      <span>{formatCurrency(costBreakdown.grandTotal)}</span>
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -1044,20 +1142,6 @@ const DetallesPedido = () => {
               </div>
             </section>
           </aside>
-        </div>
-      </div>
-
-      <div className={styles.mobileDock} aria-label="Total del pedido">
-        <div className={styles.mobileDockInner}>
-          <div>
-            <p className={styles.mobileDockLabel}>Total pagado</p>
-            <p className={styles.mobileDockValue}>
-              {formatCurrency(grandTotal)}
-            </p>
-          </div>
-          <span className={styles.mobileDockStatus}>
-            {isCancelled ? "Cancelado" : "Pagado"}
-          </span>
         </div>
       </div>
     </section>

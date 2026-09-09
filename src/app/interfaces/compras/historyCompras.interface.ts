@@ -4,6 +4,7 @@ export interface HistoryComprasI {
   createdAt: string;
   updatedAt: string;
   payment_method: string;
+  cardLast4?: string | null;
   orderStatus?: string;
   canCancel?: boolean;
   cancelReason?: string | null;
@@ -24,6 +25,8 @@ export interface HistoryComprasI {
     idShipment: number;
     description: string;
     price: string;
+    /** Importe de línea al momento de la compra (`sales.total`). */
+    lineTotal?: number;
     idProduct: number;
     name: string;
     quantity: number;

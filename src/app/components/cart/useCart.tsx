@@ -126,7 +126,10 @@ const useCart = () => {
             isOpen: true,
             title: "Error",
             type: "error",
-            message: error.response?.message || error.message,
+            message:
+              error?.message ||
+              error?.response?.message ||
+              "No se pudo eliminar el producto",
             onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
             onConfirm: () =>
               setDataModal((prev) => ({ ...prev, isOpen: false })),

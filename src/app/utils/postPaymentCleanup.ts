@@ -1,6 +1,7 @@
 "use client";
 
 import ProductI from "../interfaces/products/product.interface";
+import { withCartMutationTimeout } from "./cartMutationGuard";
 
 type CleanupDeps = {
   dataCart: ProductI[];
@@ -21,7 +22,9 @@ export async function runPostPaymentCleanup({
 }: CleanupDeps): Promise<void> {
   if (dataCart?.length > 0) {
     try {
-      await requestPost({ dataCart }, "/cart/removeAllCart");
+      await withCartMutationTimeout(
+        requestPost({ dataCart }, "/cart/removeAllCart"),
+      );
     } catch {
       // El webhook puede haber vaciado el carrito; no bloquear la UI.
     }

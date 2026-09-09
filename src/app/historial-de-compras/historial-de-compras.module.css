@@ -41,7 +41,7 @@
   border-radius: 16px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
   border: 1px solid rgba(187, 61, 75, 0.08);
-  padding: 20px 24px;
+  padding: 22px 24px 24px;
   margin-bottom: 24px;
 }
 
@@ -53,6 +53,7 @@
 }
 
 .filterGroupStatus,
+.filterGroupPayment,
 .filterGroupPeriod,
 .filterGroupSearch {
   min-width: 0;
@@ -139,46 +140,60 @@
   letter-spacing: 0.04em;
 }
 
-/* Tablet: estado y búsqueda en fila, período abajo */
-@media (min-width: 640px) and (max-width: 1099px) {
+/*
+  Layout filtros (pago + envío + período + buscar):
+  - Nunca 4 columnas apretadas junto al sidebar.
+  - Desktop/tablet: 2×2 con buen aire.
+*/
+@media (min-width: 640px) {
   .filtersGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "status search"
-      "period period";
-    gap: 16px 20px;
+      "payment status"
+      "period search";
+    gap: 18px 24px;
+  }
+
+  .filterGroupPayment {
+    grid-area: payment;
   }
 
   .filterGroupStatus {
     grid-area: status;
   }
 
-  .filterGroupSearch {
-    grid-area: search;
-  }
-
   .filterGroupPeriod {
     grid-area: period;
   }
-}
 
-/* Escritorio con sidebar: tres columnas solo si hay espacio */
-@media (min-width: 1100px) {
-  .filtersGrid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 18px 20px;
-  }
-
-  .filterGroupPeriod,
   .filterGroupSearch {
-    grid-column: auto;
+    grid-area: search;
   }
 }
 
-/* Pantalla ancha sin sidebar apretado */
+/* Escritorio amplio: período y buscar un poco más anchos abajo */
 @media (min-width: 1280px) {
   .filtersGrid {
-    grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.35fr) minmax(220px, 1fr);
+    grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
+    gap: 20px 28px;
+  }
+
+  .dateRange {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Pantalla muy ancha: una fila cómoda solo si cabe de verdad */
+@media (min-width: 1600px) {
+  .filtersGrid {
+    grid-template-columns:
+      minmax(180px, 0.85fr)
+      minmax(180px, 0.85fr)
+      minmax(280px, 1.2fr)
+      minmax(260px, 1.15fr);
+    grid-template-areas: "payment status period search";
+    gap: 20px 24px;
   }
 }
 
@@ -197,6 +212,34 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.filtersGridMobile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dateRangeMobile {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.applyFiltersBtn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #bb3d4b;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.applyFiltersBtn:hover {
+  background: #a33441;
 }
 
 .resultsMeta {
@@ -265,20 +308,25 @@
 }
 
 .orderCard {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  --brand: #bb3d4b;
+  --brand-dark: #8f2a36;
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 8px 28px rgba(24, 24, 27, 0.05);
   overflow: hidden;
   min-width: 0;
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 @media (hover: hover) {
   .orderCard:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-color: rgba(187, 61, 75, 0.18);
+    box-shadow: 0 14px 32px rgba(24, 24, 27, 0.08);
   }
 
   .trackingBtn:hover {
@@ -290,7 +338,7 @@
 @media (hover: none) {
   .orderCard:hover {
     transform: none;
-    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 28px rgba(24, 24, 27, 0.05);
   }
 
   .trackingBtn:hover {
@@ -299,9 +347,9 @@
 }
 
 .orderHeader {
-  background: #f8f9fa;
-  padding: 20px;
-  border-bottom: 1px solid #e9ecef;
+  background: linear-gradient(180deg, #fcfcfd 0%, #f7f8fa 100%);
+  padding: 22px 22px 18px;
+  border-bottom: 1px solid #eceef2;
 }
 
 .orderHeaderTop {
@@ -315,45 +363,77 @@
 .orderInfo {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.orderNumber {
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: #333;
+.orderNumberRow {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
+.orderNumber {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: #18181b;
+}
+
 .orderBadge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: #fce8ea;
-  color: #bb3d4b;
-  font-size: 0.75rem;
+  color: var(--brand);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.paymentMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+}
+
+.paymentIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fce8ea;
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.paymentLabel {
+  font-size: 0.82rem;
   font-weight: 600;
+  color: #3f3f46;
+  line-height: 1.35;
+  word-break: break-word;
 }
 
 .paymentBadge {
-  display: inline-flex;
-  margin-top: 8px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #eef2ff;
-  color: #4338ca;
-  font-size: 0.75rem;
-  font-weight: 600;
+  display: none;
 }
 
 .orderDate {
-  color: #666;
-  font-size: 0.9rem;
-  margin-top: 6px;
+  margin: 0;
+  color: #71717a;
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .refundNote {
@@ -981,6 +1061,7 @@
   }
 
   .filterGroupStatus,
+  .filterGroupPayment,
   .filterGroupPeriod,
   .filterGroupSearch {
     grid-area: auto;
@@ -1226,4 +1307,423 @@
   .hideOnDesktop {
     display: none !important;
   }
+}
+
+/* -- Modern order item overrides ----------------------------- */
+.orderTotalBlock { text-align: right; }
+.orderTotalLabel {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+.orderTotal {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--brand, #bb3d4b);
+  font-variant-numeric: tabular-nums;
+}
+.orderItems { padding: 8px; }
+.item {
+  margin: 8px;
+  padding: 18px;
+  border: 1px solid #eceef2;
+  border-radius: 16px;
+  border-bottom: 1px solid #eceef2;
+  background: #fff;
+  gap: 18px;
+}
+.itemImageWrap {
+  flex-basis: 104px;
+  width: 104px;
+  height: 104px;
+  padding: 10px;
+  border: 1px solid #eceef2;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fafbfc 0%, #f3f4f6 100%);
+  box-sizing: border-box;
+}
+.itemName {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brand, #bb3d4b);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.itemNameBtn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+.itemNameBtn:hover .itemName {
+  color: #8f2a36;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.itemStatusDate {
+  max-width: 100%;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #71717a;
+  line-height: 1.4;
+}
+.itemStatusDateLabel {
+  color: #a1a1aa;
+  font-weight: 600;
+}
+.itemMetaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.itemQuantityChip {
+  padding: 6px 12px;
+  background: #fafafa;
+  border-color: #e4e4e7;
+  color: #71717a;
+  font-weight: 500;
+}
+.costMeta {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #a1a1aa;
+}
+.itemPrice {
+  color: var(--brand, #bb3d4b);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.carrierLogo {
+  display: block;
+  width: auto;
+  height: 22px;
+  max-width: 88px;
+  object-fit: contain;
+}
+.deliveryTile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+  color: #3f3f46;
+}
+.deliveryTileIcon {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 44px;
+  padding: 6px 8px;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--brand, #bb3d4b);
+  box-sizing: border-box;
+}
+.deliveryTileBody { min-width: 0; }
+.deliveryTileBody strong {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #18181b;
+}
+.deliveryTileBody p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: #71717a;
+}
+.deliveryAddress {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: #52525b;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.deliveryTileReady {
+  border-color: rgba(22, 163, 74, 0.18);
+  background: linear-gradient(180deg, #f7fdf9 0%, #fff 100%);
+}
+.deliveryTileDigital {
+  border-color: rgba(37, 99, 235, 0.16);
+  background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+}
+.trackingCardIcon {
+  min-width: 56px;
+  width: auto;
+  height: 44px;
+  padding: 6px 8px;
+  background: #fff;
+  border: 1px solid #ececec;
+  color: var(--brand, #bb3d4b);
+  box-sizing: border-box;
+}
+.trackingCarrier {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #18181b;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.trackingHint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+.orderActions {
+  background: linear-gradient(180deg, #fcfcfd 0%, #f7f8fa 100%);
+  border-top: 1px solid #eceef2;
+}
+.detailBtn {
+  border-radius: 12px;
+  border-color: rgba(187, 61, 75, 0.2);
+  color: var(--brand, #bb3d4b);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+}
+@media (max-width: 639px) {
+  .item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .itemImageWrap {
+    width: min(100%, 160px);
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    flex-basis: auto;
+  }
+  .itemStatusWrap {
+    align-items: flex-start;
+    max-width: 100%;
+  }
+  .itemStatusDate { text-align: left; }
+  .orderTotalBlock { text-align: left; width: 100%; }
+  .contentHeaderCard { align-items: flex-start; min-width: 0; width: 100%; }
+  .orderCostBreakdown { justify-content: flex-start; }
+  .carrierLogo {
+    height: 20px;
+    max-width: 96px;
+  }
+}
+
+@media (max-width: 900px) {
+  .deliveryTileHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .deliveryTileHeader .deliveryTileIcon {
+    min-width: 88px;
+    width: auto;
+    height: 40px;
+  }
+  .deliveryTileHeader strong {
+    width: 100%;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+}
+
+/* -- Contraste / anti ?texto plano? -------------------------- */
+.orderDate {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: #3f3f46;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.orderDateLabel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #bb3d4b;
+}
+.paymentMeta {
+  border-color: rgba(187, 61, 75, 0.2);
+  background: linear-gradient(180deg, #fff 0%, #fff7f8 100%);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paymentLabel {
+  color: #18181b;
+  font-weight: 700;
+}
+.paymentStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.paymentStatusPaid {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.paymentStatusPending {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fcd34d;
+}
+.paymentStatusCancelled {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.itemStatusDate {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff7f8;
+  border: 1px solid #f0d4d8;
+  color: #3f3f46;
+  font-weight: 600;
+  text-align: left;
+}
+.itemStatusDateLabel {
+  color: #bb3d4b;
+  font-weight: 700;
+}
+.deliveryTile {
+  border-color: rgba(187, 61, 75, 0.16);
+  background: linear-gradient(165deg, #fffafb 0%, #ffffff 55%, #fafafa 100%);
+  box-shadow: 0 4px 14px rgba(187, 61, 75, 0.06);
+}
+.deliveryTileBody strong {
+  color: #18181b;
+  font-weight: 700;
+}
+.deliveryTileAddress {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  grid-template-columns: none;
+}
+.deliveryTileHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.deliveryTileHeader .deliveryTileIcon {
+  flex: 0 0 auto;
+  min-width: 76px;
+  height: 40px;
+  padding: 6px 10px;
+}
+.deliveryTileHeader strong {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: #18181b;
+}
+.deliveryAddressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(187, 61, 75, 0.14);
+  box-sizing: border-box;
+}
+.deliveryAddressEyebrow {
+  margin-bottom: 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #bb3d4b;
+}
+.deliveryAddressPrimary,
+.deliveryAddressLine,
+.deliveryAddressCountry {
+  margin: 0;
+  color: #18181b;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: pretty;
+}
+.deliveryAddressPrimary {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.deliveryAddressLine {
+  font-size: 0.88rem;
+  color: #3f3f46;
+}
+.deliveryAddressCountry {
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #52525b;
+}
+.costChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff7f8;
+  border: 1px solid #f0c9ce;
+  color: #992230;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.orderCostBreakdown {
+  color: #52525b;
+  font-weight: 600;
+}
+.orderCostBreakdown span {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #3f3f46;
 }

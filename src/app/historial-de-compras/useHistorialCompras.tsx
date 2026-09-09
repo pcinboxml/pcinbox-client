@@ -23,18 +23,21 @@ import {
   isOrderWithinCancellationWindow,
   ORDER_CANCELLATION_EXPIRED_MESSAGE,
 } from "../utils/orderCancellationWindow";
+import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 
 export { canViewOrderDetails };
 
 export type HistoryFilterState = {
   status: string;
+  paymentStatus: string;
   startDate: string;
   endDate: string;
   searchProduct: string;
 };
 
-const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
+export const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
   status: "allState",
+  paymentStatus: "allPayment",
   startDate: "",
   endDate: "",
   searchProduct: "",
@@ -44,19 +47,29 @@ export const HISTORY_ITEMS_PER_PAGE = 4;
 const SEARCH_DEBOUNCE_MS = 350;
 
 export function getOrderTotal(historyCompra: HistoryComprasI): number {
-  if (Number.isFinite(Number(historyCompra.totalSales))) {
-    return Number(historyCompra.totalSales);
-  }
-
-  return (historyCompra.products || []).reduce(
-    (sum, product) =>
-      sum + Number(product.price || 0) * Number(product.quantity || 1),
-    0,
-  );
+  return getHistoryOrderCostBreakdown(historyCompra).grandTotal;
 }
 
-export function formatPaymentMethod(method?: string): string {
-  return formatPaymentMethodLabel(method);
+export function formatPaymentMethod(
+  method?: string,
+  cardLast4?: string | null,
+): string {
+  const base = formatPaymentMethodLabel(method);
+  const digits = String(cardLast4 ?? "")
+    .replace(/\D/g, "")
+    .slice(-4);
+  if (digits.length !== 4) return base;
+
+  const m = String(method || "").toLowerCase();
+  if (
+    m === "tarjeta_de_credito" ||
+    m === "tarjeta_de_debito" ||
+    m === "tarjeta_sucursal" ||
+    m === "mercadopago"
+  ) {
+    return `${base} terminada en ${digits}`;
+  }
+  return base;
 }
 
 export function isOrderCancelled(historyCompra: HistoryComprasI): boolean {
@@ -75,6 +88,16 @@ export function isOrderCancelled(historyCompra: HistoryComprasI): boolean {
 }
 
 export function canCancelOrder(historyCompra: HistoryComprasI): boolean {
+  const orderStatus = String(historyCompra.orderStatus || "").toLowerCase();
+  if (
+    orderStatus === "payment_pending" ||
+    orderStatus === "pending" ||
+    orderStatus === "cancelled" ||
+    orderStatus === "refunded"
+  ) {
+    return false;
+  }
+
   const blocked = new Set(["entregado", "cancelado", "disponible", "enviado"]);
   const products = historyCompra.products ?? [];
   if (products.length === 0) return false;
@@ -124,6 +147,12 @@ const useHistorialDeCompras = () => {
         params.delete("status");
       }
 
+      if (filters.paymentStatus && filters.paymentStatus !== "allPayment") {
+        params.set("paymentStatus", filters.paymentStatus);
+      } else {
+        params.delete("paymentStatus");
+      }
+
       if (filters.startDate) params.set("startDate", filters.startDate);
       else params.delete("startDate");
 
@@ -171,6 +200,7 @@ const useHistorialDeCompras = () => {
           {
             userId: localStorage.getItem("idUser"),
             status: filters.status,
+            paymentStatus: filters.paymentStatus,
             startDate: filters.startDate,
             endDate: filters.endDate,
             searchProduct: filters.searchProduct.trim(),
@@ -227,6 +257,8 @@ const useHistorialDeCompras = () => {
 
     const restored: HistoryFilterState = {
       status: params.get("status") || DEFAULT_HISTORY_FILTERS.status,
+      paymentStatus:
+        params.get("paymentStatus") || DEFAULT_HISTORY_FILTERS.paymentStatus,
       startDate: params.get("startDate") || "",
       endDate: params.get("endDate") || "",
       searchProduct: (params.get("search") || "").trim(),
@@ -303,6 +335,7 @@ const useHistorialDeCompras = () => {
 
   const hasActiveFilters =
     dataFilter.status !== "allState" ||
+    dataFilter.paymentStatus !== "allPayment" ||
     Boolean(dataFilter.startDate) ||
     Boolean(dataFilter.endDate) ||
     Boolean(searchInput.trim());

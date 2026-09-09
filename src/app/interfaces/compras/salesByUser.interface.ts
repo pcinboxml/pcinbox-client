@@ -3,11 +3,14 @@ export interface SalesByUserI {
   userId: number;
   customerEmail?: string | null;
   totalAmount: string;
+  shippingTotal?: number;
+  insuranceTotal?: number;
   stripePaymentIntentId: any;
   status: string;
   paidAtOxxo: any;
   shipping_method: string;
   pay_method: string;
+  cardLast4?: string | null;
   cancelReason?: string | null;
   oxxo_reference: string;
   gatewayPaymentId: string;

@@ -30,8 +30,8 @@ import {
   Info,
   Landmark,
   Mail,
-  MapPin,
   Package,
+  ShoppingCart,
   Store,
   Truck,
   Wallet,
@@ -46,11 +46,13 @@ import type { ShipmentStatusPayload } from "../utils/shipmentStatusBus";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import {
   canViewOrderDetails,
+  formatDeliveryAddressLines,
   formatShipmentMethodLabel,
   isDigitalShippingMethod,
+  normalizeShippingMethod,
   shouldShowShipmentTracking,
 } from "../utils/orderDetailHelpers";
-import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
+import { getHistoryOrderCostBreakdown, getSaleLineTotal } from "../utils/orderCostBreakdown";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
 import useAuthGuard from "../hooks/useAuthGuard";
@@ -65,7 +67,51 @@ import {
   formatShipStatusChangedAt,
   shipStatusChangedAtLabel,
 } from "../utils/shipStatusChangedAt";
+import { formatProductDisplayName } from "../utils/productDisplayName";
 
+function ShippingMethodVisual({
+  method,
+  size = 18,
+}: {
+  method?: string | null;
+  size?: number;
+}) {
+  const normalized = normalizeShippingMethod(method);
+  if (normalized === "estafeta") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/estafeta.png"
+        alt="Estafeta"
+        className={style.carrierLogo}
+        width={72}
+        height={24}
+      />
+    );
+  }
+  if (normalized === "paqueteexpress") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/paqueteexpress.png"
+        alt="Paquete Express"
+        className={style.carrierLogo}
+        width={88}
+        height={24}
+      />
+    );
+  }
+  if (normalized === "envioleon") {
+    return <ShoppingCart size={size} aria-hidden />;
+  }
+  if (normalized === "sucursal") {
+    return <Store size={size} aria-hidden />;
+  }
+  if (normalized === "digital") {
+    return <Mail size={size} aria-hidden />;
+  }
+  return <Truck size={size} aria-hidden />;
+}
 function HistoryPaginationBar({
   count,
   page,
@@ -88,10 +134,14 @@ function ClampText({
   children,
   className,
   lines = 2,
+  onNavigate,
+  title,
 }: {
   children: ReactNode;
   className?: string;
   lines?: number;
+  onNavigate?: () => void;
+  title?: string;
 }) {
   const textRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -112,19 +162,34 @@ function ClampText({
     return () => observer.disconnect();
   }, [measureOverflow, children]);
 
+  const textNode = (
+    <div
+      ref={textRef}
+      className={`${className || ""} ${expanded ? style.clampOpen : style.clampClosed}`.trim()}
+      style={
+        expanded
+          ? undefined
+          : ({ WebkitLineClamp: lines, lineClamp: lines } as CSSProperties)
+      }
+    >
+      {children}
+    </div>
+  );
+
   return (
     <div>
-      <div
-        ref={textRef}
-        className={`${className || ""} ${expanded ? style.clampOpen : style.clampClosed}`.trim()}
-        style={
-          expanded
-            ? undefined
-            : ({ WebkitLineClamp: lines, lineClamp: lines } as CSSProperties)
-        }
-      >
-        {children}
-      </div>
+      {onNavigate ? (
+        <button
+          type="button"
+          className={style.itemNameBtn}
+          title={title}
+          onClick={onNavigate}
+        >
+          {textNode}
+        </button>
+      ) : (
+        textNode
+      )}
       {canToggle || expanded ? (
         <button
           type="button"
@@ -135,6 +200,36 @@ function ClampText({
         </button>
       ) : null}
     </div>
+  );
+}
+
+function normalizePaymentStatus(status?: string | null): string {
+  return String(status ?? "").trim().toLowerCase();
+}
+
+function getPaymentStatusConfig(status?: string | null): {
+  label: string;
+  className: string;
+} {
+  const value = normalizePaymentStatus(status);
+  if (value === "cancelled" || value === "canceled" || value === "refunded") {
+    return { label: "Cancelado", className: style.paymentStatusCancelled };
+  }
+  if (value === "payment_pending" || value === "pending") {
+    return { label: "Pendiente", className: style.paymentStatusPending };
+  }
+  if (value === "paid" || value === "approved") {
+    return { label: "Pagado", className: style.paymentStatusPaid };
+  }
+  return { label: "Pago", className: style.paymentStatusPaid };
+}
+
+function PaymentStatusBadge({ status }: { status?: string | null }) {
+  const { label, className } = getPaymentStatusConfig(status);
+  return (
+    <span className={`${style.paymentStatusBadge} ${className}`} title={label}>
+      {label}
+    </span>
   );
 }
 
@@ -297,23 +392,41 @@ function HistoryShop() {
       <article className={style.orderCard} key={historyCompra.idOrder}>
         <div className={style.orderHeader}>
           <div className={style.orderHeaderTop}>
-            <div>
-              <div className={style.orderNumber}>
-                Orden #{historyCompra.idOrder}
+            <div className={style.orderInfo}>
+              <div className={style.orderNumberRow}>
+                <h2 className={style.orderNumber}>
+                  Orden #{historyCompra.idOrder}
+                </h2>
                 <span className={style.orderBadge}>
                   {historyCompra.products?.length || 0} producto
                   {(historyCompra.products?.length || 0) !== 1 ? "s" : ""}
                 </span>
               </div>
-              <div className={style.orderDate}>
-                Compra realizada el{" "}
+              <p className={style.orderDate}>
+                <span className={style.orderDateLabel}>
+                  {normalizePaymentStatus(historyCompra.orderStatus) ===
+                    "payment_pending" ||
+                  normalizePaymentStatus(historyCompra.orderStatus) ===
+                    "pending"
+                    ? "Orden"
+                    : "Compra"}
+                </span>
                 {new Date(historyCompra?.createdAt).toLocaleString("es-MX", {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
-              </div>
-              <div className={style.paymentBadge}>
-                {formatPaymentMethod(historyCompra.payment_method)}
+              </p>
+              <div className={style.paymentMeta}>
+                <span className={style.paymentIcon} aria-hidden>
+                  <CreditCard size={15} />
+                </span>
+                <span className={style.paymentLabel}>
+                  {formatPaymentMethod(
+                    historyCompra.payment_method,
+                    historyCompra.cardLast4,
+                  )}
+                </span>
+                <PaymentStatusBadge status={historyCompra.orderStatus} />
               </div>
             </div>
 
@@ -328,24 +441,34 @@ function HistoryShop() {
                 </button>
               ) : null}
 
-              <div className={style.orderTotal}>
-                Total: {formatCurrency(costBreakdown.grandTotal)}
-              </div>
-              {(costBreakdown.shippingTotal > 0 ||
-                costBreakdown.insuranceTotal > 0) && (
+              <div className={style.orderTotalBlock}>
+                <span className={style.orderTotalLabel}>
+                  {normalizePaymentStatus(historyCompra.orderStatus) ===
+                    "payment_pending" ||
+                  normalizePaymentStatus(historyCompra.orderStatus) ===
+                    "pending"
+                    ? "Total a pagar"
+                    : "Total"}
+                </span>
+                <p className={style.orderTotal}>
+                  {formatCurrency(costBreakdown.grandTotal)}
+                </p>
+                {(costBreakdown.shippingTotal > 0 ||
+                  costBreakdown.insuranceTotal > 0) && (
                   <div className={style.orderCostBreakdown}>
                     {costBreakdown.shippingTotal > 0 ? (
                       <span>
-                        Costo Envío: {formatCurrency(costBreakdown.shippingTotal)}
+                        Envío {formatCurrency(costBreakdown.shippingTotal)}
                       </span>
                     ) : null}
                     {costBreakdown.insuranceTotal > 0 ? (
                       <span>
-                        Costo Seguro: {formatCurrency(costBreakdown.insuranceTotal)}
+                        Seguro {formatCurrency(costBreakdown.insuranceTotal)}
                       </span>
                     ) : null}
                   </div>
                 )}
+              </div>
             </div>
           </div>
 
@@ -388,6 +511,24 @@ function HistoryShop() {
                 : typeof d?.image_url === "string" && d.image_url
                   ? d.image_url
                   : "/imagen-no-encontrada.png";
+            const productName = formatProductDisplayName(d?.name);
+            const shipMethod = normalizeShippingMethod(d.shipping_method);
+            const isHomeCarrier =
+              shipMethod === "estafeta" ||
+              shipMethod === "paqueteexpress" ||
+              shipMethod === "envioleon";
+            const statusDate = formatShipStatusChangedAt(d.statusChangedAt);
+            const addressLines = address
+              ? formatDeliveryAddressLines(address)
+              : null;
+            const addressCityLine = address
+              ? [
+                  [address.city, address.state].filter(Boolean).join(", "),
+                  address.postalCode ? `CP ${address.postalCode}` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "";
 
             return (
               <div
@@ -397,7 +538,7 @@ function HistoryShop() {
                 <div className={style.itemImageWrap}>
                   <ImgWithFallback
                     src={imageSrc}
-                    alt={d?.name || "Producto"}
+                    alt={productName}
                     className={style.itemImage}
                     loading="lazy"
                   />
@@ -406,85 +547,115 @@ function HistoryShop() {
                 <div className={style.itemDetails}>
                   <div className={style.itemHeader}>
                     <div className={style.itemTitle}>
-                      <ClampText className={style.itemName} lines={2}>
-                        {d?.name || "Producto"}
+                      <ClampText
+                        className={style.itemName}
+                        lines={3}
+                        title={productName}
+                        onNavigate={() =>
+                          onRouterLink(`/detailsProduct/${d.idProduct}`)
+                        }
+                      >
+                        {productName}
                       </ClampText>
                     </div>
                     <div className={style.itemStatusWrap}>
                       <ShipmentStatusBadge status={d.statusShip} />
-                      {formatShipStatusChangedAt(d.statusChangedAt) ? (
+                      {statusDate ? (
                         <span className={style.itemStatusDate}>
-                          {shipStatusChangedAtLabel(d.statusShip)}:{" "}
-                          {formatShipStatusChangedAt(d.statusChangedAt)}
+                          <span className={style.itemStatusDateLabel}>
+                            {shipStatusChangedAtLabel(d.statusShip)}:
+                          </span>{" "}
+                          {statusDate}
                         </span>
                       ) : null}
                     </div>
                   </div>
 
-                  {d?.description ? (
-                    <ClampText className={style.itemVariant} lines={2}>
-                      {d.description}
-                    </ClampText>
-                  ) : null}
-
                   {d.statusShip === "disponible" ? (
-                    <div className={`${style.infoCard} ${style.infoCardSuccess}`}>
-                      <Package size={18} aria-hidden />
-                      <div className={style.infoCardBody}>
+                    <div className={`${style.deliveryTile} ${style.deliveryTileReady}`}>
+                      <span className={style.deliveryTileIcon} aria-hidden>
+                        <Package size={18} />
+                      </span>
+                      <div className={style.deliveryTileBody}>
                         <strong>Listo para recoger</strong>
-                        <p>
-                          Ya puedes recoger este producto en la sucursal
-                          PCinBOX-León.
-                        </p>
+                        <p>Puedes pasar por él en PCinBOX-León.</p>
                       </div>
                     </div>
                   ) : null}
 
                   {isDigitalShippingMethod(d.shipping_method) ? (
                     <div
-                      className={`${style.infoCard} ${
+                      className={`${style.deliveryTile} ${
                         d.statusShip === "enviado" ||
                         d.statusShip === "entregado"
-                          ? style.infoCardSuccess
-                          : style.infoCardInfo
+                          ? style.deliveryTileReady
+                          : style.deliveryTileDigital
                       }`}
                     >
-                      <Mail size={18} aria-hidden />
-                      <div className={style.infoCardBody}>
+                      <span className={style.deliveryTileIcon} aria-hidden>
+                        <Mail size={18} />
+                      </span>
+                      <div className={style.deliveryTileBody}>
                         <strong>Entrega digital</strong>
                         <p>
                           {d.statusShip === "enviado" ||
                           d.statusShip === "entregado"
-                            ? `Información de licencia enviada a ${accountEmail || "tu correo"}.`
+                            ? `Licencia enviada a ${accountEmail || "tu correo"}.`
                             : d.status === "paid"
-                              ? `Pago confirmado. PCinBOX enviará tu licencia a ${accountEmail || "tu correo"}.`
-                              : `Al confirmar el pago, PCinBOX enviará tu licencia a ${accountEmail || "tu correo"}.`}
+                              ? `Pago confirmado. Enviaremos la licencia a ${accountEmail || "tu correo"}.`
+                              : `Al confirmar el pago, enviaremos la licencia a ${accountEmail || "tu correo"}.`}
                         </p>
                       </div>
                     </div>
                   ) : address ? (
-                    <div className={`${style.infoCard} ${style.infoCardNeutral}`}>
-                      <MapPin size={18} aria-hidden />
-                      <div className={style.infoCardBody}>
+                    <div
+                      className={`${style.deliveryTile} ${style.deliveryTileAddress}`}
+                    >
+                      <div className={style.deliveryTileHeader}>
+                        <span className={style.deliveryTileIcon} aria-hidden>
+                          <ShippingMethodVisual method={d.shipping_method} />
+                        </span>
                         <strong>
-                          {formatShipmentMethodLabel(d.shipping_method) ||
-                            "Envío a domicilio"}
+                          {isHomeCarrier
+                            ? shipMethod === "envioleon"
+                              ? "Envío León"
+                              : "Envío a domicilio"
+                            : formatShipmentMethodLabel(d.shipping_method) ||
+                              "Envío a domicilio"}
                         </strong>
-                        <ClampText className={style.infoCardAddress} lines={3}>
-                          <span>{address.street}</span>
-                          <span>{address.cologne}</span>
-                          <span>
-                            {address.city}, {address.state}{" "}
-                            {address.postalCode}
-                          </span>
-                          <span>{address.country}</span>
-                        </ClampText>
+                      </div>
+                      <div className={style.deliveryAddressBlock}>
+                        <span className={style.deliveryAddressEyebrow}>
+                          Dirección de entrega
+                        </span>
+                        {addressLines?.primary ? (
+                          <p className={style.deliveryAddressPrimary}>
+                            {addressLines.primary}
+                          </p>
+                        ) : null}
+                        {address.cologne ? (
+                          <p className={style.deliveryAddressLine}>
+                            {address.cologne}
+                          </p>
+                        ) : null}
+                        {addressCityLine ? (
+                          <p className={style.deliveryAddressLine}>
+                            {addressCityLine}
+                          </p>
+                        ) : null}
+                        {address.country ? (
+                          <p className={style.deliveryAddressCountry}>
+                            {address.country}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
                   ) : (
-                    <div className={`${style.infoCard} ${style.infoCardNeutral}`}>
-                      <MapPin size={18} aria-hidden />
-                      <div className={style.infoCardBody}>
+                    <div className={style.deliveryTile}>
+                      <span className={style.deliveryTileIcon} aria-hidden>
+                        <Store size={18} />
+                      </span>
+                      <div className={style.deliveryTileBody}>
                         <strong>Recoger en sucursal</strong>
                         <p>PCinBOX-León</p>
                         <button
@@ -509,14 +680,14 @@ function HistoryShop() {
                     <div className={style.trackingCard}>
                       <div className={style.trackingCardTop}>
                         <div className={style.trackingCardIcon}>
-                          <Truck size={20} aria-hidden />
+                          <ShippingMethodVisual method={d.shipping_method} />
                         </div>
                         <div className={style.trackingCardMeta}>
                           <span className={style.trackingCarrier}>
-                            {formatShipmentMethodLabel(d.shipping_method)}
+                            Guía de rastreo
                           </span>
                           <span className={style.trackingHint}>
-                            Guía de rastreo
+                            {formatShipmentMethodLabel(d.shipping_method)}
                           </span>
                         </div>
                       </div>
@@ -536,29 +707,25 @@ function HistoryShop() {
                   ) : null}
 
                   <div className={style.itemFooter}>
-                    <span className={style.itemQuantityChip}>
-                      Cantidad: {d.quantity}
-                    </span>
-                    <span className={style.itemPrice}>
-                      {formatCurrency(Number(d.price) * Number(d.quantity))}
-                    </span>
-                  </div>
-
-                  {(Number(d.shippingCost) > 0 ||
-                    Number(d.insuranceCost) > 0) && (
-                    <div className={style.costPills}>
+                    <div className={style.itemMetaChips}>
+                      <span className={style.itemQuantityChip}>
+                        Cantidad {d.quantity}
+                      </span>
                       {Number(d.shippingCost) > 0 ? (
-                        <span className={style.costPill}>
-                          Envío: {formatCurrency(Number(d.shippingCost))}
+                        <span className={style.costChip}>
+                          Envío {formatCurrency(Number(d.shippingCost))}
                         </span>
                       ) : null}
                       {Number(d.insuranceCost) > 0 ? (
-                        <span className={style.costPill}>
-                          Seguro: {formatCurrency(Number(d.insuranceCost))}
+                        <span className={style.costChip}>
+                          Seguro {formatCurrency(Number(d.insuranceCost))}
                         </span>
                       ) : null}
                     </div>
-                  )}
+                    <span className={style.itemPrice}>
+                      {formatCurrency(getSaleLineTotal(d))}
+                    </span>
+                  </div>
                 </div>
               </div>
             );
@@ -628,8 +795,7 @@ function HistoryShop() {
               </button>
             </div>
             <div style={{ padding: 16 }}>
-              {/* Contenido duplicado para móvil */}
-              <div className={style.filtersGrid} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className={style.filtersGridMobile}>
                 <div className={`${style.filterGroup} ${style.filterGroupSearch}`}>
                   <label htmlFor="searchProductMobile" className={style.filterLabel}>Buscar</label>
                   <div className={style.searchInputWrap}>
@@ -647,8 +813,27 @@ function HistoryShop() {
                   </div>
                 </div>
 
+                <div className={`${style.filterGroup} ${style.filterGroupPayment}`}>
+                  <label htmlFor="paymentStatusMobile" className={style.filterLabel}>
+                    Estado de pago
+                  </label>
+                  <select
+                    className={style.filterControl}
+                    id="paymentStatusMobile"
+                    value={dataFilter.paymentStatus}
+                    onChange={(event) =>
+                      updateFilter({ paymentStatus: event.target.value })
+                    }
+                  >
+                    <option value="allPayment">Todos</option>
+                    <option value="paid">Pagado</option>
+                    <option value="payment_pending">Pendiente</option>
+                    <option value="cancelled">Cancelado</option>
+                  </select>
+                </div>
+
                 <div className={`${style.filterGroup} ${style.filterGroupStatus}`}>
-                  <label htmlFor="stateMobile" className={style.filterLabel}>Estado del pedido</label>
+                  <label htmlFor="stateMobile" className={style.filterLabel}>Estado de envío</label>
                   <select
                     className={style.filterControl}
                     id="stateMobile"
@@ -666,14 +851,13 @@ function HistoryShop() {
 
                 <div className={`${style.filterGroup} ${style.filterGroupPeriod}`}>
                   <span className={style.filterLabel}>Período</span>
-                  <div className={style.dateRange}>
+                  <div className={style.dateRangeMobile}>
                     <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha desde"
                       value={dataFilter.startDate || ""}
                       onChange={(value) => updateFilter({ startDate: value })}
                     />
-                    <span className={style.dateSeparator} aria-hidden="true">a</span>
                     <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha hasta"
@@ -684,14 +868,14 @@ function HistoryShop() {
                 </div>
 
                 {hasActiveFilters ? (
-                  <button type="button" className={style.clearFiltersBtn} style={{ marginTop: 16 }} onClick={clearFilters}>
+                  <button type="button" className={style.clearFiltersBtn} style={{ marginTop: 8 }} onClick={clearFilters}>
                     Limpiar filtros
                   </button>
                 ) : null}
 
                 <button
                   type="button"
-                  style={{ width: "100%", padding: "12px", background: "#BB3D4B", color: "white", borderRadius: "8px", marginTop: "8px", fontWeight: "bold" }}
+                  className={style.applyFiltersBtn}
                   onClick={() => setSidebarOpen(false)}
                 >
                   Aplicar
@@ -717,9 +901,28 @@ function HistoryShop() {
           </div>
 
           <div className={style.filtersGrid}>
+            <div className={`${style.filterGroup} ${style.filterGroupPayment}`}>
+              <label htmlFor="paymentStatus" className={style.filterLabel}>
+                Estado de pago
+              </label>
+              <select
+                className={style.filterControl}
+                id="paymentStatus"
+                value={dataFilter.paymentStatus}
+                onChange={(event) => {
+                  updateFilter({ paymentStatus: event.target.value });
+                }}
+              >
+                <option value="allPayment">Todos</option>
+                <option value="paid">Pagado</option>
+                <option value="payment_pending">Pendiente</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+            </div>
+
             <div className={`${style.filterGroup} ${style.filterGroupStatus}`}>
               <label htmlFor="state" className={style.filterLabel}>
-                Estado del pedido
+                Estado de envío
               </label>
               <select
                 className={style.filterControl}
@@ -768,7 +971,7 @@ function HistoryShop() {
                   id="searchProduct"
                   type="search"
                   className={style.filterControl}
-                  placeholder="Producto, #orden o guía de rastreo..."
+                  placeholder="Producto, #orden o guía..."
                   value={searchInput}
                   onChange={(e) => handleSearchInputChange(e.target.value)}
                   autoComplete="off"

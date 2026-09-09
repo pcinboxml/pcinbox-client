@@ -44,7 +44,8 @@ const CancelledCompra = ({
         {hoursRemaining != null && hoursRemaining > 0 ? (
           <p className="cancel-compra-modal__hint">
             Tienes {hoursRemaining} hora{hoursRemaining === 1 ? "" : "s"} para
-            cancelar esta compra desde la fecha de tu pedido.
+            cancelar esta compra (24 h desde el pago; si el plazo cae en fin de
+            semana o día festivo nacional, se extiende al siguiente día hábil).
           </p>
         ) : null}
 

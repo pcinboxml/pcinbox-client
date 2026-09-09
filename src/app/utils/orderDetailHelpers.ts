@@ -139,6 +139,7 @@ export type OrderDeliveryProduct = {
   idProduct: number;
   name: string;
   quantity: number;
+  imageUrl?: string | null;
 };
 
 export function getOrderSalesCount(data: SalesByUserI | null): number {
@@ -157,7 +158,25 @@ type SaleGroupingRow = {
   quantity: number;
   name: string;
   providerId?: number | null;
+  imageUrl?: string | null;
 };
+
+function resolveSaleImageUrl(
+  data: SalesByUserI,
+  idSale: number,
+  productId: number,
+): string | null {
+  const bySale = (data.sales ?? []).find(
+    (sale) => Number(sale.idSale) === Number(idSale),
+  );
+  const byProduct =
+    bySale ??
+    (data.sales ?? []).find(
+      (sale) => Number(sale.productId) === Number(productId),
+    );
+  const url = byProduct?.products?.image_url?.[0];
+  return typeof url === "string" && url.trim() ? url.trim() : null;
+}
 
 function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
   if (!data) return [];
@@ -170,6 +189,11 @@ function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
       quantity: Number(sale.quantity) || 1,
       name: sale.name?.trim() || "Producto",
       providerId: sale.providerId ?? null,
+      imageUrl: resolveSaleImageUrl(
+        data,
+        Number(sale.idSale),
+        Number(sale.productId),
+      ),
     }));
   }
 
@@ -180,6 +204,11 @@ function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
     quantity: Number(sale.quantity) || 1,
     name: sale.products?.name?.trim() || "Producto",
     providerId: sale.products?.providerId ?? null,
+    imageUrl: resolveSaleImageUrl(
+      data,
+      Number(sale.idSale),
+      Number(sale.productId),
+    ),
   }));
 }
 
@@ -210,6 +239,7 @@ function buildSalesByShipmentMap(
       idProduct: Number(sale.productId),
       name: sale.name,
       quantity: Number(sale.quantity) || 1,
+      imageUrl: sale.imageUrl ?? null,
     });
     map.set(shipmentId, list);
   });
@@ -527,6 +557,7 @@ export type SaleDeliveryInfo = {
   kind: SaleDeliveryKind;
   typeLabel: string;
   detailLabel: string;
+  shippingMethod?: string | null;
   shipmentId: number | null;
   anchorId: string | null;
 };
@@ -588,6 +619,7 @@ function buildSaleDeliveryInfo(
       kind: "unknown",
       typeLabel: "Entrega",
       detailLabel: "Consulta el detalle del pedido",
+      shippingMethod: null,
       shipmentId: null,
       anchorId: null,
     };
@@ -595,6 +627,7 @@ function buildSaleDeliveryInfo(
 
   const kind = classifyShipmentKind(shipment);
   const anchorId = `delivery-shipment-${shipmentId}`;
+  const shippingMethod = shipment.shipping_method ?? null;
 
   if (kind === "digital") {
     const email = getOrderCustomerEmail(data);
@@ -602,6 +635,7 @@ function buildSaleDeliveryInfo(
       kind,
       typeLabel: "Entrega digital",
       detailLabel: email ?? "Licencia por correo electrónico",
+      shippingMethod,
       shipmentId,
       anchorId,
     };
@@ -613,6 +647,7 @@ function buildSaleDeliveryInfo(
       kind,
       typeLabel: "Recoger en sucursal",
       detailLabel: branchName,
+      shippingMethod,
       shipmentId,
       anchorId,
     };
@@ -626,12 +661,20 @@ function buildSaleDeliveryInfo(
           .filter(Boolean)
           .join(" · ")
       : "";
-    const detailParts = [method, cityLine].filter(Boolean);
+    // Si hay logo/ícono de paquetería, no repetir el nombre en el detalle
+    const hasCarrierVisual =
+      normalizeShippingMethod(shipment.shipping_method) === "estafeta" ||
+      normalizeShippingMethod(shipment.shipping_method) === "paqueteexpress" ||
+      normalizeShippingMethod(shipment.shipping_method) === "envioleon";
+    const detailParts = hasCarrierVisual
+      ? [cityLine].filter(Boolean)
+      : [method, cityLine].filter(Boolean);
 
     return {
       kind,
       typeLabel: "Envío a domicilio",
       detailLabel: detailParts.join(" · ") || "Dirección registrada",
+      shippingMethod,
       shipmentId,
       anchorId,
     };
@@ -641,6 +684,7 @@ function buildSaleDeliveryInfo(
     kind: "unknown",
     typeLabel: "Entrega",
     detailLabel: "Consulta el detalle del pedido",
+    shippingMethod,
     shipmentId,
     anchorId,
   };
@@ -656,6 +700,7 @@ export function getSaleDeliveryInfo(
       kind: "unknown",
       typeLabel: "Entrega",
       detailLabel: "Consulta el detalle del pedido",
+      shippingMethod: null,
       shipmentId: null,
       anchorId: null,
     };
