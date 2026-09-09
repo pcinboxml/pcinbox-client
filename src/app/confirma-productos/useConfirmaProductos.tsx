@@ -23,6 +23,7 @@ import {
   resolveCheckoutProducts,
 } from "../utils/checkoutStorage";
 import { getCheckoutLineAvailabilityIssue } from "../utils/checkoutAvailability.utils";
+import { resolveProductBranchDisplayStock } from "../utils/cartLineHelpers";
 import useQuotePersistence, {
   PersistedQuoteFile,
 } from "../hooks/useQuotePersistence";
@@ -358,6 +359,8 @@ const useConfirmaProductos = () => {
           quantity: Number(itemCart.quantity),
           sucursal: itemCart.product_stock,
           storeId: itemCart?.storeId,
+          providerId: itemCart.providerId,
+          stock: resolveProductBranchDisplayStock(itemCart),
           totalConIva: Number(itemCart.price),
           total: Number(itemCart.price) * Number(itemCart.quantity),
           action: 1,

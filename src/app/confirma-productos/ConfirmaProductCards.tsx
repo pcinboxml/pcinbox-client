@@ -65,7 +65,7 @@ function lineKey(row: { id?: any; idProduct?: any; storeId?: any }) {
   return checkoutLineUiKey(productIdOf(row), row.storeId);
 }
 
-function withStoreId(row: any, storeId: number, quantity: number) {
+function withStoreId(row: any, storeId: number, quantity: number, stock?: number) {
   const idProduct = productIdOf(row);
   return {
     ...row,
@@ -73,6 +73,7 @@ function withStoreId(row: any, storeId: number, quantity: number) {
     idProduct,
     storeId: Number(storeId),
     quantity,
+    ...(stock != null ? { stock: Number(stock) } : null),
   };
 }
 
@@ -210,7 +211,7 @@ export default function ConfirmaProductCards({
         setRowsConfirmProducts((prev) =>
           prev.map((r) =>
             String(r.id) === String(row.id)
-              ? withStoreId(r, newStoreId, finalQuantity)
+              ? withStoreId(r, newStoreId, finalQuantity, newStockMax)
               : r,
           ),
         );
@@ -293,6 +294,7 @@ export default function ConfirmaProductCards({
                     quantity: Number(row.quantity),
                     sucursal: row.sucursal,
                     storeId: row.storeId,
+                    providerId: row.providerId,
                     unitPrice: Number(row.totalConIva),
                     lineTotal: Number(row.total),
                     stock: row.stock,

@@ -7,13 +7,19 @@ import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import { getBranchDisplayName } from "@/app/utils/branchDisplay";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { resolveProductBranchDisplayStock } from "@/app/utils/cartLineHelpers";
+import type ProductI from "@/app/interfaces/products/product.interface";
 import styles from "./checkoutProductCard.module.css";
 
 export type CheckoutProductCardBranch = {
   idProductStock?: number | string;
   branchId?: number | string;
   stock?: number;
-  branches?: { name?: string | null; providerId?: number | string | null };
+  branches?: {
+    name?: string | null;
+    providerId?: number | string | null;
+    idBranche?: number | null;
+  };
 };
 
 export type CheckoutProductCardItem = {
@@ -22,6 +28,7 @@ export type CheckoutProductCardItem = {
   quantity: number;
   sucursal?: CheckoutProductCardBranch[] | null;
   storeId?: number | string | null;
+  providerId?: number | string | null;
   unitPrice?: number;
   lineTotal?: number;
   stock?: number | null;
@@ -78,17 +85,16 @@ function filterValidBranches(
 }
 
 function resolveMaxStock(item: CheckoutProductCardItem): number {
-  const branches = filterValidBranches(item.sucursal);
-  const current = branches.find(
-    (b) => Number(b.branchId) === Number(item.storeId),
-  );
-  if (current && current.stock != null && !Number.isNaN(Number(current.stock))) {
-    return Number(current.stock);
-  }
+  // Preferir stock ya resuelto por el padre (misma regla que el carrito).
   if (item.stock != null && !Number.isNaN(Number(item.stock))) {
-    return Number(item.stock);
+    return Math.max(0, Number(item.stock));
   }
-  return 999;
+  return resolveProductBranchDisplayStock({
+    storeId: item.storeId as ProductI["storeId"],
+    product_stock: (item.sucursal ?? undefined) as ProductI["product_stock"],
+    stock: 0,
+    providerId: item.providerId as ProductI["providerId"],
+  } as ProductI);
 }
 
 function resolveBranchLabel(item: CheckoutProductCardItem): string {

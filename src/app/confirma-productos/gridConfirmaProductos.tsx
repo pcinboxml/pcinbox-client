@@ -6,10 +6,12 @@ import { MdAutorenew, MdDelete } from "react-icons/md";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
 import { checkoutLineUiKey } from "@/app/utils/checkoutStorage";
 import type { CartLineRef } from "@/app/utils/cartLineHelpers";
+import { resolveProductBranchDisplayStock } from "@/app/utils/cartLineHelpers";
 import { CartQtyInput } from "@/app/components/UI/CartQtyInput";
 import Link from "next/link";
 import { useTheContext } from "@/app/services/globalContext";
 import { openActionErrorModal } from "@/app/utils/actionErrorModal";
+import type ProductI from "@/app/interfaces/products/product.interface";
 
 const GridConfirmaProductos = ({
   isSmallScreen,
@@ -88,15 +90,12 @@ const GridConfirmaProductos = ({
           <div className="flex justify-center items-center min-h-[100%] p-1">
             <CartQtyInput
               qty={params.value}
-              maxStock={(() => {
-                const sucursales = Array.isArray(params.row.sucursal) ? params.row.sucursal : [];
-                const currentBranch = sucursales.find((s: any) => s.branchId === params.row.storeId);
-                if (currentBranch) return currentBranch.stock;
-                if (params.row.stock !== undefined && params.row.stock !== null && !isNaN(params.row.stock)) {
-                  return params.row.stock;
-                }
-                return 999;
-              })()}
+              maxStock={resolveProductBranchDisplayStock({
+                storeId: params.row.storeId,
+                product_stock: params.row.sucursal,
+                stock: params.row.stock ?? 0,
+                providerId: params.row.providerId,
+              } as ProductI)}
               disabled={
                 params.row.isUnavailable ||
                 changingSucursal ||

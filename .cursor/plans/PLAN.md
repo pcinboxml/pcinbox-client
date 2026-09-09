@@ -1,6 +1,13 @@
-# Plan: Layout filtros historial (pago + envío)
+# Plan: Reaplicar límite stock qty en validateAll (otra vez)
 
 ## Hecho
-- Desktop: grid 2×2 (pago|envío / período|buscar) — sin 4 columnas apretadas
-- ≥1600px: una sola fila solo si hay espacio real
-- Móvil (drawer): columna limpia + fechas apiladas + botón Aplicar en CSS
+Ajuste reaplicado otra vez en `validateAll` (los archivos habían vuelto al fallback `999`).
+
+Archivos:
+- `useConfirmaProductos.tsx`
+- `CheckoutProductCard.tsx`
+- `gridConfirmaProductos.tsx`
+- `ConfirmaProductCards.tsx`
+
+## Nota
+Si desaparece otra vez, probablemente se está descartando el working tree o cambiando de rama sin guardar/commit.
