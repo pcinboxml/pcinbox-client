@@ -42,6 +42,7 @@ import type { LucideIcon } from "lucide-react";
 import useShipmentStatusSocket from "../hooks/useShipmentStatusSocket";
 import { useTheContext } from "../services/globalContext";
 import { applyShipmentStatusToHistory } from "../utils/shipmentStatusUpdates";
+import type { ShipmentStatusPayload } from "../utils/shipmentStatusBus";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import {
   canViewOrderDetails,
@@ -247,7 +248,7 @@ function HistoryShop() {
   }, []);
 
   const handleShipmentStatusChange = useCallback(
-    (data: { idShipment: number; idOrder: number; status: string }) => {
+    (data: ShipmentStatusPayload) => {
       setDataHistoryCompras((prev) => applyShipmentStatusToHistory(prev, data));
     },
     [setDataHistoryCompras],

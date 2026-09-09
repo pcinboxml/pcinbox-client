@@ -1,17 +1,15 @@
-# Plan: Clave (idProductExt) en modal productos dashboard
+# Plan: Fix tipado useShipmentStatusSocket en detalles-pedido
 
 ## Objetivo
-Adjuntar a cada producto del modal de productos del dashboard su `idProductExt`, mostrado con label **clave**.
+Corregir el error de build: el handler no acepta `ShipmentStatusPayload` porque `idShipment` puede ser `number | null | undefined`.
 
 ## Archivos
-- `server-proveedores/src/controllers/sales.controller.ts` — select + map `idProductExt`
-- `pcinbox_admin/.../sales.interface.ts` — tipar campo
-- `pcinbox_admin/.../ShipmentGroupSection.tsx` — UI “clave …”
+- `src/app/detalles-pedido/[idDetallePedido]/useDetallesPedido.tsx`
+- Posiblemente `shipmentStatusBus` / tipos relacionados si hace falta alinear el callback
 
 ## Pasos
-1. Incluir `idProductExt` en el select de `products` y en el payload.
-2. Mostrarlo en meta de cada producto con label `clave` (todos los proveedores).
+1. Tipar el handler con `ShipmentStatusPayload`.
+2. Guardar temprano si faltan `idShipment` / `idOrder` / `status`.
 
 ## Fuera de alcance
-- Cambiar dicotech pills / precio (ya hechos)
-- pcinbox-client
+- Cambios de UI o lógica de negocio del pedido
