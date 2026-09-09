@@ -20,6 +20,7 @@ export interface HistoryComprasI {
     wsError?: string | null;
   } | null;
   products: {
+    idSale?: number;
     idShipment: number;
     description: string;
     price: string;
@@ -28,6 +29,7 @@ export interface HistoryComprasI {
     quantity: number;
     providerId?: number;
     statusShip: string;
+    statusChangedAt?: string | null;
     shipping_method: string;
     status: string;
     image_url: string[];

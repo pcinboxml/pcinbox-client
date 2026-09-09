@@ -60,6 +60,10 @@ import {
 } from "../utils/scrollUtils";
 import { useScrollOnPaginationChange } from "../components/pagination/useScrollOnPaginationChange";
 import { useListQuerySession } from "../hooks/useListQuerySession";
+import {
+  formatShipStatusChangedAt,
+  shipStatusChangedAtLabel,
+} from "../utils/shipStatusChangedAt";
 
 function HistoryPaginationBar({
   count,
@@ -405,7 +409,15 @@ function HistoryShop() {
                         {d?.name || "Producto"}
                       </ClampText>
                     </div>
-                    <ShipmentStatusBadge status={d.statusShip} />
+                    <div className={style.itemStatusWrap}>
+                      <ShipmentStatusBadge status={d.statusShip} />
+                      {formatShipStatusChangedAt(d.statusChangedAt) ? (
+                        <span className={style.itemStatusDate}>
+                          {shipStatusChangedAtLabel(d.statusShip)}:{" "}
+                          {formatShipStatusChangedAt(d.statusChangedAt)}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
 
                   {d?.description ? (

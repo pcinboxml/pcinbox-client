@@ -54,6 +54,11 @@ import {
 import useAuthGuard from "@/app/hooks/useAuthGuard";
 import AccountLoading from "@/app/components/authGuard/AccountLoading";
 import AccountAuthRequired from "@/app/components/authGuard/AccountAuthRequired";
+import {
+  formatShipStatusChangedAt,
+  maxStatusChangedAt,
+  shipStatusChangedAtLabel,
+} from "@/app/utils/shipStatusChangedAt";
 
 function resolvePayLabel(payMethod?: string | null) {
   if (payMethod === "tarjeta_de_debito") return "Tarjeta de Débito";
@@ -178,18 +183,48 @@ const DetallesPedido = () => {
   const deliveryAddresses = getOrderDeliveryAddresses(dataSalesByUser);
   const pickupLocations = getOrderPickupLocations(dataSalesByUser);
   const digitalDeliveries = getOrderDigitalDeliveries(dataSalesByUser);
-  const deliveryTimestamp = (() => {
-    if (isCancelled) return dataSalesByUser.updatedAt;
 
-    const timestamps = (dataSalesByUser.shipments ?? [])
-      .map((item) => item.lastUpdated || item.createdAt)
-      .filter(Boolean)
-      .map((value) => new Date(String(value)).getTime())
-      .filter((value) => !Number.isNaN(value));
+  /** Solo statusChangedAt real — nunca createdAt de compra/envío. */
+  const statusChangedTimestamp =
+    maxStatusChangedAt(dataSalesByUser.sales ?? []) ||
+    maxStatusChangedAt(
+      (dataSalesByUser.shipments ?? []).map((item) => ({
+        statusChangedAt: item.statusChangedAt,
+      })),
+    );
 
-    if (timestamps.length === 0) return dataSalesByUser.updatedAt;
-    return new Date(Math.max(...timestamps)).toISOString();
+  const statusDateLabel = (() => {
+    if (isCancelled) return "cancelación";
+
+    const sales = dataSalesByUser.sales ?? [];
+    const withDate = sales.filter((sale) => sale.statusChangedAt);
+    const source = withDate.length > 0 ? withDate : sales;
+    const statuses = source
+      .map((sale) => String(sale.shipStatus || "").trim().toLowerCase())
+      .filter(Boolean);
+
+    if (statuses.length === 0) {
+      const shipmentStatuses = (dataSalesByUser.shipments ?? [])
+        .map((item) => String(item.status || "").trim().toLowerCase())
+        .filter(Boolean);
+      if (shipmentStatuses.every((status) => status === "enviado")) return "envío";
+      if (shipmentStatuses.every((status) => status === "cancelado")) {
+        return "cancelación";
+      }
+      return "entrega";
+    }
+
+    if (statuses.every((status) => status === "enviado")) return "envío";
+    if (statuses.every((status) => status === "disponible")) return "disponibilidad";
+    if (statuses.every((status) => status === "procesando")) return "proceso";
+    if (statuses.every((status) => status === "cancelado")) return "cancelación";
+    if (statuses.every((status) => status === "entregado")) return "entrega";
+    return "actualización";
   })();
+
+  const formattedStatusChangedAt = formatShipStatusChangedAt(
+    statusChangedTimestamp,
+  );
 
   const productsCount = getOrderSalesCount(dataSalesByUser);
   const salesPagination = dataSalesByUser.salesPagination;
@@ -246,14 +281,20 @@ const DetallesPedido = () => {
               <div className={styles.heroIconWrap}>
                 <Package size={32} color="white" />
               </div>
-              <div>
+              <div className={styles.heroTextBlock}>
                 <p className={styles.heroLabel}>{heroContent.label}</p>
-                <h1 className={styles.heroTitle}>#{idDetallePedido}</h1>
+                <h1 className={styles.heroTitle}>Orden #{idDetallePedido}</h1>
                 {productsCount > 0 ? (
                   <p className={styles.heroProductCount}>
                     {productsCount} producto{productsCount !== 1 ? "s" : ""}
                   </p>
                 ) : null}
+              </div>
+              <div className={styles.heroTotalBadge} aria-label="Total del pedido">
+                <span className={styles.heroTotalLabel}>Total</span>
+                <span className={styles.heroTotalValue}>
+                  {formatCurrency(grandTotal)}
+                </span>
               </div>
             </div>
 
@@ -329,13 +370,10 @@ const DetallesPedido = () => {
                     </div>
                     <div className={styles.metaTileContent}>
                       <p className={styles.infoLabel}>
-                        Fecha de {isCancelled ? "cancelación" : "entrega"}
+                        Fecha de {statusDateLabel}
                       </p>
                       <p className={styles.infoValue}>
-                        {new Date(deliveryTimestamp).toLocaleString("es-MX", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
+                        {formattedStatusChangedAt || "Pendiente"}
                       </p>
                     </div>
                   </div>
@@ -742,6 +780,19 @@ const DetallesPedido = () => {
                               {product.quantity > 1 ? "unidades" : "unidad"}
                             </span>
                           </div>
+
+                          {product.shipStatus ? (
+                            <div className={styles.metaChip}>
+                              <span className={styles.metaChipLabel}>
+                                {shipStatusChangedAtLabel(product.shipStatus)}
+                              </span>
+                              <span className={styles.metaChipValue}>
+                                {formatShipStatusChangedAt(
+                                  product.statusChangedAt,
+                                ) || "Pendiente"}
+                              </span>
+                            </div>
+                          ) : null}
 
                           <div className={styles.metaChipBlue}>
                             <span className={styles.metaChipLabel}>

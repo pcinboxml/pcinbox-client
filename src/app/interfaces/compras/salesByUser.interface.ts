@@ -37,6 +37,7 @@ export interface SalesByUserI {
     lastStatus: string | null;
     lastLocation: string | null;
     lastUpdated: string | null;
+    statusChangedAt?: string | null;
     status: string;
     shipping_method?: string | null;
     storeId?: number | null;
@@ -75,6 +76,9 @@ export interface SalesByUserI {
     quantity: number;
     total: string;
     status: string;
+    shipStatus?: string | null;
+    statusChangedAt?: string | null;
+    licenseDeliveredAt?: string | null;
     shipmentId?: number | null;
     createdAt: string;
     products: {

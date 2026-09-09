@@ -60,9 +60,17 @@ export function formatPaymentMethod(method?: string): string {
 }
 
 export function isOrderCancelled(historyCompra: HistoryComprasI): boolean {
-  return (
-    historyCompra.products?.some((item) => item.statusShip === "cancelado") ??
-    false
+  const orderStatus = String(historyCompra.orderStatus || "").toLowerCase();
+  if (orderStatus === "cancelled" || orderStatus === "refunded") {
+    return true;
+  }
+
+  const products = historyCompra.products ?? [];
+  if (products.length === 0) return false;
+
+  // Fallback: cancelación completa a nivel de líneas (payloads sin orderStatus).
+  return products.every(
+    (item) => String(item.statusShip ?? "").toLowerCase() === "cancelado",
   );
 }
 
@@ -451,6 +459,7 @@ const useHistorialDeCompras = () => {
                 products: item.products?.map((product) => ({
                   ...product,
                   statusShip: "cancelado",
+                  statusChangedAt: new Date().toISOString(),
                 })),
               };
             }
