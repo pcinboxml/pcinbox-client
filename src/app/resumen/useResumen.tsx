@@ -54,7 +54,7 @@ const useResumen = () => {
   const { requestPostPagos } = usePasarelaDePagos();
   const { checkoutMode, handleWriteStorageDataCart } = useStorage();
   const { updateBuyNowStore, abandonBuyNow } = useCheckoutSession();
-  const { refreshCartFromServer } = useCartSync();
+  const { refreshCartFromServer, removeCartLine } = useCartSync();
   const {
     refresh: refreshDeliveryState,
     goToDeliveryOptions,
@@ -183,6 +183,12 @@ const useResumen = () => {
         buyNowProduct,
       );
 
+      const clearRemoveLoading = () => {
+        removingProductRef.current = false;
+        setRemovingProductKey(null);
+        setLoadingRemoveProduct(false);
+      };
+
       try {
         if (isBuyNowLine) {
           const { restoredCart } = abandonBuyNow();
@@ -203,31 +209,14 @@ const useResumen = () => {
         );
         const resolvedStoreId = normalizeStoreId(storeId ?? cartLine?.storeId);
 
-        const matchesLine = (item: ProductI) =>
-          productIdsMatch(item.idProduct, idProduct) &&
-          normalizeStoreId(item.storeId) === resolvedStoreId;
-
-        if (!hasToken) {
-          const remaining = (dataCart ?? []).filter((item) => !matchesLine(item));
-          setDataCart(remaining);
-          handleWriteStorageDataCart(remaining);
-          if (remaining.length === 0) {
-            onRouterLink("/principal");
-            return;
-          }
-          await refreshDeliveryState();
-          await fetchSummary(remaining);
-          return;
-        }
-
-        const resp = await requestPost(
-          { idProduct, storeId: resolvedStoreId },
-          "/cart/removeProduct",
+        const remaining = await removeCartLine(
+          {
+            idProduct,
+            storeId: resolvedStoreId ?? undefined,
+          },
+          { fullRefresh: true, suppressErrorModal: true },
         );
 
-        if (resp?.status !== 200) return;
-
-        const remaining = await refreshCartFromServer({ force: true });
         if (remaining.length === 0) {
           onRouterLink("/principal");
           return;
@@ -235,20 +224,20 @@ const useResumen = () => {
 
         await refreshDeliveryState();
         await fetchSummary(remaining);
-      } catch {
+      } catch (error: any) {
         setDataModal({
           isOpen: true,
           type: "error",
           title: "Error",
-          message: "Error al eliminar el producto",
+          message:
+            error?.message ||
+            "Error al eliminar el producto. Revisa tu conexión e inténtalo de nuevo.",
           showActions: true,
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
           onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         });
       } finally {
-        removingProductRef.current = false;
-        setRemovingProductKey(null);
-        setLoadingRemoveProduct(false);
+        clearRemoveLoading();
       }
     },
     [
@@ -257,14 +246,10 @@ const useResumen = () => {
       checkoutMode,
       dataCart,
       fetchSummary,
-      handleWriteStorageDataCart,
-      hasToken,
       loadingRemoveProduct,
       onRouterLink,
-      refreshCartFromServer,
       refreshDeliveryState,
-      requestPost,
-      setDataCart,
+      removeCartLine,
       setDataModal,
     ],
   );

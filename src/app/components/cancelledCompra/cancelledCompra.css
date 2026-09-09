@@ -1,15 +1,31 @@
+/* Contenedor del modal de cancelación (evita panel a pantalla completa). */
 .cancel-compra-modal {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  text-align: center;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: min(85dvh, 560px);
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.cancel-compra-modal__body {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.25rem 1.5rem 1rem;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .cancel-compra-modal__question {
   margin: 0;
   font-size: 1rem;
-  line-height: 1.45;
+  line-height: 1.5;
   color: #4b5563;
+  text-align: center;
 }
 
 .cancel-compra-modal__question strong {
@@ -18,7 +34,109 @@
 
 .cancel-compra-modal__hint {
   margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
   font-size: 0.875rem;
+  line-height: 1.45;
+  color: #92400e;
+  text-align: center;
+}
+
+.cancel-compra-modal__label {
+  display: block;
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
   line-height: 1.4;
-  color: #b45309;
+  color: #374151;
+}
+
+.cancel-compra-modal__textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 120px;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #111827;
+}
+
+.cancel-compra-modal__textarea:focus {
+  outline: 2px solid rgba(187, 61, 75, 0.3);
+  outline-offset: 1px;
+  border-color: #bb3d4b;
+}
+
+.cancel-compra-modal__textarea.is-invalid {
+  border-color: #b91c1c;
+}
+
+.cancel-compra-modal__textarea:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.cancel-compra-modal__error {
+  margin: -0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: #b91c1c;
+}
+
+.cancel-compra-modal__actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.9rem 1.5rem 1.15rem;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.cancel-compra-modal__btn {
+  min-height: 42px;
+  min-width: 7.5rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-compra-modal__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cancel-compra-modal__btn--secondary {
+  background: #fff;
+  border-color: #d1d5db;
+  color: #374151;
+}
+
+.cancel-compra-modal__btn--secondary:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+.cancel-compra-modal__btn--danger {
+  background: #bb3d4b;
+  color: #fff;
+}
+
+.cancel-compra-modal__btn--danger:hover:not(:disabled) {
+  background: #a32d39;
 }

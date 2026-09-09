@@ -200,7 +200,7 @@ const useConfirmaProductos = () => {
   const { handleRemoveStorageDataCart, handleWriteStorageDataCart, checkoutMode } =
     useStorage();
   const { abandonBuyNow, updateBuyNowStore } = useCheckoutSession();
-  const { refreshCartFromServer, clearCartEverywhere, changeCartLineQuantity, changeCartBranch } = useCartSync();
+  const { refreshCartFromServer, clearCartEverywhere, changeCartLineQuantity, changeCartBranch, removeCartLine } = useCartSync();
   const { confirmEmptyCart } = useConfirmEmptyCart();
   const { clearDraft } = useCheckoutDraft();
   const isSmallScreen = useMediaQuery("(max-width: 1250px)", { noSsr: true });
@@ -390,6 +390,12 @@ const useConfirmaProductos = () => {
       buyNowProduct,
     );
 
+    const clearRemoveLoading = () => {
+      removingProductRef.current = false;
+      setRemovingProductKey(null);
+      setLoadingRemoveProduct(false);
+    };
+
     if (isBuyNowLine) {
       try {
         const { restoredCart } = abandonBuyNow();
@@ -397,9 +403,7 @@ const useConfirmaProductos = () => {
           onRouterLink("/principal");
         }
       } finally {
-        removingProductRef.current = false;
-        setRemovingProductKey(null);
-        setLoadingRemoveProduct(false);
+        clearRemoveLoading();
       }
       return;
     }
@@ -412,49 +416,33 @@ const useConfirmaProductos = () => {
     );
     const resolvedStoreId = normalizeStoreId(storeId ?? cartLine?.storeId);
 
-    const matchesLine = (item: ProductI) =>
-      productIdsMatch(item.idProduct, idProduct) &&
-      normalizeStoreId(item.storeId) === resolvedStoreId;
-
     try {
-      if (!hasToken) {
-        const remaining = (dataCart ?? []).filter((item) => !matchesLine(item));
-        setDataCart(remaining);
-        handleWriteStorageDataCart(remaining);
-
-        if (remaining.length === 0) {
-          onRouterLink("/principal");
-        }
-        return;
-      }
-
-      const resp = await requestPost(
-        { idProduct, storeId: resolvedStoreId },
-        "/cart/removeProduct",
+      const remaining = await removeCartLine(
+        {
+          idProduct,
+          storeId: resolvedStoreId ?? undefined,
+        },
+        { fullRefresh: true, suppressErrorModal: true },
       );
 
-      if (resp?.status === 200) {
-        const remaining = await refreshCartFromServer();
-
-        if (remaining.length === 0) {
-          onRouterLink("/principal");
-        }
+      if (remaining.length === 0) {
+        onRouterLink("/principal");
       }
-    } catch {
+    } catch (error: any) {
       setDataModal({
         isOpen: true,
         type: "error",
         title: "Error",
-        message: "Error al eliminar el producto",
+        message:
+          error?.message ||
+          "Error al eliminar el producto. Revisa tu conexión e inténtalo de nuevo.",
         showActions: true,
         children: undefined,
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } finally {
-      removingProductRef.current = false;
-      setRemovingProductKey(null);
-      setLoadingRemoveProduct(false);
+      clearRemoveLoading();
     }
   };
 

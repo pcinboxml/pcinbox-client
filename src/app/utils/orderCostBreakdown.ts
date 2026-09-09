@@ -7,6 +7,11 @@ function toMoney(value: unknown): number {
   return Math.round(parsed * 100) / 100;
 }
 
+function hasMoneyValue(value: unknown): boolean {
+  if (value == null || value === "") return false;
+  return Number.isFinite(Number(value));
+}
+
 export type OrderCostBreakdown = {
   productsSubtotal: number;
   shippingTotal: number;
@@ -14,12 +19,38 @@ export type OrderCostBreakdown = {
   grandTotal: number;
 };
 
+/** `sales.total` en DB es el importe de línea (unitario × cantidad). */
+export function getSaleLineTotal(sale: {
+  total?: unknown;
+  price?: unknown;
+  quantity?: unknown;
+  lineTotal?: unknown;
+}): number {
+  if (hasMoneyValue(sale.lineTotal)) return toMoney(sale.lineTotal);
+  if (hasMoneyValue(sale.total)) return toMoney(sale.total);
+  return toMoney(sale.price) * Math.max(1, toMoney(sale.quantity || 1));
+}
+
+export function getSaleUnitPrice(sale: {
+  total?: unknown;
+  price?: unknown;
+  quantity?: unknown;
+  lineTotal?: unknown;
+}): number {
+  const qty = Math.max(1, toMoney(sale.quantity || 1));
+  const line = getSaleLineTotal(sale);
+  if (hasMoneyValue(sale.total) || hasMoneyValue(sale.lineTotal)) {
+    return toMoney(line / qty);
+  }
+  if (hasMoneyValue(sale.price)) return toMoney(sale.price);
+  return line;
+}
+
 export function getHistoryOrderCostBreakdown(
   order: HistoryComprasI,
 ): OrderCostBreakdown {
   const productsSubtotal = (order.products ?? []).reduce(
-    (sum, product) =>
-      sum + toMoney(product.price) * toMoney(product.quantity || 1),
+    (sum, product) => sum + getSaleLineTotal(product),
     0,
   );
 
@@ -39,13 +70,16 @@ export function getHistoryOrderCostBreakdown(
           0,
         );
 
-  const grandTotal =
-    order.totalSales != null && Number.isFinite(Number(order.totalSales))
-      ? toMoney(order.totalSales)
-      : toMoney(productsSubtotal + shippingTotal + insuranceTotal);
+  const grandTotal = hasMoneyValue(order.totalSales)
+    ? toMoney(order.totalSales)
+    : toMoney(productsSubtotal + shippingTotal + insuranceTotal);
+
+  const resolvedProductsSubtotal = hasMoneyValue(order.totalSales)
+    ? Math.max(0, toMoney(grandTotal - shippingTotal - insuranceTotal))
+    : productsSubtotal;
 
   return {
-    productsSubtotal,
+    productsSubtotal: resolvedProductsSubtotal,
     shippingTotal,
     insuranceTotal,
     grandTotal,
@@ -55,7 +89,7 @@ export function getHistoryOrderCostBreakdown(
 export function getSalesByUserCostBreakdown(
   order: SalesByUserI,
 ): OrderCostBreakdown {
-  const { shippingTotal, insuranceTotal } = (order.shipments ?? []).reduce(
+  const fromShipments = (order.shipments ?? []).reduce(
     (acc, shipment) => {
       acc.shippingTotal += toMoney(shipment.shippingCost);
       acc.insuranceTotal += toMoney(shipment.insuranceCost);
@@ -64,32 +98,34 @@ export function getSalesByUserCostBreakdown(
     { shippingTotal: 0, insuranceTotal: 0 },
   );
 
-  const roundedShipping = Math.round(shippingTotal * 100) / 100;
-  const roundedInsurance = Math.round(insuranceTotal * 100) / 100;
+  const shippingTotal = hasMoneyValue(order.shippingTotal)
+    ? toMoney(order.shippingTotal)
+    : Math.round(fromShipments.shippingTotal * 100) / 100;
 
-  const grandTotal = order.totalAmount
+  const insuranceTotal = hasMoneyValue(order.insuranceTotal)
+    ? toMoney(order.insuranceTotal)
+    : Math.round(fromShipments.insuranceTotal * 100) / 100;
+
+  const productsFromSales = (order.sales ?? []).reduce(
+    (sum, sale) => sum + getSaleLineTotal(sale),
+    0,
+  );
+
+  const grandTotal = hasMoneyValue(order.totalAmount)
     ? toMoney(order.totalAmount)
-    : toMoney(
-        (order.sales ?? []).reduce(
-          (sum, sale) => sum + toMoney(sale.quantity) * toMoney(sale.total),
-          0,
-        ) +
-          roundedShipping +
-          roundedInsurance,
-      );
+    : toMoney(productsFromSales + shippingTotal + insuranceTotal);
 
+  // Con total de orden o paginación, el subtotal de productos se deriva del total
+  // para que coincida con historial aunque la página de sales esté incompleta.
   const productsSubtotal =
-    order.totalAmount || order.salesPagination
-      ? Math.max(0, toMoney(grandTotal - roundedShipping - roundedInsurance))
-      : (order.sales ?? []).reduce(
-          (sum, sale) => sum + toMoney(sale.quantity) * toMoney(sale.total),
-          0,
-        );
+    hasMoneyValue(order.totalAmount) || order.salesPagination
+      ? Math.max(0, toMoney(grandTotal - shippingTotal - insuranceTotal))
+      : productsFromSales;
 
   return {
     productsSubtotal,
-    shippingTotal: roundedShipping,
-    insuranceTotal: roundedInsurance,
+    shippingTotal,
+    insuranceTotal,
     grandTotal,
   };
 }

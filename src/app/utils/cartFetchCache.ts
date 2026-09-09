@@ -31,6 +31,8 @@ const CART_PAGE_CACHE_TTL_MS = 20_000;
 let cachedItems: ProductI[] | undefined;
 let cachedAt = 0;
 let inFlight: Promise<ProductI[]> | null = null;
+/** Sube en cada invalidate; evita que un getCart viejo reescriba el cache. */
+let fetchGeneration = 0;
 let lastMutationFetchAt = 0;
 
 type CartPageCacheEntry = CartPagePayload & { at: number };
@@ -46,6 +48,7 @@ export function invalidateCartFetchCache() {
   cachedItems = undefined;
   cachedAt = 0;
   inFlight = null;
+  fetchGeneration += 1;
   pageCache.clear();
   pageInFlight.clear();
 }
@@ -77,8 +80,14 @@ export async function getCartCached(
     return cachedItems;
   }
 
+  // Tras mutación reciente, nunca devolver cache “fresco” por el throttle de 5s.
+  const recentlyMutated =
+    lastMutationFetchAt > 0 &&
+    now - lastMutationFetchAt <= CART_MUTATION_FORCE_MIN_INTERVAL_MS;
+
   if (
     force &&
+    !recentlyMutated &&
     cachedItems !== undefined &&
     now - cachedAt < CART_FORCE_MIN_INTERVAL_MS &&
     now - lastMutationFetchAt > CART_MUTATION_FORCE_MIN_INTERVAL_MS
@@ -86,17 +95,27 @@ export async function getCartCached(
     return cachedItems;
   }
 
+  // Reusar inFlight solo si es de la misma generación (no un getCart pre-mutación).
   if (inFlight) {
     return inFlight;
   }
 
+  const generationAtStart = fetchGeneration;
+
   inFlight = (async () => {
     try {
       const items = await fetcher();
+      // Si hubo invalidate mientras volaba la petición, no pisar el estado nuevo.
+      if (generationAtStart !== fetchGeneration) {
+        return cachedItems !== undefined ? cachedItems : items;
+      }
       setCartFetchCache(items);
       return items;
     } finally {
-      inFlight = null;
+      // No limpiar un inFlight de una generación más nueva.
+      if (generationAtStart === fetchGeneration) {
+        inFlight = null;
+      }
     }
   })();
 
@@ -126,7 +145,6 @@ export function setCachedCartPage(
   pageCache.set(pageCacheKey(page, limit), { ...entry, at: Date.now() });
 }
 
-/** Deduplica requests simultáneos a la misma página. */
 export async function getCartPageCached(
   page: number,
   limit: number,
@@ -141,21 +159,19 @@ export async function getCartPageCached(
     if (hit) return hit;
   }
 
-  const pending = pageInFlight.get(key);
-  if (pending) return pending;
+  const existing = pageInFlight.get(key);
+  if (existing) return existing;
 
-  const run = (async () => {
+  const promise = (async () => {
     try {
-      const entry = await fetcher();
-      if (entry) {
-        setCachedCartPage(page, limit, entry);
-      }
-      return entry;
+      const payload = await fetcher();
+      if (payload) setCachedCartPage(page, limit, payload);
+      return payload;
     } finally {
       pageInFlight.delete(key);
     }
   })();
 
-  pageInFlight.set(key, run);
-  return run;
+  pageInFlight.set(key, promise);
+  return promise;
 }

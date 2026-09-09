@@ -1,13 +1,6 @@
-# Fix: paginado al elegir coincidencia del buscador global
-
-## Causa
-En `/result-search-category` el componente no siempre se remonta al cambiar solo la query. Si el usuario estaba en `page>1` y elige una coincidencia (`single=1`), el state de `page` queda alto y el producto (única página) no se ve.
+# Plan: Layout filtros historial (pago + envío)
 
 ## Hecho
-- Al cambiar `idProduct|name|categoryId|single` → `setPage(1)`
-- Si `page` > totalPages → forzar 1
-- Con `single=1` no persistir `page` en la URL
-- Comentario en `buildResultsUrl` (overlay/móvil)
-
-## Fuera de alcance
-- Ranking del buscador
+- Desktop: grid 2×2 (pago|envío / período|buscar) — sin 4 columnas apretadas
+- ≥1600px: una sola fila solo si hay espacio real
+- Móvil (drawer): columna limpia + fechas apiladas + botón Aplicar en CSS

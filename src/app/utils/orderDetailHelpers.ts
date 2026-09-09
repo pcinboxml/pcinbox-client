@@ -3,17 +3,12 @@ import { SalesByUserI } from "../interfaces/compras/salesByUser.interface";
 
 const DETAIL_ELIGIBLE_PRODUCT_STATUSES = new Set([
   "entregado",
-  "disponible",
   "cancelado",
-  "completada",
-  "completado",
 ]);
 
 const COMPLETED_SHIPMENT_STATUSES = new Set([
   "entregado",
-  "disponible",
-  "completada",
-  "completado",
+  "cancelado",
 ]);
 
 const PICKUP_SHIPPING_METHOD = "sucursal";
@@ -144,6 +139,7 @@ export type OrderDeliveryProduct = {
   idProduct: number;
   name: string;
   quantity: number;
+  imageUrl?: string | null;
 };
 
 export function getOrderSalesCount(data: SalesByUserI | null): number {
@@ -162,7 +158,25 @@ type SaleGroupingRow = {
   quantity: number;
   name: string;
   providerId?: number | null;
+  imageUrl?: string | null;
 };
+
+function resolveSaleImageUrl(
+  data: SalesByUserI,
+  idSale: number,
+  productId: number,
+): string | null {
+  const bySale = (data.sales ?? []).find(
+    (sale) => Number(sale.idSale) === Number(idSale),
+  );
+  const byProduct =
+    bySale ??
+    (data.sales ?? []).find(
+      (sale) => Number(sale.productId) === Number(productId),
+    );
+  const url = byProduct?.products?.image_url?.[0];
+  return typeof url === "string" && url.trim() ? url.trim() : null;
+}
 
 function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
   if (!data) return [];
@@ -175,6 +189,11 @@ function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
       quantity: Number(sale.quantity) || 1,
       name: sale.name?.trim() || "Producto",
       providerId: sale.providerId ?? null,
+      imageUrl: resolveSaleImageUrl(
+        data,
+        Number(sale.idSale),
+        Number(sale.productId),
+      ),
     }));
   }
 
@@ -185,6 +204,11 @@ function getSaleGroupingRows(data: SalesByUserI | null): SaleGroupingRow[] {
     quantity: Number(sale.quantity) || 1,
     name: sale.products?.name?.trim() || "Producto",
     providerId: sale.products?.providerId ?? null,
+    imageUrl: resolveSaleImageUrl(
+      data,
+      Number(sale.idSale),
+      Number(sale.productId),
+    ),
   }));
 }
 
@@ -215,6 +239,7 @@ function buildSalesByShipmentMap(
       idProduct: Number(sale.productId),
       name: sale.name,
       quantity: Number(sale.quantity) || 1,
+      imageUrl: sale.imageUrl ?? null,
     });
     map.set(shipmentId, list);
   });
@@ -473,12 +498,7 @@ export function canViewOrderDetails(historyCompra: HistoryComprasI): boolean {
   const products = historyCompra.products || [];
   if (products.length === 0) return false;
 
-  // Pedido pagado o cancelado: permitir ver detalle (aunque envíos sigan en proceso).
-  const orderStatus = String(historyCompra.orderStatus ?? "").toLowerCase();
-  if (orderStatus === "paid" || orderStatus === "cancelled") {
-    return true;
-  }
-
+  // Solo cuando todos los productos están entregados o cancelados.
   return products.every((item) =>
     DETAIL_ELIGIBLE_PRODUCT_STATUSES.has(
       String(item.statusShip ?? "").toLowerCase(),
@@ -495,10 +515,7 @@ export function resolveOrderDetailMode(
     String(s.status ?? "").toLowerCase(),
   );
 
-  if (
-    String(data.status).toLowerCase() === "cancelled" ||
-    shipmentStatuses.some((status) => status === "cancelado")
-  ) {
+  if (String(data.status).toLowerCase() === "cancelled") {
     return "cancelled";
   }
 
@@ -506,27 +523,32 @@ export function resolveOrderDetailMode(
     return null;
   }
 
-  // Pagado sin shipments aún (o sincronización pendiente): mostrar detalle.
+  // Pagado sin shipments aún (o sincronización pendiente): no hay detalle final.
   if (shipmentStatuses.length === 0) {
-    return "in_progress";
+    return null;
   }
 
   const pickup = isPickupOrder(data);
 
-  if (shipmentStatuses.every((status) => status === "disponible")) {
-    return "pickup";
+  // Solo detalle completo cuando todos los envíos terminaron (entregado/cancelado).
+  if (!shipmentStatuses.every((status) => COMPLETED_SHIPMENT_STATUSES.has(status))) {
+    return null;
   }
 
-  if (
-    shipmentStatuses.every((status) => COMPLETED_SHIPMENT_STATUSES.has(status))
-  ) {
+  if (shipmentStatuses.every((status) => status === "cancelado")) {
+    return "cancelled";
+  }
+
+  if (shipmentStatuses.every((status) => status === "entregado")) {
     const summary = getOrderDeliverySummary(data);
     if (summary.isMixed) return "delivered";
     return pickup ? "pickup" : "delivered";
   }
 
-  // Pagado con envíos en proceso / parciales.
-  return "in_progress";
+  // Mezcla entregado + cancelado.
+  const summary = getOrderDeliverySummary(data);
+  if (summary.isMixed) return "delivered";
+  return pickup ? "pickup" : "delivered";
 }
 
 export type SaleDeliveryKind = "home" | "pickup" | "digital" | "unknown";
@@ -535,6 +557,7 @@ export type SaleDeliveryInfo = {
   kind: SaleDeliveryKind;
   typeLabel: string;
   detailLabel: string;
+  shippingMethod?: string | null;
   shipmentId: number | null;
   anchorId: string | null;
 };
@@ -596,6 +619,7 @@ function buildSaleDeliveryInfo(
       kind: "unknown",
       typeLabel: "Entrega",
       detailLabel: "Consulta el detalle del pedido",
+      shippingMethod: null,
       shipmentId: null,
       anchorId: null,
     };
@@ -603,6 +627,7 @@ function buildSaleDeliveryInfo(
 
   const kind = classifyShipmentKind(shipment);
   const anchorId = `delivery-shipment-${shipmentId}`;
+  const shippingMethod = shipment.shipping_method ?? null;
 
   if (kind === "digital") {
     const email = getOrderCustomerEmail(data);
@@ -610,6 +635,7 @@ function buildSaleDeliveryInfo(
       kind,
       typeLabel: "Entrega digital",
       detailLabel: email ?? "Licencia por correo electrónico",
+      shippingMethod,
       shipmentId,
       anchorId,
     };
@@ -621,6 +647,7 @@ function buildSaleDeliveryInfo(
       kind,
       typeLabel: "Recoger en sucursal",
       detailLabel: branchName,
+      shippingMethod,
       shipmentId,
       anchorId,
     };
@@ -634,12 +661,20 @@ function buildSaleDeliveryInfo(
           .filter(Boolean)
           .join(" · ")
       : "";
-    const detailParts = [method, cityLine].filter(Boolean);
+    // Si hay logo/ícono de paquetería, no repetir el nombre en el detalle
+    const hasCarrierVisual =
+      normalizeShippingMethod(shipment.shipping_method) === "estafeta" ||
+      normalizeShippingMethod(shipment.shipping_method) === "paqueteexpress" ||
+      normalizeShippingMethod(shipment.shipping_method) === "envioleon";
+    const detailParts = hasCarrierVisual
+      ? [cityLine].filter(Boolean)
+      : [method, cityLine].filter(Boolean);
 
     return {
       kind,
       typeLabel: "Envío a domicilio",
       detailLabel: detailParts.join(" · ") || "Dirección registrada",
+      shippingMethod,
       shipmentId,
       anchorId,
     };
@@ -649,6 +684,7 @@ function buildSaleDeliveryInfo(
     kind: "unknown",
     typeLabel: "Entrega",
     detailLabel: "Consulta el detalle del pedido",
+    shippingMethod,
     shipmentId,
     anchorId,
   };
@@ -664,6 +700,7 @@ export function getSaleDeliveryInfo(
       kind: "unknown",
       typeLabel: "Entrega",
       detailLabel: "Consulta el detalle del pedido",
+      shippingMethod: null,
       shipmentId: null,
       anchorId: null,
     };

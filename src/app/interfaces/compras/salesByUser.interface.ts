@@ -3,11 +3,15 @@ export interface SalesByUserI {
   userId: number;
   customerEmail?: string | null;
   totalAmount: string;
+  shippingTotal?: number;
+  insuranceTotal?: number;
   stripePaymentIntentId: any;
   status: string;
   paidAtOxxo: any;
   shipping_method: string;
   pay_method: string;
+  cardLast4?: string | null;
+  cancelReason?: string | null;
   oxxo_reference: string;
   gatewayPaymentId: string;
   payment_plan: string;
@@ -36,6 +40,7 @@ export interface SalesByUserI {
     lastStatus: string | null;
     lastLocation: string | null;
     lastUpdated: string | null;
+    statusChangedAt?: string | null;
     status: string;
     shipping_method?: string | null;
     storeId?: number | null;
@@ -74,6 +79,9 @@ export interface SalesByUserI {
     quantity: number;
     total: string;
     status: string;
+    shipStatus?: string | null;
+    statusChangedAt?: string | null;
+    licenseDeliveredAt?: string | null;
     shipmentId?: number | null;
     createdAt: string;
     products: {

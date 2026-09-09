@@ -14,6 +14,7 @@ import StoreLocationModalContent from "../components/modal/StoreLocationModalCon
 import {
   formatPaymentMethodLabel,
   getCancelRefundMessage,
+  getCancelRefundNotice,
   getCancelSuccessMessage,
 } from "../utils/historyPaymentMessages";
 import { canViewOrderDetails } from "../utils/orderDetailHelpers";
@@ -22,18 +23,21 @@ import {
   isOrderWithinCancellationWindow,
   ORDER_CANCELLATION_EXPIRED_MESSAGE,
 } from "../utils/orderCancellationWindow";
+import { getHistoryOrderCostBreakdown } from "../utils/orderCostBreakdown";
 
 export { canViewOrderDetails };
 
 export type HistoryFilterState = {
   status: string;
+  paymentStatus: string;
   startDate: string;
   endDate: string;
   searchProduct: string;
 };
 
-const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
+export const DEFAULT_HISTORY_FILTERS: HistoryFilterState = {
   status: "allState",
+  paymentStatus: "allPayment",
   startDate: "",
   endDate: "",
   searchProduct: "",
@@ -43,29 +47,57 @@ export const HISTORY_ITEMS_PER_PAGE = 4;
 const SEARCH_DEBOUNCE_MS = 350;
 
 export function getOrderTotal(historyCompra: HistoryComprasI): number {
-  if (Number.isFinite(Number(historyCompra.totalSales))) {
-    return Number(historyCompra.totalSales);
-  }
-
-  return (historyCompra.products || []).reduce(
-    (sum, product) =>
-      sum + Number(product.price || 0) * Number(product.quantity || 1),
-    0,
-  );
+  return getHistoryOrderCostBreakdown(historyCompra).grandTotal;
 }
 
-export function formatPaymentMethod(method?: string): string {
-  return formatPaymentMethodLabel(method);
+export function formatPaymentMethod(
+  method?: string,
+  cardLast4?: string | null,
+): string {
+  const base = formatPaymentMethodLabel(method);
+  const digits = String(cardLast4 ?? "")
+    .replace(/\D/g, "")
+    .slice(-4);
+  if (digits.length !== 4) return base;
+
+  const m = String(method || "").toLowerCase();
+  if (
+    m === "tarjeta_de_credito" ||
+    m === "tarjeta_de_debito" ||
+    m === "tarjeta_sucursal" ||
+    m === "mercadopago"
+  ) {
+    return `${base} terminada en ${digits}`;
+  }
+  return base;
 }
 
 export function isOrderCancelled(historyCompra: HistoryComprasI): boolean {
-  return (
-    historyCompra.products?.some((item) => item.statusShip === "cancelado") ??
-    false
+  const orderStatus = String(historyCompra.orderStatus || "").toLowerCase();
+  if (orderStatus === "cancelled" || orderStatus === "refunded") {
+    return true;
+  }
+
+  const products = historyCompra.products ?? [];
+  if (products.length === 0) return false;
+
+  // Fallback: cancelación completa a nivel de líneas (payloads sin orderStatus).
+  return products.every(
+    (item) => String(item.statusShip ?? "").toLowerCase() === "cancelado",
   );
 }
 
 export function canCancelOrder(historyCompra: HistoryComprasI): boolean {
+  const orderStatus = String(historyCompra.orderStatus || "").toLowerCase();
+  if (
+    orderStatus === "payment_pending" ||
+    orderStatus === "pending" ||
+    orderStatus === "cancelled" ||
+    orderStatus === "refunded"
+  ) {
+    return false;
+  }
+
   const blocked = new Set(["entregado", "cancelado", "disponible", "enviado"]);
   const products = historyCompra.products ?? [];
   if (products.length === 0) return false;
@@ -115,6 +147,12 @@ const useHistorialDeCompras = () => {
         params.delete("status");
       }
 
+      if (filters.paymentStatus && filters.paymentStatus !== "allPayment") {
+        params.set("paymentStatus", filters.paymentStatus);
+      } else {
+        params.delete("paymentStatus");
+      }
+
       if (filters.startDate) params.set("startDate", filters.startDate);
       else params.delete("startDate");
 
@@ -162,6 +200,7 @@ const useHistorialDeCompras = () => {
           {
             userId: localStorage.getItem("idUser"),
             status: filters.status,
+            paymentStatus: filters.paymentStatus,
             startDate: filters.startDate,
             endDate: filters.endDate,
             searchProduct: filters.searchProduct.trim(),
@@ -218,6 +257,8 @@ const useHistorialDeCompras = () => {
 
     const restored: HistoryFilterState = {
       status: params.get("status") || DEFAULT_HISTORY_FILTERS.status,
+      paymentStatus:
+        params.get("paymentStatus") || DEFAULT_HISTORY_FILTERS.paymentStatus,
       startDate: params.get("startDate") || "",
       endDate: params.get("endDate") || "",
       searchProduct: (params.get("search") || "").trim(),
@@ -294,6 +335,7 @@ const useHistorialDeCompras = () => {
 
   const hasActiveFilters =
     dataFilter.status !== "allState" ||
+    dataFilter.paymentStatus !== "allPayment" ||
     Boolean(dataFilter.startDate) ||
     Boolean(dataFilter.endDate) ||
     Boolean(searchInput.trim());
@@ -333,20 +375,29 @@ const useHistorialDeCompras = () => {
 
     setDataModal({
       isOpen: true,
-      message: <CancelledCompra historyCompra={historyCompra} />,
+      message: (
+        <CancelledCompra
+          historyCompra={historyCompra}
+          onCancel={() => {
+            setDataModal((prev) => ({
+              ...prev,
+              isOpen: false,
+              confirmLoading: false,
+            }));
+          }}
+          onConfirm={async (cancelReason) => {
+            await handleCancelPedido(historyCompra, cancelReason);
+          }}
+        />
+      ),
       type: "info",
       title: "Cancelar compra",
-      showActions: true,
-      cancelLabel: "Cerrar",
-      confirmLabel: "Cancelar compra",
-      confirmLoading: false,
-      compact: true,
+      showActions: false,
+      compact: false,
       onClose: () => {
         setDataModal((prev) => ({ ...prev, isOpen: false, confirmLoading: false }));
       },
-      onConfirm: async () => {
-        await handleCancelPedido(historyCompra);
-      },
+      onConfirm: async () => {},
     });
   };
 
@@ -368,7 +419,10 @@ const useHistorialDeCompras = () => {
     });
   };
 
-  const handleCancelPedido = async (historyCompra: HistoryComprasI) => {
+  const handleCancelPedido = async (
+    historyCompra: HistoryComprasI,
+    cancelReason: string,
+  ) => {
     try {
       setLoadingCancelledCompra((prev) => ({
         ...prev,
@@ -402,8 +456,18 @@ const useHistorialDeCompras = () => {
         return;
       }
 
+      const trimmedReason = String(cancelReason || "").trim();
+      if (!trimmedReason) {
+        setLoadingCancelledCompra((prev) => ({
+          ...prev,
+          [historyCompra?.idOrder]: false,
+        }));
+        setDataModal((prev) => ({ ...prev, confirmLoading: false }));
+        return;
+      }
+
       const resp = await requestPost(
-        { idOrder: historyCompra.idOrder },
+        { idOrder: historyCompra.idOrder, cancelReason: trimmedReason },
         "/sales/cancelOrder",
       );
 
@@ -414,14 +478,21 @@ const useHistorialDeCompras = () => {
       setDataModal((prev) => ({ ...prev, confirmLoading: false }));
 
       if (resp.status == 200) {
+        const payload = resp.data?.data?.data ?? {};
+        const refundError =
+          payload.refundError != null ? String(payload.refundError) : null;
+
         setDataHistoryCompras((prev) =>
           prev.map((item) => {
             if (Number(item.idOrder) === Number(historyCompra.idOrder)) {
               return {
                 ...item,
+                cancelReason: trimmedReason,
+                orderStatus: "cancelled",
                 products: item.products?.map((product) => ({
                   ...product,
                   statusShip: "cancelado",
+                  statusChangedAt: new Date().toISOString(),
                 })),
               };
             }
@@ -431,12 +502,19 @@ const useHistorialDeCompras = () => {
 
         setDataModal({
           isOpen: true,
-          type: "success",
-          message: getCancelSuccessMessage(
-            historyCompra.idOrder,
-            historyCompra.payment_method,
-          ),
-          title: "Compra cancelada",
+          type: refundError ? "warning" : "success",
+          message: refundError
+            ? `${getCancelSuccessMessage(
+                historyCompra.idOrder,
+                historyCompra.payment_method,
+              )} El reembolso automático quedó pendiente; PCInbox lo coordinará según tu método de pago.`
+            : getCancelSuccessMessage(
+                historyCompra.idOrder,
+                historyCompra.payment_method,
+              ),
+          title: refundError
+            ? "Compra cancelada · reembolso pendiente"
+            : "Compra cancelada",
           onConfirm: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           },
@@ -490,6 +568,7 @@ const useHistorialDeCompras = () => {
     totalItems,
     handleChangePage,
     getCancelRefundMessage,
+    getCancelRefundNotice,
     canCancelOrder,
     isOrderCancelled,
   };

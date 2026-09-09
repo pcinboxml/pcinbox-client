@@ -84,6 +84,8 @@ const useService = () => {
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL: publicEnv.apiUrl,
+      // Evita spinners eternos si el API/red se cuelga (p. ej. quitar del carrito).
+      timeout: 25_000,
     });
 
     // // ✅ AGREGA TOKEN AUTOMATICAMENTE

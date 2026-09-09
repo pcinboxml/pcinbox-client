@@ -14,6 +14,14 @@ export function formatPaymentMethodLabel(method?: string): string {
   return labels[method] ?? method.replace(/_/g, " ");
 }
 
+export type CancelRefundNoticeTone = "card" | "branch" | "cash" | "default";
+
+export type CancelRefundNotice = {
+  tone: CancelRefundNoticeTone;
+  title: string;
+  message: string;
+};
+
 export function getCancelRefundMessage(paymentMethod?: string): string {
   const method = (paymentMethod || "").toLowerCase();
 
@@ -35,6 +43,49 @@ export function getCancelRefundMessage(paymentMethod?: string): string {
   }
 
   return "Recibirás instrucciones de reembolso según el método de pago utilizado.";
+}
+
+/** Título + tono visual para resaltar la leyenda de reembolso en UI. */
+export function getCancelRefundNotice(
+  paymentMethod?: string,
+): CancelRefundNotice {
+  const method = (paymentMethod || "").toLowerCase();
+  const message = getCancelRefundMessage(paymentMethod);
+
+  if (
+    method === "tarjeta_de_credito" ||
+    method === "tarjeta_de_debito" ||
+    method === "tarjeta_sucursal" ||
+    method === "mercadopago"
+  ) {
+    return {
+      tone: "card",
+      title: "Reembolso a tu método de pago",
+      message,
+    };
+  }
+
+  if (method === "transferencia_bancaria") {
+    return {
+      tone: "branch",
+      title: "Coordina tu reembolso en sucursal",
+      message,
+    };
+  }
+
+  if (method === "oxxo" || method === "efectivo" || method === "efectivo_sucursal") {
+    return {
+      tone: "cash",
+      title: "Reembolso con comprobante en sucursal",
+      message,
+    };
+  }
+
+  return {
+    tone: "default",
+    title: "Información de reembolso",
+    message,
+  };
 }
 
 export function getCancelSuccessMessage(
