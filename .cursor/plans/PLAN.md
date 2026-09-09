@@ -1,15 +1,16 @@
-# Plan: Fix tipado useShipmentStatusSocket en detalles-pedido
+# Plan: Verificar sucursales Dicotech (santafe/leon2)
 
 ## Objetivo
-Corregir el error de build: el handler no acepta `ShipmentStatusPayload` porque `idShipment` puede ser `number | null | undefined`.
+Confirmar que en `server-pasarela-de-pagos` (API Dicotech pruebas y prod) se usan sucursales `santafe` y `leon2` con IDs Zegucom **34** y **30** en todos los endpoints relacionados.
 
-## Archivos
-- `src/app/detalles-pedido/[idDetallePedido]/useDetallesPedido.tsx`
-- Posiblemente `shipmentStatusBus` / tipos relacionados si hace falta alinear el callback
-
-## Pasos
-1. Tipar el handler con `ShipmentStatusPayload`.
-2. Guardar temprano si faltan `idShipment` / `idOrder` / `status`.
+## Hallazgo (verificado)
+- Fuente única: `src/services/branches.service.ts`
+- `local` y `prod` → `["santafe", "leon2"]`
+- Mapeo Zegucom: `santafe → 34`, `leon2 → 30`
+- Fallback en memoria igual
+- `resolveDicotechZegucomStoreId` alimenta get-product y create-purchase
+- Test vs prod solo cambia `BASE_URL_API_DICOTECH` (.env.local / .env.prod); el mapeo de sucursales es el mismo
 
 ## Fuera de alcance
-- Cambios de UI o lógica de negocio del pedido
+- Cambiar TechSmart u otras APIs
+- Corregir IDs salvo que el usuario confirme inversión (si esperaba santafe=30)
