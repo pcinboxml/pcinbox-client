@@ -1,13 +1,7 @@
-# Plan: Reaplicar límite stock qty en validateAll (otra vez)
+# Plan: Persistir paginado perfil + UX
 
 ## Hecho
-Ajuste reaplicado otra vez en `validateAll` (los archivos habían vuelto al fallback `999`).
-
-Archivos:
-- `useConfirmaProductos.tsx`
-- `CheckoutProductCard.tsx`
-- `gridConfirmaProductos.tsx`
-- `ConfirmaProductCards.tsx`
-
-## Nota
-Si desaparece otra vez, probablemente se está descartando el working tree o cambiando de rama sin guardar/commit.
+- Query params `addrPage` / `billPage` en `/perfil` (sobreviven F5, back/forward).
+- Hydrate desde URL antes del primer fetch; `router.replace` sin scroll jump.
+- Corrección si la página pedida no existe (safePage del server).
+- UX: “Página X de Y”, scroll suave a la sección al cambiar página, `scroll-margin-top`.

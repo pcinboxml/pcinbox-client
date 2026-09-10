@@ -8,6 +8,7 @@ import {
   CatalagosCFDI,
   DataSendI,
   FacturacionI,
+  BillingRecordI,
 } from "../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
 import RemoveAccountComponent from "../components/removeAccountComponent/RemoveAccountComponent";
@@ -22,6 +23,31 @@ import {
   showFieldErrors,
 } from "../utils/formFieldValidation";
 import { billingPostalCodeForApi } from "../utils/billingPayload";
+
+const EMPTY_ADDRESS: DataSendI = {
+  street: "",
+  noExt: "",
+  noInt: "",
+  codePostal: 0,
+  cologne: "",
+  state: "",
+  city: "",
+  phone1: "",
+  phone2: "",
+  country: "México",
+};
+
+const EMPTY_BILLING: FacturacionI = {
+  codePostal: 0,
+  state: "",
+  city: "",
+  CFDI: "",
+  companyName: "",
+  methodPay: "",
+  rfc: "",
+  taxRegimen: "",
+  country: "México",
+};
 
 type AddressFieldKey =
   | "street"
@@ -61,18 +87,10 @@ const usePerfil = () => {
   const [showLineaProgress, setShowLinearProgress] = useState<boolean>(false);
   const [selectedImageToCrop, setSelectedImageToCrop] = useState<string | null>(null);
 
-  const [dataAddress, setDataAddress] = useState<DataSendI>({
-    street: "",
-    noExt: "",
-    noInt: "",
-    codePostal: 0,
-    cologne: "",
-    state: "",
-    city: "",
-    phone1: "",
-    phone2: "",
-    country: "México",
-  });
+  const [dataAddress, setDataAddress] = useState<DataSendI>({ ...EMPTY_ADDRESS });
+  const [editingAddressId, setEditingAddressId] = useState<number | null>(null);
+  const [editingBillingId, setEditingBillingId] = useState<number | null>(null);
+  const [listsRefreshKey, setListsRefreshKey] = useState(0);
   const [catalagoCFDi, setCatalagoCFDI] = useState<{
     regimenesFiscales: {
       clave: string;
@@ -86,20 +104,7 @@ const usePerfil = () => {
   } | null>();
 
   const [dataFacturacion, setDataFacturacion] = useState<FacturacionI>({
-    // street: "",
-    // noExt: "",
-    // noInt: "",
-    codePostal: 0,
-    // cologne: "",
-    state: "",
-    city: "",
-    CFDI: "",
-    companyName: "",
-    methodPay: "",
-    // observations: "",
-    rfc: "",
-    taxRegimen: "",
-    country: "México",
+    ...EMPTY_BILLING,
   });
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [postalCodes2, setPostalCodes2] = useState<PostalCodeLookupI[]>([]);
@@ -521,7 +526,15 @@ const usePerfil = () => {
     setLoadingDataAddress(true);
 
     try {
-      const resp = await requestPost(dataAddress, "/address/registerAddress", {
+      const isEditing = editingAddressId != null;
+      const payload = isEditing
+        ? { ...dataAddress, idAddress: editingAddressId }
+        : dataAddress;
+      const endpoint = isEditing
+        ? "/address/updatedAddress"
+        : "/address/registerAddress";
+
+      const resp = await requestPost(payload, endpoint, {
         suppressErrorModal: true,
       });
 
@@ -529,9 +542,16 @@ const usePerfil = () => {
       setLoadingDataAddress(false);
 
       if (resp && resp.status == 200) {
+        setEditingAddressId(null);
+        setDataAddress({ ...EMPTY_ADDRESS });
+        setPostalCodes([]);
+        setAddressFieldErrors({});
+        setListsRefreshKey((prev) => prev + 1);
         setDataModal({
           isOpen: true,
-          message: "Tu domicilio se creo correctamente",
+          message: isEditing
+            ? "Tu domicilio se actualizó correctamente"
+            : "Tu domicilio se creo correctamente",
           title: "Correcto",
           type: "success",
           onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -609,23 +629,22 @@ const usePerfil = () => {
       submittingBillingRef.current = true;
       setLoadingDataFacturacion(true);
 
+      const isEditing = editingBillingId != null;
+      const payload = {
+        companyName: dataFacturacion.companyName.trim(),
+        rfc: dataFacturacion.rfc.trim(),
+        cfdi: dataFacturacion.CFDI,
+        taxRegimen: dataFacturacion.taxRegimen,
+        methodPay: dataFacturacion.methodPay,
+        codePostal: billingPostalCodeForApi(dataFacturacion.codePostal),
+        state: dataFacturacion.state,
+        city: dataFacturacion.city,
+        ...(isEditing ? { idBilling: editingBillingId } : {}),
+      };
+
       const resp = await requestPost(
-        {
-          companyName: dataFacturacion.companyName.trim(),
-          rfc: dataFacturacion.rfc.trim(),
-          cfdi: dataFacturacion.CFDI,
-          taxRegimen: dataFacturacion.taxRegimen,
-          methodPay: dataFacturacion.methodPay,
-          codePostal: billingPostalCodeForApi(dataFacturacion.codePostal),
-          // cologne: dataFacturacion.cologne,
-          state: dataFacturacion.state,
-          city: dataFacturacion.city,
-          // street: dataFacturacion.street.trim(),
-          // noExt: dataFacturacion.noExt.trim(),
-          // noInt: dataFacturacion.noInt?.trim(),
-          // observations: dataFacturacion.observations.trim(),
-        },
-        "/billing/createBilling",
+        payload,
+        isEditing ? "/billing/updateBilling" : "/billing/createBilling",
         { suppressErrorModal: true },
       );
 
@@ -633,11 +652,19 @@ const usePerfil = () => {
       setLoadingDataFacturacion(false);
 
       if (resp.status == 200) {
+        setEditingBillingId(null);
+        setDataFacturacion({ ...EMPTY_BILLING });
+        setBillingPostalCodeInput("");
+        setPostalCodes2([]);
+        setBillingFieldErrors({});
+        setListsRefreshKey((prev) => prev + 1);
         setDataModal({
           isOpen: true,
           type: "success",
           title: "Correcto",
-          message: "Datos de facturación registrados correctamente",
+          message: isEditing
+            ? "Datos de facturación actualizados correctamente"
+            : "Datos de facturación registrados correctamente",
           onClose: () => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           },
@@ -744,56 +771,98 @@ const usePerfil = () => {
     return Boolean(email || name || lastname);
   };
 
-  const loadSavedAddressAndBilling = useCallback(async () => {
-    try {
-      const addressResp = await requestGet("/address/hasAddressUser");
-      if (addressResp?.status === 200) {
-        const addresses: AddressI[] = addressResp.data?.data?.data || [];
-        const primary = addresses[0];
-        if (primary) {
-          setDataAddress({
-            street: primary.street || "",
-            noExt: primary.noExt || "",
-            noInt: primary.noInt || "",
-            codePostal: Number(primary.postalCode || 0),
-            cologne: primary.cologne || "",
-            state: primary.state || "",
-            city: primary.city || "",
-            phone1: primary.phone1 || "",
-            phone2: primary.phone2 || "",
-            country: primary.country || "México",
-          });
-        }
-      }
-    } catch {
-      /* sin dirección guardada */
-    }
+  const startEditAddress = useCallback(
+    async (address: AddressI) => {
+      setEditingAddressId(Number(address.idAddress));
+      setAddressFieldErrors({});
+      setDataAddress({
+        street: address.street || "",
+        noExt: address.noExt || "",
+        noInt: address.noInt || "",
+        codePostal: Number(address.postalCode || 0),
+        cologne: address.cologne || "",
+        state: address.state || "",
+        city: address.city || "",
+        phone1: address.phone1 || "",
+        phone2: address.phone2 || "",
+        country: address.country || "México",
+      });
 
-    try {
-      const billingResp = await requestGet("/billing/getBillingByUser");
-      if (billingResp?.status === 200 && billingResp.data?.data?.data) {
-        const billing = billingResp.data.data.data;
-        const cpDigits = String(billing.codePostal ?? "").replace(/\D/g, "");
-        setBillingPostalCodeInput(cpDigits);
-        setDataFacturacion({
-          codePostal: Number(billing.codePostal || 0),
-          state: billing.state || "",
-          city: billing.city || "",
-          CFDI: billing.cfdi || "",
-          companyName: billing.companyName || "",
-          methodPay: billing.methodPay || "",
-          rfc: billing.rfc || "",
-          taxRegimen: billing.taxRegimen || "",
-          country: billing.country || "México",
-        });
-        if (cpDigits.length === 5) {
-          void lookupBillingPostalCode(cpDigits);
+      const cp = String(address.postalCode || "").replace(/\D/g, "");
+      if (cp.length === 5) {
+        try {
+          const resp = await requestPost(
+            { postalCode: cp },
+            "/geonames/getAddressWithPostalCode",
+            { suppressErrorModal: true },
+          );
+          if (resp?.status === 200) {
+            const postalcodes = resp?.data?.data?.postalcodes;
+            setPostalCodes(Array.isArray(postalcodes) ? postalcodes : []);
+          }
+        } catch {
+          setPostalCodes([]);
         }
+      } else {
+        setPostalCodes([]);
       }
-    } catch {
-      /* sin facturación guardada */
-    }
-  }, [lookupBillingPostalCode, requestGet]);
+
+      requestAnimationFrame(() => {
+        document
+          .getElementById("perfil-shipping-form")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    },
+    [requestPost],
+  );
+
+  const cancelEditAddress = useCallback(() => {
+    setEditingAddressId(null);
+    setDataAddress({ ...EMPTY_ADDRESS });
+    setPostalCodes([]);
+    setAddressFieldErrors({});
+  }, []);
+
+  const startEditBilling = useCallback(
+    async (billing: BillingRecordI) => {
+      setEditingBillingId(Number(billing.idBilling));
+      setBillingFieldErrors({});
+      const cpDigits = String(billing.codePostal ?? "").replace(/\D/g, "");
+      setBillingPostalCodeInput(cpDigits);
+      setDataFacturacion({
+        codePostal: Number(billing.codePostal || 0),
+        state: billing.state || "",
+        city: billing.city || "",
+        CFDI: billing.cfdi || "",
+        companyName: billing.companyName || "",
+        methodPay: billing.methodPay || "",
+        rfc: billing.rfc || "",
+        taxRegimen: billing.taxRegimen || "",
+        country: billing.country || "México",
+      });
+
+      if (cpDigits.length === 5) {
+        void lookupBillingPostalCode(cpDigits);
+      } else {
+        setPostalCodes2([]);
+      }
+
+      requestAnimationFrame(() => {
+        document
+          .getElementById("perfil-billing-form")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    },
+    [lookupBillingPostalCode],
+  );
+
+  const cancelEditBilling = useCallback(() => {
+    setEditingBillingId(null);
+    setDataFacturacion({ ...EMPTY_BILLING });
+    setBillingPostalCodeInput("");
+    setPostalCodes2([]);
+    setBillingFieldErrors({});
+  }, []);
 
   const onRemoveAccount = async () => {
     setDataModal({
@@ -854,11 +923,17 @@ const usePerfil = () => {
     handleOnSelect2,
     getCatalagoCfdi,
     loadProfileFromStorage,
-    loadSavedAddressAndBilling,
     addressFieldErrors,
     billingFieldErrors,
     billingPostalCodeInput,
     loadingBillingPostalCode,
+    editingAddressId,
+    editingBillingId,
+    listsRefreshKey,
+    startEditAddress,
+    cancelEditAddress,
+    startEditBilling,
+    cancelEditBilling,
   };
 };
 
