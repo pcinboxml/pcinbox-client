@@ -20,6 +20,7 @@ import EmptyState from "@/app/components/emptyState/EmptyState";
 import { buildPathWithSearchParams } from "@/app/utils/urlQuery";
 import ProfileAddressForm from "./ProfileAddressForm";
 import ProfileBillingForm from "./ProfileBillingForm";
+import { notifyAddressesChanged, subscribeAddressesChanged } from "@/app/utils/addressesSync";
 import styles from "../../perfil/perfil.module.css";
 
 export const PROFILE_RECORDS_PAGE_SIZE = 2;
@@ -76,7 +77,7 @@ function ListSkeleton({ rows = 2 }: { rows?: number }) {
 
 const SavedProfileLists = ({ catalagoCFDi }: Props) => {
   const { requestGet, requestPost } = useService();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, setDataUserAddress } = useTheContext();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -226,6 +227,24 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
     void loadBilling(billingPage);
   }, [isReady, billingPage, loadBilling]);
 
+  // Otra pestaña creó/editó/archivó domicilios → refrescar lista local.
+  useEffect(() => {
+    if (!isReady) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsub = subscribeAddressesChanged(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void loadAddresses(addressPageRef.current);
+      }, 300);
+    });
+
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+    };
+  }, [isReady, loadAddresses]);
+
   useEffect(() => {
     if (!isReady) return;
 
@@ -373,6 +392,14 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
           );
 
           if (resp?.status === 200) {
+            const list = resp?.data?.data?.data;
+            if (Array.isArray(list)) {
+              setDataUserAddress(list);
+            }
+            notifyAddressesChanged({
+              reason: "archive",
+              idAddress: Number(address.idAddress),
+            });
             setDataModal({
               isOpen: true,
               type: "success",
@@ -380,6 +407,7 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
               message: "Dirección eliminada correctamente",
               confirmLoading: false,
               preventClose: false,
+              replaceCurrent: true,
               onClose: () =>
                 setDataModal((prev) => ({ ...prev, isOpen: false })),
               onConfirm: () =>
@@ -399,6 +427,7 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
               message: "No se pudo eliminar la dirección",
               confirmLoading: false,
               preventClose: false,
+              replaceCurrent: true,
               onClose: () =>
                 setDataModal((prev) => ({ ...prev, isOpen: false })),
               onConfirm: () =>
@@ -415,6 +444,7 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
               "No se pudo eliminar la dirección",
             confirmLoading: false,
             preventClose: false,
+            replaceCurrent: true,
             onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
             onConfirm: () =>
               setDataModal((prev) => ({ ...prev, isOpen: false })),
@@ -466,6 +496,7 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
               message: "Datos fiscales eliminados correctamente",
               confirmLoading: false,
               preventClose: false,
+              replaceCurrent: true,
               onClose: () =>
                 setDataModal((prev) => ({ ...prev, isOpen: false })),
               onConfirm: () =>
@@ -485,6 +516,7 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
               message: "No se pudieron eliminar los datos fiscales",
               confirmLoading: false,
               preventClose: false,
+              replaceCurrent: true,
               onClose: () =>
                 setDataModal((prev) => ({ ...prev, isOpen: false })),
               onConfirm: () =>
@@ -501,6 +533,7 @@ const SavedProfileLists = ({ catalagoCFDi }: Props) => {
               "No se pudieron eliminar los datos fiscales",
             confirmLoading: false,
             preventClose: false,
+            replaceCurrent: true,
             onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
             onConfirm: () =>
               setDataModal((prev) => ({ ...prev, isOpen: false })),

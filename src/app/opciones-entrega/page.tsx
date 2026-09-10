@@ -178,6 +178,26 @@ const OpcionesEntrega = () => {
     [addressByStore],
   );
 
+  // Fuerza re-cotizar zona si el contenido del domicilio cambió (mismo id).
+  const addressesContentKey = useMemo(
+    () =>
+      (dataUserAddress ?? [])
+        .map((a) =>
+          [
+            a.idAddress,
+            a.city,
+            a.postalCode,
+            a.state,
+            a.cologne,
+            a.street,
+            a.noExt,
+            a.noInt,
+          ].join(":"),
+        )
+        .join("|"),
+    [dataUserAddress],
+  );
+
   const productGroups = useMemo(() => {
     const groups: Record<
       string,
@@ -335,6 +355,7 @@ const OpcionesEntrega = () => {
     syncShippingCosts,
     optionEnvioKey,
     addressByStoreKey,
+    addressesContentKey,
     generateCostoByZone,
     optionEnvio,
     addressByStore,
@@ -452,6 +473,7 @@ const OpcionesEntrega = () => {
     let hasChanges = false;
     const newAddressByStore = { ...addressByStore };
     const newOptionEnvio = { ...optionEnvio };
+    const clearedKeys: string[] = [];
 
     for (const [groupKey, addressId] of Object.entries(newAddressByStore)) {
       if (addressId && addressId !== 0) {
@@ -468,6 +490,7 @@ const OpcionesEntrega = () => {
           ) {
             newOptionEnvio[groupKey] = "";
           }
+          clearedKeys.push(groupKey);
           hasChanges = true;
         }
       }
@@ -476,6 +499,14 @@ const OpcionesEntrega = () => {
     if (hasChanges) {
       setAddressByStore(newAddressByStore);
       setOptionEnvio(newOptionEnvio);
+      setCostoEnvioProductByZone((prev) => {
+        const next = { ...prev };
+        for (const key of clearedKeys) {
+          delete next[key];
+        }
+        return next;
+      });
+      coverageModalKeyRef.current = null;
     }
   }, [addressesHydrated, dataUserAddress, addressByStore, optionEnvio]);
 

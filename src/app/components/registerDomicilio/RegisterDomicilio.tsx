@@ -20,6 +20,7 @@ import {
   FieldError,
   invalidFieldClass,
 } from "@/app/utils/formFieldValidation";
+import { notifyAddressesChanged } from "@/app/utils/addressesSync";
 
 type Props = {
   envioKey?: string;
@@ -323,6 +324,12 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
         );
         const data: AddressI[] = await resp.data.data.data;
         setDataUserAddress(data);
+        notifyAddressesChanged({
+          reason: isEditAddress.edit ? "update" : "create",
+          idAddress: isEditAddress.edit
+            ? Number(isEditAddress.idAddress)
+            : undefined,
+        });
 
         if (
           !isEditAddress.edit &&

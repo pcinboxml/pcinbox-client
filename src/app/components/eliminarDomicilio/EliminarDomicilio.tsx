@@ -6,6 +6,7 @@ import useService from "@/app/services/useService";
 import { Dispatch, SetStateAction, useRef, useState } from "react";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { useBeforeUnloadGuard } from "@/app/hooks/useBeforeUnloadGuard";
+import { notifyAddressesChanged } from "@/app/utils/addressesSync";
 
 const EliminarDomicilio = ({
   address,
@@ -122,6 +123,10 @@ const EliminarDomicilio = ({
                 const data = await resp!.data;
                 setDataUserAddress(data.data.data);
                 clearGroupsUsingAddress();
+                notifyAddressesChanged({
+                  reason: "archive",
+                  idAddress: Number(address.idAddress),
+                });
 
                 setDataModal((prev) => ({
                   ...prev,

@@ -1,7 +1,13 @@
-# Plan: Persistir paginado perfil + UX
+# Plan: Fix eliminar billing trabado
 
-## Hecho
-- Query params `addrPage` / `billPage` en `/perfil` (sobreviven F5, back/forward).
-- Hydrate desde URL antes del primer fetch; `router.replace` sin scroll jump.
-- Corrección si la página pedida no existe (safePage del server).
-- UX: “Página X de Y”, scroll suave a la sección al cambiar página, `scroll-margin-top`.
+## Objetivo
+Al confirmar “Eliminar datos fiscales” el modal no debe quedarse en loading infinito.
+
+## Causa
+La cola global (`resolveModalUpdate`) solo hace patch si el **título** coincide. El éxito (“Correcto”) se encolaba y el modal de confirmación seguía con `confirmLoading` / `preventClose`. El borrado sí corría (lista vacía al fondo).
+
+## Fix
+Usar `replaceCurrent: true` en éxito/error de archive billing **y** address en `SavedProfileLists.tsx`.
+
+## Fuera de alcance
+- Refactor general de la cola de modales.

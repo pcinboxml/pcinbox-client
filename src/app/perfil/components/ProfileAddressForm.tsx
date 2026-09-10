@@ -20,6 +20,7 @@ import {
   isBlankValue,
   showFieldErrors,
 } from "@/app/utils/formFieldValidation";
+import { notifyAddressesChanged } from "@/app/utils/addressesSync";
 import styles from "../perfil.module.css";
 
 type AddressFieldKey =
@@ -65,7 +66,7 @@ const addressFromRecord = (address: AddressI): DataSendI => ({
 
 export default function ProfileAddressForm({ initial, onSuccess }: Props) {
   const { requestPost } = useService();
-  const { setDataModal } = useTheContext();
+  const { setDataModal, setDataUserAddress } = useTheContext();
   const isEdit = Boolean(initial?.idAddress);
 
   const [dataAddress, setDataAddress] = useState<DataSendI>(() =>
@@ -252,6 +253,14 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
 
       queueMicrotask(() => {
         if (resp?.status === 200) {
+          const list = resp?.data?.data?.data;
+          if (Array.isArray(list)) {
+            setDataUserAddress(list);
+          }
+          notifyAddressesChanged({
+            reason: isEdit ? "update" : "create",
+            idAddress: isEdit ? Number(initial?.idAddress) : undefined,
+          });
           onSuccess();
           setDataModal({
             isOpen: true,
