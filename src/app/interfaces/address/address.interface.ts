@@ -13,4 +13,5 @@ export interface AddressI {
   phone2: string;
   createdAt: string;
   updatedAt: string;
+  active?: number;
 }

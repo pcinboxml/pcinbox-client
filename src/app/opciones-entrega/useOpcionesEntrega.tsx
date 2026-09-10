@@ -23,6 +23,7 @@ import {
   groupProductsByDeliveryKey,
 } from "../utils/checkoutShippingEligibility";
 import { deliveryGroupKeyFromProduct } from "../utils/checkoutValidation";
+import { subscribeAddressesChanged } from "../utils/addressesSync";
 
 const useOpcionesEntrega = () => {
   const IVA = 0.16;
@@ -457,13 +458,13 @@ const useOpcionesEntrega = () => {
 
   // --- FIN DE FUNCIÓN CORREGIDA ---
 
-  const loadingAddressUser = async () => {
+  const loadingAddressUser = useCallback(async () => {
     setAddressesError("");
     try {
       const resp = await requestGet("/address/hasAddressUser");
       if (resp!.status == 200) {
         const data: AddressI[] = await resp!.data.data.data;
-        setDataUserAddress(data);
+        setDataUserAddress(Array.isArray(data) ? data : []);
       } else {
         setDataUserAddress([]);
         setAddressesError(
@@ -478,7 +479,37 @@ const useOpcionesEntrega = () => {
     } finally {
       setAddressesHydrated(true);
     }
-  };
+  }, [requestGet, setDataUserAddress]);
+
+  // Sync cross-tab: perfil (u otra pestaña) creó/editó/archivó → refetch.
+  useEffect(() => {
+    if (!hasToken) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void loadingAddressUser();
+      }, 300);
+    };
+
+    const unsub = subscribeAddressesChanged(() => {
+      scheduleRefresh();
+    });
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        scheduleRefresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [hasToken, loadingAddressUser]);
 
   const handleFormRegisterAddress = (envioKey?: string) => {
     setIsEditAddress({
