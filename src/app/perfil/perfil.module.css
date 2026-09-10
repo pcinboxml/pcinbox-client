@@ -842,6 +842,64 @@
   font-weight: 600;
 }
 
+.modalLabelHint {
+  font-weight: 400;
+  color: #9ca3af;
+}
+
+.modalPhoneGroup {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.modalLadaSelect {
+  width: 4.5rem;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #e5e7eb;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: #f3f4f6;
+  color: #111827;
+  font-size: 0.8125rem;
+}
+
+.modalLadaSelect:focus {
+  outline: none;
+  border-color: #bb3d4b;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  z-index: 1;
+}
+
+.modalLadaSelect:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.modalPhoneInput {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0 10px 10px 0;
+  background: #fafafa;
+  color: #111827;
+  font-size: 0.875rem;
+}
+
+.modalPhoneInput:focus {
+  outline: none;
+  border-color: #bb3d4b;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  background: #fff;
+}
+
 .modalControl {
   width: 100%;
   box-sizing: border-box;

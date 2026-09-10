@@ -496,7 +496,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
         [field]: `${value}${current.num}`,
       }));
     } else {
-      const cleanNum = value.replace(/\D/g, "");
+      const cleanNum = value.replace(/\D/g, "").slice(0, 10);
       setDataAddress((prev) => ({
         ...prev,
         [field]: `${current.lada}${cleanNum}`,

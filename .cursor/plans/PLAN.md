@@ -1,13 +1,12 @@
-# Plan: Fix eliminar billing trabado
+# Plan: Ladas en domicilio (perfil)
 
 ## Objetivo
-Al confirmar “Eliminar datos fiscales” el modal no debe quedarse en loading infinito.
+En agregar/editar domicilio del perfil: select de ladas (como opciones-entrega), default `+52`, input solo 10 dígitos.
 
-## Causa
-La cola global (`resolveModalUpdate`) solo hace patch si el **título** coincide. El éxito (“Correcto”) se encolaba y el modal de confirmación seguía con `confirmLoading` / `preventClose`. El borrado sí corría (lista vacía al fondo).
-
-## Fix
-Usar `replaceCurrent: true` en éxito/error de archive billing **y** address en `SavedProfileLists.tsx`.
+## Hecho
+- `ProfileAddressForm.tsx`: `getLadaAndNum`, select ladas, validación 10 dígitos
+- `perfil.module.css`: estilos grupo teléfono
+- `RegisterDomicilio.tsx`: `slice(0, 10)` al escribir (alineado)
 
 ## Fuera de alcance
-- Refactor general de la cola de modales.
+- Billing

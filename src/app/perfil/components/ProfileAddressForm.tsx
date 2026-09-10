@@ -64,6 +64,33 @@ const addressFromRecord = (address: AddressI): DataSendI => ({
   country: address.country || "México",
 });
 
+const LADA_OPTIONS = [
+  "+52",
+  "+1",
+  "+34",
+  "+54",
+  "+57",
+  "+56",
+  "+51",
+  "+58",
+] as const;
+
+function getLadaAndNum(phone: string | undefined | null): {
+  lada: string;
+  num: string;
+} {
+  const raw = String(phone ?? "").trim();
+  if (!raw) return { lada: "+52", num: "" };
+  const ladaMatch = raw.match(/^(\+\d{1,3})/);
+  if (ladaMatch) {
+    return {
+      lada: ladaMatch[1],
+      num: raw.slice(ladaMatch[1].length).replace(/\D/g, ""),
+    };
+  }
+  return { lada: "+52", num: raw.replace(/\D/g, "") };
+}
+
 export default function ProfileAddressForm({ initial, onSuccess }: Props) {
   const { requestPost } = useService();
   const { setDataModal, setDataUserAddress } = useTheContext();
@@ -183,23 +210,61 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
     });
   };
 
+  const handlePhonePartChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    field: "phone1" | "phone2",
+  ) => {
+    const { name, value } = event.target;
+    const current = getLadaAndNum(dataAddress[field]);
+
+    if (name === "lada") {
+      setDataAddress((prev) => ({
+        ...prev,
+        [field]: `${value}${current.num}`,
+      }));
+      return;
+    }
+
+    const cleanNum = value.replace(/\D/g, "").slice(0, 10);
+    setDataAddress((prev) => ({
+      ...prev,
+      [field]: `${current.lada}${cleanNum}`,
+    }));
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (savingRef.current || loading) return;
 
-    const errors: Partial<Record<AddressFieldKey, string>> = {};
-    const postal = String(dataAddress.codePostal ?? "").replace(/\D/g, "");
-    const phone1 = String(dataAddress.phone1 ?? "").replace(/\D/g, "");
-    const phone2 = String(dataAddress.phone2 ?? "").replace(/\D/g, "");
+    let finalAddress = { ...dataAddress };
+    if (!finalAddress.country?.trim()) {
+      finalAddress.country = "México";
+    }
+    if (finalAddress.phone2 && getLadaAndNum(finalAddress.phone2).num.length === 0) {
+      finalAddress.phone2 = "";
+    }
 
-    if (isBlankValue(dataAddress.street)) errors.street = "Ingresa la calle.";
-    if (isBlankValue(dataAddress.noExt)) errors.noExt = "Ingresa el número exterior.";
+    const errors: Partial<Record<AddressFieldKey, string>> = {};
+    const postal = String(finalAddress.codePostal ?? "").replace(/\D/g, "");
+    const phone1Digits = getLadaAndNum(finalAddress.phone1).num;
+    const phone2Digits = getLadaAndNum(finalAddress.phone2).num;
+
+    if (isBlankValue(finalAddress.street)) errors.street = "Ingresa la calle.";
+    if (isBlankValue(finalAddress.noExt)) errors.noExt = "Ingresa el número exterior.";
     if (postal.length !== 5) errors.codePostal = "Ingresa un código postal de 5 dígitos.";
-    if (isBlankValue(dataAddress.cologne)) errors.cologne = "Selecciona una colonia.";
-    if (isBlankValue(dataAddress.state)) errors.state = "Selecciona un estado.";
-    if (isBlankValue(dataAddress.city)) errors.city = "Selecciona una ciudad.";
-    if (phone1.length !== 10) errors.phone1 = "Ingresa un teléfono de 10 dígitos.";
-    if (phone2 && phone2.length !== 10) {
+    if (isBlankValue(finalAddress.cologne)) errors.cologne = "Selecciona una colonia.";
+    if (isBlankValue(finalAddress.state)) errors.state = "Selecciona un estado.";
+    if (isBlankValue(finalAddress.city)) errors.city = "Selecciona una ciudad.";
+    if (phone1Digits.length !== 10) {
+      errors.phone1 = "Ingresa un teléfono de 10 dígitos.";
+    }
+    if (phone2Digits.length > 0 && phone2Digits.length !== 10) {
       errors.phone2 = "Ingresa un teléfono de 10 dígitos o déjalo vacío.";
     }
 
@@ -218,6 +283,8 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
         cologne: "modal-shipping-cologne",
         state: "modal-shipping-state",
         city: "modal-shipping-city",
+        phone1: "modal-phone1",
+        phone2: "modal-phone2",
       });
       return;
     }
@@ -232,8 +299,8 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
 
     try {
       const payload = isEdit
-        ? { ...dataAddress, idAddress: initial!.idAddress }
-        : dataAddress;
+        ? { ...finalAddress, idAddress: initial!.idAddress }
+        : finalAddress;
       const endpoint = isEdit
         ? "/address/updatedAddress"
         : "/address/registerAddress";
@@ -313,6 +380,9 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
       });
     }
   };
+
+  const p1 = getLadaAndNum(dataAddress.phone1);
+  const p2 = getLadaAndNum(dataAddress.phone2);
 
   return (
     <div className="app-modal-split">
@@ -474,27 +544,75 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
             <label className={styles.modalLabel} htmlFor="modal-phone1">
               Teléfono 1
             </label>
-            <input
-              id="modal-phone1"
-              name="phone1"
-              className={`${styles.modalControl} ${fieldErrors.phone1 ? styles.invalid : ""}`}
-              value={dataAddress.phone1}
-              onChange={handleOnChange}
-            />
+            <div className={styles.modalPhoneGroup}>
+              <select
+                name="lada"
+                aria-label="Lada teléfono 1"
+                className={styles.modalLadaSelect}
+                value={p1.lada}
+                onChange={(e) => handlePhonePartChange(e, "phone1")}
+                disabled={loading}
+              >
+                {LADA_OPTIONS.map((lada) => (
+                  <option key={lada} value={lada}>
+                    {lada}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="modal-phone1"
+                name="num"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                className={`${styles.modalPhoneInput} ${fieldErrors.phone1 ? styles.invalid : ""}`}
+                value={p1.num}
+                onChange={(e) => handlePhonePartChange(e, "phone1")}
+                placeholder="10 dígitos"
+                aria-invalid={Boolean(fieldErrors.phone1) || undefined}
+                aria-describedby={
+                  fieldErrors.phone1 ? "modal-phone1-error" : undefined
+                }
+              />
+            </div>
             <FieldError id="modal-phone1-error" message={fieldErrors.phone1} />
           </div>
           <div className={styles.modalField}>
             <label className={styles.modalLabel} htmlFor="modal-phone2">
-              Teléfono 2
+              Teléfono 2{" "}
+              <span className={styles.modalLabelHint}>(opcional)</span>
             </label>
-            <input
-              id="modal-phone2"
-              name="phone2"
-              className={`${styles.modalControl} ${fieldErrors.phone2 ? styles.invalid : ""}`}
-              value={dataAddress.phone2}
-              onChange={handleOnChange}
-              placeholder="Opcional"
-            />
+            <div className={styles.modalPhoneGroup}>
+              <select
+                name="lada"
+                aria-label="Lada teléfono 2"
+                className={styles.modalLadaSelect}
+                value={p2.lada}
+                onChange={(e) => handlePhonePartChange(e, "phone2")}
+                disabled={loading}
+              >
+                {LADA_OPTIONS.map((lada) => (
+                  <option key={lada} value={lada}>
+                    {lada}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="modal-phone2"
+                name="num"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                className={`${styles.modalPhoneInput} ${fieldErrors.phone2 ? styles.invalid : ""}`}
+                value={p2.num}
+                onChange={(e) => handlePhonePartChange(e, "phone2")}
+                placeholder="Opcional"
+                aria-invalid={Boolean(fieldErrors.phone2) || undefined}
+                aria-describedby={
+                  fieldErrors.phone2 ? "modal-phone2-error" : undefined
+                }
+              />
+            </div>
             <FieldError id="modal-phone2-error" message={fieldErrors.phone2} />
           </div>
         </div>
