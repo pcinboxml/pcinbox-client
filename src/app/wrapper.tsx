@@ -34,6 +34,7 @@ export default function AppWrapper({
   children: React.ReactNode;
 }) {
   const [marginTop, setMarginTop] = useState("10px");
+  const [is404FullBleed, setIs404FullBleed] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -118,13 +119,32 @@ export default function AppWrapper({
 
   useScrollRestoration(scrollRef);
 
+  useEffect(() => {
+    const sync404Flag = () => {
+      setIs404FullBleed(
+        document.documentElement.dataset.fullBleed404 === "1",
+      );
+    };
+
+    sync404Flag();
+    const observer = new MutationObserver(sync404Flag);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-full-bleed-404"],
+    });
+
+    return () => observer.disconnect();
+  }, [pathName]);
+
   const isFullBleedRoute =
+    is404FullBleed ||
     pathName === "/estatusMP" ||
     pathName === "/estatusPay" ||
     pathName === "/terminos_y_condiciones" ||
     pathName === "/aviso_privacidad";
 
   const isNoScrollRoute =
+    is404FullBleed ||
     pathName === "/estatusMP" ||
     pathName === "/estatusPay";
 
