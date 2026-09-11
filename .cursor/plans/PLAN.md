@@ -1,12 +1,15 @@
-# Plan: Ladas en domicilio (perfil)
+# Plan: Redesign POS (claro + estructura tipo apps)
 
 ## Objetivo
-En agregar/editar domicilio del perfil: select de ladas (como opciones-entrega), default `+52`, input solo 10 dígitos.
+Quitar estética oscura y reestructurar el POS estilo Square/Shopify: canvas claro, paneles blancos, carrito sticky, cobro abajo.
 
 ## Hecho
-- `ProfileAddressForm.tsx`: `getLadaAndNum`, select ladas, validación 10 dígitos
-- `perfil.module.css`: estilos grupo teléfono
-- `RegisterDomicilio.tsx`: `slice(0, 10)` al escribir (alineado)
+1. Tokens claros (`#f4f5f7` canvas, paneles blancos, sin bloques slate).
+2. Top bar clara con tabs segmentados.
+3. Cobrar: catálogo | carrito sticky (`cartPanel` + scroll + footer de cobro).
+4. Totales/pagos claros; drawers/heroes claros.
+5. Caja/Historial/Garantías alineados al mismo sistema.
 
 ## Fuera de alcance
-- Billing
+- API / lógica
+- Tema dark
