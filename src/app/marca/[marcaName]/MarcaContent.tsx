@@ -40,6 +40,7 @@ import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
+import { isActiveCatalogSearchHit } from "../../utils/catalogSearchVisibility";
 import {
   MEMORY_TYPE_PROP,
   collectMemoryTypesFromProducts,
@@ -364,9 +365,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
 
   useEffect(() => {
     return subscribeCatalogLiveSync(({ updates }) => {
-      const applyList = (prev: ProductI[]) =>
-        prev.map((item) => applyCatalogLiveUpdates(item, updates));
-      setDataCopy(applyList);
+      setDataCopy((prev) =>
+        prev
+          .map((item) => applyCatalogLiveUpdates(item, updates))
+          .filter((item) => isActiveCatalogSearchHit(item)),
+      );
     });
   }, []);
 

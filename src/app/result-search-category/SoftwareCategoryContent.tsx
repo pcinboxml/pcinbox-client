@@ -25,6 +25,9 @@ import {
   formatCategoryResultsLabel,
   isDirectCategoryBrowse,
 } from "../utils/categoryBrowseMode";
+import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
+import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
+import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
 
 type LicenseType = "windows" | "antivirus" | "office";
 type SoftwareFilters = { search: string; marcaId: string; order: string };
@@ -219,6 +222,16 @@ function SoftwareProductsPanel({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.marcaId, filters.order, filters.search]);
+
+  useEffect(() => {
+    return subscribeCatalogLiveSync(({ updates }) => {
+      setProducts((prev) =>
+        prev
+          .map((item) => applyCatalogLiveUpdates(item, updates))
+          .filter((item) => isActiveCatalogSearchHit(item)),
+      );
+    });
+  }, []);
 
   const orderedProducts = useMemo(
     () => sortSoftwareProducts(products, filters.order),

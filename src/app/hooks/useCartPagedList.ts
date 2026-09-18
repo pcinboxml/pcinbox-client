@@ -6,6 +6,8 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import { getCartPageCached } from "../utils/cartFetchCache";
 import { subscribeCartMutation } from "../utils/cartSyncBus";
+import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
+import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
 import type {
   CartPageSummary,
   CartPagination,
@@ -277,6 +279,24 @@ export default function useCartPagedList(
     if (!enabled || hasToken) return;
     applyLocalPage(pageRef.current, dataCart ?? []);
   }, [enabled, hasToken, dataCart, applyLocalPage]);
+
+  // Logged-in modal/órdenes: parchear items de la página actual con cron/proveedor.
+  useEffect(() => {
+    if (!enabled || !hasToken) return;
+    return subscribeCatalogLiveSync(({ updates }) => {
+      setItems((prev) => {
+        if (!prev.length) return prev;
+        const next = prev.map((item) =>
+          applyCatalogLiveUpdates(item, updates),
+        );
+        const summaryNext = buildCartSummary(
+          filterListableCartItems(next),
+        );
+        setSummary(summaryNext);
+        return next;
+      });
+    });
+  }, [enabled, hasToken]);
 
   const isEmpty = isListLoadEmpty({
     ready,

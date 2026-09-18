@@ -1,15 +1,15 @@
-# Plan: Redesign POS (claro + estructura tipo apps)
+# Plan: sync total cron + solo `price`
 
 ## Objetivo
-Quitar estética oscura y reestructurar el POS estilo Square/Shopify: canvas claro, paneles blancos, carrito sticky, cobro abajo.
+1. Precio final: **solo** `price` (tabla products). Sin `providerPrice`.
+2. Ninguna page fuera de sync con `updatedStockCron`.
 
 ## Hecho
-1. Tokens claros (`#f4f5f7` canvas, paneles blancos, sin bloques slate).
-2. Top bar clara con tabs segmentados.
-3. Cobrar: catálogo | carrito sticky (`cartPanel` + scroll + footer de cobro).
-4. Totales/pagos claros; drawers/heroes claros.
-5. Caja/Historial/Garantías alineados al mismo sistema.
+- Quitado fallback `providerPrice` (client + admin + POS).
+- Client: BranchSelector live, `dataCartStorege` + localStorage guest, listas ya suscritas.
+- Admin: FormProduct setValue price/stock, UploadImgProvider2 live+submit resolve, BulkUpload patch + resolve al submit.
 
-## Fuera de alcance
-- API / lógica
-- Tema dark
+## Límites aceptables
+- Meta OG SSR (no UI interactiva)
+- Hooks muertos no montados (`usePcGamers`, `useReview`)
+- Páginas de proveedor aún no fetchadas (no están en memoria)

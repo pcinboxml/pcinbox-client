@@ -3,7 +3,7 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 import GridBranchSelector from "./gridBranchSelector";
 import EmptyState from "@/app/components/emptyState/EmptyState";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import useService from "@/app/services/useService";
 import { MdShoppingCart } from "react-icons/md";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
@@ -14,6 +14,8 @@ import {
   isTechSmartBranchDisabled,
 } from "@/app/utils/checkoutProviders";
 import { CartQtyInput } from "../UI/CartQtyInput";
+import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
+import { applyCatalogLiveUpdates } from "@/app/utils/catalogLiveSync.utils";
 
 const BranchSelector = ({
   productSelected,
@@ -34,12 +36,28 @@ const BranchSelector = ({
   const { formatCurrency } = useService();
   const { dicotechBranches } = useTheContext();
 
+  const [liveProduct, setLiveProduct] = useState(productSelected);
+
+  useEffect(() => {
+    setLiveProduct(productSelected);
+  }, [productSelected]);
+
+  useEffect(() => {
+    const id = Number(productSelected?.idProduct);
+    if (!Number.isFinite(id)) return;
+    return subscribeCatalogLiveSync(({ updates }) => {
+      const relevant = updates.filter((row) => row.idProduct === id);
+      if (!relevant.length) return;
+      setLiveProduct((current) => applyCatalogLiveUpdates(current, relevant));
+    });
+  }, [productSelected?.idProduct]);
+
   const branches = useMemo(() => {
-    return productSelected.product_stock
+    return liveProduct.product_stock
       ?.filter((productStockFilter) => {
         if (
           Number(productStockFilter.branches?.providerId) ==
-          Number(productSelected?.providerId)
+          Number(liveProduct?.providerId)
         ) {
           return productStockFilter;
         }
@@ -49,11 +67,11 @@ const BranchSelector = ({
         id: prodStock.idProductStock,
         idBranche: prodStock?.branches?.idBranche ?? prodStock?.branchId,
         name: prodStock.branches?.name,
-        price: productSelected.price,
+        price: liveProduct.price,
         stock: prodStock.stock,
         action: 1,
       }));
-  }, [productSelected]);
+  }, [liveProduct]);
 
   const getBranchDisplayName = (sucursal: any) => {
     let name = sucursal?.name ?? "";
@@ -81,18 +99,18 @@ const BranchSelector = ({
     );
 
     const providerBranches = filterPurchasableBranchStocks(
-      productSelected?.providerId,
+      liveProduct?.providerId,
       branches ?? [],
     );
 
     const result = providerBranches.filter((branch) => {
-      if (Number(productSelected?.providerId) === 3) {
+      if (Number(liveProduct?.providerId) === 3) {
         return allowedNames.has(branch?.branches?.name || "");
       }
       return true;
     });
 
-    if (Number(productSelected?.providerId) === 3) {
+    if (Number(liveProduct?.providerId) === 3) {
       result.sort((a, b) => {
         const nameA = (a?.branches?.name || "").toLowerCase();
         const nameB = (b?.branches?.name || "").toLowerCase();
@@ -108,7 +126,7 @@ const BranchSelector = ({
     }
 
     return result;
-  }, [branches, productSelected, dicotechBranches]);
+  }, [branches, liveProduct, dicotechBranches]);
 
   const isBranchPurchaseDisabled = (sucursal: any) => {
     if (Number(sucursal?.branches?.providerId) === 2) {
@@ -123,7 +141,7 @@ const BranchSelector = ({
     }
     if (comprarAhora && comprarAhora === true) {
       handleBuyNowProduct(
-        productSelected,
+        liveProduct,
         Number(quantities[sucursal.id] ?? 1),
         sucursal,
       );
@@ -134,9 +152,9 @@ const BranchSelector = ({
     if (quantity <= 0 || stock <= 0 || quantity > stock) return;
 
     handleAddProductCart(
-      productSelected,
+      liveProduct,
       quantity,
-      productSelected?.price,
+      liveProduct?.price,
       sucursal,
     );
 
@@ -161,7 +179,7 @@ const BranchSelector = ({
               Selecciona la bodega que atenderá tu pedido:
             </span>
             <span className="text-sm text-[#606060] block text-center mt-2 line-clamp-2">
-              {productSelected.name || productSelected.description}
+              {liveProduct.name || liveProduct.description}
             </span>
           </div>
 
