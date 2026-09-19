@@ -1,20 +1,31 @@
 -- =============================================================================
--- Módulo POS — DDL consolidado (estado final)
--- Generado a partir de migraciones 20260825_* … 20260914_* + schema.prisma
--- Motor: MySQL / MariaDB (InnoDB, utf8mb4)
+-- Módulo POS — DDL consolidado + checklist de entorno
+-- =============================================================================
+-- Fuente de verdad: pcinbox-server/prisma/schema.prisma
+-- Migraciones: 20260825_pos_* … 20260914_pos_* (+ cotizaciones previas)
+-- Motor: MySQL 8+ / MariaDB 10.5+ (InnoDB, utf8mb4)
 --
 -- Incluye:
---   Tablas nuevas: pos_sales, pos_sale_items, pos_payments, pos_sale_events,
---                  pos_cash_sessions, pos_cash_movements, pos_folio_seq,
---                  product_serials, inventory_movements
---   Columnas en tablas existentes: products, cotizaciones, users.role
---   Índices de escala POS
+--   • ALTER products: requiresSerial, warrantyMonths (NULL = según marca; sin DEFAULT 12) + índices búsqueda
+--   • ALTER cotizaciones: linesJson (cotización → POS)
+--   • ALTER users.role: enum + 'support'
+--   • Tablas: pos_sales, pos_sale_items, pos_payments, pos_sale_events,
+--             inventory_movements, pos_cash_sessions, pos_cash_movements,
+--             pos_folio_seq, product_serials
+--   • Índices de escala, FKs, seed folio
+--
+-- Prerrequisitos (ya deben existir en la BD):
+--   providers, branches, products, product_stock, users, cotizaciones
+--   (opcional OpenPay): link_pagos en la misma BD (schema pasarela)
 --
 -- Uso:
---   1) BD vacía / sin POS → ejecuta este archivo completo.
---   2) BD parcial → las secciones ALTER usan checks idempotentes donde aplica;
---      CREATE TABLE IF NOT EXISTS no modifica tablas ya creadas (si una tabla
---      existe a medias, aplica primero las migraciones originales o ALTERs).
+--   1) BD sin POS  → ejecuta este archivo completo.
+--   2) BD parcial  → CREATE IF NOT EXISTS + ALTERs idempotentes.
+--   3) Tras el SQL → configura variables de entorno (sección final).
+--
+-- NO crea: link_pagos, branches, products base, GRANTs SQL, vistas/SP.
+-- Productos placeholder __POS_MANUAL__ / __POS_SERVICE__ se crean en runtime.
+-- Folio: PV-####### (7 dígitos) vía SELECT … FOR UPDATE en pos_folio_seq.
 -- =============================================================================
 
 SET NAMES utf8mb4;
@@ -44,13 +55,13 @@ SET @has_warranty := (
 );
 SET @sql_warranty := IF(
   @has_warranty = 0,
-  'ALTER TABLE `products` ADD COLUMN `warrantyMonths` INT NULL DEFAULT 12',
+  'ALTER TABLE `products` ADD COLUMN `warrantyMonths` INT NULL',
   'SELECT 1'
 );
 PREPARE stmt FROM @sql_warranty; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- -----------------------------------------------------------------------------
--- 2) Columna en `cotizaciones` (cotización → POS)
+-- 2) Columna en `cotizaciones` (cotización web → carrito POS)
 -- -----------------------------------------------------------------------------
 SET @has_lines := (
   SELECT COUNT(*) FROM information_schema.COLUMNS
@@ -66,9 +77,10 @@ SET @sql_lines := IF(
 PREPARE stmt FROM @sql_lines; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- -----------------------------------------------------------------------------
--- 3) Rol `support` en `users` (panel admin / vendedores)
+-- 3) Rol `support` en `users` (cajeros / vendedores POS)
 -- -----------------------------------------------------------------------------
 -- Ajusta el ENUM si tu BD ya tiene más valores; no borra roles existentes.
+-- Acceso API POS: role IN ('admin', 'support') — MiddlePosRoute.
 ALTER TABLE `users`
   MODIFY COLUMN `role` ENUM('customer', 'provider', 'admin', 'support') NOT NULL DEFAULT 'customer';
 
@@ -77,6 +89,9 @@ ALTER TABLE `users`
 -- =============================================================================
 
 -- 4.1 Ventas de mostrador
+-- status: completed | cancelled | pending_payment
+-- eventType (código, no CHECK): created, serials_pending, openpay_link_*,
+--   payment_confirmed, cancelled
 CREATE TABLE IF NOT EXISTS `pos_sales` (
   `idPosSale` BIGINT NOT NULL AUTO_INCREMENT,
   `folio` VARCHAR(32) NOT NULL,
@@ -98,7 +113,7 @@ CREATE TABLE IF NOT EXISTS `pos_sales` (
   `paymentLinkUrl` TEXT NULL,
   `checkoutLinkUrl` TEXT NULL,
   `linkReferencia` VARCHAR(64) NULL,
-  `idLinkPago` INT NULL,
+  `idLinkPago` INT NULL COMMENT 'Ref. link_pagos.idLinkPago (pasarela; sin FK)',
   `cashSessionId` BIGINT NULL,
   `quoteNumber` VARCHAR(64) NULL,
   `idempotencyKey` VARCHAR(64) NULL,
@@ -134,7 +149,7 @@ CREATE TABLE IF NOT EXISTS `pos_sale_items` (
   `idPosSaleItem` BIGINT NOT NULL AUTO_INCREMENT,
   `posSaleId` BIGINT NOT NULL,
   `productId` BIGINT NOT NULL,
-  `branchId` BIGINT NULL,
+  `branchId` BIGINT NULL COMMENT 'Bodega de origen del stock',
   `productName` VARCHAR(255) NOT NULL,
   `productSku` VARCHAR(255) NULL,
   `productUpc` VARCHAR(255) NULL,
@@ -167,7 +182,8 @@ CREATE TABLE IF NOT EXISTS `pos_payments` (
     'tarjeta_credito_sucursal',
     'tarjeta_debito_sucursal',
     'transferencia_bancaria',
-    'openpay_link'
+    'openpay_link',
+    'otro'
   ) NOT NULL,
   `amount` DECIMAL(12, 2) NOT NULL,
   `reference` VARCHAR(255) NULL,
@@ -199,7 +215,8 @@ CREATE TABLE IF NOT EXISTS `pos_sale_events` (
     ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 4.5 Movimientos de inventario (POS fase 1)
+-- 4.5 Movimientos de inventario
+-- reason típicos POS: pos_sale | pos_cancel ; refType: pos_sale
 CREATE TABLE IF NOT EXISTS `inventory_movements` (
   `idInventoryMovement` BIGINT NOT NULL AUTO_INCREMENT,
   `productId` BIGINT NOT NULL,
@@ -229,6 +246,7 @@ CREATE TABLE IF NOT EXISTS `inventory_movements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 4.6 Sesiones de caja
+-- openBranchKey: UNIQUE con NULL → solo 1 sesión 'open' por branchId
 CREATE TABLE IF NOT EXISTS `pos_cash_sessions` (
   `idCashSession` BIGINT NOT NULL AUTO_INCREMENT,
   `branchId` BIGINT NOT NULL,
@@ -298,7 +316,7 @@ SET @sql_fk_cash := IF(
 );
 PREPARE stmt FROM @sql_fk_cash; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- 4.8 Contador de folios
+-- 4.8 Contador de folios (una sola fila id=1)
 CREATE TABLE IF NOT EXISTS `pos_folio_seq` (
   `id` INT NOT NULL DEFAULT 1,
   `next_val` BIGINT NOT NULL,
@@ -353,10 +371,9 @@ CREATE TABLE IF NOT EXISTS `product_serials` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =============================================================================
--- 5) ALTERs idempotentes si las tablas ya existían con esquema viejo
+-- 5) ALTERs idempotentes (tablas ya existentes con esquema viejo)
 -- =============================================================================
 
--- pos_sales: columnas agregadas después de fase 1
 SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_sales' AND COLUMN_NAME = 'requiredFactura');
 SET @sql := IF(@col = 0, 'ALTER TABLE `pos_sales` ADD COLUMN `requiredFactura` TINYINT(1) NOT NULL DEFAULT 0 AFTER `notes`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
@@ -401,12 +418,10 @@ SET @idx := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHE
 SET @sql := IF(@idx = 0, 'CREATE UNIQUE INDEX `uk_pos_sales_idempotencyKey` ON `pos_sales` (`idempotencyKey`)', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- pos_sale_items.branchId
 SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_sale_items' AND COLUMN_NAME = 'branchId');
 SET @sql := IF(@col = 0, 'ALTER TABLE `pos_sale_items` ADD COLUMN `branchId` BIGINT NULL AFTER `productId`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- pos_cash_sessions: differenceReason + openBranchKey
 SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_cash_sessions' AND COLUMN_NAME = 'differenceReason');
 SET @sql := IF(@col = 0, 'ALTER TABLE `pos_cash_sessions` ADD COLUMN `differenceReason` VARCHAR(500) NULL AFTER `difference`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
@@ -419,7 +434,6 @@ SET @sql := IF(
 );
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Ampliar enum de métodos de pago
 ALTER TABLE `pos_payments`
   MODIFY COLUMN `method` ENUM(
     'efectivo_sucursal',
@@ -427,15 +441,14 @@ ALTER TABLE `pos_payments`
     'tarjeta_credito_sucursal',
     'tarjeta_debito_sucursal',
     'transferencia_bancaria',
-    'openpay_link'
+    'openpay_link',
+    'otro'
   ) NOT NULL;
 
 -- =============================================================================
--- 6) Índices de escala (crearlos solo si faltan)
+-- 6) Índices de escala (crear solo si faltan)
 -- =============================================================================
 
--- Helper pattern: create index if missing
--- pos_sales
 SET @idx := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_sales' AND INDEX_NAME = 'idx_pos_sales_branch_createdAt');
 SET @sql := IF(@idx = 0, 'CREATE INDEX `idx_pos_sales_branch_createdAt` ON `pos_sales` (`branchId`, `createdAt`)', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
@@ -537,5 +550,30 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =============================================================================
--- Fin DDL módulo POS
+-- 7) Verificación rápida (opcional — no falla el script)
+-- =============================================================================
+-- SELECT 'pos_sales' AS t, COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_sales'
+-- UNION ALL SELECT 'pos_sale_items', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_sale_items'
+-- UNION ALL SELECT 'pos_payments', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_payments'
+-- UNION ALL SELECT 'pos_sale_events', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_sale_events'
+-- UNION ALL SELECT 'inventory_movements', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'inventory_movements'
+-- UNION ALL SELECT 'pos_cash_sessions', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_cash_sessions'
+-- UNION ALL SELECT 'pos_cash_movements', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_cash_movements'
+-- UNION ALL SELECT 'pos_folio_seq', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_folio_seq'
+-- UNION ALL SELECT 'product_serials', COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'product_serials';
+-- SELECT * FROM pos_folio_seq WHERE id = 1;
+
+-- =============================================================================
+-- 8) VARIABLES DE ENTORNO — solo las del módulo POS (NO ejecutable)
+-- =============================================================================
+--
+-- --- pcinbox_admin ---
+-- NEXT_PUBLIC_API_URL=http://HOST:8000/api/v1   # /pos/*
+-- QZ_CERT_PATH=...          # Opcional (default: ./qz-certs/digital-certificate.txt)
+-- QZ_PRIVATE_KEY_PATH=...   # Opcional (default: ./qz-certs/private-key.pem)
+--
+-- (El POS no usa links OpenPay / Mercado Pago ni POS_INTERNAL_SECRET.)
+--
+-- =============================================================================
+-- Fin módulo POS
 -- =============================================================================
