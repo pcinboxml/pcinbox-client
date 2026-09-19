@@ -1,12 +1,7 @@
-# Plan: Footer más fiel a referencia + fondo
+# Pregunta a jefe: garantías en catálogo
 
-## Hecho
-- Fondo sección `#f3f3f3` (ya no blanco puro)
-- Barra de valores full-width `#eaeaea`, icono + texto en horizontal
-- Círculos de iconos más rosados (`#f8e6e9`)
-- Divisores un poco más visibles (`#ddd` / `#ccc`)
-- Responsive móvil/tablet ajustado a la nueva estructura
+## Contexto (para el mensaje)
+API/FTP de proveedores no traen meses de garantía → en serie/hoja queda NULL → UI: “Según marca / servicio”.
 
-## Archivos
-- `src/app/components/footer/footer.css`
-- `src/app/components/footer/Footer.tsx`
+## Objetivo del mensaje
+Confirmar si eso es correcto de negocio o si hay otra fuente / captura manual.
