@@ -1,10 +1,9 @@
-# Plan: cajón sin modal de éxito
+# Plan: Garantía en detailsProduct — hecho
 
-## Objetivo
-Al abrir el cajón manualmente, no mostrar modal de éxito; solo modal si falla.
-
-## Archivos
-- `pcinbox_admin/.../usePos.tsx` (handler de abrir cajón)
+## Hecho
+- Label resaltado debajo del bloque de stock (tabla bodega o indicador)
+- Solo si hay `warrantyMode` / `warrantyMonths` definidos
+- DicoTech sin dato → no se muestra
 
 ## Fuera de alcance
-- Otros flujos QZ / cobro.
+Inventar garantía; cambiar admin.

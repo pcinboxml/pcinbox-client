@@ -6,13 +6,15 @@
 -- Motor: MySQL 8+ / MariaDB 10.5+ (InnoDB, utf8mb4)
 --
 -- Incluye:
---   • ALTER products: requiresSerial, warrantyMonths (NULL = según marca; sin DEFAULT 12) + índices búsqueda
+--   • ALTER products: requiresSerial, warrantyMonths, warrantyMode
+--       (TechSmart=12m; PCinBOX isPC=12m; componentes PCinBOX = elegir en POS;
+--        DicoTech = cargar por producto; NULL meses = según marca / elegir)
 --   • ALTER cotizaciones: linesJson (cotización → POS)
 --   • ALTER users.role: enum + 'support'
 --   • Tablas: pos_sales, pos_sale_items, pos_payments, pos_sale_events,
 --             inventory_movements, pos_cash_sessions, pos_cash_movements,
---             pos_folio_seq, product_serials
---   • Índices de escala, FKs, seed folio
+--             pos_folio_seq, product_serials (+ warrantyMode)
+--   • Índices de escala, FKs, seed folio + seed garantías por proveedor
 --
 -- Prerrequisitos (ya deben existir en la BD):
 --   providers, branches, products, product_stock, users, cotizaciones
@@ -59,6 +61,56 @@ SET @sql_warranty := IF(
   'SELECT 1'
 );
 PREPARE stmt FROM @sql_warranty; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_warranty_mode := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'products'
+    AND COLUMN_NAME = 'warrantyMode'
+);
+SET @sql_warranty_mode := IF(
+  @has_warranty_mode = 0,
+  'ALTER TABLE `products` ADD COLUMN `warrantyMode` VARCHAR(32) NULL AFTER `warrantyMonths`',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql_warranty_mode; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- -----------------------------------------------------------------------------
+-- 1b) Seed garantías de catálogo (idempotente / re-ejecutable)
+--     providerId 2 TechSmart → 12 meses fijo
+--     providerId 1 PCinBOX + isPC → 12 meses fijo
+--     providerId 1 componentes → NULL (selector en cobro)
+--     providerId 3 DicoTech → se carga a mano por producto (no tocar aquí)
+-- -----------------------------------------------------------------------------
+UPDATE `products`
+SET `warrantyMonths` = 12,
+    `warrantyMode` = 'months'
+WHERE `providerId` = 2
+  AND (
+    `warrantyMonths` IS NULL
+    OR `warrantyMonths` <> 12
+    OR `warrantyMode` IS NULL
+    OR `warrantyMode` <> 'months'
+  );
+
+UPDATE `products`
+SET `warrantyMonths` = 12,
+    `warrantyMode` = 'months'
+WHERE `providerId` = 1
+  AND `isPC` = 1
+  AND (
+    `warrantyMonths` IS NULL
+    OR `warrantyMonths` <> 12
+    OR `warrantyMode` IS NULL
+    OR `warrantyMode` <> 'months'
+  );
+
+-- Catálogo con meses ya definidos → alinear mode
+UPDATE `products`
+SET `warrantyMode` = 'months'
+WHERE `warrantyMonths` IS NOT NULL
+  AND `warrantyMonths` > 0
+  AND (`warrantyMode` IS NULL OR `warrantyMode` = '');
 
 -- -----------------------------------------------------------------------------
 -- 2) Columna en `cotizaciones` (cotización web → carrito POS)
@@ -340,6 +392,7 @@ CREATE TABLE IF NOT EXISTS `product_serials` (
   `customerName` VARCHAR(255) NULL,
   `soldAt` DATETIME NULL,
   `warrantyMonths` INT NULL,
+  `warrantyMode` VARCHAR(32) NULL,
   `warrantyExpiresAt` DATETIME NULL,
   `notes` VARCHAR(500) NULL,
   `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -369,6 +422,20 @@ CREATE TABLE IF NOT EXISTS `product_serials` (
     FOREIGN KEY (`customerUserId`) REFERENCES `users` (`idUser`)
     ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- warrantyMode en product_serials si la tabla ya existía sin la columna
+SET @has_ps_mode := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'product_serials'
+    AND COLUMN_NAME = 'warrantyMode'
+);
+SET @sql_ps_mode := IF(
+  @has_ps_mode = 0,
+  'ALTER TABLE `product_serials` ADD COLUMN `warrantyMode` VARCHAR(32) NULL AFTER `warrantyMonths`',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql_ps_mode; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- =============================================================================
 -- 5) ALTERs idempotentes (tablas ya existentes con esquema viejo)
