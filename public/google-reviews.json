@@ -5,35 +5,43 @@
   "reviews": [
     {
       "id": "1",
-      "author_name": "kenzo deus",
+      "author_name": "Luiz Ernesto Sanchez Briones",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Fue una experiencia muy buena, si duda los mejores en León Gto, cuentan con muy buen servicio y atención al cliente resolvieron todas mis dudas con su experiencia, son personas muy capacitadas y actualizadas, se te da un seguimiento en todo tu proceso, y recibí muy buenas recomendaciones con base a tu presupuesto y necesidades",
-      "date": "2026-02-10"
+      "text": "Excelente trabajo y asesoría",
+      "date": "2026-09-13"
     },
     {
       "id": "2",
-      "author_name": "Emmanuel",
+      "author_name": "BIGspawn",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Muy recomendable. La atención es muy buena, te explican según tus necesidades y presupuesto. Satisfecho con mi nuevo equipo.",
-      "date": "2026-05-23"
+      "text": "El servicio fue execelente y rápido recomiendo totalmente el sitio",
+      "date": "2026-08-19"
     },
     {
       "id": "3",
-      "author_name": "Isai Serrano",
+      "author_name": "Alejandro Alcántara",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Buen servicio de reparación, trabajo bastante rápido y eficaz, recomendado este lugar 10/10 :]",
-      "date": "2026-02-08"
+      "text": "Recomiendo ampliamente este lugar, me orientaron de acuerdo a mis necesidades puntuales a la fecha de entrega, muy buena atención.",
+      "date": "2026-08-18"
     },
     {
       "id": "4",
-      "author_name": "Keith Kogane",
+      "author_name": "Mauricio Padilla",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Explicación buena del sistema y los fallos que tenia ya fueran o no de mi dispositivo, atención al cliente perfecta, y una accesibilidad para tiempos y entrega de dispositivos perfecta y rápido.",
-      "date": "2026-02-12"
+      "text": "BUENA ATENCION Y PRECIOS RAZONABLES",
+      "date": "2026-08-17"
+    },
+    {
+      "id": "5",
+      "author_name": "Gerardo De lira",
+      "profile_photo_url": "",
+      "rating": 5,
+      "text": "Excelente lugar, tienen una gran variedad de componentes y te brindan asesoría si quieres armar tu PC, el técnico domina completamente del tema. Muy contento con mi PC, funciona de maravilla y el ensamblado fue impecabl. :D",
+      "date": "2026-08-16"
     }
   ]
 }
