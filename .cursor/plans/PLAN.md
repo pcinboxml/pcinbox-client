@@ -1,9 +1,14 @@
-# Plan: Garantía en detailsProduct — hecho
+# Plan: fix TS style en WarrantySheetPdf
 
-## Hecho
-- Label resaltado debajo del bloque de stock (tabla bodega o indicador)
-- Solo si hay `warrantyMode` / `warrantyMonths` definidos
-- DicoTech sin dato → no se muestra
+## Objetivo
+Corregir el error de build TypeScript en `WarrantySheetPdf.tsx` (`colStyle: object | object[]` no asignable a `Style` de `@react-pdf/renderer`).
+
+## Archivos
+- `pcinbox_admin/src/app/punto-de-venta/warranty/WarrantySheetPdf.tsx`
+
+## Pasos
+1. Tipar `colStyle` / estilos de celda con `Style` de `@react-pdf/renderer`.
+2. Verificar que compile.
 
 ## Fuera de alcance
-Inventar garantía; cambiar admin.
+- Cambios de layout/PDF; solo tipado.

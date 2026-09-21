@@ -29,7 +29,7 @@
 -- Productos placeholder __POS_MANUAL__ / __POS_SERVICE__ se crean en runtime.
 -- Folio: PV-####### (7 dígitos) vía SELECT … FOR UPDATE en pos_folio_seq.
 -- =============================================================================
-
+-- Terminal de ejecución: mysql -u root -p pos_module_full.sql
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
