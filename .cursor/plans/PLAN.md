@@ -1,12 +1,18 @@
-# Plan: z-index flotantes + anti-parpadeo sticky
+# Plan: 404 full-bleed sin chrome
 
-## Hecho
-- Barras sticky/checkout: `z-30` (hook + resumen floating)
-- FabDock `z-70`, WhatsApp `z-71`, Androide `z-72` → quedan encima del container
-- Anti-parpadeo: hysteresis + rAF en `useStickyCheckoutActions` (aplica a resumen, confirma-productos, opciones-entrega, órdenes)
-- Resumen: spacer estable + absolute/fixed (sin static) ya aplicado antes
+## Objetivo
+La página 404 ocupa toda la pantalla: sin navbar ni footer, solo contenido 404 + botón Regresar.
 
 ## Archivos
-- `useStickyCheckoutActions.ts`
-- `resumen.module.css`
-- `fabDock.module.css`, `btnFloat.module.css`, `brnAndroide.module.css`
+- `src/app/not-found.tsx` — entry App Router + metadata
+- `src/app/components/notFound/NotFoundView.tsx` — UI full viewport + Regresar
+- `src/app/components/notFound/notFound.module.css`
+- `src/app/wrapper.tsx` — oculta navbar/footer/FAB vía `data-full-bleed-404`
+
+## Hecho
+1. Overlay fixed a pantalla completa (cubre chrome al instante).
+2. Flag DOM para que wrapper quite navbar, footer y FAB.
+3. Botón Regresar: `history.back` si hay referrer del mismo origen; si no, `/principal`.
+
+## Fuera de alcance
+- error.tsx / global-error
