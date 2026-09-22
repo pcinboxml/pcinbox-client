@@ -573,7 +573,7 @@ const Resumen = () => {
                       >
                         <div className={style.termsRow}>
                           <FormControlLabel
-                            className={`${style.facturaLabel} ${style.termsLabel}`}
+                            className={style.termsLabel}
                             disabled={loadingCreateOrder || changingSucursal}
                             control={
                               <Checkbox
