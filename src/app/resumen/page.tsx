@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { MdAutorenew } from "react-icons/md";
 import TimelineComponent from "../components/timeline/TimelineComponent";
 import { useTheContext } from "../services/globalContext";
@@ -73,16 +73,34 @@ const Resumen = () => {
   const { bottomSentinelRef, stickyActionsClassName, isAtNaturalPosition } =
     useStickyCheckoutActions();
   const [validatingPhone, setValidatingPhone] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [showTermsAlert, setShowTermsAlert] = useState(false);
   const [addressesHydrated, setAddressesHydrated] = useState(
     () => (dataUserAddress?.length ?? 0) > 0,
   );
   const validatingPhoneRef = useRef(false);
+  const termsSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
       clearPendingPhonePrompt();
     };
   }, []);
+
+  useEffect(() => {
+    if (!showTermsAlert) return;
+    const isMobile =
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 767px)").matches;
+    if (!isMobile) return;
+    const timer = window.setTimeout(() => {
+      termsSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [showTermsAlert]);
 
   const {
     rows,
@@ -266,6 +284,13 @@ const Resumen = () => {
       !canPay
     )
       return;
+
+    if (!acceptedTerms) {
+      setShowTermsAlert(true);
+      return;
+    }
+
+    setShowTermsAlert(false);
 
     if (needsWarning) {
       openDeliveryReconfigModal({
@@ -513,6 +538,60 @@ const Resumen = () => {
                         label="Generar Factura"
                         onChange={handleSelectedFactura}
                       />
+
+                      <div
+                        ref={termsSectionRef}
+                        className={style.termsSection}
+                        data-cy="checkout-terms-section"
+                      >
+                        <FormControlLabel
+                          className={`${style.facturaLabel} ${style.termsLabel}`}
+                          disabled={loadingCreateOrder || changingSucursal}
+                          control={
+                            <Checkbox
+                              checked={acceptedTerms}
+                              disabled={loadingCreateOrder || changingSucursal}
+                              onChange={(
+                                _event: ChangeEvent<HTMLInputElement>,
+                                checked: boolean,
+                              ) => {
+                                setAcceptedTerms(checked);
+                                if (checked) setShowTermsAlert(false);
+                              }}
+                              data-cy="checkout-terms-checkbox"
+                              sx={{
+                                color: showTermsAlert ? "#d32f2f" : "#bb3d4b",
+                                "&.Mui-checked": { color: "#bb3d4b" },
+                              }}
+                            />
+                          }
+                          label={
+                            <span className={style.termsLabelText}>
+                              Acepto{" "}
+                              <a
+                                href="/terminos_y_condiciones"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={style.termsLink}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                términos y condiciones de compra
+                              </a>
+                            </span>
+                          }
+                        />
+
+                        {showTermsAlert ? (
+                          <Alert
+                            severity="warning"
+                            className={style.termsAlert}
+                            data-cy="checkout-terms-alert"
+                          >
+                            Debes aceptar los términos y condiciones de compra
+                            para confirmar tu orden.
+                          </Alert>
+                        ) : null}
+                      </div>
 
                       <button
                         type="button"

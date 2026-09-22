@@ -538,3 +538,38 @@
   width: 100%;
   justify-content: flex-start !important;
 }
+
+.termsSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: 24px;
+}
+
+.termsLabel {
+  align-items: flex-start !important;
+}
+
+.termsLabelText {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #374151;
+}
+
+.termsLink {
+  color: #b92b3d;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.termsLink:hover {
+  color: #9a2433;
+}
+
+.termsAlert {
+  width: 100%;
+  font-size: 0.85rem !important;
+  padding: 6px 10px !important;
+}
