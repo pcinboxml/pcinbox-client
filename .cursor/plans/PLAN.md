@@ -1,15 +1,17 @@
-# Plan: Redesign POS (claro + estructura tipo apps)
+# Plan: Alert términos en /resumen
 
 ## Objetivo
-Quitar estética oscura y reestructurar el POS estilo Square/Shopify: canvas claro, paneles blancos, carrito sticky, cobro abajo.
+Si el usuario intenta confirmar sin marcar “Acepto términos…”, mostrar un alert en la misma page; en móvil, hacer scroll automático hasta ese aviso.
 
-## Hecho
-1. Tokens claros (`#f4f5f7` canvas, paneles blancos, sin bloques slate).
-2. Top bar clara con tabs segmentados.
-3. Cobrar: catálogo | carrito sticky (`cartPanel` + scroll + footer de cobro).
-4. Totales/pagos claros; drawers/heroes claros.
-5. Caja/Historial/Garantías alineados al mismo sistema.
+## Archivos
+- `src/app/resumen/page.tsx`
+- `src/app/resumen/resumen.module.css` (si hace falta estilo del alert)
+
+## Pasos
+1. Estado para mostrar el alert de términos
+2. En click de confirmar: si no aceptó, mostrar alert (y no proceder)
+3. Scroll al checkbox/alert en móvil
+4. Limpiar el alert al marcar el checkbox
 
 ## Fuera de alcance
-- API / lógica
-- Tema dark
+- Cambios en el flujo de orden más allá de esta validación
