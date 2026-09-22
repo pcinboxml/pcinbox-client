@@ -1,6 +1,7 @@
 .dock {
   position: fixed;
-  z-index: 50;
+  /* Encima de barras sticky de checkout (z-30), debajo de navbar/modales */
+  z-index: 70;
   pointer-events: none;
 }
 

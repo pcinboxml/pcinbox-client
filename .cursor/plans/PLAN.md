@@ -1,17 +1,12 @@
-# Plan: Alert términos en /resumen
+# Plan: z-index flotantes + anti-parpadeo sticky
 
-## Objetivo
-Si el usuario intenta confirmar sin marcar “Acepto términos…”, mostrar un alert en la misma page; en móvil, hacer scroll automático hasta ese aviso.
+## Hecho
+- Barras sticky/checkout: `z-30` (hook + resumen floating)
+- FabDock `z-70`, WhatsApp `z-71`, Androide `z-72` → quedan encima del container
+- Anti-parpadeo: hysteresis + rAF en `useStickyCheckoutActions` (aplica a resumen, confirma-productos, opciones-entrega, órdenes)
+- Resumen: spacer estable + absolute/fixed (sin static) ya aplicado antes
 
 ## Archivos
-- `src/app/resumen/page.tsx`
-- `src/app/resumen/resumen.module.css` (si hace falta estilo del alert)
-
-## Pasos
-1. Estado para mostrar el alert de términos
-2. En click de confirmar: si no aceptó, mostrar alert (y no proceder)
-3. Scroll al checkbox/alert en móvil
-4. Limpiar el alert al marcar el checkbox
-
-## Fuera de alcance
-- Cambios en el flujo de orden más allá de esta validación
+- `useStickyCheckoutActions.ts`
+- `resumen.module.css`
+- `fabDock.module.css`, `btnFloat.module.css`, `brnAndroide.module.css`

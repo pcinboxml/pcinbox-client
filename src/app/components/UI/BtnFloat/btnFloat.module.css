@@ -1,6 +1,6 @@
 .fab {
   position: fixed;
-  z-index: 40;
+  z-index: 71;
   right: calc(var(--fab-offset-x) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--fab-offset-y) + env(safe-area-inset-bottom, 0px));
   width: var(--fab-size);

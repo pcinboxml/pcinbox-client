@@ -80,6 +80,8 @@ const Resumen = () => {
   );
   const validatingPhoneRef = useRef(false);
   const termsSectionRef = useRef<HTMLDivElement | null>(null);
+  const actionsBarRef = useRef<HTMLDivElement | null>(null);
+  const [actionsBarHeight, setActionsBarHeight] = useState(0);
 
   useEffect(() => {
     return () => {
@@ -122,6 +124,24 @@ const Resumen = () => {
     loadingRemoveProduct,
     removingProductKey,
   } = useResumen();
+
+  useEffect(() => {
+    const el = actionsBarRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+
+    const syncHeight = () => {
+      setActionsBarHeight(el.getBoundingClientRect().height);
+    };
+    syncHeight();
+
+    const observer = new ResizeObserver(() => syncHeight());
+    observer.observe(el);
+    window.addEventListener("resize", syncHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", syncHeight);
+    };
+  }, [showTermsAlert, selectedFactura, acceptedTerms]);
 
   useBeforeUnloadGuard(
     loadingCreateOrder ||
@@ -513,10 +533,17 @@ const Resumen = () => {
                   </div>
 
                   <div className={style.checkoutActionsWrap}>
-                    {!isAtNaturalPosition ? (
-                      <div className={style.actionsSpacer} aria-hidden />
-                    ) : null}
                     <div
+                      className={style.actionsSpacer}
+                      style={
+                        actionsBarHeight > 0
+                          ? { height: actionsBarHeight }
+                          : undefined
+                      }
+                      aria-hidden
+                    />
+                    <div
+                      ref={actionsBarRef}
                       className={`${style.sidebarActions} ${style.rowButtonsActions} ${stickyActionsClassName} ${
                         !isAtNaturalPosition ? style.sidebarActionsFloating : ""
                       } ${
@@ -544,51 +571,55 @@ const Resumen = () => {
                         className={style.termsSection}
                         data-cy="checkout-terms-section"
                       >
-                        <FormControlLabel
-                          className={`${style.facturaLabel} ${style.termsLabel}`}
-                          disabled={loadingCreateOrder || changingSucursal}
-                          control={
-                            <Checkbox
-                              checked={acceptedTerms}
-                              disabled={loadingCreateOrder || changingSucursal}
-                              onChange={(
-                                _event: ChangeEvent<HTMLInputElement>,
-                                checked: boolean,
-                              ) => {
-                                setAcceptedTerms(checked);
-                                if (checked) setShowTermsAlert(false);
-                              }}
-                              data-cy="checkout-terms-checkbox"
-                              sx={{
-                                color: showTermsAlert ? "#d32f2f" : "#bb3d4b",
-                                "&.Mui-checked": { color: "#bb3d4b" },
-                              }}
-                            />
-                          }
-                          label={
-                            <span className={style.termsLabelText}>
-                              Acepto{" "}
-                              <a
-                                href="/terminos_y_condiciones"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={style.termsLink}
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                términos y condiciones de compra
-                              </a>
-                            </span>
-                          }
-                        />
+                        <div className={style.termsRow}>
+                          <FormControlLabel
+                            className={`${style.facturaLabel} ${style.termsLabel}`}
+                            disabled={loadingCreateOrder || changingSucursal}
+                            control={
+                              <Checkbox
+                                checked={acceptedTerms}
+                                disabled={loadingCreateOrder || changingSucursal}
+                                onChange={(
+                                  _event: ChangeEvent<HTMLInputElement>,
+                                  checked: boolean,
+                                ) => {
+                                  setAcceptedTerms(checked);
+                                  if (checked) setShowTermsAlert(false);
+                                }}
+                                data-cy="checkout-terms-checkbox"
+                                sx={{
+                                  color: showTermsAlert ? "#d32f2f" : "#bb3d4b",
+                                  "&.Mui-checked": { color: "#bb3d4b" },
+                                }}
+                              />
+                            }
+                            label={
+                              <span className={style.termsLabelText}>
+                                Acepto términos y condiciones de compra
+                              </span>
+                            }
+                          />
+                          <a
+                            href="/terminos_y_condiciones"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={style.termsLink}
+                            data-cy="checkout-terms-link"
+                          >
+                            Ver
+                          </a>
+                        </div>
 
                         {showTermsAlert ? (
                           <Alert
                             severity="warning"
+                            variant="outlined"
                             className={style.termsAlert}
                             data-cy="checkout-terms-alert"
+                            role="alert"
                           >
-                            Debes aceptar los términos y condiciones de compra
-                            para confirmar tu orden.
+                            <strong>Atención:</strong> Debes aceptar los términos
+                            y condiciones de compra para confirmar tu orden.
                           </Alert>
                         ) : null}
                       </div>
