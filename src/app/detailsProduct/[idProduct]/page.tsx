@@ -43,6 +43,7 @@ import {
   shouldShowBranchStockTooltip,
 } from "@/app/utils/branchDisplay";
 import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import { formatProductWarrantyLabel } from "@/app/utils/productWarranty";
 
 const DetailsProduct = () => {
   const [dataProduct, setDataProduct] = useState<ProductI | null>();
@@ -218,6 +219,13 @@ const DetailsProduct = () => {
     !!dataProduct &&
     shouldShowBranchStockTooltip(dataProduct) &&
     branchStocks.length > 0;
+
+  const warrantyLabel = dataProduct
+    ? formatProductWarrantyLabel(
+        dataProduct.warrantyMode,
+        dataProduct.warrantyMonths,
+      )
+    : null;
 
   // useEffect(() => {
   //   fnGetServerSession(idProduct);
@@ -478,6 +486,20 @@ const DetailsProduct = () => {
                   </span>
                 </div>
               )}
+
+              {warrantyLabel ? (
+                <div className="dp-warranty" role="status">
+                  <div className="dp-warranty-main">
+                    <MdVerified
+                      size={22}
+                      className="dp-warranty-icon"
+                      aria-hidden
+                    />
+                    <span className="dp-warranty-label">Garantía</span>
+                  </div>
+                  <strong className="dp-warranty-value">{warrantyLabel}</strong>
+                </div>
+              ) : null}
 
               {/* Quantity selector */}
               {Number(dataProduct?.providerId) === 1 && (

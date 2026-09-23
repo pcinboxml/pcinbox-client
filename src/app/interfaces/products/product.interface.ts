@@ -22,6 +22,8 @@ export default interface ProductI {
   largo?: any;
   isPc: any;
   isPC: any;
+  warrantyMonths?: number | null;
+  warrantyMode?: string | null;
   product_stock?: {
     idProductStock: number;
     branchId: number;

@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import { setCartFetchCache } from "../utils/cartFetchCache";
+import { writeLocalCartStorageFromProducts } from "../utils/cartSync";
+import { hasAuthToken } from "../utils/authStorage";
 import {
   applyCatalogLiveUpdate,
   applyCatalogLiveUpdates,
@@ -63,6 +65,7 @@ function mapFavorites(
       ...item,
       products,
       stock: products?.stock ?? item.stock,
+      ...(products?.active != null ? { active: products.active } : {}),
     };
   });
 }
@@ -106,6 +109,9 @@ export default function useCatalogLiveSync() {
 
       if (cartSnapshot.length > 0 || updates.length > 0) {
         setCartFetchCache(cartSnapshot);
+        if (!hasAuthToken()) {
+          writeLocalCartStorageFromProducts(cartSnapshot);
+        }
       }
 
       setBuyNowProduct((prev) => {
@@ -132,6 +138,7 @@ export default function useCatalogLiveSync() {
         prev.map((item) => applyCatalogLiveUpdates(item, updates)),
       );
 
+      // Búsquedas enterprise: actualizar y ocultar inactivos / sin stock.
       patchEnterpriseSearchCache(updates);
       notifyCatalogLiveSync({
         updates,

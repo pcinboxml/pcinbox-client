@@ -7,7 +7,6 @@ export type CronStockPayload = {
   idProduct: number;
   idProductExt?: string;
   price?: number;
-  providerPrice?: number;
   stock?: number;
   active?: number;
   branches?: Record<string, number>;
@@ -21,6 +20,7 @@ export function normalizeCronPayload(
     .filter((row) => row?.idProduct != null)
     .map((row) => ({
       idProduct: Number(row.idProduct),
+      // Solo price de products (nunca providerPrice).
       price: row.price != null ? Number(row.price) : undefined,
       stock: row.stock != null ? Number(row.stock) : undefined,
       active: row.active != null ? Number(row.active) : undefined,
@@ -67,11 +67,12 @@ function applyBranchStockMap(
   product: ProductI,
   branches: Record<string, number>,
 ): ProductI {
+  const normalizedBranches = normalizeBranchStockMap(branches);
+
   if (!product.product_stock?.length) {
+    // Sin filas hidratadas: el total se calcula desde el mapa del cron.
     return product;
   }
-
-  const normalizedBranches = normalizeBranchStockMap(branches);
 
   return {
     ...product,
@@ -95,6 +96,13 @@ function sumProductBranchStock(product: ProductI): number {
   );
 }
 
+function sumBranchMap(branches: Record<string, number>): number {
+  return Object.values(normalizeBranchStockMap(branches)).reduce(
+    (sum, qty) => sum + qty,
+    0,
+  );
+}
+
 export function applyCatalogLiveUpdate(
   product: ProductI,
   update: CatalogLiveUpdate,
@@ -111,7 +119,9 @@ export function applyCatalogLiveUpdate(
 
   if (update.branches && Object.keys(update.branches).length > 0) {
     next = applyBranchStockMap(next, update.branches);
-    next.stock = sumProductBranchStock(next);
+    next.stock = next.product_stock?.length
+      ? sumProductBranchStock(next)
+      : sumBranchMap(update.branches);
   } else if (update.stock != null) {
     next.stock = Math.max(0, Number(update.stock) || 0);
   }

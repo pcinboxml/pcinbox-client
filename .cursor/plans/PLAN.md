@@ -1,18 +1,14 @@
-# Plan: 404 full-bleed sin chrome
+# Plan: fix TS style en WarrantySheetPdf
 
 ## Objetivo
-La página 404 ocupa toda la pantalla: sin navbar ni footer, solo contenido 404 + botón Regresar.
+Corregir el error de build TypeScript en `WarrantySheetPdf.tsx` (`colStyle: object | object[]` no asignable a `Style` de `@react-pdf/renderer`).
 
 ## Archivos
-- `src/app/not-found.tsx` — entry App Router + metadata
-- `src/app/components/notFound/NotFoundView.tsx` — UI full viewport + Regresar
-- `src/app/components/notFound/notFound.module.css`
-- `src/app/wrapper.tsx` — oculta navbar/footer/FAB vía `data-full-bleed-404`
+- `pcinbox_admin/src/app/punto-de-venta/warranty/WarrantySheetPdf.tsx`
 
-## Hecho
-1. Overlay fixed a pantalla completa (cubre chrome al instante).
-2. Flag DOM para que wrapper quite navbar, footer y FAB.
-3. Botón Regresar: `history.back` si hay referrer del mismo origen; si no, `/principal`.
+## Pasos
+1. Tipar `colStyle` / estilos de celda con `Style` de `@react-pdf/renderer`.
+2. Verificar que compile.
 
 ## Fuera de alcance
-- error.tsx / global-error
+- Cambios de layout/PDF; solo tipado.

@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FavoritesI } from "../interfaces/favorites/favorites.interface";
+import ProductI from "../interfaces/products/product.interface";
 import useService from "../services/useService";
 import useProveedores from "../services/proveedores/useProveedores";
 import { hydrateFavoritesBranchStock } from "../utils/hydrateFavoritesBranchStock";
+import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
+import { applyCatalogLiveUpdate } from "../utils/catalogLiveSync.utils";
 
 export const FAVORITES_PAGE_SIZE = 20;
 
@@ -134,6 +137,32 @@ export default function useFavoritesPagedList(
     }
     void fetchPage();
   }, [enabled, page, search, sort, pageSize, fetchPage]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeCatalogLiveSync(({ updates }) => {
+      setItems((prev) =>
+        prev.map((item) => {
+          const productId = Number(item.productId ?? item.products?.idProduct);
+          const update = updates.find((row) => row.idProduct === productId);
+          if (!update || !item.products) return item;
+          const products = applyCatalogLiveUpdate(
+            {
+              ...item.products,
+              idProduct: String(item.products.idProduct ?? productId),
+              quantity: Number(item.products.quantity ?? 1),
+            } as ProductI,
+            update,
+          );
+          return {
+            ...item,
+            products,
+            ...(products.active != null ? { active: products.active } : {}),
+          };
+        }),
+      );
+    });
+  }, [enabled]);
 
   const refreshPage = useCallback(async () => {
     await fetchPage({ silent: true });

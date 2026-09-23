@@ -9,6 +9,7 @@ import {
   writeLocalCartStorageFromProducts,
   clearLocalCartStorage,
 } from "../utils/cartSync";
+import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import {
   buyNowSessionToProduct,
   CHECKOUT_STORAGE_KEYS,
@@ -168,6 +169,29 @@ const useStorage = () => {
       writeLocalCartStorageFromProducts(updatedCart);
     }
   };
+
+  useEffect(() => {
+    return subscribeCatalogLiveSync(({ cartSnapshot }) => {
+      if (!cartSnapshot?.length) return;
+      setDataCartStorege((prev) => {
+        if (!prev.length) return prev;
+        return prev.map((item) => {
+          const live = cartSnapshot.find(
+            (row) =>
+              Number(row.idProduct) === Number(item.idProduct) &&
+              String(row.storeId ?? "") === String(item.storeId ?? ""),
+          );
+          return live
+            ? {
+                ...item,
+                ...live,
+                quantity: item.quantity ?? live.quantity,
+              }
+            : item;
+        });
+      });
+    });
+  }, []);
 
   const handleRemoveStorageDataCart = () => {
     setDataCartStorege([]);
