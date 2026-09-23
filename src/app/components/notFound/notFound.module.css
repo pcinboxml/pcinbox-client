@@ -1,0 +1,89 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #f3f4f6 100%);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: min(440px, 100%);
+  padding: 2.5rem 1.75rem;
+}
+
+.logoWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.logo {
+  width: auto;
+  max-width: 220px;
+  height: auto;
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.code {
+  margin: 0 0 0.35rem;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #bb3d4b;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.description {
+  margin: 0;
+  max-width: 360px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.75rem;
+  width: 100%;
+}
+
+.regresar {
+  min-width: 160px;
+  border: none;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .code {
+    font-size: 3.25rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .regresar {
+    width: 100%;
+  }
+}

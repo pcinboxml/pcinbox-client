@@ -1,6 +1,6 @@
 .wrapper {
   position: fixed;
-  z-index: 51;
+  z-index: 72;
   left: calc(var(--fab-offset-x) + env(safe-area-inset-left, 0px));
   bottom: calc(var(--fab-offset-y) + env(safe-area-inset-bottom, 0px));
   display: flex;
