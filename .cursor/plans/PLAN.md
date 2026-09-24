@@ -1,14 +1,21 @@
-# Plan: fix TS style en WarrantySheetPdf
+# Plan: Endurecer PDF cotización (sin items mochos)
 
 ## Objetivo
-Corregir el error de build TypeScript en `WarrantySheetPdf.tsx` (`colStyle: object | object[]` no asignable a `Style` de `@react-pdf/renderer`).
+Evitar que en el PDF de cotización se corten filas/items/info de productos (y callouts) por salto de página; cada bloque se ve completo.
 
-## Archivos
-- `pcinbox_admin/src/app/punto-de-venta/warranty/WarrantySheetPdf.tsx`
+## Estado
+Implementado en `Cotizacion.tsx`.
 
-## Pasos
-1. Tipar `colStyle` / estilos de celda con `Style` de `@react-pdf/renderer`.
-2. Verificar que compile.
+## Cambio aplicado
+En `@react-pdf/renderer`, `wrap={false}` + `minPresenceAhead` en:
+- Filas de producto (y columnas internas)
+- Meta, divider, table header
+- Totales, cards de entrega (minPresenceAhead ↑)
+- Notas, servicio de ensamble, vigencia
+
+También: la nota verde de ensamble usa `borderLeftColor` (no `borderColor`) para el acento izquierdo.
 
 ## Fuera de alcance
-- Cambios de layout/PDF; solo tipado.
+- Rediseño visual del PDF
+- Backend / datos de cotización
+- Otras exportaciones
