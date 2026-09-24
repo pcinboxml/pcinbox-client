@@ -189,19 +189,26 @@ const CotizacionPDF = ({
     const subtotal = qty * price;
     const imageSrc = resolveProductImageSrc(product);
 
+    // wrap={false} + minPresenceAhead: la fila completa (imagen, qty, texto,
+    // precios) salta de hoja entera; evita items "mochos" a mitad de página.
     return (
-      <View key={product.idProduct} style={styles.tableRow}>
-        <View style={styles.colImg}>
+      <View
+        key={product.idProduct}
+        style={styles.tableRow}
+        wrap={false}
+        minPresenceAhead={100}
+      >
+        <View style={styles.colImg} wrap={false}>
           <Image src={imageSrc} style={styles.productImage} />
         </View>
 
-        <View style={styles.colQty}>
+        <View style={styles.colQty} wrap={false}>
           <View style={styles.tdQtyBadge}>
             <Text style={styles.tdQtyText}>{qty}</Text>
           </View>
         </View>
 
-        <View style={styles.colDesc}>
+        <View style={styles.colDesc} wrap={false}>
           <Text style={styles.productName}>{product.name}</Text>
 
           {product.description ? (
@@ -215,10 +222,10 @@ const CotizacionPDF = ({
           ))}
         </View>
 
-        <View style={styles.colUnit}>
+        <View style={styles.colUnit} wrap={false}>
           <Text style={styles.tdUnitText}>{formatCurrency(price)}</Text>
         </View>
-        <View style={styles.colTotal}>
+        <View style={styles.colTotal} wrap={false}>
           <Text style={styles.tdTotalText}>{formatCurrency(subtotal)}</Text>
         </View>
       </View>
@@ -242,7 +249,7 @@ const CotizacionPDF = ({
         {/* ✅ AGREGAR ESTE ESPACIADOR para pegar el metaRow al logo */}
 
         {/* ── META ROW ───────────────────────────────────────────────── */}
-        <View style={styles.metaRow}>
+        <View style={styles.metaRow} wrap={false}>
           <View style={styles.metaBlockClient}>
             <Text style={styles.metaLabel}>Cliente</Text>
             <Text style={styles.metaValueNormal}>
@@ -259,10 +266,11 @@ const CotizacionPDF = ({
           </View>
         </View>
 
-        <View style={styles.divider} />
+        <View style={styles.divider} wrap={false} />
 
         {/* ── TABLE HEADER ───────────────────────────────────────────── */}
-        <View style={styles.tableHeader}>
+        {/* minPresenceAhead: no dejar el header solo al final sin espacio para 1 fila */}
+        <View style={styles.tableHeader} wrap={false} minPresenceAhead={120}>
           <View style={styles.colImg}>
             <Text style={styles.thText}>Imagen</Text>
           </View>
@@ -283,7 +291,7 @@ const CotizacionPDF = ({
         {productsArr.map(renderRow)}
 
         {/* ── TOTALES ── */}
-        <View style={styles.totalsSection} wrap={false}>
+        <View style={styles.totalsSection} wrap={false} minPresenceAhead={80}>
           <View style={styles.totalsHeaderRow}>
             <Text style={styles.totalsProductCount}>
               TOTAL PRODUCTOS: {totalQty} Productos
@@ -356,7 +364,7 @@ const CotizacionPDF = ({
                 <View
                   key={`${line.groupLabel}-${index}`}
                   wrap={false}
-                  minPresenceAhead={80}
+                  minPresenceAhead={120}
                   style={
                     isLast
                       ? [styles.deliveryCard, styles.deliveryCardLast]
@@ -423,7 +431,7 @@ const CotizacionPDF = ({
           </View>
         ) : null}
 
-        <View style={styles.noteBox}>
+        <View style={styles.noteBox} wrap={false} minPresenceAhead={60}>
           <Text style={styles.noteText}>
             <Text style={{ fontFamily: "Helvetica-Bold" }}>
               Recomendación:{" "}
@@ -434,7 +442,18 @@ const CotizacionPDF = ({
         </View>
 
         {includeAssemblyService && (
-          <View style={[styles.noteBox, { marginTop: 8, backgroundColor: "#e6f4ea", borderColor: "#1e8e3e" }]}>
+          <View
+            style={[
+              styles.noteBox,
+              {
+                marginTop: 8,
+                backgroundColor: "#e6f4ea",
+                borderLeftColor: "#1e8e3e",
+              },
+            ]}
+            wrap={false}
+            minPresenceAhead={50}
+          >
             <Text style={[styles.noteText, { color: "#1e8e3e" }]}>
               <Text style={{ fontFamily: "Helvetica-Bold" }}>
                 Servicio Adicional:{" "}
@@ -444,7 +463,7 @@ const CotizacionPDF = ({
           </View>
         )}
 
-        <View style={styles.validityBox}>
+        <View style={styles.validityBox} wrap={false} minPresenceAhead={50}>
           <Text style={styles.validityText}>
             ⚠ Cotización vigente hasta el {formatDate(expiry)} o hasta agotar
             existencias.
