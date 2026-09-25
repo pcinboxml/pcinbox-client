@@ -1,17 +1,13 @@
-# Plan: Corregir contenido términos servicio técnico
+# Plan: Ruta `/servicio-tecnico`
 
 ## Objetivo
-Reemplazar el contenido de `/terminos_servicio_tecnico` por el del Word correcto: `TERMINOS Y CONDICIONES DE SERVICIO TECNICO.docx`.
+Renombrar la página de términos de servicio técnico a la URL `/servicio-tecnico`.
 
 ## Archivos a tocar
-- `src/app/terminos_servicio_tecnico/page.tsx`
-
-## Pasos
-1. Extraer texto del `.docx` correcto.
-2. Reescribir la página con ese contenido, manteniendo el estilo de términos existente.
-3. No tocar footer ni wrapper (ya están enlazados).
+- Mover `src/app/terminos_servicio_tecnico/` → `src/app/servicio-tecnico/`
+- `src/app/components/footer/Footer.tsx` — href del enlace
+- `src/app/wrapper.tsx` — ruta full-bleed
 
 ## Fuera de alcance
-- Cambios de diseño del footer
-- Otros documentos legales
-- Commits/PRs
+- Contenido de la página
+- Commits
