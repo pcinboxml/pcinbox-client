@@ -9,185 +9,160 @@ const TerminosServicioTecnico = () => {
         <header className="terms-header">
           <h1>Términos y condiciones de servicio técnico</h1>
           <p className="last-updated" suppressHydrationWarning>
-            Última actualización: 25 de septiembre de 2026
+            Carta responsiva profesional de servicio técnico
           </p>
         </header>
 
         <section className="terms-section">
-          <h2>1. Información General</h2>
+          <h2>1. Alcance del servicio</h2>
           <p>
-            Los precios exhibidos en esta plataforma se encuentran expresados en
-            moneda nacional e incluyen el Impuesto al Valor Agregado (I.V.A.).
+            PCINBOX realizará los servicios solicitados aplicando las debidas
+            medidas de seguridad, procedimientos técnicos adecuados, cuidados
+            correspondientes y profesionalismo requerido para la manipulación,
+            diagnóstico, instalación, mantenimiento y reparación de los equipos
+            y/o componentes del cliente.
           </p>
           <p>
-            Las imágenes, descripciones, características técnicas,
-            especificaciones y precios de los productos tienen un carácter
-            meramente ilustrativo y pueden ser modificados, actualizados o
-            sustituidos en cualquier momento sin previo aviso. PCINBOX no
-            garantiza que la información publicada coincida de manera absoluta
-            con el producto físicamente entregado, sin perjuicio de que este
-            cumpla con la funcionalidad, categoría y calidad ofrecidas.
+            El cliente autoriza a PCINBOX a realizar la revisión, diagnóstico,
+            mantenimiento, ensamble, instalación y/o reparación del equipo
+            anteriormente descrito.
           </p>
           <p>
-            Todos los productos disponibles se encuentran sujetos a inventario,
-            disponibilidad del proveedor y condiciones de existencias al momento
-            de la compra. El stock publicado en el sitio web puede variar debido
-            a actualizaciones operativas o logísticas, sin que ello genere
-            responsabilidad alguna para PCINBOX.
+            El tiempo de diagnóstico y reparación puede variar dependiendo de
+            la complejidad de la falla, disponibilidad de refacciones, tiempos
+            de proveedores, validaciones técnicas y procesos relacionados con
+            garantía o soporte.
           </p>
         </section>
 
         <section className="terms-section">
-          <h2>2. Medios Autorizados de Compra</h2>
+          <h2>2. Información y respaldos</h2>
           <p>
-            Las compras podrán formalizarse exclusivamente a través de los
-            siguientes medios autorizados:
-          </p>
-          <ul className="terms-list">
-            <li>
-              <strong>Venta presencial:</strong> Acudiendo a cualquiera de las
-              sucursales oficiales o puntos de atención autorizados por PCINBOX.
-            </li>
-            <li>
-              <strong>Venta en línea:</strong> Mediante la generación de un
-              pedido a través del sitio web oficial de PCINBOX{" "}
-              <a
-                href="https://www.pcinbox.com.mx"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="terms-link"
-              >
-                www.pcinbox.com.mx
-              </a>
-              .
-            </li>
-            <li>
-              <strong>Venta por cotización:</strong> A través de una propuesta
-              formal solicitada y enviada vía correo electrónico por nuestro
-              equipo comercial.
-            </li>
-          </ul>
-          <p>
-            PCINBOX se reserva el derecho de aceptar, validar o rechazar
-            cualquier pedido que no cumpla con los requisitos operativos,
-            administrativos o comerciales establecidos.
+            PCINBOX no se hace responsable por pérdida de información, archivos,
+            programas, licencias, cuentas, configuraciones o respaldos
+            almacenados en el equipo. Es responsabilidad del cliente contar con
+            respaldo previo de su información.
           </p>
         </section>
 
         <section className="terms-section">
-          <h2>3. Reservas de Derecho de Rechazo</h2>
+          <h2>3. Daños estructurales previos</h2>
           <p>
-            PCINBOX se reserva el derecho de aceptar, validar o rechazar
-            cualquier pedido en los siguientes supuestos:
+            PCINBOX no se hace responsable por fracturas, desprendimientos,
+            fisuras o rupturas en plásticos, carcasas, bisagras, pestañas, clips
+            o componentes estructurales del equipo que presenten desgaste
+            previo, fragilidad, deformación, cristalización, daño oculto o
+            deterioro ocasionado por antigüedad, uso continuo, desgaste
+            estructural, calor o exposición prolongada a altas temperaturas,
+            aun cuando dichos daños puedan manifestarse durante el proceso de
+            desmontaje, diagnóstico o servicio técnico.
           </p>
-          <ul className="terms-list">
-            <li>
-              Cuando el usuario incumpla, contravenga o no acepte los presentes
-              Términos y Condiciones, así como cualquier política aplicable de
-              PCINBOX.
-            </li>
-            <li>
-              Cuando el usuario no cubra el monto total y exacto correspondiente
-              a la operación realizada.
-            </li>
-            <li>
-              Cuando, derivado de un error técnico, operativo o involuntario del
-              sistema, el precio o el costo total del pedido sea calculado de
-              manera incorrecta, y el usuario se niegue a cubrir la diferencia
-              que corresponda al monto correcto. En estos casos, el vendedor o
-              asesor asignado informará oportunamente al comprador.
-            </li>
-            <li>
-              Cuando el pago sea identificado como fraudulento, sospechoso o
-              potencialmente sujeto a contracargo por parte de la institución
-              financiera o del sistema de cobro.
-            </li>
-            <li>
-              Cuando el producto adquirido se encuentre agotado en el inventario
-              interno y no sea posible su reposición o abastecimiento en un
-              plazo razonable.
-            </li>
-            <li>
-              Cuando, por errores de sistema, fallas operativas o
-              configuraciones involuntarias, se publiquen precios, promociones o
-              descuentos no autorizados que causen perjuicio comercial a
-              PCINBOX.
-            </li>
-            <li>
-              Cuando el usuario incurra en actitudes ofensivas, agresiones
-              verbales o físicas hacia el personal, representantes o
-              colaboradores de PCINBOX, ya sea en sucursal, por medios
-              electrónicos o en cualquier canal de atención.
-            </li>
-          </ul>
         </section>
 
         <section className="terms-section">
-          <h2>4. Opciones de Pago</h2>
-
-          <h3>Pago por Transferencia electrónica directa</h3>
-          <ul className="terms-list">
-            <li>
-              <strong>Beneficiario:</strong> Lizbeth Ordaz Camacho
-            </li>
-            <li>
-              <strong>No. de CTA. BBVA:</strong> 0477163533
-            </li>
-            <li>
-              <strong>Clabe Interbancaria BBVA:</strong> 012225004771635337
-            </li>
-          </ul>
-
-          <h3>Pago con tarjeta de débito o crédito</h3>
+          <h2>4. Refacciones y servicios adicionales</h2>
           <p>
-            Los pagos se realizan mediante pasarela de pagos Openpay.
+            En caso de requerirse cambio de componentes, refacciones,
+            accesorios o servicios adicionales, se notificará previamente al
+            cliente para su autorización correspondiente. Una vez autorizados,
+            dichos conceptos deberán ser cubiertos mediante pago anticipado
+            parcial o total antes de proceder con su adquisición, instalación o
+            ejecución.
           </p>
-          <div className="payment-logos">
-            <span className="payment-icon">Visa</span>
-            <span className="payment-icon">Mastercard</span>
-            <span className="payment-icon">American Express</span>
-          </div>
+        </section>
 
-          <h3>Pagos en efectivo</h3>
+        <section className="terms-section">
+          <h2>5. Resguardo y equipos no recogidos</h2>
           <p>
-            Mediante una referencia de pago podrás liquidar en cualquier tienda
-            de red afiliada (Wal-Mart, Bodega Aurrera, Súper Farmacias
-            Guadalajara, Farmacia del Ahorro, entre otros).
+            Los equipos no recogidos dentro de los 7 días naturales posteriores
+            al aviso de término de servicio o diagnóstico —notificado a través
+            de llamada telefónica, mensaje de WhatsApp o correo electrónico
+            registrado al momento de la recepción— generarán un cargo único por
+            resguardo de $XX MXN, aplicable conforme a la tarifa vigente en
+            sucursal. Después de 15 días naturales sin respuesta, pago,
+            autorización o recolección por parte del cliente a partir de dicha
+            notificación, PCINBOX podrá considerar el servicio concluido y
+            deslindarse de cualquier responsabilidad relacionada con el
+            almacenamiento, resguardo, integridad física o seguimiento del
+            equipo.
           </p>
+        </section>
 
-          <h3>Link de pago</h3>
+        <section className="terms-section">
+          <h2>6. Declaración del cliente</h2>
           <p>
-            Para clientes que desean formalizar su compra a través de una
-            cotización formal, asistidos vía electrónica (medio de venta
-            autorizado).
+            El cliente declara que el equipo no contiene material ilícito,
+            restringido o que infrinja disposiciones legales vigentes.
           </p>
+        </section>
 
+        <section className="terms-section">
+          <h2>7. Pruebas y entrega</h2>
           <p>
-            Para la gestión y procesamiento de los pagos efectuados a través de
-            nuestro sitio web, PCINBOX utiliza los servicios de Openpay, una
-            plataforma certificada y especializada en transacciones
-            electrónicas seguras. Al realizar una compra en nuestro portal, el
-            usuario reconoce y acepta que la operación será procesada mediante
-            Openpay, quedando sujeta a los términos, condiciones y políticas de
-            privacidad establecidos por dicho proveedor, los cuales pueden ser
-            consultados directamente en su sitio oficial:{" "}
-            <a
-              href="https://www.openpay.mx"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="terms-link"
-            >
-              https://www.openpay.mx
-            </a>
-            .
+            PCINBOX realizará pruebas básicas de funcionamiento antes de la
+            entrega del equipo.
           </p>
-          <p className="disclaimer">
-            <strong>Importante:</strong> PCINBOX no almacena, registra ni tiene
-            acceso a la información bancaria, números de tarjeta, códigos de
-            seguridad o cualquier otro dato financiero del usuario. Toda la
-            información sensible es administrada exclusivamente por Openpay,
-            bajo estándares de seguridad, cifrado y cumplimiento normativo de
-            nivel bancario.
+        </section>
+
+        <section className="terms-section">
+          <h2>8. Garantía limitada del servicio</h2>
+          <p>
+            Todo servicio realizado cuenta únicamente con garantía limitada
+            sobre la reparación efectuada y/o componentes instalados por
+            PCINBOX, exclusivamente bajo condiciones normales de uso.
+          </p>
+          <p>
+            La garantía quedará anulada en caso de manipulación por terceros,
+            daños físicos, variaciones de voltaje, humedad, sulfatación,
+            golpes, sobrecalentamiento, mala instalación externa, mal uso del
+            equipo o daños ocasionados por residuos, infestación o presencia de
+            insectos y/o fauna nociva dentro del equipo, incluyendo cucarachas,
+            &quot;juanitos&quot;, tecuejos u otros similares.
+          </p>
+        </section>
+
+        <section className="terms-section">
+          <h2>9. Componentes proporcionados por el cliente</h2>
+          <p>
+            PCINBOX no se hace responsable por componentes, accesorios o piezas
+            proporcionadas por el cliente que presenten fallas de fábrica,
+            incompatibilidad, funcionamiento parcial, daños ocultos,
+            alteraciones, productos reacondicionados, clones, falsificaciones o
+            cualquier defecto previo a la instalación o prueba, aun cuando
+            dichos componentes sean nuevos, se encuentren sellados o hayan sido
+            adquiridos recientemente.
+          </p>
+          <p>
+            Asimismo, el cliente entiende y acepta que algunos componentes
+            pueden no funcionar correctamente debido a defectos de fabricación,
+            incompatibilidad entre hardware, originalidad o autenticidad del
+            producto, situaciones ajenas a PCINBOX o limitaciones propias del
+            fabricante.
+          </p>
+        </section>
+
+        <section className="terms-section">
+          <h2>10. Fallas preexistentes y software</h2>
+          <p>
+            PCINBOX no se hace responsable por fallas preexistentes, daños
+            ocultos, humedad, sulfatación, reparaciones previas, falsos
+            contactos, cortos eléctricos o desgaste natural de componentes
+            detectados antes, durante o después del servicio técnico.
+          </p>
+          <p>
+            PCINBOX no se hace responsable por licencias no originales, software
+            previamente instalado por terceros, bloqueos de cuentas,
+            restricciones de fabricante o pérdida de acceso derivada de
+            configuraciones previas del usuario.
+          </p>
+        </section>
+
+        <section className="terms-section">
+          <h2>11. Aceptación</h2>
+          <p>
+            Al firmar este documento, el cliente manifiesta haber leído y
+            comprendido el presente documento, aceptando los términos y
+            condiciones anteriormente descritos.
           </p>
         </section>
 
