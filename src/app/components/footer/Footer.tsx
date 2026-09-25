@@ -302,6 +302,10 @@ const Footer = () => {
             Términos y condiciones de uso
           </a>
           <span aria-hidden>|</span>
+          <a href="/terminos_servicio_tecnico" target="_blank">
+            Términos y condiciones de servicio técnico
+          </a>
+          <span aria-hidden>|</span>
           <a href="/aviso_privacidad" target="_blank">
             Aviso de privacidad
           </a>

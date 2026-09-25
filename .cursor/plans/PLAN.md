@@ -1,21 +1,21 @@
-# Plan: Endurecer PDF cotización (sin items mochos)
+# Plan: Enlace Términos servicio técnico en footer
 
 ## Objetivo
-Evitar que en el PDF de cotización se corten filas/items/info de productos (y callouts) por salto de página; cada bloque se ve completo.
+Agregar en el footer un enlace "Términos y condiciones de servicio técnico" con el contenido del Word `TERMINOS Y CONDICIONES PCINBOX-SERVICIO_TECNICO.docx`.
 
-## Estado
-Implementado en `Cotizacion.tsx`.
+## Archivos a tocar
+- `src/app/components/footer/Footer.tsx` — nuevo enlace legal
+- `src/app/terminos_servicio_tecnico/page.tsx` — página nueva con el contenido del Word
+- Reutilizar CSS de `terminos_y_condiciones/terminoscondiciones.css`
+- `src/app/wrapper.tsx` — marcar la ruta como full-bleed (sin FAB), igual que las otras páginas legales
 
-## Cambio aplicado
-En `@react-pdf/renderer`, `wrap={false}` + `minPresenceAhead` en:
-- Filas de producto (y columnas internas)
-- Meta, divider, table header
-- Totales, cards de entrega (minPresenceAhead ↑)
-- Notas, servicio de ensamble, vigencia
-
-También: la nota verde de ensamble usa `borderLeftColor` (no `borderColor`) para el acento izquierdo.
+## Pasos
+1. Extraer texto del `.docx` (precios/inventario, canales de venta, reservas de rechazo, opciones de pago).
+2. Crear página `/terminos_servicio_tecnico` con el mismo patrón visual que términos de uso.
+3. Añadir enlace en el bloque legal del footer.
+4. Incluir la ruta en `isFullBleedRoute` del wrapper.
 
 ## Fuera de alcance
-- Rediseño visual del PDF
-- Backend / datos de cotización
-- Otras exportaciones
+- Cambiar diseño general del footer
+- Modificar términos de uso o aviso de privacidad existentes
+- Commits/PRs

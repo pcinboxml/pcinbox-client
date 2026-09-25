@@ -141,6 +141,7 @@ export default function AppWrapper({
     pathName === "/estatusMP" ||
     pathName === "/estatusPay" ||
     pathName === "/terminos_y_condiciones" ||
+    pathName === "/terminos_servicio_tecnico" ||
     pathName === "/aviso_privacidad";
 
   const isNoScrollRoute =
