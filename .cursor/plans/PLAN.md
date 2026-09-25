@@ -1,21 +1,19 @@
-# Plan: Endurecer PDF cotización (sin items mochos)
+# Plan: Keep-together PDF en /opciones-entrega
 
 ## Objetivo
-Evitar que en el PDF de cotización se corten filas/items/info de productos (y callouts) por salto de página; cada bloque se ve completo.
+Que las cotizaciones PDF desde `/opciones-entrega` (con data de envío) no muestren bloques mochos.
 
-## Estado
-Implementado en `Cotizacion.tsx`.
+## Hallazgo
+`/opciones-entrega` usa el **mismo** `CotizacionPDF` vía `useDeliveryOptionsQuote` + `deliveryBreakdown`. No hay plantilla aparte.
 
-## Cambio aplicado
-En `@react-pdf/renderer`, `wrap={false}` + `minPresenceAhead` en:
-- Filas de producto (y columnas internas)
-- Meta, divider, table header
-- Totales, cards de entrega (minPresenceAhead ↑)
-- Notas, servicio de ensamble, vigencia
+## Cambio
+Reforzado en `Cotizacion.tsx` la sección de envío:
+- Título "Opciones de entrega": `wrap={false}` + `minPresenceAhead={160}`
+- Cada card de entrega: `wrap={false}` + `minPresenceAhead={140}`
+- Subbloques internos (header, método, costos, domicilio): `wrap={false}`
 
-También: la nota verde de ensamble usa `borderLeftColor` (no `borderColor`) para el acento izquierdo.
+Productos, totales, notas y leyendas ya estaban protegidos del cambio anterior (valen para ambos flujos).
 
 ## Fuera de alcance
-- Rediseño visual del PDF
-- Backend / datos de cotización
-- Otras exportaciones
+- UI de opciones-entrega
+- Backend de envíos

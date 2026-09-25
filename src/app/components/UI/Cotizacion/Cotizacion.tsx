@@ -341,9 +341,11 @@ const CotizacionPDF = ({
 
         {deliveryBreakdown && deliveryBreakdown.lines.length > 0 ? (
           <View style={styles.deliverySection}>
+            {/* Título + 1ª card: no dejar "Opciones de entrega" solo al pie */}
             <Text
               style={styles.deliveryTitle}
-              minPresenceAhead={140}
+              wrap={false}
+              minPresenceAhead={160}
             >
               Opciones de entrega
             </Text>
@@ -360,35 +362,36 @@ const CotizacionPDF = ({
                     ? "No"
                     : null;
 
+              // Card completa (método, costos, domicilio) salta de hoja entera
               return (
                 <View
                   key={`${line.groupLabel}-${index}`}
                   wrap={false}
-                  minPresenceAhead={120}
+                  minPresenceAhead={140}
                   style={
                     isLast
                       ? [styles.deliveryCard, styles.deliveryCardLast]
                       : styles.deliveryCard
                   }
                 >
-                  <View style={styles.deliveryCardHeader}>
+                  <View style={styles.deliveryCardHeader} wrap={false}>
                     <Text style={styles.deliveryGroup}>{line.groupLabel}</Text>
                     {logoSrc ? (
-                      <View style={styles.deliveryLogoBadge}>
+                      <View style={styles.deliveryLogoBadge} wrap={false}>
                         <Image src={logoSrc} style={styles.deliveryLogo} />
                       </View>
                     ) : null}
                   </View>
 
-                  <View style={styles.deliveryMethodChip}>
+                  <View style={styles.deliveryMethodChip} wrap={false}>
                     <Text style={styles.deliveryMethodChipText}>
                       {line.shippingMethodLabel}
                     </Text>
                   </View>
 
                   {showShippingDetails ? (
-                    <View style={styles.deliveryDetails}>
-                      <View style={styles.deliveryDetailBlock}>
+                    <View style={styles.deliveryDetails} wrap={false}>
+                      <View style={styles.deliveryDetailBlock} wrap={false}>
                         <Text style={styles.deliveryDetailLabel}>
                           Costo de envío
                         </Text>
@@ -397,7 +400,7 @@ const CotizacionPDF = ({
                         </Text>
                       </View>
                       {insuranceLabel != null ? (
-                        <View style={styles.deliveryDetailBlock}>
+                        <View style={styles.deliveryDetailBlock} wrap={false}>
                           <Text style={styles.deliveryDetailLabel}>Seguro</Text>
                           <Text style={styles.deliveryDetailValue}>
                             {insuranceLabel}
@@ -405,7 +408,7 @@ const CotizacionPDF = ({
                         </View>
                       ) : null}
                       {line.addressLabel ? (
-                        <View style={styles.deliveryAddressBox}>
+                        <View style={styles.deliveryAddressBox} wrap={false}>
                           <Text style={styles.deliveryAddressLabel}>
                             DOMICILIO
                           </Text>
@@ -416,7 +419,7 @@ const CotizacionPDF = ({
                       ) : null}
                     </View>
                   ) : line.addressLabel ? (
-                    <View style={styles.deliveryAddressBox}>
+                    <View style={styles.deliveryAddressBox} wrap={false}>
                       <Text style={styles.deliveryAddressLabel}>
                         DOMICILIO DE SUCURSAL
                       </Text>
