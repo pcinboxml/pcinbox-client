@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Plan: Enlace Términos servicio técnico en footer
 
 ## Objetivo
@@ -19,3 +20,24 @@ Agregar en el footer un enlace "Términos y condiciones de servicio técnico" co
 - Cambiar diseño general del footer
 - Modificar términos de uso o aviso de privacidad existentes
 - Commits/PRs
+=======
+# Plan: Keep-together PDF en /opciones-entrega
+
+## Objetivo
+Que las cotizaciones PDF desde `/opciones-entrega` (con data de envío) no muestren bloques mochos.
+
+## Hallazgo
+`/opciones-entrega` usa el **mismo** `CotizacionPDF` vía `useDeliveryOptionsQuote` + `deliveryBreakdown`. No hay plantilla aparte.
+
+## Cambio
+Reforzado en `Cotizacion.tsx` la sección de envío:
+- Título "Opciones de entrega": `wrap={false}` + `minPresenceAhead={160}`
+- Cada card de entrega: `wrap={false}` + `minPresenceAhead={140}`
+- Subbloques internos (header, método, costos, domicilio): `wrap={false}`
+
+Productos, totales, notas y leyendas ya estaban protegidos del cambio anterior (valen para ambos flujos).
+
+## Fuera de alcance
+- UI de opciones-entrega
+- Backend de envíos
+>>>>>>> 790f6e8d3193bd69be9c66582ab75e164f2622f8
