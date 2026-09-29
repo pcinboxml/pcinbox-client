@@ -179,12 +179,25 @@ export default function PhoneNumberForm({
         typeof data.phoneMasked === "string"
           ? data.phoneMasked.trim()
           : `${countryCode} ******${number.slice(-4)}`;
+      const savedPhone =
+        typeof data.phone === "string" && data.phone.trim()
+          ? data.phone.trim()
+          : phone;
 
       setHasPhone(true);
       setPhoneMasked(masked);
       setNumber("");
       setEditing(false);
       setCountryCode(splitMaskedPhone(masked).countryCode);
+
+      try {
+        const { cacheAccountPhone } = await import(
+          "@/app/utils/quoteAccountPhone"
+        );
+        cacheAccountPhone(savedPhone);
+      } catch {
+        // ignore
+      }
 
       if (showSuccessMessage) {
         setSuccess("Teléfono actualizado correctamente.");

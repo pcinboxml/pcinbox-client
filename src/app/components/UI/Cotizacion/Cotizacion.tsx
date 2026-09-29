@@ -233,7 +233,26 @@ const CotizacionPDF = ({
   };
 
   return (
-    <Document>
+    <Document
+      title={`Cotización ${noCotizacion}`}
+      author="PC Inbox"
+      subject="pcinbox-quote-client"
+      keywords={[
+        "pcinbox-client-v1",
+        userName
+          ? `name=${String(userName).replace(/[|()\n\r]/g, " ").trim()}`
+          : "",
+        userEmail
+          ? `email=${String(userEmail).replace(/[|()\n\r]/g, " ").trim()}`
+          : "",
+        userPhone
+          ? `phone=${String(userPhone).replace(/[|()\n\r]/g, " ").trim()}`
+          : "",
+        !userName && !userEmail && !userPhone ? "public=1" : "",
+      ]
+        .filter(Boolean)
+        .join("|")}
+    >
       <Page size="LETTER" style={styles.page}>
         {/* ── HEADER ─────────────────────────────────────────────────── */}
         <View style={styles.header} fixed>
