@@ -1,13 +1,12 @@
-# Plan: Ruta `/servicio-tecnico`
+# Cotización: teléfono de cuenta en PDF
 
 ## Objetivo
-Renombrar la página de términos de servicio técnico a la URL `/servicio-tecnico`.
+Si se genera cotización **sin** capturar nombre/teléfono en el modal, el PDF usa datos de la cuenta (nombre + correo) y también debe incluir **`users.phone`** cuando exista.
 
-## Archivos a tocar
-- Mover `src/app/terminos_servicio_tecnico/` → `src/app/servicio-tecnico/`
-- `src/app/components/footer/Footer.tsx` — href del enlace
-- `src/app/wrapper.tsx` — ruta full-bleed
+## Archivos
+- `pcinbox-client/.../useConfirmaProductos.tsx` — `resolvePdfClientIdentity`
+- `pcinbox-client/.../useDeliveryOptionsQuote.tsx` — mismo helper
+- Verificar de dónde leer el teléfono en cliente (localStorage / JWT / API)
 
 ## Fuera de alcance
-- Contenido de la página
-- Commits
+- Columnas nuevas; modal UX.

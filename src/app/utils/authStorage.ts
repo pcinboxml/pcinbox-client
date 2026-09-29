@@ -96,6 +96,7 @@ export function setAuthSession(session: AuthSession) {
 export function clearAuthSession() {
   if (!isBrowser()) return;
   Object.values(AUTH_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+  localStorage.removeItem("phone");
   clearAccountScopedCheckoutStorage();
   clearAllQuerySessions();
 }

@@ -129,7 +129,7 @@ const readQuoteContactOverrides = (): QuoteContactOverrides => {
   return { name, phone };
 };
 
-const resolvePdfClientIdentity = (overrides: QuoteContactOverrides) => {
+const resolvePdfClientIdentity = async (overrides: QuoteContactOverrides) => {
   const accountName =
     typeof localStorage !== "undefined"
       ? `${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()
@@ -156,10 +156,14 @@ const resolvePdfClientIdentity = (overrides: QuoteContactOverrides) => {
   const hasPhone = Boolean(overrides.phone);
 
   if (!hasName && !hasPhone) {
+    const { fetchAccountPhoneForQuote } = await import(
+      "@/app/utils/quoteAccountPhone"
+    );
+    const accountPhone = await fetchAccountPhoneForQuote();
     return {
       userName: accountName || undefined,
       userEmail: accountEmail || undefined,
-      userPhone: undefined as string | undefined,
+      userPhone: accountPhone || undefined,
     };
   }
 
@@ -610,7 +614,7 @@ const useConfirmaProductos = () => {
 
     try {
       const { userName, userEmail, userPhone } =
-        resolvePdfClientIdentity(contactOverrides);
+        await resolvePdfClientIdentity(contactOverrides);
 
       const quoteNumber = String(new Date().getTime());
       const productsArray = Array.isArray(products) ? products : [products];
