@@ -1,12 +1,10 @@
-# Cotización: teléfono de cuenta en PDF
+# Persistir impresora/cajón QZ tras logout
 
 ## Objetivo
-Si se genera cotización **sin** capturar nombre/teléfono en el modal, el PDF usa datos de la cuenta (nombre + correo) y también debe incluir **`users.phone`** cuando exista.
+Mantener impresora térmica y tipo de comando de cajón elegidos aunque cierre sesión o expire el token.
 
 ## Archivos
-- `pcinbox-client/.../useConfirmaProductos.tsx` — `resolvePdfClientIdentity`
-- `pcinbox-client/.../useDeliveryOptionsQuote.tsx` — mismo helper
-- Verificar de dónde leer el teléfono en cliente (localStorage / JWT / API)
+- `pcinbox_admin` QZ settings (load/save), posible clear en logout
 
 ## Fuera de alcance
-- Columnas nuevas; modal UX.
+- Cambiar lógica de impresión/cajón.

@@ -189,17 +189,20 @@ const CotizacionPDF = ({
     const subtotal = qty * price;
     const imageSrc = resolveProductImageSrc(product);
 
-    // wrap={false} + minPresenceAhead: la fila completa (imagen, qty, texto,
-    // precios) salta de hoja entera; evita items "mochos" a mitad de página.
+    // Fila atómica: si no cabe completa (imagen + qty + texto + precios),
+    // salta entera a la siguiente hoja. Nunca parte a mitad.
+    // minPresenceAhead ≈ alto mínimo de fila (imagen 56 + padding).
     return (
       <View
         key={product.idProduct}
         style={styles.tableRow}
         wrap={false}
-        minPresenceAhead={100}
+        minPresenceAhead={72}
       >
         <View style={styles.colImg} wrap={false}>
-          <Image src={imageSrc} style={styles.productImage} />
+          <View style={styles.productImageFrame} wrap={false}>
+            <Image src={imageSrc} style={styles.productImage} />
+          </View>
         </View>
 
         <View style={styles.colQty} wrap={false}>
@@ -289,20 +292,20 @@ const CotizacionPDF = ({
 
         {/* ── TABLE HEADER ───────────────────────────────────────────── */}
         {/* minPresenceAhead: no dejar el header solo al final sin espacio para 1 fila */}
-        <View style={styles.tableHeader} wrap={false} minPresenceAhead={120}>
-          <View style={styles.colImg}>
+        <View style={styles.tableHeader} wrap={false} minPresenceAhead={90}>
+          <View style={styles.thColImg}>
             <Text style={styles.thText}>Imagen</Text>
           </View>
-          <View style={styles.colQty}>
+          <View style={styles.thColQty}>
             <Text style={[styles.thText, styles.thTextCenter]}>Cant.</Text>
           </View>
-          <View style={styles.colDesc}>
+          <View style={styles.thColDesc}>
             <Text style={styles.thText}>Descripción</Text>
           </View>
-          <View style={styles.colUnit}>
+          <View style={styles.thColUnit}>
             <Text style={[styles.thText, styles.thTextRight]}>P. Unitario</Text>
           </View>
-          <View style={styles.colTotal}>
+          <View style={styles.thColTotal}>
             <Text style={[styles.thText, styles.thTextRight]}>Subtotal</Text>
           </View>
         </View>
@@ -310,7 +313,7 @@ const CotizacionPDF = ({
         {productsArr.map(renderRow)}
 
         {/* ── TOTALES ── */}
-        <View style={styles.totalsSection} wrap={false} minPresenceAhead={80}>
+        <View style={styles.totalsSection} wrap={false} minPresenceAhead={64}>
           <View style={styles.totalsHeaderRow}>
             <Text style={styles.totalsProductCount}>
               TOTAL PRODUCTOS: {totalQty} Productos
@@ -364,7 +367,7 @@ const CotizacionPDF = ({
             <Text
               style={styles.deliveryTitle}
               wrap={false}
-              minPresenceAhead={160}
+              minPresenceAhead={100}
             >
               Opciones de entrega
             </Text>
@@ -386,7 +389,7 @@ const CotizacionPDF = ({
                 <View
                   key={`${line.groupLabel}-${index}`}
                   wrap={false}
-                  minPresenceAhead={140}
+                  minPresenceAhead={100}
                   style={
                     isLast
                       ? [styles.deliveryCard, styles.deliveryCardLast]
@@ -453,7 +456,7 @@ const CotizacionPDF = ({
           </View>
         ) : null}
 
-        <View style={styles.noteBox} wrap={false} minPresenceAhead={60}>
+        <View style={styles.noteBox} wrap={false} minPresenceAhead={48}>
           <Text style={styles.noteText}>
             <Text style={{ fontFamily: "Helvetica-Bold" }}>
               Recomendación:{" "}
@@ -474,7 +477,7 @@ const CotizacionPDF = ({
               },
             ]}
             wrap={false}
-            minPresenceAhead={50}
+            minPresenceAhead={40}
           >
             <Text style={[styles.noteText, { color: "#1e8e3e" }]}>
               <Text style={{ fontFamily: "Helvetica-Bold" }}>
@@ -485,7 +488,7 @@ const CotizacionPDF = ({
           </View>
         )}
 
-        <View style={styles.validityBox} wrap={false} minPresenceAhead={50}>
+        <View style={styles.validityBox} wrap={false} minPresenceAhead={40}>
           <Text style={styles.validityText}>
             ⚠ Cotización vigente hasta el {formatDate(expiry)} o hasta agotar
             existencias.
