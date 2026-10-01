@@ -1,12 +1,11 @@
-# Cotización: teléfono de cuenta en PDF
+# Modal DDR: imágenes de productos
 
 ## Objetivo
-Si se genera cotización **sin** capturar nombre/teléfono en el modal, el PDF usa datos de la cuenta (nombre + correo) y también debe incluir **`users.phone`** cuando exista.
+Mostrar la imagen de tarjeta madre y RAM en el modal de incompatibilidad, responsive en todos los dispositivos.
 
 ## Archivos
-- `pcinbox-client/.../useConfirmaProductos.tsx` — `resolvePdfClientIdentity`
-- `pcinbox-client/.../useDeliveryOptionsQuote.tsx` — mismo helper
-- Verificar de dónde leer el teléfono en cliente (localStorage / JWT / API)
+- `componentCompatibility.ts` — exponer productos madre/RAM en el conflict
+- `DdrIncompatibilityBody.tsx` — cards con thumbnail
 
 ## Fuera de alcance
-- Columnas nuevas; modal UX.
+- Cambiar lógica de validación.

@@ -572,6 +572,155 @@ section {
   background: #fff;
 }
 
+.app-modal-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 46px;
+  max-width: 240px;
+  padding: 0.7rem 1.15rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.1s ease;
+  box-sizing: border-box;
+}
+
+.app-modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.app-modal-btn--cancel {
+  border: 1.5px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.app-modal-btn--cancel:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.app-modal-btn--confirm {
+  border: 1.5px solid #9f2d3a;
+  background: linear-gradient(180deg, #c44755 0%, #bb3d4b 100%);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(187, 61, 75, 0.28);
+}
+
+.app-modal-btn--confirm:hover:not(:disabled) {
+  background: linear-gradient(180deg, #bb3d4b 0%, #a32d39 100%);
+  border-color: #8f2834;
+}
+
+.app-modal-btn--confirm:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(187, 61, 75, 0.22);
+}
+
+/* Modal incompatibilidad DDR: cabe en viewport sin scroll interno. */
+.app-modal-panel:has(.ddr-compat-modal) {
+  flex: 0 1 auto;
+  height: auto;
+  max-height: min(92dvh, 100%);
+  overflow: hidden;
+}
+
+.app-modal-panel:has(.ddr-compat-modal) .app-modal-card {
+  height: auto;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.app-modal-panel:has(.ddr-compat-modal) .app-modal-scroll {
+  flex: 0 1 auto;
+  overflow: hidden !important;
+  max-height: none;
+}
+
+.app-modal-panel:has(.ddr-compat-modal) .app-modal-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 0.65rem;
+  padding: 0.85rem 1.15rem 1.05rem;
+  border-top: 1px solid #e8e8e8;
+  background: #fff;
+}
+
+.app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  min-height: 46px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 480px) {
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 240px;
+  }
+}
+
+@media (max-height: 700px) {
+  .ddr-compat-modal {
+    padding: 2px 10px 4px !important;
+  }
+}
+
+/* Thumbs de productos en modal DDR — responsive */
+.ddr-compat-thumb {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+@media (min-width: 480px) {
+  .ddr-compat-thumb {
+    width: 72px !important;
+    height: 72px !important;
+  }
+
+  .ddr-compat-card {
+    padding: 12px 14px !important;
+    gap: 14px !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .ddr-compat-thumb {
+    width: 80px !important;
+    height: 80px !important;
+    border-radius: 14px !important;
+  }
+}
+
 @keyframes slideDownMenu {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }

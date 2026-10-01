@@ -7,6 +7,7 @@ import useService from "../services/useService";
 import useCartSync from "./useCartSync";
 import useCheckoutSession from "./useCheckoutSession";
 import useCheckoutDraft from "./useCheckoutDraft";
+import useConfirmDdrIncompatibility from "./useConfirmDdrIncompatibility";
 import {
   validateTechSmartCartBranches,
 } from "../utils/checkoutProviders";
@@ -24,17 +25,24 @@ import {
 import { bumpCartMutationEpoch } from "../utils/cartSyncBus";
 import { handlePostAddToCartCheckout } from "../utils/postAddToCartCheckout";
 import { openCartAuthRequiredModal } from "../utils/branchSelectorModal";
+import { findDdrIncompatibility } from "../utils/componentCompatibility";
+import {
+  hasDdrOverrideAccepted,
+  markDdrOverrideAccepted,
+} from "../utils/ddrOverride";
 
 type AddToCartOptions = {
   quantity?: number;
   quantityMode?: "increment" | "set";
   isDetails?: boolean;
   showFeedback?: boolean;
+  /** Tras confirmar el modal de incompatibilidad DDR. */
+  skipCompatibilityCheck?: boolean;
 };
 
 type AddToCartResult = {
   ok: boolean;
-  reason?: "auth" | "stock" | "error";
+  reason?: "auth" | "stock" | "error" | "incompatible";
   data?: AddToCartApiData;
 };
 
@@ -45,14 +53,23 @@ function normalizeAddQuantity(raw: unknown): number {
 }
 
 export default function useAddToCart() {
-  const { hasToken, dataCart, setDataModal, setDataNotification } =
-    useTheContext();
+  const {
+    hasToken,
+    dataCart,
+    dataCategories,
+    setDataModal,
+    setDataNotification,
+  } = useTheContext();
   const { requestPost } = useService();
   const { refreshCartFromServer } = useCartSync();
   const { clearBuyNow } = useCheckoutSession();
   const { getDraft } = useCheckoutDraft();
+  const { confirmDdrIncompatibility } = useConfirmDdrIncompatibility();
   const [loadingKeys, setLoadingKeys] = useState<Record<string, boolean>>({});
   const addingKeysRef = useRef<Set<string>>(new Set());
+  const addToCartRef = useRef<
+    (product: ProductI, options?: AddToCartOptions) => Promise<AddToCartResult>
+  >(async () => ({ ok: false, reason: "error" }));
 
   const showToast = useCallback(
     (message: string, type: "success" | "info" | "warning" = "success") => {
@@ -90,6 +107,7 @@ export default function useAddToCart() {
         quantityMode = "increment",
         isDetails = false,
         showFeedback = true,
+        skipCompatibilityCheck = false,
       } = options;
 
       const quantity = normalizeAddQuantity(rawQuantity);
@@ -120,6 +138,27 @@ export default function useAddToCart() {
           showToast(techSmartBranchError, "warning");
         }
         return { ok: false, reason: "error" };
+      }
+
+      if (!skipCompatibilityCheck && !hasDdrOverrideAccepted(cartProduct.idProduct)) {
+        const conflict = findDdrIncompatibility(
+          cartProduct,
+          dataCart,
+          dataCategories,
+        );
+        if (conflict) {
+          confirmDdrIncompatibility({
+            conflict,
+            onConfirmContinue: async () => {
+              markDdrOverrideAccepted(cartProduct.idProduct);
+              await addToCartRef.current(product, {
+                ...options,
+                skipCompatibilityCheck: true,
+              });
+            },
+          });
+          return { ok: false, reason: "incompatible" };
+        }
       }
 
       addingKeysRef.current.add(lineKey);
@@ -222,7 +261,9 @@ export default function useAddToCart() {
     },
     [
       clearBuyNow,
+      confirmDdrIncompatibility,
       dataCart,
+      dataCategories,
       getDraft,
       hasToken,
       loadingKeys,
@@ -233,6 +274,8 @@ export default function useAddToCart() {
       setDataModal,
     ],
   );
+
+  addToCartRef.current = addToCart;
 
   return {
     addToCart,
