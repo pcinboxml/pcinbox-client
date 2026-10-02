@@ -1,9 +1,9 @@
-# Link preview: categorías prod extra
+# Precios cotización desde PDF Keywords
 
-## Objetivo
-Asegurar OG/badge para categorías de prod (incl. Teclados, Ventiladores, Video y Accesorios) aunque QA no las tenga.
+## Hecho
+- Client embebe `pcinbox-lines-v1|id:qty:price;…` en Keywords del PDF
+- Server lee Keywords al importar POS → `quoteUnitPrice`
+- `linesJson` solo productId/qty/storeId (sin precios en DB)
 
-## Pasos
-1. Verificar banners ImageKit / mapa actual.
-2. Añadir `Video y Accesorios` + aliases robustos.
-3. Confirmar Teclados/Ventiladores matchean por normalización.
+## Nota
+Cotizaciones viejas sin Keywords de líneas → banner “sin precios”; regenerar.
