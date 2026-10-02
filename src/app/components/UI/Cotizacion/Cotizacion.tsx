@@ -107,6 +107,22 @@ const buildClientBlock = (
   return lines.length > 0 ? lines.join("\n") : "Venta público general";
 };
 
+/** Precios machine-readable en Keywords del PDF (POS lee esto, no la DB). */
+const buildQuoteLinesKeywords = (productsArr: ProductI[]): string => {
+  const parts: string[] = [];
+  for (const product of productsArr) {
+    const id = String(product?.idProduct ?? "").trim();
+    if (!id || id.length > 64) continue;
+    const qty = Math.max(1, Math.round(Number(product?.quantity ?? 1) || 1));
+    const priceRaw = Number(product?.price);
+    if (!Number.isFinite(priceRaw) || priceRaw < 0) continue;
+    const price = Math.round((priceRaw + Number.EPSILON) * 100) / 100;
+    parts.push(`${id}:${qty}:${price.toFixed(2)}`);
+  }
+  if (!parts.length) return "";
+  return `pcinbox-lines-v1|${parts.join(";")}`;
+};
+
 const CotizacionPDF = ({
   noCotizacion,
   products,
@@ -158,6 +174,8 @@ const CotizacionPDF = ({
     const qty = Number(p?.quantity ?? 1); // Defaults to 1 if missing
     return isNaN(qty) ? acc : acc + qty;
   }, 0);
+
+  const linesKeywords = buildQuoteLinesKeywords(productsArr);
 
   const renderRow = (product: ProductI) => {
     let caracteristicas: { prop: string; value: string }[] = [];
@@ -252,6 +270,7 @@ const CotizacionPDF = ({
           ? `phone=${String(userPhone).replace(/[|()\n\r]/g, " ").trim()}`
           : "",
         !userName && !userEmail && !userPhone ? "public=1" : "",
+        linesKeywords,
       ]
         .filter(Boolean)
         .join("|")}

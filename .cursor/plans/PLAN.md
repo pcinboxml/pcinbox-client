@@ -1,10 +1,9 @@
-# Persistir impresora/cajón QZ tras logout
+# Precios cotización desde PDF Keywords
 
-## Objetivo
-Mantener impresora térmica y tipo de comando de cajón elegidos aunque cierre sesión o expire el token.
+## Hecho
+- Client embebe `pcinbox-lines-v1|id:qty:price;…` en Keywords del PDF
+- Server lee Keywords al importar POS → `quoteUnitPrice`
+- `linesJson` solo productId/qty/storeId (sin precios en DB)
 
-## Archivos
-- `pcinbox_admin` QZ settings (load/save), posible clear en logout
-
-## Fuera de alcance
-- Cambiar lógica de impresión/cajón.
+## Nota
+Cotizaciones viejas sin Keywords de líneas → banner “sin precios”; regenerar.
