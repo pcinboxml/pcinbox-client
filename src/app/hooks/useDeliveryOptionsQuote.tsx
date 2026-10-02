@@ -198,7 +198,7 @@ export type DeliveryQuoteInput = {
 export default function useDeliveryOptionsQuote(
   products: ProductI[] | null | undefined = null,
 ) {
-  const { setDataModal, hasToken } = useTheContext();
+  const { setDataModal, hasToken, dataCategories } = useTheContext();
   const { checkoutMode } = useStorage();
   const { isSaving, saveQuote, clearPendingQuote } = useQuotePersistence();
 
@@ -220,9 +220,9 @@ export default function useDeliveryOptionsQuote(
   );
 
   const showAssemblyPasswordField = useMemo(
-    () => Boolean(needsAssemblyPassword(products)),
+    () => Boolean(needsAssemblyPassword(products, dataCategories)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [products, hasToken, canGenerateQuote],
+    [products, hasToken, canGenerateQuote, dataCategories],
   );
 
   const isQuoteBusy = () =>
@@ -454,6 +454,7 @@ export default function useDeliveryOptionsQuote(
               productId: String(product.idProduct),
               quantity: Number(product.quantity ?? 1),
               storeId: normalizeStoreId(product.storeId),
+              unitPrice: Number(product.price) || 0,
             })),
           },
         },
@@ -484,6 +485,13 @@ export default function useDeliveryOptionsQuote(
       DELIVERY_ASSEMBLY_PWD_INPUT_ID,
     ) as HTMLInputElement | null;
     return input?.value?.trim() || "";
+  };
+
+  const clearInlineAssemblyPassword = () => {
+    const input = document.getElementById(
+      DELIVERY_ASSEMBLY_PWD_INPUT_ID,
+    ) as HTMLInputElement | null;
+    if (input) input.value = "";
   };
 
   const resolveAssemblyInclude = (assemblyPassword: string) => {
@@ -540,10 +548,15 @@ export default function useDeliveryOptionsQuote(
           await waitForNextPaint();
           if (!isActiveQuoteFlow(flowId)) return;
 
-          const assemblyPassword = needsAssemblyPassword(input.products);
+          const assemblyPassword = needsAssemblyPassword(
+            input.products,
+            dataCategories,
+          );
           const includeAssembly = assemblyPassword
             ? resolveAssemblyInclude(assemblyPassword)
             : false;
+          // Una sola vez por generación: no reutilizar en cotizaciones siguientes.
+          if (assemblyPassword) clearInlineAssemblyPassword();
 
           await buildPdf(
             input,

@@ -9,6 +9,8 @@ export interface QuoteCheckoutContext {
     productId: string;
     quantity: number;
     storeId: number | null;
+    /** Precio unitario al generar la cotización (para POS). */
+    unitPrice: number;
   }>;
 }
 

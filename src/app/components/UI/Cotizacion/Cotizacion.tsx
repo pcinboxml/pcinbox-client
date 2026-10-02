@@ -107,6 +107,22 @@ const buildClientBlock = (
   return lines.length > 0 ? lines.join("\n") : "Venta público general";
 };
 
+/** Precios machine-readable en Keywords del PDF (POS lee esto, no la DB). */
+const buildQuoteLinesKeywords = (productsArr: ProductI[]): string => {
+  const parts: string[] = [];
+  for (const product of productsArr) {
+    const id = String(product?.idProduct ?? "").trim();
+    if (!id || id.length > 64) continue;
+    const qty = Math.max(1, Math.round(Number(product?.quantity ?? 1) || 1));
+    const priceRaw = Number(product?.price);
+    if (!Number.isFinite(priceRaw) || priceRaw < 0) continue;
+    const price = Math.round((priceRaw + Number.EPSILON) * 100) / 100;
+    parts.push(`${id}:${qty}:${price.toFixed(2)}`);
+  }
+  if (!parts.length) return "";
+  return `pcinbox-lines-v1|${parts.join(";")}`;
+};
+
 const CotizacionPDF = ({
   noCotizacion,
   products,
@@ -159,6 +175,8 @@ const CotizacionPDF = ({
     return isNaN(qty) ? acc : acc + qty;
   }, 0);
 
+  const linesKeywords = buildQuoteLinesKeywords(productsArr);
+
   const renderRow = (product: ProductI) => {
     let caracteristicas: { prop: string; value: string }[] = [];
     try {
@@ -189,17 +207,20 @@ const CotizacionPDF = ({
     const subtotal = qty * price;
     const imageSrc = resolveProductImageSrc(product);
 
-    // wrap={false} + minPresenceAhead: la fila completa (imagen, qty, texto,
-    // precios) salta de hoja entera; evita items "mochos" a mitad de página.
+    // Fila atómica: si no cabe completa (imagen + qty + texto + precios),
+    // salta entera a la siguiente hoja. Nunca parte a mitad.
+    // minPresenceAhead ≈ alto mínimo de fila (imagen 56 + padding).
     return (
       <View
         key={product.idProduct}
         style={styles.tableRow}
         wrap={false}
-        minPresenceAhead={100}
+        minPresenceAhead={72}
       >
         <View style={styles.colImg} wrap={false}>
-          <Image src={imageSrc} style={styles.productImage} />
+          <View style={styles.productImageFrame} wrap={false}>
+            <Image src={imageSrc} style={styles.productImage} />
+          </View>
         </View>
 
         <View style={styles.colQty} wrap={false}>
@@ -249,6 +270,7 @@ const CotizacionPDF = ({
           ? `phone=${String(userPhone).replace(/[|()\n\r]/g, " ").trim()}`
           : "",
         !userName && !userEmail && !userPhone ? "public=1" : "",
+        linesKeywords,
       ]
         .filter(Boolean)
         .join("|")}
@@ -289,20 +311,20 @@ const CotizacionPDF = ({
 
         {/* ── TABLE HEADER ───────────────────────────────────────────── */}
         {/* minPresenceAhead: no dejar el header solo al final sin espacio para 1 fila */}
-        <View style={styles.tableHeader} wrap={false} minPresenceAhead={120}>
-          <View style={styles.colImg}>
+        <View style={styles.tableHeader} wrap={false} minPresenceAhead={90}>
+          <View style={styles.thColImg}>
             <Text style={styles.thText}>Imagen</Text>
           </View>
-          <View style={styles.colQty}>
+          <View style={styles.thColQty}>
             <Text style={[styles.thText, styles.thTextCenter]}>Cant.</Text>
           </View>
-          <View style={styles.colDesc}>
+          <View style={styles.thColDesc}>
             <Text style={styles.thText}>Descripción</Text>
           </View>
-          <View style={styles.colUnit}>
+          <View style={styles.thColUnit}>
             <Text style={[styles.thText, styles.thTextRight]}>P. Unitario</Text>
           </View>
-          <View style={styles.colTotal}>
+          <View style={styles.thColTotal}>
             <Text style={[styles.thText, styles.thTextRight]}>Subtotal</Text>
           </View>
         </View>
@@ -310,7 +332,7 @@ const CotizacionPDF = ({
         {productsArr.map(renderRow)}
 
         {/* ── TOTALES ── */}
-        <View style={styles.totalsSection} wrap={false} minPresenceAhead={80}>
+        <View style={styles.totalsSection} wrap={false} minPresenceAhead={64}>
           <View style={styles.totalsHeaderRow}>
             <Text style={styles.totalsProductCount}>
               TOTAL PRODUCTOS: {totalQty} Productos
@@ -364,7 +386,7 @@ const CotizacionPDF = ({
             <Text
               style={styles.deliveryTitle}
               wrap={false}
-              minPresenceAhead={160}
+              minPresenceAhead={100}
             >
               Opciones de entrega
             </Text>
@@ -386,7 +408,7 @@ const CotizacionPDF = ({
                 <View
                   key={`${line.groupLabel}-${index}`}
                   wrap={false}
-                  minPresenceAhead={140}
+                  minPresenceAhead={100}
                   style={
                     isLast
                       ? [styles.deliveryCard, styles.deliveryCardLast]
@@ -453,7 +475,7 @@ const CotizacionPDF = ({
           </View>
         ) : null}
 
-        <View style={styles.noteBox} wrap={false} minPresenceAhead={60}>
+        <View style={styles.noteBox} wrap={false} minPresenceAhead={48}>
           <Text style={styles.noteText}>
             <Text style={{ fontFamily: "Helvetica-Bold" }}>
               Recomendación:{" "}
@@ -474,7 +496,7 @@ const CotizacionPDF = ({
               },
             ]}
             wrap={false}
-            minPresenceAhead={50}
+            minPresenceAhead={40}
           >
             <Text style={[styles.noteText, { color: "#1e8e3e" }]}>
               <Text style={{ fontFamily: "Helvetica-Bold" }}>
@@ -485,7 +507,7 @@ const CotizacionPDF = ({
           </View>
         )}
 
-        <View style={styles.validityBox} wrap={false} minPresenceAhead={50}>
+        <View style={styles.validityBox} wrap={false} minPresenceAhead={40}>
           <Text style={styles.validityText}>
             ⚠ Cotización vigente hasta el {formatDate(expiry)} o hasta agotar
             existencias.

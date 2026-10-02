@@ -199,7 +199,7 @@ const waitForNextPaint = () =>
   });
 
 const useConfirmaProductos = () => {
-  const { dataCart, setDataCart, setDataModal, buyNowProduct, hasToken } =
+  const { dataCart, setDataCart, setDataModal, buyNowProduct, hasToken, dataCategories } =
     useTheContext();
   const { requestPost, formatCurrency, onRouterLink } = useService();
   const { handleRemoveStorageDataCart, handleWriteStorageDataCart, checkoutMode } =
@@ -654,6 +654,7 @@ const useConfirmaProductos = () => {
               productId: String(product.idProduct),
               quantity: Number(product.quantity ?? 1),
               storeId: normalizeStoreId(product.storeId),
+              unitPrice: Number(product.price) || 0,
             })),
           },
         },
@@ -686,6 +687,13 @@ const useConfirmaProductos = () => {
     return input?.value?.trim() || "";
   };
 
+  const clearInlineAssemblyPassword = () => {
+    const input = document.getElementById(
+      "assembly-pwd-input",
+    ) as HTMLInputElement | null;
+    if (input) input.value = "";
+  };
+
   const resolveAssemblyInclude = (assemblyPassword: string) => {
     const pwd = readInlineAssemblyPassword();
     if (pwd === assemblyPassword) {
@@ -709,9 +717,11 @@ const useConfirmaProductos = () => {
   ) => {
     if (!isActiveQuoteFlow(flowId)) return;
 
-    const assemblyPassword = needsAssemblyPassword(products);
+    const assemblyPassword = needsAssemblyPassword(products, dataCategories);
     if (assemblyPassword) {
       const includeAssembly = resolveAssemblyInclude(assemblyPassword);
+      // Una sola vez por generación: no reutilizar en cotizaciones siguientes.
+      clearInlineAssemblyPassword();
       await buildPdf(products, includeAssembly, flowId, contactOverrides);
       return;
     }
@@ -806,7 +816,7 @@ const useConfirmaProductos = () => {
     dataCart,
   );
   const showAssemblyPasswordField = Boolean(
-    needsAssemblyPassword(checkoutProducts),
+    needsAssemblyPassword(checkoutProducts, dataCategories),
   );
 
   return {

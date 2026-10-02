@@ -18,25 +18,26 @@ export const styles = StyleSheet.create({
     fontFamily: "Helvetica",
     fontSize: 10,
     color: C.gray900,
-    paddingTop: 110, // ✅ CAMBIO 1: Aumentado para dar espacio al header fijo
-    paddingBottom: 150, // ✅ CAMBIO 2: Aumentado para dar espacio al footer fijo
+    // Espacio para header/footer fijos sin dejar banda vacía grande.
+    paddingTop: 96,
+    paddingBottom: 112,
     paddingHorizontal: 48,
     backgroundColor: C.white,
   },
 
   // ── HEADER ──────────────────────────────────────────────────────────────
   header: {
-    position: "absolute", // ✅ CAMBIO 3: Agregado para que flote y se repita
-    top: 36, // ✅ CAMBIO 3
-    left: 48, // ✅ CAMBIO 3
-    right: 48, // ✅ CAMBIO 3
+    position: "absolute",
+    top: 36,
+    left: 48,
+    right: 48,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingBottom: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: C.gray200,
-    marginBottom: 24,
+    marginBottom: 0,
   },
   logoWrap: {
     width: 120,
@@ -65,7 +66,7 @@ export const styles = StyleSheet.create({
   metaRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 20,
+    marginBottom: 12,
   },
   metaBlock: {
     flexDirection: "column",
@@ -97,7 +98,7 @@ export const styles = StyleSheet.create({
   divider: {
     borderBottomWidth: 1,
     borderBottomColor: C.gray200,
-    marginBottom: 16,
+    marginBottom: 10,
   },
 
   // ── TABLE (anchos fijos iguales en header y filas) ─────────────────────
@@ -111,22 +112,57 @@ export const styles = StyleSheet.create({
     borderRadius: 3,
     marginBottom: 2,
   },
-  tableRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: C.gray100,
-  },
-  colImg: {
+  // Columnas del encabezado (sin minHeight de filas → evita textos chuecos).
+  thColImg: {
     width: 72,
     paddingRight: 6,
     justifyContent: "center",
     alignItems: "flex-start",
   },
+  thColQty: {
+    width: 44,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  thColDesc: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    paddingRight: 10,
+    justifyContent: "center",
+  },
+  thColUnit: {
+    width: 88,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  thColTotal: {
+    width: 88,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  tableRow: {
+    flexDirection: "row",
+    // Arriba: la imagen 56×56 no se comprime aunque el texto sea más alto.
+    alignItems: "flex-start",
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: C.gray100,
+    // Reserva al menos el alto de la imagen (+ padding).
+    minHeight: 72,
+  },
+  colImg: {
+    width: 72,
+    minHeight: 56,
+    paddingRight: 6,
+    paddingTop: 0,
+    justifyContent: "flex-start",
+    alignItems: "center",
+  },
   colQty: {
     width: 44,
+    minHeight: 56,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -135,15 +171,17 @@ export const styles = StyleSheet.create({
     flexShrink: 1,
     flexBasis: 0,
     paddingRight: 10,
-    justifyContent: "center",
+    justifyContent: "flex-start",
   },
   colUnit: {
     width: 88,
+    minHeight: 56,
     justifyContent: "center",
     alignItems: "flex-end",
   },
   colTotal: {
     width: 88,
+    minHeight: 56,
     justifyContent: "center",
     alignItems: "flex-end",
   },
@@ -161,9 +199,21 @@ export const styles = StyleSheet.create({
     textAlign: "right",
     width: "100%",
   },
+  /** Lienzo fijo: la imagen nunca se recorta ni se encoge en el PDF. */
+  productImageFrame: {
+    width: 56,
+    height: 56,
+    minWidth: 56,
+    minHeight: 56,
+    justifyContent: "center",
+    alignItems: "center",
+    overflow: "hidden",
+  },
   productImage: {
     width: 56,
     height: 56,
+    maxWidth: 56,
+    maxHeight: 56,
     objectFit: "contain",
   },
   tdQtyText: {
@@ -205,7 +255,7 @@ export const styles = StyleSheet.create({
   productDesc: {
     fontSize: 8,
     color: C.gray500,
-    lineHeight: 1.5,
+    lineHeight: 1.35,
     marginBottom: 2,
   },
   productProp: {
@@ -219,8 +269,8 @@ export const styles = StyleSheet.create({
 
   // ── TOTALS ──────────────────────────────────────────────────────────────
   totalsSection: {
-    marginTop: 16,
-    paddingTop: 12,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: C.gray200,
     width: "100%",
@@ -293,30 +343,30 @@ export const styles = StyleSheet.create({
     width: "100%",
   },
   deliveryBox: {
-    marginTop: 16,
-    padding: 12,
+    marginTop: 12,
+    padding: 10,
     borderWidth: 1,
     borderColor: C.gray200,
     backgroundColor: "#fafafa",
     width: "100%",
   },
   deliverySection: {
-    marginTop: 16,
+    marginTop: 12,
     width: "100%",
   },
   deliveryTitle: {
     fontSize: 11,
     fontFamily: "Helvetica-Bold",
     color: C.black,
-    marginBottom: 10,
+    marginBottom: 8,
     letterSpacing: 0.3,
-    paddingBottom: 6,
+    paddingBottom: 5,
     borderBottomWidth: 1,
     borderBottomColor: C.gray200,
   },
   deliveryCard: {
-    marginBottom: 10,
-    padding: 10,
+    marginBottom: 8,
+    padding: 8,
     backgroundColor: C.white,
     borderWidth: 1,
     borderColor: C.gray200,
@@ -409,7 +459,7 @@ export const styles = StyleSheet.create({
 
   // ── CALLOUT BOXES ───────────────────────────────────────────────────────
   noteBox: {
-    marginTop: 20,
+    marginTop: 12,
     flexDirection: "row",
     backgroundColor: "#eef3ff",
     borderLeftWidth: 3,
@@ -420,11 +470,11 @@ export const styles = StyleSheet.create({
   noteText: {
     fontSize: 8,
     color: C.gray700,
-    lineHeight: 1.6,
+    lineHeight: 1.5,
     flex: 1,
   },
   validityBox: {
-    marginTop: 10,
+    marginTop: 8,
     flexDirection: "row",
     backgroundColor: "#fff5f5",
     borderLeftWidth: 3,
@@ -436,7 +486,7 @@ export const styles = StyleSheet.create({
     fontSize: 8,
     color: C.danger,
     fontFamily: "Helvetica-Bold",
-    lineHeight: 1.6,
+    lineHeight: 1.5,
     flex: 1,
   },
 
