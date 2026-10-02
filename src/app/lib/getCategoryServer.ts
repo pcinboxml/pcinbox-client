@@ -1,9 +1,9 @@
 import { publicEnv } from "@/app/config/env";
 import {
-  getCategoryBannerImageUrl,
+  getCategoryOgImageUrl,
   normalizeCategoryName,
 } from "@/app/lib/categoryBanners";
-import { getSiteUrl } from "@/app/lib/getSiteUrl";
+import { getHomeOgImageUrl } from "@/app/lib/homeShareMetadata";
 
 const API_BASE_URL = publicEnv.apiUrlProveedor;
 
@@ -44,13 +44,13 @@ export async function getCategoryById(
 }
 
 export function getDefaultOgImageUrl(): string {
-  return `${getSiteUrl()}/logo.png`;
+  return getHomeOgImageUrl();
 }
 
 export function resolveCategoryShareImage(
   categoryName: string | null | undefined,
 ): string {
-  return getCategoryBannerImageUrl(categoryName) ?? getDefaultOgImageUrl();
+  return getCategoryOgImageUrl(categoryName) ?? getDefaultOgImageUrl();
 }
 
 export function formatCategoryDisplayName(name: string): string {

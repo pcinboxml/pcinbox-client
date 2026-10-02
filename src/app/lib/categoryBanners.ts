@@ -115,6 +115,17 @@ export function buildCategoryBannerUrl(banner: CategoryBanner): string {
   return `https://ik.imagekit.io/pcinboxkit/${env}/banners_x_categoria/${banner.folder}/${encodedFile}`;
 }
 
+/**
+ * URL OG para compartir: 1200x630 con letterbox (banner completo, nítido).
+ * WhatsApp/Facebook prefieren este ratio para preview grande.
+ */
+export function buildCategoryOgImageUrl(banner: CategoryBanner): string {
+  const base = buildCategoryBannerUrl(banner);
+  const transform = "w-1200,h-630,cm-pad_resize,bg-0B0B12,q-90";
+  const separator = base.includes("?") ? "&" : "?";
+  return `${base}${separator}tr=${transform}`;
+}
+
 export function findCategoryBanner(
   categoryName: string | null | undefined,
 ): CategoryBanner | undefined {
@@ -132,6 +143,13 @@ export function getCategoryBannerImageUrl(
 ): string | undefined {
   const banner = findCategoryBanner(categoryName);
   return banner ? buildCategoryBannerUrl(banner) : undefined;
+}
+
+export function getCategoryOgImageUrl(
+  categoryName: string | null | undefined,
+): string | undefined {
+  const banner = findCategoryBanner(categoryName);
+  return banner ? buildCategoryOgImageUrl(banner) : undefined;
 }
 
 /** Lista para la UI (mismo shape que el state previo del hook). */

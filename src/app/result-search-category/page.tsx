@@ -8,6 +8,10 @@ import {
 } from "@/app/lib/getCategoryServer";
 import { getCategoryUrl, getSiteUrl } from "@/app/lib/getSiteUrl";
 import { truncateText } from "@/app/lib/getProductServer";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+} from "@/app/lib/homeShareMetadata";
 
 type Props = {
   searchParams: Promise<{
@@ -21,6 +25,17 @@ function firstParam(
 ): string | undefined {
   if (Array.isArray(value)) return value[0];
   return value;
+}
+
+function ogImages(url: string, alt: string) {
+  return [
+    {
+      url,
+      width: OG_IMAGE_WIDTH,
+      height: OG_IMAGE_HEIGHT,
+      alt,
+    },
+  ];
 }
 
 export async function generateMetadata({
@@ -54,12 +69,7 @@ export async function generateMetadata({
         siteName: "PCInbox",
         locale: "es_MX",
         type: "website",
-        images: [
-          {
-            url: image,
-            alt: `Categoría ${displayName} — PCInbox`,
-          },
-        ],
+        images: ogImages(image, `Categoría ${displayName} — PCInbox`),
       },
       twitter: {
         card: "summary_large_image",
@@ -92,7 +102,7 @@ export async function generateMetadata({
         siteName: "PCInbox",
         locale: "es_MX",
         type: "website",
-        images: [{ url: image, alt: "PCInbox" }],
+        images: ogImages(image, "PCInbox"),
       },
       twitter: {
         card: "summary_large_image",
@@ -116,7 +126,7 @@ export async function generateMetadata({
       siteName: "PCInbox",
       locale: "es_MX",
       type: "website",
-      images: [{ url: fallbackImage, alt: "PCInbox" }],
+      images: ogImages(fallbackImage, "PCInbox"),
     },
     twitter: {
       card: "summary_large_image",

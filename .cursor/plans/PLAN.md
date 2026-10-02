@@ -1,13 +1,10 @@
-# Link preview: home + principal
-
-## Objetivo
-Al compartir `www.pcinbox.com.mx` y `/principal`, OG con badge “TU MEJOR JUGADA”.
+# Fix preview WhatsApp (imagen nítida)
 
 ## Hecho
-- `public/og-home.png` — imagen adjunta
-- `src/app/lib/homeShareMetadata.ts` — metadata compartida
-- `src/app/layout.tsx` — metadata del home `/`
-- `src/app/principal/layout.tsx` — metadata de `/principal`
+- `public/og-home.jpg` 1200×630 desde banner real “TU MEJOR JUGADA” (ImageKit prod)
+- Metadata home/principal con width/height + jpg
+- Categorías: ImageKit `tr=w-1200,h-630,cm-pad_resize` (banner completo nítido)
+- Fallback categoría → `og-home.jpg`
 
-## Fuera de alcance
-- UI del carrusel; re-cache WhatsApp (manual post-deploy).
+## Post-deploy
+Redeploy QA/prod + refresh caché WhatsApp (Facebook Sharing Debugger).
