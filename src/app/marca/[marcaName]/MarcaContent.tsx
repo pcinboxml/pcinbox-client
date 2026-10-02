@@ -18,6 +18,7 @@ import {
 import useResultSearchCategory from "../../result-search-category/useResultSearchCategory";
 import { useSearchParams, usePathname } from "next/navigation";
 import PaginationComponent from "../../components/pagination/PaginationComponent";
+import { bannerMatchesCategoryName } from "@/app/lib/categoryBanners";
 import ProductI from "../../interfaces/products/product.interface";
 import { useTheContext } from "../../services/globalContext";
 import BranchStockTooltip from "../../components/branchStockTooltip/BranchStockTooltip";
@@ -661,9 +662,9 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
         );
 
         if (findNameCategory) {
-          let findImg = banners_x_categoria.find((banner: any) => {
-            return banner.name === findNameCategory?.name;
-          });
+          let findImg = banners_x_categoria.find((banner: any) =>
+            bannerMatchesCategoryName(banner, findNameCategory?.name),
+          );
 
           if (findImg) {
             return (
