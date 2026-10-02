@@ -1,10 +1,12 @@
 export type CategoryBanner = {
   /** Slug de carpeta en ImageKit */
   folder: string;
-  /** Nombre de categoría tal como viene del API (match UI) */
+  /** Nombre canónico de categoría (referencia) */
   name: string;
   /** Nombre de archivo dentro de la carpeta ImageKit */
   fileName: string;
+  /** Variantes extra de nombre vistas en QA/PROD (opcionales) */
+  aliases?: string[];
 };
 
 /**
@@ -21,11 +23,17 @@ export const CATEGORY_BANNERS: CategoryBanner[] = [
     folder: "AUDIO_Y_BOCINAS",
     name: "AUDIO Y BOCINAS",
     fileName: "audio.png",
+    aliases: ["AUDIO Y BOCINAS", "AUDIOS Y BOCINAS"],
   },
   {
     folder: "REGULADORES,_NOBREAKS_Y_ENERGIA",
-    name: "REGULADORES,NOBREAKS Y ENERGIA",
+    name: "REGULADORES, NOBREAKS Y ENERGIA",
     fileName: "energia.png",
+    aliases: [
+      "REGULADORES,NOBREAKS Y ENERGIA",
+      "REGULADORES, NOBREAKS Y ENERGÍA",
+      "REGULADORES NOBREAKS Y ENERGIA",
+    ],
   },
   {
     folder: "ENFRIAMIENTO",
@@ -51,16 +59,19 @@ export const CATEGORY_BANNERS: CategoryBanner[] = [
     folder: "MEMORIAS_RAM_Y_FLASH",
     name: "MEMORIAS RAM Y FLASH",
     fileName: "memoria ram.png",
+    aliases: ["MEMORIA RAM Y FLASH", "MEMORIAS RAM", "RAM Y FLASH"],
   },
   {
     folder: "MONITORES_Y_ACCESORIOS_PARA_MONITOR",
     name: "MONITORES Y ACCESORIOS PARA MONITOR",
     fileName: "monitores.png",
+    aliases: ["MONITORES", "MONITORES Y ACCESORIOS"],
   },
   {
     folder: "MOUSES_Y_ACCESORIOS_DE_MOUSE",
     name: "MOUSES Y ACCESORIOS DE MOUSE",
     fileName: "mouses.png",
+    aliases: ["MOUSES", "MOUSE Y ACCESORIOS"],
   },
   {
     folder: "PROCESADORES",
@@ -76,11 +87,13 @@ export const CATEGORY_BANNERS: CategoryBanner[] = [
     folder: "TARJETAS_DE_VIDEO",
     name: "TARJETAS DE VIDEO",
     fileName: "tarjetas de video.png",
+    aliases: ["TARJETA DE VIDEO", "GPU", "TARJETAS GRAFICAS", "TARJETAS GRÁFICAS"],
   },
   {
     folder: "TARJETAS_MADRE",
     name: "TARJETAS MADRE",
     fileName: "tarjetas madre.png",
+    aliases: ["TARJETA MADRE", "MOTHERBOARD", "MOTHERBOARDS"],
   },
   {
     folder: "TECLADOS",
@@ -100,18 +113,57 @@ function imageKitEnv(): "local" | "prod" {
   return "prod";
 }
 
-/** Normaliza nombre de categoría para comparar (mayúsculas, espacios, comas). */
+/**
+ * Clave comparable QA/PROD: sin tildes, puntuación ni espacios.
+ * "REGULADORES, NOBREAKS Y ENERGÍA" ≡ "REGULADORES,NOBREAKS Y ENERGIA"
+ */
 export function normalizeCategoryName(name: string): string {
   return name
     .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toUpperCase()
-    .replace(/\s+/g, " ")
-    .replace(/,\s*/g, ",");
+    .replace(/[^A-Z0-9]+/g, "");
+}
+
+/** Todas las claves con las que un banner puede matchear. */
+export function getBannerMatchKeys(banner: CategoryBanner): string[] {
+  const raw = [banner.name, banner.folder, ...(banner.aliases ?? [])];
+  return [...new Set(raw.map(normalizeCategoryName).filter(Boolean))];
+}
+
+export function categoryNamesMatch(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): boolean {
+  if (!a?.trim() || !b?.trim()) return false;
+  return normalizeCategoryName(a) === normalizeCategoryName(b);
+}
+
+export function bannerMatchesCategoryName(
+  banner:
+    | CategoryBanner
+    | { category?: string; name?: string; folder?: string; aliases?: string[] },
+  categoryName: string | null | undefined,
+): boolean {
+  const found = findCategoryBanner(categoryName);
+  if (!found) return false;
+
+  const bannerFolder = ("folder" in banner && banner.folder) || ("category" in banner && banner.category) || "";
+  const bannerName = banner.name ?? "";
+
+  const foundKeys = new Set(getBannerMatchKeys(found));
+  const candidateKeys = [bannerFolder, bannerName]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .map((value) => normalizeCategoryName(value));
+
+  return candidateKeys.some((key) => foundKeys.has(key));
 }
 
 export function buildCategoryBannerUrl(banner: CategoryBanner): string {
   const env = imageKitEnv();
   const encodedFile = encodeURIComponent(banner.fileName);
+  // La coma del folder debe ir literal: ImageKit 404 si se encodea como %2C
   return `https://ik.imagekit.io/pcinboxkit/${env}/banners_x_categoria/${banner.folder}/${encodedFile}`;
 }
 
@@ -131,10 +183,11 @@ export function findCategoryBanner(
 ): CategoryBanner | undefined {
   if (!categoryName?.trim()) return undefined;
 
-  const normalized = normalizeCategoryName(categoryName);
+  const needle = normalizeCategoryName(categoryName);
+  if (!needle) return undefined;
 
-  return CATEGORY_BANNERS.find(
-    (banner) => normalizeCategoryName(banner.name) === normalized,
+  return CATEGORY_BANNERS.find((banner) =>
+    getBannerMatchKeys(banner).includes(needle),
   );
 }
 

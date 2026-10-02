@@ -18,7 +18,7 @@ import {
 import useResultSearchCategory from "./useResultSearchCategory";
 import { useSearchParams, usePathname } from "next/navigation";
 import PaginationComponent from "../components/pagination/PaginationComponent";
-import { normalizeCategoryName } from "@/app/lib/categoryBanners";
+import { bannerMatchesCategoryName } from "@/app/lib/categoryBanners";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
 import BranchStockTooltip from "../components/branchStockTooltip/BranchStockTooltip";
@@ -754,12 +754,9 @@ const SearchCategoryContent = () => {
         );
 
         if (findNameCategory) {
-          let findImg = banners_x_categoria.find((banner: any) => {
-            return (
-              normalizeCategoryName(banner.name) ===
-              normalizeCategoryName(findNameCategory?.name ?? "")
-            );
-          });
+          let findImg = banners_x_categoria.find((banner: any) =>
+            bannerMatchesCategoryName(banner, findNameCategory?.name),
+          );
           if (findImg) {
             return (
               <div className="w-full flex justify-center">

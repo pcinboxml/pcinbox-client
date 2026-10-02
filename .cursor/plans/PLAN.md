@@ -1,10 +1,9 @@
-# Fix preview WhatsApp (imagen nítida)
+# Match robusto de banners por categoría
 
-## Hecho
-- `public/og-home.jpg` 1200×630 desde banner real “TU MEJOR JUGADA” (ImageKit prod)
-- Metadata home/principal con width/height + jpg
-- Categorías: ImageKit `tr=w-1200,h-630,cm-pad_resize` (banner completo nítido)
-- Fallback categoría → `og-home.jpg`
+## Objetivo
+Que el badge (UI + OG) matchee en QA/PROD aunque el nombre en BD varíe (tildes, comas, espacios, mayúsculas).
 
-## Post-deploy
-Redeploy QA/prod + refresh caché WhatsApp (Facebook Sharing Debugger).
+## Cambio
+- `normalizeCategoryName` más agresivo (solo letras/números)
+- Aliases opcionales por banner
+- Misma función para UI y link preview
