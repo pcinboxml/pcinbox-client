@@ -50,11 +50,15 @@ const ModalComponent = ({
   const boxRef = useRef<HTMLDivElement>(null);
   const confirmingRef = useRef(false);
   const isConfirmPending = confirmLoading || isConfirming;
-  /** Petición o proceso bloqueante: no X, no backdrop, no cancelar. */
-  const isBusy = preventClose || isConfirmPending;
+  /**
+   * confirmLoading / confirm en curso: deshabilita botones de acción.
+   * preventClose solo bloquea dismiss (X / backdrop); Cancelar sigue activo.
+   */
+  const isBusy = isConfirmPending;
+  const canDismiss = !preventClose && !isConfirmPending;
 
   useBeforeUnloadGuard(
-    isOpen && isBusy,
+    isOpen && (preventClose || isConfirmPending),
     "Hay una operación en curso. Si sales ahora, puede no completarse.",
   );
 
@@ -74,6 +78,7 @@ const ModalComponent = ({
     onClose();
   }, [confirmLoading, onClose, preventClose]);
 
+  /** X / backdrop: respeta preventClose. */
   const handleClose = useCallback(() => {
     if (preventClose || confirmingRef.current || confirmLoading) return;
 
@@ -104,6 +109,13 @@ const ModalComponent = ({
     forceClose();
   }, [forceClose, preventClose, confirmLoading]);
 
+  /** Botón Cancelar / "No agregar": siempre permitido salvo carga en curso. */
+  const handleCancelClick = useCallback(() => {
+    if (confirmingRef.current || confirmLoading || isConfirming) return;
+    setShowConfirmClose(false);
+    onClose();
+  }, [confirmLoading, isConfirming, onClose]);
+
   const handleConfirmClick = useCallback(async () => {
     if (confirmingRef.current || confirmLoading || isConfirming) return;
     confirmingRef.current = true;
@@ -128,7 +140,6 @@ const ModalComponent = ({
   const useOuterFrameClose = isContentModal && !title;
   const useToolbarHeader =
     Boolean(title) && (isFormModal || hasNestedContent) && !useOuterFrameClose;
-  const canDismiss = !isBusy;
   /** JSX en message o children, con sus propios botones: el shell no scrollea el footer. */
   const isNestedBody = hasNestedContent && !showActions;
 
@@ -172,10 +183,14 @@ const ModalComponent = ({
           isNestedBody ? "app-modal-panel--fill" : ""
         }`}
         style={{
-          background: "#E6E6E6",
-          borderRadius: "12px",
-          padding: useOuterFrameClose ? "36px 14px 10px" : "10px 14px",
-          border: "1px solid #d4d4d4",
+          background: children ? "#f7f7f7" : "#E6E6E6",
+          borderRadius: "16px",
+          padding: useOuterFrameClose
+            ? "36px 14px 10px"
+            : children
+              ? "10px 10px 8px"
+              : "12px 14px",
+          border: "1px solid #e5e5e5",
           boxShadow: "0 24px 48px rgba(15, 23, 42, 0.18)",
           opacity: 1,
         }}
@@ -265,7 +280,12 @@ const ModalComponent = ({
           style={
             isNestedBody
               ? undefined
-              : { padding: "1rem 1.25rem 1.15rem", boxSizing: "border-box" }
+              : {
+                  padding: children
+                    ? "0.35rem 0.35rem 0.5rem"
+                    : "1rem 1.25rem 1.15rem",
+                  boxSizing: "border-box",
+                }
           }
         >
           {typeof message === "string" && message ? (
@@ -281,14 +301,17 @@ const ModalComponent = ({
         </div>
 
         {showActions && (
-          <div className="app-modal-actions flex flex-nowrap justify-center gap-2 sm:gap-3">
+          <div
+            className="app-modal-actions flex flex-col-reverse sm:flex-row flex-nowrap justify-center gap-2.5 sm:gap-3"
+            data-cy="modal-actions"
+          >
             {Boolean(cancelLabel) && (
               <button
                 type="button"
-                onClick={handleClose}
+                onClick={handleCancelClick}
                 disabled={isBusy}
                 data-cy="modal-cancel"
-                className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-[0.95rem] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="app-modal-btn app-modal-btn--cancel"
               >
                 {cancelLabel}
               </button>
@@ -298,7 +321,7 @@ const ModalComponent = ({
               onClick={() => void handleConfirmClick()}
               disabled={isBusy}
               data-cy="modal-confirm"
-              className="flex-1 max-w-[160px] min-h-[42px] px-2 sm:px-5 py-2.5 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold text-[0.95rem] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center"
+              className="app-modal-btn app-modal-btn--confirm"
             >
               <LoadingButtonContent loading={isConfirmPending}>
                 {confirmLabel}

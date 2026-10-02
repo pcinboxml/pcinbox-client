@@ -7,12 +7,21 @@ import BranchSelector from "../components/branchSelector/BranchSelector";
 import SessionExpiredLoginPanel from "../components/modal/SessionExpiredLoginPanel";
 import { getCurrentReturnPath } from "./sessionExpiredModal";
 import { hasValidAuthSession } from "./authStorage";
-import { discardDeferredCartAuthModals } from "./modalQueue";
+import { discardDeferredCartAuthModals, discardDdrAndBranchQueuedModals } from "./modalQueue";
+import { getCompatibilitySources } from "./compatibilitySources";
+import { findDdrIncompatibility } from "./componentCompatibility";
+import { openDdrIncompatibilityModal } from "../hooks/openDdrIncompatibilityModal";
+import { markDdrOverrideAccepted } from "./ddrOverride";
 
 type ModalSetter = Dispatch<SetStateAction<ModalData>>;
 
 function closeModal(setDataModal: ModalSetter) {
-  setDataModal((prev) => ({ ...prev, isOpen: false, children: undefined }));
+  setDataModal((prev) => ({
+    ...prev,
+    isOpen: false,
+    children: undefined,
+    source: undefined,
+  }));
 }
 
 export function openCartAuthRequiredModal(
@@ -40,16 +49,14 @@ export function openCartAuthRequiredModal(
   });
 }
 
-export function openBranchSelectorModal(
+function openBranchSelectorOnly(
   setDataModal: ModalSetter,
-  _hasToken: boolean | null,
   product: ProductI,
   options?: { comprarAhora?: boolean },
 ) {
-  // Siempre mostrar BranchSelector; el login se pide al confirmar carrito/compra
-  // (replaceCurrent) para que aparezca de inmediato, no al cerrar este modal.
   const dismiss = () => {
     discardDeferredCartAuthModals();
+    discardDdrAndBranchQueuedModals();
     closeModal(setDataModal);
   };
 
@@ -64,9 +71,38 @@ export function openBranchSelectorModal(
     title: "",
     type: "success",
     showActions: false,
+    replaceCurrent: true,
+    source: "branch-selector",
     onClose: dismiss,
     onConfirm: dismiss,
   });
+}
+
+export function openBranchSelectorModal(
+  setDataModal: ModalSetter,
+  _hasToken: boolean | null,
+  product: ProductI,
+  options?: { comprarAhora?: boolean; skipDdrCheck?: boolean },
+) {
+  // Preflight DDR antes del selector: evita elegir sucursal y luego ver la alerta.
+  if (!options?.skipDdrCheck) {
+    const { cart, categories } = getCompatibilitySources();
+    const conflict = findDdrIncompatibility(product, cart, categories);
+    if (conflict) {
+      openDdrIncompatibilityModal(setDataModal, {
+        conflict,
+        onConfirmContinue: () => {
+          markDdrOverrideAccepted(product.idProduct);
+          openBranchSelectorOnly(setDataModal, product, {
+            comprarAhora: options?.comprarAhora,
+          });
+        },
+      });
+      return;
+    }
+  }
+
+  openBranchSelectorOnly(setDataModal, product, options);
 }
 
 export function needsBranchSelector(product: ProductI): boolean {

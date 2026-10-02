@@ -1,9 +1,10 @@
-# Precios cotización desde PDF Keywords
+# Modal DDR: scroll en height bajo
 
-## Hecho
-- Client embebe `pcinbox-lines-v1|id:qty:price;…` en Keywords del PDF
-- Server lee Keywords al importar POS → `quoteUnitPrice`
-- `linesJson` solo productId/qty/storeId (sin precios en DB)
+## Objetivo
+En dispositivos con poco alto (viewport corto), permitir scroll interno del modal de incompatibilidad para ver todo el contenido y los botones.
 
-## Nota
-Cotizaciones viejas sin Keywords de líneas → banner “sin precios”; regenerar.
+## Archivos
+- `src/app/globals.css` — reglas `.ddr-compat-modal` / `.app-modal-panel:has(.ddr-compat-modal)`
+
+## Fuera de alcance
+- Cambiar lógica de compatibilidad.

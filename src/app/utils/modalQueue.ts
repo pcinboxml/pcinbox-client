@@ -1,7 +1,12 @@
 import type { ModalData } from "../services/globalContext";
 
 /** Origen del modal para prioridad / dedupe. */
-export type ModalSource = "default" | "phone-prompt" | "session-expired";
+export type ModalSource =
+  | "default"
+  | "phone-prompt"
+  | "session-expired"
+  | "ddr-compat"
+  | "branch-selector";
 
 const MAX_QUEUE = 6;
 
@@ -38,6 +43,15 @@ function isUpdateToCurrent(previous: ModalData, next: ModalData): boolean {
     return true;
   }
   if (previous.source === "session-expired" && next.source === "session-expired") {
+    return true;
+  }
+  if (previous.source === "ddr-compat" && next.source === "ddr-compat") {
+    return true;
+  }
+  if (
+    previous.source === "branch-selector" &&
+    next.source === "branch-selector"
+  ) {
     return true;
   }
   return Boolean(previous.title) && previous.title === next.title;
@@ -95,6 +109,14 @@ export function isDeferredCartAuthModal(
 
 export function discardDeferredCartAuthModals(): void {
   queue = queue.filter((item) => !isDeferredCartAuthModal(item));
+}
+
+/** Limpia duplicados de DDR / BranchSelector encolados por error. */
+export function discardDdrAndBranchQueuedModals(): void {
+  queue = queue.filter((item) => {
+    const source = item.source || "default";
+    return source !== "ddr-compat" && source !== "branch-selector";
+  });
 }
 
 /**

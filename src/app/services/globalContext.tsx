@@ -28,6 +28,7 @@ import { DataSendI } from "../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
 import useService from "./useService";
 import useProveedores from "./proveedores/useProveedores";
+import { syncCompatibilitySources } from "../utils/compatibilitySources";
 import { usePathname } from "next/navigation";
 import { getAuthToken } from "../utils/authStorage";
 import { jwtDecode } from "jwt-decode";
@@ -339,6 +340,10 @@ export const GlobalProvider = ({ children }: { children: any }) => {
       providerId: number;
     }[]
   >([]);
+
+  useEffect(() => {
+    syncCompatibilitySources(dataCart, dataCategories);
+  }, [dataCart, dataCategories]);
 
   const [postalCodes, setPostalCodes] = useState<PostalCodeLookupI[]>([]);
   const [totalFavorites, setTotalFavorites] = useState<number>(0);
