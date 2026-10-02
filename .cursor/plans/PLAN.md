@@ -1,10 +1,9 @@
-# Persistir impresora/cajón QZ tras logout
+# Link preview: categorías prod extra
 
 ## Objetivo
-Mantener impresora térmica y tipo de comando de cajón elegidos aunque cierre sesión o expire el token.
+Asegurar OG/badge para categorías de prod (incl. Teclados, Ventiladores, Video y Accesorios) aunque QA no las tenga.
 
-## Archivos
-- `pcinbox_admin` QZ settings (load/save), posible clear en logout
-
-## Fuera de alcance
-- Cambiar lógica de impresión/cajón.
+## Pasos
+1. Verificar banners ImageKit / mapa actual.
+2. Añadir `Video y Accesorios` + aliases robustos.
+3. Confirmar Teclados/Ventiladores matchean por normalización.
