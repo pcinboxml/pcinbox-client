@@ -13,6 +13,10 @@ export function getProductUrl(idProduct: string | number): string {
   return `${getSiteUrl()}/detailsProduct/${idProduct}`;
 }
 
+export function getCategoryUrl(categoryId: string | number): string {
+  return `${getSiteUrl()}/result-search-category?categoryId=${categoryId}`;
+}
+
 export function getShareProductUrl(idProduct: string | number): string {
   if (typeof window !== "undefined") {
     return `${window.location.origin}/detailsProduct/${idProduct}`;
