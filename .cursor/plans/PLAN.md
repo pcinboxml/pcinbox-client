@@ -1,11 +1,10 @@
-# Modal DDR: imágenes de productos
+# Modal DDR: scroll en height bajo
 
 ## Objetivo
-Mostrar la imagen de tarjeta madre y RAM en el modal de incompatibilidad, responsive en todos los dispositivos.
+En dispositivos con poco alto (viewport corto), permitir scroll interno del modal de incompatibilidad para ver todo el contenido y los botones.
 
 ## Archivos
-- `componentCompatibility.ts` — exponer productos madre/RAM en el conflict
-- `DdrIncompatibilityBody.tsx` — cards con thumbnail
+- `src/app/globals.css` — reglas `.ddr-compat-modal` / `.app-modal-panel:has(.ddr-compat-modal)`
 
 ## Fuera de alcance
-- Cambiar lógica de validación.
+- Cambiar lógica de compatibilidad.

@@ -634,7 +634,7 @@ section {
   box-shadow: 0 2px 6px rgba(187, 61, 75, 0.22);
 }
 
-/* Modal incompatibilidad DDR: cabe en viewport sin scroll interno. */
+/* Modal incompatibilidad DDR: cabe en viewport; scroll solo si el alto no alcanza. */
 .app-modal-panel:has(.ddr-compat-modal) {
   flex: 0 1 auto;
   height: auto;
@@ -644,20 +644,28 @@ section {
 
 .app-modal-panel:has(.ddr-compat-modal) .app-modal-card {
   height: auto;
-  flex: 0 1 auto;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
 .app-modal-panel:has(.ddr-compat-modal) .app-modal-scroll {
-  flex: 0 1 auto;
-  overflow: hidden !important;
-  max-height: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions {
   display: flex;
   flex-direction: column-reverse;
   align-items: stretch;
+  flex-shrink: 0;
   gap: 0.65rem;
   padding: 0.85rem 1.15rem 1.05rem;
   border-top: 1px solid #e8e8e8;
@@ -692,6 +700,25 @@ section {
 @media (max-height: 700px) {
   .ddr-compat-modal {
     padding: 2px 10px 4px !important;
+  }
+
+  .app-modal-panel:has(.ddr-compat-modal) {
+    max-height: min(94dvh, 100%);
+  }
+
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions {
+    padding: 0.65rem 0.9rem 0.85rem;
+  }
+}
+
+@media (max-height: 560px) {
+  .app-modal-panel:has(.ddr-compat-modal) {
+    max-height: min(96dvh, 100%);
+  }
+
+  .ddr-compat-thumb {
+    width: 48px !important;
+    height: 48px !important;
   }
 }
 
