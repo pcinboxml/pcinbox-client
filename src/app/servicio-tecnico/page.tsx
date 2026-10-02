@@ -60,7 +60,7 @@ const TerminosServicioTecnico = () => {
             posteriores al aviso de término de servicio o diagnóstico
             —notificado a través de llamada telefónica, mensaje de WhatsApp o
             correo electrónico registrado al momento de la recepción—
-            generarán un cargo único por resguardo de $XX MXN, aplicable
+            generarán un cargo único por resguardo de $150.00 MXN, aplicable
             conforme a la tarifa vigente en sucursal. Después de 15 días
             naturales sin respuesta, pago, autorización o recolección por
             parte del cliente a partir de dicha notificación, PCINBOX podrá
