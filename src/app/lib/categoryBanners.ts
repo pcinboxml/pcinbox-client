@@ -1,5 +1,7 @@
+import { getSiteUrl } from "@/app/lib/getSiteUrl";
+
 export type CategoryBanner = {
-  /** Slug de carpeta en ImageKit */
+  /** Slug de carpeta en ImageKit (referencia / match) */
   folder: string;
   /** Nombre canónico de categoría (referencia) */
   name: string;
@@ -7,11 +9,18 @@ export type CategoryBanner = {
   fileName: string;
   /** Variantes extra de nombre vistas en QA/PROD (opcionales) */
   aliases?: string[];
+  /**
+   * Asset en /public cuando no hay banner en ImageKit.
+   * Ej: "/og-categories/video-y-accesorios.jpg"
+   */
+  publicPath?: string;
 };
 
 /**
  * Banners de portada por categoría (misma fuente que la UI de catálogo).
  * URLs estables (sin cache-bust) para Open Graph / crawlers.
+ * Funciona aunque QA y PROD tengan distinto set / IDs de categorías:
+ * el match es por nombre normalizado + aliases.
  */
 export const CATEGORY_BANNERS: CategoryBanner[] = [
   {
@@ -99,11 +108,13 @@ export const CATEGORY_BANNERS: CategoryBanner[] = [
     folder: "TECLADOS",
     name: "TECLADOS",
     fileName: "teclados.png",
+    aliases: ["TECLADO", "Teclados", "Teclado"],
   },
   {
     folder: "VENTILADORES",
     name: "VENTILADORES",
     fileName: "ventiladores.png",
+    aliases: ["VENTILADOR", "Ventiladores", "Ventilador", "COOLERS", "COOLER"],
   },
 ];
 
@@ -124,6 +135,15 @@ export function normalizeCategoryName(name: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "");
+}
+
+/** Absolute URL for a publicPath asset (OG / crawlers). */
+function absolutePublicUrl(publicPath: string): string {
+  if (publicPath.startsWith("http://") || publicPath.startsWith("https://")) {
+    return publicPath;
+  }
+  const path = publicPath.startsWith("/") ? publicPath : `/${publicPath}`;
+  return `${getSiteUrl()}${path}`;
 }
 
 /** Todas las claves con las que un banner puede matchear. */
@@ -149,7 +169,10 @@ export function bannerMatchesCategoryName(
   const found = findCategoryBanner(categoryName);
   if (!found) return false;
 
-  const bannerFolder = ("folder" in banner && banner.folder) || ("category" in banner && banner.category) || "";
+  const bannerFolder =
+    ("folder" in banner && banner.folder) ||
+    ("category" in banner && banner.category) ||
+    "";
   const bannerName = banner.name ?? "";
 
   const foundKeys = new Set(getBannerMatchKeys(found));
@@ -161,6 +184,15 @@ export function bannerMatchesCategoryName(
 }
 
 export function buildCategoryBannerUrl(banner: CategoryBanner): string {
+  if (banner.publicPath) {
+    // En UI next/image acepta path relativo; en servidor/OG se absolutiza aparte
+    return banner.publicPath.startsWith("http")
+      ? banner.publicPath
+      : banner.publicPath.startsWith("/")
+        ? banner.publicPath
+        : `/${banner.publicPath}`;
+  }
+
   const env = imageKitEnv();
   const encodedFile = encodeURIComponent(banner.fileName);
   // La coma del folder debe ir literal: ImageKit 404 si se encodea como %2C
@@ -172,6 +204,10 @@ export function buildCategoryBannerUrl(banner: CategoryBanner): string {
  * WhatsApp/Facebook prefieren este ratio para preview grande.
  */
 export function buildCategoryOgImageUrl(banner: CategoryBanner): string {
+  if (banner.publicPath) {
+    return absolutePublicUrl(banner.publicPath);
+  }
+
   const base = buildCategoryBannerUrl(banner);
   const transform = "w-1200,h-630,cm-pad_resize,bg-0B0B12,q-90";
   const separator = base.includes("?") ? "&" : "?";

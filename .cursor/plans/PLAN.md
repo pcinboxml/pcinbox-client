@@ -1,9 +1,9 @@
-# Match robusto de banners por categoría
+# Link preview: categorías prod extra
 
 ## Objetivo
-Que el badge (UI + OG) matchee en QA/PROD aunque el nombre en BD varíe (tildes, comas, espacios, mayúsculas).
+Asegurar OG/badge para categorías de prod (incl. Teclados, Ventiladores, Video y Accesorios) aunque QA no las tenga.
 
-## Cambio
-- `normalizeCategoryName` más agresivo (solo letras/números)
-- Aliases opcionales por banner
-- Misma función para UI y link preview
+## Pasos
+1. Verificar banners ImageKit / mapa actual.
+2. Añadir `Video y Accesorios` + aliases robustos.
+3. Confirmar Teclados/Ventiladores matchean por normalización.
