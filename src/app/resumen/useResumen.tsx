@@ -191,14 +191,14 @@ const useResumen = () => {
 
       try {
         if (isBuyNowLine) {
-          const { restoredCart } = abandonBuyNow();
+          const cartProducts = dataCart ?? [];
+          const { restoredCart } = abandonBuyNow(cartProducts);
           if (!restoredCart) {
             onRouterLink("/principal");
             return;
           }
-          const restored = restoredCart as ProductI[];
-          await refreshDeliveryState(restored);
-          await fetchSummary(restored);
+          await refreshDeliveryState(cartProducts);
+          await fetchSummary(cartProducts);
           return;
         }
 
