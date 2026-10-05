@@ -22,6 +22,7 @@ import ResumenProductCards from "./ResumenProductCards";
 import ResumenShippingAddresses from "./ResumenShippingAddresses";
 import ResumenPaymentMethod from "./ResumenPaymentMethod";
 import { collectResumenDeliveryEntries } from "./resumenAddress.utils";
+import { retainDeliveryRecordsForProducts } from "../utils/checkoutValidation";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import {
   clearPendingPhonePrompt,
@@ -181,8 +182,18 @@ const Resumen = () => {
   const deliveryEntries = useMemo(
     () =>
       collectResumenDeliveryEntries({
-        dataPurchase: summary?.dataPurchase,
-        deliveryGroups: summary?.draft?.deliveryGroups,
+        dataPurchase: productsToShow?.length
+          ? retainDeliveryRecordsForProducts(
+              summary?.dataPurchase,
+              productsToShow,
+            )
+          : summary?.dataPurchase,
+        deliveryGroups: productsToShow?.length
+          ? retainDeliveryRecordsForProducts(
+              summary?.draft?.deliveryGroups,
+              productsToShow,
+            )
+          : summary?.draft?.deliveryGroups,
         addresses: dataUserAddress ?? [],
         // Evita "pendiente de confirmar" mientras carga /address.
         waitForAddresses: !addressesHydrated,
@@ -190,6 +201,7 @@ const Resumen = () => {
     [
       summary?.dataPurchase,
       summary?.draft?.deliveryGroups,
+      productsToShow,
       dataUserAddress,
       addressesHydrated,
     ],
@@ -298,6 +310,7 @@ const Resumen = () => {
     if (
       loadingCreateOrder ||
       changingSucursal ||
+      loadingRemoveProduct ||
       loadingSummary ||
       summaryError ||
       !summary ||
@@ -632,6 +645,7 @@ const Resumen = () => {
                           loadingCreateOrder ||
                           validatingPhone ||
                           changingSucursal ||
+                          loadingRemoveProduct ||
                           loadingSummary ||
                           Boolean(summaryError) ||
                           !summary ||

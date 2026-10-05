@@ -201,6 +201,39 @@ export function isGroupCoveredByConfigured(
   return false;
 }
 
+/** La clave de draft/UI sigue aplicando a algún producto del carrito actual. */
+export function deliverySelectionKeyMatchesProducts(
+  key: string,
+  products: ProductI[],
+): boolean {
+  if (!key || !products.length) return false;
+
+  for (const product of products) {
+    if (isGroupCoveredByConfigured(getDeliveryGroup(product), [key])) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/** Quita grupos de envío que ya no tienen productos (p. ej. tras eliminar una línea). */
+export function retainDeliveryRecordsForProducts<T>(
+  record: Record<string, T> | null | undefined,
+  products: ProductI[] | null | undefined,
+): Record<string, T> {
+  if (!record) return {};
+  if (!products?.length) return {};
+
+  const next: Record<string, T> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (value == null) continue;
+    if (!deliverySelectionKeyMatchesProducts(key, products)) continue;
+    next[key] = value;
+  }
+  return next;
+}
+
 export function getUnconfiguredDeliveryGroupKeys(
   products: ProductI[],
   configuredKeys: Iterable<string>,

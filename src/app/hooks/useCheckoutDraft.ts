@@ -63,6 +63,7 @@ export default function useCheckoutDraft() {
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const summaryFetchKeyRef = useRef<string | null>(null);
+  const summaryEpochRef = useRef(0);
   const summaryInFlightRef = useRef<Promise<CheckoutSummary | null> | null>(
     null,
   );
@@ -185,17 +186,22 @@ export default function useCheckoutDraft() {
         return summaryInFlightRef.current;
       }
 
+      const epoch = ++summaryEpochRef.current;
       summaryFetchKeyRef.current = key;
       setLoadingSummary(true);
       setSummaryError("");
 
       const task = (async () => {
+        const stillCurrent = () =>
+          summaryEpochRef.current === epoch &&
+          summaryFetchKeyRef.current === key;
         try {
           const resp = await requestPost(
             products ? { products } : {},
             "/checkout/summary",
             { suppressErrorModal: true },
           );
+          if (!stillCurrent()) return summaryRef.current;
           if (resp?.status === 200) {
             const data = resp.data.data as CheckoutSummary;
             setSummary(data);
@@ -207,14 +213,17 @@ export default function useCheckoutDraft() {
             "No pudimos calcular el total de tu compra. Revisa entrega y productos e intenta de nuevo.",
           );
         } catch {
+          if (!stillCurrent()) return summaryRef.current;
           setSummary(null);
           setSummaryError(
             "No pudimos calcular el total de tu compra. Revisa tu conexión e intenta de nuevo.",
           );
           return null;
         } finally {
-          setLoadingSummary(false);
-          summaryInFlightRef.current = null;
+          if (summaryEpochRef.current === epoch) {
+            summaryInFlightRef.current = null;
+            setLoadingSummary(false);
+          }
         }
         return null;
       })();

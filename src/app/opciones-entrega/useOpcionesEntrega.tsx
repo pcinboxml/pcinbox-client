@@ -10,7 +10,7 @@ import SelectDomicilio from "../components/selectDomicilio/SelectDomicilio";
 import EliminarDomicilio from "../components/eliminarDomicilio/EliminarDomicilio";
 import StoreLocationModalContent from "../components/modal/StoreLocationModalContent";
 
-import { readCheckoutUiSession, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import { readCheckoutUiSession, readDeliveryMethodStash, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { getCheckoutDraftCached } from "../utils/checkoutDraftCache";
 import {
   calculateCarrierInsuranceForGroup,
@@ -406,6 +406,18 @@ const useOpcionesEntrega = () => {
         }
       }
 
+      for (const [key, stashed] of Object.entries(readDeliveryMethodStash())) {
+        if (!stashed.shipping_method || newOptionEnvio[key]) continue;
+        newOptionEnvio[key] = stashed.shipping_method;
+        newSeguroEnvio[key] = newSeguroEnvio[key] ?? {
+          required: stashed.wantsInsurance ?? "",
+          costo: 0,
+        };
+        if (stashed.idAddress && !newAddressByStore[key]) {
+          newAddressByStore[key] = stashed.idAddress;
+        }
+      }
+
       setOptionEnvio(newOptionEnvio);
       setSeguroEnvio(newSeguroEnvio);
       setAddressByStore(newAddressByStore);
@@ -617,8 +629,15 @@ const useOpcionesEntrega = () => {
 
   useEffect(() => {
     const ui = readCheckoutUiSession();
-    if (ui.optionEnvio && Object.keys(ui.optionEnvio).length > 0) {
-      setOptionEnvioState(ui.optionEnvio);
+    const stash = readDeliveryMethodStash();
+    const optionEnvio = { ...(ui.optionEnvio ?? {}) };
+    for (const [key, stashed] of Object.entries(stash)) {
+      if (!optionEnvio[key] && stashed.shipping_method) {
+        optionEnvio[key] = stashed.shipping_method;
+      }
+    }
+    if (Object.keys(optionEnvio).length > 0) {
+      setOptionEnvioState(optionEnvio);
     }
     if (ui.addressByStore && Object.keys(ui.addressByStore).length > 0) {
       setAddressByStoreState(ui.addressByStore);

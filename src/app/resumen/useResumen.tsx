@@ -125,7 +125,8 @@ const useResumen = () => {
           nextProducts = await refreshCartFromServer({ force: true });
         }
 
-        await refreshDeliveryState();
+        if (!nextProducts?.length) return;
+        await refreshDeliveryState(nextProducts);
         await fetchSummary(nextProducts);
 
         if (showQuantityAlert) {
@@ -196,8 +197,9 @@ const useResumen = () => {
             onRouterLink("/principal");
             return;
           }
-          await refreshDeliveryState();
-          await fetchSummary();
+          const restoredProducts = dataCart ?? [];
+          await refreshDeliveryState(restoredProducts);
+          await fetchSummary(restoredProducts);
           return;
         }
 
@@ -222,7 +224,7 @@ const useResumen = () => {
           return;
         }
 
-        await refreshDeliveryState();
+        await refreshDeliveryState(remaining);
         await fetchSummary(remaining);
       } catch (error: any) {
         setDataModal({
@@ -276,7 +278,7 @@ const useResumen = () => {
     if (!productsKey || !productsToShow?.length) return;
     void (async () => {
       try {
-        await refreshDeliveryState();
+        await refreshDeliveryState(productsToShow);
         await fetchSummary(productsToShow);
       } catch {
         // fetchSummary ya traga errores de API; evitar unhandled rejection.
@@ -319,7 +321,9 @@ const useResumen = () => {
     setLoadingCreateOrder(true);
 
     try {
-      const deliveryState = await refreshDeliveryState();
+      const deliveryState = await refreshDeliveryState(
+        productsToShow ?? undefined,
+      );
       if (deliveryState.needsWarning) {
         creatingOrderRef.current = false;
         setLoadingCreateOrder(false);
