@@ -125,7 +125,7 @@ const useResumen = () => {
           nextProducts = await refreshCartFromServer({ force: true });
         }
 
-        await refreshDeliveryState();
+        await refreshDeliveryState(nextProducts);
         await fetchSummary(nextProducts);
 
         if (showQuantityAlert) {
@@ -196,8 +196,9 @@ const useResumen = () => {
             onRouterLink("/principal");
             return;
           }
-          await refreshDeliveryState();
-          await fetchSummary();
+          const restored = restoredCart as ProductI[];
+          await refreshDeliveryState(restored);
+          await fetchSummary(restored);
           return;
         }
 
@@ -222,7 +223,9 @@ const useResumen = () => {
           return;
         }
 
-        await refreshDeliveryState();
+        // Pasar el carrito ya actualizado: evita reevaluar entrega/snapshot
+        // con líneas borradas (bloqueaba Confirmar orden).
+        await refreshDeliveryState(remaining);
         await fetchSummary(remaining);
       } catch (error: any) {
         setDataModal({

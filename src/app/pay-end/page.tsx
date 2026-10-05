@@ -81,9 +81,9 @@ const PayEnd = () => {
   }, []);
 
   return (
-    <section className={styles.section} style={{ marginTop: "50px" }}>
+    <section className={styles.section}>
       {loadingOrderCash ? (
-        <div className="w-full flex items-center justify-center gap-2 py-16 text-[#808080]">
+        <div className="w-full flex items-center justify-center gap-2 py-16 text-[#808080] dark:text-zinc-400">
           <MdAutorenew size={22} className="the-spinner" />
           <span>Cargando comprobante...</span>
         </div>
@@ -102,7 +102,9 @@ const PayEnd = () => {
       ) : (
         <div className="w-full">
           {actionFeedback ? (
-            <p className="text-center text-sm text-[#606060] mb-2">{actionFeedback}</p>
+            <p className="text-center text-sm text-[#606060] dark:text-zinc-400 mb-2">
+              {actionFeedback}
+            </p>
           ) : null}
           <span
             className={`text-[#808080] font-bold block text-center text-[18px] ${styles.readyTitle}`}
@@ -127,50 +129,41 @@ const PayEnd = () => {
             </p>
           </aside>
 
-          <div className="w-full">
-            {/* Header tabla */}
-            <div
-              className="header-container-tabla w-full p-2 bg-[#666666] flex items-center"
-              style={{
-                borderTopLeftRadius: "10px",
-                borderTopRightRadius: "10px",
-              }}
-            >
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
               <ImgWithFallback
                 src="/logo_blanco_pcinbox.png"
                 width={70}
                 height={70}
-                style={{ objectFit: "contain", marginLeft: "10px" }}
+                style={{ objectFit: "contain" }}
                 loading="lazy"
               />
-              <span className="font-bold text-white mx-2">|</span>
-              <span className="mx-2 font-[100] text-white text-sm">
+              <span className="font-bold text-white">|</span>
+              <span className={styles.panelHeaderTitle}>
                 PEDIDO REALIZADO CORRECTAMENTE
               </span>
             </div>
 
-            {methodPay == "oxxo" ? (
-              <div className="w-full mt-2">
-                {/* Código de barras OXXO */}
-                <div className="p-4 border-b border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900">
-                  <h3 className="font-bold text-gray-800 dark:text-zinc-100 mb-3 text-center">
-                    Código de Barras
-                  </h3>
+            <div className={styles.panelBody}>
+              {methodPay == "oxxo" ? (
+                <div className="w-full">
+                  <div className="mb-4 rounded-lg border border-dashed border-gray-300 dark:border-zinc-600 bg-gray-50 dark:bg-zinc-900/60 p-4">
+                    <h3 className="font-bold text-gray-800 dark:text-zinc-100 mb-3 text-center">
+                      Código de Barras
+                    </h3>
 
-                  {dataOrderCash?.amount ? (
-                    <span className="mb-3 text-[#606060] text-[20px] block font-bold">
-                      Total a pagar:{" "}
-                      <span className="text-black dark:text-zinc-50 font-bold">
-                        {formatCurrency(
-                          Number(dataOrderCash.amount.toFixed(2)),
-                        )}{" "}
-                        pesos
+                    {dataOrderCash?.amount ? (
+                      <span className="mb-3 text-[#606060] dark:text-zinc-300 text-[20px] block font-bold">
+                        Total a pagar:{" "}
+                        <span className="text-black dark:text-zinc-50 font-bold">
+                          {formatCurrency(
+                            Number(dataOrderCash.amount.toFixed(2)),
+                          )}{" "}
+                          pesos
+                        </span>
                       </span>
-                    </span>
-                  ) : null}
+                    ) : null}
 
-                  <div className="bg-white dark:bg-zinc-900 p-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-zinc-600 mb-3">
-                    {/* Barcode responsive */}
                     <div className={styles.barcodeWrapper}>
                       <Barcode
                         value={dataOrderCash?.payment_method.reference}
@@ -178,7 +171,6 @@ const PayEnd = () => {
                     </div>
 
                     <div className="text-center">
-                      {/* <-- El onClick ya estaba correcto en tu código, ahora funcionará porque downloadLinkRef existe */}
                       <button
                         disabled={loadingDownloadBar}
                         onClick={() =>
@@ -202,186 +194,156 @@ const PayEnd = () => {
                       </button>
                     </div>
                   </div>
-                </div>
 
-                <div className="w-full my-3">
-                  <span className="text-[20px] text-[#606060] font-bold block text-center">
+                  <p className={styles.orderTitle}>
                     Guarda el siguiente número de pedido de la sucursal PCINBOX
                     Léon y sigue los pasos que se describen debajo:
-                  </span>
+                  </p>
 
                   <span className="block mt-2 font-bold text-center text-[#BB3D4B] text-[25px]">
                     # {dataOrderCash?.order_id}
                   </span>
                 </div>
-              </div>
-            ) : (
-              <div className="w-full mt-2 mb-5">
-                <p className={styles.orderTitle}>
-                  Guarda el siguiente número de pedido de la sucursal{" "}
-                  <b className="text-[black] font-black">PCINBOX </b>
-                  León y sigue los pasos que se describen debajo:
-                </p>
-                <br />
-                <div className="w-full flex justify-center items-center gap-2">
-                  <span className="text-[#BB3D4B] font-bold text-[25px] block text-center">
-                    {idOrder}
-                  </span>
-                  <MdCopyAll
-                    size={40}
-                    color="#BB3D4B"
-                    title="Copiar Orden"
-                    className="cursor-pointer"
-                    onClick={() => handleCopy(idOrder)}
-                  />
-                </div>
-
-                {/* Barcode responsive */}
-                <div className={styles.barcodeWrapper}>
-                  <Barcode value={idOrder} />
-                </div>
-
-                {dataOrderCash?.payment_method?.type == "bank_transfer" ||
-                  dataOrderCash?.payment_method.type === "bank_account" ? (
-                  <div className="space-y-3 mt-3">
-                    <span className="text-[20px] text-black dark:text-zinc-50 font-bold">
-                      Datos Bancarios para hacer la transferencia
+              ) : (
+                <div className="w-full">
+                  <p className={styles.orderTitle}>
+                    Guarda el siguiente número de pedido de la sucursal{" "}
+                    <b className={styles.brandInline}>PCINBOX </b>
+                    León y sigue los pasos que se describen debajo:
+                  </p>
+                  <div className="w-full flex justify-center items-center gap-2 mt-3">
+                    <span className="text-[#BB3D4B] font-bold text-[25px] block text-center">
+                      {idOrder}
                     </span>
-                    <DetailRow
-                      label="Banco"
-                      value={dataOrderCash?.payment_method.bank!}
-                    />
-                    {dataOrderCash?.payment_method?.clabe && (
-                      <DetailRow
-                        label="CLABE"
-                        value={dataOrderCash?.payment_method?.clabe}
-                        mono
-                      />
-                    )}
-                    <DetailRow
-                      label="Referencia"
-                      value={dataOrderCash?.payment_method?.name!}
-                      mono
-                    />
-                    <DetailRow
-                      label="Beneficiario"
-                      value={"LIZBETH ORDAZ CAMACHO"}
-                      mono
+                    <MdCopyAll
+                      size={40}
+                      color="#BB3D4B"
+                      title="Copiar Orden"
+                      className="cursor-pointer"
+                      onClick={() => handleCopy(idOrder)}
                     />
                   </div>
-                ) : null}
-              </div>
-            )}
+
+                  <div className={styles.barcodeWrapper}>
+                    <Barcode value={idOrder} />
+                  </div>
+
+                  {dataOrderCash?.payment_method?.type == "bank_transfer" ||
+                  dataOrderCash?.payment_method.type === "bank_account" ? (
+                    <div className="space-y-3 mt-3">
+                      <span className="text-[20px] text-black dark:text-zinc-50 font-bold">
+                        Datos Bancarios para hacer la transferencia
+                      </span>
+                      <DetailRow
+                        label="Banco"
+                        value={dataOrderCash?.payment_method.bank!}
+                      />
+                      {dataOrderCash?.payment_method?.clabe && (
+                        <DetailRow
+                          label="CLABE"
+                          value={dataOrderCash?.payment_method?.clabe}
+                          mono
+                        />
+                      )}
+                      <DetailRow
+                        label="Referencia"
+                        value={dataOrderCash?.payment_method?.name!}
+                        mono
+                      />
+                      <DetailRow
+                        label="Beneficiario"
+                        value={"LIZBETH ORDAZ CAMACHO"}
+                        mono
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Instrucciones */}
-          <div className="w-full my-4">
-            <span className="block text-[#606060] text-[17px] text-center">
-              Por favor lee atentamente y sigue los pasos que correspondan con
-              las características de tu pedido.
-            </span>
+          <span className={styles.introNote}>
+            Por favor lee atentamente y sigue los pasos que correspondan con
+            las características de tu pedido.
+          </span>
 
-            {/* Bloque: paso a recoger sin pago */}
-            <div
-              className="header-container-tabla mt-3 w-full p-2 bg-[#666666] flex items-center"
-              style={{
-                borderTopLeftRadius: "10px",
-                borderTopRightRadius: "10px",
-              }}
-            >
-              <span className="mx-2 font-[100] text-white text-sm">
-                PEDIDOS CON FORMA DE ENTREGA "PASO A RECOGER" SIN PAGO EN LÍNEA
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <span className={styles.panelHeaderTitle}>
+                PEDIDOS CON FORMA DE ENTREGA &quot;PASO A RECOGER&quot; SIN PAGO
+                EN LÍNEA
               </span>
             </div>
-            <div className="w-full mt-1">
-              <span className="block text-[#808080] text-[15px]">
+            <div className={styles.panelBody}>
+              <p className={styles.panelStep}>
                 1. Anota el número de pedido o imprime ésta pantalla
-              </span>
-              <span className="block text-[#808080] text-[15px]">
+              </p>
+              <p className={styles.panelStep}>
                 2. Acude al mostrador de la sucursal correspondiente al pedido y
                 proporciona el número de pedido al vendedor.
-              </span>
-              <span className="block text-[#808080] text-[15px]">
+              </p>
+              <p className={styles.panelStep}>
                 3. Se pedirá una identificación, tu nombre debe coincidir con el
                 de la cuenta o con el nombre del segundo titular.
-              </span>
+              </p>
             </div>
+          </div>
 
-            {/* Bloque: paso a recoger con pago */}
-            <div
-              className="header-container-tabla mt-3 w-full p-2 bg-[#666666] flex items-center"
-              style={{
-                borderTopLeftRadius: "10px",
-                borderTopRightRadius: "10px",
-              }}
-            >
-              <span className="mx-2 font-[100] text-white text-sm">
-                PEDIDOS CON FORMA DE ENTREGA "PASO A RECOGER" CON PAGO EN LÍNEA
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <span className={styles.panelHeaderTitle}>
+                PEDIDOS CON FORMA DE ENTREGA &quot;PASO A RECOGER&quot; CON PAGO
+                EN LÍNEA
               </span>
             </div>
-            <div className="w-full mt-1">
-              <span className="block text-[#808080] text-[15px]">
-                4. Sigue los pasos del 1 al 3.
-              </span>
-              <span className="block text-[#808080] text-[15px]">
+            <div className={styles.panelBody}>
+              <p className={styles.panelStep}>4. Sigue los pasos del 1 al 3.</p>
+              <p className={styles.panelStep}>
                 5. Se te pedirá la tarjeta de crédito o débito y una
                 identificación. Si la tarjeta de crédito o débito está
                 personalizada, los nombres en estas deberán coincidir.
-              </span>
-              <span className="block text-[#808080] text-[15px]">
+              </p>
+              <p className={styles.panelStep}>
                 6. Es necesario presentar el comprobante de pago impreso al
                 recoger el pedido.
-              </span>
+              </p>
             </div>
+          </div>
 
-            {/* Bloque: envío a domicilio */}
-            <div
-              className="header-container-tabla mt-3 w-full p-2 bg-[#666666] flex items-center"
-              style={{
-                borderTopLeftRadius: "10px",
-                borderTopRightRadius: "10px",
-              }}
-            >
-              <span className="mx-2 font-[100] text-white text-sm">
-                PEDIDOS CON FORMA DE ENTREGA "ENVIAR A DOMICILIO"
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <span className={styles.panelHeaderTitle}>
+                PEDIDOS CON FORMA DE ENTREGA &quot;ENVIAR A DOMICILIO&quot;
               </span>
             </div>
-            <div className="w-full mt-1">
-              <span className="block text-[#808080] text-[15px]">
-                7. Sigue el paso número 1.
-              </span>
-              <span className="block text-[#808080] text-[15px]">
+            <div className={styles.panelBody}>
+              <p className={styles.panelStep}>7. Sigue el paso número 1.</p>
+              <p className={styles.panelStep}>
                 8. La paquetería te pedirá ver la tarjeta de crédito o débito y
                 una identificación. Si la tarjeta de crédito o débito está
                 personalizada, los nombres de estas deberán coincidir.
-              </span>
+              </p>
             </div>
+          </div>
 
-            {/* Bloque: notas */}
-            <div
-              className="header-container-tabla mt-3 w-full p-2 bg-[#666666] flex items-center"
-              style={{
-                borderTopLeftRadius: "10px",
-                borderTopRightRadius: "10px",
-              }}
-            >
-              <span className="mx-2 font-[100] text-white text-sm">NOTAS</span>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <span className={styles.panelHeaderTitle}>NOTAS</span>
             </div>
-            <div className="w-full mt-1">
-              <span className="block text-[#808080] text-[15px]">
+            <div className={styles.panelBody}>
+              <p className={styles.panelStep}>
                 1. En pedidos con envío a domicilio, no nos hacemos responsables
                 por los tiempos de entrega en cada paquetería. Nuestros
                 convenios cuentan con un compromiso de entrega de 1 a 3 días
                 habiles, sin embargo, por circunstacia ajena a las paqueterías,
                 en ocasiones la entrega puede tomar más tiempo del estimado. En
                 estos casos, las circunstancias son ajenas a{" "}
-                <span className="text-[black] font-bold">PCINBOX</span>
-              </span>
+                <span className={styles.brandInline}>PCINBOX</span>
+              </p>
             </div>
           </div>
         </div>
       )}
-
     </section>
   );
 };

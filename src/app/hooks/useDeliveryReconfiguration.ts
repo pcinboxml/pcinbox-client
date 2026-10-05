@@ -30,6 +30,7 @@ import {
   requiresDeliveryReconfiguration,
   snapshotToConfiguredGroupKeys,
   toCheckoutSnapshot,
+  deliveryGroupKeyFromProduct,
 } from "../utils/checkoutValidation";
 import {
   buildInvalidShippingWarningMessage,
@@ -285,20 +286,22 @@ export default function useDeliveryReconfiguration() {
   hasTokenRef.current = hasToken;
   stateRef.current = state;
 
-  const refresh = useCallback(async () => {
-    if (refreshInFlightRef.current) {
-      return stateRef.current;
+  const refresh = useCallback(async (productsOverride?: ProductI[]) => {
+    // Esperar refresh en curso (p. ej. effect de productsKey) antes de
+    // sincronizar post-borrado, para no devolver estado stale.
+    while (refreshInFlightRef.current) {
+      await new Promise((resolve) => setTimeout(resolve, 30));
     }
     refreshInFlightRef.current = true;
 
     try {
-      const products = productsToShowRef.current;
+      const products = productsOverride ?? productsToShowRef.current;
       let draft: CheckoutDraft | null = null;
 
       if (hasTokenRef.current) {
         try {
           draft = await getDraftRef.current({
-            force: forceDraftRef.current,
+            force: forceDraftRef.current || Boolean(productsOverride),
           });
         } catch {
           draft = null;
@@ -308,6 +311,48 @@ export default function useDeliveryReconfiguration() {
       }
 
       let uiSession = readCheckoutUiSession();
+
+      // Si el carrito cambió (p. ej. borraron líneas en /resumen), limpia
+      // selecciones UI de grupos que ya no existen para no contaminar el baseline.
+      if (products?.length && uiSession.optionEnvio) {
+        const validKeys = new Set(
+          products.map((product) => deliveryGroupKeyFromProduct(product)),
+        );
+        const nextOptionEnvio = Object.fromEntries(
+          Object.entries(uiSession.optionEnvio).filter(([key]) =>
+            validKeys.has(key),
+          ),
+        );
+        if (
+          Object.keys(nextOptionEnvio).length !==
+          Object.keys(uiSession.optionEnvio).length
+        ) {
+          writeCheckoutUiSession({ optionEnvio: nextOptionEnvio });
+          uiSession = { ...uiSession, optionEnvio: nextOptionEnvio };
+        }
+      }
+
+      // Tras borrar/cambiar líneas: alinear snapshot y podar draft en servidor
+      // ANTES de evaluar warnings (evita grupos huérfanos / snapshot stale).
+      if (productsOverride && products?.length) {
+        writeCheckoutSnapshot(toCheckoutSnapshot(products));
+        if (hasTokenRef.current) {
+          try {
+            const saved = await saveDraftRef.current({});
+            if (saved) {
+              draft = {
+                ...(draft || {}),
+                ...saved,
+                deliveryGroups:
+                  saved.deliveryGroups ?? draft?.deliveryGroups,
+              };
+            }
+          } catch {
+            // El summary/confirm volverá a validar.
+          }
+        }
+      }
+
       let selections = buildShippingSelections(draft, uiSession);
 
       // 1) Licencias digitales nuevas → método digital automático.
@@ -405,7 +450,8 @@ export default function useDeliveryReconfiguration() {
       });
 
       // Snapshot al día solo si ya no hay pendientes (evita “olvidar” grupos nuevos).
-      if (!next.needsWarning && products?.length) {
+      // Con productsOverride el snapshot ya se alineó arriba.
+      if (!productsOverride && !next.needsWarning && products?.length) {
         writeCheckoutSnapshot(toCheckoutSnapshot(products));
       }
 

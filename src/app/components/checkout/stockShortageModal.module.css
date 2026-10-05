@@ -104,7 +104,19 @@
 
 .badgeRequested {
   background: #e5e7eb;
-  color: var(--app-text);
+  color: #374151;
+}
+
+:global(html.dark) .badgeAvailable {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+:global(html.dark) .badgeRequested {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .fallback {

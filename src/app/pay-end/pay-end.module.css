@@ -5,21 +5,22 @@
    ============================================================ */
 
 /* ─── Sección raíz ──────────────────────────────────────────── */
-/*
-  Móvil:   ancho 100%, sin margin lateral
-  Tablet:  ancho 95%, centrado
-  Desktop: ancho 80%, centrado (igual que el original)
-*/
 .section {
   width: 100%;
-  margin: -20px auto 24px;
-  padding: 0 12px;
+  max-width: 1100px;
+  margin: 50px auto 32px;
+  padding: 0 16px;
   box-sizing: border-box;
   overflow-x: hidden;
 }
 
 .readyTitle {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .readyTitle {
+  color: #e4e4e7;
 }
 
 .deliveryLegend {
@@ -27,8 +28,8 @@
   align-items: flex-start;
   gap: 12px;
   width: 100%;
-  margin: 12px 0 14px;
-  padding: 14px 16px;
+  margin: 12px 0 18px;
+  padding: 16px 18px;
   box-sizing: border-box;
   border-radius: 12px;
   border: 1px solid rgba(187, 61, 75, 0.35);
@@ -38,9 +39,9 @@
 }
 
 :global(html.dark) .deliveryLegend {
-  background: rgba(187, 61, 75, 0.22);
-  border-color: rgba(248, 113, 113, 0.45);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  background: rgba(187, 61, 75, 0.28);
+  border-color: rgba(248, 113, 113, 0.5);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   color: #f4f4f5;
 }
 
@@ -57,7 +58,7 @@
 }
 
 :global(html.dark) .deliveryLegendIcon {
-  background: rgba(187, 61, 75, 0.35);
+  background: rgba(187, 61, 75, 0.4);
   color: #f87171;
 }
 
@@ -67,7 +68,7 @@
   color: var(--app-text);
   font-size: 0.9375rem;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 :global(html.dark) .deliveryLegendText {
@@ -79,33 +80,138 @@
   font-weight: 700;
 }
 
+:global(html.dark) .deliveryLegendText strong {
+  color: #fafafa;
+}
+
+/* ─── Paneles (pedido + instrucciones) ─────────────────────── */
+.panel {
+  width: 100%;
+  margin: 0 0 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--app-border, #e5e7eb);
+  background: var(--app-surface, #fff);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  box-sizing: border-box;
+}
+
+:global(html.dark) .panel {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  background: #666666;
+  color: #fff;
+}
+
+:global(html.dark) .panelHeader {
+  background: #3f3f46;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.panelHeaderTitle {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.panelBody {
+  padding: 16px 18px 18px;
+  box-sizing: border-box;
+  background: var(--app-surface, #fff);
+  color: var(--app-text);
+}
+
+:global(html.dark) .panelBody {
+  background: #27272a;
+  color: #e4e4e7;
+}
+
+.panelBody p,
+.panelStep {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #606060;
+}
+
+.panelStep:last-child {
+  margin-bottom: 0;
+}
+
+:global(html.dark) .panelBody p,
+:global(html.dark) .panelStep {
+  color: #d4d4d8;
+}
+
+.brandInline {
+  color: #111;
+  font-weight: 800;
+}
+
+:global(html.dark) .brandInline {
+  color: #fafafa;
+}
+
+.introNote {
+  display: block;
+  margin: 8px 0 18px;
+  text-align: center;
+  color: #606060;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  padding: 0 4px;
+}
+
+:global(html.dark) .introNote {
+  color: #a1a1aa;
+}
+
 /* ─── Título del pedido (texto largo) ───────────────────────── */
-/*
-  En móvil el texto de 24px se ve muy grande.
-  Lo reducimos un poco y permitimos que se envuelva.
-*/
 .orderTitle {
   font-size: 18px;
   color: var(--app-text-muted);
   font-weight: bold;
-  padding-left: 8px;
+  padding: 0 4px;
   word-break: break-word;
+  line-height: 1.45;
+}
+
+:global(html.dark) .orderTitle {
+  color: #d4d4d8;
 }
 
 /* ─── Barcode wrapper ───────────────────────────────────────── */
-/*
-  El componente <Barcode> genera un SVG/canvas con ancho fijo.
-  En móvil lo escalamos para que no se desborde.
-*/
 .barcodeWrapper {
   width: 100%;
   display: flex;
   justify-content: center;
   overflow: hidden;
-  margin: 8px 0;
+  margin: 12px 0;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--app-border, #e5e7eb);
 }
 
-/* Escala el SVG/canvas del barcode para que quepa en pantallas pequeñas */
+:global(html.dark) .barcodeWrapper {
+  background: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
 .barcodeWrapper > svg,
 .barcodeWrapper > canvas {
   max-width: 100%;
@@ -118,8 +224,8 @@
 @media (min-width: 640px) {
   .section {
     width: 95%;
-    padding: 0 8px;
-    margin: -24px auto 36px;
+    padding: 0 20px;
+    margin: 50px auto 40px;
   }
 
   .orderTitle {
@@ -127,25 +233,38 @@
   }
 
   .deliveryLegend {
-    margin: 14px 0 16px;
+    margin: 14px 0 20px;
+    padding: 18px 20px;
+  }
+
+  .panelBody {
+    padding: 18px 22px 20px;
+  }
+
+  .panelHeader {
+    padding: 14px 20px;
   }
 }
 
 /* ============================================================
-   1024px — desktop (comportamiento original)
+   1024px — desktop
    ============================================================ */
 @media (min-width: 1024px) {
   .section {
-    width: 80%;
-    padding: 0;
-    margin: -32px auto 40px;
+    width: min(80%, 1100px);
+    padding: 0 24px;
+    margin: 50px auto 48px;
   }
 
   .orderTitle {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .deliveryLegendText {
     font-size: 1rem;
+  }
+
+  .panelBody {
+    padding: 20px 24px 22px;
   }
 }

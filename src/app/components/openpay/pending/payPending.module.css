@@ -17,7 +17,7 @@
 }
 
 .card {
-  background: var(--app-surface);
+  background: #fff;
   border-radius: 16px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   padding: 16px 18px;
@@ -70,7 +70,7 @@
   position: absolute;
   width: 2px;
   height: 10px;
-  background: var(--app-surface);
+  background: #fff;
   left: 50%;
   top: 50%;
   transform-origin: bottom center;
@@ -82,7 +82,7 @@
   position: absolute;
   width: 1px;
   height: 12px;
-  background: var(--app-surface);
+  background: #fff;
   left: 50%;
   top: 50%;
   transform-origin: bottom center;
@@ -132,7 +132,7 @@
 }
 
 .section {
-  background: var(--app-surface-muted);
+  background: #f9fafb;
   border-radius: 12px;
   padding: 12px 14px;
 }
@@ -145,7 +145,7 @@
   margin: 0 0 8px;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--app-text);
+  color: #111827;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -157,7 +157,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .detailRow:last-child {
@@ -167,13 +167,13 @@
 
 .detailLabel {
   font-size: 0.8125rem;
-  color: var(--app-text-muted);
+  color: #6b7280;
   flex-shrink: 0;
 }
 
 .detailValue {
   font-size: 0.8125rem;
-  color: var(--app-text);
+  color: #111827;
   font-weight: 600;
   text-align: right;
   word-break: break-all;
@@ -226,7 +226,7 @@
 .bgOrbB {
   position: absolute;
   border-radius: 9999px;
-  background: var(--app-surface);
+  background: #fff;
   opacity: 0.05;
   filter: blur(48px);
   pointer-events: none;
