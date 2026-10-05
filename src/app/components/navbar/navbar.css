@@ -600,6 +600,14 @@ html.dark .container-products .btn-products {
   background: var(--app-surface-muted);
 }
 
+html.dark .formLogin-or-line {
+  background: var(--app-border);
+}
+
+html.dark .formLogin .btn-login-google {
+  border-color: var(--app-border);
+}
+
 .container-mi-cuenta {
   display: flex;
   flex-direction: row;

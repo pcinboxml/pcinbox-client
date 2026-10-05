@@ -181,6 +181,20 @@
   background: #ffe8eb;
 }
 
+:global(html.dark) .barTrack {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:global(html.dark) .viewAll {
+  background: rgba(187, 61, 75, 0.22);
+  color: #fca5a5;
+}
+
+:global(html.dark) .viewAll:hover {
+  background: rgba(187, 61, 75, 0.32);
+  color: #fecaca;
+}
+
 @media (max-width: 1024px) {
   .triggerCompact {
     width: 16px;

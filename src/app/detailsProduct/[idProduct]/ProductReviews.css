@@ -406,3 +406,75 @@
     font-size: 0.85rem;
   }
 }
+
+/* Dark theme */
+html.dark .pr-container {
+  background: var(--app-surface);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .pr-search-input,
+html.dark .pr-select,
+html.dark .pr-page-select {
+  background: var(--app-surface-muted);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--app-text);
+}
+
+html.dark .pr-search-clear {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--app-text-muted);
+}
+
+html.dark .pr-search-clear:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--app-text);
+}
+
+html.dark .pr-table-wrapper {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .pr-table th,
+html.dark .pr-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .pr-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html.dark .pr-empty,
+html.dark .pr-loading {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+html.dark .pr-empty-modern {
+  background: linear-gradient(
+    180deg,
+    var(--app-surface) 0%,
+    var(--app-surface-muted) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .pr-page-btn {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--app-surface-muted);
+}
+
+html.dark .pr-breakdown-bar-bg {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .pr-breakdown-count,
+html.dark .pr-sort-control label {
+  color: var(--app-text-subtle);
+}
+
+@media (max-width: 768px) {
+  html.dark .pr-table tr {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+}

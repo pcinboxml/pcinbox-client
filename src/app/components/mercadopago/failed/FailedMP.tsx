@@ -32,26 +32,26 @@ const FailedMP = ({
     >
       <div className="max-w-[512px] w-full relative z-10">
         <div
-          className="bg-white rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.3)]"
+          className="bg-white dark:bg-zinc-900 rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.3)] border border-transparent dark:border-zinc-700"
           style={{ padding: "40px" }}
         >
           <div className="text-center" style={{ marginBottom: "24px" }}>
             <h1
-              className="text-[30px] font-bold text-[#dc2626]"
+              className="text-[30px] font-bold text-[#dc2626] dark:text-red-400"
               style={{ marginBottom: "8px" }}
             >
               Pago no procesado
             </h1>
-            <p className="text-base text-gray-500">
+            <p className="text-base text-gray-500 dark:text-zinc-400">
               Tu pago con Mercado Pago no pudo completarse
             </p>
           </div>
 
           <div
-            className="bg-gradient-to-br from-[#fee2e2] to-[#fecaca] rounded-2xl text-center border-2 border-[#fca5a5]"
+            className="bg-gradient-to-br from-[#fee2e2] to-[#fecaca] dark:from-red-950/50 dark:to-red-900/40 rounded-2xl text-center border-2 border-[#fca5a5] dark:border-red-800"
             style={{ padding: "20px", marginBottom: "20px" }}
           >
-            <p className="text-sm text-[#991b1b] font-medium">
+            <p className="text-sm text-[#991b1b] dark:text-red-300 font-medium">
               {dataMpPay?.status_detail
                 ? dataMpPay.status_detail.replace(/_/g, " ")
                 : "El pago fue rechazado o cancelado"}
@@ -59,29 +59,29 @@ const FailedMP = ({
           </div>
 
           <div
-            className="bg-gray-50 rounded-xl text-center"
+            className="bg-gray-50 dark:bg-zinc-800 rounded-xl text-center"
             style={{ padding: "16px", marginBottom: "20px" }}
           >
-            <p className="text-sm text-gray-500">Monto intentado</p>
-            <p className="text-[28px] font-bold text-gray-700">
+            <p className="text-sm text-gray-500 dark:text-zinc-400">Monto intentado</p>
+            <p className="text-[28px] font-bold text-gray-700 dark:text-zinc-100">
               {formatCurrency(amount)}
             </p>
           </div>
 
           <div
-            className="bg-gray-50 rounded-2xl"
+            className="bg-gray-50 dark:bg-zinc-800 rounded-2xl"
             style={{ padding: "16px", marginBottom: "24px" }}
           >
             {orderId != null && (
-              <div className="flex justify-between py-2 border-b border-gray-200">
-                <span className="text-sm text-gray-600">Número de orden</span>
-                <span className="text-sm font-semibold">#{orderId}</span>
+              <div className="flex justify-between py-2 border-b border-gray-200 dark:border-zinc-700">
+                <span className="text-sm text-gray-600 dark:text-zinc-400">Número de orden</span>
+                <span className="text-sm font-semibold dark:text-zinc-100">#{orderId}</span>
               </div>
             )}
             {dataMpPay?.id && (
               <div className="flex justify-between py-2">
-                <span className="text-sm text-gray-600">ID de transacción</span>
-                <span className="text-sm font-semibold font-mono">
+                <span className="text-sm text-gray-600 dark:text-zinc-400">ID de transacción</span>
+                <span className="text-sm font-semibold font-mono dark:text-zinc-100">
                   {dataMpPay.id}
                 </span>
               </div>
@@ -100,7 +100,7 @@ const FailedMP = ({
             <button
               type="button"
               onClick={() => onRouterLink("/principal")}
-              className="w-full bg-gray-100 text-gray-700 font-semibold rounded-lg cursor-pointer text-base"
+              className="w-full bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 font-semibold rounded-lg cursor-pointer text-base"
               style={{ padding: "14px 16px" }}
             >
               Volver al inicio

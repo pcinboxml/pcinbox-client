@@ -52,7 +52,7 @@ function highlightSpecKeywords(name: string): ReactNode[] {
           fontWeight: 600,
           fontStyle: "normal",
           background: "rgba(187, 61, 75, 0.14)",
-          color: "#9f2d3a",
+          color: "var(--app-brand, #9f2d3a)",
         }}
       >
         {match[0].replace(/\s+/g, " ").trim()}
@@ -84,13 +84,13 @@ function Chip({
         }
       : tone === "dark"
         ? {
-            background: "#111827",
-            color: "#f9fafb",
+            background: "var(--app-text)",
+            color: "var(--app-surface)",
             border: "1px solid transparent",
           }
         : {
             background: "rgba(187, 61, 75, 0.1)",
-            color: "#9f2d3a",
+            color: "var(--app-brand, #9f2d3a)",
             border: "1px solid rgba(187, 61, 75, 0.22)",
           };
 
@@ -119,7 +119,7 @@ function Keyword({ children }: { children: ReactNode }) {
     <strong
       style={{
         fontWeight: 600,
-        color: "#9f2d3a",
+        color: "var(--app-brand, #9f2d3a)",
         background: "rgba(187, 61, 75, 0.08)",
         borderRadius: 3,
         padding: "0 3px",
@@ -148,8 +148,8 @@ function ProductThumb({
         height: 64,
         borderRadius: 12,
         overflow: "hidden",
-        background: "#f3f4f6",
-        border: "1px solid #e5e7eb",
+        background: "var(--app-surface-muted)",
+        border: "1px solid var(--app-border)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -197,7 +197,7 @@ function ComponentCard({
         borderRadius: 12,
         padding: "10px 12px",
         background: "var(--app-surface)",
-        border: "1px solid #ececec",
+        border: "1px solid var(--app-border)",
         boxSizing: "border-box",
         display: "flex",
         alignItems: "flex-start",
@@ -230,7 +230,7 @@ function ComponentCard({
             fontSize: "0.78rem",
             fontWeight: 500,
             lineHeight: 1.35,
-            color: "#1f2937",
+            color: "var(--app-text)",
             display: "-webkit-box",
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
@@ -325,7 +325,7 @@ export default function DdrIncompatibilityBody({
             justifyContent: "center",
             borderRadius: 12,
             marginBottom: 8,
-            background: "linear-gradient(145deg, #fff5f5 0%, #ffe8ea 100%)",
+            background: "var(--app-danger-bg)",
             border: "1px solid rgba(187, 61, 75, 0.18)",
           }}
           aria-hidden
@@ -351,10 +351,10 @@ export default function DdrIncompatibilityBody({
             fontSize: "1.05rem",
             fontWeight: 700,
             lineHeight: 1.2,
-            color: "#111827",
+            color: "var(--app-text)",
           }}
         >
-          Posible <span style={{ color: "#bb3d4b" }}>incompatibilidad</span>
+          Posible <span style={{ color: "var(--app-brand, #bb3d4b)" }}>incompatibilidad</span>
         </h2>
         <p
           style={{
@@ -362,7 +362,7 @@ export default function DdrIncompatibilityBody({
             padding: "0 6px",
             fontSize: "0.8rem",
             lineHeight: 1.35,
-            color: "#4b5563",
+            color: "var(--app-text-muted)",
           }}
         >
           {showDdr && showForm ? (
@@ -395,7 +395,7 @@ export default function DdrIncompatibilityBody({
           padding: "10px 12px",
           marginBottom: 10,
           boxSizing: "border-box",
-          background: "rgba(187, 61, 75, 0.06)",
+          background: "var(--app-danger-bg)",
           border: "1px solid rgba(187, 61, 75, 0.16)",
         }}
       >
@@ -438,7 +438,7 @@ export default function DdrIncompatibilityBody({
           }}
           aria-hidden
         >
-          <span style={{ height: 1, flex: 1, background: "#e5e5e5" }} />
+          <span style={{ height: 1, flex: 1, background: "var(--app-border)" }} />
           <span
             style={{
               borderRadius: 999,
@@ -447,13 +447,13 @@ export default function DdrIncompatibilityBody({
               fontWeight: 700,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
-              background: "#111827",
-              color: "#f3f4f6",
+              background: "var(--app-text)",
+              color: "var(--app-surface)",
             }}
           >
             vs
           </span>
-          <span style={{ height: 1, flex: 1, background: "#e5e5e5" }} />
+          <span style={{ height: 1, flex: 1, background: "var(--app-border)" }} />
         </div>
         <ComponentCard
           role="Memoria RAM"
@@ -471,7 +471,7 @@ export default function DdrIncompatibilityBody({
           textAlign: "center",
           fontSize: "0.8rem",
           lineHeight: 1.35,
-          color: "#374151",
+          color: "var(--app-text-muted)",
         }}
       >
         ¿Deseas <Keyword>agregarlo</Keyword> de todos modos?

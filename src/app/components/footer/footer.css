@@ -98,7 +98,7 @@
 }
 
 .site-footer-text {
-  color: #777777;
+  color: var(--app-text-muted, #777777);
   font-size: 13px;
   line-height: 1.55;
   margin: 0;
@@ -137,7 +137,7 @@
 }
 
 .site-footer-address {
-  color: #777777;
+  color: var(--app-text-muted, #777777);
   font-size: 13px;
   line-height: 1.6;
   text-decoration: none;
@@ -200,7 +200,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 10px;
-  color: #777777;
+  color: var(--app-text-muted, #777777);
   font-size: 13px;
   line-height: 1.45;
   text-align: left;
@@ -230,7 +230,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 10px;
-  color: #777777;
+  color: var(--app-text-muted, #777777);
   font-size: 13px;
   line-height: 1.45;
   text-decoration: none;
@@ -277,7 +277,7 @@
 
 .site-footer-social-caption {
   margin: 12px 0 0;
-  color: #999999;
+  color: var(--app-text-muted, #999999);
   font-size: 12px;
   line-height: 1.4;
   text-align: center;

@@ -2031,3 +2031,9 @@
   color: var(--app-text);
 }
 
+:global(html.dark) .costPill {
+  background: rgba(120, 53, 15, 0.4);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fdba74;
+}
+

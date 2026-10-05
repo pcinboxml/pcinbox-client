@@ -146,3 +146,14 @@
     font-size: 0.85rem;
   }
 }
+
+html.dark .terms-container {
+  background-color: var(--app-surface-muted);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .disclaimer {
+  background-color: var(--app-surface);
+  border-left-color: #f87171;
+  color: var(--app-text);
+}

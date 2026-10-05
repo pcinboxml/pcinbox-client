@@ -73,7 +73,7 @@ const PaySuccess = ({
 
       {/* Card principal */}
       <div className="w-full max-w-lg relative z-10">
-        <div className="bg-white rounded-2xl shadow-2xl animate-[slideUp_0.5s_ease] p-4 sm:p-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl animate-[slideUp_0.5s_ease] p-4 sm:p-6 border border-transparent dark:border-zinc-700">
           {/* Icono de éxito */}
           <div className="flex justify-center mb-3 sm:mb-4">
             <div className="relative w-14 h-14 sm:w-20 sm:h-20">
@@ -105,64 +105,64 @@ const PaySuccess = ({
 
           {/* Título */}
           <div className="text-center mb-3 sm:mb-4">
-            <h1 className="text-xl sm:text-2xl font-bold text-emerald-600">
+            <h1 className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
               ¡Pago Exitoso!
             </h1>
           </div>
 
           {/* Monto destacado */}
-          <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 text-center border-2 border-emerald-100">
-            <p className="text-xs text-gray-500 font-medium mb-1">
+          <div className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-950/40 dark:to-green-950/30 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 text-center border-2 border-emerald-100 dark:border-emerald-800">
+            <p className="text-xs text-gray-500 dark:text-zinc-400 font-medium mb-1">
               Monto pagado
             </p>
-            <p className="text-2xl sm:text-3xl font-bold text-emerald-600 break-all">
+            <p className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 break-all">
               {formatAmount(Number(dataPayOpenPay?.amount))}
             </p>
           </div>
 
           {/* Detalles de la transacción */}
-          <div className="bg-gray-50 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
-            <div className="divide-y divide-gray-200">
+          <div className="bg-gray-50 dark:bg-zinc-800 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
+            <div className="divide-y divide-gray-200 dark:divide-zinc-700">
               {dataPayOpenPay?.order_id && (
                 <div className="flex justify-between items-center py-2.5 gap-3">
-                  <span className="text-sm text-gray-500 shrink-0">
+                  <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                     Número de orden
                   </span>
-                  <span className="text-sm font-semibold text-gray-800 text-right break-all">
+                  <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right break-all">
                     #{dataPayOpenPay.order_id}
                   </span>
                 </div>
               )}
               <div className="flex justify-between items-center py-2.5 gap-3">
-                <span className="text-sm text-gray-500 shrink-0">
+                <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                   ID de transacción
                 </span>
-                <span className="text-sm font-semibold text-gray-800 font-mono text-right break-all">
+                <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 font-mono text-right break-all">
                   {dataPayOpenPay?.id}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 gap-3">
-                <span className="text-sm text-gray-500 shrink-0">
+                <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                   Fecha y hora
                 </span>
-                <span className="text-sm font-semibold text-gray-800 text-right">
+                <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right">
                   {new Date(dataPayOpenPay?.creation_date!).toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 gap-3">
-                <span className="text-sm text-gray-500 shrink-0">
+                <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                   Método de pago
                 </span>
-                <span className="text-sm font-semibold text-gray-800 text-right">
+                <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right">
                   {dataPayOpenPay?.card?.card_number}
                 </span>
               </div>
               {dataPayOpenPay?.payment_plan && (
                 <div className="flex justify-between items-center py-2.5 gap-3">
-                  <span className="text-sm text-gray-500 shrink-0">
+                  <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                     Meses sin intereses
                   </span>
-                  <span className="text-sm font-semibold text-gray-800 text-right">
+                  <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right">
                     {dataPayOpenPay.payment_plan.payments.toString()}
                   </span>
                 </div>
@@ -171,9 +171,9 @@ const PaySuccess = ({
           </div>
 
           {/* Badge de seguridad */}
-          <div className="flex items-center justify-center gap-2 mb-4 p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
+          <div className="flex items-center justify-center gap-2 mb-4 p-2.5 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800">
             <svg
-              className="w-4 h-4 text-emerald-600 shrink-0"
+              className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -184,7 +184,7 @@ const PaySuccess = ({
               />
             </svg>
             <span
-              className="text-sm font-semibold text-emerald-700"
+              className="text-sm font-semibold text-emerald-700 dark:text-emerald-300"
               style={{
                 padding: "5px",
               }}

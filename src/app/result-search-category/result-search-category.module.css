@@ -283,6 +283,18 @@
   border-color: rgba(187, 61, 75, 0.5);
 }
 
+:global(html.dark) .resetFiltersBtn {
+  background: rgba(187, 61, 75, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+:global(html.dark) .resetFiltersBtn:hover:not(:disabled) {
+  background: rgba(187, 61, 75, 0.28);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
 .resetFiltersBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

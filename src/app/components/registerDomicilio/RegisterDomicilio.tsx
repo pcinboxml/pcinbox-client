@@ -848,7 +848,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
         <div className="app-modal-actions grid grid-cols-2 gap-3">
           <button
             type="button"
-            className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 font-medium cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800 disabled:opacity-60 disabled:cursor-not-allowed"
             disabled={loadingRegisterAddress}
             onClick={() => {
               if (loadingRegisterAddress) return;

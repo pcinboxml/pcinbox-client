@@ -694,3 +694,7 @@
     max-width: 800px;
   }
 }
+
+:global(html.dark) .section {
+  background: linear-gradient(180deg, var(--app-bg) 0%, var(--app-surface-muted) 100%);
+}

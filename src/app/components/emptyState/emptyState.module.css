@@ -60,3 +60,7 @@
 .compact .action {
   margin-top: 0.85rem;
 }
+
+:global(html.dark) .description {
+  color: var(--app-text-muted);
+}

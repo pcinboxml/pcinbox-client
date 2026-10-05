@@ -74,6 +74,19 @@
   cursor: pointer;
 }
 
+:global(html.dark) .root {
+  background: linear-gradient(
+    180deg,
+    var(--app-surface) 0%,
+    var(--app-surface-muted) 55%,
+    var(--app-bg) 100%
+  );
+}
+
+:global(html.dark) .description {
+  color: var(--app-text-muted);
+}
+
 @media (max-width: 480px) {
   .code {
     font-size: 3.25rem;

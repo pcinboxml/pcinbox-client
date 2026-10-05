@@ -127,6 +127,10 @@
   background: #e5e7eb;
 }
 
+:global(html.dark) .cancelBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .confirmBtn {
   background: #bb3d4b;
   border: none;

@@ -229,3 +229,12 @@
     font-size: 2rem;
   }
 }
+
+html.dark .page-title,
+html.dark .card-title {
+  color: var(--app-text);
+}
+
+html.dark .page-subtitle {
+  color: var(--app-text-muted);
+}

@@ -471,7 +471,7 @@ const Resumen = () => {
                         <Alert severity="error">{summaryError}</Alert>
                         <button
                           type="button"
-                          className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6]"
+                          className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6] dark:hover:bg-[#BB3D4B]/15"
                           data-cy="checkout-summary-retry"
                           onClick={() => void fetchSummary(productsToShow)}
                         >

@@ -779,7 +779,7 @@ ${timeLabel} ${timeStr}
 
   const fieldValueStyle: React.CSSProperties = {
     fontWeight: 600,
-    color: "#18181b",
+    color: "var(--app-text)",
     lineHeight: 1.35,
   };
 
@@ -1153,14 +1153,14 @@ ${timeLabel} ${timeStr}
                     <div
                       style={{
                         fontSize: isDesktop ? "10px" : "12px",
-                        color: "#52525b",
+                        color: "var(--app-text-muted)",
                         display: "flex",
                         flexDirection: isDesktop ? "row" : "column",
                         flexWrap: isDesktop ? "wrap" : "nowrap",
                         gap: isDesktop ? "6px 14px" : "4px",
                       }}
                     >
-                      <span style={{ fontWeight: 600, color: "#18181b", width: isDesktop ? "100%" : "auto", margin: 0 }}>
+                      <span style={{ fontWeight: 600, color: "var(--app-text)", width: isDesktop ? "100%" : "auto", margin: 0 }}>
                         Instrucciones:
                       </span>
                       <span style={{ margin: 0 }}>Te contactaremos pronto.</span>

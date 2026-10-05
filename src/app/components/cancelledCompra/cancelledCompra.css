@@ -140,3 +140,9 @@
 .cancel-compra-modal__btn--danger:hover:not(:disabled) {
   background: #a32d39;
 }
+
+html.dark .cancel-compra-modal__hint {
+  background: rgba(120, 53, 15, 0.4);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
+}

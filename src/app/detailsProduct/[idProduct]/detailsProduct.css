@@ -880,6 +880,10 @@
     0 3px 8px rgba(187, 61, 75, 0.16);
 }
 
+html.dark .dp-specs-more-btn:hover {
+  background: rgba(127, 29, 29, 0.35);
+}
+
 .dp-specs-more-btn:active {
   transform: translateY(0);
   box-shadow:

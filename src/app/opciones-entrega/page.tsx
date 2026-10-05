@@ -1435,7 +1435,7 @@ const OpcionesEntrega = () => {
               ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
+                className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[#BB3D4B]/15 transition-colors w-full sm:w-auto text-center"
                 data-cy="checkout-back"
               >
                 Atrás

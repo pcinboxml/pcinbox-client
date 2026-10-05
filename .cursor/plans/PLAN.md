@@ -1,14 +1,27 @@
-# Plan: bug /resumen al borrar productos (no deja confirmar)
+# Plan: Auditoría dark theme a nivel app — CERRADO
 
-## Estado
-Hecho (fix de carrera + prune).
+## Objetivo
+Pages, modales, alertas y chrome compartido legibles en tema oscuro.
 
-## Causa
-Tras borrar en `/resumen`, `refreshDeliveryState()` reevaluaba con `productsToShow` stale (líneas ya borradas), podía reescribir el snapshot y dejar el checkout “sucio” (grupos/entrega), bloqueando Confirmar orden.
+## Hecho
+### P0
+- OpenPay/MP success/pending/failed/notFound (CSS + Tailwind dark)
+- Sticky checkout (`useStickyCheckoutActions`)
+- checkoutProductCard unavailable + bordes
+- modal.css address/radio/cancel
 
-## Fix
-1. `refresh(productsOverride?)` usa el carrito ya actualizado
-2. Poda `optionEnvio` UI de grupos huérfanos
-3. `saveDraft({})` para prune de deliveryGroups en servidor
-4. Snapshot alineado al carrito post-borrado
-5. `useResumen` pasa `remaining` / `nextProducts` a refresh + summary
+### P1
+- GoogleReviews, DdrIncompatibility, cancelledCompra
+- footer, navbar, emptyState, notFound, mis-pedidos, forgotpassword
+- productInstallments + ProductReviews + rating summary + detailsProduct hover
+- legal (aviso/términos), reviews, perfil borders, historial costPill
+- Table borders, Cart placeholder, cropper cancel hover
+- Domicilio cancel hovers + globals hover/gradient remaps
+
+### Intencional sin cambio
+- Barcodes / logos carrier en blanco
+- Lógica de pasarelas (solo estilos)
+
+## Fuera de alcance
+- Deploy / PM2
+- Rediseño light

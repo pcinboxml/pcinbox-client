@@ -269,3 +269,47 @@
     font-size: 0.875rem;
   }
 }
+
+:global(html.dark) .card {
+  background: var(--app-surface);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+}
+
+:global(html.dark) .subtitle {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .amountBox {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: linear-gradient(
+    to bottom right,
+    var(--app-surface-muted) 0%,
+    rgba(14, 116, 144, 0.28) 100%
+  );
+}
+
+:global(html.dark) .amountLabel {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .details {
+  background: var(--app-surface-muted);
+}
+
+:global(html.dark) .detailRow {
+  border-bottom-color: var(--app-border);
+}
+
+:global(html.dark) .detailLabel {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .detailValue {
+  color: var(--app-text);
+}
+
+:global(html.dark) .badge {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.28);
+  color: #7dd3fc;
+}

@@ -368,3 +368,15 @@
 .pcx-modal-address-empty {
   margin: 0.5rem 1.25rem 1rem;
 }
+
+html.dark .pcx-modal-btn--cancel {
+  border-color: var(--app-border);
+}
+
+html.dark .pcx-modal-address-card {
+  border-color: var(--app-border);
+}
+
+html.dark .pcx-modal-address-card__radio {
+  border-color: var(--app-border);
+}

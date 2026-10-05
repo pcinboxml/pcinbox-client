@@ -18,22 +18,22 @@ const NotFound = ({
 
       <div className="max-w-2xl w-full relative z-10">
         <div
-          className="bg-white rounded-3xl shadow-2xl p-10 md:p-14 animate-[slideUp_0.6s_ease]"
+          className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-10 md:p-14 animate-[slideUp_0.6s_ease] border border-transparent dark:border-zinc-700"
           style={{
             padding: "40px",
           }}
         >
           {/* Número 404 */}
           <div className="text-center">
-            <div className="text-8xl md:text-9xl font-black bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent mb-5 animate-[glitch_3s_infinite]">
+            <div className="text-8xl md:text-9xl font-black bg-gradient-to-r from-purple-600 to-purple-800 dark:from-purple-400 dark:to-purple-600 bg-clip-text text-transparent mb-5 animate-[glitch_3s_infinite]">
               404
             </div>
 
             {/* Icono de lupa */}
             <div className="w-32 h-32 mx-auto mb-8 animate-[bounce_2s_ease_infinite]">
               <div className="relative w-20 h-20 mx-auto">
-                <div className="w-20 h-20 border-8 border-gray-500 rounded-full relative">
-                  <div className="absolute -bottom-9 -right-4 w-2 h-10 bg-gray-500 rounded transform rotate-45"></div>
+                <div className="w-20 h-20 border-8 border-gray-500 dark:border-zinc-400 rounded-full relative">
+                  <div className="absolute -bottom-9 -right-4 w-2 h-10 bg-gray-500 dark:bg-zinc-400 rounded transform rotate-45"></div>
                   <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-5xl text-red-500 font-bold">
                     ×
                   </div>
@@ -42,21 +42,21 @@ const NotFound = ({
             </div>
 
             {/* Título y descripción */}
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-zinc-100 mb-4">
               {title}
             </h1>
-            <p className="text-gray-600 text-lg mb-8 leading-relaxed">
+            <p className="text-gray-600 dark:text-zinc-400 text-lg mb-8 leading-relaxed">
               {description}
             </p>
           </div>
 
           {/* Enlace de soporte */}
-          <div className="text-center text-sm text-gray-600">
+          <div className="text-center text-sm text-gray-600 dark:text-zinc-400">
             ¿Necesitas ayuda?{" "}
             <a
               href="https://wa.me/524775334127"
               //   onClick={onContactSupport}
-              className="text-purple-600 font-semibold hover:text-purple-700 hover:underline transition-colors"
+              className="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-700 dark:hover:text-purple-300 hover:underline transition-colors"
             >
               Contacta a soporte
             </a>

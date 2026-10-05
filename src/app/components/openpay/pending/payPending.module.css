@@ -326,3 +326,41 @@
     padding: 10px 12px;
   }
 }
+
+:global(html.dark) .card {
+  background: var(--app-surface);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+}
+
+:global(html.dark) .title {
+  color: #fbbf24;
+}
+
+:global(html.dark) .barcodeBox {
+  background: linear-gradient(to bottom right, #fffbeb, #fef9c3);
+  border-color: #fbbf24;
+}
+
+:global(html.dark) .barcodeLabel {
+  color: #78350f;
+}
+
+:global(html.dark) .section {
+  background: var(--app-surface-muted);
+}
+
+:global(html.dark) .sectionTitle {
+  color: var(--app-text);
+}
+
+:global(html.dark) .detailRow {
+  border-bottom-color: var(--app-border);
+}
+
+:global(html.dark) .detailLabel {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .detailValue {
+  color: var(--app-text);
+}

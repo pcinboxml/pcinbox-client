@@ -1131,3 +1131,23 @@
   justify-content: center;
   backdrop-filter: blur(4px);
 }
+
+:global(html.dark) .photoWrap {
+  border-color: var(--app-border);
+}
+
+:global(html.dark) .sectionTitle {
+  border-bottom-color: var(--app-border);
+}
+
+:global(html.dark) .sectionHead {
+  border-bottom-color: var(--app-border);
+}
+
+:global(html.dark) .formActions {
+  border-top-color: var(--app-border);
+}
+
+:global(html.dark) .listPagination {
+  border-top-color: var(--app-border);
+}

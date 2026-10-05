@@ -1290,6 +1290,33 @@ html.dark .theme-keep-light {
   color: inherit;
 }
 
+/* Hover claros → oscuros */
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-zinc-50:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-\[\#fff5f6\]:hover,
+html.dark .hover\:bg-\[\#fce8ea\]:hover {
+  background-color: var(--app-surface-muted) !important;
+}
+
+/* Gradientes claros de paneles (emerald/amber/slate) */
+html.dark .from-emerald-50,
+html.dark .from-green-50,
+html.dark .from-slate-50,
+html.dark .from-zinc-50,
+html.dark .to-white,
+html.dark .to-green-50,
+html.dark .to-emerald-50,
+html.dark .bg-emerald-50,
+html.dark .bg-green-50,
+html.dark .bg-amber-50 {
+  --tw-gradient-from: var(--app-surface-muted) var(--tw-gradient-from-position);
+  --tw-gradient-to: var(--app-surface) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  background-color: var(--app-surface-muted);
+}
+
 html.dark .text-black,
 html.dark .text-gray-900,
 html.dark .text-gray-800,

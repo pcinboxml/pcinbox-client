@@ -282,6 +282,15 @@
   color: #991f2e;
 }
 
+:global(html.dark) .card {
+  border-color: var(--app-border);
+}
+
+:global(html.dark) .cardUnavailable {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(127, 29, 29, 0.28);
+}
+
 /* Evita que globals html.dark [class*="productCard"] lo deje blanco */
 :global(html.dark) .deleteBtn {
   background: #bb3d4b !important;
