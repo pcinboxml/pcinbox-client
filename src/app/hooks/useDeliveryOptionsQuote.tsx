@@ -19,6 +19,10 @@ import {
   type DeliveryQuoteBreakdown,
 } from "../utils/deliveryQuoteBreakdown";
 import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import {
+  shareQuotePdfViaWhatsApp,
+  validateQuoteContactPhone,
+} from "../utils/quoteWhatsApp";
 
 type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
 
@@ -39,8 +43,9 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
   return (
     <div className="mt-3 flex w-full flex-col gap-3 text-left">
       <p className="m-0 text-sm text-gray-500">
-        Opcional. Si dejas vacío, se usarán los datos de tu cuenta. Si solo
-        llenas uno, ese será el único dato de cliente en el PDF.
+        Opcional. Si capturas teléfono (10 dígitos), al terminar se abrirá
+        WhatsApp con ese número para enviar la cotización. Si dejas vacío, se
+        usarán los datos de tu cuenta en el PDF.
       </p>
       <label className="flex flex-col gap-1 text-sm text-gray-700">
         Nombre
@@ -211,6 +216,7 @@ export default function useDeliveryOptionsQuote(
   const quoteFlowIdRef = useRef(0);
   const quotePhaseRef = useRef<QuoteUiPhase>("idle");
   const generatingQuoteRef = useRef(false);
+  const pendingWhatsAppE164Ref = useRef<string | null>(null);
 
   const canGenerateQuote = useMemo(
     () => canGenerateAssemblyAuthorizedQuote(),
@@ -307,6 +313,7 @@ export default function useDeliveryOptionsQuote(
     quoteFlowIdRef.current += 1;
     generatingQuoteRef.current = false;
     setIsGeneratingQuote(false);
+    pendingWhatsAppE164Ref.current = null;
     setQuotePhase("idle");
     closeOwnedModal();
   };
@@ -340,21 +347,36 @@ export default function useDeliveryOptionsQuote(
       downloadQuote(quote);
       const remaining = saved.quota?.remaining;
 
+      const whatsAppE164 = pendingWhatsAppE164Ref.current;
+      pendingWhatsAppE164Ref.current = null;
+      let whatsAppHint = "";
+      if (whatsAppE164) {
+        const shareResult = await shareQuotePdfViaWhatsApp({
+          blob: quote.blob,
+          quoteNumber: quote.quoteNumber,
+          e164Digits: whatsAppE164,
+        });
+        whatsAppHint = shareResult.message;
+      }
+
+      const quotaMessage =
+        typeof remaining === "number"
+          ? `Descarga completada. Puedes generar ${remaining} cotización${
+              remaining === 1 ? "" : "es"
+            } más con esta misma configuración durante las próximas 24 horas.`
+          : "Descarga completada";
+
       openQuoteModal("result", {
         type: "success",
         title: "Cotización",
-        message:
-          typeof remaining === "number"
-            ? `Descarga completada. Puedes generar ${remaining} cotización${
-                remaining === 1 ? "" : "es"
-              } más con esta misma configuración durante las próximas 24 horas.`
-            : "Descarga completada",
+        message: `${quotaMessage}${whatsAppHint}`,
         confirmLabel: "Aceptar",
         cancelLabel: "",
         onConfirm: dismissQuoteResult,
         onClose: dismissQuoteResult,
       });
     } catch (error) {
+      pendingWhatsAppE164Ref.current = null;
       if (!isActiveQuoteFlow(flowId)) return;
 
       const quoteError = error as {
@@ -541,6 +563,25 @@ export default function useDeliveryOptionsQuote(
         }
 
         const overrides = readQuoteContactOverrides();
+        const phoneCheck = validateQuoteContactPhone(overrides.phone);
+        if (!phoneCheck.ok) {
+          openQuoteModal("contact", {
+            type: "warning",
+            title: "Teléfono incorrecto",
+            message: phoneCheck.error,
+            showActions: true,
+            confirmLabel: "Corregir",
+            cancelLabel: "Cancelar",
+            children: <QuoteContactFields onConfirm={handleConfirm} />,
+            onConfirm: handleConfirm,
+            onClose: () => {
+              cancelQuoteFlow();
+            },
+          });
+          return;
+        }
+
+        pendingWhatsAppE164Ref.current = phoneCheck.e164Digits;
         setQuotePhase("generating");
         closeOwnedModal();
 
@@ -572,7 +613,7 @@ export default function useDeliveryOptionsQuote(
         type: "info",
         title: "Datos de la cotización",
         message:
-          "Indica nombre y/o teléfono para esta cotización (opcional).",
+          "Indica nombre y/o teléfono para esta cotización (opcional). Si capturas teléfono, se abrirá WhatsApp al terminar.",
         showActions: true,
         confirmLabel: "Continuar",
         cancelLabel: "Cancelar",

@@ -1,10 +1,18 @@
-# Modal DDR: scroll en height bajo
+# Plan: Enviar PDF de cotización por WhatsApp
 
 ## Objetivo
-En dispositivos con poco alto (viewport corto), permitir scroll interno del modal de incompatibilidad para ver todo el contenido y los botones.
+Tras generar la cotización con teléfono capturado, compartir el PDF adjunto (no solo texto en `wa.me`).
 
 ## Archivos
-- `src/app/globals.css` — reglas `.ddr-compat-modal` / `.app-modal-panel:has(.ddr-compat-modal)`
+- `src/app/utils/quoteWhatsApp.ts` — Web Share con `File` PDF + fallback `wa.me`
+- `src/app/confirma-productos/useConfirmaProductos.tsx`
+- `src/app/hooks/useDeliveryOptionsQuote.tsx`
+
+## Pasos
+1. Función `shareQuotePdfViaWhatsApp`: intenta `navigator.share({ files: [pdf] })`; si no hay soporte o falla, abre `wa.me` con el número.
+2. En ambos flujos de cotización: llamar esa función con `quote.blob` tras guardar/descargar.
+3. Mensajes de éxito según modo (`shared` / `wa_me` / cancelado).
 
 ## Fuera de alcance
-- Cambiar lógica de compatibilidad.
+- Envío silencioso sin UI de WhatsApp (requiere WhatsApp Cloud API / Business; no hay integración en el server).
+- Prefijar el contacto exacto cuando se usa Web Share (el SO pide elegir destino).

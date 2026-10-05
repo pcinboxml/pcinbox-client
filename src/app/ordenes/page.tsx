@@ -15,7 +15,7 @@ import useCartPagedList from "../hooks/useCartPagedList";
 import { CartQtyInput } from "../components/UI/CartQtyInput";
 import ProductI from "../interfaces/products/product.interface";
 import { CheckoutStep } from "../components/timeline/checkoutSteps";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   clearCheckoutProgressStorage,
   setCheckoutStep,
@@ -33,6 +33,11 @@ import Link from "next/link";
 import useCheckoutSession from "../hooks/useCheckoutSession";
 import useAuthGuard from "../hooks/useAuthGuard";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import ImportQuoteBar from "../components/cart/ImportQuoteBar";
+import "../components/cart/importQuoteBar.css";
+import useImportQuoteToCart from "../hooks/useImportQuoteToCart";
+import useGenerateCartQuote from "../hooks/useGenerateCartQuote";
+import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 
 const Ordenes = () => {
   const { isAuthenticated } = useAuthGuard({ required: false });
@@ -55,6 +60,7 @@ const Ordenes = () => {
   const { syncCartLineQuantity, refreshCartFromServer } = useCartSync();
   const { enterCartCheckout } = useCheckoutSession();
   const [goingToCheckout, setGoingToCheckout] = useState(false);
+  const [generatingQuote, setGeneratingQuote] = useState(false);
   usePrefetchRoute("/confirma-productos");
   const {
     page,
@@ -69,6 +75,34 @@ const Ordenes = () => {
     setPage,
     refreshPage,
   } = useCartPagedList({ enabled: isAuthenticated === true });
+
+  const cartHasItems =
+    totalRows > 0 || (Array.isArray(dataCart) && dataCart.length > 0);
+  const canImportQuote = Boolean(hasToken);
+
+  const {
+    quoteInput,
+    setQuoteInput,
+    loading: importingQuote,
+    importQuote,
+  } = useImportQuoteToCart({
+    cartHasItems,
+    onImported: async () => {
+      await refreshPage();
+    },
+  });
+
+  const {
+    loadingCotizacion,
+    handleGenerateCotizacion,
+    needsAssemblyPasswordFor,
+    ordenesAssemblyPasswordInputId,
+  } = useGenerateCartQuote();
+
+  const showAssemblyPasswordField = useMemo(() => {
+    const products = (dataCart?.length ? dataCart : items) ?? [];
+    return Boolean(needsAssemblyPasswordFor(products));
+  }, [dataCart, items, needsAssemblyPasswordFor]);
 
   useScrollOnPaginationChange(page);
 
@@ -112,6 +146,17 @@ const Ordenes = () => {
         <h1 id={LIST_RESULTS_HEADER_ID} className={styles.title}>
           Carrito de compras
         </h1>
+
+        {canImportQuote ? (
+          <div className={styles.importQuoteWrap}>
+            <ImportQuoteBar
+              quoteInput={quoteInput}
+              onQuoteInputChange={setQuoteInput}
+              onImport={importQuote}
+              loading={importingQuote}
+            />
+          </div>
+        ) : null}
 
         <div className={styles.listScroll}>
           {!ready && loadingCartPage ? (
@@ -267,6 +312,14 @@ const Ordenes = () => {
                 <span>{formatCurrency(Number(summary.subtotal))}</span>
               </div>
 
+              {showAssemblyPasswordField ? (
+                <div className={styles.assemblyPwdWrap}>
+                  <AssemblyPasswordInput
+                    inputId={ordenesAssemblyPasswordInputId}
+                  />
+                </div>
+              ) : null}
+
               <div className={styles.actions}>
                 <button
                   type="button"
@@ -288,6 +341,33 @@ const Ordenes = () => {
                       Vaciar carrito
                       <Trash2 size={18} />
                     </span>
+                  </LoadingButtonContent>
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.quoteBtn}
+                  disabled={loadingCotizacion || generatingQuote}
+                  data-cy="cart-page-generate-quote"
+                  onClick={async () => {
+                    if (loadingCotizacion || generatingQuote) return;
+                    setGeneratingQuote(true);
+                    try {
+                      const fullCart = hasToken
+                        ? await refreshCartFromServer({ force: true })
+                        : (dataCart ?? items);
+                      await handleGenerateCotizacion(
+                        fullCart.length ? fullCart : items,
+                      );
+                    } finally {
+                      setGeneratingQuote(false);
+                    }
+                  }}
+                >
+                  <LoadingButtonContent
+                    loading={loadingCotizacion || generatingQuote}
+                  >
+                    Generar Cotización
                   </LoadingButtonContent>
                 </button>
 

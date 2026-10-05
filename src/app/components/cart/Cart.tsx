@@ -33,6 +33,10 @@ import useCartPagedList from "@/app/hooks/useCartPagedList";
 import PaginationComponent from "@/app/components/pagination/PaginationComponent";
 import Link from "next/link";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import ImportQuoteBar from "./ImportQuoteBar";
+import "./importQuoteBar.css";
+import useImportQuoteToCart from "@/app/hooks/useImportQuoteToCart";
+import useGenerateCartQuote from "@/app/hooks/useGenerateCartQuote";
 
 export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
@@ -77,6 +81,7 @@ export const ModalCart = ({
   const { enterCartCheckout } = useCheckoutSession();
   const [updatingQtyKey, setUpdatingQtyKey] = useState<string | null>(null);
   const [goingToCheckout, setGoingToCheckout] = useState(false);
+  const [generatingQuote, setGeneratingQuote] = useState(false);
 
   usePrefetchRoute("/confirma-productos");
 
@@ -93,6 +98,25 @@ export const ModalCart = ({
     setPage,
     refreshPage,
   } = useCartPagedList({ enabled: showDivCart });
+
+  const cartHasItems =
+    totalRows > 0 || (Array.isArray(dataCart) && dataCart.length > 0);
+  const canImportQuote = Boolean(hasToken);
+
+  const {
+    quoteInput,
+    setQuoteInput,
+    loading: importingQuote,
+    importQuote,
+  } = useImportQuoteToCart({
+    cartHasItems,
+    onImported: async () => {
+      await refreshPage();
+    },
+  });
+
+  const { loadingCotizacion, handleGenerateCotizacion } =
+    useGenerateCartQuote();
 
   const prevCartPageRef = useRef(page);
   useEffect(() => {
@@ -363,6 +387,18 @@ export const ModalCart = ({
           </button>
         </header>
 
+        {canImportQuote ? (
+          <div className="cart-import-quote-wrap">
+            <ImportQuoteBar
+              compact
+              quoteInput={quoteInput}
+              onQuoteInputChange={setQuoteInput}
+              onImport={importQuote}
+              loading={importingQuote}
+            />
+          </div>
+        ) : null}
+
         {totalRows > 0 ? (
           <div className="cart-empty-btn-wrap">
             <button
@@ -559,6 +595,39 @@ export const ModalCart = ({
                 data-cy="cart-continue-shopping"
               >
                 Seguir comprando
+              </button>
+              <button
+                type="button"
+                className="cart-btn-quote"
+                data-cy="cart-generate-quote"
+                disabled={
+                  !hasAvailableLines || loadingCotizacion || generatingQuote
+                }
+                onClick={async () => {
+                  if (
+                    !hasAvailableLines ||
+                    loadingCotizacion ||
+                    generatingQuote
+                  ) {
+                    return;
+                  }
+                  setGeneratingQuote(true);
+                  try {
+                    const fullCart = hasToken
+                      ? await refreshCartFromServer({ force: true })
+                      : (dataCart ?? items);
+                    const products = fullCart.length ? fullCart : items;
+                    await handleGenerateCotizacion(products);
+                  } finally {
+                    setGeneratingQuote(false);
+                  }
+                }}
+              >
+                <LoadingButtonContent
+                  loading={loadingCotizacion || generatingQuote}
+                >
+                  Generar Cotización
+                </LoadingButtonContent>
               </button>
               <button
                 type="button"
