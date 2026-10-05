@@ -18,7 +18,7 @@ const NotFound = ({
 
       <div className="max-w-2xl w-full relative z-10">
         <div
-          className="bg-white rounded-3xl shadow-2xl p-10 md:p-14 animate-[slideUp_0.6s_ease]"
+          className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-10 md:p-14 animate-[slideUp_0.6s_ease]"
           style={{
             padding: "40px",
           }}
@@ -42,16 +42,16 @@ const NotFound = ({
             </div>
 
             {/* Título y descripción */}
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-zinc-50 mb-4">
               {title}
             </h1>
-            <p className="text-gray-600 text-lg mb-8 leading-relaxed">
+            <p className="text-gray-600 dark:text-zinc-300 text-lg mb-8 leading-relaxed">
               {description}
             </p>
           </div>
 
           {/* Enlace de soporte */}
-          <div className="text-center text-sm text-gray-600">
+          <div className="text-center text-sm text-gray-600 dark:text-zinc-300">
             ¿Necesitas ayuda?{" "}
             <a
               href="https://wa.me/524775334127"

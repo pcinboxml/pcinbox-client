@@ -3,26 +3,27 @@
 .page {
   --brand: #bb3d4b;
   --brand-dark: #8f2a36;
-  --brand-soft: #fce8ea;
-  --ink: #171717;
-  --muted: #667085;
-  --line: #e8eaed;
-  --surface: #ffffff;
-  --canvas: #f4f5f7;
+  --brand-soft: rgba(187, 61, 75, 0.12);
+  --ink: var(--app-text);
+  --muted: var(--app-text-muted);
+  --line: var(--app-border);
+  --surface: var(--app-surface);
+  --canvas: var(--app-bg);
   --radius: 20px;
   --sticky: 5rem;
   --green: #1f7a4c;
-  --shadow: 0 8px 28px rgba(23, 23, 23, 0.06);
+  --shadow: var(--app-shadow);
   --pad-x: clamp(16px, 3.5vw, 40px);
 
   position: relative;
   isolation: isolate;
   min-height: calc(100vh - 120px);
   padding: 20px var(--pad-x) 48px;
+  color: var(--ink);
   background:
     radial-gradient(1200px 480px at 8% -10%, rgba(187, 61, 75, 0.1), transparent 55%),
     radial-gradient(900px 420px at 100% 0%, rgba(187, 61, 75, 0.06), transparent 50%),
-    linear-gradient(180deg, #fafbfc 0%, var(--canvas) 100%);
+    linear-gradient(180deg, var(--app-bg) 0%, var(--canvas) 100%);
   box-sizing: border-box;
 }
 
@@ -109,7 +110,7 @@
 .topBarOrder {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .topBarTotal {
@@ -207,7 +208,7 @@
 }
 
 .statusBadgeCancelled {
-  background: #fef2f2;
+  background: var(--app-danger-bg);
   border-color: #fca5a5;
   color: #b91c1c;
 }
@@ -229,7 +230,7 @@
   border-radius: 14px;
   background: #f8f9fb;
   border: 1px solid var(--line);
-  color: #374151;
+  color: var(--app-text);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.35;
@@ -273,8 +274,8 @@
   font-size: 0.78rem;
   font-weight: 700;
   border: 1px solid var(--line);
-  background: #fff;
-  color: #374151;
+  background: var(--app-surface);
+  color: var(--app-text);
 }
 
 .chipHome {
@@ -356,7 +357,7 @@
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--app-surface);
   border: 2px solid #e2e8f0;
   color: #94a3b8;
   flex-shrink: 0;
@@ -377,7 +378,7 @@
 }
 
 .progressStepActive .progressDot {
-  background: #fff;
+  background: var(--app-surface);
   border-color: var(--brand);
   color: var(--brand);
   box-shadow: 0 0 0 5px rgba(187, 61, 75, 0.14);
@@ -438,7 +439,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px;
-  background: linear-gradient(180deg, #fcfcfd 0%, #f7f8fa 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, #f7f8fa 100%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -555,7 +556,7 @@
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--app-surface);
   scroll-margin-top: calc(var(--sticky) + 12px);
   transition:
     border-color 0.2s ease,
@@ -608,7 +609,7 @@
 .methodPill {
   padding: 5px 10px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: var(--app-surface-muted);
   color: #475569;
   font-size: 0.68rem;
   font-weight: 800;
@@ -621,8 +622,8 @@
   min-height: 34px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   color: #334155;
   font-size: 0.75rem;
   font-weight: 700;
@@ -665,7 +666,7 @@
   margin-top: 2px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--app-surface-muted);
   border: 1px dashed #cbd5e1;
   font-size: 0.8rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -712,7 +713,7 @@
   width: 56px;
   height: 56px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid #eceef2;
   overflow: hidden;
   display: flex;
@@ -796,7 +797,7 @@
   padding: 20px;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--app-surface);
   overflow: visible;
   transition:
     border-color 0.2s ease,
@@ -913,7 +914,7 @@
 }
 
 .shipCancelled {
-  background: #fef2f2;
+  background: var(--app-danger-bg);
   color: #b91c1c;
   border-color: #fca5a5;
 }
@@ -943,7 +944,7 @@
   border-radius: 16px;
   border: 1px solid rgba(24, 24, 27, 0.08);
   background:
-    linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+    linear-gradient(180deg, var(--app-surface) 0%, var(--app-bg) 100%);
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
   text-align: left;
   cursor: pointer;
@@ -988,7 +989,7 @@
   height: 44px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid #ececec;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   flex-shrink: 0;
@@ -1016,7 +1017,7 @@
 .deliveryJumpHome,
 .deliveryJumpPickup,
 .deliveryJumpDigital {
-  background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-bg) 100%);
   border-color: rgba(24, 24, 27, 0.08);
   color: #3f3f46;
 }
@@ -1061,7 +1062,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--app-border);
 }
 
 .qtyChip {
@@ -1069,7 +1070,7 @@
   align-items: center;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fafafa;
+  background: var(--app-bg);
   border: 1px solid #e4e4e7;
   color: #71717a;
   font-size: 0.8rem;
@@ -1103,7 +1104,7 @@
   gap: 12px;
   padding: 16px 20px 20px;
   border-top: 1px solid var(--line);
-  background: #fafafa;
+  background: var(--app-bg);
 }
 
 .paginationMeta {
@@ -1152,7 +1153,7 @@
   border: 1px solid rgba(187, 61, 75, 0.22);
   background:
     radial-gradient(120% 140% at 100% 0%, rgba(187, 61, 75, 0.14), transparent 55%),
-    linear-gradient(165deg, #fff 0%, #fff7f8 100%);
+    linear-gradient(165deg, #fff 0%, rgba(187, 61, 75, 0.12) 100%);
   box-shadow: 0 8px 22px rgba(187, 61, 75, 0.06);
 }
 
@@ -1242,7 +1243,7 @@
 }
 
 .refundCallout_card {
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+  background: linear-gradient(135deg, #eef2ff 0%, var(--app-surface-muted) 100%);
   border-color: #c7d2fe;
   color: #312e81;
 }
@@ -1281,7 +1282,7 @@
 }
 
 .refundCallout_default {
-  background: #f8fafc;
+  background: var(--app-surface-muted);
   border-color: #cbd5e1;
   color: #0f172a;
 }
@@ -1297,8 +1298,8 @@
   margin-top: 14px;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  background: #fff;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
 }
 
 .cancelReasonTitle {
@@ -1306,14 +1307,14 @@
   margin-bottom: 6px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .cancelReasonText {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #4b5563;
+  color: var(--app-text-muted);
   white-space: pre-wrap;
 }
 
@@ -1333,7 +1334,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid rgba(24, 24, 27, 0.08);
-  background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-bg) 100%);
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
 }
 
@@ -1344,7 +1345,7 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid var(--line);
   color: var(--brand);
 }
@@ -1352,7 +1353,7 @@
 .paymentLabel {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--app-text);
   word-break: break-word;
 }
 
@@ -1366,7 +1367,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 0.9rem;
-  color: #4b5563;
+  color: var(--app-text-muted);
 }
 
 .costRowTotal {
@@ -1529,7 +1530,7 @@
 
   .summaryFooter {
     display: block;
-    background: #fff;
+    background: var(--app-surface);
   }
 
   .productCard {

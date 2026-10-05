@@ -8,8 +8,8 @@ import {
   StepConnector,
   styled,
   stepConnectorClasses,
-  StepIconProps,
 } from "@mui/material";
+import type { Theme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
@@ -20,7 +20,7 @@ const steps = [
   { label: "Finaliza tu orden" },
 ] as const;
 
-const CustomConnector = styled(StepConnector)(({ theme }) => ({
+const CustomConnector = styled(StepConnector)(({ theme }: { theme: Theme }) => ({
   [`&.${stepConnectorClasses.alternativeLabel}`]: {
     top: 22,
   },
@@ -46,22 +46,32 @@ const connectorElement = <CustomConnector />;
  * Si se pasa una función nueva en cada render, MUI remonta el icono y la
  * imagen vuelve a cargar → parpadeo en cada interacción de la page.
  */
-const StepIconComponent = ({ active, completed }: StepIconProps) => {
+const StepIconComponent = ({
+  active,
+  completed,
+}: {
+  active?: boolean;
+  completed?: boolean;
+}) => {
   const isHighlighted = Boolean(active || completed);
 
   return (
     <Box
-      sx={{
+      sx={(theme: Theme) => ({
         width: 30,
         height: 30,
         borderRadius: "50%",
-        backgroundColor: isHighlighted ? "#990000" : "#ccc",
+        backgroundColor: isHighlighted
+          ? "#990000"
+          : theme.palette.mode === "dark"
+            ? "#52525b"
+            : "#ccc",
         border: isHighlighted ? "2px solid #990000" : "2px solid transparent",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         flexShrink: 0,
-      }}
+      })}
     >
       {/* img nativo: evita spinner/opacity de ImgWithFallback en remounts */}
       <img
@@ -85,23 +95,31 @@ const TimelineComponent = ({ activeStep }: { activeStep: number }) => {
           <Step key={step.label}>
             <StepLabel StepIconComponent={StepIconComponent}>
               <Typography
-                sx={{
+                sx={(theme: Theme) => ({
                   mt: 2,
                   fontSize: "13px",
                   fontWeight: isActive ? 700 : 400,
                   fontStyle: "italic",
-                  color: isActive ? "#990000" : "black",
-                }}
+                  color: isActive
+                    ? "#990000"
+                    : theme.palette.mode === "dark"
+                      ? "#e4e4e7"
+                      : "black",
+                })}
               >
                 Paso {index + 1}
               </Typography>
               <Typography
-                sx={{
+                sx={(theme: Theme) => ({
                   fontSize: "13px",
                   fontWeight: isActive ? 700 : 400,
                   fontStyle: "italic",
-                  color: isActive ? "#990000" : "black",
-                }}
+                  color: isActive
+                    ? "#990000"
+                    : theme.palette.mode === "dark"
+                      ? "#e4e4e7"
+                      : "black",
+                })}
               >
                 {step.label}
               </Typography>

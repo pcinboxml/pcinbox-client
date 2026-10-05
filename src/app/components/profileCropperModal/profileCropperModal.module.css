@@ -15,7 +15,7 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
@@ -40,14 +40,14 @@
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
 }
 
 .closeBtn {
   background: none;
   border: none;
   cursor: pointer;
-  color: #888;
+  color: var(--app-text-muted);
   display: flex;
   padding: 4px;
   border-radius: 50%;
@@ -55,8 +55,8 @@
 }
 
 .closeBtn:hover {
-  background: #f0f0f0;
-  color: #333;
+  background: var(--app-surface-muted);
+  color: var(--app-text);
 }
 
 .cropContainer {
@@ -118,9 +118,9 @@
 }
 
 .cancelBtn {
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  color: #4b5563;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-muted);
 }
 
 .cancelBtn:hover {

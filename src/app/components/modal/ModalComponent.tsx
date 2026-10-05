@@ -151,8 +151,8 @@ const ModalComponent = ({
     : "w-full min-w-0";
 
   const closeButtonClassName = useOuterFrameClose
-    ? "flex items-center justify-center w-7 h-7 shrink-0 rounded-md text-gray-600 border-0 bg-transparent cursor-pointer hover:bg-black/10 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-    : "flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-[#bb3d4b] text-white border-0 cursor-pointer hover:bg-[#a32d39] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#bb3d4b]";
+    ? "app-modal-close app-modal-close--ghost"
+    : "app-modal-close";
 
   const modalNode = (
     <div
@@ -161,7 +161,7 @@ const ModalComponent = ({
       aria-busy={isBusy || undefined}
     >
       <div
-        className={`absolute inset-0 bg-black/50 animate-fade-in-overlay ${
+        className={`absolute inset-0 bg-black/55 animate-fade-in-overlay ${
           canDismiss ? "cursor-pointer" : "cursor-not-allowed"
         }`}
         data-cy="modal-backdrop"
@@ -179,19 +179,15 @@ const ModalComponent = ({
 
       <div
         ref={boxRef}
-        className={`app-modal-panel animate-modal-scale ${panelWidth} ${
+        className={`app-modal-panel app-modal-shell animate-modal-scale ${panelWidth} ${
           isNestedBody ? "app-modal-panel--fill" : ""
         }`}
         style={{
-          background: children ? "#f7f7f7" : "#E6E6E6",
-          borderRadius: "16px",
           padding: useOuterFrameClose
             ? "36px 14px 10px"
             : children
               ? "10px 10px 8px"
               : "12px 14px",
-          border: "1px solid #e5e5e5",
-          boxShadow: "0 24px 48px rgba(15, 23, 42, 0.18)",
           opacity: 1,
         }}
         role="dialog"
@@ -212,10 +208,10 @@ const ModalComponent = ({
 
         <div className="app-modal-card">
         {useToolbarHeader ? (
-          <div className="flex items-center justify-between gap-3 border-b border-gray-200 shrink-0"
+          <div className="flex items-center justify-between gap-3 border-b border-gray-200 dark:border-zinc-700 shrink-0"
             style={{ padding: "1rem 1.25rem" }}
           >
-            <h2 className="m-0 text-lg font-bold text-gray-800 leading-snug">
+            <h2 className="app-modal-title text-lg leading-snug">
               {title}
             </h2>
             {canDismiss ? (
@@ -264,7 +260,7 @@ const ModalComponent = ({
                   </div>
                 )}
                 {title ? (
-                  <h2 className="m-0 text-xl font-bold text-gray-700">{title}</h2>
+                  <h2 className="app-modal-title text-xl">{title}</h2>
                 ) : null}
               </div>
             )}
@@ -289,7 +285,7 @@ const ModalComponent = ({
           }
         >
           {typeof message === "string" && message ? (
-            <p className="text-center text-gray-500 text-[0.95rem] leading-relaxed m-0 mb-2">
+            <p className="app-modal-message text-center m-0 mb-2">
               {message}
             </p>
           ) : isCustomBody ? (
@@ -302,7 +298,7 @@ const ModalComponent = ({
 
         {showActions && (
           <div
-            className="app-modal-actions flex flex-col-reverse sm:flex-row flex-nowrap justify-center gap-2.5 sm:gap-3"
+            className="app-modal-actions flex flex-col-reverse items-center lg:flex-row lg:flex-nowrap lg:justify-center gap-2.5 lg:gap-3"
             data-cy="modal-actions"
           >
             {Boolean(cancelLabel) && (
@@ -340,59 +336,35 @@ const ModalComponent = ({
           role="presentation"
         >
           <div
-            className="app-modal-panel max-w-[360px]"
+            className="app-modal-panel app-modal-shell max-w-[360px]"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: "16px",
-              padding: "24px",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-            }}
+            style={{ padding: "24px" }}
           >
             <div className="app-modal-split text-center">
               <div className="app-modal-scroll">
                 <MdWarningAmber size={48} color="#eab308" style={{ margin: "0 auto 16px" }} />
-                <h3 style={{ fontSize: "20px", fontWeight: "bold", color: "#1f2937", margin: "0 0 8px 0", fontFamily: "inherit" }}>
+                <h3 className="app-modal-title" style={{ fontSize: "20px", margin: "0 0 8px 0" }}>
                   ¿Descartar cambios?
                 </h3>
-                <p style={{ color: "#4b5563", margin: "0 0 8px 0", fontSize: "14px", lineHeight: "1.5", fontFamily: "inherit" }}>
+                <p className="app-modal-message" style={{ margin: "0 0 8px 0", fontSize: "14px" }}>
                   Tienes datos sin guardar. ¿Estás seguro de que deseas cerrar y perder la información?
                 </p>
               </div>
-              <div className="app-modal-actions" style={{ display: "flex", gap: "12px", padding: "16px 0 0", borderTop: "none" }}>
+              <div
+                className="app-modal-actions"
+                style={{ padding: "16px 0 0", borderTop: "none", background: "transparent" }}
+              >
                 <button
                   type="button"
+                  className="app-modal-btn app-modal-btn--cancel"
                   onClick={() => setShowConfirmClose(false)}
-                  style={{
-                    flex: 1,
-                    backgroundColor: "#f3f4f6",
-                    color: "#374151",
-                    fontWeight: "600",
-                    padding: "10px 16px",
-                    borderRadius: "8px",
-                    border: "none",
-                    cursor: "pointer",
-                    fontFamily: "inherit",
-                    fontSize: "14px",
-                  }}
                 >
                   No, volver
                 </button>
                 <button
                   type="button"
+                  className="app-modal-btn app-modal-btn--confirm"
                   onClick={forceClose}
-                  style={{
-                    flex: 1,
-                    backgroundColor: "#dc2626",
-                    color: "#ffffff",
-                    fontWeight: "600",
-                    padding: "10px 16px",
-                    borderRadius: "8px",
-                    border: "none",
-                    cursor: "pointer",
-                    fontFamily: "inherit",
-                    fontSize: "14px",
-                  }}
                 >
                   Sí, cerrar
                 </button>

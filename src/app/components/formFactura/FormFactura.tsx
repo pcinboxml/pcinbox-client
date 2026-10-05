@@ -217,7 +217,7 @@ const FormFactura = () => {
             {loadingPostalCode ? (
               <span
                 id="factura-cp-loading"
-                className="text-xs text-gray-500 mt-1 block"
+                className="text-xs text-gray-500 dark:text-zinc-400 mt-1 block"
               >
                 Consultando código postal…
               </span>

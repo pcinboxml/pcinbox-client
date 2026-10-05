@@ -99,7 +99,7 @@ const RemoveAccountComponent = () => {
       }}
     >
       <div className="app-modal-scroll px-5 py-4">
-        <span className="block text-center text-gray-700">
+        <span className="block text-center text-gray-700 dark:text-zinc-200">
           ¿Estas seguro de {authGoogle ? "desvincular" : "eliminar"} tu cuenta?
           esto no se puede deshacer
         </span>
@@ -140,7 +140,7 @@ const RemoveAccountComponent = () => {
           onClick={() => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           }}
-          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 font-medium cursor-pointer hover:bg-gray-50"
         >
           Cancelar
         </button>

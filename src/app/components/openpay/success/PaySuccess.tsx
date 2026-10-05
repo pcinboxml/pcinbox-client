@@ -67,13 +67,13 @@ const PaySuccess = ({
 
       {/* Círculos de fondo */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl" />
+        <div className="absolute top-20 left-10 w-64 h-64 bg-white dark:bg-zinc-900 opacity-5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-white dark:bg-zinc-900 opacity-5 rounded-full blur-3xl" />
       </div>
 
       {/* Card principal */}
       <div className="w-full max-w-lg relative z-10">
-        <div className="bg-white rounded-2xl shadow-2xl animate-[slideUp_0.5s_ease] p-4 sm:p-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl animate-[slideUp_0.5s_ease] p-4 sm:p-6">
           {/* Icono de éxito */}
           <div className="flex justify-center mb-3 sm:mb-4">
             <div className="relative w-14 h-14 sm:w-20 sm:h-20">
@@ -112,7 +112,7 @@ const PaySuccess = ({
 
           {/* Monto destacado */}
           <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 text-center border-2 border-emerald-100">
-            <p className="text-xs text-gray-500 font-medium mb-1">
+            <p className="text-xs text-gray-500 dark:text-zinc-400 font-medium mb-1">
               Monto pagado
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-emerald-600 break-all">
@@ -121,48 +121,48 @@ const PaySuccess = ({
           </div>
 
           {/* Detalles de la transacción */}
-          <div className="bg-gray-50 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
+          <div className="bg-gray-50 dark:bg-zinc-900 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
             <div className="divide-y divide-gray-200">
               {dataPayOpenPay?.order_id && (
                 <div className="flex justify-between items-center py-2.5 gap-3">
-                  <span className="text-sm text-gray-500 shrink-0">
+                  <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                     Número de orden
                   </span>
-                  <span className="text-sm font-semibold text-gray-800 text-right break-all">
+                  <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right break-all">
                     #{dataPayOpenPay.order_id}
                   </span>
                 </div>
               )}
               <div className="flex justify-between items-center py-2.5 gap-3">
-                <span className="text-sm text-gray-500 shrink-0">
+                <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                   ID de transacción
                 </span>
-                <span className="text-sm font-semibold text-gray-800 font-mono text-right break-all">
+                <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 font-mono text-right break-all">
                   {dataPayOpenPay?.id}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 gap-3">
-                <span className="text-sm text-gray-500 shrink-0">
+                <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                   Fecha y hora
                 </span>
-                <span className="text-sm font-semibold text-gray-800 text-right">
+                <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right">
                   {new Date(dataPayOpenPay?.creation_date!).toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 gap-3">
-                <span className="text-sm text-gray-500 shrink-0">
+                <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                   Método de pago
                 </span>
-                <span className="text-sm font-semibold text-gray-800 text-right">
+                <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right">
                   {dataPayOpenPay?.card?.card_number}
                 </span>
               </div>
               {dataPayOpenPay?.payment_plan && (
                 <div className="flex justify-between items-center py-2.5 gap-3">
-                  <span className="text-sm text-gray-500 shrink-0">
+                  <span className="text-sm text-gray-500 dark:text-zinc-400 shrink-0">
                     Meses sin intereses
                   </span>
-                  <span className="text-sm font-semibold text-gray-800 text-right">
+                  <span className="text-sm font-semibold text-gray-800 dark:text-zinc-100 text-right">
                     {dataPayOpenPay.payment_plan.payments.toString()}
                   </span>
                 </div>

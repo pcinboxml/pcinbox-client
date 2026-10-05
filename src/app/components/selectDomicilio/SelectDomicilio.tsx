@@ -96,8 +96,8 @@ const SelectDomicilio = ({
                   key={address.idAddress}
                   className={`relative block cursor-pointer rounded-xl border-2 transition-colors ${
                     isSelected
-                      ? "border-[#bb3d4b] bg-red-50"
-                      : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+                      ? "border-[#bb3d4b] bg-red-50 dark:bg-[rgba(187,61,75,0.22)] dark:border-[#f87171]"
+                      : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-gray-300 hover:bg-gray-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                   }`}
                   style={{ padding: "1rem 1.15rem" }}
                 >
@@ -123,7 +123,7 @@ const SelectDomicilio = ({
                       className={`shrink-0 rounded-full border-2 flex items-center justify-center ${
                         isSelected
                           ? "border-[#bb3d4b] bg-[#bb3d4b]"
-                          : "border-gray-300 bg-white"
+                          : "border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900"
                       }`}
                       style={{
                         width: "18px",
@@ -132,28 +132,48 @@ const SelectDomicilio = ({
                       }}
                     >
                       {isSelected && (
-                        <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-white theme-keep-light" />
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <p
-                        className="m-0 text-[0.9375rem] font-semibold text-gray-800 leading-snug"
+                        className={`m-0 text-[0.9375rem] font-semibold leading-snug ${
+                          isSelected
+                            ? "text-gray-900 dark:text-zinc-50"
+                            : "text-gray-800 dark:text-zinc-100"
+                        }`}
                         style={{ marginBottom: "0.25rem" }}
                       >
                         {address.street} #{address.noExt}
                         {address.noInt && ` Int. ${address.noInt}`}
                       </p>
                       <p
-                        className="m-0 text-[0.8125rem] text-gray-500 leading-relaxed"
+                        className={`m-0 text-[0.8125rem] leading-relaxed ${
+                          isSelected
+                            ? "text-gray-600 dark:text-zinc-300"
+                            : "text-gray-500 dark:text-zinc-400"
+                        }`}
                         style={{ marginTop: "0.2rem" }}
                       >
                         {address.cologne}, {address.city}
                       </p>
-                      <p className="m-0 text-[0.8125rem] text-gray-500 leading-relaxed">
+                      <p
+                        className={`m-0 text-[0.8125rem] leading-relaxed ${
+                          isSelected
+                            ? "text-gray-600 dark:text-zinc-300"
+                            : "text-gray-500 dark:text-zinc-400"
+                        }`}
+                      >
                         {address.state}, {address.country} · CP {address.postalCode}
                       </p>
-                      <p className="m-0 mt-0.5 text-[0.75rem] text-gray-400">
+                      <p
+                        className={`m-0 mt-0.5 text-[0.75rem] ${
+                          isSelected
+                            ? "text-gray-500 dark:text-zinc-400"
+                            : "text-gray-400 dark:text-zinc-500"
+                        }`}
+                      >
                         {address.phone1}
                         {address.phone2 && ` · ${address.phone2}`}
                       </p>
@@ -162,7 +182,7 @@ const SelectDomicilio = ({
                     {isSelected && (
                       <CheckCircle
                         size={18}
-                        className="absolute text-[#bb3d4b]"
+                        className="absolute text-[#bb3d4b] dark:text-[#f87171]"
                         style={{ top: "0.85rem", right: "0.85rem" }}
                       />
                     )}
@@ -192,7 +212,7 @@ const SelectDomicilio = ({
                 }
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
-              className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+              className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 font-medium cursor-pointer hover:bg-gray-50"
             >
               Cancelar
             </button>

@@ -163,6 +163,8 @@ export default function AppWrapper({
           flexDirection: "column",
           height: isFullBleedRoute ? "100dvh" : "100vh",
           overflowY: isNoScrollRoute ? "hidden" : "auto",
+          background: "var(--app-bg)",
+          color: "var(--app-text)",
         }}
       >
         {!isFullBleedRoute && <NavbarResponsive />}
@@ -190,7 +192,7 @@ export default function AppWrapper({
 
           {!isFullBleedRoute && (
             <>
-              <span className="block mx-auto my-2 text-center text-[13px]">
+              <span className="block mx-auto my-2 text-center text-[13px] text-[var(--app-text-muted)]">
                 © {new Date().getFullYear().toString()} PCinBOX Todos los
                 derechos reservados, México.
               </span>

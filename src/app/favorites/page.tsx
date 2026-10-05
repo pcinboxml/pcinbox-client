@@ -335,7 +335,7 @@ const Favorites = () => {
               alignItems: "center",
               gap: "0.5rem",
               padding: "3rem",
-              color: "#666",
+              color: "var(--app-text-muted)",
             }}
           >
             <MdAutorenew size={28} className="the-spinner" />
@@ -590,7 +590,7 @@ const Favorites = () => {
 
     return (
       <div key={favorite.idFavorite} className={styles.productCard}>
-        <div className="flex justify-end" style={{ marginLeft: "auto", gap: "8px" }}>
+        <div className={`flex justify-end ${styles.productCardActions}`} style={{ gap: "8px" }}>
           {renderShareHeaderBtn(favorite)}
           {renderDeleteHeaderBtn(favorite)}
         </div>
@@ -607,18 +607,14 @@ const Favorites = () => {
               </a>
 
               <div className={styles.skuRatingGrid}>
-                <div>
-                  {product.upc && (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <span style={{ color: "#808080" }}>SKU: {product.sku}</span>
-                      <span style={{ fontWeight: "bold" }}>
-                        UPC:
-                        <span style={{ fontWeight: "normal", marginLeft: 4 }}>
-                          {product.upc}
-                        </span>
-                      </span>
-                    </div>
-                  )}
+                <div className={styles.skuMeta}>
+                  <span className={styles.skuText}>SKU: {product.sku}</span>
+                  {product.upc ? (
+                    <span className={styles.upcText}>
+                      UPC:
+                      <span className={styles.upcValue}>{product.upc}</span>
+                    </span>
+                  ) : null}
                 </div>
                 {renderRatingBlock(product)}
               </div>
@@ -626,8 +622,8 @@ const Favorites = () => {
               <div className={styles.detailGrid}>
                 <div>{renderCaracteristicas(product)}</div>
 
-                <div style={{ padding: "0 12px" }}>
-                  <span style={{ fontSize: 20, fontWeight: "bold" }}>
+                <div className={styles.priceBlock}>
+                  <span className={styles.priceValue}>
                     {formatCurrency(Number(product.price))}
                   </span>
                   {renderStock(product)}
@@ -641,7 +637,7 @@ const Favorites = () => {
                       localFetchingStockId == product.idProduct ||
                       isProductPurchaseDisabled(product)
                     }
-                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                    className={styles.addToCartBtn}
                     onClick={() => handleAddToCart(favorite)}
                   >
                     {loadingAddId == product.idProduct ||
@@ -659,13 +655,12 @@ const Favorites = () => {
 
                   <button
                     type="button"
-                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                    className={styles.buyNowBtn}
                     disabled={
                       localFetchingStockId == product.idProduct ||
                       isProductPurchaseDisabled(product)
                     }
                     onClick={() => handleComprarAhora(favorite)}
-                    style={{ marginTop: 8 }}
                   >
                     {isProductPurchaseDisabled(product)
                       ? "No disponible"

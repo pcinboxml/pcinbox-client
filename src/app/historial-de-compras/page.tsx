@@ -24,6 +24,8 @@ import EmptyState from "../components/emptyState/EmptyState";
 import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock3,
   CreditCard,
   ExternalLink,
@@ -68,6 +70,8 @@ import {
   shipStatusChangedAtLabel,
 } from "../utils/shipStatusChangedAt";
 import { formatProductDisplayName } from "../utils/productDisplayName";
+
+const PRODUCTS_COLLAPSE_LIMIT = 3;
 
 function ShippingMethodVisual({
   method,
@@ -327,10 +331,22 @@ function HistoryShop() {
   } = useHistorialDeCompras();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountEmail, setAccountEmail] = useState("");
+  const [expandedOrderIds, setExpandedOrderIds] = useState<Set<number>>(
+    () => new Set(),
+  );
   const { formatCurrency, onRouterLink } = useService();
   const router = useRouter();
   const { hasToken } = useTheContext();
   useScrollOnPaginationChange(page);
+
+  const toggleOrderProducts = useCallback((orderId: number) => {
+    setExpandedOrderIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(orderId)) next.delete(orderId);
+      else next.add(orderId);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated === true && hasToken) {
@@ -387,6 +403,15 @@ function HistoryShop() {
           : refundNotice?.tone === "cash"
             ? style.refundCallout_cash
             : style.refundCallout_default;
+
+    const products = historyCompra.products || [];
+    const hasOverflow = products.length > PRODUCTS_COLLAPSE_LIMIT;
+    const isProductsExpanded = expandedOrderIds.has(historyCompra.idOrder);
+    const visibleProducts =
+      hasOverflow && !isProductsExpanded
+        ? products.slice(0, PRODUCTS_COLLAPSE_LIMIT)
+        : products;
+    const hiddenProductCount = products.length - PRODUCTS_COLLAPSE_LIMIT;
 
     return (
       <article className={style.orderCard} key={historyCompra.idOrder}>
@@ -503,8 +528,8 @@ function HistoryShop() {
         </div>
 
         <div className={style.orderItems}>
-          {(historyCompra.products || []).map((d, indexD) => {
-            const address = historyCompra.products?.[indexD]?.address;
+          {visibleProducts.map((d, indexD) => {
+            const address = d?.address ?? products[indexD]?.address;
             const imageSrc =
               d?.image_url && Array.isArray(d.image_url) && d.image_url[0]
                 ? d.image_url[0]
@@ -730,6 +755,25 @@ function HistoryShop() {
               </div>
             );
           })}
+          {hasOverflow ? (
+            <button
+              type="button"
+              className={style.productsAccordionBtn}
+              onClick={() => toggleOrderProducts(historyCompra.idOrder)}
+              aria-expanded={isProductsExpanded}
+            >
+              <span>
+                {isProductsExpanded
+                  ? "Ver menos productos"
+                  : `Ver ${hiddenProductCount} producto${hiddenProductCount !== 1 ? "s" : ""} más`}
+              </span>
+              {isProductsExpanded ? (
+                <ChevronUp size={20} aria-hidden />
+              ) : (
+                <ChevronDown size={20} aria-hidden />
+              )}
+            </button>
+          ) : null}
         </div>
 
         {canViewOrderDetails(historyCompra) ? (

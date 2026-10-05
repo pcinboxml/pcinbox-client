@@ -53,7 +53,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #111827;
+  color: var(--app-text);
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -68,7 +68,7 @@
 }
 
 .navBtn:hover {
-  background: #ffffff;
+  background: var(--app-surface);
   box-shadow:
     0 4px 14px rgba(0, 0, 0, 0.28),
     0 0 0 1px rgba(0, 0, 0, 0.1),
@@ -112,7 +112,7 @@
 }
 
 .carouselRoot :global(.control-dots .dot.selected) {
-  background: #ffffff !important;
+  background: var(--app-surface) !important;
   transform: scale(1.18);
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.35),
@@ -134,7 +134,7 @@
 .emptyState {
   padding: 8px;
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--app-text-subtle);
   background: transparent;
   text-align: center;
 }

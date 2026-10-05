@@ -1,0 +1,130 @@
+/* Toggle tipo barra */
+.switchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--app-border, #e5e7eb);
+  border-radius: 999px;
+  background: var(--app-surface-muted, #f3f4f6);
+  color: var(--app-text-muted, #6b7280);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.switchBtn:hover {
+  border-color: var(--app-border-strong, #d1d5db);
+}
+
+.switchOn {
+  background: #3f3f46;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #a1a1aa;
+}
+
+.switchIconLeft,
+.switchIconRight {
+  display: inline-flex;
+  opacity: 0.55;
+  line-height: 0;
+}
+
+.switchOn .switchIconRight,
+.switchBtn:not(.switchOn) .switchIconLeft {
+  opacity: 1;
+  color: #bb3d4b;
+}
+
+.track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d1d5db;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.switchOn .track,
+.trackOn {
+  background: #bb3d4b;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.switchOn .thumb,
+.trackOn .thumb {
+  transform: translateX(20px);
+  color: #bb3d4b;
+}
+
+/* Compacto: solo track (mobile/tablet navbar) */
+.switchCompact {
+  height: 28px;
+  padding: 0 3px;
+  gap: 0;
+}
+
+.switchCompact .track {
+  width: 40px;
+  height: 22px;
+}
+
+.switchCompact .thumb {
+  width: 18px;
+  height: 18px;
+}
+
+.switchCompact.switchOn .thumb {
+  transform: translateX(18px);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface-muted);
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.row:hover {
+  background: var(--app-surface);
+}
+
+.rowLabel {
+  flex: 1;
+}
+
+.row .track {
+  background: #d1d5db;
+}
+
+.row .trackOn {
+  background: #bb3d4b;
+}

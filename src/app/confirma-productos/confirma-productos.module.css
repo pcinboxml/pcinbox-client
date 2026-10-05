@@ -21,11 +21,17 @@
   padding: 14px 16px;
   box-sizing: border-box;
   border-radius: 12px;
-  border: 1px solid rgba(187, 61, 75, 0.22);
-  background:
-    linear-gradient(135deg, rgba(187, 61, 75, 0.08) 0%, rgba(255, 255, 255, 0.95) 48%),
-    #fff;
+  border: 1px solid rgba(187, 61, 75, 0.35);
+  background: rgba(187, 61, 75, 0.12);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  color: var(--app-text);
+}
+
+:global(html.dark) .deliveryLegend {
+  background: rgba(187, 61, 75, 0.22);
+  border-color: rgba(248, 113, 113, 0.45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  color: #f4f4f5;
 }
 
 .deliveryLegendIcon {
@@ -36,22 +42,35 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(187, 61, 75, 0.12);
+  background: rgba(187, 61, 75, 0.2);
   color: #bb3d4b;
+}
+
+:global(html.dark) .deliveryLegendIcon {
+  background: rgba(187, 61, 75, 0.35);
+  color: #f87171;
 }
 
 .deliveryLegendText {
   margin: 0;
   min-width: 0;
-  color: #4b5563;
+  color: var(--app-text);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.45;
 }
 
+:global(html.dark) .deliveryLegendText {
+  color: #e4e4e7;
+}
+
 .deliveryLegendText strong {
-  color: #1f2937;
+  color: var(--app-text);
   font-weight: 700;
+}
+
+:global(html.dark) .deliveryLegendText strong {
+  color: #fafafa;
 }
 
 @media (max-width: 640px) {
@@ -94,24 +113,24 @@
   margin: 1rem;
   padding: 1.5rem 1.75rem;
   border-radius: 12px;
-  background: #fff;
+  background: var(--app-surface);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   text-align: center;
-  color: #444;
+  color: var(--app-text);
 }
 
 .sucursalOverlayTitle {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #333;
+  color: var(--app-text);
 }
 
 .sucursalOverlayHint {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 400;
-  color: #666;
+  color: var(--app-text-muted);
 }
 
 .sucursalOverlayCard :global(.the-spinner) {
@@ -120,6 +139,26 @@
 
 .compraSeguraRow {
   align-items: center;
+}
+
+.subtotalBar {
+  box-sizing: border-box;
+  padding-left: 12px;
+  padding-right: 16px;
+}
+
+@media (min-width: 640px) {
+  .subtotalBar {
+    padding-left: 16px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 900px) {
+  .subtotalBar {
+    padding-left: 20px;
+    padding-right: 28px;
+  }
 }
 
 /* Secciones por sucursal (sin panel Resumen) */
@@ -133,10 +172,10 @@
 }
 
 .branchSection {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--app-surface);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 

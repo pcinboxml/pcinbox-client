@@ -611,12 +611,12 @@ ${timeLabel} ${timeStr}
     return (
       <section className="w-full flex flex-col lg:flex-row min-h-screen bg-[#fafafa] dark:bg-zinc-950">
         {isLoggedIn ? (
-          <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid #e4e4e7", paddingRight: "16px" }}>
+          <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid var(--app-border-strong)", paddingRight: "16px" }}>
             <SidebarMiCuenta />
           </div>
         ) : null}
         <div className="w-full lg:flex-grow flex flex-col items-center justify-center p-10">
-          <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl text-center">
+          <div className="max-w-md w-full border rounded-3xl p-8 shadow-xl text-center" style={{ background: "var(--app-surface)", borderColor: "var(--app-border-strong)", color: "var(--app-text)" }}>
             <MdInfoOutline size={48} className="text-[#BB3D4B] mx-auto mb-4" />
             <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">Comprobante no encontrado</h3>
             <p className="text-xs text-zinc-500 mb-6">{errorMsg}</p>
@@ -692,7 +692,7 @@ ${timeLabel} ${timeStr}
   };
 
   const pageHeaderStyle: React.CSSProperties = {
-    borderBottom: "1px solid #f4f4f5",
+    borderBottom: "1px solid var(--app-border-strong)",
     paddingBottom: "14px",
     marginTop: isDesktop ? "8px" : "4px",
     marginBottom: isDesktop ? "16px" : "20px",
@@ -703,9 +703,9 @@ ${timeLabel} ${timeStr}
     maxWidth: isDesktop ? "920px" : "100%",
     marginLeft: "auto",
     marginRight: "auto",
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: isDesktop ? "16px" : "24px",
-    border: "1px solid #e4e4e7",
+    border: "1px solid var(--app-border-strong)",
     boxShadow: "0 16px 40px rgba(0, 0, 0, 0.08)",
     overflow: "hidden",
     display: "flex",
@@ -793,7 +793,7 @@ ${timeLabel} ${timeStr}
             display: isDesktop ? "block" : "none",
             width: "280px",
             flexShrink: 0,
-            border: "1px solid #e4e4e7",
+            border: "1px solid var(--app-border-strong)",
             paddingRight: "16px",
             boxSizing: "border-box",
           }}
@@ -1142,7 +1142,7 @@ ${timeLabel} ${timeStr}
                     style={{
                       background: "#fafafa",
                       borderRadius: "10px",
-                      border: "1px solid #f4f4f5",
+                      border: "1px solid var(--app-border-strong)",
                       display: "flex",
                       alignItems: "flex-start",
                       padding: isDesktop ? "10px 12px" : "16px",
@@ -1217,8 +1217,8 @@ ${timeLabel} ${timeStr}
                         style={{
                           flex: 1,
                           borderRadius: "10px",
-                          border: "1px solid #e4e4e7",
-                          background: "#ffffff",
+                          border: "1px solid var(--app-border-strong)",
+                          background: "var(--app-surface)",
                           color: "#3f3f46",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
@@ -1247,7 +1247,7 @@ ${timeLabel} ${timeStr}
                           flex: 1,
                           borderRadius: "10px",
                           border: "1px solid #fecaca",
-                          background: "#ffffff",
+                          background: "var(--app-surface)",
                           color: "#dc2626",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",

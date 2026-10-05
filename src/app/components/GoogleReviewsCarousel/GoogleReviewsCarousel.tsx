@@ -31,7 +31,7 @@ const ReviewCard = ({ review }: { review: GoogleReviewItem }) => {
   return (
     <div
       style={{ padding: "10px" }}
-      className="review-card flex-shrink-0 w-80 bg-white rounded-2xl p-6 shadow-sm border border-zinc-100 mx-3 select-none"
+      className="review-card flex-shrink-0 w-80 bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-100 mx-3 select-none"
     >
       <div className="flex items-center gap-3 mb-4 relative">
         <div
@@ -216,7 +216,7 @@ export default function GoogleReviewsCarousel() {
         <div className="text-center mb-10 px-4" style={{ padding: "10px" }}>
           <div
             style={{ padding: "10px" }}
-            className="inline-flex items-center gap-2 bg-white border border-zinc-200 rounded-full px-4 py-1.5 mb-4 shadow-sm"
+            className="inline-flex items-center gap-2 bg-white dark:bg-zinc-900 border border-zinc-200 rounded-full px-4 py-1.5 mb-4 shadow-sm"
           >
             <GoogleIcon />
             <span className="text-sm font-medium text-zinc-600">

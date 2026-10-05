@@ -24,10 +24,10 @@ function DetailRow({
   bold?: boolean;
 }) {
   return (
-    <div className="flex justify-between items-center py-2 border-b border-gray-200 last:border-0">
-      <span className="text-sm text-gray-600">{label}</span>
+    <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-zinc-700 last:border-0">
+      <span className="text-sm text-gray-600 dark:text-zinc-300">{label}</span>
       <span
-        className={`text-sm text-gray-900 ${mono ? "font-mono" : ""} ${bold ? "font-bold text-base" : "font-semibold"
+        className={`text-sm text-gray-900 dark:text-zinc-50 ${mono ? "font-mono" : ""} ${bold ? "font-bold text-base" : "font-semibold"
           }`}
       >
         {value}
@@ -152,15 +152,15 @@ const PayEnd = () => {
             {methodPay == "oxxo" ? (
               <div className="w-full mt-2">
                 {/* Código de barras OXXO */}
-                <div className="p-4 border-b border-gray-200 bg-gray-50">
-                  <h3 className="font-bold text-gray-800 mb-3 text-center">
+                <div className="p-4 border-b border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900">
+                  <h3 className="font-bold text-gray-800 dark:text-zinc-100 mb-3 text-center">
                     Código de Barras
                   </h3>
 
                   {dataOrderCash?.amount ? (
                     <span className="mb-3 text-[#606060] text-[20px] block font-bold">
                       Total a pagar:{" "}
-                      <span className="text-black font-bold">
+                      <span className="text-black dark:text-zinc-50 font-bold">
                         {formatCurrency(
                           Number(dataOrderCash.amount.toFixed(2)),
                         )}{" "}
@@ -169,7 +169,7 @@ const PayEnd = () => {
                     </span>
                   ) : null}
 
-                  <div className="bg-white p-4 rounded-lg border-2 border-dashed border-gray-300 mb-3">
+                  <div className="bg-white dark:bg-zinc-900 p-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-zinc-600 mb-3">
                     {/* Barcode responsive */}
                     <div className={styles.barcodeWrapper}>
                       <Barcode
@@ -244,7 +244,7 @@ const PayEnd = () => {
                 {dataOrderCash?.payment_method?.type == "bank_transfer" ||
                   dataOrderCash?.payment_method.type === "bank_account" ? (
                   <div className="space-y-3 mt-3">
-                    <span className="text-[20px] text-black font-bold">
+                    <span className="text-[20px] text-black dark:text-zinc-50 font-bold">
                       Datos Bancarios para hacer la transferencia
                     </span>
                     <DetailRow

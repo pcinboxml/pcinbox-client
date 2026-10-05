@@ -884,14 +884,14 @@ const OpcionesEntrega = () => {
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
                             <span
-                              style={{ fontWeight: "bold", color: "black" }}
+                              style={{ fontWeight: "bold", color: "var(--app-text)" }}
                             >
                               PCinBOX
                             </span>{" "}
                             realice el envío a tu domicilio, el monto mínimo de
                             compra debe ser de{" "}
                             <span
-                              style={{ fontWeight: "bold", color: "black" }}
+                              style={{ fontWeight: "bold", color: "var(--app-text)" }}
                             >
                               $5,000 pesos
                             </span>
@@ -1435,7 +1435,7 @@ const OpcionesEntrega = () => {
               ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
+                className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
                 data-cy="checkout-back"
               >
                 Atrás

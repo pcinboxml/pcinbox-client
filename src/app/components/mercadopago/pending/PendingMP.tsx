@@ -34,7 +34,7 @@ const PendingMP = ({
     >
       <div className="max-w-[512px] w-full relative z-10">
         <div
-          className="bg-white rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.3)]"
+          className="bg-white dark:bg-zinc-900 rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.3)]"
           style={{ padding: "40px" }}
         >
           <div className="text-center" style={{ marginBottom: "24px" }}>
@@ -44,7 +44,7 @@ const PendingMP = ({
             >
               Pago pendiente
             </h1>
-            <p className="text-base text-gray-500">
+            <p className="text-base text-gray-500 dark:text-zinc-400">
               Estamos procesando tu pago con Mercado Pago
             </p>
           </div>
@@ -63,28 +63,28 @@ const PendingMP = ({
           </div>
 
           <div
-            className="bg-gray-50 rounded-xl text-center"
+            className="bg-gray-50 dark:bg-zinc-900 rounded-xl text-center"
             style={{ padding: "16px", marginBottom: "20px" }}
           >
-            <p className="text-sm text-gray-500">Monto</p>
-            <p className="text-[28px] font-bold text-gray-700">
+            <p className="text-sm text-gray-500 dark:text-zinc-400">Monto</p>
+            <p className="text-[28px] font-bold text-gray-700 dark:text-zinc-200">
               {formatCurrency(amount)}
             </p>
           </div>
 
           <div
-            className="bg-gray-50 rounded-2xl"
+            className="bg-gray-50 dark:bg-zinc-900 rounded-2xl"
             style={{ padding: "16px", marginBottom: "24px" }}
           >
             {orderId != null && (
-              <div className="flex justify-between py-2 border-b border-gray-200">
-                <span className="text-sm text-gray-600">Número de orden</span>
+              <div className="flex justify-between py-2 border-b border-gray-200 dark:border-zinc-700">
+                <span className="text-sm text-gray-600 dark:text-zinc-300">Número de orden</span>
                 <span className="text-sm font-semibold">#{orderId}</span>
               </div>
             )}
             {dataMpPay?.id && (
               <div className="flex justify-between py-2">
-                <span className="text-sm text-gray-600">ID de transacción</span>
+                <span className="text-sm text-gray-600 dark:text-zinc-300">ID de transacción</span>
                 <span className="text-sm font-semibold font-mono">
                   {dataMpPay.id}
                 </span>
@@ -114,7 +114,7 @@ const PendingMP = ({
             <button
               type="button"
               onClick={() => onRouterLink("/principal")}
-              className="w-full bg-gray-100 text-gray-700 font-semibold rounded-lg cursor-pointer text-base"
+              className="w-full bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 font-semibold rounded-lg cursor-pointer text-base"
               style={{ padding: "14px 16px" }}
             >
               Volver al inicio

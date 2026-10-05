@@ -21,7 +21,7 @@
 }
 
 .containerForm .theHead>span {
-  color: #808080;
+  color: var(--app-text-muted);
   font-weight: 600;
   font-size: 17px;
   display: block;
@@ -29,7 +29,7 @@
 }
 
 .containerForm .theHead>p {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: 14px;
   margin-top: -18px;
   text-align: center;
@@ -93,9 +93,9 @@
 
 .btnRegisterActions button:nth-of-type(2) {
   padding: 10px;
-  color: black;
+  color: var(--app-text);
   font-weight: 100;
-  background: white;
+  background: var(--app-surface);
   border-radius: 10px;
   width: 100%;
   margin-bottom: 15px;
@@ -113,10 +113,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
-  color: #374151;
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-muted) 100%);
+  color: var(--app-text);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -132,7 +132,7 @@
 .btnBackHome:hover {
   border-color: #bb3d4b;
   color: #bb3d4b;
-  background: #fff5f6;
+  background: rgba(187, 61, 75, 0.1);
   box-shadow: 0 6px 16px rgba(187, 61, 75, 0.12);
   transform: translateY(-1px);
 }
@@ -154,7 +154,7 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: var(--app-surface-muted);
   color: inherit;
   transition: background 0.2s ease;
 }

@@ -130,7 +130,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
 
         <div className="flex w-full items-center justify-center gap-2">
           <div className="h-1 w-[40%] border border-[#ccc] bg-[#ccc]" />
-          <span className="text-sm text-gray-500">o</span>
+          <span className="text-sm text-gray-500 dark:text-zinc-400">o</span>
           <div className="h-1 w-[40%] border border-[#ccc] bg-[#ccc]" />
         </div>
 

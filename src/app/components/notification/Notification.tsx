@@ -13,8 +13,8 @@ const Notification = ({ dataNotification }: { dataNotification: any }) => {
         onClose={dataNotification.handleClose}
         severity={dataNotification.type}
         sx={{
-          backgroundColor: "white",
-          color: "#333",
+          backgroundColor: "var(--app-surface)",
+          color: "var(--app-text)",
           boxShadow: 4,
           border: "1px solid #e0e0e0",
           borderRadius: "12px",

@@ -77,7 +77,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
   return (
     <div ref={containerRef} className="flex w-full relative items-center" style={{ zIndex: 10001 }}>
       <div 
-        className="flex flex-1 relative items-center bg-white border border-gray-300 rounded px-3 cursor-text hover:border-gray-400 transition-colors focus-within:border-[#BB3D4B] focus-within:ring-1 focus-within:ring-[#BB3D4B]"
+        className="flex flex-1 relative items-center bg-[var(--app-input-bg)] border border-[var(--app-border-strong)] rounded px-3 cursor-text hover:border-[var(--app-text-subtle)] transition-colors focus-within:border-[#BB3D4B] focus-within:ring-1 focus-within:ring-[#BB3D4B]"
         style={{ height: "40px" }}
         onClick={openSearch}
       >
@@ -95,7 +95,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
         {inputValue && (
           <button 
             onClick={handleClear} 
-            className="flex items-center justify-center text-gray-500 hover:text-gray-800 ml-1 p-1 rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
+            className="flex items-center justify-center text-gray-500 dark:text-zinc-400 hover:text-gray-800 ml-1 p-1 rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
           >
             <X size={18} />
           </button>

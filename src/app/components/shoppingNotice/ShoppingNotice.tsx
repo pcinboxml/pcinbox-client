@@ -24,7 +24,7 @@ export default function ShippingNotice() {
   return (
     <div className="mx-auto p-6">
       <div
-        className="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-indigo-500 rounded-lg shadow-sm"
+        className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-sky-950/50 dark:to-indigo-950/40 border-l-4 border-indigo-500 dark:border-sky-400 rounded-lg shadow-sm"
         style={{
           padding: "10px",
         }}
@@ -32,7 +32,7 @@ export default function ShippingNotice() {
         <div className="flex items-start gap-4">
           <div className="flex-shrink-0">
             <svg
-              className="w-6 h-6 text-indigo-600"
+              className="w-6 h-6 text-indigo-600 dark:text-sky-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -46,15 +46,15 @@ export default function ShippingNotice() {
             </svg>
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-50 mb-2">
               Información de Envíos
             </h3>
-            <p className="text-gray-700">
+            <p className="text-gray-700 dark:text-zinc-200">
               Por el momento,{" "}
-              <span className="font-semibold text-indigo-700">PCinBOX</span> no
+              <span className="font-semibold text-indigo-700 dark:text-sky-300">PCinBOX</span> no
               cuenta con servicio de paquetería Express ni con Estafeta.
             </p>
-            <p className="text-gray-700">
+            <p className="text-gray-700 dark:text-zinc-200">
               Realizamos envíos únicamente a{" "}
               <span className="font-medium">León</span> y en otros destinos
               específicos.{"  "}
@@ -62,6 +62,7 @@ export default function ShippingNotice() {
                 <a
                   href="#"
                   role="button"
+                  className="text-indigo-700 dark:text-sky-300 underline font-semibold"
                   onClick={() => {
                     setDataModal({
                       isOpen: true,
@@ -72,7 +73,7 @@ export default function ShippingNotice() {
                                 {zones.map((zone, index) => (
                                   <div
                                     key={index}
-                                    className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200 min-w-0"
+                                    className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-700 min-w-0"
                                   >
                                     <div className="flex-shrink-0">
                                       <svg
@@ -87,15 +88,15 @@ export default function ShippingNotice() {
                                         />
                                       </svg>
                                     </div>
-                                    <span className="text-gray-700 font-medium break-words">
+                                    <span className="text-gray-700 dark:text-zinc-200 font-medium break-words">
                                       {zone}
                                     </span>
                                   </div>
                                 ))}
                               </div>
 
-                              <div className="mt-4 pt-4 border-t border-gray-200">
-                                <p className="text-sm text-gray-600 flex items-start gap-2 m-0">
+                              <div className="mt-4 pt-4 border-t border-gray-200 dark:border-zinc-700">
+                                <p className="text-sm text-gray-600 dark:text-zinc-300 flex items-start gap-2 m-0">
                                   <svg
                                     className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5"
                                     fill="currentColor"
@@ -147,7 +148,7 @@ export default function ShippingNotice() {
                 />
               </svg>
 
-              <span className="text-gray-600">
+              <span className="text-gray-600 dark:text-zinc-300">
                 ¿Tienes dudas?{" "}
                 <a
                   target="_blank"

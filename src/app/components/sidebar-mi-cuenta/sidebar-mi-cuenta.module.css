@@ -1,6 +1,6 @@
 .tagA {
   text-decoration: none;
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: 14px;
   font-weight: 500;
 }
@@ -26,6 +26,51 @@
 .activeA {
   color: #bb3d4b !important;
   font-weight: 600 !important;
+}
+
+.logoutLi {
+  margin-top: 10px;
+  padding: 6px 10px 4px;
+  list-style: none;
+}
+
+.logoutBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid rgba(187, 61, 75, 0.45);
+  border-radius: 8px;
+  background: rgba(187, 61, 75, 0.08);
+  color: #bb3d4b;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 12px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.logoutBtn:hover {
+  background: #bb3d4b;
+  border-color: #bb3d4b;
+  color: #fff;
+}
+
+:global(html.dark) .logoutBtn {
+  background: rgba(187, 61, 75, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
+:global(html.dark) .logoutBtn:hover {
+  background: #bb3d4b;
+  border-color: #bb3d4b;
+  color: #fff;
 }
 
 @media (max-width: 996px) {

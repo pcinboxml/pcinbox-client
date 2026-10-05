@@ -81,7 +81,7 @@
   left: 50%;
   transform: translateX(-50%);
   border: 5px solid transparent;
-  border-top-color: #1f2937;
+  border-top-color: var(--app-text);
 }
 
 /* Tablet / pantallas < desktop: más compacto para no tapar CTAs */

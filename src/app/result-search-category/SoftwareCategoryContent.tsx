@@ -467,24 +467,12 @@ export default function SoftwareCategoryContent() {
             />
             <div className={styles.mobileSortMenu}>
               <div className={styles.mobileSortMenuHeader}>
-                <span
-                  style={{
-                    fontWeight: 600,
-                    fontSize: "18px",
-                    color: "#1f2937",
-                  }}
-                >
+                <span className={styles.mobileSortMenuTitle}>
                   Ordenar por
                 </span>
                 <button
                   onClick={() => setSortMenuOpen(false)}
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    fontSize: "24px",
-                    cursor: "pointer",
-                    color: "#6b7280",
-                  }}
+                  className={styles.mobileSortMenuClose}
                   aria-label="Cerrar"
                 >
                   &times;

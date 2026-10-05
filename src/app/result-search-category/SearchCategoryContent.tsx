@@ -783,7 +783,7 @@ const SearchCategoryContent = () => {
     "
                 > */}
                 {/* Glow decorativo */}
-                {/* <div className="absolute inset-0 bg-white/5 pointer-events-none" /> */}
+                {/* <div className="absolute inset-0 bg-white dark:bg-zinc-900/5 pointer-events-none" /> */}
 
                 <ImageWithFallback
                   src={findImg?.pathImg}
@@ -822,10 +822,10 @@ const SearchCategoryContent = () => {
                   />
                   <div className={styles.mobileSortMenu}>
                     <div className={styles.mobileSortMenuHeader}>
-                      <span style={{ fontWeight: 600, fontSize: '18px', color: '#1f2937' }}>Ordenar por</span>
+                      <span className={styles.mobileSortMenuTitle}>Ordenar por</span>
                       <button
                         onClick={() => setSortMenuOpen(false)}
-                        style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280' }}
+                        className={styles.mobileSortMenuClose}
                         aria-label="Cerrar"
                       >
                         &times;
@@ -1485,7 +1485,7 @@ const SearchCategoryContent = () => {
                   <div className={styles.productsList}>
                     {paginatedProducts.map((item) => (
                       <div key={item.idProduct} className={styles.productCard}>
-                        <ProductActionButtonsRow style={{ marginLeft: "auto" }}>
+                        <ProductActionButtonsRow className={styles.productCardActions}>
                           <FavoriteActionButton
                             isFavorite={Boolean((item as any)?.isFavorite)}
                             loading={Boolean(
@@ -1535,31 +1535,18 @@ const SearchCategoryContent = () => {
                               </a>
 
                               <div className={styles.skuRatingGrid}>
-                                <div>
-                                  {item?.upc && (
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 4,
-                                      }}
-                                    >
-                                      <span style={{ color: "#808080" }}>
-                                        SKU: {item.sku}
+                                <div className={styles.skuMeta}>
+                                  <span className={styles.skuText}>
+                                    SKU: {item.sku}
+                                  </span>
+                                  {item?.upc ? (
+                                    <span className={styles.upcText}>
+                                      UPC:
+                                      <span className={styles.upcValue}>
+                                        {item.upc}
                                       </span>
-                                      <span style={{ fontWeight: "bold" }}>
-                                        UPC:
-                                        <span
-                                          style={{
-                                            fontWeight: "normal",
-                                            marginLeft: 4,
-                                          }}
-                                        >
-                                          {item.upc}
-                                        </span>
-                                      </span>
-                                    </div>
-                                  )}
+                                    </span>
+                                  ) : null}
                                 </div>
 
                                 {(() => {
@@ -1641,27 +1628,27 @@ const SearchCategoryContent = () => {
                                           );
                                         }
                                         return (
-                                          <span>
+                                          <span className={styles.featuresText}>
                                             Sin características disponibles
                                           </span>
                                         );
                                       } catch (e) {
                                         return (
-                                          <span>
+                                          <span className={styles.featuresText}>
                                             Sin características disponibles
                                           </span>
                                         );
                                       }
                                     })()
                                   ) : (
-                                    <span>Sin características disponibles</span>
+                                    <span className={styles.featuresText}>
+                                      Sin características disponibles
+                                    </span>
                                   )}
                                 </div>
 
-                                <div style={{ padding: "0 12px" }}>
-                                  <span
-                                    style={{ fontSize: 20, fontWeight: "bold" }}
-                                  >
+                                <div className={styles.priceBlock}>
+                                  <span className={styles.priceValue}>
                                     {formatCurrency(Number(item.price))}
                                   </span>
                                   <div className={styles.stockRow}>
@@ -1689,13 +1676,12 @@ const SearchCategoryContent = () => {
                                 </div>
 
                                 <div className={styles.addToCartWrapper}>
-                                  {/* === BOTÓN CORREGIDO === */}
                                   <button
                                     disabled={
                                       loadingAddProductCar[item.idProduct] ||
                                       item.stock == 0
                                     }
-                                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                                    className={styles.addToCartBtn}
                                     onClick={() => {
                                       if (needsBranchSelector(item)) {
                                         openBranchSelectorModal(
@@ -1724,10 +1710,9 @@ const SearchCategoryContent = () => {
                                       </>
                                     )}
                                   </button>
-                                  {/* === FIN DEL BOTÓN CORREGIDO === */}
 
                                   <button
-                                    className={`w-full bg-[#BB3D4B] text-white px-4 py-1 rounded flex items-center justify-center mt-2`}
+                                    className={styles.buyNowBtn}
                                     disabled={item?.stock === 0}
                                     onClick={() => handleComprarAhora(item)}
                                   >

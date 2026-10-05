@@ -25,7 +25,7 @@
   margin: 0;
   border: none;
   background: none;
-  color: #6b7280;
+  color: var(--app-text-muted);
   box-shadow: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -37,5 +37,13 @@
   background: none;
   box-shadow: none;
   outline: none;
-  color: #374151;
+  color: var(--app-text);
+}
+
+html.dark .search-clear-btn {
+  color: #d4d4d8;
+}
+
+html.dark .search-clear-btn:hover {
+  color: #fff;
 }

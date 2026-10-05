@@ -184,7 +184,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                       <span className="text-[#808080]">
                         SKU: {product?.sku}
                       </span>
-                      <span className="font-bold text-black">
+                      <span className="font-bold text-black dark:text-zinc-50">
                         UPC:
                         <span className="font-normal mx-1">{product?.upc}</span>
                       </span>
@@ -218,7 +218,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                                   >
                                     {/* Clave */}
                                     <span
-                                      className="font-bold text-black"
+                                      className="font-bold text-black dark:text-zinc-50"
                                       style={{
                                         marginTop: "5px",
                                       }}

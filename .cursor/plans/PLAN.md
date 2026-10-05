@@ -1,10 +1,8 @@
-# Modal DDR: scroll en height bajo
+# Plan: seguro de envío + domicilio seleccionado (dark)
 
-## Objetivo
-En dispositivos con poco alto (viewport corto), permitir scroll interno del modal de incompatibilidad para ver todo el contenido y los botones.
+## Estado
+Hecho.
 
-## Archivos
-- `src/app/globals.css` — reglas `.ddr-compat-modal` / `.app-modal-panel:has(.ddr-compat-modal)`
-
-## Fuera de alcance
-- Cambiar lógica de compatibilidad.
+## Fixes
+1. `insuranceAlert`: fondo azul oscuro + textos claros (antes azul claro + texto claro).
+2. Botones domicilio: Editar / Cambiar / Eliminar con variantes dark (el “Cambiar” ya no queda blanco ilegible).

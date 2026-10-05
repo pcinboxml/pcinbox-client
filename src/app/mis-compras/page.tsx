@@ -58,7 +58,7 @@ const MisCompras = () => {
         >
           Mis compras
         </span>
-        <p className="text-gray-600 mb-6">
+        <p className="text-gray-600 dark:text-zinc-300 mb-6">
           Compras en curso (
           {dataHistoryCompras &&
             dataHistoryCompras.filter((c) => c.status == "paid").length}
@@ -82,9 +82,9 @@ const MisCompras = () => {
             </button>
           </div>
         ) : loadingHistory ? (
-          <p className="text-gray-500 mb-6">Cargando tus compras...</p>
+          <p className="text-gray-500 dark:text-zinc-400 mb-6">Cargando tus compras...</p>
         ) : (
-          <div className="bg-white mb-10">
+          <div className="bg-white dark:bg-zinc-900 mb-10">
             <OrderTimeLine steps={trackingSteps} product={dataHistoryCompras} />
           </div>
         )}

@@ -94,7 +94,7 @@ const Register = () => {
               name="lada"
               value={formData.lada}
               onChange={handleInputChange}
-              className={`border bg-gray-50 outline-none ${styles.ladaSelect}`}
+              className={`border bg-gray-50 dark:bg-zinc-900 outline-none ${styles.ladaSelect}`}
               style={{ width: "90px" }}
             >
               <option value="+52">+52</option>

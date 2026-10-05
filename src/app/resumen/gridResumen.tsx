@@ -139,7 +139,7 @@ const GridResumen = ({
         return (
           <div className="flex justify-center items-center min-h-[100%]">
             <select
-              className="form-select border-gray-300"
+              className="form-select border-gray-300 dark:border-zinc-600"
               value={selectValue}
               disabled={changingSucursal || loadingRemoveProduct}
               onChange={(e) => {

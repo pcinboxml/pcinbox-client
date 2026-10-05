@@ -29,6 +29,7 @@ import {
   isBlankValue,
   showFieldErrors,
 } from "@/app/utils/formFieldValidation";
+import styles from "./mantenimiento.module.css";
 
 // Estructura de servicios de mantenimiento (Solo 3 opciones)
 const SERVICES = [
@@ -490,25 +491,17 @@ function MaintenanceBookingPageContent() {
 
   return (
     <section
+      className={styles.page}
       style={{
-        width: "100%",
-        display: "flex",
         flexDirection: isDesktop ? "row" : "column",
         paddingBottom: isDesktop ? "40px" : "32px",
-        boxSizing: "border-box",
       }}
     >
       {/* Sidebar de cuenta (solo si hay sesión) */}
       {isLoggedIn ? (
         <div
-          style={{
-            display: isDesktop ? "block" : "none",
-            width: "280px",
-            flexShrink: 0,
-            border: "1px solid #e4e4e7",
-            paddingRight: "16px",
-            boxSizing: "border-box",
-          }}
+          className={styles.sidebar}
+          style={{ display: isDesktop ? "block" : "none" }}
         >
           <SidebarMiCuenta />
         </div>
@@ -516,46 +509,24 @@ function MaintenanceBookingPageContent() {
 
       {/* Sección de Contenido */}
       <div
+        className={styles.content}
         style={{
-          width: "100%",
-          flex: 1,
-          minHeight: "500px",
-          display: "flex",
-          flexDirection: "column",
           paddingTop: isDesktop ? "16px" : "12px",
           paddingRight: isDesktop ? "40px" : "16px",
           paddingBottom: isDesktop ? "24px" : "16px",
           paddingLeft: isDesktop ? "40px" : "16px",
-          boxSizing: "border-box",
         }}
       >
 
         {/* Encabezado */}
-        <div
-          style={{
-            borderBottom: "1px solid #f4f4f5",
-            paddingBottom: "16px",
-            marginTop: "8px",
-            marginBottom: "24px",
-          }}
-        >
-          <span
-            className="text-[#BB3D4B] font-bold text-sm tracking-wider uppercase block"
-            style={{
-              marginBottom: "4px"
-            }}
-          >
+        <div className={styles.header}>
+          <span className={styles.eyebrow}>
             Mantenimiento Especializado
           </span>
-          <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
+          <h2 className={styles.title}>
             Reserva de Mantenimiento
           </h2>
-          <p
-            className="text-xs text-zinc-400"
-            style={{
-              marginTop: "4px"
-            }}
-          >
+          <p className={styles.subtitle}>
             {isLoggedIn
               ? "Tu reservación quedará vinculada a tu cuenta. También puedes agendar sin registrarte."
               : "No necesitas iniciar sesión. Guarda tu referencia para consultar o reprogramar tu cita."}
@@ -565,15 +536,7 @@ function MaintenanceBookingPageContent() {
         {/* Cajas de Alertas */}
 
         {successMsg && (
-          <div
-            className="bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 rounded-md text-emerald-700 dark:text-emerald-400 flex items-center"
-            style={{
-              marginBottom: "24px",
-              padding: "16px",
-              gap: "8px",
-              fontSize: "12px"
-            }}
-          >
+          <div className={styles.successBanner}>
             <MdCheckCircle className="flex-shrink-0 text-emerald-500" size={18} />
             <span className="font-medium">{successMsg}</span>
           </div>
@@ -600,7 +563,7 @@ function MaintenanceBookingPageContent() {
 
             {/* Sección 1: Selección de Servicio */}
             <div
-              className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800/80"
+              className={styles.card}
               style={{
                 padding: "24px",
                 display: "flex",
@@ -608,9 +571,12 @@ function MaintenanceBookingPageContent() {
                 gap: "16px"
               }}
             >
-              <div>
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white">1. Selecciona el Servicio</h3>
-                <p className="text-xs text-zinc-400">Elige el tipo de mantenimiento que requiere tu equipo.</p>
+              <div className={styles.cardHead}>
+                <span className={styles.stepBadge}>1</span>
+                <div>
+                  <h3 className={styles.cardTitle}>Selecciona el Servicio</h3>
+                  <p className={styles.cardHint}>Elige el tipo de mantenimiento que requiere tu equipo.</p>
+                </div>
               </div>
               <div
                 id="booking-service"
@@ -635,36 +601,31 @@ function MaintenanceBookingPageContent() {
                           return next;
                         });
                       }}
-                      className={`rounded-xl border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between ${isSelected
-                        ? "border-[#BB3D4B] bg-red-50/20 dark:bg-[#BB3D4B]/5"
-                        : "border-zinc-100 dark:border-zinc-800 hover:border-zinc-200 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/50"
-                        }`}
+                      className={`${styles.choice} ${isSelected ? styles.choiceSelected : ""}`}
                       style={{
                         padding: "16px",
-                        gap: "8px"
+                        gap: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
                       }}
                     >
                       <div className="flex items-center" style={{ gap: "8px" }}>
                         <div
-                          className={`rounded-lg ${isSelected ? "bg-[#BB3D4B] text-white" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
-                            }`}
+                          className={`${styles.choiceIcon} ${isSelected ? styles.choiceIconSelected : ""}`}
                           style={{
                             padding: "6px"
                           }}
                         >
                           <Icon size={16} />
                         </div>
-                        <span className="font-bold text-xs text-zinc-900 dark:text-white">{srv.name}</span>
+                        <span className={styles.choiceName}>{srv.name}</span>
                       </div>
 
                       <div>
-                        <p className="text-[10px] text-zinc-400 leading-tight" style={{ marginTop: "4px", marginBottom: "8px" }}>
+                        <p className={styles.cardHint} style={{ marginTop: "4px", marginBottom: "8px", fontSize: "10px", lineHeight: 1.35 }}>
                           {srv.description}
                         </p>
-                        {/* <div className="flex justify-between items-center text-[10px] text-zinc-500 border-t border-zinc-100 dark:border-zinc-800/80" style={{ paddingTop: "6px" }}>
-                          <span className="font-extrabold text-[#A67845]">{srv.price}</span>
-                          <span>{srv.duration}</span>
-                        </div> */}
                       </div>
                     </div>
                   );
@@ -675,7 +636,7 @@ function MaintenanceBookingPageContent() {
 
             {/* Sección 2: Especificaciones del Dispositivo */}
             <div
-              className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800/80"
+              className={styles.card}
               style={{
                 padding: "24px",
                 display: "flex",
@@ -683,9 +644,12 @@ function MaintenanceBookingPageContent() {
                 gap: "16px"
               }}
             >
-              <div>
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white">2. Detalles del Equipo</h3>
-                <p className="text-xs text-zinc-400">Cuéntanos qué equipo traerás.</p>
+              <div className={styles.cardHead}>
+                <span className={styles.stepBadge}>2</span>
+                <div>
+                  <h3 className={styles.cardTitle}>Detalles del Equipo</h3>
+                  <p className={styles.cardHint}>Cuéntanos qué equipo traerás.</p>
+                </div>
               </div>
 
               {/* Tipo de Equipo (PC o Laptop) */}
@@ -713,17 +677,18 @@ function MaintenanceBookingPageContent() {
                       return next;
                     });
                   }}
-                  className={`rounded-xl border cursor-pointer text-center flex items-center justify-center transition-all ${deviceType === "laptop"
-                    ? "border-[#BB3D4B] bg-red-50/20 dark:bg-[#BB3D4B]/5 font-bold"
-                    : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/50"
-                    }`}
+                  className={`${styles.choice} ${deviceType === "laptop" ? styles.choiceSelected : ""}`}
                   style={{
                     padding: "12px",
-                    gap: "8px"
+                    gap: "8px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontWeight: deviceType === "laptop" ? 700 : 500,
                   }}
                 >
                   <MdLaptop size={20} className={deviceType === "laptop" ? "text-[#BB3D4B]" : "text-zinc-400"} />
-                  <span className="text-xs text-zinc-900 dark:text-white">Laptop</span>
+                  <span style={{ fontSize: "0.75rem", color: "var(--app-text)" }}>Laptop</span>
                 </div>
 
                 <div
@@ -738,17 +703,18 @@ function MaintenanceBookingPageContent() {
                       return next;
                     });
                   }}
-                  className={`rounded-xl border cursor-pointer text-center flex items-center justify-center transition-all ${deviceType === "pc"
-                    ? "border-[#BB3D4B] bg-red-50/20 dark:bg-[#BB3D4B]/5 font-bold"
-                    : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/50"
-                    }`}
+                  className={`${styles.choice} ${deviceType === "pc" ? styles.choiceSelected : ""}`}
                   style={{
                     padding: "12px",
-                    gap: "8px"
+                    gap: "8px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontWeight: deviceType === "pc" ? 700 : 500,
                   }}
                 >
                   <MdComputer size={20} className={deviceType === "pc" ? "text-[#BB3D4B]" : "text-zinc-400"} />
-                  <span className="text-xs text-zinc-900 dark:text-white">PC Escritorio</span>
+                  <span style={{ fontSize: "0.75rem", color: "var(--app-text)" }}>PC Escritorio</span>
                 </div>
               </div>
               <FieldError id="booking-device-error" message={fieldErrors.device} />
@@ -763,12 +729,7 @@ function MaintenanceBookingPageContent() {
                 }}
               >
                 <div className="relative">
-                  <label
-                    className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider"
-                    style={{
-                      marginBottom: "6px"
-                    }}
-                  >
+                  <label className={styles.fieldLabel}>
                     Marca
                   </label>
 
@@ -779,28 +740,31 @@ function MaintenanceBookingPageContent() {
                         id="booking-brand"
                         tabIndex={-1}
                         onClick={() => setIsBrandDropdownOpen(!isBrandDropdownOpen)}
-                        className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs cursor-pointer flex justify-between items-center select-none ${fieldErrors.brand ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800"}`}
+                        className={`${styles.selectTrigger} ${fieldErrors.brand ? "app-field-invalid" : ""}`}
                         style={{
-                          width: "100%",
-                          boxSizing: "border-box",
-                          paddingLeft: "12px",
-                          paddingRight: "12px",
-                          height: "38px"
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          height: "38px",
+                          cursor: "pointer",
+                          userSelect: "none",
                         }}
                       >
                         <span>{brand || "Selecciona una marca"}</span>
-                        <span className="text-zinc-400 text-[9px]">{isBrandDropdownOpen ? "▲" : "▼"}</span>
+                        <span style={{ fontSize: "9px", color: "var(--app-text-muted)" }}>{isBrandDropdownOpen ? "▲" : "▼"}</span>
                       </div>
 
                       {/* Dropdown del selector */}
                       {isBrandDropdownOpen && (
                         <div
-                          className="absolute left-0 right-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl z-50 overflow-y-auto flex flex-col gap-1 p-2 animate-fadeIn"
+                          className={styles.dropdown}
                           style={{
                             top: "100%",
                             marginTop: "4px",
                             maxHeight: "220px",
-                            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)"
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "4px",
                           }}
                         >
                           {/* Input de búsqueda interno */}
@@ -810,15 +774,11 @@ function MaintenanceBookingPageContent() {
                             value={brandSearch}
                             onChange={(e) => setBrandSearch(e.target.value)}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"
+                            className={styles.input}
                             style={{
-                              width: "100%",
-                              boxSizing: "border-box",
-                              paddingLeft: "10px",
-                              paddingRight: "10px",
                               paddingTop: "6px",
                               paddingBottom: "6px",
-                              marginBottom: "4px"
+                              marginBottom: "4px",
                             }}
                           />
 
@@ -882,7 +842,7 @@ function MaintenanceBookingPageContent() {
                             return next;
                           });
                         }}
-                        className="flex-grow rounded-lg border border-[#BB3D4B] bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none"
+                        className={styles.input}
                         style={{
                           boxSizing: "border-box",
                           paddingLeft: "12px",
@@ -910,7 +870,7 @@ function MaintenanceBookingPageContent() {
                 </div>
                 <div>
                   <label
-                    className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider"
+                    className={styles.fieldLabel}
                     style={{
                       marginBottom: "6px"
                     }}
@@ -922,7 +882,7 @@ function MaintenanceBookingPageContent() {
                     placeholder="Ej. ROG Strix, Pavilion (opcional)"
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"
+                    className={styles.input}
                     style={{
                       width: "100%",
                       boxSizing: "border-box",
@@ -936,12 +896,7 @@ function MaintenanceBookingPageContent() {
 
               {/* Descripción de Falla */}
               <div>
-                <label
-                  className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider"
-                  style={{
-                    marginBottom: "6px"
-                  }}
-                >
+                <label className={styles.fieldLabel}>
                   Descripción de la falla (min. 10 caract.)
                 </label>
                 <textarea
@@ -958,22 +913,14 @@ function MaintenanceBookingPageContent() {
                       return next;
                     });
                   }}
-                  className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none resize-none ${fieldErrors.description ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                  className={`${styles.textarea} ${fieldErrors.description ? "app-field-invalid" : ""}`}
                   aria-invalid={Boolean(fieldErrors.description) || undefined}
                   aria-describedby={
                     fieldErrors.description
                       ? "booking-description-error"
                       : undefined
                   }
-                  style={{
-                    width: "100%",
-                    boxSizing: "border-box",
-                    paddingLeft: "12px",
-                    paddingRight: "12px",
-                    paddingTop: "10px",
-                    paddingBottom: "10px"
-                  }}
-                ></textarea>
+                />
                 <FieldError
                   id="booking-description-error"
                   message={fieldErrors.description}
@@ -983,7 +930,7 @@ function MaintenanceBookingPageContent() {
 
             {/* Sección 3: Agenda (Lunes a Viernes) */}
             <div
-              className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800/80"
+              className={styles.card}
               style={{
                 padding: "24px",
                 display: "flex",
@@ -991,9 +938,12 @@ function MaintenanceBookingPageContent() {
                 gap: "16px"
               }}
             >
-              <div>
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white">3. Selecciona Fecha y Hora</h3>
-                <p className="text-xs text-zinc-400">Atención de Lunes a Viernes. Elige tu horario.</p>
+              <div className={styles.cardHead}>
+                <span className={styles.stepBadge}>3</span>
+                <div>
+                  <h3 className={styles.cardTitle}>Selecciona Fecha y Hora</h3>
+                  <p className={styles.cardHint}>Atención de Lunes a Viernes. Elige tu horario.</p>
+                </div>
               </div>
 
               {/* Carrusel de Fechas */}
@@ -1033,41 +983,18 @@ function MaintenanceBookingPageContent() {
                             return next;
                           });
                         }}
-                        className={`rounded-lg border text-center cursor-pointer min-w-[70px] transition-all flex flex-col justify-center items-center ${isSame
-                          ? "border-[#BB3D4B] bg-[#BB3D4B] text-white shadow-md shadow-[#BB3D4B]/20"
-                          : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700"
-                          }`}
+                        className={`${styles.dateChip} ${isSame ? styles.dateChipSelected : ""}`}
                         style={{
                           padding: "8px"
                         }}
                       >
-                        <span
-                          style={{
-                            fontSize: "9px",
-                            fontWeight: "bold",
-                            textTransform: "uppercase",
-                            color: isSame ? "rgba(255,255,255,0.8)" : "#9e9e9e"
-                          }}
-                        >
+                        <span className={styles.dateChipMeta}>
                           {formatDayName(date)}
                         </span>
-                        <span
-                          style={{
-                            fontSize: "16px",
-                            fontWeight: "800",
-                            display: "block",
-                            marginTop: "2px",
-                            marginBottom: "2px"
-                          }}
-                        >
+                        <span className={styles.dateChipDay}>
                           {date.getDate()}
                         </span>
-                        <span
-                          style={{
-                            fontSize: "9px",
-                            color: isSame ? "rgba(255,255,255,0.8)" : "#9e9e9e"
-                          }}
-                        >
+                        <span className={styles.dateChipMeta}>
                           {formatMonthName(date)}
                         </span>
                       </div>
@@ -1132,27 +1059,25 @@ function MaintenanceBookingPageContent() {
                                 return next;
                               });
                             }}
-                            className={`rounded-full border transition-all duration-200 flex items-center justify-between ${isBusy
-                              ? "bg-zinc-100 dark:bg-zinc-800/40 text-zinc-300 dark:text-zinc-700 border-zinc-200 dark:border-zinc-800 cursor-not-allowed"
-                              : isSelected
-                                ? "border-[#BB3D4B] bg-[#BB3D4B]/10 dark:bg-[#BB3D4B]/15 text-[#BB3D4B] shadow-sm shadow-[#BB3D4B]/10"
-                                : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                              }`}
+                            className={`${styles.timeChip} ${
+                              isBusy
+                                ? styles.timeChipBusy
+                                : isSelected
+                                  ? styles.timeChipSelected
+                                  : ""
+                            }`}
                             style={{
                               paddingLeft: "16px",
                               paddingRight: "16px",
                               paddingTop: "10px",
                               paddingBottom: "10px",
                               cursor: isBusy ? "not-allowed" : "pointer",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
                               outline: "none",
-                              boxSizing: "border-box"
+                              boxSizing: "border-box",
                             }}
                           >
                             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                              <MdAccessTime size={16} className={isBusy ? "text-zinc-300 dark:text-zinc-700" : isSelected ? "text-[#BB3D4B]" : "text-zinc-400"} />
+                              <MdAccessTime size={16} color={isBusy ? "#9ca3af" : isSelected ? "#BB3D4B" : "#9ca3af"} />
                               <span style={{ fontSize: "13px", fontWeight: "bold" }}>
                                 {slot.label}
                               </span>
@@ -1161,18 +1086,7 @@ function MaintenanceBookingPageContent() {
                             {/* Mini badge para espacios disponibles */}
                             {!isBusy && (
                               <span
-                                style={{
-                                  fontSize: "10px",
-                                  paddingLeft: "6px",
-                                  paddingRight: "6px",
-                                  paddingTop: "2px",
-                                  paddingBottom: "2px",
-                                  borderRadius: "9999px",
-                                  fontWeight: "600",
-                                  backgroundColor: isSelected ? "rgba(187, 61, 75, 0.15)" : "rgba(16, 185, 129, 0.1)",
-                                  color: isSelected ? "#BB3D4B" : "#10b981",
-                                  marginLeft: "4px"
-                                }}
+                                className={`${styles.availablePill} ${isSelected ? styles.availablePillSelected : ""}`}
                               >
                                 Disponible
                               </span>
@@ -1209,7 +1123,7 @@ function MaintenanceBookingPageContent() {
           {/* Columna Derecha Sticky (Resumen de cita, Datos de Contacto y Botón de Enviar) */}
           <div className="xl:col-span-1">
             <div
-              className="xl:sticky bg-white dark:bg-zinc-900 rounded-2xl shadow-md border border-zinc-200/85 dark:border-zinc-800/85"
+              className={`xl:sticky ${styles.summaryCard}`}
               style={{
                 top: "24px",
                 padding: "24px",
@@ -1218,43 +1132,32 @@ function MaintenanceBookingPageContent() {
                 gap: "20px"
               }}
             >
-              <div>
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white">4. Confirmación y Contacto</h3>
-                <p className="text-xs text-zinc-400">Ingresa tus datos y confirma tu reservación.</p>
+              <div className={styles.cardHead}>
+                <span className={styles.stepBadge}>4</span>
+                <div>
+                  <h3 className={styles.cardTitle}>Confirmación y Contacto</h3>
+                  <p className={styles.cardHint}>Ingresa tus datos y confirma tu reservación.</p>
+                </div>
               </div>
 
               {/* Resumen del servicio */}
-              <div
-                className="bg-zinc-50 dark:bg-zinc-800/40 rounded-xl"
-                style={{
-                  padding: "16px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px"
-                }}
-              >
-                <span className="text-[10px] font-bold uppercase text-zinc-400 tracking-wider">Resumen del servicio</span>
-                <div className="flex justify-between items-start text-xs gap-4">
-                  <span className="text-zinc-500 shrink-0">Mantenimiento:</span>
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-right">
+              <div className={styles.summaryPanel}>
+                <span className={styles.summaryPanelTitle}>Resumen del servicio</span>
+                <div className={styles.summaryRow}>
+                  <span className={styles.summaryKey}>Mantenimiento:</span>
+                  <span className={styles.summaryVal}>
                     {selectedServiceDetails?.name || "No seleccionado"}
                   </span>
                 </div>
-                {/* <div className="flex justify-between items-center text-xs">
-                  <span className="text-zinc-500">Precio estimado:</span>
-                  <span className="font-bold text-[#A67845]">
-                    {selectedServiceDetails?.price || "$0 MXN"}
-                  </span>
-                </div> */}
-                <div className="flex justify-between items-start text-xs gap-4">
-                  <span className="text-zinc-500 shrink-0">Dispositivo:</span>
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-right">
+                <div className={styles.summaryRow}>
+                  <span className={styles.summaryKey}>Dispositivo:</span>
+                  <span className={styles.summaryVal}>
                     {deviceType ? (deviceType === "pc" ? "PC" : "Laptop") : "No elegido"} {brand && `(${brand})`}
                   </span>
                 </div>
-                <div className="flex justify-between items-start text-xs gap-4">
-                  <span className="text-zinc-500 shrink-0">Fecha y Hora:</span>
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-right">
+                <div className={styles.summaryRow}>
+                  <span className={styles.summaryKey}>Fecha y Hora:</span>
+                  <span className={styles.summaryVal}>
                     {selectedDate ? `${selectedDate.getDate()}/${selectedDate.getMonth() + 1}` : ""} {selectedTime ? `@ ${selectedTime}` : "No programada"}
                   </span>
                 </div>
@@ -1264,7 +1167,7 @@ function MaintenanceBookingPageContent() {
               <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 <div>
                   <label
-                    className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider"
+                    className={styles.fieldLabel}
                     style={{
                       marginBottom: "4px"
                     }}
@@ -1286,7 +1189,7 @@ function MaintenanceBookingPageContent() {
                         return next;
                       });
                     }}
-                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactName ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                    className={`${styles.input} ${fieldErrors.contactName ? "app-field-invalid" : ""}`}
                     aria-invalid={Boolean(fieldErrors.contactName) || undefined}
                     aria-describedby={
                       fieldErrors.contactName ? "contactName-error" : undefined
@@ -1308,7 +1211,7 @@ function MaintenanceBookingPageContent() {
 
                 <div>
                   <label
-                    className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider"
+                    className={styles.fieldLabel}
                     style={{
                       marginBottom: "4px"
                     }}
@@ -1330,7 +1233,7 @@ function MaintenanceBookingPageContent() {
                         return next;
                       });
                     }}
-                    className={`w-full rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactEmail ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                    className={`${styles.input} ${fieldErrors.contactEmail ? "app-field-invalid" : ""}`}
                     aria-invalid={Boolean(fieldErrors.contactEmail) || undefined}
                     aria-describedby={
                       fieldErrors.contactEmail
@@ -1354,7 +1257,7 @@ function MaintenanceBookingPageContent() {
 
                 <div>
                   <label
-                    className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider"
+                    className={styles.fieldLabel}
                     style={{
                       marginBottom: "4px"
                     }}
@@ -1365,7 +1268,7 @@ function MaintenanceBookingPageContent() {
                     <select
                       value={phoneLada}
                       onChange={(e) => setPhoneLada(e.target.value)}
-                      className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-[#BB3D4B]"
+                      className={styles.input}
                       style={{
                         paddingLeft: "8px",
                         paddingRight: "8px",
@@ -1402,7 +1305,7 @@ function MaintenanceBookingPageContent() {
                           return next;
                         });
                       }}
-                      className={`flex-grow rounded-lg border bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs focus:outline-none ${fieldErrors.contactPhone ? "app-field-invalid" : "border-zinc-200 dark:border-zinc-800 focus:border-[#BB3D4B]"}`}
+                      className={`${styles.input} ${fieldErrors.contactPhone ? "app-field-invalid" : ""}`}
                       aria-invalid={
                         Boolean(fieldErrors.contactPhone) || undefined
                       }
@@ -1463,13 +1366,12 @@ function MaintenanceBookingPageContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`w-full flex items-center justify-center bg-[#BB3D4B] hover:bg-[#b32b39] text-white font-bold transition-all text-sm shadow-md shadow-red-500/10 cursor-pointer ${isSubmitting ? "opacity-75 cursor-not-allowed" : ""
-                  }`}
+                className={styles.submitBtn}
                 style={{
-                  paddingTop: "12px",
-                  paddingBottom: "12px",
-                  borderRadius: "12px",
-                  gap: "6px"
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
                 }}
               >
                 {isSubmitting ? (

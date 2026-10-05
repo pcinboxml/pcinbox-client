@@ -25,7 +25,7 @@ export default function Loading() {
           style={{
             height: 220,
             borderRadius: 20,
-            background: "#fff",
+            background: "var(--app-surface)",
             border: "1px solid #e8eaed",
             marginBottom: 22,
             boxShadow: "0 8px 28px rgba(23,23,23,0.06)",
@@ -43,7 +43,7 @@ export default function Loading() {
               style={{
                 height: 180,
                 borderRadius: 20,
-                background: "#fff",
+                background: "var(--app-surface)",
                 border: "1px solid #e8eaed",
               }}
             />
@@ -51,7 +51,7 @@ export default function Loading() {
               style={{
                 height: 280,
                 borderRadius: 20,
-                background: "#fff",
+                background: "var(--app-surface)",
                 border: "1px solid #e8eaed",
               }}
             />
@@ -60,7 +60,7 @@ export default function Loading() {
             style={{
               height: 320,
               borderRadius: 20,
-              background: "#fff",
+              background: "var(--app-surface)",
               border: "1px solid #e8eaed",
             }}
           />

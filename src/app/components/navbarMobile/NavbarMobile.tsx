@@ -45,6 +45,8 @@ import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountN
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import ThemeToggle from "../themeToggle/ThemeToggle";
+import BrandLogo from "../brandLogo/BrandLogo";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -237,7 +239,7 @@ const NavbarResponsive = () => {
         </div>
         <div className="container-header container flex w-full justify-center p-2 items-center">
           <div className="logo" onClick={() => onRouterLink("/principal")}>
-            <ImgWithFallback src="/logo.png" loading="lazy" />
+            <BrandLogo loading="lazy" />
           </div>
           <div className="search">
             {isFocusedSearch && (
@@ -282,7 +284,7 @@ const NavbarResponsive = () => {
               )}
             </div>
             <div className="container-cash">
-              <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
+              <b className="cart-total-price">{formatCurrency(totalPrice)}</b>
             </div>
           </div>
         </div>
@@ -311,7 +313,7 @@ const NavbarResponsive = () => {
               <MdLaptop size={18} />
             </button>
             <button
-              className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-[var(--app-surface)] font-bold flex items-center gap-1.5 whitespace-nowrap"
               onClick={goToReservasMantenimiento}
             >
               <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
@@ -321,6 +323,7 @@ const NavbarResponsive = () => {
           </div>
           </div>
           <div className="container-submenu navbar-secondary-right">
+            <ThemeToggle className="navbar-theme-toggle" />
             <div className="submenu">
               <ul>
                 <li
@@ -340,21 +343,21 @@ const NavbarResponsive = () => {
                 >
                   <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
                     {hasToken ? "Mi cuenta" : "Ingresar"}
-                    <MdArrowDropDown size={22} color="gray" />
+                    <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
                   <div
                     id="1"
                     style={{
                       display: openSubmenu === "1" ? "block" : "none",
                     }}
-                    className="absolute bg-white container-sub-menu shadow"
+                    className="absolute container-sub-menu shadow"
                   >
                     <button
                       onClick={() => {
                         setOpenSubmenu(null);
                         setIsLoginLocked(false);
                       }}
-                      className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 transition-colors"
+                      className="absolute top-2 right-2 text-[var(--app-text-muted)] hover:text-[var(--app-text)] transition-colors"
                       aria-label="Cerrar"
                     >
                       <MdClose size={24} />
@@ -541,7 +544,7 @@ const NavbarResponsive = () => {
                               ))}
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
-                              Salir de la cuenta
+                              Cerrar Sesión
                             </button>
                           </div>
                         </div>
@@ -556,11 +559,11 @@ const NavbarResponsive = () => {
                 >
                   <a href="#">
                     Favoritos ({formatBadgeCount(totalFavorites)})
-                    <MdArrowDropDown size={22} color="gray" />
+                    <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
                   <div
                     id="2"
-                    className="absolute w-auto bg-white p-1 cursor-default shadow-2xl rounded"
+                    className="absolute w-auto app-dropdown-panel p-1 cursor-default shadow-2xl rounded"
                     // style={{ top: "100%", zIndex: "60", display: "none" }}
                     style={{
                       display: openSubmenu === "2" ? "block" : "none",
@@ -578,10 +581,10 @@ const NavbarResponsive = () => {
                             Mis favoritos
                           </span>
                           <a
-                            className="text-[#606060] text-sm text-center"
+                            className="text-sm text-center"
                             style={{
                               fontSize: "10px",
-                              color: "black",
+                              color: "var(--app-text)",
                               borderBottom: "3px solid #a67845",
                             }}
                           >
@@ -609,7 +612,7 @@ const NavbarResponsive = () => {
                           </div> */}
                           <div className="w-full flex justify-center mb-2">
                             <button
-                              className="border px-4 py-1 bg-white"
+                              className="border border-[var(--app-border)] px-4 py-1 bg-[var(--app-surface)] text-[var(--app-text)]"
                               onClick={() => onRouterLink("/favorites")}
                             >
                               Ver lista
@@ -653,11 +656,11 @@ const NavbarResponsive = () => {
                   >
                     <a href="#">
                       Reservas
-                      <MdArrowDropDown size={22} color="gray" />
+                      <MdArrowDropDown size={22} className="nav-icon-muted" />
                     </a>
                     <div
                       id="3"
-                      className="absolute w-auto bg-white cursor-default shadow-2xl rounded"
+                      className="absolute w-auto app-dropdown-panel cursor-default shadow-2xl rounded"
                       style={{
                         display: openSubmenu === "3" ? "block" : "none",
                         zIndex: "60",
@@ -728,28 +731,29 @@ const NavbarResponsive = () => {
               setMobileView("main");
             }}
           >
-            <MdMenu size={26} color="#333" />
+            <MdMenu size={26} className="nav-icon" />
           </button>
 
           <div
             className="mobile-logo"
             onClick={() => onRouterLink("/principal")}
           >
-            <ImgWithFallback src="/logo.png" loading="lazy" alt="PCINBOX" />
+            <BrandLogo size="mobile" loading="lazy" />
           </div>
 
           <div className="mobile-actions">
+            <ThemeToggle variant="compact" className="mobile-theme-toggle" />
             <button
               className="mobile-action-btn"
               onClick={() => setSearchOpen(!searchOpen)}
             >
-              <MdSearch size={24} color="#333" />
+              <MdSearch size={24} className="nav-icon" />
             </button>
             <button
               className="mobile-action-btn relative"
               onClick={() => onRouterLink("/ordenes")}
             >
-              <MdShoppingCart size={24} color="#333" />
+              <MdShoppingCart size={24} className="nav-icon" />
               {totalItems > 0 && (
                 <span className="mobile-cart-badge">{totalItems}</span>
               )}
@@ -777,7 +781,7 @@ const NavbarResponsive = () => {
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             {/* Drawer Header */}
             <div className="drawer-header">
-              <ImgWithFallback src="/logo.png" alt="PCINBOX" className="drawer-logo" />
+              <BrandLogo size="drawer" forceLightAssets alt="PCINBOX" />
               <button className="drawer-close" onClick={closeMobileMenu}>
                 <MdClose size={24} />
               </button>
@@ -805,6 +809,10 @@ const NavbarResponsive = () => {
                 )}
 
                 <nav className="drawer-nav">
+                  <div className="drawer-theme-row">
+                    <ThemeToggle variant="row" />
+                  </div>
+
                   <button
                     className="drawer-nav-item"
                     onClick={() => {
@@ -959,7 +967,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    Salir de la cuenta
+                    Cerrar Sesión
                   </button>
                 )}
               </div>
@@ -1166,7 +1174,7 @@ const NavbarResponsive = () => {
                     closeMobileMenu();
                   }}
                 >
-                  Salir de la cuenta
+                  Cerrar Sesión
                 </button>
               </div>
             )}

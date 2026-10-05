@@ -4,7 +4,7 @@
 @import "slick-carousel/slick/slick-theme.css";
 @import "react-responsive-carousel/lib/styles/carousel.min.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 *,
 *::before,
@@ -44,6 +44,31 @@ body {
   --z-global-loader: 99999;
   --app-header-height: 8.75rem;
   --app-mobile-header-height: 4.25rem;
+
+  /* App semantic tokens (light) */
+  --app-bg: #fafafa;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f3f4f6;
+  --app-surface-elevated: #ffffff;
+  --app-text: #1f2937;
+  --app-text-muted: #6b7280;
+  --app-text-subtle: #9ca3af;
+  --app-border: #e5e7eb;
+  --app-border-strong: #d1d5db;
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --app-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --app-brand: #bb3d4b;
+  --app-brand-hover: #a32d39;
+  --app-input-bg: #ffffff;
+  --app-overlay: rgba(0, 0, 0, 0.45);
+  --app-success-bg: #ecfdf5;
+  --app-success-text: #065f46;
+  --app-warning-bg: #fffbeb;
+  --app-warning-text: #92400e;
+  --app-danger-bg: #fef2f2;
+  --app-danger-text: #991b1b;
+  --app-info-bg: #eff6ff;
+  --app-info-text: #1e40af;
 
   /* Checkout design tokens */
   --checkout-brand: #b92b3d;
@@ -85,6 +110,11 @@ section {
 .slick-next:before {
   color: #000;
   font-size: 30px;
+}
+
+.dark .slick-prev:before,
+.dark .slick-next:before {
+  color: #fafafa;
 }
 
 .OffsetContainer {
@@ -250,6 +280,39 @@ section {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* App semantic tokens (dark) */
+  --app-bg: #09090b;
+  --app-surface: #18181b;
+  --app-surface-muted: #27272a;
+  --app-surface-elevated: #27272a;
+  --app-text: #f4f4f5;
+  --app-text-muted: #d4d4d8;
+  --app-text-subtle: #a1a1aa;
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-border-strong: rgba(255, 255, 255, 0.2);
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --app-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --app-brand: #bb3d4b;
+  --app-brand-hover: #c94b58;
+  --app-input-bg: #27272a;
+  --app-overlay: rgba(0, 0, 0, 0.65);
+  --app-success-bg: rgba(6, 95, 70, 0.25);
+  --app-success-text: #6ee7b7;
+  --app-warning-bg: rgba(146, 64, 14, 0.25);
+  --app-warning-text: #fcd34d;
+  --app-danger-bg: rgba(127, 29, 29, 0.35);
+  --app-danger-text: #fca5a5;
+  --app-info-bg: rgba(30, 64, 175, 0.3);
+  --app-info-text: #93c5fd;
+
+  --checkout-surface: #18181b;
+  --checkout-surface-muted: #27272a;
+  --checkout-border: rgba(255, 255, 255, 0.14);
+  --checkout-text: #d4d4d8;
+  --checkout-text-muted: #a1a1aa;
+  --checkout-skeleton-bg: #3f3f46;
+  --checkout-skeleton-fg: #52525b;
 }
 
 /* .main-content {
@@ -363,9 +426,13 @@ section {
   padding: 1.5rem;
   border-radius: var(--checkout-radius);
   border: 1px solid #fecaca;
-  background: #fef2f2;
-  color: #991b1b;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  background: var(--app-danger-bg, #fef2f2);
+  color: var(--app-danger-text, #991b1b);
+  box-shadow: var(--app-shadow);
+}
+
+.dark .checkout-auth-error__card {
+  border-color: rgba(252, 165, 165, 0.35);
 }
 
 .checkout-auth-error__title {
@@ -541,8 +608,94 @@ section {
   min-height: 0;
   height: 100%;
   overflow: hidden;
-  background: #fff;
+  background: #ffffff;
+  color: #1f2937;
   border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+html.dark .app-modal-card {
+  background: #27272a !important;
+  color: #f4f4f5 !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Marco exterior del modal (shell) */
+.app-modal-shell {
+  background: #f3f4f6;
+  border: 1.5px solid #d1d5db;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  color: #1f2937;
+}
+
+html.dark .app-modal-shell {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+  color: #f4f4f5;
+}
+
+.app-modal-title {
+  margin: 0;
+  font-weight: 800;
+  color: #111827;
+}
+
+html.dark .app-modal-title {
+  color: #fafafa;
+}
+
+.app-modal-message {
+  color: #4b5563;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+html.dark .app-modal-message {
+  color: #d4d4d8;
+}
+
+.app-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: #bb3d4b;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.app-modal-close:hover {
+  background: #a32d39;
+}
+
+.app-modal-close--ghost {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+}
+
+.app-modal-close--ghost:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #111827;
+}
+
+html.dark .app-modal-close--ghost {
+  color: #e4e4e7;
+}
+
+html.dark .app-modal-close--ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
 }
 
 .app-modal-split {
@@ -569,7 +722,12 @@ section {
   flex-shrink: 0;
   padding: 1rem 1.25rem 1.25rem;
   border-top: 1px solid #e5e7eb;
-  background: #fff;
+  background: #ffffff;
+}
+
+html.dark .app-modal-actions {
+  background: #27272a !important;
+  border-top-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 .app-modal-btn {
@@ -597,6 +755,46 @@ section {
   box-sizing: border-box;
 }
 
+/* Tablet + móvil: columna, centrados, más anchos (sin full-bleed) */
+@media (max-width: 1199px) {
+  .app-modal-actions {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.75rem !important;
+    padding: 1.1rem 1.25rem 1.35rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-modal-actions .app-modal-btn,
+  .app-modal-panel .app-modal-actions .app-modal-btn,
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    width: 94% !important;
+    max-width: 440px !important;
+    min-width: min(340px, 94vw) !important;
+    min-height: 54px !important;
+    padding: 0.95rem 1.4rem !important;
+    font-size: 1.05rem !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 1199px) and (max-width: 380px) {
+  .app-modal-actions .app-modal-btn,
+  .app-modal-panel .app-modal-actions .app-modal-btn,
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
+    min-width: 0 !important;
+    width: 94% !important;
+  }
+}
+
 .app-modal-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -605,15 +803,26 @@ section {
 
 .app-modal-btn--cancel {
   border: 1.5px solid #d1d5db;
-  background: #fff;
+  background: #ffffff;
   color: #374151;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .app-modal-btn--cancel:hover:not(:disabled) {
-  background: #f9fafb;
+  background: #f3f4f6;
   border-color: #9ca3af;
+}
+
+html.dark .app-modal-btn--cancel {
+  background: #3f3f46 !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #f4f4f5 !important;
+}
+
+html.dark .app-modal-btn--cancel:hover:not(:disabled) {
+  background: #52525b !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
 }
 
 .app-modal-btn--confirm {
@@ -668,8 +877,8 @@ section {
   flex-shrink: 0;
   gap: 0.65rem;
   padding: 0.85rem 1.15rem 1.05rem;
-  border-top: 1px solid #e8e8e8;
-  background: #fff;
+  border-top: 1px solid var(--app-border, #e8e8e8);
+  background: var(--app-surface, #fff);
 }
 
 .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
@@ -683,7 +892,7 @@ section {
   white-space: nowrap;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 1200px) {
   .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions {
     flex-direction: row;
     justify-content: center;
@@ -756,9 +965,9 @@ section {
 
 
 /* Estilos Globales de Paginacion MUI */
-.MuiPaginationItem-root { background-color: transparent !important; color: #374151 !important; border-radius: 50% !important; font-weight: 500 !important; transition: all 0.2s ease !important; }
-.MuiPaginationItem-page { background-color: #f3f4f6 !important; }
-.MuiPaginationItem-page:hover { background-color: #e5e7eb !important; }
+.MuiPaginationItem-root { background-color: transparent !important; color: var(--app-text, #374151) !important; border-radius: 50% !important; font-weight: 500 !important; transition: all 0.2s ease !important; }
+.MuiPaginationItem-page { background-color: var(--app-surface-muted, #f3f4f6) !important; }
+.MuiPaginationItem-page:hover { background-color: var(--app-border, #e5e7eb) !important; }
 .MuiPaginationItem-root.Mui-selected { background-color: #bb3d4b !important; color: white !important; }
 .MuiPaginationItem-root.Mui-selected:hover { background-color: #a32d39 !important; }
 .MuiPaginationItem-previousNext { background-color: transparent !important; }
@@ -781,13 +990,17 @@ section {
   margin: 0.45rem 0 0;
   padding: 0.55rem 0.7rem;
   border-radius: 8px;
-  background: #fff1f2;
+  background: var(--app-danger-bg, #fff1f2);
   border: 1px solid #fda4af;
-  color: #9f1239;
+  color: var(--app-danger-text, #9f1239);
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.4;
   animation: app-field-error-in 0.22s ease-out;
+}
+
+.dark .app-field-error {
+  border-color: rgba(251, 113, 133, 0.45);
 }
 
 .app-field-error svg {
@@ -803,9 +1016,553 @@ section {
   box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.2) !important;
 }
 
+.dark .app-field-invalid {
+  background-color: rgba(187, 61, 75, 0.15) !important;
+}
+
 .app-field-invalid:focus {
   border-color: #9f1239 !important;
   box-shadow: 0 0 0 4px rgba(187, 61, 75, 0.28) !important;
   outline: none;
+}
+
+/* ---- Dark mode: inputs / surfaces compartidas ---- */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.dark textarea,
+.dark select {
+  background-color: var(--app-input-bg);
+  color: var(--app-text);
+  border-color: var(--app-border-strong);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--app-text-subtle);
+}
+
+.dark .MuiPaper-root,
+.dark .MuiAutocomplete-paper,
+.dark .MuiMenu-paper,
+.dark .MuiPopover-paper {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+.dark .MuiOutlinedInput-root {
+  background-color: var(--app-input-bg);
+  color: var(--app-text);
+}
+
+.dark .MuiOutlinedInput-notchedOutline {
+  border-color: var(--app-border-strong) !important;
+}
+
+.dark .MuiInputBase-input {
+  color: var(--app-text) !important;
+}
+
+.dark .MuiDataGrid-root {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+
+.dark .MuiDataGrid-columnHeaders {
+  background-color: var(--app-surface-muted);
+}
+
+/* MUI Alert — light + dark con borde y contraste */
+.MuiAlert-root {
+  border-radius: 10px !important;
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.MuiAlert-standardWarning {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+
+.MuiAlert-standardError {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+
+.MuiAlert-standardInfo {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border-color: #93c5fd !important;
+}
+
+.MuiAlert-standardSuccess {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.dark .MuiAlert-root {
+  color: inherit;
+}
+
+html.dark .MuiAlert-standardWarning {
+  background-color: rgba(120, 53, 15, 0.55) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(251, 191, 36, 0.55) !important;
+}
+
+html.dark .MuiAlert-standardError {
+  background-color: rgba(127, 29, 29, 0.55) !important;
+  color: #fecaca !important;
+  border: 1px solid rgba(248, 113, 113, 0.55) !important;
+}
+
+html.dark .MuiAlert-standardInfo {
+  background-color: rgba(30, 58, 138, 0.55) !important;
+  color: #bfdbfe !important;
+  border: 1px solid rgba(96, 165, 250, 0.55) !important;
+}
+
+html.dark .MuiAlert-standardSuccess {
+  background-color: rgba(6, 78, 59, 0.55) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(52, 211, 153, 0.55) !important;
+}
+
+html.dark .MuiAlert-message,
+html.dark .MuiAlert-icon {
+  color: inherit !important;
+}
+
+.dark #scroll-container,
+.dark .main-content {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+.dark .card,
+.dark .Card {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+
+/* Endurecer superficies: dropdowns, paneles, tablas y modales */
+.app-dropdown-panel,
+.submenu .container-sub-menu,
+.list-options-cuenta {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border);
+}
+
+.dark .app-dropdown-panel a,
+.dark .container-sub-menu a,
+.dark .menu-cuenta-link,
+.dark .menu-cuenta-link span,
+.dark .menu-reservas-link,
+.dark .menu-reservas-link span {
+  color: var(--app-text) !important;
+}
+
+.dark .navbar-secondary-row a,
+.dark .submenu > ul > li > a {
+  color: var(--app-text-muted) !important;
+}
+
+.dark .navbar-secondary-row a:hover,
+.dark .submenu > ul > li > a:hover {
+  color: var(--app-text) !important;
+}
+
+.dark .container-tabla,
+.dark .header-container-tabla + *,
+.dark table,
+.dark .table,
+.dark .modal-content,
+.dark .card {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.dark .table,
+.dark table,
+.dark .table th,
+.dark .table td,
+.dark table th,
+.dark table td {
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.dark .table thead th,
+.dark table thead th {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+}
+
+.dark .modal-body,
+.dark .modal-header,
+.dark .modal-footer {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Evitar paneles “blancos flotando” en contenido principal */
+.dark section,
+.dark .section,
+.dark [class*="container-tabla"],
+.dark [class*="formContainer"] {
+  color: var(--app-text);
+}
+
+.dark .slick-slide img,
+.dark .carousel img {
+  opacity: 0.95;
+}
+
+.dark .mobile-logo img,
+.dark .container-header .logo img {
+  /* logo blanco ya se inyecta en JSX; sin filtros que lo oscurezcan */
+  filter: none;
+}
+
+.dark .drawer-logo {
+  /* header del drawer es rojo: mantener logo claro */
+  filter: none;
+}
+
+/* ============================================================
+   DARK HARDEN — contraste agresivo (texto / paneles / utilidades)
+   ============================================================ */
+html.dark {
+  color-scheme: dark;
+  background-color: var(--app-bg);
+}
+
+html.dark body {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark td,
+html.dark th,
+html.dark dt,
+html.dark dd,
+html.dark figcaption,
+html.dark legend {
+  color: inherit;
+}
+
+/* Utilidades Tailwind claras → oscuras */
+html.dark .bg-white,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-zinc-50,
+html.dark .bg-zinc-100,
+html.dark .bg-neutral-50,
+html.dark .bg-neutral-100,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-\[\#fff\],
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-\[\#FFF\],
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-\[\#fafafa\],
+html.dark .bg-\[\#FAFAFA\],
+html.dark .bg-\[\#f5f5f5\],
+html.dark .bg-\[\#F5F5F5\],
+html.dark .bg-\[\#f7f7f7\],
+html.dark .bg-\[\#f8f9fa\],
+html.dark .bg-\[\#F8F9FA\],
+html.dark .bg-\[\#f3f4f6\],
+html.dark .bg-\[\#ececec\],
+html.dark .bg-\[\#f9fafb\] {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text);
+}
+
+html.dark .bg-white.theme-keep-light,
+html.dark .theme-keep-light {
+  background-color: #fff !important;
+  color: inherit;
+}
+
+html.dark .text-black,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-zinc-900,
+html.dark .text-zinc-800,
+html.dark .text-zinc-700,
+html.dark .text-neutral-900,
+html.dark .text-neutral-800,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-\[\#000\],
+html.dark .text-\[\#000000\],
+html.dark .text-\[\#111\],
+html.dark .text-\[\#111111\],
+html.dark .text-\[\#222\],
+html.dark .text-\[\#333\],
+html.dark .text-\[\#333333\],
+html.dark .text-\[\#374151\],
+html.dark .text-\[\#1f2937\],
+html.dark .text-\[\#111827\],
+html.dark .text-\[\#495057\],
+html.dark .text-\[\#404040\],
+html.dark .text-\[\#4a5568\],
+html.dark .text-\[\#606060\],
+html.dark .text-\[\#555\],
+html.dark .text-\[\#555555\] {
+  color: var(--app-text) !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-zinc-600,
+html.dark .text-zinc-500,
+html.dark .text-\[\#666\],
+html.dark .text-\[\#666666\],
+html.dark .text-\[\#6b7280\],
+html.dark .text-\[\#6c757d\],
+html.dark .text-\[\#808080\],
+html.dark .text-\[\#888\],
+html.dark .text-\[\#999\] {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-zinc-100,
+html.dark .border-zinc-200,
+html.dark .border-zinc-300,
+html.dark .border-\[\#e5e7eb\],
+html.dark .border-\[\#eee\],
+html.dark .border-\[\#ececec\],
+html.dark .border-\[\#dee2e6\],
+html.dark .border-\[\#d9d9d9\],
+html.dark .border-\[\#e8e8e8\] {
+  border-color: var(--app-border) !important;
+}
+
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--app-border) !important;
+}
+
+html.dark .shadow,
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.45);
+}
+
+/* Paneles / cards / forms genéricos (sin overlays/backdrops) */
+html.dark .card,
+html.dark .Card,
+html.dark .modal-content,
+html.dark .dropdown-menu,
+html.dark .list-group-item,
+html.dark .accordion-item,
+html.dark .accordion-button,
+html.dark .offcanvas,
+html.dark .toast,
+html.dark .productCard,
+html.dark .productSquareCard,
+html.dark .app-modal-card,
+html.dark .app-dropdown-panel,
+html.dark .container-mi-cuenta,
+html.dark .cart-modal-panel,
+html.dark .mobile-drawer,
+html.dark .MuiPaper-root {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+html.dark .accordion-button:not(.collapsed) {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .form-control,
+html.dark .form-select,
+html.dark .form-control:focus,
+html.dark .form-select:focus,
+html.dark textarea.form-control {
+  background-color: var(--app-input-bg) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border-strong) !important;
+}
+
+html.dark .form-control::placeholder {
+  color: var(--app-text-subtle) !important;
+}
+
+html.dark .input-group-text {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+html.dark .MuiPaper-root,
+html.dark .MuiDialog-paper,
+html.dark .MuiMenu-paper,
+html.dark .MuiPopover-paper,
+html.dark .MuiAutocomplete-paper,
+html.dark .MuiCard-root,
+html.dark .MuiDrawer-paper {
+  background-image: none !important;
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiTypography-root,
+html.dark .MuiFormLabel-root,
+html.dark .MuiInputLabel-root,
+html.dark .MuiTableCell-root,
+html.dark .MuiListItemText-primary,
+html.dark .MuiListItemText-secondary {
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiListItemText-secondary {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark .MuiOutlinedInput-root,
+html.dark .MuiInputBase-root {
+  background-color: var(--app-input-bg) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiSvgIcon-root {
+  color: inherit;
+}
+
+/* Skeleton / loaders */
+html.dark .animate-pulse {
+  background-color: var(--checkout-skeleton-bg) !important;
+}
+
+/* Links genéricos (no marca) */
+html.dark a:not([class*="bb3d"]):not([class*="BB3D"]):not(.text-white):not([class*="text-\[\#BB"]):not([class*="text-\[\#bb"]) {
+  color: var(--app-text);
+}
+
+html.dark a.text-\[\#606060\],
+html.dark a.text-\[\#666\] {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark .container-header .MuiOutlinedInput-root,
+html.dark .mobile-search-bar .MuiOutlinedInput-root,
+html.dark .search .MuiOutlinedInput-root {
+  background-color: var(--app-input-bg) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .container-header .MuiOutlinedInput-notchedOutline,
+html.dark .mobile-search-bar .MuiOutlinedInput-notchedOutline,
+html.dark .search .MuiOutlinedInput-notchedOutline {
+  border-color: var(--app-border-strong) !important;
+}
+
+html.dark .MuiAutocomplete-listbox,
+html.dark .MuiAutocomplete-option {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiAutocomplete-option:hover,
+html.dark .MuiAutocomplete-option.Mui-focused {
+  background-color: var(--app-surface-muted) !important;
+}
+
+/* Forzar textos de precio / SKU / meta en cards.
+   No usar [class*="productCard"]: matchea CSS modules como
+   checkoutProductCard_* y pisa botones (p. ej. Eliminar). */
+html.dark .productCard,
+html.dark .productSquareCard,
+html.dark .rectangular-card {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Cart / content blocks */
+html.dark .contentCart,
+html.dark .cart-modal-panel,
+html.dark .cart-modal-header,
+html.dark .cart-modal-footer,
+html.dark .cart-modal-body {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Empty / not-found / auth shells */
+html.dark .empty-state,
+html.dark [class*="emptyState"],
+html.dark [class*="EmptyState"],
+html.dark [class*="notFound"],
+html.dark [class*="NotFound"] {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+/* Soften pure-white brand buttons that stay white intentionally */
+html.dark .btn-light {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Charts / rating stars remain readable */
+html.dark .MuiRating-iconEmpty {
+  color: var(--app-text-subtle) !important;
+}
+
+html.dark .cart-icon-img,
+html.dark .icon-car img.cart-icon-img,
+html.dark .container-car .icon-car img {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+html.dark .cart-item-card {
+  background: var(--app-surface-muted) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.dark .cart-item-meta,
+html.dark .cart-item-branch,
+html.dark .cart-empty-title,
+html.dark .cart-modal-subtitle {
+  color: #d4d4d8 !important;
+}
+
+/* Outline / ghost buttons visibles en dark */
+html.dark button[class*="outline"],
+html.dark .btn-outline,
+html.dark [class*="BtnOutline"],
+html.dark [class*="btn-outline"],
+html.dark .checkout-btn--ghost {
+  background: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html.dark .navbar-action-btn.bg-\[var\(--app-surface\)\],
+html.dark button.border-2.border-\[\#BB3D4B\] {
+  background: rgba(187, 61, 75, 0.12) !important;
+  color: #f0717c !important;
+  border-color: #bb3d4b !important;
 }
 

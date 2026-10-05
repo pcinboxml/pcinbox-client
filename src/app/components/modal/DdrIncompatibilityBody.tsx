@@ -196,7 +196,7 @@ function ComponentCard({
         minWidth: 0,
         borderRadius: 12,
         padding: "10px 12px",
-        background: "#fff",
+        background: "var(--app-surface)",
         border: "1px solid #ececec",
         boxSizing: "border-box",
         display: "flex",

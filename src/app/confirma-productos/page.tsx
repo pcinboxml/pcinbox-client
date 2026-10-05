@@ -292,7 +292,9 @@ const ConfirmaProducts = () => {
             </div>
 
             {/* SUBTOTAL */}
-            <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-3 py-2 mt-4">
+            <div
+              className={`w-full flex flex-col sm:flex-row justify-between items-center gap-3 py-2 mt-4 ${style.subtotalBar}`}
+            >
               <div className="text-[#666666] font-bold text-lg">
                 {/* Total de productos: {productsToShow.reduce((sum, item) => sum + (item.quantity || 1), 0)} productos */}
               </div>
@@ -326,7 +328,7 @@ const ConfirmaProducts = () => {
               className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
-                className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar || changingSucursal}
                 data-cy="checkout-empty-cart"

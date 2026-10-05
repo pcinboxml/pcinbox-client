@@ -269,7 +269,7 @@ const GridConfirmaProductos = ({
 
                 return (
                   <select
-                    className="form-select border-gray-300"
+                    className="form-select border-gray-300 dark:border-zinc-600"
                     value={selectValue}
                     disabled={
                       changingSucursal ||

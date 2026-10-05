@@ -296,7 +296,7 @@ const Navbar = () => {
                 <MdLaptop size={18} />
               </button>
               <button
-                className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+                className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white dark:bg-zinc-900 font-bold flex items-center gap-1.5 whitespace-nowrap"
                 onClick={() => onRouterLink("/reservas/mantenimiento")}
               >
                 <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
@@ -334,7 +334,7 @@ const Navbar = () => {
                   <div
                     id="1"
                     style={{ display: openSubmenu === "1" ? "block" : "none" }}
-                    className="absolute bg-white container-sub-menu shadow"
+                    className="absolute bg-white dark:bg-zinc-900 container-sub-menu shadow"
                   >
                     <button
                       onClick={() => {
@@ -542,7 +542,7 @@ const Navbar = () => {
                             </ul>
 
                             <button className="btn-logout" onClick={Logout}>
-                              Salir de la cuenta
+                              Cerrar Sesión
                             </button>
                           </div>
                         </div>
@@ -562,7 +562,7 @@ const Navbar = () => {
 
                   <div
                     id="2"
-                    className="absolute w-auto  bg-white p-1 cursor-default shadow-2xl rounded"
+                    className="absolute w-auto  bg-white dark:bg-zinc-900 p-1 cursor-default shadow-2xl rounded"
                     style={{
                       top: "100%",
                       zIndex: "60",
@@ -582,7 +582,7 @@ const Navbar = () => {
                             className="text-[#606060] text-sm text-center underline decoration-[#a67845] decoration-[3px]"
                             style={{
                               fontSize: "10px",
-                              color: "black",
+                              color: "var(--app-text)",
                               borderBottom: "3px solid #a67845",
                             }}
                           >
@@ -619,7 +619,7 @@ const Navbar = () => {
                           </div>
                           <div className="w-full flex justify-center mb-2">
                             <button
-                              className="border px-4 py-1 bg-white"
+                              className="border px-4 py-1 bg-white dark:bg-zinc-900"
                               onClick={() => onRouterLink("/favorites")}
                             >
                               Ver lista
@@ -667,7 +667,7 @@ const Navbar = () => {
                     </a>
                     <div
                       id="3"
-                      className="absolute w-auto bg-white cursor-default shadow-2xl rounded"
+                      className="absolute w-auto bg-white dark:bg-zinc-900 cursor-default shadow-2xl rounded"
                       style={{
                         top: "100%",
                         zIndex: "60",

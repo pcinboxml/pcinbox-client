@@ -410,11 +410,31 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
         renderInput={(params: any) => (
           <TextField
             {...params}
-            className="bg-white border-0"
+            className="mobile-search-field"
             placeholder="Buscar producto..."
             variant="outlined"
             size="small"
             onFocus={() => enableSearchOverlay()}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                backgroundColor: "var(--app-input-bg)",
+                color: "var(--app-text)",
+                "& fieldset": {
+                  borderColor: "var(--app-border-strong)",
+                  borderWidth: "1.5px",
+                },
+                "&:hover fieldset": {
+                  borderColor: "#bb3d4b",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "#bb3d4b",
+                },
+              },
+              "& .MuiInputBase-input::placeholder": {
+                color: "var(--app-text-muted)",
+                opacity: 1,
+              },
+            }}
             InputProps={{
               ...params.InputProps,
               endAdornment: (

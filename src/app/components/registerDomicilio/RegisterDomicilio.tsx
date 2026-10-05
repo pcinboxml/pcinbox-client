@@ -545,7 +545,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           <div className="mb-3">
             <label
               htmlFor="street"
-              className="block text-sm font-semibold text-gray-600 mb-1"
+              className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
             >
               Calle
             </label>
@@ -567,7 +567,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             <div>
               <label
                 htmlFor="noExt"
-                className="block text-sm font-semibold text-gray-600 mb-1"
+                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Número exterior
               </label>
@@ -587,7 +587,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             <div>
               <label
                 htmlFor="noInt"
-                className="block text-sm font-semibold text-gray-600 mb-1"
+                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Interior{" "}
                 <span className="font-normal text-gray-400">(opcional)</span>
@@ -607,7 +607,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           <div className="mb-3">
             <label
               htmlFor="codePostal"
-              className="block text-sm font-semibold text-gray-600 mb-1"
+              className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
             >
               Código postal
             </label>
@@ -653,7 +653,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               ) : null}
             </div>
             {loadingPostalCode ? (
-              <p className="mt-1.5 mb-0 text-xs text-gray-500">
+              <p className="mt-1.5 mb-0 text-xs text-gray-500 dark:text-zinc-400">
                 Consultando colonias y ubicación…
               </p>
             ) : null}
@@ -668,7 +668,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           <div className="mb-3">
             <label
               htmlFor="cologne"
-              className="block text-sm font-semibold text-gray-600 mb-1"
+              className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
             >
               Colonia
             </label>
@@ -700,7 +700,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             <div>
               <label
                 htmlFor="state"
-                className="block text-sm font-semibold text-gray-600 mb-1"
+                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Estado
               </label>
@@ -729,7 +729,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             <div>
               <label
                 htmlFor="city"
-                className="block text-sm font-semibold text-gray-600 mb-1"
+                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Ciudad
               </label>
@@ -765,7 +765,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             <div>
               <label
                 htmlFor="phone1"
-                className="block text-sm font-semibold text-gray-600 mb-1"
+                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Teléfono 1
               </label>
@@ -774,7 +774,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   name="lada"
                   value={p1.lada}
                   onChange={(e) => handlePhonePartChange(e, "phone1")}
-                  className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
+                  className="border bg-gray-50 dark:bg-zinc-900 outline-none p-1 text-sm rounded-l-md"
                   style={{ width: "70px" }}
                 >
                   <option value="+52">+52</option>
@@ -804,7 +804,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
             <div>
               <label
                 htmlFor="phone2"
-                className="block text-sm font-semibold text-gray-600 mb-1"
+                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Teléfono 2{" "}
                 <span className="font-normal text-gray-400">(opcional)</span>
@@ -814,7 +814,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   name="lada"
                   value={p2.lada}
                   onChange={(e) => handlePhonePartChange(e, "phone2")}
-                  className="border bg-gray-50 outline-none p-1 text-sm rounded-l-md"
+                  className="border bg-gray-50 dark:bg-zinc-900 outline-none p-1 text-sm rounded-l-md"
                   style={{ width: "70px" }}
                 >
                   <option value="+52">+52</option>
@@ -848,7 +848,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
         <div className="app-modal-actions grid grid-cols-2 gap-3">
           <button
             type="button"
-            className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
             disabled={loadingRegisterAddress}
             onClick={() => {
               if (loadingRegisterAddress) return;

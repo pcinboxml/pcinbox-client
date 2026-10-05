@@ -60,17 +60,11 @@ const SidebarMiCuenta = () => {
           </li>
         ))}
 
-        <li>
+        <li className={styles.logoutLi}>
           <a
             role="button"
             onClick={Logout}
-            style={{
-              textDecoration: "none",
-              color: "#808080",
-              fontSize: "14px",
-              fontWeight: "500",
-              marginLeft: "10px",
-            }}
+            className={styles.logoutBtn}
           >
             {ACCOUNT_LOGOUT_LABEL}
           </a>

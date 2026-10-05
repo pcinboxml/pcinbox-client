@@ -17,16 +17,19 @@
   --dp-gray-mid: rgb(230, 230, 230);
 
   /* ── Surfaces (light theme) ── */
-  --dp-bg: #ffffff;
-  --dp-surface: #f9f9f9;
-  --dp-surface-2: #f0f0f0;
-  --dp-border: #e0e0e0;
-  --dp-border-hover: rgb(128, 128, 128);
+  --dp-bg: var(--app-surface, #ffffff);
+  --dp-surface: var(--app-surface-muted, #f9f9f9);
+  --dp-surface-2: var(--app-surface-muted, #f0f0f0);
+  --dp-border: var(--app-border, #e0e0e0);
+  --dp-border-hover: var(--app-text-muted, rgb(128, 128, 128));
 
   /* ── Text ── */
-  --dp-text-primary: #111111;
-  --dp-text-secondary: rgb(128, 128, 128);
-  --dp-text-muted: #aaaaaa;
+  --dp-text-primary: var(--app-text, #111111);
+  --dp-text-secondary: var(--app-text-muted, rgb(128, 128, 128));
+  --dp-text-muted: var(--app-text-subtle, #aaaaaa);
+
+  --dp-gray-pale: var(--app-surface-muted, rgb(245, 245, 245));
+  --dp-gray-mid: var(--app-border-strong, rgb(230, 230, 230));
 
   --dp-radius-sm: 6px;
   --dp-radius-md: 12px;
@@ -203,7 +206,7 @@
   transform: translateY(-50%);
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--dp-border);
-  color: #111;
+  color: var(--app-text);
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -217,7 +220,7 @@
 
 .dp-nav-btn:hover {
   background: var(--dp-yellow);
-  color: #000;
+  color: var(--app-text);
   border-color: var(--dp-yellow);
 }
 
@@ -379,7 +382,7 @@
 .dp-branch-stock {
   border: 1px solid var(--dp-border);
   border-radius: var(--dp-radius-md);
-  background: linear-gradient(180deg, #ffffff 0%, var(--dp-surface) 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--dp-surface) 100%);
   overflow: hidden;
 }
 
@@ -508,7 +511,7 @@
     135deg,
     rgba(187, 61, 75, 0.12) 0%,
     rgba(187, 61, 75, 0.05) 50%,
-    #ffffff 100%
+    var(--app-surface) 100%
   );
   box-shadow: 0 4px 14px rgba(187, 61, 75, 0.1);
   overflow-wrap: anywhere;
@@ -637,14 +640,14 @@
 
 .dp-qty-btn:hover {
   background: var(--dp-yellow);
-  color: #000;
+  color: var(--app-text);
 }
 
 .dp-qty-input {
   width: 56px;
   height: 40px;
   text-align: center;
-  background: #ffffff;
+  background: var(--app-surface);
   color: var(--dp-text-primary);
   border: none;
   border-left: 1px solid var(--dp-border);
@@ -852,7 +855,7 @@
   padding: 10px 18px;
   border: 1px solid var(--dp-border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--app-surface);
   color: var(--dp-red);
   font-size: 13px;
   font-weight: 700;
@@ -1004,7 +1007,7 @@
   max-width: min(100%, calc(100dvh - 10rem), 640px);
   aspect-ratio: 1 / 1;
   height: auto;
-  background: #fff;
+  background: var(--app-surface);
   border-radius: var(--dp-radius-md);
   border: 1px solid var(--dp-border);
   display: flex;
@@ -1052,7 +1055,7 @@
   border-radius: inherit;
   border: none;
   background-repeat: no-repeat;
-  background-color: #fff;
+  background-color: var(--app-surface);
   background-position: center;
   animation: dp-zoom-in 0.12s ease both;
   pointer-events: none;
@@ -1087,7 +1090,7 @@
   overflow: hidden;
   cursor: pointer;
   transition: border-color var(--dp-transition);
-  background: #fff;
+  background: var(--app-surface);
   flex-shrink: 0;
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -1211,7 +1214,7 @@
   top: 0;
   left: calc(100% + 16px);
   background-repeat: no-repeat;
-  background-color: #fff;
+  background-color: var(--app-surface);
   border: 1px solid var(--dp-border);
   border-radius: var(--dp-radius-md);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14);

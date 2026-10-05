@@ -1,14 +1,22 @@
 .section {
   display: flex;
   min-height: calc(100vh - 120px);
-  background: linear-gradient(180deg, #fafafa 0%, #f3f4f6 100%);
+  background: linear-gradient(180deg, var(--app-bg) 0%, #f3f4f6 100%);
+}
+
+:global(html.dark) .section {
+  background: var(--app-bg);
 }
 
 .sidebarWrap {
   width: 280px;
   flex-shrink: 0;
   border-right: 1px solid #ececec;
-  background: #fff;
+  background: var(--app-surface);
+}
+
+:global(html.dark) .sidebarWrap {
+  border-right-color: var(--app-border);
 }
 
 .content {
@@ -31,13 +39,13 @@
 }
 
 .pageSubtitle {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
 
 .filtersCard {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
   border: 1px solid rgba(187, 61, 75, 0.08);
@@ -63,19 +71,19 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .filterControl {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.9rem;
-  color: #333;
-  background: #fafafa;
+  color: var(--app-text);
+  background: var(--app-bg);
   height: 42px;
 }
 
@@ -85,7 +93,7 @@
   min-height: 44px;
   height: auto;
   position: relative;
-  color-scheme: light;
+  color-scheme: light dark;
   padding-right: 2rem;
 }
 
@@ -102,7 +110,7 @@
 .filterControl:focus {
   outline: none;
   border-color: #bb3d4b;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .searchWrap {
@@ -114,7 +122,7 @@
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #9ca3af;
+  color: var(--app-text-subtle);
   pointer-events: none;
 }
 
@@ -131,7 +139,7 @@
   padding: 0 14px;
   border-radius: 10px;
   border: 1px solid rgba(187, 61, 75, 0.25);
-  background: #fff5f6;
+  background: rgba(187, 61, 75, 0.1);
   color: #bb3d4b;
   font-size: 0.85rem;
   font-weight: 700;
@@ -154,7 +162,7 @@
 }
 
 .reservationCard {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 14px;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.07);
   border: 1px solid #e8eaed;
@@ -164,9 +172,18 @@
     box-shadow 0.2s ease;
 }
 
+:global(html.dark) .reservationCard {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
 .reservationCard:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+}
+
+:global(html.dark) .reservationCard:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
 .cardPending {
@@ -186,6 +203,22 @@
   opacity: 0.96;
 }
 
+:global(html.dark) .cardPending {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+:global(html.dark) .cardInProcess {
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+:global(html.dark) .cardCompleted {
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+:global(html.dark) .cardCancelled {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
 .cardHeader {
   display: flex;
   flex-wrap: wrap;
@@ -193,23 +226,23 @@
   justify-content: space-between;
   gap: 14px;
   padding: 16px 20px;
-  border-bottom: 1px solid #eef0f2;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .headerPending {
-  background: linear-gradient(90deg, #fffbeb 0%, #fff 72%);
+  background: linear-gradient(90deg, var(--app-warning-bg) 0%, var(--app-surface) 72%);
 }
 
 .headerInProcess {
-  background: linear-gradient(90deg, #eff6ff 0%, #fff 72%);
+  background: linear-gradient(90deg, var(--app-info-bg) 0%, var(--app-surface) 72%);
 }
 
 .headerCompleted {
-  background: linear-gradient(90deg, #ecfdf5 0%, #fff 72%);
+  background: linear-gradient(90deg, var(--app-success-bg) 0%, var(--app-surface) 72%);
 }
 
 .headerCancelled {
-  background: linear-gradient(90deg, #fef2f2 0%, #fff 72%);
+  background: linear-gradient(90deg, var(--app-danger-bg) 0%, var(--app-surface) 72%);
 }
 
 .cardHeaderLeft {
@@ -231,7 +264,7 @@
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: #111827;
+  color: var(--app-text);
 }
 
 .statusBadge {
@@ -265,9 +298,33 @@
 }
 
 .statusCancelled {
-  background: #fef2f2;
+  background: var(--app-danger-bg);
   color: #b91c1c;
   border-color: #fca5a5;
+}
+
+:global(html.dark) .statusPending {
+  background: rgba(146, 64, 14, 0.55);
+  color: #fdba74;
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+:global(html.dark) .statusInProcess {
+  background: rgba(30, 64, 175, 0.45);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.6);
+}
+
+:global(html.dark) .statusCompleted {
+  background: rgba(6, 95, 70, 0.45);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+:global(html.dark) .statusCancelled {
+  background: rgba(127, 29, 29, 0.5);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.55);
 }
 
 .cardBody {
@@ -295,13 +352,13 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--app-text-subtle);
 }
 
 .fieldValue {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--app-text);
   line-height: 1.35;
   word-break: break-word;
 }
@@ -321,7 +378,7 @@
 
 .weekdayHint {
   font-weight: 500;
-  color: #6b7280;
+  color: var(--app-text-muted);
   text-transform: capitalize;
 }
 
@@ -334,10 +391,10 @@
 .description {
   margin: 0;
   font-size: 0.9rem;
-  color: #4b5563;
+  color: var(--app-text-muted);
   line-height: 1.5;
-  background: #f8fafc;
-  border: 1px solid #eef2f7;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 12px 14px;
 }
@@ -346,10 +403,14 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: #fef2f2;
+  background: var(--app-danger-bg);
   border: 1px solid #fecaca;
   border-radius: 10px;
   padding: 12px 14px;
+}
+
+:global(html.dark) .cancelReasonBox {
+  border-color: rgba(248, 113, 113, 0.45);
 }
 
 .cancelReasonText {
@@ -358,6 +419,10 @@
   color: #991b1b;
   line-height: 1.5;
   white-space: pre-line;
+}
+
+:global(html.dark) .cancelReasonText {
+  color: var(--app-danger-text);
 }
 
 .actions {
@@ -376,22 +441,34 @@
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  color: #374151;
+  border: 1px solid var(--app-border-strong);
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
+:global(html.dark) .actionBtn {
+  background: #3f3f46;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fafafa;
 }
 
 .actionBtn:hover {
-  background: #f9fafb;
+  background: var(--app-surface-muted);
 }
 
 .actionBtnDanger {
-  border-color: rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.45);
   color: #dc2626;
 }
 
+:global(html.dark) .actionBtnDanger {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
 .actionBtnDanger:hover {
-  background: #fef2f2;
+  background: var(--app-danger-bg);
 }
 
 .loadingState,
@@ -403,14 +480,14 @@
   gap: 10px;
   padding: 64px 16px;
   text-align: center;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .emptyIcon {
   width: 64px;
   height: 64px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: var(--app-surface-muted);
   color: #bb3d4b;
   display: flex;
   align-items: center;
@@ -422,13 +499,13 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--app-text);
 }
 
 .emptyText {
   margin: 0;
   font-size: 0.85rem;
-  color: #9ca3af;
+  color: var(--app-text-subtle);
   max-width: 340px;
   line-height: 1.5;
 }
@@ -457,7 +534,7 @@
   margin-bottom: 16px;
   border-radius: 10px;
   border-left: 4px solid #ef4444;
-  background: #fef2f2;
+  background: var(--app-danger-bg);
   color: #b91c1c;
   font-size: 0.85rem;
 }

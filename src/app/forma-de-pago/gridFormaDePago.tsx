@@ -11,7 +11,7 @@ const GridFormaDePago = () => {
     //   label: " Tarjeta de Débito | Crédito",
     //   icon: <MdCreditCard size={45} style={{ filter: "grayscale(100%)" }} />,
     //   cargoBancario: "166",
-    //   color: "#666666",
+    //   color: "var(--app-text-muted)",
     // },
 
     // {
@@ -41,7 +41,7 @@ const GridFormaDePago = () => {
     //   subLabel: "(No hay apartado de mercancia)",
     //   icon: <MdCreditCard size={40} style={{ filter: "grayscale(100%)" }} />,
     //   cargoBancario: "166",
-    //   color: "#666666",
+    //   color: "var(--app-text-muted)",
     // },
     // {
     //   id: 5,
@@ -58,7 +58,7 @@ const GridFormaDePago = () => {
     //     />
     //   ),
     //   cargoBancario: "0",
-    //   color: "#666666",
+    //   color: "var(--app-text-muted)",
     // },
     {
       id: 6,
@@ -76,7 +76,7 @@ const GridFormaDePago = () => {
         />
       ),
       cargoBancario: "0",
-      color: "#666666",
+      color: "var(--app-text-muted)",
     },
     {
       id: 7,

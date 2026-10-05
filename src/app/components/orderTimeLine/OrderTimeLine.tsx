@@ -46,7 +46,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
   return product.length > 0 ? (
     product.map((p, index) => {
       return (
-        <div className="p-4 bg-white shadow rounded my-5" key={index}>
+        <div className="p-4 bg-white dark:bg-zinc-900 shadow rounded my-5" key={index}>
           <div className="flex gap-4 mb-6  items-center p-3">
             <ImgWithFallback
               src={
@@ -62,18 +62,18 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               <h3 className="text-lg font-semibold" title={p.name}>
                 {p.name.length > 20 ? `${p.name.slice(0, 20)}...` : p.name}
               </h3>
-              {/* <p className="text-sm text-gray-500">{product.provider}</p> */}
-              <p className="text-sm text-gray-600">
+              {/* <p className="text-sm text-gray-500 dark:text-zinc-400">{product.provider}</p> */}
+              <p className="text-sm text-gray-600 dark:text-zinc-300">
                 No. de Orden: #{p.idOrder}
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-zinc-300">
                 Precio: {formatCurrency(Number(p.price))}
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-zinc-300">
                 Total con IVA {formatCurrency(Number(p.totalAmount))}
               </p>
               {p.status == "paid" ? (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-zinc-300">
                   {/* Entrega estimada: {product.estimatedDelivery} */}
                   Entrega estimada: {"2025-07-10"}
                 </p>
@@ -201,7 +201,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
           </div>
 
           {p.status == "paid" ? (
-            <ol className="relative border-l border-gray-300 ml-4">
+            <ol className="relative border-l border-gray-300 dark:border-zinc-600 ml-4">
               {steps.map((step, index) => (
                 <li key={step.id} className="mb-10 ml-6">
                   <span
@@ -227,7 +227,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                         ? "text-blue-600"
                         : step.completed
                         ? "text-green-600"
-                        : "text-gray-500"
+                        : "text-gray-500 dark:text-zinc-400"
                     }`}
                   >
                     {step.title}

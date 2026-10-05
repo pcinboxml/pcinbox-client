@@ -119,7 +119,7 @@ export default function RectangularProductCard({
 
   return (
     <div className={styles.productCard}>
-      <ProductActionButtonsRow style={{ marginLeft: "auto" }}>
+      <ProductActionButtonsRow className={styles.productCardActions}>
         <FavoriteActionButton
           isFavorite={isFavorite}
           loading={favoriteLoading}
@@ -144,31 +144,16 @@ export default function RectangularProductCard({
             </a>
 
             <div className={styles.skuRatingGrid}>
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 4,
-                  }}
-                >
-                  <span style={{ color: "#808080" }}>
-                    SKU: {product.sku || "—"}
+              <div className={styles.skuMeta}>
+                <span className={styles.skuText}>
+                  SKU: {product.sku || "—"}
+                </span>
+                {product.upc ? (
+                  <span className={styles.upcText}>
+                    UPC:
+                    <span className={styles.upcValue}>{product.upc}</span>
                   </span>
-                  {product.upc ? (
-                    <span style={{ fontWeight: "bold" }}>
-                      UPC:
-                      <span
-                        style={{
-                          fontWeight: "normal",
-                          marginLeft: 4,
-                        }}
-                      >
-                        {product.upc}
-                      </span>
-                    </span>
-                  ) : null}
-                </div>
+                ) : null}
               </div>
 
               <ProductRatingSummary
@@ -210,12 +195,12 @@ export default function RectangularProductCard({
                     ))}
                   </ul>
                 ) : (
-                  <span>Sin características</span>
+                  <span className={styles.featuresText}>Sin características</span>
                 )}
               </div>
 
-              <div style={{ padding: "0 12px" }}>
-                <span style={{ fontSize: 20, fontWeight: "bold" }}>
+              <div className={styles.priceBlock}>
+                <span className={styles.priceValue}>
                   {formatCurrency(Number(product.price))}
                 </span>
                 <div className={styles.stockRow}>
@@ -245,7 +230,7 @@ export default function RectangularProductCard({
               <div className={styles.addToCartWrapper}>
                 <button
                   disabled={adding || product.stock == 0}
-                  className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                  className={styles.addToCartBtn}
                   onClick={handleAdd}
                 >
                   {adding ? (
@@ -261,7 +246,7 @@ export default function RectangularProductCard({
                 </button>
 
                 <button
-                  className="w-full bg-[#BB3D4B] text-white px-4 py-1 rounded flex items-center justify-center mt-2"
+                  className={styles.buyNowBtn}
                   disabled={product?.stock === 0}
                   onClick={handleBuyNow}
                 >

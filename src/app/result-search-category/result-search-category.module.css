@@ -40,12 +40,12 @@
 .sidebar {
   display: none;
   width: 100%;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   padding: 18px 16px;
   box-sizing: border-box;
   border-radius: 12px;
   min-width: 0;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .sidebarOpen {
@@ -148,7 +148,7 @@
 }
 
 .marcaLabel:hover {
-  background-color: #f9fafb;
+  background-color: var(--app-surface-muted);
 }
 
 .marcaLabel input[type="radio"],
@@ -165,7 +165,7 @@
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  color: #111827;
+  color: var(--app-text);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -179,7 +179,7 @@
 .marcaCount {
   flex: 0 0 auto;
   margin: 0;
-  color: #374151;
+  color: var(--app-text);
   font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -213,7 +213,7 @@
 
 .categoryProductCount {
   margin: 0 0 12px;
-  color: #6b7280;
+  color: var(--app-text-muted);
   font-size: 0.9375rem;
   font-weight: 500;
 }
@@ -230,14 +230,14 @@
 .searchInput {
   width: 100%;
   height: 40px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--app-border-strong);
   border-radius: 8px;
   padding: 0 14px;
   box-sizing: border-box;
   font-size: 14px;
   outline: none;
-  background-color: #fff;
-  color: #333;
+  background-color: var(--app-surface);
+  color: var(--app-text);
 }
 
 .searchInput:focus {
@@ -245,10 +245,10 @@
   box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.2);
 }
 
-:global(.dark) .searchInput {
-  background-color: #374151;
-  border-color: #4b5563;
-  color: #f3f4f6;
+:global(html.dark) .searchInput {
+  background-color: var(--app-input-bg);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
 }
 
 .searchActions {
@@ -269,7 +269,7 @@
   padding: 0 14px;
   border-radius: 8px;
   border: 1px solid rgba(187, 61, 75, 0.35);
-  background: #fff5f6;
+  background: rgba(187, 61, 75, 0.1);
   color: #bb3d4b;
   font-size: 13px;
   font-weight: 700;
@@ -286,9 +286,9 @@
 .resetFiltersBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-  background: #f9fafb;
-  color: #9ca3af;
-  border-color: #e5e7eb;
+  background: var(--app-surface-muted);
+  color: var(--app-text-subtle);
+  border-color: var(--app-border);
 }
 
 .sortWrapper {
@@ -309,10 +309,10 @@
 .sortSelect {
   height: 38px;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--app-border-strong);
   padding: 0 28px 0 10px;
-  background-color: #fff;
-  color: #333;
+  background-color: var(--app-surface);
+  color: var(--app-text);
   outline: none;
   cursor: pointer;
   font-size: 13px;
@@ -326,10 +326,10 @@
   box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.2);
 }
 
-:global(.dark) .sortSelect {
-  background-color: #374151;
-  border-color: #4b5563;
-  color: #f3f4f6;
+:global(html.dark) .sortSelect {
+  background-color: var(--app-input-bg);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
 }
 
 /* ─── Vista lista (rectangular) ────────────────────────────── */
@@ -350,7 +350,15 @@
   box-sizing: border-box;
   min-width: 0;
   overflow: hidden;
+  position: relative;
   transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+:global(html.dark) .productCard {
+  background-color: #27272a;
+  color: var(--app-text);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .productCard:hover {
@@ -359,9 +367,14 @@
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
 
-:global(.dark) .productCard:hover {
+:global(html.dark) .productCard:hover {
   border-color: rgba(255, 255, 255, 0.3);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+.productCardActions {
+  display: inline-flex;
+  margin-left: auto;
 }
 
 .productRow {
@@ -394,11 +407,50 @@
   line-height: 1.35;
 }
 
+:global(html.dark) .productName {
+  color: #f0717c;
+}
+
 .skuRatingGrid {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 6px 0;
+}
+
+.skuMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skuText {
+  color: var(--app-text-muted);
+  font-size: 13px;
+}
+
+.upcText {
+  font-weight: 700;
+  color: var(--app-text);
+  font-size: 13px;
+}
+
+.upcValue {
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.priceValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--app-text);
+  line-height: 1.2;
 }
 
 .detailGrid {
@@ -409,10 +461,21 @@
   min-width: 0;
 }
 
+.featuresText {
+  font-size: 13px;
+  color: var(--app-text-muted);
+  line-height: 1.45;
+}
+
 .addToCartWrapper {
-  width: 100%;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+  min-width: min(280px, 94%);
+  max-width: min(340px, 94%);
+  margin-left: auto;
+  margin-right: auto;
   gap: 8px;
 }
 
@@ -422,16 +485,41 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
+  box-sizing: border-box;
   background-color: #bb3d4b;
   color: #fff;
   border: none;
-  border-radius: 6px;
-  padding: 10px 16px;
+  border-radius: 8px;
+  padding: 11px 18px;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .addToCartBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.buyNowBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #bb3d4b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.buyNowBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -501,6 +589,13 @@
   transition: box-shadow 0.25s ease, border-color 0.25s ease;
   container-type: inline-size;
   container-name: product-card;
+}
+
+:global(html.dark) .productSquareCard {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .squareMedia {
@@ -599,7 +694,7 @@
 
 .squareSku {
   font-size: 11px;
-  color: #808080;
+  color: var(--app-text-muted);
   word-break: break-all;
 }
 
@@ -612,7 +707,7 @@
 
 .squareReviewCount {
   font-size: 11px;
-  color: #808080;
+  color: var(--app-text-muted);
 }
 
 .squarePriceStockRow {
@@ -638,7 +733,7 @@
 
 .squareStockText {
   font-size: 11px;
-  color: #606060;
+  color: var(--app-text-muted);
 }
 
 .squareActions {
@@ -687,7 +782,7 @@
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
 
-:global(.dark) .productSquareCard:hover {
+:global(html.dark) .productSquareCard:hover {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
@@ -724,8 +819,10 @@
 .branchSelectorWrapper {
   width: min(95vw, 800px);
   max-width: 100%;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--app-border);
   box-sizing: border-box;
+  background: var(--app-surface);
+  color: var(--app-text);
 }
 
 /* ─── Vista toggle ─────────────────────────────────────────── */
@@ -735,8 +832,8 @@
   justify-content: center;
   width: auto;
   max-width: max-content;
-  background-color: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background-color: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 3px;
   gap: 2px;
@@ -745,9 +842,9 @@
   box-sizing: border-box;
 }
 
-:global(.dark) .viewModeToggle {
-  background-color: #374151;
-  border-color: #4b5563;
+:global(html.dark) .viewModeToggle {
+  background-color: var(--app-surface-muted);
+  border-color: var(--app-border-strong);
 }
 
 .toggleBtn {
@@ -759,7 +856,7 @@
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: #6b7280;
+  color: var(--app-text-muted);
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -768,7 +865,7 @@
 }
 
 .toggleBtn:hover:not(.toggleBtnActive) {
-  color: #374151;
+  color: var(--app-text);
   background: rgba(255, 255, 255, 0.7);
 }
 
@@ -790,7 +887,7 @@
 .viewModeSidebarLabel {
   font-size: 13px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--app-text-muted);
   letter-spacing: 0.01em;
 }
 
@@ -801,14 +898,14 @@
   gap: 12px;
   margin: 0 0 14px;
   padding: 0 0 12px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .sidebarMobileTitle {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--app-text);
 }
 
 .sidebarMobileCloseBtn {
@@ -819,8 +916,8 @@
   height: 34px;
   border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 999px;
-  background: #fff;
-  color: #64748b;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   transition:
@@ -830,8 +927,14 @@
     transform 0.15s ease;
 }
 
+html.dark .sidebarMobileCloseBtn {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--app-text-muted);
+  background: var(--app-surface-muted);
+}
+
 .sidebarMobileCloseBtn:hover {
-  background: #fff5f6;
+  background: rgba(187, 61, 75, 0.1);
   color: #bb3d4b;
   border-color: rgba(187, 61, 75, 0.3);
 }
@@ -851,7 +954,7 @@
 .stockText {
   font-size: 12px;
   font-weight: 500;
-  color: #606060;
+  color: var(--app-text-muted);
 }
 
 .stockDot {
@@ -917,6 +1020,118 @@
   }
 }
 
+/* Vista rectangular: imagen arriba en móvil/tablet */
+@media (max-width: 991px) {
+  .productsList {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .productCard {
+    padding: 0;
+    border-radius: 14px;
+  }
+
+  .productCard:hover {
+    transform: none;
+  }
+
+  .productCardActions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    margin-left: 0;
+  }
+
+  .productRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .carouselWrapper {
+    order: -1;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 14px 16px 10px;
+    background: #f4f4f5;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  :global(html.dark) .carouselWrapper {
+    background: #3f3f46;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .carouselSlide {
+    min-height: 190px;
+    padding: 4px;
+  }
+
+  .listProductImg {
+    max-width: 260px;
+    max-height: 210px;
+  }
+
+  .productInfo {
+    padding: 14px 16px 16px;
+  }
+
+  .itemComponent {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .productName {
+    margin-bottom: 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .skuRatingGrid {
+    margin: 0;
+    gap: 10px;
+  }
+
+  .detailGrid {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .priceBlock {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--app-surface-muted);
+  }
+
+  :global(html.dark) .priceBlock {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .priceValue {
+    font-size: 22px;
+  }
+
+  .addToCartWrapper {
+    gap: 8px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .addToCartBtn,
+  .buyNowBtn {
+    min-height: 44px;
+    width: 100%;
+  }
+}
+
 @media (min-width: 992px) and (max-width: 1199px) {
   .productsGrid {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -951,11 +1166,15 @@
 
   .addToCartWrapper {
     grid-column: auto;
-    width: auto;
-    min-width: 180px;
+    width: max-content;
+    min-width: min(280px, 100%);
+    max-width: min(340px, 100%);
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .addToCartBtn {
+  .addToCartBtn,
+  .buyNowBtn {
     width: 100%;
   }
 
@@ -1050,7 +1269,7 @@
     width: min(340px, 88vw);
     height: 100dvh;
     max-height: 100dvh;
-    background: white;
+    background: var(--app-surface);
     z-index: 10001;
     transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1100,7 +1319,7 @@
     left: 0;
     width: 100%;
     height: 56px;
-    background: #fff;
+    background: var(--app-surface);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(187, 61, 75, 0.18);
@@ -1123,15 +1342,20 @@
     justify-content: center;
     background: transparent;
     border: none;
-    color: #4b5563;
-    font-size: 14px;
-    font-weight: 600;
+    color: var(--app-text);
+    font-size: 15px;
+    font-weight: 700;
     gap: 8px;
     transition: all 0.2s ease;
   }
 
+  .mobileBottomBtn svg {
+    color: inherit;
+    flex-shrink: 0;
+  }
+
   .mobileBottomBtn:active {
-    background: #f5f5f5;
+    background: var(--app-surface-muted);
   }
 
   .mobileSortWrapper {
@@ -1145,13 +1369,13 @@
   }
 
   .mobileSortIcon {
-    color: #333;
+    color: var(--app-text);
   }
 
   .mobileSortLabel {
     font-size: 15px;
-    font-weight: 600;
-    color: #333;
+    font-weight: 700;
+    color: var(--app-text);
   }
 
   .mobileSortSelect {
@@ -1164,9 +1388,35 @@
 
   .mobileBottomDivider {
     width: 1px;
-    background: #e5e7eb;
+    background: var(--app-border-strong);
     height: 60%;
     align-self: center;
+  }
+
+  :global(html.dark) .mobileBottomBar {
+    background: #3f3f46;
+    border-color: rgba(187, 61, 75, 0.55);
+    border-bottom-color: #bb3d4b;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.45),
+      0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  :global(html.dark) .mobileBottomBtn {
+    color: #fafafa;
+  }
+
+  :global(html.dark) .mobileBottomBtn:active {
+    background: rgba(187, 61, 75, 0.22);
+  }
+
+  :global(html.dark) .mobileSortIcon,
+  :global(html.dark) .mobileSortLabel {
+    color: #fafafa;
+  }
+
+  :global(html.dark) .mobileBottomDivider {
+    background: rgba(255, 255, 255, 0.35);
   }
 
   .filterToggle {
@@ -1191,7 +1441,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: white;
+  background: var(--app-surface);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
   z-index: 10003;
@@ -1216,6 +1466,53 @@
   margin-bottom: 20px;
 }
 
+.mobileSortMenuTitle {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--app-text);
+  margin: 0;
+}
+
+.mobileSortMenuClose {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--app-text-muted);
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobileSortMenuClose:hover {
+  color: var(--app-text);
+}
+
+:global(html.dark) .mobileSortMenuTitle {
+  color: #fafafa;
+}
+
+:global(html.dark) .mobileSortMenuClose {
+  color: #e4e4e7;
+}
+
+:global(html.dark) .mobileSortMenuClose:hover {
+  color: #ffffff;
+}
+
+.mobileSortMenuHeader h4 {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--app-text);
+  margin: 0;
+}
+
+:global(html.dark) .mobileSortMenuHeader h4 {
+  color: #fafafa;
+}
+
 .mobileSortMenuList {
   list-style: none;
   padding: 0;
@@ -1229,20 +1526,20 @@
   width: 100%;
   padding: 14px;
   text-align: left;
-  background: #f9fafb;
-  border: 1px solid #f3f4f6;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   font-size: 15px;
   font-weight: 500;
-  color: #4b5563;
+  color: var(--app-text);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .mobileSortMenuOptionActive {
-  background: #fdf2f2;
-  color: #bb3d4b;
-  border-color: #f8b4b4;
+  background: rgba(187, 61, 75, 0.16);
+  color: #f0717c;
+  border-color: rgba(187, 61, 75, 0.45);
   font-weight: 600;
 }
 
@@ -1271,7 +1568,7 @@
     width: 100%;
     height: 40px;
     padding: 0 12px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--app-border-strong);
     border-radius: 6px;
     font-size: 14px;
   }
