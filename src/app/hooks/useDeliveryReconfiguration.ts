@@ -56,7 +56,7 @@ import {
 let deliveryDraftWriteQueue: Promise<unknown> = Promise.resolve();
 
 /** Una sola escritura de deliveryGroups a la vez (hay varias instancias del hook). */
-function enqueueDeliveryDraftWrite<T>(task: () => Promise<T>): Promise<T> {
+export function enqueueDeliveryDraftWrite<T>(task: () => Promise<T>): Promise<T> {
   const run = deliveryDraftWriteQueue.then(task, task);
   deliveryDraftWriteQueue = run.then(
     () => undefined,
@@ -318,21 +318,6 @@ function withActiveDeliveryGroups(
   return { ...draft, deliveryGroups };
 }
 
-function deliveryGroupsWithStash(
-  draft: CheckoutDraft | null,
-): NonNullable<CheckoutDraft["deliveryGroups"]> {
-  const deliveryGroups = { ...(draft?.deliveryGroups ?? {}) };
-  for (const [key, stashed] of Object.entries(readDeliveryMethodStash())) {
-    if (!stashed.shipping_method || deliveryGroups[key]?.shipping_method) continue;
-    deliveryGroups[key] = {
-      shipping_method: stashed.shipping_method,
-      idAddress: stashed.idAddress ?? null,
-      wantsInsurance: stashed.wantsInsurance ?? null,
-    };
-  }
-  return deliveryGroups;
-}
-
 function mergeStashIntoDraft(
   draft: CheckoutDraft | null,
   products: ProductI[] | null | undefined,
@@ -464,6 +449,52 @@ export default function useDeliveryReconfiguration() {
 
       let uiSession = readCheckoutUiSession();
 
+      const persistActiveGroups = async (
+        source: CheckoutDraft | null,
+        requested: NonNullable<CheckoutDraft["deliveryGroups"]>,
+      ): Promise<CheckoutDraft | null> => {
+        if (!hasTokenRef.current || isStale()) return source;
+        const active = retainDeliveryRecordsForProducts(requested, products);
+        const previous = source?.deliveryGroups ?? {};
+        const previousKeys = Object.keys(previous).filter(
+          (key) => previous[key] != null,
+        );
+        const activeKeys = Object.keys(active);
+        const hasOrphan = previousKeys.some((key) => !(key in active));
+        const same =
+          !hasOrphan &&
+          previousKeys.length === activeKeys.length &&
+          activeKeys.every((key) => {
+            const nextGroup = active[key];
+            const prevGroup = previous[key];
+            return (
+              nextGroup?.shipping_method === prevGroup?.shipping_method &&
+              (nextGroup?.idAddress ?? null) === (prevGroup?.idAddress ?? null) &&
+              (nextGroup?.wantsInsurance ?? null) ===
+                (prevGroup?.wantsInsurance ?? null)
+            );
+          });
+        if (same) return source;
+
+        const saved = await enqueueDeliveryDraftWrite(async () => {
+          if (isStale()) return undefined;
+          // Un merge parcial dejaría la bodega o el proveedor ya eliminado.
+          if (hasOrphan) {
+            await saveDraftRef.current({ deliveryGroups: null });
+            if (!activeKeys.length) return undefined;
+          }
+          return saveDraftRef.current({ deliveryGroups: active });
+        });
+        if (isStale()) return null;
+        const next: CheckoutDraft = {
+          ...(source || {}),
+          ...(saved || {}),
+          deliveryGroups: active,
+        };
+        setCheckoutDraftCache(next);
+        return next;
+      };
+
       rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
 
       const restoredDraft = mergeStashIntoDraft(draft, products);
@@ -479,30 +510,25 @@ export default function useDeliveryReconfiguration() {
         });
       }
 
-      if (restoredDraft.changed && hasTokenRef.current && !isStale()) {
-        const deliveryGroups = deliveryGroupsWithStash(draft);
+      if (products?.length && !isStale()) {
+        const activeGroups = retainDeliveryRecordsForProducts(
+          draft?.deliveryGroups,
+          products,
+        );
         try {
-          const saved = await enqueueDeliveryDraftWrite(() =>
-            saveDraftRef.current({ deliveryGroups }),
-          );
-          if (isStale()) return null;
-          draft = {
-            ...(draft || {}),
-            ...(saved || {}),
-            deliveryGroups: saved?.deliveryGroups ?? deliveryGroups,
-          };
-          setCheckoutDraftCache(draft);
-          rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
+          const persisted = await persistActiveGroups(draft, activeGroups);
+          if (persisted === null) return null;
+          draft = persisted;
         } catch {
-          draft = { ...(draft || {}), deliveryGroups };
+          draft = { ...(draft || {}), deliveryGroups: activeGroups };
         }
       }
 
       if (isStale()) return null;
 
-      // La evaluación y el panel usan solo grupos del carrito visible.
-      // El borrador guardado conserva el método: si el producto vuelve a esa
-      // bodega, la entrega sigue ahí. Borrarlo aquí dejaba el checkout sin método.
+      // La evaluación usa solo grupos del carrito visible.
+      // El servidor también: si sobra la bodega de un producto eliminado,
+      // responde que los grupos no coinciden con el checkout.
       const draftForEval = withActiveDeliveryGroups(draft, products) ?? draft;
       const sessionForEval = products?.length
         ? pruneCheckoutUiSession(uiSession, products)
@@ -521,7 +547,10 @@ export default function useDeliveryReconfiguration() {
             Boolean(method) && !draft?.deliveryGroups?.[key]?.shipping_method,
         );
         if (!draftHasMethod && missing.length && !isStale()) {
-          const deliveryGroups = { ...(draft?.deliveryGroups || {}) };
+          const deliveryGroups = retainDeliveryRecordsForProducts(
+            draft?.deliveryGroups,
+            products,
+          );
           for (const [key, method] of missing) {
             deliveryGroups[key] = {
               ...(deliveryGroups[key] || {}),
@@ -531,16 +560,9 @@ export default function useDeliveryReconfiguration() {
             };
           }
           try {
-            const saved = await enqueueDeliveryDraftWrite(() =>
-              saveDraftRef.current({ deliveryGroups }),
-            );
-            draft = {
-              ...(draft || {}),
-              ...(saved || {}),
-              deliveryGroups: saved?.deliveryGroups ?? deliveryGroups,
-            };
-            if (draft) setCheckoutDraftCache(draft);
-            rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
+            const persisted = await persistActiveGroups(draft, deliveryGroups);
+            if (persisted === null) return null;
+            draft = persisted;
             selections = buildShippingSelections(draft, uiSession);
           } catch {
             draft = { ...(draft || {}), deliveryGroups };
@@ -564,7 +586,10 @@ export default function useDeliveryReconfiguration() {
         writeCheckoutUiSession({ optionEnvio });
         uiSession = { ...uiSession, optionEnvio: selections };
 
-        const deliveryGroups = deliveryGroupsWithStash(draft);
+        const deliveryGroups = retainDeliveryRecordsForProducts(
+          draft?.deliveryGroups,
+          products,
+        );
         for (const key of digitalAuto.autoKeys) {
           deliveryGroups[key] = {
             ...(deliveryGroups[key] || {}),
@@ -574,15 +599,9 @@ export default function useDeliveryReconfiguration() {
           };
         }
         try {
-          const saved = await enqueueDeliveryDraftWrite(() =>
-            saveDraftRef.current({ deliveryGroups }),
-          );
-          draft = {
-            ...(draft || {}),
-            ...(saved || {}),
-            deliveryGroups: saved?.deliveryGroups ?? deliveryGroups,
-          };
-          if (draft) setCheckoutDraftCache(draft);
+          const persisted = await persistActiveGroups(draft, deliveryGroups);
+          if (persisted === null) return null;
+          draft = persisted;
           rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
         } catch {
           draft = { ...(draft || {}), deliveryGroups };
@@ -611,15 +630,22 @@ export default function useDeliveryReconfiguration() {
           uiSession = readCheckoutUiSession();
           selections = adjustment.nextSelections;
 
-          if (draft?.deliveryGroups) {
-            const deliveryGroups = { ...draft.deliveryGroups };
+          if (draft?.deliveryGroups || adjustment.changed) {
+            const deliveryGroups = retainDeliveryRecordsForProducts(
+              draft?.deliveryGroups,
+              products,
+            );
 
             for (const [key, method] of Object.entries(
               adjustment.nextSelections,
             )) {
-              if (!deliveryGroups[key] || !method) continue;
+              if (!method) continue;
               deliveryGroups[key] = {
-                ...deliveryGroups[key],
+                ...(deliveryGroups[key] || {
+                  shipping_method: method,
+                  idAddress: null,
+                  wantsInsurance: null,
+                }),
                 shipping_method: method,
               };
             }
@@ -633,15 +659,9 @@ export default function useDeliveryReconfiguration() {
             }
 
             try {
-              const saved = await enqueueDeliveryDraftWrite(() =>
-                saveDraftRef.current({ deliveryGroups }),
-              );
-              draft = {
-                ...(draft || {}),
-                ...(saved || {}),
-                deliveryGroups: saved?.deliveryGroups ?? deliveryGroups,
-              };
-              if (draft) setCheckoutDraftCache(draft);
+              const persisted = await persistActiveGroups(draft, deliveryGroups);
+              if (persisted === null) return null;
+              draft = persisted;
               rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
             } catch {
               // La UI seguirá mostrando advertencia si aplica.

@@ -30,6 +30,8 @@ import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils"
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { openActionErrorModal } from "../utils/actionErrorModal";
 import { setCheckoutStep } from "../utils/checkoutStorage";
+import { rememberDeliveryMethods, readCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import { enqueueDeliveryDraftWrite } from "../hooks/useDeliveryReconfiguration";
 import {
   clearDeliveryReconfigFocusKeys,
   peekDeliveryReconfigFocusKeys,
@@ -1493,18 +1495,23 @@ const OpcionesEntrega = () => {
                       };
                     });
 
-                    await saveDraft({
-                      checkoutMode: checkoutMode as "cart" | "buy_now",
-                      checkoutStep: CheckoutStep.FORMA_DE_PAGO,
-                      deliveryGroups,
-                      buyNow:
-                        checkoutMode === "buy_now" && buyNowProduct
-                          ? {
-                              idProduct: buyNowProduct.idProduct,
-                              quantity: Number(buyNowProduct.quantity),
-                              storeId: buyNowProduct.storeId ?? null,
-                            }
-                          : null,
+                    rememberDeliveryMethods(deliveryGroups, readCheckoutUiSession());
+
+                    await enqueueDeliveryDraftWrite(async () => {
+                      await saveDraft({ deliveryGroups: null });
+                      return saveDraft({
+                        checkoutMode: checkoutMode as "cart" | "buy_now",
+                        checkoutStep: CheckoutStep.FORMA_DE_PAGO,
+                        deliveryGroups,
+                        buyNow:
+                          checkoutMode === "buy_now" && buyNowProduct
+                            ? {
+                                idProduct: buyNowProduct.idProduct,
+                                quantity: Number(buyNowProduct.quantity),
+                                storeId: buyNowProduct.storeId ?? null,
+                              }
+                            : null,
+                      });
                     });
 
                     setCheckoutStep(CheckoutStep.FORMA_DE_PAGO);
