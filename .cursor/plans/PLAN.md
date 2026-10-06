@@ -1,14 +1,15 @@
-# Plan: Quitar Apple en mantenimiento + navbar opaco
+# Plan: Re-análisis contraste — CERRADO
 
 ## Objetivo
-1. Eliminar la opción de marca "Apple" en `/reservas/mantenimiento`.
-2. Quitar transparencia del navbar (desktop y mobile) para que no se vea contenido detrás.
+Sin texto/botones perdidos en dark (excl. MP/OpenPay).
 
-## Archivos
-- `src/app/reservas/mantenimiento/**` (opciones de marca / select)
-- `src/app/components/navbar/navbar.css`
-- `src/app/components/navbarMobile/navbarResponsive.css`
+## Hecho
+- Safeguard globals: `dark:bg-zinc-100/50/white` + `dark:text-zinc-900` → tinta oscura
+- Mantenimiento [id]: tokens bg/text, chips, badges, toasts, overlays
+- searchHighlight marks amarillos con tinta `#18181b`
+- GoogleReviews / ShoppingNotice / AssemblyPassword / quote inputs
+- Cancel buttons domicilio/cuenta con tokens
 
-## Fuera de alcance
-- Otras marcas o lógica de reservas
-- Temas light (salvo que el fix de opacidad afecte ambos)
+## Excluido
+- mercadopago/**, openpay/**, estatus*
+- barcodes/logos blancos

@@ -11,7 +11,7 @@ const Stars = ({ rating }: { rating: number }) => (
     {Array.from({ length: 5 }).map((_, i) => (
       <svg
         key={i}
-        className={`w-4 h-4 ${i < Math.round(rating) ? "text-amber-400" : "text-zinc-200 dark:text-zinc-600"}`}
+        className={`w-4 h-4 ${i < Math.round(rating) ? "text-amber-400" : "text-zinc-200 dark:text-zinc-500"}`}
         fill="currentColor"
         viewBox="0 0 20 20"
       >

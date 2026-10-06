@@ -640,7 +640,8 @@ ${timeLabel} ${timeStr}
   // Configuración de visualización basada en estatus
   let ticketTitle = "¡Reserva Confirmada!";
   let ticketSubtitle = "Cita registrada correctamente en nuestro sistema";
-  let statusBadgeBg = "bg-yellow-100 text-yellow-800";
+  let statusBadgeBg =
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-950/30 dark:text-yellow-400";
   let statusBadgeLabel = "Pendiente";
 
   if (reservation.status === "cancelled") {
@@ -674,7 +675,7 @@ ${timeLabel} ${timeStr}
     display: "flex",
     flexDirection: isDesktop ? "row" : "column",
     alignItems: "stretch",
-    background: "#fafafa",
+    background: "var(--app-bg)",
     paddingBottom: isDesktop ? "48px" : "32px",
     boxSizing: "border-box",
   };
@@ -756,7 +757,7 @@ ${timeLabel} ${timeStr}
     display: "flex",
     flexDirection: "column",
     gap: isDesktop ? "12px" : "22px",
-    color: "#3f3f46",
+    color: "var(--app-text)",
     boxSizing: "border-box",
   };
 
@@ -770,7 +771,7 @@ ${timeLabel} ${timeStr}
 
   const fieldLabelStyle: React.CSSProperties = {
     fontSize: isDesktop ? "9px" : "11px",
-    color: "#a1a1aa",
+    color: "var(--app-text-subtle)",
     textTransform: "uppercase",
     display: "block",
     fontWeight: 600,
@@ -823,7 +824,7 @@ ${timeLabel} ${timeStr}
             style={{
               fontSize: isDesktop ? "22px" : "20px",
               fontWeight: 700,
-              color: "#09090b",
+              color: "var(--app-text)",
               margin: 0,
             }}
           >
@@ -836,10 +837,10 @@ ${timeLabel} ${timeStr}
         {successMsg && (
           <div
             style={{
-              background: "#ecfdf5",
+              background: "var(--app-success-bg)",
               borderLeft: "4px solid #10b981",
               borderRadius: "8px",
-              color: "#047857",
+              color: "var(--app-success-text)",
               display: "flex",
               alignItems: "center",
               marginBottom: "16px",
@@ -909,7 +910,7 @@ ${timeLabel} ${timeStr}
                     width: "32px",
                     height: "32px",
                     borderRadius: "9999px",
-                    background: "#fafafa",
+                    background: "var(--app-bg)",
                     bottom: "-16px",
                     left: "-16px",
                     zIndex: 20,
@@ -921,7 +922,7 @@ ${timeLabel} ${timeStr}
                     width: "32px",
                     height: "32px",
                     borderRadius: "9999px",
-                    background: "#fafafa",
+                    background: "var(--app-bg)",
                     bottom: "-16px",
                     right: "-16px",
                     zIndex: 20,
@@ -1017,10 +1018,10 @@ ${timeLabel} ${timeStr}
                                 });
                               }}
                               className={`rounded-full border transition-all duration-200 flex items-center justify-between ${isBusy
-                                ? "bg-zinc-100 dark:bg-zinc-800/40 text-zinc-300 dark:text-zinc-700 border-zinc-200 dark:border-zinc-800 cursor-not-allowed"
+                                ? "bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border-[var(--app-border)] cursor-not-allowed"
                                 : isSelected
                                   ? "border-[#BB3D4B] bg-[#BB3D4B]/10 dark:bg-[#BB3D4B]/15 text-[#BB3D4B]"
-                                  : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300"
+                                  : "border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:border-[var(--app-border-strong)]"
                                 }`}
                               style={{
                                 padding: "8px 14px",
@@ -1105,7 +1106,7 @@ ${timeLabel} ${timeStr}
                     <span style={{ ...fieldValueStyle, display: "block" }}>
                       {reservation.contactName}
                     </span>
-                    <span style={{ fontSize: isDesktop ? "11px" : "12px", color: "#71717a", display: "block", marginTop: "2px" }}>
+                    <span style={{ fontSize: isDesktop ? "11px" : "12px", color: "var(--app-text-muted)", display: "block", marginTop: "2px" }}>
                       {reservation.contactEmail} | {reservation.contactPhone}
                     </span>
                   </div>
@@ -1113,7 +1114,7 @@ ${timeLabel} ${timeStr}
                   (reservation.cancelReason) && (
                     <div
                       style={{
-                        background: "#fef2f2",
+                        background: "var(--app-danger-bg)",
                         borderLeft: "4px solid #ef4444",
                         borderRadius: "8px",
                         padding: "12px 16px",
@@ -1121,14 +1122,15 @@ ${timeLabel} ${timeStr}
                         display: "flex",
                         alignItems: "flex-start",
                         gap: "12px",
+                        color: "var(--app-danger-text)",
                       }}
                     >
                       <MdInfoOutline className="text-red-500 mt-1 flex-shrink-0" size={24} />
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-red-900 dark:text-red-400 text-sm mb-1">
+                        <p className="font-bold text-sm mb-1" style={{ color: "var(--app-danger-text)" }}>
                           Motivo de Cancelación:
                         </p>
-                        <p className="text-red-700 dark:text-red-400 whitespace-pre-line leading-relaxed">
+                        <p className="whitespace-pre-line leading-relaxed" style={{ color: "var(--app-danger-text)" }}>
                           {reservation.cancelReason}
                         </p>
                       </div>
@@ -1140,7 +1142,7 @@ ${timeLabel} ${timeStr}
                 {reservation.status !== "cancelled" && (
                   <div
                     style={{
-                      background: "#fafafa",
+                      background: "var(--app-surface-muted)",
                       borderRadius: "10px",
                       border: "1px solid var(--app-border-strong)",
                       display: "flex",
@@ -1219,7 +1221,7 @@ ${timeLabel} ${timeStr}
                           borderRadius: "10px",
                           border: "1px solid var(--app-border-strong)",
                           background: "var(--app-surface)",
-                          color: "#3f3f46",
+                          color: "var(--app-text)",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",
@@ -1248,7 +1250,7 @@ ${timeLabel} ${timeStr}
                           borderRadius: "10px",
                           border: "1px solid #fecaca",
                           background: "var(--app-surface)",
-                          color: "#dc2626",
+                          color: "var(--app-danger-text)",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",

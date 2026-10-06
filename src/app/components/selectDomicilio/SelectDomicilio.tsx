@@ -212,7 +212,7 @@ const SelectDomicilio = ({
                 }
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
-              className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 font-medium cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800"
+              className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] font-medium cursor-pointer hover:bg-[var(--app-surface-muted)]"
             >
               Cancelar
             </button>

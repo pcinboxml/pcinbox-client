@@ -1360,6 +1360,12 @@ html.dark .theme-keep-light {
   color: inherit;
 }
 
+/* Search highlight marks: keep yellow + dark ink */
+html.dark mark.theme-keep-light {
+  background-color: #fef08a !important;
+  color: #18181b !important;
+}
+
 /* Hover claros → oscuros */
 html.dark .hover\:bg-gray-50:hover,
 html.dark .hover\:bg-gray-100:hover,
@@ -1753,5 +1759,17 @@ html.dark :focus-visible {
 html.dark .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: rgba(232, 93, 108, 0.7) !important;
   box-shadow: 0 0 0 3px rgba(232, 93, 108, 0.16);
+}
+
+/* Inverse surfaces in dark: keep dark ink */
+html.dark .dark\:bg-zinc-100,
+html.dark .dark\:bg-zinc-50,
+html.dark .dark\:bg-white {
+  color: #18181b !important;
+}
+html.dark .dark\:text-zinc-900,
+html.dark .dark\:text-gray-900,
+html.dark .dark\:text-black {
+  color: #18181b !important;
 }
 

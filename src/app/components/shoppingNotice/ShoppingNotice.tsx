@@ -135,7 +135,7 @@ export default function ShippingNotice() {
 
             <div className="flex items-center gap-2 text-sm">
               <svg
-                className="w-5 h-5 text-indigo-600"
+                className="w-5 h-5 text-indigo-600 dark:text-sky-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -153,7 +153,7 @@ export default function ShippingNotice() {
                 <a
                   target="_blank"
                   href="https://wa.me/524775334127"
-                  className="text-indigo-600 font-medium hover:text-indigo-700 underline"
+                  className="text-indigo-600 dark:text-sky-300 font-medium hover:text-indigo-700 underline"
                 >
                   Comunícate aquí
                 </a>
