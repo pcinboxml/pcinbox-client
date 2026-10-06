@@ -31,7 +31,7 @@
 }
 
 .closeDropdownBtn:hover {
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .content {
@@ -102,7 +102,7 @@
   color: var(--app-text-subtle);
 }
 .pillClose:hover {
-  color: #BB3D4B;
+  color: var(--app-brand);
 }
 .clearAllBtn {
   background: transparent;
@@ -139,7 +139,7 @@
   padding: 0.3rem 0;
 }
 .popularList li:hover {
-  color: #BB3D4B;
+  color: var(--app-brand);
   text-decoration: underline;
 }
 
@@ -315,7 +315,7 @@
 .productPrice {
   font-weight: bold;
   font-size: 1.1rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .loadingWrapper {
@@ -361,4 +361,11 @@
   .popularSearchesCol {
     flex: auto;
   }
+}
+
+:global(html.dark) .closeDropdownBtn:hover,
+:global(html.dark) .pillClose:hover,
+:global(html.dark) .popularList li:hover,
+:global(html.dark) .productPrice {
+  color: #f87171;
 }

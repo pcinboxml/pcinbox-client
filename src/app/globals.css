@@ -57,6 +57,9 @@ body {
   --app-border-strong: #d1d5db;
   --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   --app-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --app-hairline: #eef0f3;
+  --app-brand-soft: rgba(187, 61, 75, 0.1);
+  --app-brand-glow: rgba(187, 61, 75, 0.16);
   --app-brand: #bb3d4b;
   --app-brand-hover: #a32d39;
   --app-input-bg: #ffffff;
@@ -281,38 +284,47 @@ section {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 
-  /* App semantic tokens (dark) */
-  --app-bg: #09090b;
-  --app-surface: #18181b;
-  --app-surface-muted: #27272a;
-  --app-surface-elevated: #27272a;
-  --app-text: #f4f4f5;
-  --app-text-muted: #d4d4d8;
-  --app-text-subtle: #a1a1aa;
-  --app-border: rgba(255, 255, 255, 0.12);
-  --app-border-strong: rgba(255, 255, 255, 0.2);
-  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --app-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55);
-  --app-brand: #bb3d4b;
-  --app-brand-hover: #c94b58;
-  --app-input-bg: #27272a;
-  --app-overlay: rgba(0, 0, 0, 0.65);
-  --app-success-bg: rgba(6, 95, 70, 0.25);
+  /* App semantic tokens (dark) — Linear/Vercel depth + brand atmosphere */
+  --app-bg: #060608;
+  --app-surface: #101014;
+  --app-surface-muted: #17171d;
+  --app-surface-elevated: #1e1e26;
+  --app-text: #f5f5f7;
+  --app-text-muted: #c4c4cc;
+  --app-text-subtle: #8e8e98;
+  --app-border: rgba(255, 255, 255, 0.09);
+  --app-border-strong: rgba(255, 255, 255, 0.16);
+  --app-hairline: rgba(255, 255, 255, 0.06);
+  --app-brand-soft: rgba(187, 61, 75, 0.18);
+  --app-brand-glow: rgba(232, 93, 108, 0.22);
+  --app-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 10px 30px rgba(0, 0, 0, 0.55);
+  --app-shadow-lg:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 18px 50px rgba(0, 0, 0, 0.65);
+  --app-brand: #e85d6c;
+  --app-brand-hover: #f0717e;
+  --app-input-bg: #14141a;
+  --app-overlay: rgba(0, 0, 0, 0.72);
+  --app-success-bg: rgba(6, 95, 70, 0.32);
   --app-success-text: #6ee7b7;
-  --app-warning-bg: rgba(146, 64, 14, 0.25);
+  --app-warning-bg: rgba(146, 64, 14, 0.32);
   --app-warning-text: #fcd34d;
-  --app-danger-bg: rgba(127, 29, 29, 0.35);
+  --app-danger-bg: rgba(127, 29, 29, 0.4);
   --app-danger-text: #fca5a5;
-  --app-info-bg: rgba(30, 64, 175, 0.3);
+  --app-info-bg: rgba(30, 64, 175, 0.35);
   --app-info-text: #93c5fd;
 
-  --checkout-surface: #18181b;
-  --checkout-surface-muted: #27272a;
-  --checkout-border: rgba(255, 255, 255, 0.14);
-  --checkout-text: #d4d4d8;
-  --checkout-text-muted: #a1a1aa;
-  --checkout-skeleton-bg: #3f3f46;
-  --checkout-skeleton-fg: #52525b;
+  --checkout-brand: #e85d6c;
+  --checkout-brand-hover: #f0717e;
+  --checkout-surface: #101014;
+  --checkout-surface-muted: #17171d;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #c4c4cc;
+  --checkout-text-muted: #8e8e98;
+  --checkout-skeleton-bg: #2a2a33;
+  --checkout-skeleton-fg: #3a3a44;
 }
 
 /* .main-content {
@@ -616,9 +628,16 @@ section {
 }
 
 html.dark .app-modal-card {
-  background: #27272a !important;
-  color: #f4f4f5 !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: linear-gradient(
+    165deg,
+    var(--app-surface-elevated) 0%,
+    var(--app-surface) 100%
+  ) !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
 /* Marco exterior del modal (shell) */
@@ -631,10 +650,15 @@ html.dark .app-modal-card {
 }
 
 html.dark .app-modal-shell {
-  background: #18181b;
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
-  color: #f4f4f5;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(232, 93, 108, 0.12), transparent 50%),
+    linear-gradient(180deg, #1a1a22 0%, #101014 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 0 0 1px rgba(232, 93, 108, 0.12),
+    0 28px 64px rgba(0, 0, 0, 0.72);
+  color: var(--app-text);
+  backdrop-filter: blur(12px);
 }
 
 .app-modal-title {
@@ -1137,7 +1161,7 @@ html.dark .MuiAlert-icon {
 
 .dark #scroll-container,
 .dark .main-content {
-  background-color: var(--app-bg);
+  background-color: transparent;
   color: var(--app-text);
 }
 
@@ -1145,6 +1169,8 @@ html.dark .MuiAlert-icon {
 .dark .Card {
   background-color: var(--app-surface);
   color: var(--app-text);
+  border-color: var(--app-border);
+  box-shadow: var(--app-shadow);
 }
 
 /* Endurecer superficies: dropdowns, paneles, tablas y modales */
@@ -1245,6 +1271,50 @@ html.dark {
 html.dark body {
   background-color: var(--app-bg) !important;
   color: var(--app-text) !important;
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(232, 93, 108, 0.16), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(187, 61, 75, 0.1), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #08080c 0%, var(--app-bg) 42%, #050507 100%);
+  background-attachment: fixed;
+}
+
+html.dark #scroll-container,
+html.dark .main-content {
+  background-color: transparent;
+}
+
+html.dark ::selection {
+  background: rgba(232, 93, 108, 0.35);
+  color: #fff;
+}
+
+/* Scrollbars premium */
+html.dark * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+html.dark *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html.dark *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.dark *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html.dark *::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 93, 108, 0.45);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 html.dark td,
@@ -1321,6 +1391,7 @@ html.dark .text-black,
 html.dark .text-gray-900,
 html.dark .text-gray-800,
 html.dark .text-gray-700,
+html.dark .text-zinc-950,
 html.dark .text-zinc-900,
 html.dark .text-zinc-800,
 html.dark .text-zinc-700,
@@ -1338,6 +1409,9 @@ html.dark .text-\[\#333333\],
 html.dark .text-\[\#374151\],
 html.dark .text-\[\#1f2937\],
 html.dark .text-\[\#111827\],
+html.dark .text-\[\#18181b\],
+html.dark .text-\[\#3f3f46\],
+html.dark .text-\[\#52525b\],
 html.dark .text-\[\#495057\],
 html.dark .text-\[\#404040\],
 html.dark .text-\[\#4a5568\],
@@ -1355,10 +1429,65 @@ html.dark .text-\[\#666\],
 html.dark .text-\[\#666666\],
 html.dark .text-\[\#6b7280\],
 html.dark .text-\[\#6c757d\],
+html.dark .text-\[\#71717a\],
 html.dark .text-\[\#808080\],
 html.dark .text-\[\#888\],
-html.dark .text-\[\#999\] {
+html.dark .text-\[\#999\],
+html.dark .text-\[\#94a3b8\],
+html.dark .text-\[\#64748b\],
+html.dark .text-\[\#a1a1aa\] {
   color: var(--app-text-muted) !important;
+}
+
+/* Brand / accents: subir luminosidad en dark (Stripe/Linear style) */
+html.dark .text-\[\#bb3d4b\],
+html.dark .text-\[\#BB3D4B\],
+html.dark .text-\[\#b92b3d\],
+html.dark .text-\[\#B92B3D\],
+html.dark .text-\[\#9a2433\],
+html.dark .text-\[\#8f2a36\],
+html.dark .text-red-700,
+html.dark .text-red-800,
+html.dark .text-red-900 {
+  color: #f87171 !important;
+}
+
+/* Inline styles que escapan remaps de clases */
+html.dark [style*="color: #808080"],
+html.dark [style*="color:#808080"],
+html.dark [style*="color: #71717a"],
+html.dark [style*="color:#71717a"],
+html.dark [style*="color: #64748b"],
+html.dark [style*="color:#64748b"],
+html.dark [style*="color: #94a3b8"],
+html.dark [style*="color:#94a3b8"],
+html.dark [style*="color: #a1a1aa"],
+html.dark [style*="color:#a1a1aa"] {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark [style*="color: #18181b"],
+html.dark [style*="color:#18181b"],
+html.dark [style*="color: #3f3f46"],
+html.dark [style*="color:#3f3f46"],
+html.dark [style*="color: #52525b"],
+html.dark [style*="color:#52525b"],
+html.dark [style*="color: #111827"],
+html.dark [style*="color:#111827"] {
+  color: var(--app-text) !important;
+}
+
+html.dark [style*="color: #bb3d4b"],
+html.dark [style*="color:#bb3d4b"],
+html.dark [style*="color: #BB3D4B"],
+html.dark [style*="color:#BB3D4B"],
+html.dark [style*="color: #b92b3d"],
+html.dark [style*="color:#b92b3d"],
+html.dark [style*="color: #9a2433"],
+html.dark [style*="color:#9a2433"],
+html.dark [style*="color: #8f2a36"],
+html.dark [style*="color:#8f2a36"] {
+  color: #f87171 !important;
 }
 
 html.dark .border-gray-100,
@@ -1518,20 +1647,42 @@ html.dark .MuiAutocomplete-option.Mui-focused {
 html.dark .productCard,
 html.dark .productSquareCard,
 html.dark .rectangular-card {
-  background-color: var(--app-surface) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 42%),
+    var(--app-surface) !important;
   color: var(--app-text) !important;
-  border-color: var(--app-border) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .productCard:hover,
+html.dark .productSquareCard:hover,
+html.dark .rectangular-card:hover {
+  border-color: rgba(232, 93, 108, 0.4) !important;
+  box-shadow:
+    0 0 0 1px rgba(232, 93, 108, 0.18),
+    0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
 /* Cart / content blocks */
 html.dark .contentCart,
-html.dark .cart-modal-panel,
-html.dark .cart-modal-header,
 html.dark .cart-modal-footer,
 html.dark .cart-modal-body {
-  background-color: var(--app-surface) !important;
+  background-color: transparent !important;
   color: var(--app-text) !important;
-  border-color: var(--app-border) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .cart-modal-panel {
+  color: var(--app-text) !important;
+}
+
+html.dark .cart-modal-header {
+  background: transparent !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 /* Empty / not-found / auth shells */
@@ -1591,5 +1742,16 @@ html.dark button.border-2.border-\[\#BB3D4B\] {
   background: rgba(187, 61, 75, 0.12) !important;
   color: #f0717c !important;
   border-color: #bb3d4b !important;
+}
+
+/* Focus rings brand (Linear-like) */
+html.dark :focus-visible {
+  outline: 2px solid rgba(232, 93, 108, 0.7);
+  outline-offset: 2px;
+}
+
+html.dark .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(232, 93, 108, 0.7) !important;
+  box-shadow: 0 0 0 3px rgba(232, 93, 108, 0.16);
 }
 

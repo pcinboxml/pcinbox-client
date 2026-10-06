@@ -86,10 +86,10 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               p.status == "cancelled" ? (
                 <p className="text-[#bb3d4b] text-[22px] font-bold">
                   Pedido Cancelado <br />
-                  <span className="text-[#606060] text-[15px] font-bold">
+                  <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                     Tu reembolso estará reflejado a tu tarjeta en un periodo de{" "}
-                    <span className="text-[#000] font-bold">5</span> a{" "}
-                    <span className="text-[#000] font-bold">10</span> días
+                    <span className="text-[#000] dark:text-zinc-50 font-bold">5</span> a{" "}
+                    <span className="text-[#000] dark:text-zinc-50 font-bold">10</span> días
                     habiles.
                   </span>
                 </p>
@@ -124,14 +124,14 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               ) : p.pay_method == "oxxo" && p.status == "cancelled" ? (
                 <p className="text-[#bb3d4b] text-[22px] font-bold">
                   Pedido Cancelado <br />
-                  <span className="text-[#606060] text-[15px] font-bold">
+                  <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                     El pago se realizó en un establecimiento afiliado. Acude a
                     la sucursal{" "}
-                    <span className="text-[#000] font-bold">PCInbox</span> con
+                    <span className="text-[#000] dark:text-zinc-50 font-bold">PCInbox</span> con
                     tu comprobante para coordinar tu reembolso en efectivo o por
                     transferencia.
                     <br />
-                    <span className="text-[#606060] text-[15px] font-bold">
+                    <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                       Envía el No. de orden #{p.idOrder} y tu nombre por favor.
                     </span>
                   </span>
@@ -205,13 +205,13 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               {steps.map((step, index) => (
                 <li key={step.id} className="mb-10 ml-6">
                   <span
-                    className={`absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-8 ring-white
+                    className={`absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-8 ring-white dark:ring-zinc-900
                 ${
                   step.completed
                     ? step.current
                       ? "bg-blue-500"
                       : "bg-green-500"
-                    : "bg-gray-300"
+                    : "bg-gray-300 dark:bg-zinc-600"
                 }
               `}
                   >

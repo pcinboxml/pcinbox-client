@@ -62,7 +62,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #bb3d4b;
+  color: var(--app-brand);
   line-height: 1.4;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -77,7 +77,7 @@
 
 .titleLink {
   text-decoration: none;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .titleLink:hover .title {
@@ -88,7 +88,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 700;
-  color: #b92b3d;
+  color: var(--app-brand);
 }
 
 .metaRow {
@@ -218,7 +218,7 @@
 }
 
 .priceTotal {
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .select {
@@ -263,7 +263,7 @@
   border: 1px solid #f0c7cc;
   border-radius: 8px;
   background: rgba(187, 61, 75, 0.1);
-  color: #b92b3d;
+  color: var(--app-brand);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -284,6 +284,13 @@
 
 :global(html.dark) .card {
   border-color: var(--app-border);
+}
+
+:global(html.dark) .title,
+:global(html.dark) .titleLink,
+:global(html.dark) .priceTotal,
+:global(html.dark) .availability {
+  color: #f87171;
 }
 
 :global(html.dark) .cardUnavailable {

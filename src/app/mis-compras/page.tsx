@@ -67,7 +67,7 @@ const MisCompras = () => {
 
         {listError ? (
           <div
-            className="mb-6 p-4 rounded border border-red-200 bg-red-50 text-red-800"
+            className="mb-6 p-4 rounded border border-red-200 bg-red-50 text-red-800 dark:bg-red-950/50 dark:border-red-800 dark:text-red-200"
             data-cy="mis-compras-list-error"
             style={{ display: "grid", gap: 12 }}
           >

@@ -32,7 +32,7 @@
 }
 
 .pageTitle {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 1.75rem;
   font-weight: 700;
   margin: 0 0 6px;
@@ -140,7 +140,7 @@
   border-radius: 10px;
   border: 1px solid rgba(187, 61, 75, 0.25);
   background: rgba(187, 61, 75, 0.1);
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -372,7 +372,7 @@
 
 .serviceIcon,
 .scheduleIcon {
-  color: #bb3d4b;
+  color: var(--app-brand);
   flex-shrink: 0;
 }
 
@@ -488,7 +488,7 @@
   height: 64px;
   border-radius: 999px;
   background: var(--app-surface-muted);
-  color: #bb3d4b;
+  color: var(--app-brand);
   display: flex;
   align-items: center;
   justify-content: center;

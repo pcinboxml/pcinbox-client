@@ -295,7 +295,7 @@ const ConfirmaProducts = () => {
             <div
               className={`w-full flex flex-col sm:flex-row justify-between items-center gap-3 py-2 mt-4 ${style.subtotalBar}`}
             >
-              <div className="text-[#666666] font-bold text-lg">
+              <div className="text-[#666666] dark:text-zinc-300 font-bold text-lg">
                 {/* Total de productos: {productsToShow.reduce((sum, item) => sum + (item.quantity || 1), 0)} productos */}
               </div>
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
@@ -313,7 +313,7 @@ const ConfirmaProducts = () => {
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2 border-t sm:border-t-0 border-[#ececec] pt-2 sm:pt-0">
-                  <span className="font-bold text-[#666666] text-lg">
+                  <span className="font-bold text-[#666666] dark:text-zinc-300 text-lg">
                     Sub total:
                   </span>
                   <span className="font-bold text-[#bb3d4b] text-xl">

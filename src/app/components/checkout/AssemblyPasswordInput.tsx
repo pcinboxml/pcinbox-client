@@ -18,7 +18,7 @@ const AssemblyPasswordInput = ({
     <div className="flex min-w-[200px] max-w-[240px] flex-col gap-1">
       <label
         htmlFor={inputId}
-        className="text-xs font-semibold uppercase tracking-wide text-[#666666]"
+        className="text-xs font-semibold uppercase tracking-wide text-[#666666] dark:text-zinc-300"
       >
         Contraseña ensamble
       </label>

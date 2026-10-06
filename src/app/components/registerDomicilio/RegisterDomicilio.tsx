@@ -590,7 +590,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                 className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Interior{" "}
-                <span className="font-normal text-gray-400">(opcional)</span>
+                <span className="font-normal text-gray-400 dark:text-zinc-400">(opcional)</span>
               </label>
               <input
                 id="noInt"
@@ -807,7 +807,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                 className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
               >
                 Teléfono 2{" "}
-                <span className="font-normal text-gray-400">(opcional)</span>
+                <span className="font-normal text-gray-400 dark:text-zinc-400">(opcional)</span>
               </label>
               <div className="input-group flex items-stretch">
                 <select

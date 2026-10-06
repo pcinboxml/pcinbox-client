@@ -54,7 +54,7 @@
   height: 40px;
   border-radius: 10px;
   background: rgba(187, 61, 75, 0.2);
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .deliveryLegendIcon {

@@ -1,27 +1,14 @@
-# Plan: Auditoría dark theme a nivel app — CERRADO
+# Plan: Quitar Apple en mantenimiento + navbar opaco
 
 ## Objetivo
-Pages, modales, alertas y chrome compartido legibles en tema oscuro.
+1. Eliminar la opción de marca "Apple" en `/reservas/mantenimiento`.
+2. Quitar transparencia del navbar (desktop y mobile) para que no se vea contenido detrás.
 
-## Hecho
-### P0
-- OpenPay/MP success/pending/failed/notFound (CSS + Tailwind dark)
-- Sticky checkout (`useStickyCheckoutActions`)
-- checkoutProductCard unavailable + bordes
-- modal.css address/radio/cancel
-
-### P1
-- GoogleReviews, DdrIncompatibility, cancelledCompra
-- footer, navbar, emptyState, notFound, mis-pedidos, forgotpassword
-- productInstallments + ProductReviews + rating summary + detailsProduct hover
-- legal (aviso/términos), reviews, perfil borders, historial costPill
-- Table borders, Cart placeholder, cropper cancel hover
-- Domicilio cancel hovers + globals hover/gradient remaps
-
-### Intencional sin cambio
-- Barcodes / logos carrier en blanco
-- Lógica de pasarelas (solo estilos)
+## Archivos
+- `src/app/reservas/mantenimiento/**` (opciones de marca / select)
+- `src/app/components/navbar/navbar.css`
+- `src/app/components/navbarMobile/navbarResponsive.css`
 
 ## Fuera de alcance
-- Deploy / PM2
-- Rediseño light
+- Otras marcas o lógica de reservas
+- Temas light (salvo que el fix de opacidad afecte ambos)

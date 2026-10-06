@@ -64,7 +64,7 @@
 }
 
 .favorite {
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .favorite:hover:not(:disabled) {
@@ -100,7 +100,7 @@
 }
 
 .share:hover:not(:disabled) {
-  color: #bb3d4b;
+  color: var(--app-brand);
   background: rgba(187, 61, 75, 0.1);
   border-color: rgba(187, 61, 75, 0.3);
 }

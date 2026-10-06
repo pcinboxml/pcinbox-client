@@ -25,7 +25,7 @@
 }
 
 .pageTitle {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 1.75rem;
   font-weight: 700;
   margin: 0 0 6px;
@@ -309,7 +309,7 @@
 }
 
 .orderCard {
-  --brand: #bb3d4b;
+  --brand: var(--app-brand);
   --brand-dark: #8f2a36;
   background: var(--app-surface);
   border-radius: 20px;
@@ -596,7 +596,7 @@
   padding: 48px 24px;
   background: var(--app-surface);
   border-radius: 16px;
-  border: 1px dashed #e5e7eb;
+  border: 1px dashed var(--app-border);
 }
 
 .emptyStateTitle {
@@ -613,7 +613,7 @@
   margin-top: 6px;
   border: none;
   background: none;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: underline;
@@ -890,7 +890,7 @@
   height: 42px;
   border-radius: 12px;
   background: rgba(187, 61, 75, 0.1);
-  color: #bb3d4b;
+  color: var(--app-brand);
   flex-shrink: 0;
 }
 
@@ -986,7 +986,7 @@
   margin-top: 4px;
   border: none;
   background: none;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.8rem;
   font-weight: 600;
   padding: 0;
@@ -1568,7 +1568,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 .paymentMeta {
   border-color: rgba(187, 61, 75, 0.2);
@@ -1618,7 +1618,7 @@
   text-align: left;
 }
 .itemStatusDateLabel {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 700;
 }
 .deliveryTile {
@@ -1677,7 +1677,7 @@
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 .deliveryAddressPrimary,
 .deliveryAddressLine,
@@ -1740,7 +1740,7 @@
   border: 1px dashed rgba(187, 61, 75, 0.35);
   border-radius: 14px;
   background: rgba(187, 61, 75, 0.06);
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -1764,6 +1764,14 @@
 :global(html.dark) .orderCard {
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+:global(html.dark) .pageTitle,
+:global(html.dark) .locationLink,
+:global(html.dark) .clampToggle,
+:global(html.dark) .itemStatusDateLabel,
+:global(html.dark) .trackingCardIcon {
+  color: #f87171;
 }
 
 :global(html.dark) .orderCard:hover {
@@ -1793,12 +1801,14 @@
 :global(html.dark) .orderDate,
 :global(html.dark) .deliveryAddressLine,
 :global(html.dark) .deliveryAddressCountry,
+:global(html.dark) .deliveryAddress,
 :global(html.dark) .deliveryTileBody p,
 :global(html.dark) .itemStatusDate,
 :global(html.dark) .trackingHint,
 :global(html.dark) .orderTotalLabel,
 :global(html.dark) .itemStatusDateLabel,
-:global(html.dark) .costMeta {
+:global(html.dark) .costMeta,
+:global(html.dark) .orderCostBreakdown {
   color: var(--app-text-muted);
 }
 

@@ -11,7 +11,7 @@
 }
 
 .li:hover .tagA {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
 }
 
@@ -24,7 +24,7 @@
 }
 
 .activeA {
-  color: #bb3d4b !important;
+  color: var(--app-brand) !important;
   font-weight: 600 !important;
 }
 
@@ -45,7 +45,7 @@
   border: 1.5px solid rgba(187, 61, 75, 0.45);
   border-radius: 8px;
   background: rgba(187, 61, 75, 0.08);
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 14px;
   font-weight: 700;
   padding: 9px 12px;
@@ -71,6 +71,11 @@
   background: #bb3d4b;
   border-color: #bb3d4b;
   color: #fff;
+}
+
+:global(html.dark) .li:hover .tagA,
+:global(html.dark) .activeA {
+  color: #f87171 !important;
 }
 
 @media (max-width: 996px) {

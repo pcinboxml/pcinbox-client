@@ -106,7 +106,7 @@ export default function StoreLocationModalContent({
           onClick={() => {
             if (mapsUrl) window.open(mapsUrl, "_blank");
           }}
-          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border-0 bg-slate-900 dark:bg-zinc-100 px-4 py-2.5 font-bold text-white dark:text-zinc-900"
+          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border-0 bg-[#bb3d4b] px-4 py-2.5 font-bold text-white hover:bg-[#a32d39] transition-colors"
         >
           <MdLocationOn className="h-4 w-4" />
           Ver en Google Maps

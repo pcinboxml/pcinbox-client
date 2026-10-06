@@ -36,7 +36,7 @@
 }
 
 .containerForm .theHead>p span {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
   font-size: 16px;
 }
@@ -76,7 +76,7 @@
 }
 
 .containerStrength span {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
   font-size: 15px;
 }
@@ -131,7 +131,7 @@
 
 .btnBackHome:hover {
   border-color: #bb3d4b;
-  color: #bb3d4b;
+  color: var(--app-brand);
   background: rgba(187, 61, 75, 0.1);
   box-shadow: 0 6px 16px rgba(187, 61, 75, 0.12);
   transform: translateY(-1px);
@@ -196,3 +196,9 @@
     width: 1200px;
   }
 } */
+
+:global(html.dark) .containerForm .theHead>p span,
+:global(html.dark) .containerStrength span,
+:global(html.dark) .btnBackHome:hover {
+  color: #f87171;
+}

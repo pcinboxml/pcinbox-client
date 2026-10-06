@@ -187,7 +187,7 @@
 
 .ratingHint {
   font-size: 12px;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
 }
 
@@ -232,7 +232,7 @@
 
 .authorName {
   font-weight: 700;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 /* ─── Botón ─────────────────────────────────────────────────── */
@@ -445,4 +445,30 @@
   .cardBody {
     padding: 56px 56px 56px;
   }
+}
+
+:global(html.dark) .ratingHint,
+:global(html.dark) .authorName {
+  color: #f87171;
+}
+
+:global(html.dark) .productPreview {
+  border-color: var(--app-border);
+  background: var(--app-surface-muted);
+}
+
+:global(html.dark) .fieldLabel,
+:global(html.dark) .authorText {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .productDescription {
+  color: var(--app-text);
+}
+
+:global(html.dark) .fieldInput,
+:global(html.dark) .fieldTextarea {
+  color: var(--app-text);
+  border-color: var(--app-border);
+  background: var(--app-input-bg);
 }

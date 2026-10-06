@@ -29,7 +29,7 @@
 .title {
   display: block;
   margin: 0 0 12px;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 700;
   font-size: 1.375rem;
   line-height: 1.25;
@@ -164,7 +164,7 @@ html.dark .emptyCartBtn {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #bb3d4b;
+  color: var(--app-brand);
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -244,7 +244,7 @@ html.dark .emptyCartBtn {
   gap: 12px;
   font-size: 1.125rem;
   font-weight: 800;
-  color: #bb3d4b;
+  color: var(--app-brand);
   margin-bottom: 14px;
 }
 
@@ -266,6 +266,12 @@ html.dark .emptyCartBtn {
 
 .cta:hover {
   background: #a33441;
+}
+
+html.dark .title,
+html.dark .name,
+html.dark .subtotalRow {
+  color: #f87171;
 }
 
 @media (min-width: 640px) {

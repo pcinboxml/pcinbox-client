@@ -531,11 +531,11 @@ export default function SoftwareCategoryContent() {
                   height: "42px",
                   padding: "0 16px 0 38px",
                   borderRadius: "21px",
-                  border: "1px solid #e5e7eb",
-                  backgroundColor: "#f9fafb",
+                  border: "1px solid var(--app-border)",
+                  backgroundColor: "var(--app-input-bg)",
                   fontSize: "14px",
                   outline: "none",
-                  color: "#374151",
+                  color: "var(--app-text)",
                   transition: "all 0.2s",
                   boxSizing: "border-box",
                 }}
@@ -546,7 +546,8 @@ export default function SoftwareCategoryContent() {
                 height="18"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#9ca3af"
+                stroke="currentColor"
+                className="text-[var(--app-text-subtle)]"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -742,7 +743,7 @@ export default function SoftwareCategoryContent() {
                 display: "grid",
                 placeItems: "center",
                 padding: "48px 16px",
-                color: "#6b7280",
+                color: "var(--app-text-muted)",
               }}
               data-testid="software-loading"
             >

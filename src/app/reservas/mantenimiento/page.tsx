@@ -72,7 +72,6 @@ const POPULAR_BRANDS = [
   "Lenovo",
   "ASUS",
   "Acer",
-  "Apple",
   "MSI",
   "Gigabyte",
   "Samsung",

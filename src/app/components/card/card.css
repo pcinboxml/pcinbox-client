@@ -25,24 +25,40 @@
 }
 
 html.dark .mi-card {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 40%),
+    var(--app-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 html.dark .mi-card:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  border-color: rgba(232, 93, 108, 0.45);
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px rgba(232, 93, 108, 0.2),
+    0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 html.dark .mi-card .container-img {
-  background: #0c0c0e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #0c0c10 0%, #08080c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 html.dark .mi-card .code,
 html.dark .mi-card .review-count,
 html.dark .mi-card .feat-text {
-  color: #d4d4d8;
+  color: var(--app-text-muted);
+}
+
+html.dark .mi-card .name-product {
+  color: var(--app-brand);
+}
+
+html.dark .mi-card .name-product:hover {
+  color: #f87171;
 }
 
 /* Misma estructura que result-search-category: botones arriba, imagen debajo */
@@ -118,7 +134,7 @@ html.dark .mi-card .feat-text {
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 700;
   font-size: 14px;
   line-height: 1.35;

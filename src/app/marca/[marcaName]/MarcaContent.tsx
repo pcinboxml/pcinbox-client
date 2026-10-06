@@ -791,22 +791,22 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         height: '42px',
                         padding: '0 16px 0 38px',
                         borderRadius: '21px',
-                        border: '1px solid #e5e7eb',
-                        backgroundColor: '#f9fafb',
+                        border: '1px solid var(--app-border)',
+                        backgroundColor: 'var(--app-input-bg)',
                         fontSize: '14px',
                         outline: 'none',
-                        color: '#374151',
+                        color: 'var(--app-text)',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box'
                       }}
                       onFocus={(e) => {
                         e.currentTarget.style.borderColor = '#bb3d4b';
-                        e.currentTarget.style.backgroundColor = '#fff';
+                        e.currentTarget.style.backgroundColor = 'var(--app-surface)';
                         e.currentTarget.style.boxShadow = '0 0 0 3px rgba(187, 61, 75, 0.1)';
                       }}
                       onBlur={(e) => {
-                        e.currentTarget.style.borderColor = '#e5e7eb';
-                        e.currentTarget.style.backgroundColor = '#f9fafb';
+                        e.currentTarget.style.borderColor = 'var(--app-border)';
+                        e.currentTarget.style.backgroundColor = 'var(--app-input-bg)';
                         e.currentTarget.style.boxShadow = 'none';
                       }}
                     />
@@ -816,7 +816,8 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                       height="18"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#9ca3af"
+                      stroke="currentColor"
+                      className="text-[var(--app-text-subtle)]"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"

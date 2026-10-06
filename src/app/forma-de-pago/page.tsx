@@ -123,7 +123,7 @@ const FormaDePago = () => {
                   </h5>
                 </div>
 
-                <div className="border rounded w-full md:w-[80%] lg:w-[60%] mt-3">
+                <div className="border border-[var(--app-border)] dark:border-zinc-700 dark:bg-zinc-900 rounded w-full md:w-[80%] lg:w-[60%] mt-3">
                   {optionsPago &&
                     optionsPago
                       .filter((f) => {
@@ -147,7 +147,7 @@ const FormaDePago = () => {
                         return (
                           <div
                             className="flex items-center relative py-2 px-3"
-                            style={{ borderBottom: "1px solid #ccc" }}
+                            style={{ borderBottom: "1px solid var(--app-border)" }}
                             key={index}
                             onClick={() => handleSelectOptionPayById(pag_.id)}
                           >
@@ -170,7 +170,7 @@ const FormaDePago = () => {
                               <div className="w-full flex items-center">
                                 {pag_.icon}
                                 <span
-                                  className="text-[#666666] mx-2"
+                                  className="text-[#666666] dark:text-zinc-300 mx-2"
                                   style={{ fontWeight: "100" }}
                                 >
                                   {pag_.label}
@@ -199,7 +199,7 @@ const FormaDePago = () => {
                             Selecciona el metodo de pago
                           </h5>
                           <div
-                            className="h-[auto] max-h-[250px] border py-2 px-3 rounded"
+                            className="h-[auto] max-h-[250px] border border-[var(--app-border)] dark:border-zinc-700 dark:bg-zinc-900/60 py-2 px-3 rounded"
                             style={{
                               overflowY: "auto",
                               overflowX: "hidden",
@@ -220,7 +220,7 @@ const FormaDePago = () => {
                             !selectedCard ? null : (
                               <button
                                 onClick={handleRemoveCard}
-                                className="cursor-pointer text-white border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#808080]"
+                                className="cursor-pointer text-white border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#52525b] dark:bg-zinc-700 font-bold"
                               >
                                 <MdDelete /> Eliminar tarjeta
                               </button>

@@ -95,7 +95,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
         {inputValue && (
           <button 
             onClick={handleClear} 
-            className="flex items-center justify-center text-gray-500 dark:text-zinc-400 hover:text-gray-800 ml-1 p-1 rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
+            className="flex items-center justify-center text-gray-500 dark:text-zinc-400 hover:text-gray-800 dark:hover:text-zinc-200 ml-1 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors flex-shrink-0"
           >
             <X size={18} />
           </button>

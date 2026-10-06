@@ -16,7 +16,7 @@
 
 .pageEyebrow {
   display: inline-block;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -36,7 +36,7 @@
 }
 
 .pageTitleAccent {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-style: italic;
   font-weight: 600;
 }
@@ -122,7 +122,7 @@
 }
 
 .priceText {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: clamp(1.15rem, 4.5vw, 1.65rem);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -295,7 +295,7 @@
 }
 
 .experienciaTitle {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: clamp(0.9rem, 2.8vw, 1rem);
   font-weight: 700;
   line-height: 1.35;
@@ -345,7 +345,7 @@
   gap: 12px;
   margin-bottom: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .opinionesCount {
@@ -697,4 +697,11 @@
 
 :global(html.dark) .section {
   background: linear-gradient(180deg, var(--app-bg) 0%, var(--app-surface-muted) 100%);
+}
+
+:global(html.dark) .pageEyebrow,
+:global(html.dark) .pageTitleAccent,
+:global(html.dark) .priceText,
+:global(html.dark) .experienciaTitle {
+  color: #f87171;
 }

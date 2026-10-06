@@ -19,7 +19,7 @@
 }
 
 .tagLi:hover .tagA {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
   text-decoration-line: underline;
   text-decoration-color: #a67845;

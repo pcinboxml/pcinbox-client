@@ -54,12 +54,12 @@ export const CartQtyInput = ({
   };
 
   return (
-    <div className="inline-flex items-center border border-gray-300 dark:border-zinc-600 rounded overflow-hidden bg-[#f8f9fa] shrink-0">
+    <div className="inline-flex items-center border border-gray-300 dark:border-zinc-600 rounded overflow-hidden bg-[#f8f9fa] dark:bg-zinc-800 shrink-0">
       <button
         type="button"
         onClick={handleMinus}
         disabled={disabled || (typeof localVal === "number" ? localVal : Number(localVal)) <= 1}
-        className="inline-flex items-center justify-center p-2 text-gray-500 dark:text-zinc-400 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        className="inline-flex items-center justify-center p-2 text-gray-500 dark:text-zinc-400 hover:text-gray-700 hover:bg-gray-200 dark:hover:text-zinc-200 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
         aria-label="Disminuir cantidad"
       >
         <Minus size={16} />
@@ -102,7 +102,7 @@ export const CartQtyInput = ({
         type="button"
         onClick={handlePlus}
         disabled={disabled || (typeof localVal === "number" ? localVal : Number(localVal)) >= maxStock}
-        className="inline-flex items-center justify-center p-2 text-gray-500 dark:text-zinc-400 hover:text-gray-700 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        className="inline-flex items-center justify-center p-2 text-gray-500 dark:text-zinc-400 hover:text-gray-700 hover:bg-gray-200 dark:hover:text-zinc-200 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
         aria-label="Aumentar cantidad"
       >
         <Plus size={16} />

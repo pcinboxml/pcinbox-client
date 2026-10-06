@@ -39,11 +39,11 @@ const CambiarContrasena = () => {
 
   return (
     <section className={styles.section}>
-      <div className="w-[280px] border ">
+      <div className={styles.sidebarPanel}>
         <SidebarMiCuenta />
       </div>
 
-      <div className="w-[80%] border p-3">
+      <div className={styles.contentPanel}>
         <div>
           <span
             className="text-[#BB3D4B] font-bold my-3 block text-center"

@@ -25,7 +25,7 @@
 
 .pageTitle {
   margin: 0 0 0.35rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 1.5rem;
   font-weight: 700;
 }
@@ -151,7 +151,7 @@
 
 .profileHint {
   margin: 0.75rem 0 0;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.8125rem;
   line-height: 1.45;
 }
@@ -175,7 +175,7 @@
   margin-bottom: 1rem;
   padding-bottom: 0.625rem;
   border-bottom: 1px solid #f3f4f6;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 1.0625rem;
   font-weight: 700;
 }
@@ -251,7 +251,7 @@
 .profilePhoneTitle {
   display: block;
   margin-bottom: 0.75rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -436,7 +436,7 @@
   justify-content: center;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.7);
-  color: #bb3d4b;
+  color: var(--app-brand);
   backdrop-filter: blur(1px);
 }
 
@@ -517,7 +517,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 12px;
-  color: #bb3d4b;
+  color: var(--app-brand);
   background: rgba(187, 61, 75, 0.12);
   border: 1px solid #f6d5da;
 }
@@ -588,7 +588,7 @@
 .iconBtnDanger {
   border: 1px solid #f3d0d5;
   background: var(--app-surface);
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .iconBtnDanger:hover:not(:disabled) {
@@ -743,7 +743,7 @@
 .btnGhostDanger {
   border: 1px solid #f0c7cc;
   background: var(--app-surface);
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .btnGhostDanger:hover:not(:disabled) {
@@ -768,7 +768,7 @@
 }
 
 .listError {
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .listPagination {
@@ -1150,4 +1150,55 @@
 
 :global(html.dark) .listPagination {
   border-top-color: var(--app-border);
+}
+
+:global(html.dark) .pageTitle,
+:global(html.dark) .profileHint,
+:global(html.dark) .sectionTitle,
+:global(html.dark) .profilePhoneTitle,
+:global(html.dark) .cardIcon,
+:global(html.dark) .iconBtnDanger,
+:global(html.dark) .btnGhostDanger,
+:global(html.dark) .listError {
+  color: #f87171;
+}
+
+:global(html.dark) .sectionSubtitle {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .listBusyOverlay {
+  background: rgba(10, 10, 14, 0.72);
+  color: var(--app-text);
+}
+
+:global(html.dark) .photoOverlay {
+  background: rgba(10, 10, 14, 0.55);
+}
+
+:global(html.dark) .photoWrap:hover .photoOverlay,
+:global(html.dark) .photoWrap:focus-within .photoOverlay {
+  background: rgba(10, 10, 14, 0.7);
+}
+
+:global(html.dark) .skelLine,
+:global(html.dark) .skelAvatar,
+:global(html.dark) .skelIconBtn {
+  background: linear-gradient(
+    90deg,
+    #1a1a22 0%,
+    #2a2a33 50%,
+    #1a1a22 100%
+  );
+}
+
+:global(html.dark) .cardTitle {
+  color: var(--app-text);
+}
+
+:global(html.dark) .cardSubtitle,
+:global(html.dark) .listHint,
+:global(html.dark) .paginationMeta,
+:global(html.dark) .label {
+  color: var(--app-text-muted);
 }

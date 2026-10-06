@@ -70,7 +70,7 @@
 }
 
 .opinionsLink:hover {
-  color: #bb3d4b;
+  color: var(--app-brand);
   text-decoration: underline;
 }
 
@@ -169,7 +169,7 @@
   border: none;
   border-radius: 8px;
   background: rgba(187, 61, 75, 0.1);
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.9rem;
   font-weight: 800;
   text-align: center;

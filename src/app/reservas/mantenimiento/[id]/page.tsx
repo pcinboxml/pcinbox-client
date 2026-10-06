@@ -992,7 +992,7 @@ ${timeLabel} ${timeStr}
                 {selectedDate && (
                   <div id="reschedule-time" tabIndex={-1}>
                     {isLoadingSlots ? (
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#808080", fontSize: "12px", padding: "8px 0" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--app-text-muted)", fontSize: "12px", padding: "8px 0" }}>
                         <MdAutorenew className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} size={16} />
                         <span>Consultando horarios...</span>
                       </div>

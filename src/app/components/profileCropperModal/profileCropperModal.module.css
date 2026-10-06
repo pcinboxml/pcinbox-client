@@ -32,7 +32,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border);
   flex-shrink: 0;
 }
 
@@ -86,9 +86,13 @@
   flex: 1;
   -webkit-appearance: none;
   height: 4px;
-  background: #ddd;
+  background: var(--app-border-strong, #ddd);
   border-radius: 4px;
   outline: none;
+}
+
+:global(html.dark) .slider {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .slider::-webkit-slider-thumb {

@@ -59,7 +59,7 @@
 }
 
 .sucursalOverlayCard :global(.the-spinner) {
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .pageShell {
@@ -302,7 +302,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #bb3d4b;
+  color: var(--app-brand);
   margin-bottom: 6px;
 }
 
@@ -316,7 +316,7 @@
 
 .addressMethod {
   margin: 0 0 6px;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
@@ -502,7 +502,7 @@
   display: block;
   font-size: 1.25rem;
   font-weight: 800;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-variant-numeric: tabular-nums;
 }
 
@@ -533,10 +533,10 @@
 .backBtn {
   width: 100%;
   min-height: 42px;
-  border: 2px solid #b92b3d;
+  border: 2px solid var(--app-brand);
   border-radius: 8px;
   background: var(--app-surface);
-  color: #b92b3d;
+  color: var(--app-brand);
   font-weight: 700;
   cursor: pointer;
 }
@@ -596,7 +596,7 @@
 
 .termsLink {
   flex: 0 0 auto;
-  color: #b92b3d;
+  color: var(--app-brand);
   font-weight: 600;
   font-size: 0.85rem;
   text-decoration: underline;
@@ -606,7 +606,7 @@
 }
 
 .termsLink:hover {
-  color: #9a2433;
+  color: var(--app-brand-hover);
 }
 
 .termsAlert {
@@ -616,7 +616,7 @@
   line-height: 1.4 !important;
   padding: 10px 12px !important;
   border-radius: 8px !important;
-  border: 2px solid #bb3d4b !important;
+  border: 2px solid var(--app-brand) !important;
   background: rgba(187, 61, 75, 0.1) !important;
   color: #8f2a36 !important;
   box-shadow: 0 2px 8px rgba(185, 43, 61, 0.12);
@@ -624,7 +624,7 @@
 }
 
 .termsAlert :global(.MuiAlert-icon) {
-  color: #bb3d4b !important;
+  color: var(--app-brand) !important;
   opacity: 1;
   padding: 0;
   margin-right: 8px;
@@ -637,7 +637,7 @@
 }
 
 .termsAlert :global(.MuiAlert-message) strong {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 800;
 }
 
@@ -657,4 +657,39 @@
   .termsAlert {
     animation: none;
   }
+}
+
+:global(html.dark) .backBtn {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+:global(html.dark) .termsLink {
+  color: #f87171;
+}
+
+:global(html.dark) .termsLink:hover {
+  color: #fca5a5;
+}
+
+:global(html.dark) .termsAlert {
+  border-color: #f87171 !important;
+  background: rgba(248, 113, 113, 0.12) !important;
+  color: var(--app-text-muted) !important;
+}
+
+:global(html.dark) .termsAlert :global(.MuiAlert-icon),
+:global(html.dark) .termsAlert :global(.MuiAlert-message) strong {
+  color: #f87171 !important;
+}
+
+:global(html.dark) .termsAlert :global(.MuiAlert-message) {
+  color: var(--app-text-muted) !important;
+}
+
+:global(html.dark) .addressCardHead,
+:global(html.dark) .addressMethod,
+:global(html.dark) .summaryTotalAmount,
+:global(html.dark) .sucursalOverlayCard :global(.the-spinner) {
+  color: #f87171;
 }

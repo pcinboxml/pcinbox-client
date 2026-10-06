@@ -19,9 +19,10 @@
 }
 
 .switchOn {
-  background: #3f3f46;
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #a1a1aa;
+  background: #1e1e26;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #c4c4cc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .switchIconLeft,
@@ -34,7 +35,7 @@
 .switchOn .switchIconRight,
 .switchBtn:not(.switchOn) .switchIconLeft {
   opacity: 1;
-  color: #bb3d4b;
+  color: var(--app-brand, #bb3d4b);
 }
 
 .track {
@@ -49,7 +50,8 @@
 
 .switchOn .track,
 .trackOn {
-  background: #bb3d4b;
+  background: linear-gradient(135deg, #e85d6c 0%, #bb3d4b 100%);
+  box-shadow: 0 0 0 1px rgba(232, 93, 108, 0.25);
 }
 
 .thumb {
