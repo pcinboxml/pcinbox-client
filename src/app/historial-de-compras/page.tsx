@@ -12,6 +12,8 @@ import {
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import sharedStyles from "../result-search-category/result-search-category.module.css";
+import BodyPortal from "../components/bodyPortal/BodyPortal";
+import { useBodyClass } from "../hooks/useBodyClass";
 import useHistorialDeCompras, {
   canCancelOrder,
   formatPaymentMethod,
@@ -330,6 +332,7 @@ function HistoryShop() {
     getCancelRefundNotice,
   } = useHistorialDeCompras();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
   const [accountEmail, setAccountEmail] = useState("");
   const [expandedOrderIds, setExpandedOrderIds] = useState<Set<number>>(
     () => new Set(),
@@ -821,10 +824,13 @@ function HistoryShop() {
           </button>
         </div>
 
-        <div
-          className={`${sharedStyles.sidebarOverlay} ${sidebarOpen ? sharedStyles.overlayOpen : ""}`}
-          onClick={() => setSidebarOpen(false)}
-        />
+        <BodyPortal>
+        {sidebarOpen ? (
+          <div
+            className={`${sharedStyles.sidebarOverlay} ${sharedStyles.overlayOpen}`}
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
         <aside
           className={`${sharedStyles.sidebar} ${sidebarOpen ? sharedStyles.sidebarOpen : ""} ${style.hideOnDesktop}`}
         >
@@ -832,13 +838,15 @@ function HistoryShop() {
             <div className={sharedStyles.sidebarMobileHeader}>
               <h4 className={sharedStyles.sidebarMobileTitle}>Filtros</h4>
               <button
+                type="button"
                 className={sharedStyles.sidebarMobileCloseBtn}
                 onClick={() => setSidebarOpen(false)}
+                aria-label="Cerrar filtros"
               >
                 <X size={24} />
               </button>
             </div>
-            <div style={{ padding: 16 }}>
+            <div className={style.mobileFiltersScroll}>
               <div className={style.filtersGridMobile}>
                 <div className={`${style.filterGroup} ${style.filterGroupSearch}`}>
                   <label htmlFor="searchProductMobile" className={style.filterLabel}>Buscar</label>
@@ -916,18 +924,20 @@ function HistoryShop() {
                     Limpiar filtros
                   </button>
                 ) : null}
-
-                <button
-                  type="button"
-                  className={style.applyFiltersBtn}
-                  onClick={() => setSidebarOpen(false)}
-                >
-                  Aplicar
-                </button>
               </div>
+            </div>
+            <div className={style.mobileFiltersFooter}>
+              <button
+                type="button"
+                className={style.applyFiltersBtn}
+                onClick={() => setSidebarOpen(false)}
+              >
+                Aplicar
+              </button>
             </div>
           </div>
         </aside>
+        </BodyPortal>
         {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
 
         <div className={`${style.filtersCard} ${style.desktopOnlyFilters}`}>

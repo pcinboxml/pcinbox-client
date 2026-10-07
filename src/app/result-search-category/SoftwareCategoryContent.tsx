@@ -22,6 +22,9 @@ import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
+import BodyPortal from "@/app/components/bodyPortal/BodyPortal";
+import MaybeBodyPortal from "@/app/components/bodyPortal/MaybeBodyPortal";
+import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import {
   formatCategoryResultsLabel,
   isDirectCategoryBrowse,
@@ -314,7 +317,9 @@ export default function SoftwareCategoryContent() {
   const sidebarRef = useRef<HTMLElement>(null);
   useStickySidebarMaxHeight(sidebarRef);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
-  useBodyClass("filter-drawer-open", sidebarOpen || sortMenuOpen);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+  useBodyClass("sort-sheet-open", sortMenuOpen);
+  const isMobileFilters = useMaxWidth(1199);
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [sectionStatus, setSectionStatus] = useState<
     Record<LicenseType, SectionStatus>
@@ -451,28 +456,19 @@ export default function SoftwareCategoryContent() {
           hideFilters ? ` ${styles.mainGridNoSidebar}` : ""
         }`}
       >
-        {!hideFilters ? (
-          <div
-            className={`${styles.sidebarOverlay} ${
-              sidebarOpen ? styles.overlayOpen : ""
-            }`}
-            onClick={() => setSidebarOpen(false)}
-          />
-        ) : null}
-
         {!hideFilters && sortMenuOpen ? (
-          <>
+          <BodyPortal>
             <div
-              className={styles.sidebarOverlay}
-              style={{ opacity: 1, visibility: "visible", zIndex: 10002 }}
+              className={styles.mobileSortOverlay}
               onClick={() => setSortMenuOpen(false)}
             />
-            <div className={styles.mobileSortMenu}>
+            <div className={styles.mobileSortMenu} role="dialog" aria-label="Ordenar por">
               <div className={styles.mobileSortMenuHeader}>
                 <span className={styles.mobileSortMenuTitle}>
                   Ordenar por
                 </span>
                 <button
+                  type="button"
                   onClick={() => setSortMenuOpen(false)}
                   className={styles.mobileSortMenuClose}
                   aria-label="Cerrar"
@@ -487,6 +483,7 @@ export default function SoftwareCategoryContent() {
                 ].map((opt) => (
                   <li key={opt.value}>
                     <button
+                      type="button"
                       className={`${styles.mobileSortMenuOption} ${
                         order === opt.value
                           ? styles.mobileSortMenuOptionActive
@@ -503,10 +500,17 @@ export default function SoftwareCategoryContent() {
                 ))}
               </ul>
             </div>
-          </>
+          </BodyPortal>
         ) : null}
 
         {!hideFilters ? (
+        <MaybeBodyPortal enabled={isMobileFilters}>
+        {sidebarOpen ? (
+          <div
+            className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
         <aside
           ref={sidebarRef}
           className={`${styles.sidebar} ${
@@ -660,7 +664,19 @@ export default function SoftwareCategoryContent() {
                 ))}
             </ul>
           )}
+
+          <div className={styles.sidebarMobileFooter}>
+            <button
+              type="button"
+              className={styles.applyFiltersBtn}
+              onClick={() => setSidebarOpen(false)}
+              data-testid="software-apply-filters"
+            >
+              Aplicar filtros
+            </button>
+          </div>
         </aside>
+        </MaybeBodyPortal>
         ) : null}
 
         <div className={styles.mainContent}>

@@ -235,10 +235,34 @@
   color: var(--app-brand-ink, #fff);
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .applyFiltersBtn:hover {
   background: var(--app-brand-hover);
+}
+
+@media (max-width: 1199px) {
+  .mobileFiltersScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 2px 12px;
+  }
+
+  .mobileFiltersFooter {
+    flex-shrink: 0;
+    padding: 12px 0 4px;
+    margin-top: auto;
+    background: inherit;
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .applyFiltersBtn {
+    margin-top: 0;
+    padding: 14px 16px;
+  }
 }
 
 .resultsMeta {

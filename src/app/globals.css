@@ -33,10 +33,12 @@ body {
   overflow-x: hidden;
 }
 
-/* Drawer filtros abierto: main por encima del navbar sticky */
-body.filter-drawer-open .main-content {
-  z-index: 10070 !important;
-  position: relative;
+/* Sheets: ocultar FABs para que no tapen Ordenar/Filtros (drawer va a body via portal) */
+body.filter-drawer-open [data-fab-dock],
+body.sort-sheet-open [data-fab-dock] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 :root {

@@ -35,6 +35,8 @@ import style from "./historial-reservas.module.css";
 import sharedStyles from "@/app/result-search-category/result-search-category.module.css";
 import { useListQuerySession } from "@/app/hooks/useListQuerySession";
 import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
+import BodyPortal from "@/app/components/bodyPortal/BodyPortal";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
 
 const RESERVATIONS_PAGE_SIZE = 5;
 const LIST_ANCHOR_ID = "reservas-historial-list";
@@ -120,6 +122,7 @@ export default function BookingHistoryPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
   const cancelingRef = useRef(false);
   const fetchGenRef = useRef(0);
   const isRestoringRef = useRef(true);
@@ -529,12 +532,13 @@ export default function BookingHistoryPage() {
           </button>
         </div>
 
-        <div
-          className={`${sharedStyles.sidebarOverlay} ${
-            sidebarOpen ? sharedStyles.overlayOpen : ""
-          }`}
-          onClick={() => setSidebarOpen(false)}
-        />
+        <BodyPortal>
+        {sidebarOpen ? (
+          <div
+            className={`${sharedStyles.sidebarOverlay} ${sharedStyles.overlayOpen}`}
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
         <aside
           className={`${sharedStyles.sidebar} ${
             sidebarOpen ? sharedStyles.sidebarOpen : ""
@@ -564,6 +568,7 @@ export default function BookingHistoryPage() {
             </div>
           </div>
         </aside>
+        </BodyPortal>
 
         <div className={`${style.filtersCard} ${style.desktopOnlyFilters}`}>
           {renderFilters()}

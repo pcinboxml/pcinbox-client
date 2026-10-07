@@ -40,6 +40,9 @@ import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
+import BodyPortal from "@/app/components/bodyPortal/BodyPortal";
+import MaybeBodyPortal from "@/app/components/bodyPortal/MaybeBodyPortal";
+import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
 import { isActiveCatalogSearchHit } from "../../utils/catalogSearchVisibility";
@@ -101,7 +104,9 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   const debouncedSearchText = useDebounced(searchText, 300);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
-  useBodyClass("filter-drawer-open", sidebarOpen || sortMenuOpen);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+  useBodyClass("sort-sheet-open", sortMenuOpen);
+  const isMobileFilters = useMaxWidth(1199);
   const [orderBy, setOrderBy] = useState<any>("");
   const {
     formatCurrency,
@@ -720,21 +725,17 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
         <div className={`mt-2 w-full ${hasSidebar ? styles.mainGrid : ""}`}>
           {hasSidebar && (
             <>
-              <div
-                className={`${styles.sidebarOverlay} ${sidebarOpen ? styles.overlayOpen : ""}`}
-                onClick={() => setSidebarOpen(false)}
-              />
-              {sortMenuOpen && (
-                <>
+              {sortMenuOpen ? (
+                <BodyPortal>
                   <div
-                    className={styles.sidebarOverlay}
-                    style={{ opacity: 1, visibility: 'visible', zIndex: 10002 }}
+                    className={styles.mobileSortOverlay}
                     onClick={() => setSortMenuOpen(false)}
                   />
-                  <div className={styles.mobileSortMenu}>
+                  <div className={styles.mobileSortMenu} role="dialog" aria-label="Ordenar por">
                     <div className={styles.mobileSortMenuHeader}>
                       <span className={styles.mobileSortMenuTitle}>Ordenar por</span>
                       <button
+                        type="button"
                         onClick={() => setSortMenuOpen(false)}
                         className={styles.mobileSortMenuClose}
                         aria-label="Cerrar"
@@ -744,12 +745,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     </div>
                     <ul className={styles.mobileSortMenuList}>
                       {[
-                        { label: 'Mayor Precio', value: '1' },
-                        { label: 'Menor Precio', value: '2' },
-                      ].map(opt => (
+                        { label: "Mayor Precio", value: "1" },
+                        { label: "Menor Precio", value: "2" },
+                      ].map((opt) => (
                         <li key={opt.value}>
                           <button
-                            className={`${styles.mobileSortMenuOption} ${orderBy === opt.value ? styles.mobileSortMenuOptionActive : ''}`}
+                            type="button"
+                            className={`${styles.mobileSortMenuOption} ${orderBy === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
                             onClick={() => {
                               setFilterValue(opt.value);
                               setOrderBy(opt.value);
@@ -762,9 +764,16 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                       ))}
                     </ul>
                   </div>
-                </>
-              )}
+                </BodyPortal>
+              ) : null}
 
+              <MaybeBodyPortal enabled={isMobileFilters}>
+              {sidebarOpen ? (
+                <div
+                  className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ) : null}
               <aside
                 ref={sidebarRef}
                 className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
@@ -1107,7 +1116,18 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                       </ul>
                     </div>
                   )}
+
+                <div className={styles.sidebarMobileFooter}>
+                  <button
+                    type="button"
+                    className={styles.applyFiltersBtn}
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    Aplicar filtros
+                  </button>
+                </div>
               </aside>
+              </MaybeBodyPortal>
             </>
           )}
 

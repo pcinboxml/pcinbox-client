@@ -156,7 +156,8 @@ const Favorites = () => {
 
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  useBodyClass("filter-drawer-open", sidebarOpen || sortMenuOpen);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+  useBodyClass("sort-sheet-open", sortMenuOpen);
 
   const isRestoringRef = useRef(true);
 
@@ -741,7 +742,7 @@ const Favorites = () => {
               {sortMenuOpen ? (
                 <>
                   <div
-                    className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+                    className={styles.mobileSortOverlay}
                     onClick={() => setSortMenuOpen(false)}
                   />
                   <div
