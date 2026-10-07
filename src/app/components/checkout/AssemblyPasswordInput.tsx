@@ -26,7 +26,7 @@ const AssemblyPasswordInput = ({
         <input
           type={showPassword ? "text" : "password"}
           id={inputId}
-          className="w-full rounded border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 pr-11 text-sm text-[var(--app-text)] outline-none focus:border-[#bb3d4b]"
+          className="w-full rounded border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 pr-11 text-sm text-[var(--app-text)] outline-none focus:border-[var(--app-brand)]"
           placeholder="Contraseña..."
           data-ignore-confirm="true"
           onKeyDown={(event) => {
@@ -47,7 +47,7 @@ const AssemblyPasswordInput = ({
         </button>
       </div>
       {error ? (
-        <p className="m-0 text-xs leading-snug text-[#bb3d4b]" role="alert">
+        <p className="m-0 text-xs leading-snug text-[var(--app-brand)]" role="alert">
           {error}
         </p>
       ) : null}

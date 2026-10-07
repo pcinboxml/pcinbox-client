@@ -63,11 +63,11 @@ html.dark .cart-modal-backdrop {
 
 html.dark .cart-modal-panel {
   background:
-    radial-gradient(90% 50% at 100% 0%, rgba(128, 128, 128, 0.1), transparent 55%),
+    radial-gradient(90% 50% at 100% 0%, rgba(255, 255, 0, 0.1), transparent 55%),
     linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 0 0 1px rgba(128, 128, 128, 0.1),
+    0 0 0 1px rgba(255, 255, 0, 0.1),
     0 28px 64px rgba(0, 0, 0, 0.7);
 }
 
@@ -134,7 +134,7 @@ html.dark .cart-modal-header {
 .cart-modal-close:hover {
   background: var(--app-brand);
   border-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .cart-empty-btn-wrap {
@@ -160,7 +160,7 @@ html.dark .cart-modal-header {
 }
 
 html.dark .cart-empty-btn {
-  border-color: rgba(248, 113, 113, 0.55);
+  border-color: rgba(255, 255, 0, 0.55);
   background: rgba(127, 29, 29, 0.35);
   color: var(--app-brand);
 }
@@ -434,7 +434,7 @@ html.dark .cart-empty-btn:hover:not(:disabled) {
 .cart-btn-primary {
   border: 1px solid var(--app-brand);
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   transition: background-color 0.15s ease;
 }
 

@@ -201,9 +201,9 @@ const Navbar = () => {
 
   return (
     <header className="main-header" ref={navRef}>
-      <div className="flex justify-between px-5 py-1 bg-[#bb3d4b]">
-        <span className="text-white font-bold">¡Bienvenido a PCINBOX!</span>
-        <span className="text-white" style={{ fontStyle: "italic" }}>
+      <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)]">
+        <span className="font-bold">¡Bienvenido a PCINBOX!</span>
+        <span style={{ fontStyle: "italic" }}>
           Tenemos lo más destacado en Gaming!
         </span>
       </div>
@@ -244,7 +244,7 @@ const Navbar = () => {
             {totalItems > 0 && (
               <span
                 className="absolute badge badge-car"
-                style={{ background: "#bb3d4b" }}
+                style={{ background: "var(--app-brand)" }}
               >
                 {totalItems > 9 ? (
                   <>
@@ -258,7 +258,7 @@ const Navbar = () => {
           </div>
 
           <div className="container-cash">
-            <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
+            <b style={{ color: "var(--app-brand)" }}>{formatCurrency(totalPrice)}</b>
           </div>
         </div>
       </div>
@@ -279,7 +279,7 @@ const Navbar = () => {
             </div>
             <div className="navbar-promo-actions">
               <button
-                className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+                className="navbar-action-btn bg-[var(--app-brand)] rounded text-[var(--app-brand-ink,#fff)] font-bold flex items-center gap-1.5 whitespace-nowrap"
                 onClick={() => {
                   let findIdCategory = dataCategories.find(
                     (category) => category.name === "LAPTOPS",
@@ -296,7 +296,7 @@ const Navbar = () => {
                 <MdLaptop size={18} />
               </button>
               <button
-                className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white dark:bg-zinc-900 font-bold flex items-center gap-1.5 whitespace-nowrap"
+                className="navbar-action-btn box-border rounded text-[var(--app-brand)] border-2 border-[var(--app-brand)] bg-white dark:bg-zinc-900 font-bold flex items-center gap-1.5 whitespace-nowrap"
                 onClick={() => onRouterLink("/reservas/mantenimiento")}
               >
                 <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
@@ -573,7 +573,7 @@ const Navbar = () => {
                       <div className="grid grid-cols-[1fr_1fr] w-[450px] border">
                         <div className="p-3 flex flex-col">
                           <span
-                            className="text-[#bb3d4b] text-center"
+                            className="text-[var(--app-brand)] text-center"
                             style={{ fontSize: "18px", fontWeight: "bold" }}
                           >
                             Mis favoritos
@@ -633,7 +633,7 @@ const Navbar = () => {
                         style={{ borderRadius: "10px" }}
                       >
                         <span
-                          className="text-[#bb3d4b]"
+                          className="text-[var(--app-brand)]"
                           style={{
                             fontSize: "15px",
                             fontWeight: "600",
@@ -647,7 +647,7 @@ const Navbar = () => {
                             : "Inicia sesión para ver tus favoritos"}
                           <MdFavorite
                             size={20}
-                            color="#bb3d4b"
+                            color="var(--app-brand)"
                             className="mx-2"
                           />
                         </span>
@@ -683,7 +683,7 @@ const Navbar = () => {
                             className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/mantenimiento")}
                           >
-                            <MdBuild size={18} color="#bb3d4b" aria-hidden />
+                            <MdBuild size={18} color="var(--app-brand)" aria-hidden />
                             <span>Mantenimiento de PC/Laptops</span>
                           </a>
                         </li>
@@ -693,7 +693,7 @@ const Navbar = () => {
                             className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/historial")}
                           >
-                            <MdHistory size={18} color="#bb3d4b" aria-hidden />
+                            <MdHistory size={18} color="var(--app-brand)" aria-hidden />
                             <span>Historial de reservas</span>
                           </a>
                         </li>
@@ -708,7 +708,7 @@ const Navbar = () => {
                       onClick={() => {
                         onRouterLink("/register");
                       }}
-                      style={{ color: "#BB3D4B", fontWeight: "600" }}
+                      style={{ color: "var(--app-brand)", fontWeight: "600" }}
                     >
                       <span className="navbar-register-text--long">¿Eres nuevo? ¡Registrate!</span>
                       <span className="navbar-register-text--short">¡Registrate!</span>

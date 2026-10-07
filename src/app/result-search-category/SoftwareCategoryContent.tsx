@@ -780,7 +780,7 @@ export default function SoftwareCategoryContent() {
                     style={{
                       border: "none",
                       background: "transparent",
-                      color: "#BB3D4B",
+                      color: "var(--app-brand)",
                       fontWeight: 700,
                       cursor: "pointer",
                       textDecoration: "underline",

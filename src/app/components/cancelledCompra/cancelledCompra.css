@@ -134,7 +134,7 @@
 
 .cancel-compra-modal__btn--danger {
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .cancel-compra-modal__btn--danger:hover:not(:disabled) {

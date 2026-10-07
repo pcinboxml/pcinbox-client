@@ -46,7 +46,7 @@
   border: none;
   border-radius: 999px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s ease;
@@ -150,7 +150,7 @@
 .pcx-modal-btn--confirm {
   border: none;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   min-width: 140px;
 }

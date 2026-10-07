@@ -47,3 +47,21 @@ html.dark .search-clear-btn {
 html.dark .search-clear-btn:hover {
   color: #fff;
 }
+
+/* Container búsqueda global: borde legible + acento amarillo en dark */
+html.dark .global-search-field {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: var(--app-input-bg) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+html.dark .global-search-field:hover {
+  border-color: rgba(255, 255, 0, 0.45) !important;
+}
+
+html.dark .global-search-field:focus-within {
+  border-color: #ffff00 !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 0, 0.55),
+    0 0 16px rgba(255, 255, 0, 0.18) !important;
+}

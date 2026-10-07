@@ -60,7 +60,7 @@
 }
 
 .pr-search-input:focus {
-  border-color: #f72a44;
+  border-color: var(--app-brand);
 }
 
 .pr-search-clear {
@@ -110,7 +110,7 @@
 
 .pr-select:hover,
 .pr-select:focus {
-  border-color: #f72a44;
+  border-color: var(--app-brand);
 }
 
 .pr-table-wrapper {
@@ -235,7 +235,7 @@
 
 .pr-write-btn-large {
   background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border: none;
   padding: 1rem 2.5rem;
   border-radius: 30px;
@@ -272,9 +272,9 @@
 }
 
 .pr-page-btn:hover:not(:disabled) {
-  background: #f72a44;
-  border-color: #f72a44;
-  color: #fff;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
 }
 
 .pr-page-btn:disabled {
@@ -310,7 +310,7 @@
 
 .pr-write-btn {
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border: none;
   padding: 0.6rem 1.2rem;
   border-radius: 8px;
@@ -321,7 +321,7 @@
 }
 
 .pr-write-btn:hover {
-  background: #a0323e;
+  background: var(--app-brand-hover);
   transform: translateY(-2px);
 }
 

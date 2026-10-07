@@ -19,7 +19,7 @@ import {
 import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import "./footer.css";
 
-const BRAND = "#BA2B3D";
+const BRAND = "var(--app-brand)";
 
 const SectionIcon = ({ children }: { children: ReactNode }) => (
   <span className="site-footer-icon-wrap" aria-hidden>

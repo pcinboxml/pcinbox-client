@@ -111,7 +111,7 @@
   height: 28px;
   border-radius: 8px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 0.8rem;
   font-weight: 800;
   display: inline-flex;
@@ -190,7 +190,7 @@
 :global(html.dark) .selectTrigger:focus,
 :global(html.dark) .textarea:focus {
   background: #18181b;
-  box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.28);
+  box-shadow: 0 0 0 3px rgba(255, 255, 0, 0.28);
 }
 
 .textarea {
@@ -226,8 +226,8 @@
 }
 
 :global(html.dark) .choiceSelected {
-  background: rgba(128, 128, 128, 0.22) !important;
-  box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.35);
+  background: rgba(255, 255, 0, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 0, 0.35);
 }
 
 .choiceIcon {
@@ -243,7 +243,7 @@
 
 .choiceIconSelected {
   background: var(--app-brand) !important;
-  color: #fff !important;
+  color: var(--app-brand-ink, #fff)!important;
 }
 
 .choiceName {
@@ -281,7 +281,7 @@
 .dateChipSelected {
   border-color: var(--app-brand) !important;
   background: var(--app-brand) !important;
-  color: #fff !important;
+  color: var(--app-brand-ink, #fff)!important;
   box-shadow: 0 4px 12px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
 
@@ -334,7 +334,7 @@
 }
 
 :global(html.dark) .timeChipSelected {
-  background: rgba(128, 128, 128, 0.22) !important;
+  background: rgba(255, 255, 0, 0.22) !important;
   color: var(--app-brand) !important;
 }
 
@@ -445,7 +445,7 @@
   border: none;
   border-radius: 8px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 800;
   font-size: 0.9rem;
   padding: 13px 16px;
@@ -454,7 +454,7 @@
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #a83240;
+  background: var(--app-brand-hover);
 }
 
 .submitBtn:disabled {

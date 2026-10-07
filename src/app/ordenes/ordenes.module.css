@@ -258,7 +258,7 @@ html.dark .emptyCartBtn {
   border: none;
   border-radius: 10px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;

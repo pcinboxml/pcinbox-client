@@ -234,7 +234,7 @@
   border: none;
   border-radius: 10px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   cursor: pointer;
 }
@@ -310,7 +310,7 @@
 
 .orderCard {
   --brand: var(--app-brand);
-  --brand-dark: #8f2a36;
+  --brand-dark: var(--app-brand-hover);
   background: var(--app-surface);
   border-radius: 20px;
   border: 1px solid rgba(24, 24, 27, 0.08);
@@ -574,7 +574,7 @@
 .cancelBtn {
   border: none;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 600;
   padding: 8px 14px;
   border-radius: 8px;
@@ -938,7 +938,7 @@
   padding: 10px 16px;
   border-radius: 10px;
   background: var(--app-brand);
-  color: #ffffff;
+  color: var(--app-brand-ink, #fff);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -1368,7 +1368,7 @@
   color: inherit;
 }
 .itemNameBtn:hover .itemName {
-  color: #8f2a36;
+  color: var(--app-brand-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1775,7 +1775,7 @@
 }
 
 :global(html.dark) .orderCard:hover {
-  border-color: rgba(248, 113, 113, 0.35);
+  border-color: rgba(255, 255, 0, 0.35);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
 }
 
@@ -1845,21 +1845,21 @@
 }
 
 :global(html.dark) .paymentMeta {
-  border-color: rgba(248, 113, 113, 0.28);
+  border-color: rgba(255, 255, 0, 0.28);
   background: linear-gradient(
     180deg,
     var(--app-surface) 0%,
-    rgba(128, 128, 128, 0.18) 100%
+    rgba(255, 255, 0, 0.18) 100%
   );
 }
 
 :global(html.dark) .paymentIcon {
-  background: rgba(128, 128, 128, 0.22);
+  background: rgba(255, 255, 0, 0.22);
   color: var(--app-brand);
 }
 
 :global(html.dark) .orderBadge {
-  background: rgba(128, 128, 128, 0.22);
+  background: rgba(255, 255, 0, 0.22);
   color: var(--app-brand);
 }
 
@@ -1876,14 +1876,14 @@
 }
 
 :global(html.dark) .costChip {
-  background: rgba(128, 128, 128, 0.18);
-  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(255, 255, 0, 0.18);
+  border-color: rgba(255, 255, 0, 0.35);
   color: var(--app-brand);
 }
 
 :global(html.dark) .itemStatusDate {
-  background: rgba(128, 128, 128, 0.16);
-  border-color: rgba(248, 113, 113, 0.28);
+  background: rgba(255, 255, 0, 0.16);
+  border-color: rgba(255, 255, 0, 0.28);
   color: var(--app-text);
 }
 
@@ -1893,7 +1893,7 @@
 
 :global(html.dark) .deliveryTile,
 :global(html.dark) .trackingCard {
-  border-color: rgba(248, 113, 113, 0.28);
+  border-color: rgba(255, 255, 0, 0.28);
   background: linear-gradient(
     165deg,
     var(--app-surface) 0%,
@@ -1930,7 +1930,7 @@
 
 :global(html.dark) .deliveryAddressBlock {
   background: rgba(0, 0, 0, 0.22);
-  border-color: rgba(248, 113, 113, 0.22);
+  border-color: rgba(255, 255, 0, 0.22);
 }
 
 :global(html.dark) .trackingNumberBox {
@@ -1940,7 +1940,7 @@
 }
 
 :global(html.dark) .detailBtn {
-  border-color: rgba(248, 113, 113, 0.35);
+  border-color: rgba(255, 255, 0, 0.35);
   color: var(--app-brand);
   background: transparent;
 }
@@ -1960,7 +1960,7 @@
 :global(html.dark) .paymentStatusCancelled {
   background: rgba(127, 29, 29, 0.45);
   color: var(--app-brand);
-  border-color: rgba(248, 113, 113, 0.45);
+  border-color: rgba(255, 255, 0, 0.45);
 }
 
 :global(html.dark) .statusDelivered,
@@ -1985,23 +1985,23 @@
 :global(html.dark) .statusCancelled {
   background: rgba(127, 29, 29, 0.4);
   color: var(--app-brand);
-  border-color: rgba(248, 113, 113, 0.4);
+  border-color: rgba(255, 255, 0, 0.4);
 }
 
 :global(html.dark) .filtersCard {
-  border-color: rgba(248, 113, 113, 0.18);
+  border-color: rgba(255, 255, 0, 0.18);
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.35);
 }
 
 :global(html.dark) .productsAccordionBtn {
-  background: rgba(128, 128, 128, 0.14);
-  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(255, 255, 0, 0.14);
+  border-color: rgba(255, 255, 0, 0.4);
   color: var(--app-brand);
 }
 
 :global(html.dark) .productsAccordionBtn:hover {
-  background: rgba(128, 128, 128, 0.22);
-  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(255, 255, 0, 0.22);
+  border-color: rgba(255, 255, 0, 0.6);
   color: var(--app-brand);
 }
 

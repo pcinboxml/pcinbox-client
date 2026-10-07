@@ -40,6 +40,7 @@
 /* ─── Header ────────────────────────────────────────────────── */
 .cardHeader {
   background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
+  color: var(--app-brand-ink, #fff);
   padding: 28px 28px 24px;
   position: relative;
   overflow: hidden;
@@ -69,21 +70,21 @@
   font-weight: 700;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.6);
+  color: color-mix(in srgb, var(--app-brand-ink, #fff) 60%, transparent);
   margin: 0 0 6px;
 }
 
 .headerTitle {
   font-size: 22px;
   font-weight: 800;
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   margin: 0;
   line-height: 1.2;
 }
 
 .headerSubtitle {
   font-size: 13px;
-  color: rgba(255,255,255,0.7);
+  color: color-mix(in srgb, var(--app-brand-ink, #fff) 70%, transparent);
   margin: 6px 0 0;
 }
 
@@ -220,7 +221,7 @@
   justify-content: center;
   font-size: 13px;
   font-weight: 800;
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   flex-shrink: 0;
 }
 
@@ -240,7 +241,7 @@
   width: 100%;
   padding: 14px 24px;
   background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 15px;
   font-weight: 700;
   border: none;

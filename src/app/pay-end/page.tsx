@@ -83,8 +83,14 @@ const PayEnd = () => {
   return (
     <section className={styles.section}>
       {loadingOrderCash ? (
-        <div className="w-full flex items-center justify-center gap-2 py-16 text-[#808080] dark:text-zinc-400">
-          <MdAutorenew size={22} className="the-spinner" />
+        <div
+          className={`${styles.loadingRow} text-[#808080] dark:text-zinc-400`}
+          aria-busy="true"
+          aria-live="polite"
+        >
+          <span className={styles.loadingSpinnerSlot} aria-hidden>
+            <MdAutorenew size={22} className="the-spinner" />
+          </span>
           <span>Cargando comprobante...</span>
         </div>
       ) : orderCashError ? (
@@ -200,7 +206,7 @@ const PayEnd = () => {
                     Léon y sigue los pasos que se describen debajo:
                   </p>
 
-                  <span className="block mt-2 font-bold text-center text-[#BB3D4B] text-[25px]">
+                  <span className="block mt-2 font-bold text-center text-[var(--app-brand)] text-[25px]">
                     # {dataOrderCash?.order_id}
                   </span>
                 </div>
@@ -212,12 +218,12 @@ const PayEnd = () => {
                     León y sigue los pasos que se describen debajo:
                   </p>
                   <div className="w-full flex justify-center items-center gap-2 mt-3">
-                    <span className="text-[#BB3D4B] font-bold text-[25px] block text-center">
+                    <span className="text-[var(--app-brand)] font-bold text-[25px] block text-center">
                       {idOrder}
                     </span>
                     <MdCopyAll
                       size={40}
-                      color="#BB3D4B"
+                      color="var(--app-brand)"
                       title="Copiar Orden"
                       className="cursor-pointer"
                       onClick={() => handleCopy(idOrder)}

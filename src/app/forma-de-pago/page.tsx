@@ -210,7 +210,7 @@ const FormaDePago = () => {
                           <div className="flex justify-start gap-2 mb-5">
                             <button
                               onClick={handleRegisterCard}
-                              className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#990000] text-white font-bold"
+                              className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[var(--app-brand)] text-[var(--app-brand-ink)] font-bold"
                             >
                               <MdAdd /> Agregar tarjeta
                             </button>
@@ -230,7 +230,7 @@ const FormaDePago = () => {
                       ) : (
                         <button
                           onClick={handleRegisterCard}
-                          className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#990000] text-white font-bold"
+                          className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[var(--app-brand)] text-[var(--app-brand-ink)] font-bold"
                         >
                           <MdAdd /> Agregar tarjeta
                         </button>
@@ -268,13 +268,13 @@ const FormaDePago = () => {
               <div className="w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
-                  className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[#BB3D4B]/15 transition-colors w-full sm:w-auto text-center"
+                  className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center"
                   data-cy="checkout-back"
                 >
                   Atrás
                 </button>
                 <button
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                  className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                   data-cy="checkout-payment-continue"
                   disabled={!canPay || continuing || savingDraft}
                   aria-busy={continuing || savingDraft}

@@ -22,7 +22,7 @@ const GridFormaDePago = () => {
     //     <MdAccountBalance size={40} style={{ filter: "grayscale(100%)" }} />
     //   ),
     //   cargoBancario: "0",
-    //   color: "#BA2B3D",
+    //   color: "var(--app-brand)",
     // },
     // {
     //   id: 3,
@@ -31,7 +31,7 @@ const GridFormaDePago = () => {
     //   subLabel: "(No hay apartado de mercancia)",
     //   icon: <MdStore size={40} style={{ filter: "grayscale(100%)" }} />,
     //   cargoBancario: "166",
-    //   color: "#BA2B3D",
+    //   color: "var(--app-brand)",
     // },
 
     // {

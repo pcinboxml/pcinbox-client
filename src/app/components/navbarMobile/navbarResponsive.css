@@ -40,6 +40,7 @@
 /* ---- Top announcement bar ---- */
 .mobile-topbar {
   background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   padding: 4px 16px;
 }
 
@@ -50,7 +51,7 @@
 }
 
 .mobile-topbar-inner span {
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 11px;
   font-weight: 600;
 }
@@ -145,7 +146,7 @@
   top: -2px;
   right: -2px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 10px;
   font-weight: 700;
   border-radius: 50%;
@@ -195,7 +196,7 @@
 
 .mobile-cta-btn--primary {
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .mobile-cta-btn--outline {
@@ -336,7 +337,7 @@ html.dark .mobile-drawer-overlay {
 
 html.dark .mobile-drawer {
   background:
-    radial-gradient(120% 40% at 0% 0%, rgba(128, 128, 128, 0.12), transparent 50%),
+    radial-gradient(120% 40% at 0% 0%, rgba(255, 255, 0, 0.12), transparent 50%),
     linear-gradient(180deg, #16161c 0%, #101014 100%);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 8px 0 40px rgba(0, 0, 0, 0.55);
@@ -501,14 +502,19 @@ html.dark .mobile-drawer {
 
 .drawer-promo-btn--primary {
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border: none;
+}
+
+.drawer-promo-btn--primary svg {
+  color: inherit;
+  flex-shrink: 0;
 }
 
 /* ---- Badge in drawer ---- */
 .drawer-badge {
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 11px;
   font-weight: 700;
   border-radius: 20px;
@@ -524,7 +530,7 @@ html.dark .mobile-drawer {
   background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
   border-radius: 12px;
   text-align: center;
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .drawer-register-cta p {
@@ -567,19 +573,19 @@ html.dark .mobile-drawer {
 .drawer-logout-btn:hover {
   background: var(--app-brand);
   border-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 html.dark .drawer-logout-btn {
-  background: rgba(128, 128, 128, 0.22);
-  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(255, 255, 0, 0.22);
+  border-color: rgba(255, 255, 0, 0.55);
   color: var(--app-brand);
 }
 
 html.dark .drawer-logout-btn:hover {
   background: var(--app-brand);
   border-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 /* ---- Back button ---- */
@@ -652,7 +658,7 @@ html.dark .drawer-logout-btn:hover {
 .drawer-submit-btn {
   padding: 12px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   border: none;
   border-radius: 10px;

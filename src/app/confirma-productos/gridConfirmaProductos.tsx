@@ -64,7 +64,7 @@ const GridConfirmaProductos = ({
             <span
               title={params.value}
               className={`text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer ${
-                params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#B92B3D]"
+                params.row.isUnavailable ? "text-[var(--checkout-brand)] line-through opacity-70" : "text-[var(--checkout-brand)]"
               }`}
             >
               {params?.value?.length > 150
@@ -73,7 +73,7 @@ const GridConfirmaProductos = ({
             </span>
           </Link>
           {params.row.availabilityMessage ? (
-            <span className="text-xs font-semibold text-[#B92B3D]">
+            <span className="text-xs font-semibold text-[var(--checkout-brand)]">
               {params.row.availabilityMessage}
             </span>
           ) : null}

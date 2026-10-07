@@ -35,10 +35,10 @@ html.dark .mi-card {
 }
 
 html.dark .mi-card:hover {
-  border-color: rgba(128, 128, 128, 0.45);
+  border-color: rgba(255, 255, 0, 0.45);
   transform: translateY(-4px);
   box-shadow:
-    0 0 0 1px rgba(128, 128, 128, 0.2),
+    0 0 0 1px rgba(255, 255, 0, 0.2),
     0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
@@ -51,6 +51,11 @@ html.dark .mi-card .code,
 html.dark .mi-card .review-count,
 html.dark .mi-card .feat-text {
   color: var(--app-text-muted);
+}
+
+html.dark .mi-card .feat-row img {
+  /* Refuerzo por si el tint de icons8 tarda en cargar */
+  filter: drop-shadow(0 0 4px rgba(255, 255, 0, 0.25));
 }
 
 html.dark .mi-card .name-product {
@@ -195,7 +200,7 @@ html.dark .mi-card .name-product:hover {
 .mi-card .feat-more {
   margin-top: 6px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border: none;
   border-radius: 6px;
   padding: 10px 10px;
@@ -280,7 +285,7 @@ html.dark .mi-card .name-product:hover {
   padding: 10px 12px;
   min-height: 40px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border: none;
   border-radius: 8px;
   font-size: 12px;

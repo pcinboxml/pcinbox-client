@@ -254,7 +254,7 @@ export const cartStyles = {
     borderBottom: "1px solid #e5e7eb",
     fontSize: "18px",
     fontWeight: 700,
-    color: "#bb3d4b",
+    color: "var(--app-brand)",
   },
 
   footerActions: {
@@ -283,7 +283,7 @@ export const cartStyles = {
     padding: "12px 16px",
     borderRadius: "8px",
     border: "none",
-    backgroundColor: "#bb3d4b",
+    backgroundColor: "var(--app-brand)",
     color: "#ffffff",
     fontSize: "14px",
     fontWeight: 600,

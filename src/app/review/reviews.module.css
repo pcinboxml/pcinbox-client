@@ -147,7 +147,7 @@
 
 .addToCartBtn {
   background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   border: none;
   border-radius: 12px;
@@ -313,7 +313,7 @@
 .writeReviewBtn {
   padding: 10px 18px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border: none;
   border-radius: 10px;
   font-weight: 700;
@@ -411,7 +411,7 @@
   height: 40px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--app-brand), var(--app-brand-hover));
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   display: flex;
   align-items: center;
   justify-content: center;

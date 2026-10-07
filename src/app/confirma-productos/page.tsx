@@ -316,7 +316,7 @@ const ConfirmaProducts = () => {
                   <span className="font-bold text-[#666666] dark:text-zinc-300 text-lg">
                     Sub total:
                   </span>
-                  <span className="font-bold text-[#bb3d4b] text-xl">
+                  <span className="font-bold text-[var(--app-brand)] text-xl">
                     {formatCurrency(subTotal)}
                   </span>
                 </div>
@@ -328,7 +328,7 @@ const ConfirmaProducts = () => {
               className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
-                className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] dark:hover:bg-[#BB3D4B]/15 transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar || changingSucursal}
                 data-cy="checkout-empty-cart"
@@ -355,7 +355,7 @@ const ConfirmaProducts = () => {
                   void handleNextStep();
                 }}
                 disabled={!canPay || continuing || savingDraft || changingSucursal}
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-next-step"
                 aria-busy={continuing || savingDraft}
               >

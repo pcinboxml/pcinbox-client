@@ -100,9 +100,25 @@
 }
 .pillClose {
   color: var(--app-text-subtle);
+  fill: none !important;
+  stroke: currentColor;
+  box-shadow: none !important;
 }
 .pillClose:hover {
   color: var(--app-brand);
+}
+
+:global(html.dark) .pillBtn {
+  background: var(--app-surface-muted);
+  border-color: rgba(255, 255, 0, 0.35);
+  color: var(--app-text);
+}
+
+:global(html.dark) .pillClose {
+  color: #c4c4cc;
+  fill: none !important;
+  stroke: currentColor !important;
+  box-shadow: none !important;
 }
 .clearAllBtn {
   background: transparent;

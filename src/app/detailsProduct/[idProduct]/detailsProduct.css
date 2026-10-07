@@ -3,8 +3,8 @@
 ═══════════════════════════════════════════════════ */
 :root {
   /* ── Brand palette ── */
-  --dp-red: rgb(187, 61, 75);
-  --dp-red-light: rgb(210, 85, 99);
+  --dp-red: var(--app-brand);
+  --dp-red-light: var(--app-brand-hover);
   --dp-red-pale: color-mix(in srgb, var(--app-brand) 8%, transparent);
   --dp-red-border: color-mix(in srgb, var(--app-brand) 25%, transparent);
 
@@ -488,9 +488,9 @@
 }
 
 .dp-branch-stock-badge--disabled {
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(255, 255, 0, 0.1);
   color: var(--dp-gray);
-  border-color: rgba(128, 128, 128, 0.25);
+  border-color: rgba(255, 255, 0, 0.25);
 }
 
 /* Garantía resaltada (solo si el catálogo trae valor) — responsive */
@@ -682,7 +682,7 @@
   border-radius: var(--dp-radius-md);
   border: none;
   background: var(--dp-red);
-  color: white;
+  color: var(--app-brand-ink, #fff);
   font-family: var(--dp-font-body);
   font-size: 15px;
   font-weight: 700;
@@ -711,7 +711,7 @@
 
 .dp-btn-cart:hover:not(:disabled) {
   background: var(--dp-red);
-  color: white;
+  color: var(--app-brand-ink, #fff);
   transform: translateY(-1px);
   box-shadow: 0 8px 24px rgba(244, 249, 0, 0.3);
 }
@@ -750,7 +750,7 @@
 
 .dp-btn-fav:hover:not(:disabled) {
   background: var(--dp-red);
-  color: white;
+  color: var(--app-brand-ink, #fff);
   border-color: var(--dp-red);
   transform: translateY(-1px);
 }
@@ -981,7 +981,7 @@ html.dark .dp-specs-more-btn:hover {
 
 .dp-modal-close:hover {
   background: var(--dp-red);
-  color: white;
+  color: var(--app-brand-ink, #fff);
   border-color: var(--dp-red);
 }
 
@@ -1465,7 +1465,7 @@ html.dark .dp-specs-more-btn:hover {
 
 .dp-btn-write-opinion:hover {
   background-color: var(--dp-red);
-  color: white;
+  color: var(--app-brand-ink, #fff);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--app-brand) 15%, transparent);
 }
 

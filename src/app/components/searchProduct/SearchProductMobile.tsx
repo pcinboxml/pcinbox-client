@@ -469,7 +469,7 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
       <button
         type="submit"
         style={{ marginLeft: "2px" }}
-        className="ml-1 px-2 py-1 bg-[#BB3D4B] text-white rounded transition-colors"
+        className="ml-1 px-2 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] rounded transition-colors"
       >
         Buscar
       </button>

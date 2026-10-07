@@ -131,7 +131,7 @@ const useMisPedidos = () => {
         <div className="w-[100%] h-[100%] flex justify-center items-center p-1">
           <button
             onClick={() => onRouterLink(`/detalles-pedido/${params.id}`)}
-            className="bg-[#BB3D4B] text-white font-bold text-center px-2 rounded h-[45px] flex justify-center items-center"
+            className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold text-center px-2 rounded h-[45px] flex justify-center items-center"
           >
             Detalles
           </button>

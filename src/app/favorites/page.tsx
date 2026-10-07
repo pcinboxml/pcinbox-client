@@ -544,7 +544,7 @@ const Favorites = () => {
               ) : (
                 <>
                   Agregar
-                  <MdShoppingCart size={14} color="white" />
+                  <MdShoppingCart size={14} color="currentColor" />
                 </>
               )}
             </button>
@@ -648,7 +648,7 @@ const Favorites = () => {
                     ) : (
                       <>
                         Agregar al carrito
-                        <MdShoppingCart size={20} color="white" />
+                        <MdShoppingCart size={20} color="currentColor" />
                       </>
                     )}
                   </button>
@@ -816,7 +816,7 @@ const Favorites = () => {
                     style={{
                       width: "100%",
                       padding: "12px",
-                      background: "#BB3D4B",
+                      background: "var(--app-brand)",
                       color: "white",
                       borderRadius: "8px",
                       marginTop: "24px",
@@ -833,7 +833,7 @@ const Favorites = () => {
                       width: "100%",
                       padding: "12px",
                       background: "transparent",
-                      color: hasActiveFilters ? "#BB3D4B" : "#999",
+                      color: hasActiveFilters ? "var(--app-brand)" : "#999",
                       border: "1px solid #ddd",
                       borderRadius: "8px",
                       marginTop: "12px",
@@ -931,7 +931,7 @@ const Favorites = () => {
                 />
                 <button
                   type="button"
-                  className="bg-[#BB3D4B] text-white px-4 py-2 rounded mx-auto"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] px-4 py-2 rounded mx-auto"
                   data-cy="favorites-list-retry"
                   onClick={() => void refreshPage()}
                 >

@@ -686,7 +686,7 @@ function MaintenanceBookingPageContent() {
                     fontWeight: deviceType === "laptop" ? 700 : 500,
                   }}
                 >
-                  <MdLaptop size={20} className={deviceType === "laptop" ? "text-[#BB3D4B]" : "text-zinc-400"} />
+                  <MdLaptop size={20} className={deviceType === "laptop" ? "text-[var(--app-brand)]" : "text-zinc-400"} />
                   <span style={{ fontSize: "0.75rem", color: "var(--app-text)" }}>Laptop</span>
                 </div>
 
@@ -712,7 +712,7 @@ function MaintenanceBookingPageContent() {
                     fontWeight: deviceType === "pc" ? 700 : 500,
                   }}
                 >
-                  <MdComputer size={20} className={deviceType === "pc" ? "text-[#BB3D4B]" : "text-zinc-400"} />
+                  <MdComputer size={20} className={deviceType === "pc" ? "text-[var(--app-brand)]" : "text-zinc-400"} />
                   <span style={{ fontSize: "0.75rem", color: "var(--app-text)" }}>PC Escritorio</span>
                 </div>
               </div>
@@ -801,7 +801,7 @@ function MaintenanceBookingPageContent() {
                                 setIsBrandDropdownOpen(false);
                                 setBrandSearch("");
                               }}
-                              className="px-3 py-2 rounded-lg text-xs hover:bg-[#BB3D4B]/10 hover:text-[#BB3D4B] dark:hover:bg-[#BB3D4B]/20 text-zinc-800 dark:text-zinc-200 cursor-pointer transition-all select-none"
+                              className="px-3 py-2 rounded-lg text-xs hover:bg-[var(--app-brand)]/10 hover:text-[var(--app-brand)] dark:hover:bg-[var(--app-brand)]/20 text-zinc-800 dark:text-zinc-200 cursor-pointer transition-all select-none"
                             >
                               {b}
                             </div>
@@ -1024,7 +1024,7 @@ function MaintenanceBookingPageContent() {
                       }}
                     >
                       <MdAutorenew
-                        className="animate-spin text-[#BB3D4B]"
+                        className="animate-spin text-[var(--app-brand)]"
                         style={{ animation: "spin 1s linear infinite" }}
                         size={16}
                       />
@@ -1076,7 +1076,7 @@ function MaintenanceBookingPageContent() {
                             }}
                           >
                             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                              <MdAccessTime size={16} color={isBusy ? "#9ca3af" : isSelected ? "#BB3D4B" : "#9ca3af"} />
+                              <MdAccessTime size={16} color={isBusy ? "#9ca3af" : isSelected ? "var(--app-brand)" : "#9ca3af"} />
                               <span style={{ fontSize: "13px", fontWeight: "bold" }}>
                                 {slot.label}
                               </span>
@@ -1347,7 +1347,7 @@ function MaintenanceBookingPageContent() {
                         return next;
                       });
                     }}
-                    className="rounded text-[#BB3D4B] focus:ring-[#BB3D4B] border-zinc-300 dark:border-zinc-700"
+                    className="rounded text-[var(--app-brand)] focus:ring-[var(--app-brand)] border-zinc-300 dark:border-zinc-700"
                     aria-invalid={Boolean(fieldErrors.terms) || undefined}
                     aria-describedby={
                       fieldErrors.terms ? "booking-terms-error" : undefined
@@ -1398,7 +1398,7 @@ export default function MaintenanceBookingPage() {
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
-          <MdAutorenew size={40} className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} />
+          <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
           <span className="text-sm text-zinc-500 font-medium font-semibold">Cargando módulo de reservas...</span>
         </div>
       </div>

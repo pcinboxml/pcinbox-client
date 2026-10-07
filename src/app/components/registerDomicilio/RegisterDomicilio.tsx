@@ -641,7 +641,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               {loadingPostalCode ? (
                 <span
                   id="codePostal-loading"
-                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#bb3d4b]"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--app-brand)]"
                   aria-live="polite"
                 >
                   <MdAutorenew
@@ -860,7 +860,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
           <button
             type="submit"
             disabled={loadingRegisterAddress || loadingPostalCode}
-            className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <LoadingButtonContent
               loading={loadingRegisterAddress}

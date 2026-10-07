@@ -12,7 +12,12 @@ export function MuiThemeProvider({ children }: { children: ReactNode }) {
       createTheme({
         palette: {
           mode: theme,
-          primary: { main: "#BB3D4B" },
+          primary: {
+            main: theme === "dark" ? "#ffff00" : "#BB3D4B",
+            dark: theme === "dark" ? "#e6e600" : "#a32d39",
+            light: theme === "dark" ? "#ffff66" : "#d25562",
+            contrastText: theme === "dark" ? "#0a0a0a" : "#ffffff",
+          },
           ...(theme === "dark"
             ? {
                 background: {

@@ -124,7 +124,7 @@ html.dark .main-header {
   left: -11% !important;
   height: 35px !important;
   background: var(--app-brand) !important;
-  color: #fff !important;
+  color: var(--app-brand-ink, #fff)!important;
   font-weight: 700 !important;
   font-size: 16px !important;
   line-height: 1.1 !important;
@@ -137,8 +137,21 @@ html.dark .main-header {
 
 html.dark .container-car .badge.badge-car,
 html.dark .container-car .badge-car {
-  border: 1px solid var(--app-brand-outline, #c8c8d0) !important;
+  background: linear-gradient(180deg, #ffff66 0%, #ffff00 100%) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  border: 1px solid var(--app-brand-outline, #ffff66) !important;
   box-shadow: var(--app-brand-edge) !important;
+}
+
+html.dark .the-spinner {
+  color: #ffff00 !important;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 0, 0.35));
+}
+
+html.dark .add-btn .the-spinner,
+html.dark .btn-login-primary .the-spinner {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  filter: none;
 }
 
 .container-cash b,
@@ -150,7 +163,7 @@ html.dark .container-car .badge-car {
 html.dark .container-cash b,
 html.dark .container-car .container-cash b,
 html.dark .cart-total-price {
-  color: #c8c8d0 !important;
+  color: var(--app-brand) !important;
 }
 
 .container-products {
@@ -211,9 +224,9 @@ html.dark .cart-total-price {
 }
 
 html.dark .navbar-action-btn.border-2 {
-  background: rgba(128, 128, 128, 0.14) !important;
+  background: rgba(255, 255, 0, 0.14) !important;
   color: var(--app-brand) !important;
-  border-color: rgba(128, 128, 128, 0.55) !important;
+  border-color: rgba(255, 255, 0, 0.55) !important;
 }
 
 html.dark .container-products .btn-products {
@@ -569,7 +582,7 @@ html.dark .container-list-products ul li a {
 
 .formLogin .btn-login-primary {
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   border-radius: 999px;
 }
 
@@ -835,32 +848,38 @@ html.dark .formLogin .btn-login-google {
 .container-mi-cuenta .btn-logout:hover {
   background: var(--app-brand);
   border-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 html.dark .container-mi-cuenta .btn-logout {
-  background: rgba(128, 128, 128, 0.22);
-  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(255, 255, 0, 0.22);
+  border-color: rgba(255, 255, 0, 0.55);
   color: var(--app-brand);
 }
 
 html.dark .container-mi-cuenta .btn-logout:hover {
   background: var(--app-brand);
-  border-color: var(--app-brand);
-  color: #fff;
+  border-color: var(--app-brand-outline);
+  color: var(--app-brand-ink, #0a0a0a);
+  box-shadow: var(--app-brand-edge);
 }
 
 .the-spinner {
-  animation: girar 300ms ease-in-out infinite;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  transform-origin: center center;
+  /* linear + duración estable: evita el “sacudón” del ease-in-out a 300ms */
+  animation: girar 0.85s linear infinite;
+  will-change: transform;
 }
 
 @keyframes girar {
-  to {
-    transform: rotateZ(0deg);
-  }
-
   from {
-    transform: rotateZ(360deg);
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 

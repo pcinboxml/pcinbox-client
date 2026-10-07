@@ -58,26 +58,28 @@
 .logoutBtn:hover {
   background: var(--app-brand);
   border-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 :global(html.dark) .logoutBtn {
   background: var(--app-brand-soft);
-  border-color: var(--app-brand-outline, #c8c8d0);
-  color: #c8c8d0;
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.35);
+  border-color: var(--app-brand);
+  color: var(--app-brand);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.45),
+    0 0 16px rgba(255, 255, 0, 0.18);
 }
 
 :global(html.dark) .logoutBtn:hover {
   background: var(--app-brand);
-  border-color: #d4d4dc;
-  color: #fff;
+  border-color: var(--app-brand-outline);
+  color: var(--app-brand-ink, #0a0a0a);
   box-shadow: var(--app-brand-edge);
 }
 
 :global(html.dark) .li:hover .tagA,
 :global(html.dark) .activeA {
-  color: #c8c8d0 !important;
+  color: var(--app-brand) !important;
 }
 
 @media (max-width: 996px) {

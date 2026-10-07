@@ -600,7 +600,7 @@ ${timeLabel} ${timeStr}
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
-          <MdAutorenew size={40} className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} />
+          <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
           <span className="text-sm text-zinc-500 font-semibold">Cargando comprobante de reserva...</span>
         </div>
       </div>
@@ -617,12 +617,12 @@ ${timeLabel} ${timeStr}
         ) : null}
         <div className="w-full lg:flex-grow flex flex-col items-center justify-center p-10">
           <div className="max-w-md w-full border rounded-3xl p-8 shadow-xl text-center" style={{ background: "var(--app-surface)", borderColor: "var(--app-border-strong)", color: "var(--app-text)" }}>
-            <MdInfoOutline size={48} className="text-[#BB3D4B] mx-auto mb-4" />
+            <MdInfoOutline size={48} className="text-[var(--app-brand)] mx-auto mb-4" />
             <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">Comprobante no encontrado</h3>
             <p className="text-xs text-zinc-500 mb-6">{errorMsg}</p>
             <button
               onClick={() => onRouterLink("/reservas/mantenimiento")}
-              className="w-full bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 rounded-xl transition-all cursor-pointer"
+              className="w-full bg-[var(--app-brand)] hover:bg-[var(--app-brand-hover)] text-[var(--app-brand-ink,#fff)] text-xs font-bold py-3 rounded-xl transition-all cursor-pointer"
             >
               Ir a Reservas de Mantenimiento
             </button>
@@ -668,7 +668,7 @@ ${timeLabel} ${timeStr}
         ? "linear-gradient(to right, #059669, #047857)"
         : reservation.status === "in_process"
           ? "linear-gradient(to right, #2563eb, #1d4ed8)"
-          : "linear-gradient(to right, #BB3D4B, #b32b39)";
+          : "linear-gradient(to right, var(--app-brand), var(--app-brand-hover))";
 
   const pageSectionStyle: React.CSSProperties = {
     width: "100%",
@@ -809,7 +809,7 @@ ${timeLabel} ${timeStr}
         <div style={pageHeaderStyle}>
           <span
             style={{
-              color: "#BB3D4B",
+              color: "var(--app-brand)",
               fontWeight: 700,
               fontSize: isDesktop ? "12px" : "13px",
               letterSpacing: "0.08em",
@@ -968,7 +968,7 @@ ${timeLabel} ${timeStr}
                           });
                         }}
                         className={`rounded-lg border text-center cursor-pointer min-w-[70px] transition-all flex flex-col justify-center items-center ${isSame
-                          ? "border-[#BB3D4B] bg-[#BB3D4B] text-white shadow-md shadow-[#BB3D4B]/20"
+                          ? "border-[var(--app-brand)] bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] shadow-md shadow-[color-mix(in_srgb,var(--app-brand)_20%,transparent)]"
                           : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700"
                           }`}
                         style={{ padding: "8px" }}
@@ -994,7 +994,7 @@ ${timeLabel} ${timeStr}
                   <div id="reschedule-time" tabIndex={-1}>
                     {isLoadingSlots ? (
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--app-text-muted)", fontSize: "12px", padding: "8px 0" }}>
-                        <MdAutorenew className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} size={16} />
+                        <MdAutorenew className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} size={16} />
                         <span>Consultando horarios...</span>
                       </div>
                     ) : (
@@ -1020,7 +1020,7 @@ ${timeLabel} ${timeStr}
                               className={`rounded-full border transition-all duration-200 flex items-center justify-between ${isBusy
                                 ? "bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border-[var(--app-border)] cursor-not-allowed"
                                 : isSelected
-                                  ? "border-[#BB3D4B] bg-[#BB3D4B]/10 dark:bg-[#BB3D4B]/15 text-[#BB3D4B]"
+                                  ? "border-[var(--app-brand)] bg-[var(--app-brand)]/10 dark:bg-[var(--app-brand)]/15 text-[var(--app-brand)]"
                                   : "border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:border-[var(--app-border-strong)]"
                                 }`}
                               style={{
@@ -1058,7 +1058,7 @@ ${timeLabel} ${timeStr}
                   <button
                     type="submit"
                     disabled={isSubmitting || isCancelling}
-                    className="flex-1 rounded-xl bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex-1 rounded-xl bg-[var(--app-brand)] hover:bg-[var(--app-brand-hover)] text-[var(--app-brand-ink,#fff)] text-xs font-bold py-3 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? <MdAutorenew className="animate-spin" size={16} /> : <MdCheckCircle size={16} />}
                     <span>Confirmar Cambios</span>
@@ -1151,7 +1151,7 @@ ${timeLabel} ${timeStr}
                       gap: "10px",
                     }}
                   >
-                    <MdInfoOutline color="#BB3D4B" style={{ flexShrink: 0, marginTop: "1px" }} size={isDesktop ? 16 : 18} />
+                    <MdInfoOutline color="var(--app-brand)" style={{ flexShrink: 0, marginTop: "1px" }} size={isDesktop ? 16 : 18} />
                     <div
                       style={{
                         fontSize: isDesktop ? "10px" : "12px",
@@ -1286,7 +1286,7 @@ export default function ReservationDetailPage() {
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
-          <MdAutorenew size={40} className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} />
+          <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
           <span className="text-sm text-zinc-500 font-semibold">Cargando comprobante de reserva...</span>
         </div>
       </div>

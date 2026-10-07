@@ -471,7 +471,7 @@ const Resumen = () => {
                         <Alert severity="error">{summaryError}</Alert>
                         <button
                           type="button"
-                          className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6] dark:hover:bg-[#BB3D4B]/15"
+                          className="self-start border border-[var(--checkout-brand)] text-[var(--checkout-brand)] px-4 py-2 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15"
                           data-cy="checkout-summary-retry"
                           onClick={() => void fetchSummary(productsToShow)}
                         >
@@ -587,8 +587,11 @@ const Resumen = () => {
                                   if (checked) setShowTermsAlert(false);
                                 }}
                                 data-cy="checkout-terms-checkbox"
+                                className={
+                                  showTermsAlert ? style.termsCheckboxAlert : style.termsCheckbox
+                                }
                                 sx={{
-                                  color: showTermsAlert ? "var(--app-danger-text)" : "var(--app-brand)",
+                                  color: "var(--app-brand)",
                                   "&.Mui-checked": { color: "var(--app-brand)" },
                                 }}
                               />
@@ -613,7 +616,7 @@ const Resumen = () => {
                         {showTermsAlert ? (
                           <Alert
                             severity="warning"
-                            variant="outlined"
+                            variant="filled"
                             className={style.termsAlert}
                             data-cy="checkout-terms-alert"
                             role="alert"

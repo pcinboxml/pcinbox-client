@@ -249,13 +249,13 @@ const ModalComponent = ({
                 {!hasNestedContent && (
                   <div className="flex justify-center mb-2">
                     {type === "info" ? (
-                      <MdInfo size={iconSize} color="#bb3d4b" />
+                      <MdInfo size={iconSize} color="var(--app-brand)" />
                     ) : type === "success" ? (
                       <MdCheckCircle size={iconSize} color="#16a34a" />
                     ) : type === "warning" ? (
-                      <MdWarningAmber size={iconSize} color="#bb3d4b" />
+                      <MdWarningAmber size={iconSize} color="var(--app-brand)" />
                     ) : (
-                      <MdError size={iconSize} color="#bb3d4b" />
+                      <MdError size={iconSize} color="var(--app-brand)" />
                     )}
                   </div>
                 )}

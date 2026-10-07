@@ -183,6 +183,7 @@
 
 .btn-danger {
   background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
+  color: var(--app-brand-ink, #fff);
 }
 
 .btn-danger:hover {

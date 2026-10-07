@@ -31,10 +31,10 @@ const CustomConnector = styled(StepConnector)(({ theme }: { theme: Theme }) => (
     backgroundColor: theme.palette.mode === "dark" ? "#444" : "#e0e0e0",
   },
   [`&.${stepConnectorClasses.active} .${stepConnectorClasses.line}`]: {
-    backgroundColor: "#990000",
+    backgroundColor: "var(--app-brand)",
   },
   [`&.${stepConnectorClasses.completed} .${stepConnectorClasses.line}`]: {
-    backgroundColor: "#990000",
+    backgroundColor: "var(--app-brand)",
   },
 }));
 
@@ -62,11 +62,13 @@ const StepIconComponent = ({
         height: 30,
         borderRadius: "50%",
         backgroundColor: isHighlighted
-          ? "#990000"
+          ? "var(--app-brand)"
           : theme.palette.mode === "dark"
             ? "#52525b"
             : "#ccc",
-        border: isHighlighted ? "2px solid #990000" : "2px solid transparent",
+        border: isHighlighted
+          ? "2px solid var(--app-brand)"
+          : "2px solid transparent",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -101,7 +103,7 @@ const TimelineComponent = ({ activeStep }: { activeStep: number }) => {
                   fontWeight: isActive ? 700 : 400,
                   fontStyle: "italic",
                   color: isActive
-                    ? "#990000"
+                    ? "var(--app-brand)"
                     : theme.palette.mode === "dark"
                       ? "#e4e4e7"
                       : "black",
@@ -115,7 +117,7 @@ const TimelineComponent = ({ activeStep }: { activeStep: number }) => {
                   fontWeight: isActive ? 700 : 400,
                   fontStyle: "italic",
                   color: isActive
-                    ? "#990000"
+                    ? "var(--app-brand)"
                     : theme.palette.mode === "dark"
                       ? "#e4e4e7"
                       : "black",

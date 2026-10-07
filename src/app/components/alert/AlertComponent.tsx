@@ -27,16 +27,16 @@ const AlertComponent = ({
       iconColor: "text-green-500 dark:text-emerald-400",
     },
     error: {
-      bg: "bg-red-50 border-red-200 dark:bg-red-950/45 dark:border-red-700",
-      text: "text-red-800 dark:text-red-200",
+      bg: "bg-red-50 border-red-200 dark:bg-[linear-gradient(180deg,#ffff66_0%,#ffff00_55%,#e6e600_100%)] dark:border-[#ffffaa] dark:shadow-[0_0_22px_rgba(255,255,0,0.45)]",
+      text: "text-red-800 dark:text-[#0a0a0a] dark:font-extrabold",
       icon: XCircle,
-      iconColor: "text-red-500 dark:text-red-400",
+      iconColor: "text-red-500 dark:text-[#0a0a0a]",
     },
     warning: {
-      bg: "bg-yellow-50 border-yellow-200 dark:bg-amber-950/45 dark:border-amber-700",
-      text: "text-yellow-800 dark:text-amber-100",
+      bg: "bg-yellow-50 border-yellow-200 dark:bg-[linear-gradient(180deg,#ffff66_0%,#ffff00_55%,#e6e600_100%)] dark:border-[#ffffaa] dark:shadow-[0_0_22px_rgba(255,255,0,0.45)]",
+      text: "text-yellow-800 dark:text-[#0a0a0a] dark:font-extrabold",
       icon: AlertTriangle,
-      iconColor: "text-yellow-500 dark:text-amber-400",
+      iconColor: "text-yellow-500 dark:text-[#0a0a0a]",
     },
     info: {
       bg: "bg-blue-50 border-blue-200 dark:bg-sky-950/45 dark:border-sky-700",

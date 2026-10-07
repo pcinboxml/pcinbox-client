@@ -12,7 +12,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: Arial !important;
+  font-family: var(--font-dm-sans), "DM Sans", "Segoe UI", sans-serif !important;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
@@ -62,6 +62,8 @@ body {
   --app-brand-glow: rgba(187, 61, 75, 0.16);
   --app-brand: #bb3d4b;
   --app-brand-hover: #a32d39;
+  /* Texto/íconos sobre fills de marca (rojo light → blanco; amarillo dark → negro) */
+  --app-brand-ink: #ffffff;
   --app-input-bg: #ffffff;
   --app-overlay: rgba(0, 0, 0, 0.45);
   --app-success-bg: #ecfdf5;
@@ -289,47 +291,52 @@ section {
   --app-surface: #101014;
   --app-surface-muted: #17171d;
   --app-surface-elevated: #1e1e26;
-  --app-text: #f5f5f7;
-  --app-text-muted: #c4c4cc;
-  --app-text-subtle: #8e8e98;
+  --app-text: #fafafa;
+  /* Muted/subtle más claros: legibles sobre fondos oscuros */
+  --app-text-muted: #ececf1;
+  --app-text-subtle: #d4d4dc;
   --app-border: rgba(255, 255, 255, 0.09);
   --app-border-strong: rgba(255, 255, 255, 0.16);
   --app-hairline: rgba(255, 255, 255, 0.06);
-  /* Dark accent: gris #808080 + outline claro para contraste */
-  --app-brand-soft: rgba(160, 160, 168, 0.32);
-  --app-brand-glow: rgba(180, 180, 188, 0.42);
-  --app-brand-outline: #c8c8d0;
+  /* Dark accent: amarillo RGB(255,255,0) — alto contraste + glow */
+  --app-brand-soft: rgba(255, 255, 0, 0.16);
+  --app-brand-glow: rgba(255, 255, 0, 0.42);
+  --app-brand-outline: #ffff66;
   --app-brand-edge:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
-    0 0 0 1px rgba(200, 200, 208, 0.45);
+    inset 0 0 0 1px rgba(255, 255, 180, 0.55),
+    0 0 0 1px rgba(255, 255, 0, 0.35),
+    0 0 18px rgba(255, 255, 0, 0.35);
   --app-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04),
     0 10px 30px rgba(0, 0, 0, 0.55);
   --app-shadow-lg:
     0 0 0 1px rgba(255, 255, 255, 0.06),
     0 18px 50px rgba(0, 0, 0, 0.65);
-  --app-brand: #808080;
-  --app-brand-hover: #6b6b6b;
-  /* Texto/iconos de acento: un poco más claros que el fill */
-  --app-brand-on-dark: #c8c8d0;
+  --app-brand: #ffff00;
+  --app-brand-hover: #e6e600;
+  /* Texto/iconos de acento en dark */
+  --app-brand-on-dark: #ffff00;
+  /* Texto sobre fills amarillos */
+  --app-brand-ink: #0a0a0a;
   --app-input-bg: #14141a;
   --app-overlay: rgba(0, 0, 0, 0.72);
   --app-success-bg: rgba(6, 95, 70, 0.32);
   --app-success-text: #6ee7b7;
-  --app-warning-bg: rgba(146, 64, 14, 0.32);
-  --app-warning-text: #fcd34d;
-  --app-danger-bg: rgba(64, 64, 64, 0.45);
-  --app-danger-text: #b0b0b0;
+  --app-warning-bg: #ffff00;
+  --app-warning-text: #0a0a0a;
+  /* Fondo de alerta danger: amarillo sólido; texto accent sobre UI oscura */
+  --app-danger-bg: #ffff00;
+  --app-danger-text: #ffff00;
   --app-info-bg: rgba(30, 64, 175, 0.35);
   --app-info-text: #93c5fd;
 
-  --checkout-brand: #808080;
-  --checkout-brand-hover: #6b6b6b;
+  --checkout-brand: #ffff00;
+  --checkout-brand-hover: #e6e600;
   --checkout-surface: #101014;
   --checkout-surface-muted: #17171d;
   --checkout-border: rgba(255, 255, 255, 0.12);
-  --checkout-text: #c4c4cc;
-  --checkout-text-muted: #8e8e98;
+  --checkout-text: #ececf1;
+  --checkout-text-muted: #d4d4dc;
   --checkout-skeleton-bg: #2a2a33;
   --checkout-skeleton-fg: #3a3a44;
 }
@@ -415,7 +422,7 @@ section {
 
 .checkout-btn--primary {
   background: var(--checkout-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .checkout-btn--primary:hover {
@@ -658,11 +665,12 @@ html.dark .app-modal-card {
 
 html.dark .app-modal-shell {
   background:
-    radial-gradient(120% 80% at 100% 0%, rgba(128, 128, 128, 0.12), transparent 50%),
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 0, 0.1), transparent 50%),
     linear-gradient(180deg, #1a1a22 0%, #101014 100%);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 0, 0.22);
   box-shadow:
-    0 0 0 1px rgba(128, 128, 128, 0.12),
+    0 0 0 1px rgba(255, 255, 0, 0.14),
+    0 0 40px rgba(255, 255, 0, 0.08),
     0 28px 64px rgba(0, 0, 0, 0.72);
   color: var(--app-text);
   backdrop-filter: blur(12px);
@@ -698,7 +706,7 @@ html.dark .app-modal-message {
   border: none;
   border-radius: 999px;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -859,7 +867,7 @@ html.dark .app-modal-btn--cancel:hover:not(:disabled) {
 .app-modal-btn--confirm {
   border: 1.5px solid var(--app-brand-hover);
   background: linear-gradient(180deg, var(--app-brand-hover) 0%, var(--app-brand) 100%);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   box-shadow: 0 4px 12px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
@@ -876,29 +884,33 @@ html.dark .app-modal-btn--cancel:hover:not(:disabled) {
 
 html.dark .app-modal-btn--confirm {
   border-color: var(--app-brand-outline);
-  background: linear-gradient(180deg, #909090 0%, #808080 100%);
-  box-shadow: var(--app-brand-edge), 0 4px 12px rgba(0, 0, 0, 0.35);
-  color: #fff;
+  background: linear-gradient(180deg, #ffff55 0%, #ffff00 55%, #e6e600 100%);
+  box-shadow: var(--app-brand-edge), 0 4px 18px rgba(255, 255, 0, 0.35);
+  color: var(--app-brand-ink, #0a0a0a);
+  font-weight: 800;
 }
 
 html.dark .app-modal-btn--confirm:hover:not(:disabled) {
-  background: linear-gradient(180deg, #808080 0%, #6b6b6b 100%);
-  border-color: #d4d4dc;
+  background: linear-gradient(180deg, #ffff88 0%, #ffff00 50%, #f0f000 100%);
+  border-color: #ffffaa;
+  box-shadow: var(--app-brand-edge), 0 6px 24px rgba(255, 255, 0, 0.45);
 }
 
 html.dark .app-modal-close {
-  background: #808080;
+  background: #ffff00;
   border: 1px solid var(--app-brand-outline);
   box-shadow: var(--app-brand-edge);
+  color: var(--app-brand-ink, #0a0a0a);
 }
 
 html.dark .app-modal-close:hover {
-  background: #6b6b6b;
-  border-color: #d4d4dc;
+  background: #ffff66;
+  border-color: #ffffaa;
 }
 
 html.dark .MuiPaginationItem-root.Mui-selected {
-  background-color: #808080 !important;
+  background-color: #ffff00 !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
   border: 1px solid var(--app-brand-outline) !important;
   box-shadow: var(--app-brand-edge);
 }
@@ -1028,7 +1040,7 @@ html.dark .MuiPaginationItem-root.Mui-selected {
 .MuiPaginationItem-root { background-color: transparent !important; color: var(--app-text, #374151) !important; border-radius: 50% !important; font-weight: 500 !important; transition: all 0.2s ease !important; }
 .MuiPaginationItem-page { background-color: var(--app-surface-muted, #f3f4f6) !important; }
 .MuiPaginationItem-page:hover { background-color: var(--app-border, #e5e7eb) !important; }
-.MuiPaginationItem-root.Mui-selected { background-color: var(--app-brand) !important; color: white !important; }
+.MuiPaginationItem-root.Mui-selected { background-color: var(--app-brand) !important; color: var(--app-brand-ink, #fff)!important; }
 .MuiPaginationItem-root.Mui-selected:hover { background-color: var(--app-brand-hover) !important; }
 .MuiPaginationItem-previousNext { background-color: transparent !important; }
 
@@ -1043,6 +1055,22 @@ html.dark .MuiPaginationItem-root.Mui-selected {
   }
 }
 
+@keyframes app-alert-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 180, 0.65),
+      0 0 18px rgba(255, 255, 0, 0.45),
+      0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 220, 0.9),
+      0 0 28px rgba(255, 255, 0, 0.65),
+      0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+}
+
 .app-field-error {
   display: flex;
   align-items: flex-start;
@@ -1053,20 +1081,34 @@ html.dark .MuiPaginationItem-root.Mui-selected {
   background: var(--app-danger-bg, #fff1f2);
   border: 1px solid #fda4af;
   color: var(--app-danger-text, #9f1239);
-  font-size: 0.8125rem;
+  font-family: var(--font-dm-sans), "DM Sans", "Segoe UI", sans-serif;
+  font-size: 0.875rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
   line-height: 1.4;
   animation: app-field-error-in 0.22s ease-out;
 }
 
+html.dark .app-field-error,
 .dark .app-field-error {
-  border-color: rgba(251, 113, 133, 0.45);
+  background: linear-gradient(180deg, #ffff66 0%, #ffff00 55%, #e6e600 100%);
+  border: 1px solid #ffffaa;
+  color: #0a0a0a;
+  font-weight: 800;
+  animation:
+    app-field-error-in 0.22s ease-out,
+    app-alert-pulse 2.2s ease-in-out 0.22s 3;
 }
 
 .app-field-error svg {
   flex-shrink: 0;
   margin-top: 1px;
   color: var(--app-brand);
+}
+
+html.dark .app-field-error svg,
+.dark .app-field-error svg {
+  color: #0a0a0a;
 }
 
 .app-field-invalid {
@@ -1167,25 +1209,35 @@ html.dark .MuiAlert-root {
   color: inherit;
 }
 
-html.dark .MuiAlert-standardWarning {
-  background-color: rgba(120, 53, 15, 0.55) !important;
-  color: #fde68a !important;
-  border: 1px solid rgba(251, 191, 36, 0.55) !important;
+html.dark .MuiAlert-standardWarning,
+html.dark .MuiAlert-standardError,
+html.dark .MuiAlert-outlinedWarning,
+html.dark .MuiAlert-outlinedError,
+html.dark .MuiAlert-filledWarning,
+html.dark .MuiAlert-filledError {
+  background: linear-gradient(180deg, #ffff66 0%, #ffff00 55%, #e6e600 100%) !important;
+  background-color: #ffff00 !important;
+  color: #0a0a0a !important;
+  border: 1px solid #ffffaa !important;
+  font-weight: 800 !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 180, 0.55),
+    0 0 22px rgba(255, 255, 0, 0.45),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: app-alert-pulse 2.2s ease-in-out 3;
 }
 
-html.dark .MuiAlert-standardError {
-  background-color: rgba(64, 64, 64, 0.55) !important;
-  color: #c4c4cc !important;
-  border: 1px solid rgba(128, 128, 128, 0.55) !important;
-}
-
-html.dark .MuiAlert-standardInfo {
+html.dark .MuiAlert-standardInfo,
+html.dark .MuiAlert-outlinedInfo,
+html.dark .MuiAlert-filledInfo {
   background-color: rgba(30, 58, 138, 0.55) !important;
   color: #bfdbfe !important;
   border: 1px solid rgba(96, 165, 250, 0.55) !important;
 }
 
-html.dark .MuiAlert-standardSuccess {
+html.dark .MuiAlert-standardSuccess,
+html.dark .MuiAlert-outlinedSuccess,
+html.dark .MuiAlert-filledSuccess {
   background-color: rgba(6, 78, 59, 0.55) !important;
   color: #a7f3d0 !important;
   border: 1px solid rgba(52, 211, 153, 0.55) !important;
@@ -1194,6 +1246,22 @@ html.dark .MuiAlert-standardSuccess {
 html.dark .MuiAlert-message,
 html.dark .MuiAlert-icon {
   color: inherit !important;
+}
+
+html.dark .MuiAlert-standardWarning .MuiAlert-icon,
+html.dark .MuiAlert-standardError .MuiAlert-icon,
+html.dark .MuiAlert-outlinedWarning .MuiAlert-icon,
+html.dark .MuiAlert-outlinedError .MuiAlert-icon,
+html.dark .MuiAlert-filledWarning .MuiAlert-icon,
+html.dark .MuiAlert-filledError .MuiAlert-icon,
+html.dark .MuiAlert-standardWarning .MuiAlert-message,
+html.dark .MuiAlert-standardError .MuiAlert-message,
+html.dark .MuiAlert-outlinedWarning .MuiAlert-message,
+html.dark .MuiAlert-outlinedError .MuiAlert-message,
+html.dark .MuiAlert-filledWarning .MuiAlert-message,
+html.dark .MuiAlert-filledError .MuiAlert-message {
+  color: #0a0a0a !important;
+  font-weight: 800;
 }
 
 .dark #scroll-container,
@@ -1309,8 +1377,8 @@ html.dark body {
   background-color: var(--app-bg) !important;
   color: var(--app-text) !important;
   background-image:
-    radial-gradient(900px 420px at 12% -8%, rgba(128, 128, 128, 0.14), transparent 55%),
-    radial-gradient(780px 380px at 92% 4%, rgba(128, 128, 128, 0.08), transparent 50%),
+    radial-gradient(900px 420px at 12% -8%, rgba(255, 255, 0, 0.1), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(255, 255, 0, 0.06), transparent 50%),
     radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
     linear-gradient(180deg, #08080c 0%, var(--app-bg) 42%, #050507 100%);
   background-attachment: fixed;
@@ -1322,8 +1390,8 @@ html.dark .main-content {
 }
 
 html.dark ::selection {
-  background: rgba(128, 128, 128, 0.35);
-  color: #fff;
+  background: rgba(255, 255, 0, 0.45);
+  color: #0a0a0a;
 }
 
 /* Scrollbars premium */
@@ -1349,7 +1417,7 @@ html.dark *::-webkit-scrollbar-thumb {
 }
 
 html.dark *::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 128, 128, 0.45);
+  background: rgba(255, 255, 0, 0.4);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -1466,8 +1534,27 @@ html.dark .text-\[\#555555\] {
 
 html.dark .text-gray-600,
 html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .text-gray-300,
 html.dark .text-zinc-600,
 html.dark .text-zinc-500,
+html.dark .text-zinc-400,
+html.dark .text-zinc-300,
+html.dark .text-neutral-600,
+html.dark .text-neutral-500,
+html.dark .text-neutral-400,
+html.dark .text-neutral-300,
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-slate-300,
+html.dark .dark\:text-zinc-400,
+html.dark .dark\:text-zinc-500,
+html.dark .dark\:text-zinc-600,
+html.dark .dark\:text-gray-400,
+html.dark .dark\:text-gray-500,
+html.dark .dark\:text-gray-600,
+html.dark .dark\:text-neutral-400,
 html.dark .text-\[\#666\],
 html.dark .text-\[\#666666\],
 html.dark .text-\[\#6b7280\],
@@ -1475,16 +1562,39 @@ html.dark .text-\[\#6c757d\],
 html.dark .text-\[\#71717a\],
 html.dark .text-\[\#808080\],
 html.dark .text-\[\#888\],
+html.dark .text-\[\#888888\],
 html.dark .text-\[\#999\],
+html.dark .text-\[\#999999\],
 html.dark .text-\[\#94a3b8\],
 html.dark .text-\[\#64748b\],
-html.dark .text-\[\#a1a1aa\] {
+html.dark .text-\[\#a1a1aa\],
+html.dark .text-\[\#a3a3a3\],
+html.dark .text-\[\#9ca3af\],
+html.dark .text-\[\#d4d4d8\],
+html.dark .text-\[\#c4c4cc\],
+html.dark .text-\[\#8e8e98\] {
   color: var(--app-text-muted) !important;
 }
 
-/* Brand / accents: en dark → gris (texto más claro; fill #808080) */
+/* Placeholders y labels secundarios */
+html.dark ::placeholder {
+  color: var(--app-text-subtle) !important;
+  opacity: 1;
+}
+
+html.dark .text-muted,
+html.dark .text-secondary,
+html.dark .MuiFormHelperText-root,
+html.dark .MuiInputLabel-root:not(.Mui-focused):not(.Mui-error),
+html.dark .MuiFormLabel-root:not(.Mui-focused):not(.Mui-error) {
+  color: var(--app-text-muted) !important;
+}
+
+/* Brand / accents: en dark → amarillo #ffff00 */
 html.dark .text-\[\#bb3d4b\],
 html.dark .text-\[\#BB3D4B\],
+html.dark .text-\[\#ba2b3d\],
+html.dark .text-\[\#BA2B3D\],
 html.dark .text-\[\#b92b3d\],
 html.dark .text-\[\#B92B3D\],
 html.dark .text-\[\#9a2433\],
@@ -1501,11 +1611,14 @@ html.dark .text-red-600,
 html.dark .text-red-700,
 html.dark .text-red-800,
 html.dark .text-red-900 {
-  color: #c8c8d0 !important;
+  color: #ffff00 !important;
+  text-shadow: 0 0 12px rgba(255, 255, 0, 0.35);
 }
 
 html.dark .bg-\[\#bb3d4b\],
 html.dark .bg-\[\#BB3D4B\],
+html.dark .bg-\[\#ba2b3d\],
+html.dark .bg-\[\#BA2B3D\],
 html.dark .bg-\[\#b92b3d\],
 html.dark .bg-\[\#B92B3D\],
 html.dark .bg-\[\#9a2433\],
@@ -1515,22 +1628,238 @@ html.dark .bg-\[\#e85d6c\],
 html.dark .bg-red-500,
 html.dark .bg-red-600,
 html.dark .bg-red-700,
-html.dark .hover\:bg-\[\#bb3d4b\]:hover {
-  background-color: #808080 !important;
+html.dark .hover\:bg-\[\#bb3d4b\]:hover,
+html.dark .btn-danger {
+  background-color: #ffff00 !important;
+  background-image: linear-gradient(180deg, #ffff66 0%, #ffff00 55%, #e6e600 100%) !important;
   border-color: var(--app-brand-outline) !important;
   box-shadow: var(--app-brand-edge);
+  color: var(--app-brand-ink, #0a0a0a) !important;
 }
 
-html.dark .hover\:bg-\[\#a32d39\]:hover {
-  background-color: #6b6b6b !important;
-  border-color: #d4d4dc !important;
+/* Texto/íconos sobre fills amarillos: tinta oscura (no blanco) */
+html.dark .bg-\[\#bb3d4b\].text-white,
+html.dark .bg-\[\#BB3D4B\].text-white,
+html.dark .bg-\[\#ba2b3d\].text-white,
+html.dark .bg-\[\#BA2B3D\].text-white,
+html.dark .bg-\[\#b92b3d\].text-white,
+html.dark .bg-red-500.text-white,
+html.dark .bg-red-600.text-white,
+html.dark .bg-red-700.text-white,
+html.dark .btn-danger.text-white,
+html.dark [class*="deleteBtn"].text-white,
+html.dark .hover\:bg-\[\#bb3d4b\]:hover.text-white,
+html.dark .hover\:bg-\[\#a32d39\]:hover.text-white {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Texto/hijos: solo color */
+html.dark .bg-\[\#bb3d4b\] *,
+html.dark .bg-\[\#BB3D4B\] *,
+html.dark .bg-\[\#ba2b3d\] *,
+html.dark .bg-\[\#BA2B3D\] *,
+html.dark .bg-\[\#b92b3d\] *,
+html.dark .bg-red-500 *,
+html.dark .bg-red-600 *,
+html.dark .bg-red-700 *,
+html.dark .btn-danger *,
+html.dark [class*="deleteBtn"] *,
+html.dark .app-modal-btn--confirm *,
+html.dark .app-modal-close *,
+html.dark .MuiPaginationItem-root.Mui-selected *,
+html.dark .site-footer-social-btn *,
+html.dark .site-footer-legal *,
+html.dark .badge-car *,
+html.dark .drawer-promo-btn--primary *,
+html.dark .bg-\[\#bb3d4b\] [style*="color: white"],
+html.dark .bg-\[\#bb3d4b\] [style*="color:white"],
+html.dark .bg-\[\#BB3D4B\] [style*="color: white"],
+html.dark .bg-\[\#BB3D4B\] [style*="color:white"],
+html.dark .bg-\[\#BA2B3D\] [style*="color: white"],
+html.dark .bg-red-600 [style*="color: white"],
+html.dark .bg-red-600 [style*="color:white"] {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Íconos en fills de marca: solo color (react-icons ya trae fill=currentColor) */
+html.dark .bg-\[\#bb3d4b\] > svg,
+html.dark .bg-\[\#BB3D4B\] > svg,
+html.dark .bg-\[\#BA2B3D\] > svg,
+html.dark .bg-\[\#ba2b3d\] > svg,
+html.dark .bg-red-500 > svg,
+html.dark .bg-red-600 > svg,
+html.dark .bg-red-700 > svg,
+html.dark .btn-danger > svg,
+html.dark [class*="deleteBtn"] > svg,
+html.dark .app-modal-btn--confirm > svg,
+html.dark .site-footer-social-btn > svg,
+html.dark .badge-car > svg,
+html.dark .drawer-promo-btn--primary > svg,
+html.dark .navbar-action-btn.bg-\[\#BB3D4B\] > svg,
+html.dark .navbar-action-btn.bg-\[\#bb3d4b\] > svg,
+html.dark .add-btn > svg,
+html.dark .btn-login-primary > svg,
+html.dark [class*="addToCartBtn"] > svg,
+html.dark [class*="AddToCartBtn"] > svg {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Tailwind text-white sobre botones de marca (mismo nodo o hijo) */
+html.dark .text-white.bg-\[\#bb3d4b\],
+html.dark .text-white.bg-\[\#BB3D4B\],
+html.dark .text-white.bg-\[\#ba2b3d\],
+html.dark .text-white.bg-\[\#BA2B3D\],
+html.dark .text-white.bg-\[\#b92b3d\],
+html.dark .text-white.bg-red-500,
+html.dark .text-white.bg-red-600,
+html.dark .text-white.bg-red-700,
+html.dark .bg-\[\#bb3d4b\] .text-white,
+html.dark .bg-\[\#BB3D4B\] .text-white,
+html.dark .bg-\[\#BA2B3D\] .text-white,
+html.dark .bg-red-600 .text-white,
+html.dark .hover\:bg-\[\#a32d39\]:hover.text-white {
+  color: #0a0a0a !important;
+}
+
+/* bg-[var(--app-brand)] — fills amarillos con texto blanco forzado */
+html.dark .bg-\[var\(--app-brand\)\],
+html.dark .bg-\[var\(--checkout-brand\)\],
+html.dark .hover\:bg-\[var\(--app-brand\)\]:hover,
+html.dark .hover\:bg-\[var\(--app-brand-hover\)\]:hover {
+  color: #0a0a0a !important;
+}
+
+html.dark .bg-\[var\(--app-brand\)\].text-white,
+html.dark .bg-\[var\(--checkout-brand\)\].text-white,
+html.dark .text-white.bg-\[var\(--app-brand\)\],
+html.dark .text-white.bg-\[var\(--checkout-brand\)\],
+html.dark .bg-\[var\(--app-brand\)\] .text-white,
+html.dark .bg-\[var\(--app-brand\)\] *,
+html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\] *,
+html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\] svg {
+  color: #0a0a0a !important;
+}
+
+/* Cualquier elemento con fondo brand sólido vía CSS var (modules) */
+html.dark .add-btn,
+html.dark .btn-login-primary,
+html.dark .btn-danger,
+html.dark [class*="addToCartBtn"],
+html.dark [class*="AddToCartBtn"],
+html.dark .drawer-promo-btn--primary,
+html.dark .drawer-submit-btn,
+html.dark .drawer-register-btn,
+html.dark .site-footer-legal,
+html.dark .site-footer-legal a,
+html.dark .site-footer-social-btn,
+html.dark .badge-car,
+html.dark .MuiPaginationItem-root.Mui-selected,
+html.dark .app-modal-btn--confirm {
+  color: #0a0a0a !important;
+}
+
+html.dark .bg-\[var\(--app-brand\)\] svg,
+html.dark .add-btn svg,
+html.dark [class*="addToCartBtn"] svg,
+html.dark .drawer-promo-btn--primary svg,
+html.dark .site-footer-social-btn svg {
+  color: #0a0a0a !important;
+}
+
+html.dark .MuiPaginationItem-root.Mui-selected {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Botones de marca por clase común (CSS modules / card / cart) */
+html.dark .add-btn,
+html.dark .btn-login-primary,
+html.dark [class*="addToCartBtn"],
+html.dark [class*="AddToCartBtn"],
+html.dark .drawer-promo-btn--primary,
+html.dark .navbar-action-btn.bg-\[\#BB3D4B\],
+html.dark .navbar-action-btn.bg-\[\#bb3d4b\] {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark .add-btn [style*="color: white"],
+html.dark .add-btn [style*="color:white"],
+html.dark .add-btn [style*="color: #fff"],
+html.dark .add-btn [style*="color:#fff"],
+html.dark .add-btn [style*="color: #ffffff"],
+html.dark .add-btn [style*="color:#ffffff"],
+html.dark [class*="addToCartBtn"] [style*="color: white"],
+html.dark [class*="addToCartBtn"] [style*="color:white"],
+html.dark [class*="AddToCartBtn"] [style*="color: white"],
+html.dark [class*="AddToCartBtn"] [style*="color:white"] {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Cualquier fill sólido con --app-brand: tinta legible (sin tocar fill de SVG) */
+html.dark [style*="background: var(--app-brand)"],
+html.dark [style*="background:var(--app-brand)"],
+html.dark [style*="background-color: var(--app-brand)"],
+html.dark [style*="background-color:var(--app-brand)"] {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark [style*="background: var(--app-brand)"] > svg,
+html.dark [style*="background:var(--app-brand)"] > svg,
+html.dark [style*="background: var(--app-brand)"] [style*="color: white"],
+html.dark [style*="background:var(--app-brand)"] [style*="color:white"] {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark .hover\:bg-\[\#a32d39\]:hover,
+html.dark .hover\:bg-\[\#a03240\]:hover,
+html.dark .hover\:bg-\[\#a5323e\]:hover,
+html.dark .hover\:bg-\[\#a83240\]:hover,
+html.dark .hover\:bg-\[\#a0323e\]:hover,
+html.dark .hover\:bg-\[\#8f2a36\]:hover,
+html.dark .hover\:bg-\[\#9a2433\]:hover,
+html.dark .hover\:bg-\[\#990000\]:hover,
+html.dark .hover\:bg-\[\#fff5f6\]:hover {
+  background-color: #e6e600 !important;
+  background-image: linear-gradient(180deg, #ffff88 0%, #ffff00 100%) !important;
+  border-color: #ffffaa !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+/* Hover de botones/tags brand: nunca rojo residual */
+html.dark .btnAdd:hover,
+html.dark .btnPrimary:hover,
+html.dark .modalBtnPrimary:hover,
+html.dark .primaryBtn:hover,
+html.dark .submitBtn:hover,
+html.dark .applyFiltersBtn:hover,
+html.dark .pr-write-btn:hover,
+html.dark [class*="btnPrimary"]:hover,
+html.dark [class*="BtnPrimary"]:hover,
+html.dark [class*="add-btn"]:hover,
+html.dark .add-btn:hover,
+html.dark .btn-login-primary:hover,
+html.dark .app-modal-btn--confirm:hover,
+html.dark .pcx-modal-btn--confirm:hover {
+  background-color: var(--app-brand-hover) !important;
+  background-image: linear-gradient(180deg, #ffff88 0%, #ffff00 55%, #e6e600 100%) !important;
+  border-color: var(--app-brand-outline, #ffffaa) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+html.dark .tagA:hover,
+html.dark [class*="tagA"]:hover,
+html.dark [class*="tagLi"]:hover .tagA,
+html.dark [class*="tagLi"]:hover [class*="tagA"],
+html.dark .li:hover .tagA,
+html.dark .itemNameBtn:hover .itemName {
+  color: #ffff00 !important;
 }
 
 html.dark .bg-red-50,
 html.dark .bg-red-100,
 html.dark .bg-red-200 {
-  background-color: rgba(160, 160, 168, 0.28) !important;
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.5);
+  background-color: rgba(255, 255, 0, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 0, 0.45);
 }
 
 html.dark .border-\[\#bb3d4b\],
@@ -1543,38 +1872,56 @@ html.dark .border-red-400,
 html.dark .border-red-500,
 html.dark .border-red-600,
 html.dark .focus\:border-\[\#bb3d4b\]:focus {
-  border-color: var(--app-brand-outline) !important;
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 0, 0.25);
 }
 
-/* Soft chips / tags / badges con acento: borde claro para no perderse */
+/* Soft chips / tags / badges con glow amarillo
+   (evitar [class*="pill"]: rompe íconos lucide en pillClose) */
 html.dark .badge,
 html.dark .Badge,
 html.dark .badge-car,
-html.dark [class*="chip"],
-html.dark [class*="Chip"],
-html.dark [class*="tagBadge"],
-html.dark [class*="Tag"],
-html.dark [class*="pill"],
-html.dark [class*="Pill"] {
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.55);
+html.dark .MuiChip-root,
+html.dark [class*="tagBadge"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.55),
+    0 0 14px rgba(255, 255, 0, 0.25);
+}
+
+html.dark [class*="pillBtn"]:not(svg):not(button[class*="pillClose"]) {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.45),
+    0 0 10px rgba(255, 255, 0, 0.15);
+}
+
+/* Lucide stroke icons (no aplicar a corazones filled de favoritos) */
+html.dark svg.lucide:not([fill="currentColor"]),
+html.dark [class*="pillClose"],
+html.dark [class*="pillClose"] svg {
+  fill: none !important;
+  stroke: currentColor;
+  box-shadow: none !important;
 }
 
 html.dark .btn-danger,
 html.dark [class*="deleteBtn"] {
   border: 1px solid var(--app-brand-outline) !important;
   box-shadow: var(--app-brand-edge);
+  color: var(--app-brand-ink, #0a0a0a) !important;
 }
 
-/* Fondos soft de marca: contorno visible */
+/* Fondos soft de marca: contorno + glow */
 html.dark [style*="background: var(--app-brand-soft)"],
 html.dark [style*="background:var(--app-brand-soft)"],
 html.dark [style*="background: color-mix(in srgb, var(--app-brand)"],
 html.dark [style*="background:color-mix(in srgb, var(--app-brand)"] {
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.55);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.5),
+    0 0 16px rgba(255, 255, 0, 0.18);
 }
 
 /* Inline styles que escapan remaps de clases */
-/* Nota: no remapear #808080 aquí — es el acento de marca en dark */
+/* Nota: #808080 aquí es texto muted (checkout), no acento de marca */
 html.dark [style*="color: #71717a"],
 html.dark [style*="color:#71717a"],
 html.dark [style*="color: #64748b"],
@@ -1601,6 +1948,10 @@ html.dark [style*="color: #bb3d4b"],
 html.dark [style*="color:#bb3d4b"],
 html.dark [style*="color: #BB3D4B"],
 html.dark [style*="color:#BB3D4B"],
+html.dark [style*="color: #ba2b3d"],
+html.dark [style*="color:#ba2b3d"],
+html.dark [style*="color: #BA2B3D"],
+html.dark [style*="color:#BA2B3D"],
 html.dark [style*="color: #b92b3d"],
 html.dark [style*="color:#b92b3d"],
 html.dark [style*="color: #9a2433"],
@@ -1623,13 +1974,22 @@ html.dark [style*="color: #a32d39"],
 html.dark [style*="color:#a32d39"],
 html.dark [style*="color: var(--app-brand)"],
 html.dark [style*="color:var(--app-brand)"] {
-  color: #c8c8d0 !important;
+  color: #ffff00 !important;
+  text-shadow: 0 0 12px rgba(255, 255, 0, 0.35);
 }
 
 html.dark [style*="background: #bb3d4b"],
 html.dark [style*="background:#bb3d4b"],
 html.dark [style*="background: #BB3D4B"],
 html.dark [style*="background:#BB3D4B"],
+html.dark [style*="background-color: #bb3d4b"],
+html.dark [style*="background-color:#bb3d4b"],
+html.dark [style*="background-color: #BB3D4B"],
+html.dark [style*="background-color:#BB3D4B"],
+html.dark [style*="backgroundColor: #bb3d4b"],
+html.dark [style*="backgroundColor:#bb3d4b"],
+html.dark [style*="backgroundColor: #BB3D4B"],
+html.dark [style*="backgroundColor:#BB3D4B"],
 html.dark [style*="background-color: var(--app-brand)"],
 html.dark [style*="background-color:var(--app-brand)"],
 html.dark [style*="backgroundColor: var(--app-brand)"],
@@ -1641,9 +2001,14 @@ html.dark [style*="background:#ef4444"],
 html.dark [style*="background: #dc2626"],
 html.dark [style*="background:#dc2626"],
 html.dark [style*="background: #990000"],
-html.dark [style*="background:#990000"] {
-  background: #808080 !important;
-  background-color: #808080 !important;
+html.dark [style*="background:#990000"],
+html.dark [style*="background: var(--app-brand)"],
+html.dark [style*="background:var(--app-brand)"] {
+  background: linear-gradient(180deg, #ffff66 0%, #ffff00 55%, #e6e600 100%) !important;
+  background-color: #ffff00 !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  border: 1px solid var(--app-brand-outline) !important;
+  box-shadow: var(--app-brand-edge);
 }
 
 html.dark [style*="border-color: var(--app-brand)"],
@@ -1656,18 +2021,7 @@ html.dark [style*="borderLeft: 4px solid #ef4444"],
 html.dark [style*="borderLeft:#ef4444"],
 html.dark [style*="4px solid #ef4444"],
 html.dark [style*="border-left: 4px solid #ef4444"] {
-  border-color: var(--app-brand-outline) !important;
-}
-
-/* Botones/fills con background brand: borde claro */
-html.dark [style*="background: var(--app-brand)"],
-html.dark [style*="background:var(--app-brand)"],
-html.dark [style*="background-color: var(--app-brand)"],
-html.dark [style*="background-color:var(--app-brand)"],
-html.dark [style*="backgroundColor: var(--app-brand)"],
-html.dark [style*="backgroundColor:var(--app-brand)"] {
-  border: 1px solid var(--app-brand-outline) !important;
-  box-shadow: var(--app-brand-edge);
+  border-color: #ffff00 !important;
 }
 
 html.dark .border-gray-100,
@@ -1782,9 +2136,71 @@ html.dark .MuiSvgIcon-root {
   color: inherit;
 }
 
-/* Skeleton / loaders */
+/* Skeleton / loaders / progress — acento amarillo */
 html.dark .animate-pulse {
   background-color: var(--checkout-skeleton-bg) !important;
+}
+
+html.dark .the-spinner,
+html.dark .image-spinner,
+html.dark [class*="spinner"],
+html.dark [class*="Spinner"] {
+  color: #ffff00 !important;
+  border-left-color: #ffff00;
+  /* Glow suave: un drop-shadow grande + rotate se veía como “sacudón” */
+  filter: drop-shadow(0 0 4px rgba(255, 255, 0, 0.35));
+}
+
+/*
+ * Spinner en botones (LoadingButtonContent): hereda el color del botón.
+ * En fills amarillos el botón ya usa --app-brand-ink (negro); el amarillo
+ * global de .the-spinner lo hacía invisible.
+ */
+html.dark .loading-btn-spinner,
+html.dark .the-spinner.loading-btn-spinner,
+html.dark [class*="spinner"].loading-btn-spinner {
+  color: inherit !important;
+  fill: currentColor !important;
+  border-left-color: currentColor !important;
+  filter: none !important;
+}
+
+/* Fallback: spinners sueltos sobre fills de marca */
+html.dark .add-btn .the-spinner,
+html.dark .btn-login-primary .the-spinner,
+html.dark .btn-danger .the-spinner,
+html.dark [class*="deleteBtn"] .the-spinner,
+html.dark [class*="btnPrimary"] .the-spinner,
+html.dark [class*="BtnPrimary"] .the-spinner,
+html.dark .pcx-modal-btn--confirm .the-spinner,
+html.dark .app-modal-btn--confirm .the-spinner,
+html.dark .bg-\[\#bb3d4b\] .the-spinner,
+html.dark .bg-\[\#BB3D4B\] .the-spinner,
+html.dark .bg-\[\#BA2B3D\] .the-spinner,
+html.dark .bg-\[var\(--app-brand\)\] .the-spinner,
+html.dark .bg-red-600 .the-spinner {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  filter: none !important;
+}
+
+html.dark .MuiCircularProgress-root,
+html.dark .MuiCircularProgress-colorPrimary {
+  color: #ffff00 !important;
+}
+
+html.dark .MuiLinearProgress-bar,
+html.dark .MuiLinearProgress-barColorPrimary {
+  background-color: #ffff00 !important;
+  box-shadow: 0 0 12px rgba(255, 255, 0, 0.45);
+}
+
+html.dark .MuiLinearProgress-root {
+  background-color: rgba(255, 255, 0, 0.12) !important;
+}
+
+html.dark .MuiRating-iconFilled {
+  color: #ffff00 !important;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 0, 0.45));
 }
 
 /* Links genéricos (no marca) */
@@ -1840,9 +2256,10 @@ html.dark .rectangular-card {
 html.dark .productCard:hover,
 html.dark .productSquareCard:hover,
 html.dark .rectangular-card:hover {
-  border-color: rgba(128, 128, 128, 0.45) !important;
+  border-color: rgba(255, 255, 0, 0.45) !important;
   box-shadow:
-    0 0 0 1px rgba(128, 128, 128, 0.2),
+    0 0 0 1px rgba(255, 255, 0, 0.25),
+    0 0 28px rgba(255, 255, 0, 0.12),
     0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
@@ -1919,20 +2336,21 @@ html.dark .checkout-btn--ghost {
 
 html.dark .navbar-action-btn.bg-\[var\(--app-surface\)\],
 html.dark button.border-2.border-\[\#BB3D4B\] {
-  background: rgba(128, 128, 128, 0.18) !important;
-  color: #c4c4cc !important;
-  border-color: #808080 !important;
+  background: rgba(255, 255, 0, 0.12) !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 16px rgba(255, 255, 0, 0.2);
 }
 
-/* Focus rings (gris en dark) */
+/* Focus rings (amarillo en dark) */
 html.dark :focus-visible {
-  outline: 2px solid rgba(128, 128, 128, 0.75);
+  outline: 2px solid rgba(255, 255, 0, 0.85);
   outline-offset: 2px;
 }
 
 html.dark .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(128, 128, 128, 0.75) !important;
-  box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+  border-color: rgba(255, 255, 0, 0.85) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 0, 0.22);
 }
 
 /* Inverse surfaces in dark: keep dark ink */

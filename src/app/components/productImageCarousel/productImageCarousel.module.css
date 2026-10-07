@@ -53,7 +53,8 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--app-text);
+  /* Ícono oscuro sobre círculo claro (antes currentColor ≈ blanco → flecha invisible) */
+  color: #111111;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -64,16 +65,43 @@
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease,
-    background-color 0.15s ease;
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.navBtn svg {
+  color: inherit;
+  stroke: currentColor;
+  flex-shrink: 0;
 }
 
 .navBtn:hover {
-  background: var(--app-surface);
+  background: #ffffff;
+  color: #0a0a0a;
   box-shadow:
     0 4px 14px rgba(0, 0, 0, 0.28),
     0 0 0 1px rgba(0, 0, 0, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transform: translateY(-50%) scale(1.06);
+}
+
+:global(html.dark) .navBtn {
+  color: #ffff00;
+  background: rgba(8, 8, 12, 0.78);
+  border: 1px solid rgba(255, 255, 0, 0.45);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 0, 0.2),
+    0 0 14px rgba(255, 255, 0, 0.18);
+}
+
+:global(html.dark) .navBtn:hover {
+  color: #0a0a0a;
+  background: #ffff00;
+  border-color: #ffffaa;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(255, 255, 0, 0.35);
 }
 
 .navBtn:active {

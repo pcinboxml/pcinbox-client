@@ -98,7 +98,7 @@ const WriteReview = () => {
             </label>
             <Rating
               size="large"
-              sx={{ color: "#bb3d4b" }}
+              sx={{ color: "var(--app-brand)" }}
               value={dataAddReview.rating}
               onChange={(_e: SyntheticEvent, value: number | null) => {
                 if (value) {

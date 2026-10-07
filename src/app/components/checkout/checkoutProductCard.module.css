@@ -294,22 +294,23 @@
 }
 
 :global(html.dark) .cardUnavailable {
-  border-color: rgba(248, 113, 113, 0.35);
+  border-color: rgba(255, 255, 0, 0.35);
   background: rgba(127, 29, 29, 0.28);
 }
 
 /* Evita que globals html.dark [class*="productCard"] lo deje blanco */
 :global(html.dark) .deleteBtn {
-  background: var(--app-brand) !important;
-  border-color: var(--app-brand-outline, #c8c8d0) !important;
-  color: #fff !important;
+  background: linear-gradient(180deg, #ffff66 0%, #ffff00 100%) !important;
+  border-color: #ffff66 !important;
+  color: #0a0a0a !important;
   box-shadow: var(--app-brand-edge);
+  font-weight: 800;
 }
 
 :global(html.dark) .deleteBtn:hover:not(:disabled) {
-  background: var(--app-brand-hover) !important;
-  border-color: #d4d4dc !important;
-  color: #fff !important;
+  background: linear-gradient(180deg, #ffff99 0%, #ffff00 100%) !important;
+  border-color: #ffffaa !important;
+  color: #0a0a0a !important;
 }
 
 .deleteBtn:disabled {

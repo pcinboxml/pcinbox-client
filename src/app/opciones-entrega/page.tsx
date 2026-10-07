@@ -800,7 +800,7 @@ const OpcionesEntrega = () => {
                               >
                                 <span className={style.shippingOptionBrand}>
                                   <span className={style.shippingOptionIcon}>
-                                    <MdEmail size={22} color="#BB3D4B" />
+                                    <MdEmail size={22} color="var(--app-brand)" />
                                   </span>
                                   <span className={style.shippingOptionName}>
                                     Entrega digital
@@ -1342,7 +1342,7 @@ const OpcionesEntrega = () => {
                               <div className={style.selectedAddressBody}>
                                 <CheckCircle
                                   size={18}
-                                  className="text-[#BB3D4B] flex-shrink-0 mt-0.5"
+                                  className="text-[var(--app-brand)] flex-shrink-0 mt-0.5"
                                 />
                                 <div className={style.selectedAddressText}>
                                   <p className={style.selectedAddressStreet}>
@@ -1435,7 +1435,7 @@ const OpcionesEntrega = () => {
               ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border-2 border-[#B92B3D] bg-white dark:bg-zinc-900 text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[#BB3D4B]/15 transition-colors w-full sm:w-auto text-center"
+                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center"
                 data-cy="checkout-back"
               >
                 Atrás
@@ -1455,7 +1455,7 @@ const OpcionesEntrega = () => {
                 </button>
               ) : null}
               <button
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-delivery-continue"
                 disabled={!canPay || continuing || savingDraft}
                 aria-busy={continuing || savingDraft}

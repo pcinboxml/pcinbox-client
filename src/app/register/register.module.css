@@ -83,7 +83,7 @@
 
 .btnRegisterActions button:nth-of-type(1) {
   padding: 10px;
-  color: white;
+  color: var(--app-brand-ink, #fff);
   font-weight: 600;
   background: var(--app-brand);
   border-radius: 10px;

@@ -89,7 +89,7 @@ const GridResumen = ({
           <Link href={`/detailsProduct/${params.row.idProduct ?? params.row.id}`} passHref>
             <span
               title={params.value}
-              className="text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer text-[#B92B3D]"
+              className="text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer text-[var(--checkout-brand)]"
             >
               {params?.value?.length > 150
                 ? `${params.value.slice(0, 150)}...`

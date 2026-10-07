@@ -158,7 +158,14 @@
   flex: 1 1 10rem;
   border: none;
   background: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
+}
+
+:global(html.dark) .btnPrimary :global(.the-spinner),
+:global(html.dark) .btnPrimary :global(.loading-btn-spinner) {
+  color: #0a0a0a !important;
+  fill: #0a0a0a !important;
+  filter: none !important;
 }
 
 .btnSecondary:hover:not(:disabled) {
@@ -233,8 +240,8 @@
 }
 
 :global(html.dark) .embedded .intro {
-  background: rgba(128, 128, 128, 0.16);
-  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(255, 255, 0, 0.16);
+  border-color: rgba(255, 255, 0, 0.35);
   color: var(--app-text);
 }
 

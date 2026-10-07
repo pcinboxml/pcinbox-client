@@ -37,7 +37,7 @@ const SidebarMiCuenta = () => {
             style={{
               textDecoration: "none",
               fontSize: "18px",
-              color: "#BB3D4B",
+              color: "var(--app-brand)",
               fontWeight: "bold",
             }}
           >
@@ -72,7 +72,7 @@ const SidebarMiCuenta = () => {
       </ul>
       <div className="containerNoCuenta flex justify-center p-3 w-full mt-3">
         <span
-          className="relative font-medium text-[#BB3D4B]"
+          className="relative font-medium text-[var(--app-brand)]"
           style={{ fontSize: "18px", fontWeight: "700" }}
         >
           Numero de cliente: 000

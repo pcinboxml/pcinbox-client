@@ -77,7 +77,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
   return (
     <div ref={containerRef} className="flex w-full relative items-center" style={{ zIndex: 10001 }}>
       <div 
-        className="flex flex-1 relative items-center bg-[var(--app-input-bg)] border border-[var(--app-border-strong)] rounded px-3 cursor-text hover:border-[var(--app-text-subtle)] transition-colors focus-within:border-[#BB3D4B] focus-within:ring-1 focus-within:ring-[#BB3D4B]"
+        className="global-search-field flex flex-1 relative items-center bg-[var(--app-input-bg)] border border-[var(--app-border-strong)] rounded px-3 cursor-text hover:border-[var(--app-text-subtle)] transition-colors focus-within:border-[var(--app-brand)] focus-within:ring-1 focus-within:ring-[var(--app-brand)]"
         style={{ height: "40px" }}
         onClick={openSearch}
       >
@@ -114,7 +114,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
             });
           }
         }}
-        className="ml-2 px-4 py-2 bg-[#BB3D4B] text-white rounded transition-colors shadow-sm hover:bg-[#a0323e]"
+        className="ml-2 px-4 py-2 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] rounded transition-colors shadow-sm hover:bg-[var(--app-brand-hover)]"
         style={{ height: "40px", whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center" }}
       >
         Buscar

@@ -1351,7 +1351,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                               ) : (
                                 <>
                                   Agregar
-                                  <MdShoppingCart size={14} color="white" />
+                                  <MdShoppingCart size={14} color="currentColor" />
                                 </>
                               )}
                             </button>
@@ -1593,7 +1593,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                     ) : (
                                       <>
                                         Agregar al carrito
-                                        <MdShoppingCart size={20} color="white" />
+                                        <MdShoppingCart size={20} color="currentColor" />
                                       </>
                                     )}
                                   </button>

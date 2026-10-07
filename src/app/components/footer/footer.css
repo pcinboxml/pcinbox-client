@@ -1,6 +1,6 @@
 /*
   Footer — layout por bloques con divisores
-  Colores de marca: #BA2B3D
+  Acento: var(--app-brand) — rojo en light, amarillo en dark
   Desktop holgado · tablet intermedio · móvil denso (menos scroll)
 */
 
@@ -12,12 +12,15 @@
   color: var(--app-text);
 }
 
+html.dark .site-footer-section,
 .dark .site-footer-section {
   background:
-    radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--app-brand) 8%, transparent), transparent 55%),
+    radial-gradient(80% 60% at 50% 0%, rgba(255, 255, 0, 0.1), transparent 55%),
     linear-gradient(180deg, var(--app-surface) 0%, #0a0a0e 100%);
-  border-top-color: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border-top-color: rgba(255, 255, 0, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 0, 0.08),
+    0 -8px 40px rgba(255, 255, 0, 0.04);
 }
 
 .site-footer {
@@ -79,7 +82,15 @@
   height: 42px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  color: var(--app-brand);
   flex-shrink: 0;
+}
+
+html.dark .site-footer-icon-wrap {
+  background: rgba(255, 255, 0, 0.12);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.45),
+    0 0 14px rgba(255, 255, 0, 0.2);
 }
 
 .site-footer-icon-wrap svg {
@@ -136,7 +147,7 @@
 
 .site-footer-link:hover {
   text-decoration: underline;
-  color: #BA2B3D;
+  color: var(--app-brand);
 }
 
 .site-footer-address {
@@ -153,7 +164,7 @@
 
 .site-footer-address:hover {
   text-decoration: underline;
-  color: #BA2B3D;
+  color: var(--app-brand);
 }
 
 .site-footer-pay-grid {
@@ -244,7 +255,7 @@
 }
 
 .site-footer-contact-item:hover {
-  color: #BA2B3D;
+  color: var(--app-brand);
   text-decoration: underline;
 }
 
@@ -268,14 +279,25 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #BA2B3D;
-  color: #fff;
-  transition: background 0.2s ease, transform 0.2s ease;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .site-footer-social-btn:hover {
-  background: #9a2433;
+  background: var(--app-brand-hover);
   transform: translateY(-1px);
+}
+
+html.dark .site-footer-social-btn {
+  background: linear-gradient(180deg, #ffff66 0%, #ffff00 100%);
+  color: var(--app-brand-ink, #0a0a0a);
+  box-shadow: var(--app-brand-edge);
+}
+
+html.dark .site-footer-social-btn:hover {
+  background: linear-gradient(180deg, #ffff99 0%, #ffff00 100%);
+  color: var(--app-brand-ink, #0a0a0a);
 }
 
 .site-footer-social-caption {
@@ -337,6 +359,27 @@
   padding: 10px 16px;
   display: flex;
   justify-content: center;
+  background: var(--app-brand);
+}
+
+html.dark .site-footer-legal {
+  background: linear-gradient(180deg, #ffff55 0%, #ffff00 55%, #e6e600 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 28px rgba(255, 255, 0, 0.28);
+}
+
+html.dark .site-footer-legal-inner a {
+  color: var(--app-brand-ink, #0a0a0a);
+  font-weight: 700;
+}
+
+html.dark .site-footer-legal-inner span {
+  color: rgba(10, 10, 10, 0.55);
+}
+
+html.dark .site-footer-value svg {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 0, 0.45));
 }
 
 .site-footer-legal-inner {
@@ -349,7 +392,7 @@
 }
 
 .site-footer-legal-inner a {
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   font-size: 13px;
   text-decoration: none;
   white-space: nowrap;

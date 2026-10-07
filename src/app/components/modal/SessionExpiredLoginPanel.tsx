@@ -109,7 +109,7 @@ const SessionExpiredLoginPanel = ({ returnUrl, onClose }: Props) => {
         <div className="flex gap-2">
           <button
             type="submit"
-            className="cursor-pointer flex-1 bg-[#bb3d4b] text-white rounded px-3 py-2 font-semibold disabled:opacity-60"
+            className="cursor-pointer flex-1 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] rounded px-3 py-2 font-semibold disabled:opacity-60"
             disabled={loadingLogin || loadingLoginGoogle}
           >
             <LoadingButtonContent loading={loadingLogin} spinnerSize={20}>

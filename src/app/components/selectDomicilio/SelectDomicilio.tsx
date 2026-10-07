@@ -96,7 +96,7 @@ const SelectDomicilio = ({
                   key={address.idAddress}
                   className={`relative block cursor-pointer rounded-xl border-2 transition-colors ${
                     isSelected
-                      ? "border-[#bb3d4b] bg-red-50 dark:bg-[color-mix(in_srgb,var(--app-brand)_22%,transparent)] dark:border-[var(--app-brand-outline,#c8c8d0)]"
+                      ? "border-[var(--app-brand)] bg-red-50 dark:bg-[color-mix(in_srgb,var(--app-brand)_18%,transparent)] dark:border-[var(--app-brand)] dark:shadow-[0_0_18px_rgba(255,255,0,0.2)]"
                       : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-gray-300 hover:bg-gray-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                   }`}
                   style={{ padding: "1rem 1.15rem" }}
@@ -122,7 +122,7 @@ const SelectDomicilio = ({
                     <div
                       className={`shrink-0 rounded-full border-2 flex items-center justify-center ${
                         isSelected
-                          ? "border-[#bb3d4b] bg-[#bb3d4b]"
+                          ? "border-[var(--app-brand)] bg-[var(--app-brand)]"
                           : "border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900"
                       }`}
                       style={{
@@ -132,7 +132,7 @@ const SelectDomicilio = ({
                       }}
                     >
                       {isSelected && (
-                        <div className="w-1.5 h-1.5 rounded-full bg-white theme-keep-light" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[var(--app-brand-ink,#fff)]" />
                       )}
                     </div>
 
@@ -182,7 +182,7 @@ const SelectDomicilio = ({
                     {isSelected && (
                       <CheckCircle
                         size={18}
-                        className="absolute text-[#bb3d4b] dark:text-[var(--app-brand-on-dark,#c8c8d0)]"
+                        className="absolute text-[var(--app-brand)] dark:text-[var(--app-brand)] dark:drop-shadow-[0_0_8px_rgba(255,255,0,0.55)]"
                         style={{ top: "0.85rem", right: "0.85rem" }}
                       />
                     )}
@@ -227,7 +227,7 @@ const SelectDomicilio = ({
                 }));
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
-              className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Aceptar
             </button>
@@ -247,7 +247,7 @@ const SelectDomicilio = ({
             <button
               type="button"
               onClick={openRegisterAddress}
-              className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
+              className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)]"
             >
               Agregar domicilio
             </button>

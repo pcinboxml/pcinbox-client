@@ -240,7 +240,7 @@ export default function RectangularProductCard({
                   ) : (
                     <>
                       Agregar al carrito
-                      <MdShoppingCart size={20} color="white" />
+                      <MdShoppingCart size={20} color="currentColor" />
                     </>
                   )}
                 </button>

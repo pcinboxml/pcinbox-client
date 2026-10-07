@@ -138,7 +138,7 @@
 .confirmBtn {
   background: var(--app-brand);
   border: none;
-  color: white;
+  color: var(--app-brand-ink, #fff);
 }
 
 .confirmBtn:hover {

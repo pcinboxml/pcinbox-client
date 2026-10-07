@@ -84,7 +84,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               {(p.pay_method == "tarjeta_de_debito" ||
                 p.pay_method == "tarjeta_de_credito") &&
               p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido Cancelado <br />
                   <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                     Tu reembolso estará reflejado a tu tarjeta en un periodo de{" "}
@@ -97,7 +97,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 <button
                   disabled={loadingCancelledCompra}
                   onClick={() => handleCancelledCompra(p.idOrder)}
-                  className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                 >
                   {loadingCancelledCompra ? (
                     <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -106,13 +106,13 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                   )}
                 </button>
               ) : p.pay_method == "oxxo" && p.status == "pending" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Esperando el pago en el OXXO
                   <br />
                   {/* <button
                     disabled={loadingCancelledCompra}
                     onClick={() => handleCancelledCompraInSucursal(p.idOrder)}
-                    className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                   >
                     {loadingCancelledCompra ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -122,7 +122,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                   </button> */}
                 </p>
               ) : p.pay_method == "oxxo" && p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido Cancelado <br />
                   <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                     El pago se realizó en un establecimiento afiliado. Acude a
@@ -142,7 +142,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 <button
                   disabled={loadingCancelledCompra}
                   onClick={() => handleCancelledCompra(p.idOrder)}
-                  className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                 >
                   {loadingCancelledCompra ? (
                     <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -152,13 +152,13 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 </button>
               ) : p.pay_method == "tarjeta_sucursal" &&
                 p.status == "pending" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Esperando el pago en la sucursal PCInbox con tarjeta
                   <br />
                   <button
                     disabled={loadingCancelledCompra}
                     onClick={() => handleCancelledCompraInSucursal(p.idOrder)}
-                    className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                   >
                     {loadingCancelledCompra ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -169,18 +169,18 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 </p>
               ) : p.pay_method == "tarjeta_sucursal" &&
                 p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido cancelado
                 </p>
               ) : p.pay_method == "efectivo_sucursal" &&
                 p.status == "pending" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Esperando el pago en la sucursal PCInbox en efectivo
                   <br />
                   <button
                     disabled={loadingCancelledCompra}
                     onClick={() => handleCancelledCompraInSucursal(p.idOrder)}
-                    className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                   >
                     {loadingCancelledCompra ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -191,7 +191,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 </p>
               ) : p.pay_method == "efectivo_sucursal" &&
                 p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido cancelado
                 </p>
               ) : null}

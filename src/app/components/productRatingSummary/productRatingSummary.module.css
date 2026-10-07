@@ -187,25 +187,32 @@
 
 :global(html.dark) .viewAll {
   background: var(--app-brand-soft);
-  color: #c8c8d0;
-  border: 1px solid var(--app-brand-outline, #c8c8d0);
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.35);
+  color: #ffff00;
+  border: 1px solid #ffff00;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.45),
+    0 0 16px rgba(255, 255, 0, 0.2);
 }
 
 :global(html.dark) .viewAll:hover {
-  background: color-mix(in srgb, var(--app-brand) 40%, transparent);
-  color: #e4e4e7;
-  border-color: #d4d4dc;
+  background: color-mix(in srgb, var(--app-brand) 35%, transparent);
+  color: #ffff99;
+  border-color: #ffff66;
 }
 
 :global(html.dark) .barFill {
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.45);
+  background: linear-gradient(90deg, #e6e600, #ffff00, #ffff66);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 180, 0.55),
+    0 0 12px rgba(255, 255, 0, 0.45);
 }
 
 :global(html.dark) .trigger:hover,
 :global(html.dark) .triggerOpen {
-  border-color: var(--app-brand-outline, #c8c8d0);
-  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.4);
+  border-color: #ffff00;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 0, 0.45),
+    0 0 14px rgba(255, 255, 0, 0.2);
 }
 
 @media (max-width: 1024px) {

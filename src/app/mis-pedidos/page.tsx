@@ -38,7 +38,7 @@ const MisPedidos = () => {
 
       <div className={styles.content}>
         <span
-          className="text-[#bb3d4b]"
+          className="text-[var(--app-brand)]"
           style={{
             fontWeight: "bold",
             fontSize: "20px",

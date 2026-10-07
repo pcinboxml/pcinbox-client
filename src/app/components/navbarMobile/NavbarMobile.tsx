@@ -231,9 +231,9 @@ const NavbarResponsive = () => {
     <>
       {/* ======================== DESKTOP NAVBAR (original behavior) ======================== */}
       <header className="main-header desktop-only" ref={navRef}>
-        <div className="flex justify-between px-5 py-1 bg-[#bb3d4b]">
-          <span className="text-white font-bold">¡Bienvenido a PCINBOX!</span>
-          <span className="text-white" style={{ fontStyle: "italic" }}>
+        <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)]">
+          <span className="font-bold">¡Bienvenido a PCINBOX!</span>
+          <span style={{ fontStyle: "italic" }}>
             Tenemos lo más destacado en Gaming!
           </span>
         </div>
@@ -305,7 +305,7 @@ const NavbarResponsive = () => {
           </div>
           <div className="navbar-promo-actions">
             <button
-              className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="navbar-action-btn bg-[var(--app-brand)] rounded text-[var(--app-brand-ink,#fff)] font-bold flex items-center gap-1.5 whitespace-nowrap"
               onClick={goToLaptopsCategory}
             >
               <span className="navbar-promo-btn-text--long">Gama de Laptops 2026</span>
@@ -313,7 +313,7 @@ const NavbarResponsive = () => {
               <MdLaptop size={18} />
             </button>
             <button
-              className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-[var(--app-surface)] font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="navbar-action-btn box-border rounded text-[var(--app-brand)] border-2 border-[var(--app-brand)] bg-[var(--app-surface)] font-bold flex items-center gap-1.5 whitespace-nowrap"
               onClick={goToReservasMantenimiento}
             >
               <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
@@ -575,7 +575,7 @@ const NavbarResponsive = () => {
                       <div className="grid grid-cols-[1fr_1fr] w-[450px] border">
                         <div className="p-3 flex flex-col">
                           <span
-                            className="text-[#bb3d4b] text-center"
+                            className="text-[var(--app-brand)] text-center"
                             style={{ fontSize: "18px", fontWeight: "bold" }}
                           >
                             Mis favoritos
@@ -626,7 +626,7 @@ const NavbarResponsive = () => {
                         style={{ borderRadius: "10px" }}
                       >
                         <span
-                          className="text-[#bb3d4b]"
+                          className="text-[var(--app-brand)]"
                           style={{
                             fontSize: "15px",
                             fontWeight: "600",
@@ -699,7 +699,7 @@ const NavbarResponsive = () => {
                     <a
                       role="button"
                       onClick={() => onRouterLink("/register")}
-                      style={{ color: "#BB3D4B", fontWeight: "600" }}
+                      style={{ color: "var(--app-brand)", fontWeight: "600" }}
                     >
                       ¿Eres nuevo? ¡Registrate!
                     </a>

@@ -1,14 +1,7 @@
-# Plan: Dark — resaltar acento gris
+# Plan: Logos dark sin chips raros
 
 ## Objetivo
-En tema oscuro, el gris `#808080` en botones, tags, chips y acentos se pierde sobre fondos oscuros. Añadir borde/contorno para que resalten.
+Marcas/plataformas legibles en dark sin fondos blancos.
 
-## Hecho
-1. Tokens dark: `--app-brand-outline`, `--app-brand-edge`, soft/glow más visibles, `--app-brand-on-dark`.
-2. `globals.css`: fills brand con borde/edge; texto acento más claro; chips/badges con inset border; soft backgrounds con contorno.
-3. Ajustes: badge carrito, sidebar logout, rating summary, checkout deleteBtn, SelectDomicilio.
-
-## Fuera de alcance
-- Light theme
-- Volver al rojo
-- MP/OpenPay status pages
+## Enfoque
+Quitar chips; `filter: brightness(0) invert(1)` + opacidad suave (logos monocromo → blancos).

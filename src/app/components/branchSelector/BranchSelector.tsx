@@ -175,7 +175,7 @@ const BranchSelector = ({
       {branches && branches.length > 0 ? (
         <>
           <div className="shrink-0 px-4 pt-3">
-            <span className="block text-white text-base text-center bg-[#bb3d4b] py-2 px-3 rounded">
+            <span className="block text-[var(--app-brand-ink,#fff)] text-base text-center bg-[var(--app-brand)] py-2 px-3 rounded">
               Selecciona la bodega que atenderá tu pedido:
             </span>
             <span className="text-sm text-[var(--app-text-muted)] block text-center mt-2 line-clamp-2">
@@ -247,7 +247,7 @@ const BranchSelector = ({
                             display: "block",
                             fontSize: "12px",
                             fontWeight: 600,
-                            color: "#bb3d4b",
+                            color: "var(--app-brand)",
                             marginTop: "4px",
                           }}
                         >
@@ -331,7 +331,7 @@ const BranchSelector = ({
                           display: "block",
                           fontSize: "12px",
                           fontWeight: 600,
-                          color: "#bb3d4b",
+                          color: "var(--app-brand)",
                           marginTop: "4px",
                         }}
                       >
@@ -454,8 +454,11 @@ const QuantityCartRow = ({
         disabled={isDisabled}
         style={{
           backgroundColor:
-            outOfStock || branchDisabled ? "#6c757d" : "#bb3d4b",
-          color: "white",
+            outOfStock || branchDisabled ? "#6c757d" : "var(--app-brand)",
+          color:
+            outOfStock || branchDisabled
+              ? "#fff"
+              : "var(--app-brand-ink, #fff)",
           border: "none",
           padding: "10px 12px",
           borderRadius: "4px",
@@ -473,7 +476,7 @@ const QuantityCartRow = ({
       >
         <LoadingButtonContent loading={isLoading} spinnerSize={20}>
           <span className="inline-flex items-center justify-center gap-1.5">
-            <MdShoppingCart size={20} color="white" />
+            <MdShoppingCart size={20} color="currentColor" />
             {fullWidth && (
               <span style={{ fontSize: "14px" }}>
                 {branchDisabled

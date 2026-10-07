@@ -65,7 +65,7 @@
 
 .removeBtn:hover:not(:disabled) {
   background-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .removeBtn:disabled {
@@ -92,7 +92,7 @@
 
 .squareRemoveBtn:hover:not(:disabled) {
   background-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .squareRemoveBtn:disabled {
@@ -123,5 +123,5 @@
 :global(html.dark) .removeBtn:hover:not(:disabled),
 :global(html.dark) .squareRemoveBtn:hover:not(:disabled) {
   background-color: var(--app-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }

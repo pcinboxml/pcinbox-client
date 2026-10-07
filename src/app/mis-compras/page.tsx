@@ -47,7 +47,7 @@ const MisCompras = () => {
 
       <main className="w-full p-3">
         <span
-          className="text-[#bb3d4b]"
+          className="text-[var(--app-brand)]"
           style={{
             fontWeight: "bold",
             fontSize: "20px",
@@ -75,7 +75,7 @@ const MisCompras = () => {
             <button
               type="button"
               data-cy="mis-compras-list-retry"
-              className="justify-self-start px-4 py-2 rounded bg-[#bb3d4b] text-white"
+              className="justify-self-start px-4 py-2 rounded bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)]"
               onClick={() => void handleMisCompras()}
             >
               Reintentar
