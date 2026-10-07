@@ -85,8 +85,8 @@
 
 .lada:focus,
 .input:focus {
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .lada:disabled,
@@ -97,20 +97,20 @@
 }
 
 .inputError {
-  border-color: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
   border-width: 2px;
-  background-color: rgba(187, 61, 75, 0.12);
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.2);
+  background-color: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 .inputError:focus {
   border-color: #9f1239;
-  box-shadow: 0 0 0 4px rgba(187, 61, 75, 0.28);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
 
 .error {
   margin: 0;
-  color: #dc2626;
+  color: var(--app-danger-text);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
@@ -157,7 +157,7 @@
 .btnPrimary {
   flex: 1 1 10rem;
   border: none;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
 }
 
@@ -167,7 +167,7 @@
 }
 
 .btnPrimary:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .btnSecondary:disabled {
@@ -195,7 +195,7 @@
   align-items: center;
   justify-content: center;
   min-height: 5.5rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .maskedWrap {
@@ -233,7 +233,7 @@
 }
 
 :global(html.dark) .embedded .intro {
-  background: rgba(187, 61, 75, 0.16);
+  background: rgba(128, 128, 128, 0.16);
   border-color: rgba(248, 113, 113, 0.35);
   color: var(--app-text);
 }
@@ -254,7 +254,7 @@
 }
 
 :global(html.dark) .error {
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .maskedValue {

@@ -271,7 +271,7 @@ const NavbarResponsive = () => {
               {totalItems > 0 && (
                 <span
                   className="absolute badge badge-car"
-                  style={{ background: "#bb3d4b" }}
+                  style={{ background: "var(--app-brand)" }}
                 >
                   {totalItems > 9 ? (
                     <>
@@ -640,7 +640,7 @@ const NavbarResponsive = () => {
                             : "Inicia sesión para ver tus favoritos"}
                           <MdFavorite
                             size={20}
-                            color="#bb3d4b"
+                            color="var(--app-brand)"
                             className="mx-2"
                           />
                         </span>
@@ -676,7 +676,7 @@ const NavbarResponsive = () => {
                             className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/mantenimiento")}
                           >
-                            <MdBuild size={18} color="#bb3d4b" aria-hidden />
+                            <MdBuild size={18} color="var(--app-brand)" aria-hidden />
                             <span>Mantenimiento de PC/Laptops</span>
                           </a>
                         </li>
@@ -686,7 +686,7 @@ const NavbarResponsive = () => {
                             className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/historial")}
                           >
-                            <MdHistory size={18} color="#bb3d4b" aria-hidden />
+                            <MdHistory size={18} color="var(--app-brand)" aria-hidden />
                             <span>Historial de reservas</span>
                           </a>
                         </li>
@@ -820,7 +820,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    <MdHome size={20} color="#bb3d4b" />
+                    <MdHome size={20} color="var(--app-brand)" />
                     <span>Inicio</span>
                     <MdChevronRight
                       size={18}
@@ -833,7 +833,7 @@ const NavbarResponsive = () => {
                     className="drawer-nav-item"
                     onClick={() => setMobileView("products")}
                   >
-                    <MdList size={20} color="#bb3d4b" />
+                    <MdList size={20} color="var(--app-brand)" />
                     <span>Productos</span>
                     <MdChevronRight
                       size={18}
@@ -849,7 +849,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    <MdFavorite size={20} color="#bb3d4b" />
+                    <MdFavorite size={20} color="var(--app-brand)" />
                     <span>Favoritos</span>
                     <span className="drawer-badge">{formatBadgeCount(totalFavorites)}</span>
                     <MdChevronRight
@@ -868,7 +868,7 @@ const NavbarResponsive = () => {
                           closeMobileMenu();
                         }}
                       >
-                        <MdBuild size={20} color="#bb3d4b" />
+                        <MdBuild size={20} color="var(--app-brand)" />
                         <span>Mantenimiento de PC/Laptops</span>
                         <MdChevronRight
                           size={18}
@@ -883,7 +883,7 @@ const NavbarResponsive = () => {
                           closeMobileMenu();
                         }}
                       >
-                        <MdHistory size={20} color="#bb3d4b" />
+                        <MdHistory size={20} color="var(--app-brand)" />
                         <span>Historial de reservas</span>
                         <MdChevronRight
                           size={18}
@@ -901,7 +901,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    <MdShoppingCart size={20} color="#bb3d4b" />
+                    <MdShoppingCart size={20} color="var(--app-brand)" />
                     <span>Carrito</span>
                     {totalItems > 0 && (
                       <span className="drawer-badge">{totalItems}</span>
@@ -919,7 +919,7 @@ const NavbarResponsive = () => {
                       setMobileView(hasToken ? "account" : "login")
                     }
                   >
-                    <MdPerson size={20} color="#bb3d4b" />
+                    <MdPerson size={20} color="var(--app-brand)" />
                     <span>{hasToken ? "Mi cuenta" : "Ingresar"}</span>
                     <MdChevronRight
                       size={18}

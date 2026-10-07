@@ -28,7 +28,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
   font-weight: bold;
   border: none;
@@ -62,7 +62,7 @@
   padding: 8px 12px;
   margin-left: auto;
   margin-bottom: 14px;
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -81,7 +81,7 @@
 .sidebarTitle {
   display: block;
   text-align: left;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 15px;
   font-weight: 700;
   margin: 0 0 10px;
@@ -157,7 +157,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: #bb3d4b;
+  accent-color: var(--app-brand);
   cursor: pointer;
 }
 
@@ -205,7 +205,7 @@
 }
 
 .categoryTitle {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: bold;
   margin-bottom: 4px;
   word-break: break-word;
@@ -241,8 +241,8 @@
 }
 
 .searchInput:focus {
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.2);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 :global(html.dark) .searchInput {
@@ -268,9 +268,9 @@
   height: 38px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid rgba(187, 61, 75, 0.35);
-  background: rgba(187, 61, 75, 0.1);
-  color: #bb3d4b;
+  border: 1px solid color-mix(in srgb, var(--app-brand) 35%, transparent);
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -280,19 +280,19 @@
 
 .resetFiltersBtn:hover:not(:disabled) {
   background: #fce8ea;
-  border-color: rgba(187, 61, 75, 0.5);
+  border-color: color-mix(in srgb, var(--app-brand) 50%, transparent);
 }
 
 :global(html.dark) .resetFiltersBtn {
-  background: rgba(187, 61, 75, 0.18);
+  background: rgba(128, 128, 128, 0.18);
   border-color: rgba(248, 113, 113, 0.4);
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .resetFiltersBtn:hover:not(:disabled) {
-  background: rgba(187, 61, 75, 0.28);
+  background: rgba(128, 128, 128, 0.28);
   border-color: rgba(248, 113, 113, 0.55);
-  color: #fecaca;
+  color: var(--app-brand);
 }
 
 .resetFiltersBtn:disabled {
@@ -334,8 +334,8 @@
 }
 
 .sortSelect:focus {
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.2);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 :global(html.dark) .sortSelect {
@@ -409,7 +409,7 @@
 }
 
 .productName {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: bold;
   cursor: pointer;
   display: block;
@@ -420,7 +420,7 @@
 }
 
 :global(html.dark) .productName {
-  color: #f0717c;
+  color: var(--app-brand);
 }
 
 .skuRatingGrid {
@@ -498,7 +498,7 @@
   gap: 8px;
   width: 100%;
   box-sizing: border-box;
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -520,7 +520,7 @@
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -683,7 +683,7 @@
 }
 
 .squareProductName {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: bold;
   font-size: clamp(12px, 2.8vw, 14px);
   line-height: 1.4;
@@ -762,7 +762,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -800,7 +800,7 @@
 
 .squareAddToCartBtn:hover:not(:disabled),
 .squareBuyNowBtn:hover:not(:disabled) {
-  background-color: #a32d39;
+  background-color: var(--app-brand-hover);
 }
 
 .squareAddToCartBtn:disabled,
@@ -882,9 +882,9 @@
 }
 
 .toggleBtnActive {
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff !important;
-  box-shadow: 0 1px 4px rgba(187, 61, 75, 0.35);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
 
 .viewModeSidebarRow {
@@ -946,9 +946,9 @@ html.dark .sidebarMobileCloseBtn {
 }
 
 .sidebarMobileCloseBtn:hover {
-  background: rgba(187, 61, 75, 0.1);
-  color: #bb3d4b;
-  border-color: rgba(187, 61, 75, 0.3);
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
+  border-color: color-mix(in srgb, var(--app-brand) 30%, transparent);
 }
 
 .sidebarMobileCloseBtn:active {
@@ -1334,8 +1334,8 @@ html.dark .sidebarMobileCloseBtn {
     background: var(--app-surface);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(187, 61, 75, 0.18);
-    border-bottom: 3px solid #bb3d4b;
+    border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
+    border-bottom: 3px solid var(--app-brand);
     box-shadow:
       0 2px 4px rgba(15, 23, 42, 0.06),
       0 8px 22px rgba(15, 23, 42, 0.14);
@@ -1407,8 +1407,8 @@ html.dark .sidebarMobileCloseBtn {
 
   :global(html.dark) .mobileBottomBar {
     background: #3f3f46;
-    border-color: rgba(187, 61, 75, 0.55);
-    border-bottom-color: #bb3d4b;
+    border-color: rgba(128, 128, 128, 0.55);
+    border-bottom-color: var(--app-brand);
     box-shadow:
       0 2px 6px rgba(0, 0, 0, 0.45),
       0 8px 20px rgba(0, 0, 0, 0.35);
@@ -1419,7 +1419,7 @@ html.dark .sidebarMobileCloseBtn {
   }
 
   :global(html.dark) .mobileBottomBtn:active {
-    background: rgba(187, 61, 75, 0.22);
+    background: rgba(128, 128, 128, 0.22);
   }
 
   :global(html.dark) .mobileSortIcon,
@@ -1549,9 +1549,9 @@ html.dark .sidebarMobileCloseBtn {
 }
 
 .mobileSortMenuOptionActive {
-  background: rgba(187, 61, 75, 0.16);
-  color: #f0717c;
-  border-color: rgba(187, 61, 75, 0.45);
+  background: var(--app-brand-glow);
+  color: var(--app-brand);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
   font-weight: 600;
 }
 

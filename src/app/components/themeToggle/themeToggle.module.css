@@ -35,7 +35,7 @@
 .switchOn .switchIconRight,
 .switchBtn:not(.switchOn) .switchIconLeft {
   opacity: 1;
-  color: var(--app-brand, #bb3d4b);
+  color: var(--app-brand, var(--app-brand));
 }
 
 .track {
@@ -50,8 +50,8 @@
 
 .switchOn .track,
 .trackOn {
-  background: linear-gradient(135deg, #e85d6c 0%, #bb3d4b 100%);
-  box-shadow: 0 0 0 1px rgba(232, 93, 108, 0.25);
+  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand) 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 25%, transparent);
 }
 
 .thumb {
@@ -73,7 +73,7 @@
 .switchOn .thumb,
 .trackOn .thumb {
   transform: translateX(20px);
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 /* Compacto: solo track (mobile/tablet navbar) */
@@ -128,5 +128,5 @@
 }
 
 .row .trackOn {
-  background: #bb3d4b;
+  background: var(--app-brand);
 }

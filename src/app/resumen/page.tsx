@@ -588,8 +588,8 @@ const Resumen = () => {
                                 }}
                                 data-cy="checkout-terms-checkbox"
                                 sx={{
-                                  color: showTermsAlert ? "#d32f2f" : "#bb3d4b",
-                                  "&.Mui-checked": { color: "#bb3d4b" },
+                                  color: showTermsAlert ? "var(--app-danger-text)" : "var(--app-brand)",
+                                  "&.Mui-checked": { color: "var(--app-brand)" },
                                 }}
                               />
                             }

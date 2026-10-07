@@ -14,7 +14,7 @@
 
 .dark .site-footer-section {
   background:
-    radial-gradient(80% 60% at 50% 0%, rgba(232, 93, 108, 0.08), transparent 55%),
+    radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--app-brand) 8%, transparent), transparent 55%),
     linear-gradient(180deg, var(--app-surface) 0%, #0a0a0e 100%);
   border-top-color: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -78,7 +78,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgba(187, 61, 75, 0.12);
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
   flex-shrink: 0;
 }
 

@@ -72,9 +72,9 @@
 }
 
 .cancel-compra-modal__textarea:focus {
-  outline: 2px solid rgba(187, 61, 75, 0.3);
+  outline: 2px solid color-mix(in srgb, var(--app-brand) 30%, transparent);
   outline-offset: 1px;
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .cancel-compra-modal__textarea.is-invalid {
@@ -133,12 +133,12 @@
 }
 
 .cancel-compra-modal__btn--danger {
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
 }
 
 .cancel-compra-modal__btn--danger:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 html.dark .cancel-compra-modal__hint {

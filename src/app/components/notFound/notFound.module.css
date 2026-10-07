@@ -41,7 +41,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .title {

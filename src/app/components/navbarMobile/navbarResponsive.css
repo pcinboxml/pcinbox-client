@@ -39,7 +39,7 @@
 
 /* ---- Top announcement bar ---- */
 .mobile-topbar {
-  background: #bb3d4b;
+  background: var(--app-brand);
   padding: 4px 16px;
 }
 
@@ -144,7 +144,7 @@
   position: absolute;
   top: -2px;
   right: -2px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -194,14 +194,14 @@
 }
 
 .mobile-cta-btn--primary {
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
 }
 
 .mobile-cta-btn--outline {
   background: var(--app-surface);
   color: var(--app-brand);
-  border: 2px solid #bb3d4b;
+  border: 2px solid var(--app-brand);
 }
 
 @media (max-width: 380px) {
@@ -245,8 +245,8 @@
 }
 
 .mobile-search-close:hover {
-  background: rgba(187, 61, 75, 0.15);
-  border-color: #bb3d4b;
+  background: color-mix(in srgb, var(--app-brand) 15%, transparent);
+  border-color: var(--app-brand);
   color: var(--app-brand);
 }
 
@@ -269,7 +269,7 @@ html.dark .mobile-search-close {
 
 .mobile-search-bar .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline,
 .mobile-search-bar .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
 }
 
 .mobile-search-bar .MuiInputBase-input {
@@ -336,7 +336,7 @@ html.dark .mobile-drawer-overlay {
 
 html.dark .mobile-drawer {
   background:
-    radial-gradient(120% 40% at 0% 0%, rgba(232, 93, 108, 0.12), transparent 50%),
+    radial-gradient(120% 40% at 0% 0%, rgba(128, 128, 128, 0.12), transparent 50%),
     linear-gradient(180deg, #16161c 0%, #101014 100%);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 8px 0 40px rgba(0, 0, 0, 0.55);
@@ -353,7 +353,7 @@ html.dark .mobile-drawer {
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   flex-shrink: 0;
 }
 
@@ -403,16 +403,16 @@ html.dark .mobile-drawer {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(187, 61, 75, 0.08);
-  border: 1px solid rgba(187, 61, 75, 0.25);
+  background: color-mix(in srgb, var(--app-brand) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 25%, transparent);
   border-radius: 12px;
   padding: 12px;
   margin-bottom: 8px;
 }
 
 .dark .drawer-user-card {
-  background: rgba(187, 61, 75, 0.18);
-  border-color: rgba(187, 61, 75, 0.4);
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
 }
 
 .drawer-user-avatar {
@@ -420,7 +420,7 @@ html.dark .mobile-drawer {
   height: 48px;
   border-radius: 50%;
   object-fit: contain;
-  border: 2px solid #bb3d4b;
+  border: 2px solid var(--app-brand);
 }
 
 .drawer-user-name {
@@ -462,13 +462,13 @@ html.dark .mobile-drawer {
 
 .drawer-nav-item:hover,
 .drawer-nav-item:active {
-  background: rgba(187, 61, 75, 0.1);
+  background: var(--app-brand-soft);
   color: var(--app-brand);
 }
 
 .dark .drawer-nav-item:hover,
 .dark .drawer-nav-item:active {
-  background: rgba(187, 61, 75, 0.2);
+  background: color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 .drawer-promo-actions {
@@ -496,18 +496,18 @@ html.dark .mobile-drawer {
 .drawer-promo-btn--outline {
   background: var(--app-surface);
   color: var(--app-brand);
-  border: 2px solid #bb3d4b;
+  border: 2px solid var(--app-brand);
 }
 
 .drawer-promo-btn--primary {
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   border: none;
 }
 
 /* ---- Badge in drawer ---- */
 .drawer-badge {
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -521,7 +521,7 @@ html.dark .mobile-drawer {
 .drawer-register-cta {
   margin-top: 8px;
   padding: 14px;
-  background: linear-gradient(135deg, #bb3d4b 0%, #991f2e 100%);
+  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
   border-radius: 12px;
   text-align: center;
   color: #fff;
@@ -553,10 +553,10 @@ html.dark .mobile-drawer {
 .drawer-logout-btn {
   width: 100%;
   padding: 12px;
-  background: rgba(187, 61, 75, 0.1);
+  background: var(--app-brand-soft);
   color: var(--app-brand);
   font-weight: 700;
-  border: 1.5px solid rgba(187, 61, 75, 0.45);
+  border: 1.5px solid color-mix(in srgb, var(--app-brand) 45%, transparent);
   border-radius: 10px;
   cursor: pointer;
   font-size: 14px;
@@ -565,20 +565,20 @@ html.dark .mobile-drawer {
 }
 
 .drawer-logout-btn:hover {
-  background: #bb3d4b;
-  border-color: #bb3d4b;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
   color: #fff;
 }
 
 html.dark .drawer-logout-btn {
-  background: rgba(187, 61, 75, 0.22);
+  background: rgba(128, 128, 128, 0.22);
   border-color: rgba(248, 113, 113, 0.55);
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 html.dark .drawer-logout-btn:hover {
-  background: #bb3d4b;
-  border-color: #bb3d4b;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
   color: #fff;
 }
 
@@ -603,7 +603,7 @@ html.dark .drawer-logout-btn:hover {
   color: var(--app-text);
   margin: 0 0 12px;
   padding-bottom: 10px;
-  border-bottom: 3px solid #bb3d4b;
+  border-bottom: 3px solid var(--app-brand);
 }
 
 /* ---- Login form inside drawer ---- */
@@ -637,7 +637,7 @@ html.dark .drawer-logout-btn:hover {
 }
 
 .drawer-input:focus {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .drawer-forgot-link {
@@ -651,7 +651,7 @@ html.dark .drawer-logout-btn:hover {
 
 .drawer-submit-btn {
   padding: 12px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-weight: 700;
   border: none;
@@ -665,7 +665,7 @@ html.dark .drawer-logout-btn:hover {
 }
 
 .drawer-submit-btn:hover:not(:disabled) {
-  background: #991f2e;
+  background: var(--app-brand-hover);
 }
 
 .drawer-submit-btn:disabled {
@@ -706,8 +706,8 @@ html.dark .drawer-logout-btn:hover {
 }
 
 .drawer-google-btn:hover {
-  border-color: #bb3d4b;
-  background: rgba(187, 61, 75, 0.1);
+  border-color: var(--app-brand);
+  background: var(--app-brand-soft);
 }
 
 .drawer-register-secondary {

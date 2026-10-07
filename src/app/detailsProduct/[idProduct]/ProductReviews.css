@@ -234,7 +234,7 @@
 }
 
 .pr-write-btn-large {
-  background: linear-gradient(135deg, #bb3d4b 0%, #8f2634 100%);
+  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
   color: #fff;
   border: none;
   padding: 1rem 2.5rem;
@@ -243,12 +243,12 @@
   font-size: 1.05rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 6px 20px rgba(187, 61, 75, 0.25);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--app-brand) 25%, transparent);
 }
 
 .pr-write-btn-large:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(187, 61, 75, 0.35);
+  box-shadow: 0 8px 25px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
 
 /* Pagination */
@@ -305,11 +305,11 @@
 }
 
 .pr-page-select:hover {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .pr-write-btn {
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   border: none;
   padding: 0.6rem 1.2rem;
@@ -357,7 +357,7 @@
 
 .pr-breakdown-bar-fill {
   height: 100%;
-  background: #bb3d4b;
+  background: var(--app-brand);
   border-radius: 4px;
 }
 

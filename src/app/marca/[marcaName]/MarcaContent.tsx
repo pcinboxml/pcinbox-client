@@ -800,9 +800,9 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         boxSizing: 'border-box'
                       }}
                       onFocus={(e) => {
-                        e.currentTarget.style.borderColor = '#bb3d4b';
+                        e.currentTarget.style.borderColor = 'var(--app-brand)';
                         e.currentTarget.style.backgroundColor = 'var(--app-surface)';
-                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(187, 61, 75, 0.1)';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px var(--app-brand-soft)';
                       }}
                       onBlur={(e) => {
                         e.currentTarget.style.borderColor = 'var(--app-border)';

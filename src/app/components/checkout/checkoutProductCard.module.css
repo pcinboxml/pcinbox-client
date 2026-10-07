@@ -262,7 +262,7 @@
   padding: 0 14px;
   border: 1px solid #f0c7cc;
   border-radius: 8px;
-  background: rgba(187, 61, 75, 0.1);
+  background: var(--app-brand-soft);
   color: var(--app-brand);
   font-size: 13px;
   font-weight: 700;
@@ -277,9 +277,9 @@
 }
 
 .deleteBtn:hover:not(:disabled) {
-  background: rgba(187, 61, 75, 0.18);
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
   border-color: #e8a8b1;
-  color: #991f2e;
+  color: var(--app-brand-hover);
 }
 
 :global(html.dark) .card {
@@ -290,7 +290,7 @@
 :global(html.dark) .titleLink,
 :global(html.dark) .priceTotal,
 :global(html.dark) .availability {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .cardUnavailable {
@@ -300,14 +300,15 @@
 
 /* Evita que globals html.dark [class*="productCard"] lo deje blanco */
 :global(html.dark) .deleteBtn {
-  background: #bb3d4b !important;
-  border-color: #f87171 !important;
+  background: var(--app-brand) !important;
+  border-color: var(--app-brand-outline, #c8c8d0) !important;
   color: #fff !important;
+  box-shadow: var(--app-brand-edge);
 }
 
 :global(html.dark) .deleteBtn:hover:not(:disabled) {
-  background: #d44858 !important;
-  border-color: #fca5a5 !important;
+  background: var(--app-brand-hover) !important;
+  border-color: #d4d4dc !important;
   color: #fff !important;
 }
 

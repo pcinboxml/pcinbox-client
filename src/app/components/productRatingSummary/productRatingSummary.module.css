@@ -42,8 +42,8 @@
 
 .trigger:hover,
 .triggerOpen {
-  border-color: #bb3d4b;
-  background: rgba(187, 61, 75, 0.1);
+  border-color: var(--app-brand);
+  background: var(--app-brand-soft);
 }
 
 .opinionsLink {
@@ -143,7 +143,7 @@
 
 .barFill {
   height: 100%;
-  background: #bb3d4b;
+  background: var(--app-brand);
   border-radius: 999px;
 }
 
@@ -168,7 +168,7 @@
   padding: 0.55rem 0.4rem;
   border: none;
   border-radius: 8px;
-  background: rgba(187, 61, 75, 0.1);
+  background: var(--app-brand-soft);
   color: var(--app-brand);
   font-size: 0.9rem;
   font-weight: 800;
@@ -186,13 +186,26 @@
 }
 
 :global(html.dark) .viewAll {
-  background: rgba(187, 61, 75, 0.22);
-  color: #fca5a5;
+  background: var(--app-brand-soft);
+  color: #c8c8d0;
+  border: 1px solid var(--app-brand-outline, #c8c8d0);
+  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.35);
 }
 
 :global(html.dark) .viewAll:hover {
-  background: rgba(187, 61, 75, 0.32);
-  color: #fecaca;
+  background: color-mix(in srgb, var(--app-brand) 40%, transparent);
+  color: #e4e4e7;
+  border-color: #d4d4dc;
+}
+
+:global(html.dark) .barFill {
+  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.45);
+}
+
+:global(html.dark) .trigger:hover,
+:global(html.dark) .triggerOpen {
+  border-color: var(--app-brand-outline, #c8c8d0);
+  box-shadow: inset 0 0 0 1px rgba(200, 200, 208, 0.4);
 }
 
 @media (max-width: 1024px) {

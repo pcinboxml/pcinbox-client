@@ -39,14 +39,14 @@
 }
 
 .header {
-  border-bottom: 2px solid rgba(187, 61, 75, 0.35);
+  border-bottom: 2px solid color-mix(in srgb, var(--app-brand) 35%, transparent);
   padding-bottom: 16px;
   margin-top: 8px;
   margin-bottom: 24px;
 }
 
 .eyebrow {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 700;
   font-size: 0.875rem;
   letter-spacing: 0.06em;
@@ -82,7 +82,7 @@
   position: relative;
   background: #ffffff;
   border: 1px solid #d8dde3;
-  border-left: 4px solid #bb3d4b;
+  border-left: 4px solid var(--app-brand);
   border-radius: 10px;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
@@ -94,7 +94,7 @@
 :global(html.dark) .card {
   background: #1f1f23;
   border-color: rgba(255, 255, 255, 0.16);
-  border-left-color: #bb3d4b;
+  border-left-color: var(--app-brand);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
@@ -110,7 +110,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 800;
@@ -181,16 +181,16 @@
 .selectTrigger:focus,
 .textarea:focus {
   outline: none;
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 15%, transparent);
 }
 
 :global(html.dark) .input:focus,
 :global(html.dark) .selectTrigger:focus,
 :global(html.dark) .textarea:focus {
   background: #18181b;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.28);
+  box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.28);
 }
 
 .textarea {
@@ -215,19 +215,19 @@
 }
 
 .choice:hover {
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .choiceSelected {
-  border-color: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
   background: #fff5f6 !important;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 :global(html.dark) .choiceSelected {
-  background: rgba(187, 61, 75, 0.22) !important;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.35);
+  background: rgba(128, 128, 128, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.35);
 }
 
 .choiceIcon {
@@ -242,7 +242,7 @@
 }
 
 .choiceIconSelected {
-  background: #bb3d4b !important;
+  background: var(--app-brand) !important;
   color: #fff !important;
 }
 
@@ -275,14 +275,14 @@
 }
 
 .dateChip:hover {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .dateChipSelected {
-  border-color: #bb3d4b !important;
-  background: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
+  background: var(--app-brand) !important;
   color: #fff !important;
-  box-shadow: 0 4px 12px rgba(187, 61, 75, 0.35);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
 
 .dateChipMeta {
@@ -323,19 +323,19 @@
 }
 
 .timeChip:hover:not(:disabled) {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .timeChipSelected {
-  border-color: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
   background: #fff5f6 !important;
-  color: #bb3d4b !important;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.2);
+  color: var(--app-brand) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 :global(html.dark) .timeChipSelected {
-  background: rgba(187, 61, 75, 0.22) !important;
-  color: #f87171 !important;
+  background: rgba(128, 128, 128, 0.22) !important;
+  color: var(--app-brand) !important;
 }
 
 .timeChipBusy {
@@ -367,15 +367,15 @@
 }
 
 .availablePillSelected {
-  background: rgba(187, 61, 75, 0.18);
-  color: #bb3d4b;
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  color: var(--app-brand);
 }
 
 .summaryCard {
   position: relative;
   background: #ffffff;
   border: 1px solid #d8dde3;
-  border-top: 4px solid #bb3d4b;
+  border-top: 4px solid var(--app-brand);
   border-radius: 10px;
   padding: 16px;
   box-shadow:
@@ -386,7 +386,7 @@
 :global(html.dark) .summaryCard {
   background: #1f1f23;
   border-color: rgba(255, 255, 255, 0.16);
-  border-top-color: #bb3d4b;
+  border-top-color: var(--app-brand);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
 }
 
@@ -410,7 +410,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .summaryRow {
@@ -444,13 +444,13 @@
   width: 100%;
   border: none;
   border-radius: 8px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-weight: 800;
   font-size: 0.9rem;
   padding: 13px 16px;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(187, 61, 75, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
 
 .submitBtn:hover:not(:disabled) {
@@ -515,8 +515,8 @@
 }
 
 .dropdownItem:hover {
-  background: rgba(187, 61, 75, 0.12);
-  color: #bb3d4b;
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  color: var(--app-brand);
 }
 
 /* Inputs Tailwind restantes dentro de la page */
@@ -540,8 +540,8 @@
 .page :global(input:focus),
 .page :global(textarea:focus),
 .page :global(select:focus) {
-  border-color: #bb3d4b !important;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.15);
+  border-color: var(--app-brand) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 15%, transparent);
 }
 
 @media (min-width: 1200px) {

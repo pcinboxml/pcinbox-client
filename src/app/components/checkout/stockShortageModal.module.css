@@ -109,7 +109,7 @@
 
 :global(html.dark) .badgeAvailable {
   background: rgba(248, 113, 113, 0.22);
-  color: #fecaca;
+  color: var(--app-brand);
   border: 1px solid rgba(248, 113, 113, 0.4);
 }
 

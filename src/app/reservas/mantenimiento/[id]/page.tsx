@@ -1115,7 +1115,7 @@ ${timeLabel} ${timeStr}
                     <div
                       style={{
                         background: "var(--app-danger-bg)",
-                        borderLeft: "4px solid #ef4444",
+                        borderLeft: "4px solid var(--app-danger-text)",
                         borderRadius: "8px",
                         padding: "12px 16px",
                         marginBottom: "16px",

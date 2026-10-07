@@ -1,9 +1,9 @@
 /* Detalles de pedido — layout full-width, premium, responsive */
 
 .page {
-  --brand: #bb3d4b;
+  --brand: var(--app-brand);
   --brand-dark: #8f2a36;
-  --brand-soft: rgba(187, 61, 75, 0.12);
+  --brand-soft: var(--app-brand-soft);
   --ink: var(--app-text);
   --muted: var(--app-text-muted);
   --line: var(--app-border);
@@ -21,8 +21,8 @@
   padding: 20px var(--pad-x) 48px;
   color: var(--ink);
   background:
-    radial-gradient(1200px 480px at 8% -10%, rgba(187, 61, 75, 0.1), transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, rgba(187, 61, 75, 0.06), transparent 50%),
+    radial-gradient(1200px 480px at 8% -10%, var(--app-brand-soft), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, color-mix(in srgb, var(--app-brand) 6%, transparent), transparent 50%),
     linear-gradient(180deg, var(--app-bg) 0%, var(--canvas) 100%);
   box-sizing: border-box;
 }
@@ -79,7 +79,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid rgba(187, 61, 75, 0.18);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
   border-radius: 12px;
   background: var(--surface);
   color: var(--brand);
@@ -95,7 +95,7 @@
 
 .backBtn:hover {
   background: var(--brand-soft);
-  border-color: rgba(187, 61, 75, 0.35);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   transform: translateX(-2px);
 }
 
@@ -120,7 +120,7 @@
   color: #fff;
   font-size: 0.85rem;
   font-weight: 800;
-  box-shadow: 0 8px 18px -8px rgba(187, 61, 75, 0.55);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--app-brand) 55%, transparent);
 }
 
 /* ── Hero ──────────────────────────────────────────────────── */
@@ -131,7 +131,7 @@
   padding: 26px 22px 24px;
   border-radius: var(--radius);
   background: var(--surface);
-  border: 1px solid rgba(187, 61, 75, 0.1);
+  border: 1px solid var(--app-brand-soft);
   box-shadow: var(--shadow);
   animation: rise 0.45s ease both;
 }
@@ -209,7 +209,7 @@
 
 .statusBadgeCancelled {
   background: var(--app-danger-bg);
-  border-color: #fca5a5;
+  border-color: var(--app-brand);
   color: #b91c1c;
 }
 
@@ -374,14 +374,14 @@
   background: var(--brand);
   border-color: var(--brand);
   color: #fff;
-  box-shadow: 0 6px 14px -4px rgba(187, 61, 75, 0.55);
+  box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--app-brand) 55%, transparent);
 }
 
 .progressStepActive .progressDot {
   background: var(--app-surface);
   border-color: var(--brand);
   color: var(--brand);
-  box-shadow: 0 0 0 5px rgba(187, 61, 75, 0.14);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--app-brand) 14%, transparent);
 }
 
 .progressLabel {
@@ -416,7 +416,7 @@
 .panel {
   background: var(--surface);
   border-radius: var(--radius);
-  border: 1px solid rgba(187, 61, 75, 0.08);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 8%, transparent);
   box-shadow: var(--shadow);
   overflow: hidden;
   animation: rise 0.5s ease 0.06s both;
@@ -565,7 +565,7 @@
 }
 
 .deliveryCard:hover {
-  border-color: rgba(187, 61, 75, 0.28);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
 }
 
@@ -805,7 +805,7 @@
 }
 
 .productCard:hover {
-  border-color: rgba(187, 61, 75, 0.22);
+  border-color: color-mix(in srgb, var(--app-brand) 22%, transparent);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.04);
 }
 
@@ -916,7 +916,7 @@
 .shipCancelled {
   background: var(--app-danger-bg);
   color: #b91c1c;
-  border-color: #fca5a5;
+  border-color: var(--app-brand);
 }
 
 .shipDate {
@@ -972,7 +972,7 @@
 }
 
 .deliveryJump:not(:disabled):hover {
-  border-color: rgba(187, 61, 75, 0.28);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   box-shadow: 0 10px 24px rgba(24, 24, 27, 0.06);
   transform: translateY(-1px);
 }
@@ -1140,7 +1140,7 @@
   border-radius: 18px;
   border: 1px solid rgba(24, 24, 27, 0.08);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(187, 61, 75, 0.08), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--app-brand) 8%, transparent), transparent 55%),
     linear-gradient(165deg, #ffffff 0%, #fafafa 100%);
   box-shadow: 0 8px 22px rgba(24, 24, 27, 0.04);
 }
@@ -1150,11 +1150,11 @@
   overflow: hidden;
   padding: 18px;
   border-radius: 18px;
-  border: 1px solid rgba(187, 61, 75, 0.22);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 22%, transparent);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(187, 61, 75, 0.14), transparent 55%),
-    linear-gradient(165deg, #fff 0%, rgba(187, 61, 75, 0.12) 100%);
-  box-shadow: 0 8px 22px rgba(187, 61, 75, 0.06);
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--app-brand) 14%, transparent), transparent 55%),
+    linear-gradient(165deg, #fff 0%, color-mix(in srgb, var(--app-brand) 12%, transparent) 100%);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--app-brand) 6%, transparent);
 }
 
 .payStatusMain {
@@ -1172,7 +1172,7 @@
   height: 48px;
   border-radius: 14px;
   color: #fff;
-  box-shadow: 0 10px 18px -8px rgba(187, 61, 75, 0.55);
+  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--app-brand) 55%, transparent);
 }
 
 .payStatusMark {
@@ -1386,7 +1386,7 @@
   padding: 18px;
   border-radius: 16px;
   background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
-  box-shadow: 0 14px 28px -10px rgba(187, 61, 75, 0.5);
+  box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--app-brand) 50%, transparent);
 }
 
 .totalLabel {
@@ -1431,10 +1431,10 @@
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(187, 61, 75, 0.4);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 40%, transparent);
   }
   45% {
-    box-shadow: 0 0 0 6px rgba(187, 61, 75, 0.16);
+    box-shadow: 0 0 0 6px var(--app-brand-glow);
   }
   100% {
     box-shadow: none;
@@ -1579,7 +1579,7 @@
 :global(html.dark) .bgGlow {
   background-image: linear-gradient(
     135deg,
-    rgba(187, 61, 75, 0.08) 0%,
+    rgba(128, 128, 128, 0.08) 0%,
     transparent 45%
   );
 }
@@ -1587,17 +1587,17 @@
 :global(html.dark) .backBtn {
   background: var(--app-surface);
   border-color: rgba(248, 113, 113, 0.28);
-  color: #fca5a5;
+  color: var(--app-brand);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
 }
 
 :global(html.dark) .backBtn:hover {
-  background: rgba(187, 61, 75, 0.18);
+  background: rgba(128, 128, 128, 0.18);
   border-color: rgba(248, 113, 113, 0.45);
 }
 
 :global(html.dark) .topBarTotal {
-  box-shadow: 0 10px 22px -8px rgba(187, 61, 75, 0.65);
+  box-shadow: 0 10px 22px -8px rgba(128, 128, 128, 0.65);
 }
 
 :global(html.dark) .hero,
@@ -1608,7 +1608,7 @@
 }
 
 :global(html.dark) .heroEyebrow {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .statusBadgePaid {
@@ -1626,7 +1626,7 @@
 :global(html.dark) .statusBadgeCancelled {
   background: rgba(127, 29, 29, 0.45);
   border-color: rgba(248, 113, 113, 0.45);
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .metaPill {
@@ -1654,7 +1654,7 @@
 :global(html.dark) .chipPickup {
   background: rgba(127, 29, 29, 0.4);
   border-color: rgba(248, 113, 113, 0.4);
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .chipDigital {
@@ -1688,7 +1688,7 @@
 
 :global(html.dark) .progressStepActive .progressDot {
   background: var(--app-surface);
-  box-shadow: 0 0 0 5px rgba(187, 61, 75, 0.28);
+  box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.28);
 }
 
 :global(html.dark) .progressLabel {
@@ -1710,8 +1710,8 @@
 }
 
 :global(html.dark) .panelIcon {
-  background: rgba(187, 61, 75, 0.22);
-  color: #f87171;
+  background: rgba(128, 128, 128, 0.22);
+  color: var(--app-brand);
 }
 
 :global(html.dark) .mixedNote {
@@ -1749,7 +1749,7 @@
 
 :global(html.dark) .badgePickup {
   background: rgba(127, 29, 29, 0.4);
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .badgeDigital {
@@ -1828,7 +1828,7 @@
 }
 
 :global(html.dark) .productName:hover {
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .shipProcessing {
@@ -1852,7 +1852,7 @@
 
 :global(html.dark) .shipCancelled {
   background: rgba(127, 29, 29, 0.4);
-  color: #fca5a5;
+  color: var(--app-brand);
   border-color: rgba(248, 113, 113, 0.4);
 }
 
@@ -1887,7 +1887,7 @@
   background: var(--app-surface-muted);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: none;
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .deliveryJumpType {
@@ -1917,7 +1917,7 @@
 }
 
 :global(html.dark) .linePrice {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .pagination {
@@ -1928,7 +1928,7 @@
 :global(html.dark) .payStatus {
   border-color: rgba(255, 255, 255, 0.12);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(187, 61, 75, 0.18), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, rgba(128, 128, 128, 0.18), transparent 55%),
     linear-gradient(165deg, var(--app-surface-muted) 0%, var(--app-surface) 100%);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
@@ -1936,7 +1936,7 @@
 :global(html.dark) .payStatusCancelled {
   border-color: rgba(248, 113, 113, 0.28);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(187, 61, 75, 0.28), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, rgba(128, 128, 128, 0.28), transparent 55%),
     linear-gradient(165deg, var(--app-surface-muted) 0%, rgba(127, 29, 29, 0.35) 100%);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
@@ -1950,7 +1950,7 @@
 }
 
 :global(html.dark) .payStatusCancelled .payStatusValue {
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .refundCallout_card {
@@ -1998,16 +1998,16 @@
     var(--app-surface-muted) 100%
   );
   border-color: rgba(252, 165, 165, 0.4);
-  color: #fecaca;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .refundCallout_cash .refundCalloutIcon {
   background: rgba(190, 18, 60, 0.4);
-  color: #fecaca;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .refundCallout_cash .refundCalloutText {
-  color: #fecaca;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .refundCallout_default {
@@ -2045,9 +2045,9 @@
 }
 
 :global(html.dark) .paymentIcon {
-  background: rgba(187, 61, 75, 0.22);
+  background: rgba(128, 128, 128, 0.22);
   border-color: rgba(248, 113, 113, 0.28);
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .costRowTotal {
@@ -2061,5 +2061,5 @@
 }
 
 :global(html.dark) .totalBox {
-  box-shadow: 0 16px 32px -10px rgba(187, 61, 75, 0.55);
+  box-shadow: 0 16px 32px -10px rgba(128, 128, 128, 0.55);
 }

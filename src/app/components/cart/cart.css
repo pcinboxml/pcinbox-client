@@ -63,11 +63,11 @@ html.dark .cart-modal-backdrop {
 
 html.dark .cart-modal-panel {
   background:
-    radial-gradient(90% 50% at 100% 0%, rgba(232, 93, 108, 0.1), transparent 55%),
+    radial-gradient(90% 50% at 100% 0%, rgba(128, 128, 128, 0.1), transparent 55%),
     linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 0 0 1px rgba(232, 93, 108, 0.1),
+    0 0 0 1px rgba(128, 128, 128, 0.1),
     0 28px 64px rgba(0, 0, 0, 0.7);
 }
 
@@ -132,8 +132,8 @@ html.dark .cart-modal-header {
 }
 
 .cart-modal-close:hover {
-  background: #bb3d4b;
-  border-color: #bb3d4b;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
   color: #fff;
 }
 
@@ -149,7 +149,7 @@ html.dark .cart-modal-header {
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--app-brand);
   border-radius: 999px;
   background: var(--app-surface);
   color: #b91c1c;
@@ -162,7 +162,7 @@ html.dark .cart-modal-header {
 html.dark .cart-empty-btn {
   border-color: rgba(248, 113, 113, 0.55);
   background: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
+  color: var(--app-brand);
 }
 
 .cart-empty-btn:hover:not(:disabled) {
@@ -204,7 +204,7 @@ html.dark .cart-empty-btn:hover:not(:disabled) {
 .cart-item-card--unavailable {
   opacity: 0.72;
   background: var(--app-surface-muted);
-  border-color: #fecaca;
+  border-color: var(--app-brand);
 }
 
 .cart-item-card--unavailable .cart-item-name,
@@ -351,7 +351,7 @@ html.dark .cart-empty-btn:hover:not(:disabled) {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #ef4444;
+  color: var(--app-danger-text);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -432,15 +432,15 @@ html.dark .cart-empty-btn:hover:not(:disabled) {
 }
 
 .cart-btn-primary {
-  border: 1px solid #bb3d4b;
-  background: #bb3d4b;
+  border: 1px solid var(--app-brand);
+  background: var(--app-brand);
   color: #fff;
   transition: background-color 0.15s ease;
 }
 
 .cart-btn-primary:hover {
-  background: #a32d39;
-  border-color: #a32d39;
+  background: var(--app-brand-hover);
+  border-color: var(--app-brand-hover);
 }
 
 .cart-empty-state {
@@ -470,7 +470,7 @@ html.dark .cart-item-name,
 html.dark .cart-item-name-link:hover .cart-item-name,
 html.dark .cart-subtotal-value,
 html.dark .cart-empty-link {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 @media (max-width: 640px) {

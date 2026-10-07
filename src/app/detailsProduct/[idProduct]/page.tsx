@@ -621,7 +621,7 @@ const DetailsProduct = () => {
       {/* ── LIGHTBOX MODAL ── */}
       <Modal
         open={openModal}
-        onClose={(_, reason) => {
+        onClose={(_: any, reason: any) => {
           if (reason === "backdropClick" || reason === "escapeKeyDown") {
             closeGalleryModal();
           }

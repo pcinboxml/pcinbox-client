@@ -123,7 +123,7 @@ html.dark .main-header {
   top: -60% !important;
   left: -11% !important;
   height: 35px !important;
-  background: #bb3d4b !important;
+  background: var(--app-brand) !important;
   color: #fff !important;
   font-weight: 700 !important;
   font-size: 16px !important;
@@ -135,6 +135,12 @@ html.dark .main-header {
   white-space: nowrap !important;
 }
 
+html.dark .container-car .badge.badge-car,
+html.dark .container-car .badge-car {
+  border: 1px solid var(--app-brand-outline, #c8c8d0) !important;
+  box-shadow: var(--app-brand-edge) !important;
+}
+
 .container-cash b,
 .container-car .container-cash b,
 .cart-total-price {
@@ -144,7 +150,7 @@ html.dark .main-header {
 html.dark .container-cash b,
 html.dark .container-car .container-cash b,
 html.dark .cart-total-price {
-  color: #f0717c !important;
+  color: #c8c8d0 !important;
 }
 
 .container-products {
@@ -205,9 +211,9 @@ html.dark .cart-total-price {
 }
 
 html.dark .navbar-action-btn.border-2 {
-  background: rgba(232, 93, 108, 0.14) !important;
-  color: #fca5a5 !important;
-  border-color: rgba(232, 93, 108, 0.55) !important;
+  background: rgba(128, 128, 128, 0.14) !important;
+  color: var(--app-brand) !important;
+  border-color: rgba(128, 128, 128, 0.55) !important;
 }
 
 html.dark .container-products .btn-products {
@@ -346,7 +352,7 @@ html.dark .container-list-products ul li a {
 }
 
 .container-submenu .icon-hamburguer button {
-  background: #bb3d4b;
+  background: var(--app-brand);
   height: 100%;
   display: block;
   margin-left: auto;
@@ -516,13 +522,13 @@ html.dark .container-list-products ul li a {
 }
 
 .formLogin .form-group input:focus {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .formLogin-divider {
   width: 72%;
   height: 3px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   margin: 4px auto 14px;
   border-radius: 2px;
 }
@@ -562,13 +568,13 @@ html.dark .container-list-products ul li a {
 }
 
 .formLogin .btn-login-primary {
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   border-radius: 999px;
 }
 
 .formLogin .btn-login-primary:hover:not(:disabled) {
-  background: #991f2e !important;
+  background: var(--app-brand-hover) !important;
 }
 
 .formLogin .btn-login-primary:disabled {
@@ -814,7 +820,7 @@ html.dark .formLogin .btn-login-google {
 
 .container-mi-cuenta .btn-logout {
   cursor: pointer;
-  background: rgba(187, 61, 75, 0.1);
+  background: var(--app-brand-soft);
   color: var(--app-brand);
   font-weight: 700;
   font-size: 15px;
@@ -823,24 +829,24 @@ html.dark .formLogin .btn-login-google {
   padding: 10px 16px;
   height: auto;
   border-radius: 10px;
-  border: 1.5px solid rgba(187, 61, 75, 0.45);
+  border: 1.5px solid color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 .container-mi-cuenta .btn-logout:hover {
-  background: #bb3d4b;
-  border-color: #bb3d4b;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
   color: #fff;
 }
 
 html.dark .container-mi-cuenta .btn-logout {
-  background: rgba(187, 61, 75, 0.22);
+  background: rgba(128, 128, 128, 0.22);
   border-color: rgba(248, 113, 113, 0.55);
-  color: #fca5a5;
+  color: var(--app-brand);
 }
 
 html.dark .container-mi-cuenta .btn-logout:hover {
-  background: #bb3d4b;
-  border-color: #bb3d4b;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
   color: #fff;
 }
 

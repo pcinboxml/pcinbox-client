@@ -1,15 +1,14 @@
-# Plan: Re-análisis contraste — CERRADO
+# Plan: Dark — resaltar acento gris
 
 ## Objetivo
-Sin texto/botones perdidos en dark (excl. MP/OpenPay).
+En tema oscuro, el gris `#808080` en botones, tags, chips y acentos se pierde sobre fondos oscuros. Añadir borde/contorno para que resalten.
 
 ## Hecho
-- Safeguard globals: `dark:bg-zinc-100/50/white` + `dark:text-zinc-900` → tinta oscura
-- Mantenimiento [id]: tokens bg/text, chips, badges, toasts, overlays
-- searchHighlight marks amarillos con tinta `#18181b`
-- GoogleReviews / ShoppingNotice / AssemblyPassword / quote inputs
-- Cancel buttons domicilio/cuenta con tokens
+1. Tokens dark: `--app-brand-outline`, `--app-brand-edge`, soft/glow más visibles, `--app-brand-on-dark`.
+2. `globals.css`: fills brand con borde/edge; texto acento más claro; chips/badges con inset border; soft backgrounds con contorno.
+3. Ajustes: badge carrito, sidebar logout, rating summary, checkout deleteBtn, SelectDomicilio.
 
-## Excluido
-- mercadopago/**, openpay/**, estatus*
-- barcodes/logos blancos
+## Fuera de alcance
+- Light theme
+- Volver al rojo
+- MP/OpenPay status pages

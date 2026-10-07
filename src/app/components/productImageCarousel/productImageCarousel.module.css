@@ -81,7 +81,7 @@
 }
 
 .navBtn:focus-visible {
-  outline: 2px solid #bb3d4b;
+  outline: 2px solid var(--app-brand);
   outline-offset: 2px;
 }
 

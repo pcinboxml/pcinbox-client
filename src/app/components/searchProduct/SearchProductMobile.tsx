@@ -424,10 +424,10 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
                   borderWidth: "1.5px",
                 },
                 "&:hover fieldset": {
-                  borderColor: "#bb3d4b",
+                  borderColor: "var(--app-brand)",
                 },
                 "&.Mui-focused fieldset": {
-                  borderColor: "#bb3d4b",
+                  borderColor: "var(--app-brand)",
                 },
               },
               "& .MuiInputBase-input::placeholder": {

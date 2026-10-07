@@ -5,8 +5,8 @@
   /* ── Brand palette ── */
   --dp-red: rgb(187, 61, 75);
   --dp-red-light: rgb(210, 85, 99);
-  --dp-red-pale: rgba(187, 61, 75, 0.08);
-  --dp-red-border: rgba(187, 61, 75, 0.25);
+  --dp-red-pale: color-mix(in srgb, var(--app-brand) 8%, transparent);
+  --dp-red-border: color-mix(in srgb, var(--app-brand) 25%, transparent);
 
   --dp-yellow: rgb(244, 249, 0);
   --dp-yellow-dim: rgb(200, 204, 0);
@@ -392,7 +392,7 @@
   gap: 8px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--dp-border);
-  background: rgba(187, 61, 75, 0.04);
+  background: color-mix(in srgb, var(--app-brand) 4%, transparent);
 }
 
 .dp-branch-stock-icon {
@@ -438,7 +438,7 @@
 }
 
 .dp-branch-stock-table tbody tr:hover td {
-  background: rgba(187, 61, 75, 0.03);
+  background: color-mix(in srgb, var(--app-brand) 3%, transparent);
 }
 
 .dp-branch-stock-name {
@@ -506,14 +506,14 @@
   margin-top: 2px;
   padding: clamp(12px, 2.2vw, 16px) clamp(12px, 2.5vw, 18px);
   border-radius: var(--dp-radius-md);
-  border: 1.5px solid rgba(187, 61, 75, 0.38);
+  border: 1.5px solid color-mix(in srgb, var(--app-brand) 38%, transparent);
   background: linear-gradient(
     135deg,
-    rgba(187, 61, 75, 0.12) 0%,
-    rgba(187, 61, 75, 0.05) 50%,
+    color-mix(in srgb, var(--app-brand) 12%, transparent) 0%,
+    color-mix(in srgb, var(--app-brand) 5%, transparent) 50%,
     var(--app-surface) 100%
   );
-  box-shadow: 0 4px 14px rgba(187, 61, 75, 0.1);
+  box-shadow: 0 4px 14px var(--app-brand-soft);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -580,7 +580,7 @@
     padding: 8px 10px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(187, 61, 75, 0.18);
+    border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
     font-size: clamp(16px, 4.5vw, 18px);
   }
 }
@@ -865,7 +865,7 @@
   box-sizing: border-box;
   box-shadow:
     0 8px 20px rgba(15, 23, 42, 0.1),
-    0 2px 6px rgba(187, 61, 75, 0.12);
+    0 2px 6px color-mix(in srgb, var(--app-brand) 12%, transparent);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease,
@@ -877,7 +877,7 @@
   transform: translateY(-1px);
   box-shadow:
     0 12px 24px rgba(15, 23, 42, 0.14),
-    0 3px 8px rgba(187, 61, 75, 0.16);
+    0 3px 8px var(--app-brand-glow);
 }
 
 html.dark .dp-specs-more-btn:hover {
@@ -888,7 +888,7 @@ html.dark .dp-specs-more-btn:hover {
   transform: translateY(0);
   box-shadow:
     0 4px 12px rgba(15, 23, 42, 0.1),
-    0 1px 3px rgba(187, 61, 75, 0.12);
+    0 1px 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .dp-specs-more-count {
@@ -1203,12 +1203,12 @@ html.dark .dp-specs-more-btn:hover {
   width: 100px;
   height: 100px;
   border: 2px solid var(--dp-red);
-  background: rgba(187, 61, 75, 0.08);
+  background: color-mix(in srgb, var(--app-brand) 8%, transparent);
   pointer-events: none;
   z-index: 10;
   border-radius: 4px;
   box-shadow:
-    0 0 0 1px rgba(187, 61, 75, 0.2),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 20%, transparent),
     inset 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
 
@@ -1466,7 +1466,7 @@ html.dark .dp-specs-more-btn:hover {
 .dp-btn-write-opinion:hover {
   background-color: var(--dp-red);
   color: white;
-  box-shadow: 0 4px 12px rgba(187, 61, 75, 0.15);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--app-brand) 15%, transparent);
 }
 
 /* Listado de comentarios */

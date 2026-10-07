@@ -51,7 +51,7 @@ function highlightSpecKeywords(name: string): ReactNode[] {
           margin: "0 1px",
           fontWeight: 600,
           fontStyle: "normal",
-          background: "rgba(187, 61, 75, 0.14)",
+          background: "color-mix(in srgb, var(--app-brand) 14%, transparent)",
           color: "var(--app-brand, #9f2d3a)",
         }}
       >
@@ -78,7 +78,7 @@ function Chip({
   const palette: CSSProperties =
     tone === "danger"
       ? {
-          background: "#bb3d4b",
+          background: "var(--app-brand)",
           color: "#fff",
           border: "1px solid transparent",
         }
@@ -89,9 +89,9 @@ function Chip({
             border: "1px solid transparent",
           }
         : {
-            background: "rgba(187, 61, 75, 0.1)",
+            background: "var(--app-brand-soft)",
             color: "var(--app-brand, #9f2d3a)",
-            border: "1px solid rgba(187, 61, 75, 0.22)",
+            border: "1px solid color-mix(in srgb, var(--app-brand) 22%, transparent)",
           };
 
   return (
@@ -120,7 +120,7 @@ function Keyword({ children }: { children: ReactNode }) {
       style={{
         fontWeight: 600,
         color: "var(--app-brand, #9f2d3a)",
-        background: "rgba(187, 61, 75, 0.08)",
+        background: "color-mix(in srgb, var(--app-brand) 8%, transparent)",
         borderRadius: 3,
         padding: "0 3px",
       }}
@@ -259,7 +259,7 @@ function ClashPair({ left, right }: { left: string; right: string }) {
         style={{
           fontSize: "0.75rem",
           fontWeight: 800,
-          color: "#bb3d4b",
+          color: "var(--app-brand)",
           lineHeight: 1,
         }}
         aria-hidden
@@ -326,20 +326,20 @@ export default function DdrIncompatibilityBody({
             borderRadius: 12,
             marginBottom: 8,
             background: "var(--app-danger-bg)",
-            border: "1px solid rgba(187, 61, 75, 0.18)",
+            border: "1px solid color-mix(in srgb, var(--app-brand) 18%, transparent)",
           }}
           aria-hidden
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <path
               d="M12 8.5v4.25M12 16.25h.01"
-              stroke="#bb3d4b"
+              stroke="var(--app-brand)"
               strokeWidth="2"
               strokeLinecap="round"
             />
             <path
               d="M10.29 4.86 2.82 17.14A2 2 0 0 0 4.53 20h14.94a2 2 0 0 0 1.71-2.86L13.71 4.86a2 2 0 0 0-3.42 0Z"
-              stroke="#bb3d4b"
+              stroke="var(--app-brand)"
               strokeWidth="1.7"
               strokeLinejoin="round"
             />
@@ -396,7 +396,7 @@ export default function DdrIncompatibilityBody({
           marginBottom: 10,
           boxSizing: "border-box",
           background: "var(--app-danger-bg)",
-          border: "1px solid rgba(187, 61, 75, 0.16)",
+          border: "1px solid var(--app-brand-glow)",
         }}
       >
         {showDdr ? <ClashPair left={leftDdr} right={rightDdr} /> : null}
@@ -405,7 +405,7 @@ export default function DdrIncompatibilityBody({
             style={{
               width: 1,
               height: 18,
-              background: "rgba(187, 61, 75, 0.25)",
+              background: "color-mix(in srgb, var(--app-brand) 25%, transparent)",
             }}
             aria-hidden
           />

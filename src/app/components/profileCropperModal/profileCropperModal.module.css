@@ -101,7 +101,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #bb3d4b;
+  background: var(--app-brand);
   cursor: pointer;
 }
 
@@ -136,7 +136,7 @@
 }
 
 .confirmBtn {
-  background: #bb3d4b;
+  background: var(--app-brand);
   border: none;
   color: white;
 }

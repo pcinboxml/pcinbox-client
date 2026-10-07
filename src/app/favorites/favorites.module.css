@@ -29,8 +29,8 @@
 }
 
 .deleteHeaderBtn:hover:not(:disabled) {
-  background: rgba(187, 61, 75, 0.1);
-  border-color: rgba(187, 61, 75, 0.35);
+  background: var(--app-brand-soft);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   transform: translateY(-1px);
   box-shadow:
     0 2px 4px rgba(15, 23, 42, 0.08),
@@ -54,7 +54,7 @@
   width: 100%;
   background-color: var(--app-surface);
   color: var(--app-brand);
-  border: 1.5px solid #bb3d4b;
+  border: 1.5px solid var(--app-brand);
   border-radius: 6px;
   padding: 10px 16px;
   cursor: pointer;
@@ -64,7 +64,7 @@
 }
 
 .removeBtn:hover:not(:disabled) {
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
 }
 
@@ -81,7 +81,7 @@
   width: 100%;
   background-color: var(--app-surface);
   color: var(--app-brand);
-  border: 1.5px solid #bb3d4b;
+  border: 1.5px solid var(--app-brand);
   border-radius: 6px;
   padding: 9px 6px;
   cursor: pointer;
@@ -91,7 +91,7 @@
 }
 
 .squareRemoveBtn:hover:not(:disabled) {
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
 }
 
@@ -112,16 +112,16 @@
 :global(html.dark) .deleteHeaderBtn,
 :global(html.dark) .removeBtn,
 :global(html.dark) .squareRemoveBtn {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .removeBtn,
 :global(html.dark) .squareRemoveBtn {
-  border-color: #f87171;
+  border-color: var(--app-brand);
 }
 
 :global(html.dark) .removeBtn:hover:not(:disabled),
 :global(html.dark) .squareRemoveBtn:hover:not(:disabled) {
-  background-color: #bb3d4b;
+  background-color: var(--app-brand);
   color: #fff;
 }

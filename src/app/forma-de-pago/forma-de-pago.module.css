@@ -2,7 +2,7 @@
   margin: 0 8px;
   width: 18px;
   height: 18px;
-  accent-color: #bb3d4b;
+  accent-color: var(--app-brand);
   flex-shrink: 0;
   cursor: pointer;
 }

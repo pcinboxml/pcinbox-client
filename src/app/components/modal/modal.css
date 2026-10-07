@@ -45,7 +45,7 @@
   height: 2rem;
   border: none;
   border-radius: 999px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   cursor: pointer;
   flex-shrink: 0;
@@ -53,7 +53,7 @@
 }
 
 .pcx-modal-close:hover {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .pcx-modal-close--floating {
@@ -149,14 +149,14 @@
 
 .pcx-modal-btn--confirm {
   border: none;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-weight: 700;
   min-width: 140px;
 }
 
 .pcx-modal-btn--confirm:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .pcx-modal-btn:disabled {
@@ -236,8 +236,8 @@
 .pcx-modal-form-input:focus,
 .pcx-modal-form-select:focus {
   outline: none;
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .pcx-modal-form-input:disabled,
@@ -296,9 +296,9 @@
 }
 
 .pcx-modal-address-card--selected {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
   background: var(--app-danger-bg, var(--app-danger-bg));
-  box-shadow: 0 0 0 1px rgba(187, 61, 75, 0.15);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 15%, transparent);
 }
 
 .pcx-modal-address-card input {
@@ -327,8 +327,8 @@
 }
 
 .pcx-modal-address-card--selected .pcx-modal-address-card__radio {
-  border-color: #bb3d4b;
-  background: #bb3d4b;
+  border-color: var(--app-brand);
+  background: var(--app-brand);
 }
 
 .pcx-modal-address-card__radio-dot {
@@ -362,7 +362,7 @@
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .pcx-modal-address-empty {

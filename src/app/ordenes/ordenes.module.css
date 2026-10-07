@@ -214,7 +214,7 @@ html.dark .emptyCartBtn {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #ef4444;
+  color: var(--app-danger-text);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -257,7 +257,7 @@ html.dark .emptyCartBtn {
   padding: 12px 16px;
   border: none;
   border-radius: 10px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-size: 1rem;
   font-weight: 700;
@@ -265,13 +265,13 @@ html.dark .emptyCartBtn {
 }
 
 .cta:hover {
-  background: #a33441;
+  background: var(--app-brand-hover);
 }
 
 html.dark .title,
 html.dark .name,
 html.dark .subtotalRow {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 @media (min-width: 640px) {

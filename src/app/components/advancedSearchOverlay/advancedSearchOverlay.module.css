@@ -367,5 +367,5 @@
 :global(html.dark) .pillClose:hover,
 :global(html.dark) .popularList li:hover,
 :global(html.dark) .productPrice {
-  color: #f87171;
+  color: var(--app-brand);
 }

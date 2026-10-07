@@ -17,8 +17,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 3px solid rgba(187, 61, 75, 0.22);
-  border-top-color: #bb3d4b;
+  border: 3px solid color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-top-color: var(--app-brand);
   animation: account-spin 0.75s linear infinite;
 }
 

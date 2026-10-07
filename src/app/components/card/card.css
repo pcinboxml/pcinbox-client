@@ -35,10 +35,10 @@ html.dark .mi-card {
 }
 
 html.dark .mi-card:hover {
-  border-color: rgba(232, 93, 108, 0.45);
+  border-color: rgba(128, 128, 128, 0.45);
   transform: translateY(-4px);
   box-shadow:
-    0 0 0 1px rgba(232, 93, 108, 0.2),
+    0 0 0 1px rgba(128, 128, 128, 0.2),
     0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
@@ -58,7 +58,7 @@ html.dark .mi-card .name-product {
 }
 
 html.dark .mi-card .name-product:hover {
-  color: #f87171;
+  color: var(--app-brand);
 }
 
 /* Misma estructura que result-search-category: botones arriba, imagen debajo */
@@ -194,7 +194,7 @@ html.dark .mi-card .name-product:hover {
 
 .mi-card .feat-more {
   margin-top: 6px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -206,7 +206,7 @@ html.dark .mi-card .name-product:hover {
 }
 
 .mi-card .feat-more:hover {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .mi-card .price-stock-row {
@@ -279,7 +279,7 @@ html.dark .mi-card .name-product:hover {
   gap: 6px;
   padding: 10px 12px;
   min-height: 40px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -291,7 +291,7 @@ html.dark .mi-card .name-product:hover {
 
 .mi-card .actions-product .buttons .add-btn:hover:not(:disabled),
 .mi-card .actions-product .buttons .buy-now-btn:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .mi-card .actions-product .buttons .add-btn:disabled,

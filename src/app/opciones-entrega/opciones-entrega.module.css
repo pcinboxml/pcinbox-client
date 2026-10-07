@@ -16,14 +16,14 @@
   padding: 14px 16px;
   box-sizing: border-box;
   border-radius: 12px;
-  border: 1px solid rgba(187, 61, 75, 0.35);
-  background: rgba(187, 61, 75, 0.12);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 35%, transparent);
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
   color: var(--app-text);
 }
 
 :global(html.dark) .deliveryLegend {
-  background: rgba(187, 61, 75, 0.22);
+  background: rgba(128, 128, 128, 0.22);
   border-color: rgba(248, 113, 113, 0.45);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   color: #f4f4f5;
@@ -37,13 +37,13 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(187, 61, 75, 0.2);
-  color: #bb3d4b;
+  background: color-mix(in srgb, var(--app-brand) 20%, transparent);
+  color: var(--app-brand);
 }
 
 :global(html.dark) .deliveryLegendIcon {
-  background: rgba(187, 61, 75, 0.35);
-  color: #f87171;
+  background: rgba(128, 128, 128, 0.35);
+  color: var(--app-brand);
 }
 
 .deliveryLegendText {
@@ -215,7 +215,7 @@
   margin: 4px 0 0;
   width: 18px;
   height: 18px;
-  accent-color: #bb3d4b;
+  accent-color: var(--app-brand);
   flex-shrink: 0;
   cursor: pointer;
 }
@@ -370,7 +370,7 @@
 
 .productScrollMetaHint {
   font-weight: 500;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .productScrollViewport {
@@ -483,7 +483,7 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -575,14 +575,14 @@
   height: 28px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
-  color: #bb3d4b;
+  color: var(--app-brand);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   animation: productScrollBounce 1.4s ease-in-out infinite;
 }
 
 :global(html.dark) .productScrollChevron {
   background: rgba(39, 39, 42, 0.95);
-  color: #f87171;
+  color: var(--app-brand);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -624,7 +624,7 @@
   margin-left: 0;
   padding: 3px 10px;
   border-radius: 999px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -674,7 +674,7 @@
 .selectedAddressCard {
   position: relative;
   background: var(--app-danger-bg);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--app-brand);
   border-radius: 12px;
   padding: 14px 14px 12px;
   box-sizing: border-box;
@@ -784,9 +784,9 @@
 }
 
 .selectedAddressActionDelete {
-  color: #bb3d4b;
-  border-color: #fecaca;
-  background: rgba(187, 61, 75, 0.1);
+  color: var(--app-brand);
+  border-color: var(--app-brand);
+  background: var(--app-brand-soft);
 }
 
 :global(html.dark) .selectedAddressActionEdit {
@@ -802,9 +802,9 @@
 }
 
 :global(html.dark) .selectedAddressActionDelete {
-  background: rgba(187, 61, 75, 0.22) !important;
+  background: rgba(128, 128, 128, 0.22) !important;
   border-color: rgba(248, 113, 113, 0.45) !important;
-  color: #fca5a5 !important;
+  color: var(--app-brand) !important;
 }
 
 @media (min-width: 768px) {
@@ -926,8 +926,8 @@
   padding: 0.65rem 1.15rem 0.65rem 0.65rem;
   border: 1px solid #f0c7cc;
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--app-surface) 0%, rgba(187, 61, 75, 0.12) 100%);
-  color: #b92b3d;
+  background: linear-gradient(180deg, var(--app-surface) 0%, color-mix(in srgb, var(--app-brand) 12%, transparent) 100%);
+  color: var(--checkout-brand);
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -943,7 +943,7 @@
 .addAddressBtn:hover {
   transform: translateY(-1px);
   border-color: #e3a0a8;
-  background: linear-gradient(180deg, var(--app-surface) 0%, rgba(187, 61, 75, 0.12) 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, color-mix(in srgb, var(--app-brand) 12%, transparent) 100%);
   box-shadow: 0 6px 16px rgba(185, 43, 61, 0.18);
 }
 
@@ -959,7 +959,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 999px;
-  background: #b92b3d;
+  background: var(--checkout-brand);
   color: #fff;
   flex-shrink: 0;
   box-shadow: 0 2px 6px rgba(185, 43, 61, 0.35);

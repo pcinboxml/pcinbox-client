@@ -1044,7 +1044,7 @@ function HistoryShop() {
                 data-cy="historial-compras-list-retry"
                 onClick={() => initDataHistory()}
                 style={{
-                  background: "#bb3d4b",
+                  background: "var(--app-brand)",
                   color: "#fff",
                   border: "none",
                   borderRadius: 8,

@@ -25,9 +25,9 @@
   height: 72px;
   margin-bottom: 1.25rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(187, 61, 75, 0.14) 0%, rgba(187, 61, 75, 0.1) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--app-brand) 14%, transparent) 0%, var(--app-brand-soft) 100%);
   color: var(--app-brand);
-  box-shadow: inset 0 0 0 1px rgba(187, 61, 75, 0.12);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .compact .iconWrap {
@@ -66,5 +66,5 @@
 }
 
 :global(html.dark) .iconWrap {
-  color: #f87171;
+  color: var(--app-brand);
 }

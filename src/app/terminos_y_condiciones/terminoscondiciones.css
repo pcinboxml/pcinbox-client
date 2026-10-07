@@ -154,6 +154,6 @@ html.dark .terms-container {
 
 html.dark .disclaimer {
   background-color: var(--app-surface);
-  border-left-color: #f87171;
+  border-left-color: var(--app-brand);
   color: var(--app-text);
 }
