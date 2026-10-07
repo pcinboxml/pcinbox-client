@@ -1296,14 +1296,36 @@ html.dark .MuiAlert-filledError .MuiAlert-message {
   color: var(--app-text) !important;
 }
 
-.dark .navbar-secondary-row a,
-.dark .submenu > ul > li > a {
+.dark .navbar-secondary-row a:not(.navbar-register-link),
+.dark .submenu > ul > li > a:not(.navbar-register-link) {
   color: var(--app-text-muted) !important;
 }
 
-.dark .navbar-secondary-row a:hover,
-.dark .submenu > ul > li > a:hover {
+.dark .navbar-secondary-row a:not(.navbar-register-link):hover,
+.dark .submenu > ul > li > a:not(.navbar-register-link):hover {
   color: var(--app-text) !important;
+}
+
+.dark .navbar-register-link,
+.dark a.navbar-register-link,
+.dark .submenu > ul > li > a.navbar-register-link,
+.dark .navbar-secondary-row a.navbar-register-link,
+.dark .submenu > ul > li > a.navbar-register-link:link,
+.dark .submenu > ul > li > a.navbar-register-link:visited {
+  color: #ffff00 !important;
+  font-weight: 700 !important;
+}
+
+.dark .navbar-register-link:hover,
+.dark a.navbar-register-link:hover,
+.dark .submenu > ul > li > a.navbar-register-link:hover,
+.dark .navbar-secondary-row a.navbar-register-link:hover {
+  color: #ffff66 !important;
+}
+
+.dark .nav-icon-muted,
+.dark .submenu .nav-icon-muted {
+  color: #ffff00 !important;
 }
 
 .dark .container-tabla,
@@ -1371,6 +1393,40 @@ html.dark .MuiAlert-filledError .MuiAlert-message {
 html.dark {
   color-scheme: dark;
   background-color: var(--app-bg);
+}
+
+/*
+ * Date picker icon (WebKit/Blink):
+ * El documento usa color-scheme:dark (ícono claro). Si además se aplica
+ * filter:invert, el ícono queda negro. Forzamos light en el input
+ * (ícono negro nativo) + invert → blanco legible.
+ */
+html.dark input[type="date"],
+html.dark input[type="datetime-local"],
+html.dark input[type="month"],
+html.dark input[type="week"],
+html.dark input[type="time"],
+.dark input[type="date"],
+.dark input[type="datetime-local"],
+.dark input[type="month"],
+.dark input[type="week"],
+.dark input[type="time"] {
+  color-scheme: light only;
+}
+
+html.dark input[type="date"]::-webkit-calendar-picker-indicator,
+html.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+html.dark input[type="month"]::-webkit-calendar-picker-indicator,
+html.dark input[type="week"]::-webkit-calendar-picker-indicator,
+html.dark input[type="time"]::-webkit-calendar-picker-indicator,
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.dark input[type="month"]::-webkit-calendar-picker-indicator,
+.dark input[type="week"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1 !important;
+  filter: invert(1) !important;
 }
 
 html.dark body {
@@ -2364,4 +2420,5 @@ html.dark .dark\:text-gray-900,
 html.dark .dark\:text-black {
   color: #18181b !important;
 }
+
 

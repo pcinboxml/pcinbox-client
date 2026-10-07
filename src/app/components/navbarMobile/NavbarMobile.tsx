@@ -120,6 +120,13 @@ const NavbarResponsive = () => {
     "main" | "login" | "account" | "products" | "search"
   >("main");
   const [searchOpen, setSearchOpen] = useState(false);
+  // Evita mismatch SSR/cliente: hasToken se resuelve en useEffect (localStorage).
+  const [authMenuReady, setAuthMenuReady] = useState(false);
+  useEffect(() => {
+    setAuthMenuReady(true);
+  }, []);
+  const showReservasNav = authMenuReady && hasToken === true;
+  const showRegisterNav = authMenuReady && hasToken === false;
 
   useEffect(() => {
     document.addEventListener("mousedown", handleDOM);
@@ -342,7 +349,7 @@ const NavbarResponsive = () => {
                   }}
                 >
                   <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
-                    {hasToken ? "Mi cuenta" : "Ingresar"}
+                    {hasToken === true ? "Mi cuenta" : "Ingresar"}
                     <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
                   <div
@@ -363,7 +370,7 @@ const NavbarResponsive = () => {
                       <MdClose size={24} />
                     </button>
                     <div className="list-options-cuenta cursor-default pt-4">
-                      {!hasToken ? (
+                      {hasToken !== true ? (
                         <form
                           className="formLogin"
                           {...cyAttr(cyReady, "login-form")}
@@ -648,7 +655,7 @@ const NavbarResponsive = () => {
                     )}
                   </div>
                 </li>
-                {hasToken && (
+                {showReservasNav && (
                   <li
                     className="relative"
                     onMouseEnter={() => onMouseEnterSubmenu("3")}
@@ -694,12 +701,16 @@ const NavbarResponsive = () => {
                     </div>
                   </li>
                 )}
-                {!hasToken && (
+                {showRegisterNav && (
                   <li>
                     <a
                       role="button"
-                      onClick={() => onRouterLink("/register")}
-                      style={{ color: "var(--app-brand)", fontWeight: "600" }}
+                      className="navbar-register-link"
+                      href="/register"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onRouterLink("/register");
+                      }}
                     >
                       ¿Eres nuevo? ¡Registrate!
                     </a>

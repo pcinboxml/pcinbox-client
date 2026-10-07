@@ -1,7 +1,6 @@
-# Plan: Logos dark sin chips raros
+# Plan: Modernizar banner ambiente
 
-## Objetivo
-Marcas/plataformas legibles en dark sin fondos blancos.
-
-## Enfoque
-Quitar chips; `filter: brightness(0) invert(1)` + opacidad suave (logos monocromo → blancos).
+## Hecho
+- CSS module propio (ya no se mezcla con “¡Bienvenido!”)
+- Barra oscura + acento marca + pulse + badge LOCAL/QA
+- Solo si `NEXT_PUBLIC_NODE_ENV` es local o qa (`isTestEnvironment`)

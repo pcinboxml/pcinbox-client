@@ -115,6 +115,11 @@
 
 .nav-icon-muted {
   color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+
+html.dark .nav-icon-muted {
+  color: #ffff00 !important;
 }
 
 .drawer-theme-row {

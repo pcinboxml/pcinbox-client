@@ -450,6 +450,51 @@ html.dark .container-list-products ul li a {
   display: none;
 }
 
+.navbar-register-link,
+a.navbar-register-link,
+.submenu > ul > li > a.navbar-register-link,
+.navbar-secondary-row a.navbar-register-link {
+  color: var(--app-brand) !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+.navbar-register-link:hover,
+a.navbar-register-link:hover,
+.submenu > ul > li > a.navbar-register-link:hover,
+.navbar-secondary-row a.navbar-register-link:hover {
+  color: var(--app-brand-hover) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+html.dark .navbar-register-link,
+html.dark a.navbar-register-link,
+html.dark .submenu > ul > li > a.navbar-register-link,
+html.dark .navbar-secondary-row a.navbar-register-link,
+html.dark .submenu > ul > li > a.navbar-register-link:visited {
+  color: #ffff00 !important;
+}
+
+html.dark .navbar-register-link:hover,
+html.dark a.navbar-register-link:hover,
+html.dark .submenu > ul > li > a.navbar-register-link:hover,
+html.dark .navbar-secondary-row a.navbar-register-link:hover {
+  color: #ffff66 !important;
+}
+
+/* Flechas de menú (Ingresar / Productos / Reservas) */
+.nav-icon-muted {
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+
+html.dark .nav-icon-muted,
+html.dark .submenu .nav-icon-muted,
+html.dark .submenu > ul > li > a .nav-icon-muted {
+  color: #ffff00 !important;
+}
+
 @media (max-width: 1360px) {
   .navbar-action-btn {
     height: 34px;

@@ -107,6 +107,13 @@ const Navbar = () => {
   const { getPhotoUser } = usePerfil();
   const [isFocusedSearch, setIsFocusedSearch] = useState<boolean>(false);
   const { handleWriteStorageDataCart } = useStorage();
+  // Evita mismatch SSR/cliente: hasToken se resuelve en useEffect (localStorage).
+  const [authMenuReady, setAuthMenuReady] = useState(false);
+  useEffect(() => {
+    setAuthMenuReady(true);
+  }, []);
+  const showReservasNav = authMenuReady && hasToken === true;
+  const showRegisterNav = authMenuReady && hasToken === false;
 
   useEffect(() => {
     document.addEventListener("mousedown", handleDOM);
@@ -327,8 +334,8 @@ const Navbar = () => {
                   }}
                 >
                   <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
-                    {hasToken ? "Mi cuenta" : "Ingresar"}
-                    <MdArrowDropDown size={22} color="gray" />
+                    {hasToken === true ? "Mi cuenta" : "Ingresar"}
+                    <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
 
                   <div
@@ -347,7 +354,7 @@ const Navbar = () => {
                       <MdClose size={24} />
                     </button>
                     <div className="list-options-cuenta cursor-default pt-4">
-                      {!hasToken ? (
+                      {hasToken !== true ? (
                         <>
                           <form
                             className="formLogin"
@@ -557,7 +564,7 @@ const Navbar = () => {
                 >
                   <a href="#">
                     Favoritos ({formatBadgeCount(totalFavorites)})
-                    <MdArrowDropDown size={22} color="gray" />
+                    <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
 
                   <div
@@ -655,7 +662,7 @@ const Navbar = () => {
                     )}
                   </div>
                 </li>
-                {hasToken && (
+                {showReservasNav && (
                   <li
                     className="relative"
                     onMouseEnter={() => onMouseEnterSubmenu("3")}
@@ -663,7 +670,7 @@ const Navbar = () => {
                   >
                     <a href="#">
                       Reservas
-                      <MdArrowDropDown size={22} color="gray" />
+                      <MdArrowDropDown size={22} className="nav-icon-muted" />
                     </a>
                     <div
                       id="3"
@@ -701,14 +708,16 @@ const Navbar = () => {
                     </div>
                   </li>
                 )}
-                {!hasToken ? (
+                {showRegisterNav ? (
                   <li>
                     <a
                       role="button"
-                      onClick={() => {
+                      className="navbar-register-link"
+                      href="/register"
+                      onClick={(e) => {
+                        e.preventDefault();
                         onRouterLink("/register");
                       }}
-                      style={{ color: "var(--app-brand)", fontWeight: "600" }}
                     >
                       <span className="navbar-register-text--long">¿Eres nuevo? ¡Registrate!</span>
                       <span className="navbar-register-text--short">¡Registrate!</span>

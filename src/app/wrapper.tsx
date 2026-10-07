@@ -26,6 +26,7 @@ import GlobalLoader from "./components/UI/GlobalLoader/GlobalLoader";
 import useService from "./services/useService";
 import { getAuthUserId } from "./utils/authStorage";
 import useMissingPhoneReminder from "./hooks/useMissingPhoneReminder";
+import EnvTestBanner from "./components/envTestBanner/EnvTestBanner";
 
 export default function AppWrapper({
   children,
@@ -167,6 +168,8 @@ export default function AppWrapper({
           color: "var(--app-text)",
         }}
       >
+        {/* Fuera del header sticky: no agranda la zona que tapa el contenido al scrollear */}
+        <EnvTestBanner />
         {!isFullBleedRoute && <NavbarResponsive />}
         <main
           style={{
