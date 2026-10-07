@@ -792,9 +792,14 @@ const NavbarResponsive = () => {
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             {/* Drawer Header */}
             <div className="drawer-header">
-              <BrandLogo size="drawer" forceLightAssets alt="PCINBOX" />
-              <button className="drawer-close" onClick={closeMobileMenu}>
-                <MdClose size={24} />
+              <BrandLogo size="drawer" alt="PCINBOX" />
+              <button
+                type="button"
+                className="drawer-close"
+                onClick={closeMobileMenu}
+                aria-label="Cerrar menú"
+              >
+                <MdClose size={22} />
               </button>
             </div>
 
@@ -957,15 +962,19 @@ const NavbarResponsive = () => {
 
                 {!hasToken && (
                   <div className="drawer-register-cta">
-                    <p>¿Eres nuevo?</p>
+                    <p className="drawer-register-cta__title">¿Eres nuevo?</p>
+                    <p className="drawer-register-cta__sub">
+                      Crea tu cuenta y empieza a comprar
+                    </p>
                     <button
+                      type="button"
                       onClick={() => {
                         onRouterLink("/register");
                         closeMobileMenu();
                       }}
                       className="drawer-register-btn"
                     >
-                      Registrate aquí
+                      Regístrate aquí
                     </button>
                   </div>
                 )}

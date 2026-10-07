@@ -358,31 +358,56 @@ html.dark .mobile-drawer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 14px 16px;
-  background: var(--app-brand);
   flex-shrink: 0;
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+}
+
+html.dark .drawer-header {
+  background: linear-gradient(180deg, #1a1a22 0%, #121218 100%);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 -2px 0 0 rgba(255, 255, 0, 0.55);
 }
 
 .drawer-logo {
   height: 36px;
   object-fit: contain;
-  filter: brightness(0) invert(1);
 }
 
 .drawer-close {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  border-radius: 8px;
-  color: #fff;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  color: var(--app-text);
   cursor: pointer;
-  padding: 6px;
-  display: flex;
+  padding: 7px;
+  display: inline-flex;
   align-items: center;
-  transition: background 0.15s;
+  justify-content: center;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .drawer-close:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--app-surface-elevated, var(--app-surface-muted));
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+}
+
+html.dark .drawer-close {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+}
+
+html.dark .drawer-close:hover {
+  background: rgba(255, 255, 0, 0.12);
+  border-color: rgba(255, 255, 0, 0.45);
+  color: #ffff00;
 }
 
 /* ---- Drawer Content ---- */
@@ -530,34 +555,81 @@ html.dark .mobile-drawer {
 
 /* ---- Register CTA ---- */
 .drawer-register-cta {
-  margin-top: 8px;
-  padding: 14px;
-  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
-  border-radius: 12px;
+  margin-top: 10px;
+  padding: 16px 14px;
+  border-radius: 14px;
   text-align: center;
-  color: var(--app-brand-ink, #fff);
+  background: var(--app-surface-muted);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 28%, var(--app-border));
+  color: var(--app-text);
 }
 
-.drawer-register-cta p {
-  margin: 0 0 8px;
-  font-size: 13px;
-  opacity: 0.9;
+html.dark .drawer-register-cta {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 0, 0.1), transparent 60%),
+    linear-gradient(180deg, #1a1a22 0%, #14141a 100%);
+  border-color: rgba(255, 255, 0, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 0, 0.06);
+}
+
+.drawer-register-cta__title {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--app-text);
+  letter-spacing: 0.01em;
+}
+
+html.dark .drawer-register-cta__title {
+  color: #ffff00;
+}
+
+.drawer-register-cta__sub {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+  line-height: 1.35;
 }
 
 .drawer-register-btn {
-  background: var(--app-surface);
-  color: var(--app-brand);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
   border: none;
-  border-radius: 8px;
-  padding: 8px 20px;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 14px;
-  transition: opacity 0.15s;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .drawer-register-btn:hover {
-  opacity: 0.85;
+  background: var(--app-brand-hover);
+}
+
+html.dark .drawer-register-btn {
+  background: linear-gradient(180deg, #ffff55 0%, #ffff00 55%, #e6e600 100%);
+  color: #0a0a0a !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 180, 0.55),
+    0 4px 16px rgba(255, 255, 0, 0.28);
+}
+
+html.dark .drawer-register-btn:hover {
+  background: linear-gradient(180deg, #ffff88 0%, #ffff00 50%, #f0f000 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 200, 0.7),
+    0 6px 20px rgba(255, 255, 0, 0.38);
 }
 
 /* ---- Logout button ---- */

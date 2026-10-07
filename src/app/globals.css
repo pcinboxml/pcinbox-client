@@ -1383,7 +1383,6 @@ html.dark .MuiAlert-filledError .MuiAlert-message {
 }
 
 .dark .drawer-logo {
-  /* header del drawer es rojo: mantener logo claro */
   filter: none;
 }
 

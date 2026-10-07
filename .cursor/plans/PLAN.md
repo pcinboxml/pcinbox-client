@@ -1,6 +1,7 @@
-# Plan: Modernizar banner ambiente
+# Plan: Modernizar drawer móvil
 
 ## Hecho
-- CSS module propio (ya no se mezcla con “¡Bienvenido!”)
-- Barra oscura + acento marca + pulse + badge LOCAL/QA
-- Solo si `NEXT_PUBLIC_NODE_ENV` es local o qa (`isTestEnvironment`)
+- Header: surface oscura + acento amarillo fino (sin bloque amarillo)
+- Logo normal (sin forceLightAssets)
+- Close ghost moderno
+- CTA registro: card oscura + botón amarillo con texto negro legible
