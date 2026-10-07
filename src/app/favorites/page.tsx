@@ -36,6 +36,8 @@ import ProductRatingSummary from "../components/productRatingSummary/ProductRati
 import { openActionErrorModal } from "../utils/actionErrorModal";
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
+import BodyPortal from "../components/bodyPortal/BodyPortal";
+import { useBodyClass } from "../hooks/useBodyClass";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import { buildPathWithSearchParams } from "../utils/urlQuery";
 import {
@@ -154,6 +156,7 @@ const Favorites = () => {
 
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen || sortMenuOpen);
 
   const isRestoringRef = useRef(true);
 
@@ -733,120 +736,125 @@ const Favorites = () => {
               </button>
             </div>
 
-            {/* Menú inferior para Ordenar */}
-            {sortMenuOpen && (
-              <>
+            {/* Menús móvil: portal a body para no quedar detrás del navbar */}
+            <BodyPortal>
+              {sortMenuOpen ? (
+                <>
+                  <div
+                    className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+                    onClick={() => setSortMenuOpen(false)}
+                  />
+                  <div
+                    className={`${styles.mobileSortMenu} ${styles.menuOpen}`}
+                    role="dialog"
+                    aria-label="Ordenar por"
+                  >
+                    <div className={styles.mobileSortMenuHeader}>
+                      <h4>Ordenar por</h4>
+                      <button
+                        type="button"
+                        className={styles.mobileSortMenuClose}
+                        onClick={() => setSortMenuOpen(false)}
+                      >
+                        <MdClose size={24} />
+                      </button>
+                    </div>
+                    <div className={styles.mobileSortOptions}>
+                      {[
+                        { value: "date", label: "Fecha" },
+                        { value: "a_z", label: "Nombre A-Z" },
+                        { value: "z_a", label: "Nombre Z-A" },
+                        { value: "menor_precio", label: "Menor precio" },
+                        { value: "mayor_precio", label: "Mayor precio" },
+                      ].map((opt) => (
+                        <li key={opt.value} style={{ listStyle: "none" }}>
+                          <button
+                            type="button"
+                            className={`${styles.mobileSortMenuOption} ${sortValue === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
+                            onClick={() => handleSortChange(opt.value)}
+                          >
+                            {opt.label}
+                          </button>
+                        </li>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              ) : null}
+
+              {sidebarOpen ? (
                 <div
                   className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
-                  onClick={() => setSortMenuOpen(false)}
+                  onClick={() => setSidebarOpen(false)}
                 />
-                <div className={`${styles.mobileSortMenu} ${styles.menuOpen}`}>
-                  <div className={styles.mobileSortMenuHeader}>
-                    <h4>Ordenar por</h4>
+              ) : null}
+              <aside
+                className={`${styles.sidebar} ${styles.mobileOnlySidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
+              >
+                <div className={styles.sidebarMobileOnlyContent}>
+                  <div className={styles.sidebarMobileHeader}>
+                    <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
                     <button
-                      className={styles.mobileSortMenuClose}
-                      onClick={() => setSortMenuOpen(false)}
+                      type="button"
+                      className={styles.sidebarMobileCloseBtn}
+                      onClick={() => setSidebarOpen(false)}
+                      aria-label="Cerrar filtros"
                     >
-                      <MdClose size={24} />
+                      <X size={18} strokeWidth={2.25} />
                     </button>
                   </div>
-                  <div className={styles.mobileSortOptions}>
-                    {[
-                      { value: "date", label: "Fecha" },
-                      { value: "a_z", label: "Nombre A-Z" },
-                      { value: "z_a", label: "Nombre Z-A" },
-                      { value: "menor_precio", label: "Menor precio" },
-                      { value: "mayor_precio", label: "Mayor precio" },
-                    ].map((opt) => (
-                      <li key={opt.value} style={{ listStyle: "none" }}>
-                        <button
-                          className={`${styles.mobileSortMenuOption} ${sortValue === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
-                          onClick={() => {
-                            handleSortChange(opt.value);
-                            setSortMenuOpen(false);
-                          }}
-                        >
-                          {opt.label}
-                        </button>
-                      </li>
-                    ))}
+
+                  <div style={{ padding: "16px" }}>
+                    <span className={styles.sidebarTitle}>Buscar en favoritos</span>
+                    <input
+                      type="text"
+                      placeholder="Buscar producto..."
+                      className={styles.searchInput}
+                      value={searchText}
+                      onChange={(event) => {
+                        setSearchText(event.currentTarget.value);
+                        setPage(1);
+                      }}
+                      style={{ width: "100%", marginTop: 8 }}
+                    />
+
+                    <button
+                      type="button"
+                      style={{
+                        width: "100%",
+                        padding: "12px",
+                        background: "var(--app-brand)",
+                        color: "white",
+                        borderRadius: "8px",
+                        marginTop: "24px",
+                        fontWeight: "bold",
+                      }}
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      Mostrar resultados
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!hasActiveFilters}
+                      style={{
+                        width: "100%",
+                        padding: "12px",
+                        background: "transparent",
+                        color: hasActiveFilters ? "var(--app-brand)" : "#999",
+                        border: "1px solid #ddd",
+                        borderRadius: "8px",
+                        marginTop: "12px",
+                        fontWeight: "bold",
+                        cursor: hasActiveFilters ? "pointer" : "not-allowed",
+                      }}
+                      onClick={clearFilters}
+                    >
+                      Limpiar filtros
+                    </button>
                   </div>
                 </div>
-              </>
-            )}
-
-            {/* Drawer lateral para Filtrar */}
-            <div
-              className={`${styles.sidebarOverlay} ${sidebarOpen ? styles.overlayOpen : ""}`}
-              onClick={() => setSidebarOpen(false)}
-            />
-            <aside
-              className={`${styles.sidebar} ${styles.mobileOnlySidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
-            >
-              <div className={styles.sidebarMobileOnlyContent}>
-                <div className={styles.sidebarMobileHeader}>
-                  <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
-                  <button
-                    type="button"
-                    className={styles.sidebarMobileCloseBtn}
-                    onClick={() => setSidebarOpen(false)}
-                    aria-label="Cerrar filtros"
-                  >
-                    <X size={18} strokeWidth={2.25} />
-                  </button>
-                </div>
-
-                {/* Búsqueda en el sidebar */}
-                <div style={{ padding: "16px" }}>
-                  <span className={styles.sidebarTitle}>Buscar en favoritos</span>
-                  <input
-                    type="text"
-                    placeholder="Buscar producto..."
-                    className={styles.searchInput}
-                    value={searchText}
-                    onChange={(event) => {
-                      setSearchText(event.currentTarget.value);
-                      setPage(1);
-                    }}
-                    style={{ width: "100%", marginTop: 8 }}
-                  />
-                  
-                  <button
-                    type="button"
-                    style={{
-                      width: "100%",
-                      padding: "12px",
-                      background: "var(--app-brand)",
-                      color: "white",
-                      borderRadius: "8px",
-                      marginTop: "24px",
-                      fontWeight: "bold",
-                    }}
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    Mostrar resultados
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!hasActiveFilters}
-                    style={{
-                      width: "100%",
-                      padding: "12px",
-                      background: "transparent",
-                      color: hasActiveFilters ? "var(--app-brand)" : "#999",
-                      border: "1px solid #ddd",
-                      borderRadius: "8px",
-                      marginTop: "12px",
-                      fontWeight: "bold",
-                      cursor: hasActiveFilters ? "pointer" : "not-allowed",
-                    }}
-                    onClick={clearFilters}
-                  >
-                    Limpiar filtros
-                  </button>
-                </div>
-              </div>
-            </aside>
+              </aside>
+            </BodyPortal>
             {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
 
             <div className={`${styles.searchBar} hidden md:flex`}>

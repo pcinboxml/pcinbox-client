@@ -21,6 +21,7 @@ import "../principal/principal.css";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
 import {
   formatCategoryResultsLabel,
   isDirectCategoryBrowse,
@@ -313,6 +314,7 @@ export default function SoftwareCategoryContent() {
   const sidebarRef = useRef<HTMLElement>(null);
   useStickySidebarMaxHeight(sidebarRef);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen || sortMenuOpen);
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [sectionStatus, setSectionStatus] = useState<
     Record<LicenseType, SectionStatus>

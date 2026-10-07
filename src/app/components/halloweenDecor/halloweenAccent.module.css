@@ -1,0 +1,23 @@
+.accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+  user-select: none;
+  pointer-events: none;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 3px rgba(255, 102, 0, 0.35));
+}
+
+.sm {
+  margin-inline: 0.12em;
+}
+
+.md {
+  margin-inline: 0.18em;
+}
+
+.accent svg {
+  display: block;
+}

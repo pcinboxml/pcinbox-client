@@ -214,11 +214,10 @@ export default function VerifyRegisterEmailContent() {
 
   return (
     <section
-      className={`border flex ${styles.section}`}
-      style={{ marginBottom: "80px" }}
+      className={`border ${styles.section}`}
       data-testid="register-verify-email"
     >
-      <div className={`w-[50%] ${styles.containerImg}`}>
+      <div className={styles.containerImg}>
         <ImgWithFallback
           className={styles.img}
           src="/pc_gamer.jpeg"
@@ -227,7 +226,7 @@ export default function VerifyRegisterEmailContent() {
         />
       </div>
 
-      <div className={`w-[50%] ${styles.containerForm}`}>
+      <div className={styles.containerForm}>
         <div className={styles.theHead}>
           <span>Verifica tu correo electrónico</span>
           <br />

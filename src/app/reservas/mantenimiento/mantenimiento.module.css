@@ -190,7 +190,7 @@
 :global(html.dark) .selectTrigger:focus,
 :global(html.dark) .textarea:focus {
   background: #18181b;
-  box-shadow: 0 0 0 3px rgba(255, 255, 0, 0.28);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
 
 .textarea {
@@ -226,8 +226,8 @@
 }
 
 :global(html.dark) .choiceSelected {
-  background: rgba(255, 255, 0, 0.22) !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 0, 0.35);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
 
 .choiceIcon {
@@ -334,7 +334,7 @@
 }
 
 :global(html.dark) .timeChipSelected {
-  background: rgba(255, 255, 0, 0.22) !important;
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent) !important;
   color: var(--app-brand) !important;
 }
 

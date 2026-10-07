@@ -12,9 +12,9 @@
   overflow: hidden;
   /* Contraste fuerte vs barra “¡Bienvenido!” (amarilla/roja) */
   background:
-    radial-gradient(120% 180% at 10% 50%, rgba(255, 255, 0, 0.14), transparent 55%),
+    radial-gradient(120% 180% at 10% 50%, color-mix(in srgb, var(--app-brand) 14%, transparent), transparent 55%),
     linear-gradient(90deg, #121218 0%, #0a0a0e 45%, #121218 100%);
-  border-bottom: 1px solid rgba(255, 255, 0, 0.35);
+  border-bottom: 1px solid color-mix(in srgb, var(--app-brand) 35%, transparent);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
@@ -23,8 +23,8 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: linear-gradient(180deg, #ffff66 0%, #ffff00 50%, #e6e600 100%);
-  box-shadow: 0 0 16px rgba(255, 255, 0, 0.55);
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 50%, var(--app-brand-hover) 100%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--app-brand) 55%, transparent);
 }
 
 .inner {
@@ -43,8 +43,8 @@
   height: 0.55rem;
   border-radius: 999px;
   flex-shrink: 0;
-  background: #ffff00;
-  box-shadow: 0 0 0 0 rgba(255, 255, 0, 0.55);
+  background: var(--app-brand);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 55%, transparent);
   animation: envPulse 1.8s ease-out infinite;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .labelStrong {
-  color: #ffff00;
+  color: var(--app-brand);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -72,14 +72,55 @@
   min-height: 1.55rem;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 0, 0.65);
-  background: rgba(255, 255, 0, 0.12);
-  color: #ffff00;
+  border: 1px solid color-mix(in srgb, var(--app-brand) 65%, transparent);
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  color: var(--app-brand);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   line-height: 1;
+}
+
+/* Tema naranja: acento Halloween */
+:global(html.dark.orange) .banner {
+  background:
+    radial-gradient(120% 180% at 10% 50%, rgba(255, 102, 0, 0.2), transparent 55%),
+    linear-gradient(90deg, #1a100c 0%, #120c0a 45%, #1a100c 100%);
+  border-bottom-color: rgba(255, 102, 0, 0.45);
+}
+
+:global(html.dark.orange) .banner::before {
+  background: linear-gradient(180deg, #ff8533 0%, #ff6600 50%, #e65c00 100%);
+  box-shadow: 0 0 16px rgba(255, 102, 0, 0.55);
+}
+
+:global(html.dark.orange) .pulse {
+  background: #ff6600;
+  box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.55);
+  animation-name: envPulseOrange;
+}
+
+:global(html.dark.orange) .labelStrong {
+  color: #ff6600;
+}
+
+:global(html.dark.orange) .badge {
+  border-color: rgba(255, 102, 0, 0.7);
+  background: rgba(255, 102, 0, 0.14);
+  color: #ff8533;
+}
+
+@keyframes envPulseOrange {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(255, 102, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 102, 0, 0);
+  }
 }
 
 /* Light: misma pieza oscura (se lee sobre UI clara y no choca con bienvenida roja) */
@@ -113,13 +154,13 @@
 
 @keyframes envPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 0, 0.55);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 55%, transparent);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(255, 255, 0, 0);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--app-brand) 0%, transparent);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 0, 0);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 0%, transparent);
   }
 }
 

@@ -18,6 +18,7 @@
   display: flex;
   flex-direction: column;
   overflow: visible;
+  isolation: isolate;
 }
 
 html.dark .main-header {
@@ -29,6 +30,8 @@ html.dark .main-header {
 }
 
 .container-header {
+  position: relative;
+  z-index: 5; /* por encima de fila secundaria: sugerencias del buscador */
   min-height: 80px;
   gap: 20px;
   overflow: visible;
@@ -137,15 +140,15 @@ html.dark .main-header {
 
 html.dark .container-car .badge.badge-car,
 html.dark .container-car .badge-car {
-  background: linear-gradient(180deg, #ffff66 0%, #ffff00 100%) !important;
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 100%) !important;
   color: var(--app-brand-ink, #0a0a0a) !important;
-  border: 1px solid var(--app-brand-outline, #ffff66) !important;
+  border: 1px solid var(--app-brand-outline, var(--app-brand-outline)) !important;
   box-shadow: var(--app-brand-edge) !important;
 }
 
 html.dark .the-spinner {
-  color: #ffff00 !important;
-  filter: drop-shadow(0 0 4px rgba(255, 255, 0, 0.35));
+  color: var(--app-brand) !important;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--app-brand) 35%, transparent));
 }
 
 html.dark .add-btn .the-spinner,
@@ -176,6 +179,8 @@ html.dark .cart-total-price {
 }
 
 .navbar-secondary-row {
+  position: relative;
+  z-index: 2; /* bajo .container-header; sobre HalloweenNavTrim (z:1) */
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -224,9 +229,9 @@ html.dark .cart-total-price {
 }
 
 html.dark .navbar-action-btn.border-2 {
-  background: rgba(255, 255, 0, 0.14) !important;
+  background: color-mix(in srgb, var(--app-brand) 14%, transparent) !important;
   color: var(--app-brand) !important;
-  border-color: rgba(255, 255, 0, 0.55) !important;
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent) !important;
 }
 
 html.dark .container-products .btn-products {
@@ -473,14 +478,14 @@ html.dark a.navbar-register-link,
 html.dark .submenu > ul > li > a.navbar-register-link,
 html.dark .navbar-secondary-row a.navbar-register-link,
 html.dark .submenu > ul > li > a.navbar-register-link:visited {
-  color: #ffff00 !important;
+  color: var(--app-brand) !important;
 }
 
 html.dark .navbar-register-link:hover,
 html.dark a.navbar-register-link:hover,
 html.dark .submenu > ul > li > a.navbar-register-link:hover,
 html.dark .navbar-secondary-row a.navbar-register-link:hover {
-  color: #ffff66 !important;
+  color: var(--app-brand-outline) !important;
 }
 
 /* Flechas de menú (Ingresar / Productos / Reservas) */
@@ -492,7 +497,7 @@ html.dark .navbar-secondary-row a.navbar-register-link:hover {
 html.dark .nav-icon-muted,
 html.dark .submenu .nav-icon-muted,
 html.dark .submenu > ul > li > a .nav-icon-muted {
-  color: #ffff00 !important;
+  color: var(--app-brand) !important;
 }
 
 @media (max-width: 1360px) {
@@ -897,8 +902,8 @@ html.dark .formLogin .btn-login-google {
 }
 
 html.dark .container-mi-cuenta .btn-logout {
-  background: rgba(255, 255, 0, 0.22);
-  border-color: rgba(255, 255, 0, 0.55);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
   color: var(--app-brand);
 }
 

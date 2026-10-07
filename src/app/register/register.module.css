@@ -1,18 +1,41 @@
 .section {
   width: 90%;
-  margin: 20px auto;
+  margin: 20px auto 80px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+/* Columna imagen: altura fija al viewport; no crece ni se estira con el formulario */
+.containerImg {
+  flex: 0 0 50%;
+  width: 50%;
+  position: sticky;
+  top: 0.75rem;
+  align-self: flex-start;
+  height: calc(100dvh - 7.5rem);
+  min-height: 360px;
+  max-height: 820px;
+  overflow: hidden;
+  background: #0f0f12;
 }
 
 .section .img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
+  display: block;
 }
 
 .containerForm {
+  flex: 1 1 50%;
+  width: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
+  padding-bottom: 1.5rem;
 }
 
 .containerForm .theHead {
@@ -164,18 +187,19 @@
 }
 
 @media (max-width: 1090px) {
-  .section .img {
-    object-fit: cover;
-    object-position: center center;
+  .containerImg {
+    height: calc(100dvh - 6.5rem);
+    max-height: 680px;
   }
 }
 
 @media (max-width: 992px) {
-  .section>div:nth-of-type(1) {
+  .containerImg {
     display: none !important;
   }
 
-  .section>div:nth-of-type(2) {
+  .containerForm {
+    flex: 1 1 100%;
     width: 100% !important;
   }
 }

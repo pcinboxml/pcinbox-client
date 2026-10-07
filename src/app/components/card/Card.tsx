@@ -10,11 +10,13 @@ import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallb
 import {
   FEATURE_ICON_COLOR_DARK,
   FEATURE_ICON_COLOR_LIGHT,
+  FEATURE_ICON_COLOR_ORANGE,
   getTopFeatures,
 } from "./featureIcons";
 import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
 import { useTheContext } from "@/app/services/globalContext";
 import ProductImageCarousel from "../productImageCarousel/ProductImageCarousel";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 import {
   FavoriteActionButton,
   ProductActionButtonsRow,
@@ -50,7 +52,11 @@ const Card = ({ product }: { product: ProductI }) => {
     Boolean((product as any)?.isFavorite),
   );
   const featureIconColor =
-    theme === "dark" ? FEATURE_ICON_COLOR_DARK : FEATURE_ICON_COLOR_LIGHT;
+    theme === "orange"
+      ? FEATURE_ICON_COLOR_ORANGE
+      : theme === "dark"
+        ? FEATURE_ICON_COLOR_DARK
+        : FEATURE_ICON_COLOR_LIGHT;
 
   useEffect(() => {
     setIsFavorite(Boolean((product as any)?.isFavorite));
@@ -149,10 +155,14 @@ const Card = ({ product }: { product: ProductI }) => {
           title={product.name}
           onClick={goToDetails}
         >
+          <HalloweenAccent seed={`card-name-${product.idProduct}`} />
           {product.name}
         </a>
 
-        <span className="code">SKU: {product.sku}</span>
+        <span className="code">
+          <HalloweenAccent seed={`card-sku-${product.idProduct}`} />
+          SKU: {product.sku}
+        </span>
 
         <div className="rating-row">
           <Rating
@@ -195,6 +205,7 @@ const Card = ({ product }: { product: ProductI }) => {
                       className="feat-more"
                       onClick={goToDetails}
                     >
+                      <HalloweenAccent seed={`card-more-${product.idProduct}`} />
                       Ver más
                     </button>
                   </>
@@ -236,6 +247,7 @@ const Card = ({ product }: { product: ProductI }) => {
                 <MdAutorenew size={18} className="the-spinner" />
               ) : product.stock > 0 ? (
                 <>
+                  <HalloweenAccent seed={`card-add-${product.idProduct}`} />
                   Agregar
                   <MdShoppingCart size={16} color="currentColor" />
                 </>

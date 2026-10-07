@@ -34,6 +34,7 @@ import EmptyState from "@/app/components/emptyState/EmptyState";
 import style from "./historial-reservas.module.css";
 import sharedStyles from "@/app/result-search-category/result-search-category.module.css";
 import { useListQuerySession } from "@/app/hooks/useListQuerySession";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 
 const RESERVATIONS_PAGE_SIZE = 5;
 const LIST_ANCHOR_ID = "reservas-historial-list";
@@ -499,7 +500,12 @@ export default function BookingHistoryPage() {
 
       <div className={style.content}>
         <header id={LIST_RESULTS_HEADER_ID} className={style.pageHeader}>
-          <h1 className={style.pageTitle}>Historial de reservas</h1>
+          <h1 className={style.pageTitle}>
+            <span className="inline-flex items-center gap-1">
+              <HalloweenAccent seed="page-historial-reservas" size="md" />
+              Historial de reservas
+            </span>
+          </h1>
           <p className={style.pageSubtitle}>
             Consulta, reprograma o cancela tus citas de mantenimiento
           </p>

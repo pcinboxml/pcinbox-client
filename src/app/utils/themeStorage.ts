@@ -1,11 +1,27 @@
 export const THEME_KEY = "pcinbox-theme";
 
-export type ThemeName = "light" | "dark";
+/** Claro | Oscuro amarillo | Oscuro naranja (Halloween) */
+export type ThemeName = "light" | "dark" | "orange";
 
 export const DEFAULT_THEME: ThemeName = "light";
 
+export const THEME_OPTIONS: {
+  id: ThemeName;
+  label: string;
+  shortLabel: string;
+}[] = [
+  { id: "light", label: "Tema claro", shortLabel: "Claro" },
+  { id: "dark", label: "Tema amarillo", shortLabel: "Amarillo" },
+  { id: "orange", label: "Tema naranja", shortLabel: "Naranja" },
+];
+
 export function isValidTheme(value: unknown): value is ThemeName {
-  return value === "light" || value === "dark";
+  return value === "light" || value === "dark" || value === "orange";
+}
+
+/** Superficie oscura (amarillo u naranja). */
+export function isDarkSurfaceTheme(theme: ThemeName): boolean {
+  return theme === "dark" || theme === "orange";
 }
 
 function readStorage(): string | null {
@@ -44,14 +60,16 @@ export function applyThemeToDocument(theme: ThemeName): void {
   const root = document.documentElement;
   const safe = isValidTheme(theme) ? theme : DEFAULT_THEME;
 
-  if (safe === "dark") {
-    root.classList.add("dark");
-  } else {
-    root.classList.remove("dark");
-  }
-  root.setAttribute("data-bs-theme", safe);
-  root.style.colorScheme = safe;
+  root.classList.toggle("dark", isDarkSurfaceTheme(safe));
+  root.classList.toggle("orange", safe === "orange");
+  root.setAttribute("data-theme", safe);
+  // Bootstrap solo light/dark
+  root.setAttribute(
+    "data-bs-theme",
+    isDarkSurfaceTheme(safe) ? "dark" : "light",
+  );
+  root.style.colorScheme = isDarkSurfaceTheme(safe) ? "dark" : "light";
 }
 
 /** Script inline (sin imports) para layout — evita FOUC. */
-export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_KEY)};var v=localStorage.getItem(k);if(v!=="light"&&v!=="dark"){v="light";try{localStorage.setItem(k,v)}catch(e){}}var r=document.documentElement;if(v==="dark"){r.classList.add("dark")}else{r.classList.remove("dark")}r.setAttribute("data-bs-theme",v);r.style.colorScheme=v}catch(e){var d=document.documentElement;d.classList.remove("dark");d.setAttribute("data-bs-theme","light");d.style.colorScheme="light"}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_KEY)};var v=localStorage.getItem(k);if(v!=="light"&&v!=="dark"&&v!=="orange"){v="light";try{localStorage.setItem(k,v)}catch(e){}}var r=document.documentElement;var dark=v==="dark"||v==="orange";r.classList.toggle("dark",dark);r.classList.toggle("orange",v==="orange");r.setAttribute("data-theme",v);r.setAttribute("data-bs-theme",dark?"dark":"light");r.style.colorScheme=dark?"dark":"light"}catch(e){var d=document.documentElement;d.classList.remove("dark","orange");d.setAttribute("data-theme","light");d.setAttribute("data-bs-theme","light");d.style.colorScheme="light"}})();`;

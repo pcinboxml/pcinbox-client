@@ -63,11 +63,11 @@ html.dark .cart-modal-backdrop {
 
 html.dark .cart-modal-panel {
   background:
-    radial-gradient(90% 50% at 100% 0%, rgba(255, 255, 0, 0.1), transparent 55%),
+    radial-gradient(90% 50% at 100% 0%, color-mix(in srgb, var(--app-brand) 10%, transparent), transparent 55%),
     linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 0, 0.1),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 10%, transparent),
     0 28px 64px rgba(0, 0, 0, 0.7);
 }
 
@@ -160,7 +160,7 @@ html.dark .cart-modal-header {
 }
 
 html.dark .cart-empty-btn {
-  border-color: rgba(255, 255, 0, 0.55);
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
   background: rgba(127, 29, 29, 0.35);
   color: var(--app-brand);
 }

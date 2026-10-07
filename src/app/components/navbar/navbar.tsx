@@ -37,6 +37,8 @@ import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountN
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import HalloweenAccent from "../halloweenDecor/HalloweenAccent";
+import HalloweenNavTrim from "../halloweenDecor/HalloweenNavTrim";
 
 const Navbar = () => {
   const cyReady = useCyReady();
@@ -208,7 +210,8 @@ const Navbar = () => {
 
   return (
     <header className="main-header" ref={navRef}>
-      <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)]">
+      <HalloweenNavTrim variant="desktop" />
+      <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)] relative z-[2]">
         <span className="font-bold">¡Bienvenido a PCINBOX!</span>
         <span style={{ fontStyle: "italic" }}>
           Tenemos lo más destacado en Gaming!

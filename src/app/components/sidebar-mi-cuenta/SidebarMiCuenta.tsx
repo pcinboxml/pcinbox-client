@@ -12,6 +12,7 @@ import {
 } from "@/app/utils/accountNavLinks";
 import { isAuthGoogle } from "@/app/utils/authStorage";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();

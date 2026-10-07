@@ -47,6 +47,8 @@ import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 import ThemeToggle from "../themeToggle/ThemeToggle";
 import BrandLogo from "../brandLogo/BrandLogo";
+import HalloweenAccent from "../halloweenDecor/HalloweenAccent";
+import HalloweenNavTrim from "../halloweenDecor/HalloweenNavTrim";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -238,7 +240,8 @@ const NavbarResponsive = () => {
     <>
       {/* ======================== DESKTOP NAVBAR (original behavior) ======================== */}
       <header className="main-header desktop-only" ref={navRef}>
-        <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)]">
+        <HalloweenNavTrim variant="desktop" />
+        <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)] relative z-[2]">
           <span className="font-bold">¡Bienvenido a PCINBOX!</span>
           <span style={{ fontStyle: "italic" }}>
             Tenemos lo más destacado en Gaming!
@@ -725,8 +728,9 @@ const NavbarResponsive = () => {
 
       {/* ======================== MOBILE / TABLET NAVBAR ======================== */}
       <header className="mobile-navbar">
+        <HalloweenNavTrim variant="mobile" />
         {/* Top bar */}
-        <div className="mobile-topbar">
+        <div className="mobile-topbar relative z-[2]">
           <div className="mobile-topbar-inner">
             <span>¡Bienvenido a PCINBOX!</span>
             <span style={{ fontStyle: "italic" }}>Gaming</span>
@@ -734,7 +738,7 @@ const NavbarResponsive = () => {
         </div>
 
         {/* Main bar */}
-        <div className="mobile-mainbar">
+        <div className="mobile-mainbar relative z-[2]">
           <button
             className="mobile-hamburger"
             onClick={() => {
@@ -791,16 +795,19 @@ const NavbarResponsive = () => {
         <div className="mobile-drawer-overlay" onClick={closeMobileMenu}>
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             {/* Drawer Header */}
-            <div className="drawer-header">
-              <BrandLogo size="drawer" alt="PCINBOX" />
-              <button
-                type="button"
-                className="drawer-close"
-                onClick={closeMobileMenu}
-                aria-label="Cerrar menú"
-              >
-                <MdClose size={22} />
-              </button>
+            <div className="drawer-header relative overflow-hidden">
+              <HalloweenNavTrim variant="drawer" />
+              <div className="relative z-[2] flex w-full items-center justify-between gap-3">
+                <BrandLogo size="drawer" alt="PCINBOX" />
+                <button
+                  type="button"
+                  className="drawer-close"
+                  onClick={closeMobileMenu}
+                  aria-label="Cerrar menú"
+                >
+                  <MdClose size={22} />
+                </button>
+              </div>
             </div>
 
             {/* ---- MAIN VIEW ---- */}
@@ -962,7 +969,10 @@ const NavbarResponsive = () => {
 
                 {!hasToken && (
                   <div className="drawer-register-cta">
-                    <p className="drawer-register-cta__title">¿Eres nuevo?</p>
+                    <p className="drawer-register-cta__title">
+                      <HalloweenAccent seed="drawer-register-title" size="md" />
+                      ¿Eres nuevo?
+                    </p>
                     <p className="drawer-register-cta__sub">
                       Crea tu cuenta y empieza a comprar
                     </p>
@@ -974,6 +984,7 @@ const NavbarResponsive = () => {
                       }}
                       className="drawer-register-btn"
                     >
+                      <HalloweenAccent seed="drawer-register-btn" />
                       Regístrate aquí
                     </button>
                   </div>

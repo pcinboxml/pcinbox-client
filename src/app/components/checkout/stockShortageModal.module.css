@@ -34,7 +34,7 @@
 
 :global(html.dark) .row {
   background: rgba(127, 29, 29, 0.35);
-  border-color: rgba(255, 255, 0, 0.45);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 :global(html.dark) .intro {
@@ -108,9 +108,9 @@
 }
 
 :global(html.dark) .badgeAvailable {
-  background: rgba(255, 255, 0, 0.22);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
   color: var(--app-brand);
-  border: 1px solid rgba(255, 255, 0, 0.4);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 40%, transparent);
 }
 
 :global(html.dark) .badgeRequested {

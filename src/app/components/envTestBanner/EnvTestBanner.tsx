@@ -1,4 +1,5 @@
 import { isTestEnvironment, publicEnv } from "@/app/config/env";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 import styles from "./envTestBanner.module.css";
 
 type EnvTestBannerProps = {
@@ -24,8 +25,8 @@ export default function EnvTestBanner({ className = "" }: EnvTestBannerProps) {
       <div className={styles.inner}>
         <span className={styles.pulse} aria-hidden />
         <p className={styles.label}>
+          <HalloweenAccent seed="env-banner" size="md" />
           <span className={styles.labelStrong}>Ambiente de prueba</span>
-         
         </p>
         <span className={styles.badge}>{envLabel}</span>
       </div>

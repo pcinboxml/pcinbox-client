@@ -39,6 +39,7 @@ import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
 import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
@@ -115,6 +116,7 @@ const SearchCategoryContent = () => {
   >([]);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
+  useBodyClass("filter-drawer-open", sidebarOpen || sortMenuOpen);
   const [orderBy, setOrderBy] = useState<any>("");
   const {
     formatCurrency,

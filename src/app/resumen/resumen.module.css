@@ -601,7 +601,7 @@
 :global(html.dark) .termsLabel :global(.MuiCheckbox-root),
 :global(html.dark) .termsCheckbox,
 :global(html.dark) .termsCheckboxAlert {
-  color: #ffff00 !important;
+  color: var(--app-brand) !important;
 }
 
 :global(html.dark) .termsLabel :global(.MuiCheckbox-root) :global(.MuiSvgIcon-root) {
@@ -698,13 +698,13 @@
 :global(html.dark) .termsAlert:global(.MuiAlert-root),
 :global(html.dark) .termsAlert:global(.MuiAlert-outlinedWarning),
 :global(html.dark) .termsAlert:global(.MuiAlert-standardWarning) {
-  border: 1px solid #ffffaa !important;
-  background: linear-gradient(180deg, #ffff66 0%, #ffff00 55%, #e6e600 100%) !important;
-  background-color: #ffff00 !important;
+  border: 1px solid var(--app-brand-outline) !important;
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
+  background-color: var(--app-brand) !important;
   color: #0a0a0a !important;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 180, 0.55),
-    0 0 22px rgba(255, 255, 0, 0.45),
+    0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 55%, transparent),
+    0 0 22px color-mix(in srgb, var(--app-brand) 45%, transparent),
     0 4px 14px rgba(0, 0, 0, 0.35);
 }
 

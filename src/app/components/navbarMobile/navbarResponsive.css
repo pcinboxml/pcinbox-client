@@ -26,6 +26,9 @@
     z-index: 9999;
     background: var(--app-surface);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    isolation: isolate;
+    /* visible: el menú de tema usa portal; trim Halloween no debe forzar clip */
+    overflow: visible;
   }
 
   html.dark .mobile-navbar {
@@ -119,7 +122,7 @@
 }
 
 html.dark .nav-icon-muted {
-  color: #ffff00 !important;
+  color: var(--app-brand) !important;
 }
 
 .drawer-theme-row {
@@ -342,7 +345,7 @@ html.dark .mobile-drawer-overlay {
 
 html.dark .mobile-drawer {
   background:
-    radial-gradient(120% 40% at 0% 0%, rgba(255, 255, 0, 0.12), transparent 50%),
+    radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--app-brand) 12%, transparent), transparent 50%),
     linear-gradient(180deg, #16161c 0%, #101014 100%);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 8px 0 40px rgba(0, 0, 0, 0.55);
@@ -363,12 +366,13 @@ html.dark .mobile-drawer {
   flex-shrink: 0;
   background: var(--app-surface);
   border-bottom: 1px solid var(--app-border);
+  isolation: isolate;
 }
 
 html.dark .drawer-header {
   background: linear-gradient(180deg, #1a1a22 0%, #121218 100%);
   border-bottom-color: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 -2px 0 0 rgba(255, 255, 0, 0.55);
+  box-shadow: inset 0 -2px 0 0 color-mix(in srgb, var(--app-brand) 55%, transparent);
 }
 
 .drawer-logo {
@@ -405,9 +409,9 @@ html.dark .drawer-close {
 }
 
 html.dark .drawer-close:hover {
-  background: rgba(255, 255, 0, 0.12);
-  border-color: rgba(255, 255, 0, 0.45);
-  color: #ffff00;
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
+  color: var(--app-brand);
 }
 
 /* ---- Drawer Content ---- */
@@ -566,10 +570,10 @@ html.dark .drawer-close:hover {
 
 html.dark .drawer-register-cta {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 0, 0.1), transparent 60%),
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--app-brand) 10%, transparent), transparent 60%),
     linear-gradient(180deg, #1a1a22 0%, #14141a 100%);
-  border-color: rgba(255, 255, 0, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 0, 0.06);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 6%, transparent);
 }
 
 .drawer-register-cta__title {
@@ -581,7 +585,7 @@ html.dark .drawer-register-cta {
 }
 
 html.dark .drawer-register-cta__title {
-  color: #ffff00;
+  color: var(--app-brand);
 }
 
 .drawer-register-cta__sub {
@@ -618,18 +622,18 @@ html.dark .drawer-register-cta__title {
 }
 
 html.dark .drawer-register-btn {
-  background: linear-gradient(180deg, #ffff55 0%, #ffff00 55%, #e6e600 100%);
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%);
   color: #0a0a0a !important;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 180, 0.55),
-    0 4px 16px rgba(255, 255, 0, 0.28);
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 55%, transparent),
+    0 4px 16px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
 
 html.dark .drawer-register-btn:hover {
-  background: linear-gradient(180deg, #ffff88 0%, #ffff00 50%, #f0f000 100%);
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 50%, #f0f000 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 200, 0.7),
-    0 6px 20px rgba(255, 255, 0, 0.38);
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 70%, transparent),
+    0 6px 20px color-mix(in srgb, var(--app-brand) 38%, transparent);
 }
 
 /* ---- Logout button ---- */
@@ -654,8 +658,8 @@ html.dark .drawer-register-btn:hover {
 }
 
 html.dark .drawer-logout-btn {
-  background: rgba(255, 255, 0, 0.22);
-  border-color: rgba(255, 255, 0, 0.55);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
   color: var(--app-brand);
 }
 

@@ -10,6 +10,8 @@ export interface MappedFeature {
 /** Hex sin # — icons8 ios tint */
 export const FEATURE_ICON_COLOR_LIGHT = "BB3D4B";
 export const FEATURE_ICON_COLOR_DARK = "FFFF00";
+/** Acento tema naranja Halloween */
+export const FEATURE_ICON_COLOR_ORANGE = "FF6600";
 
 type IconRule = {
   kw: string[];

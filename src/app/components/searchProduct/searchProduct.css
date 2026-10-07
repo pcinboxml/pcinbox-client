@@ -48,20 +48,29 @@ html.dark .search-clear-btn:hover {
   color: #fff;
 }
 
-/* Container búsqueda global: borde legible + acento amarillo en dark */
-html.dark .global-search-field {
+/* Container búsqueda global: borde neutro (sin doble anillo brand) */
+html.dark .global-search-field,
+html.orange .global-search-field {
   border-color: rgba(255, 255, 255, 0.22) !important;
   background: var(--app-input-bg) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: none !important;
+  outline: none !important;
 }
 
-html.dark .global-search-field:hover {
-  border-color: rgba(255, 255, 0, 0.45) !important;
+html.dark .global-search-field:hover,
+html.orange .global-search-field:hover {
+  border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
-html.dark .global-search-field:focus-within {
-  border-color: #ffff00 !important;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 0, 0.55),
-    0 0 16px rgba(255, 255, 0, 0.18) !important;
+html.dark .global-search-field:focus-within,
+html.orange .global-search-field:focus-within {
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.global-search-field:focus-within,
+.global-search-field input:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }

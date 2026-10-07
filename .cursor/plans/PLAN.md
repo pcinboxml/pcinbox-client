@@ -1,7 +1,5 @@
-# Plan: Modernizar drawer móvil
+# Plan: Sidebar filtros sticky incompleto
 
 ## Hecho
-- Header: surface oscura + acento amarillo fino (sin bloque amarillo)
-- Logo normal (sin forceLightAssets)
-- Close ghost moderno
-- CTA registro: card oscura + botón amarillo con texto negro legible
+- Desktop `.sidebar` sticky `top` / `max-height` usan `--app-header-sticky-height`
+- `useStickySidebarMaxHeight` respeta el piso del header

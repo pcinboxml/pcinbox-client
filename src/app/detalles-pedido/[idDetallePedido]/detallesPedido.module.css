@@ -1587,25 +1587,25 @@
 :global(html.dark) .bgGlow {
   background-image: linear-gradient(
     135deg,
-    rgba(255, 255, 0, 0.08) 0%,
+    color-mix(in srgb, var(--app-brand) 8%, transparent) 0%,
     transparent 45%
   );
 }
 
 :global(html.dark) .backBtn {
   background: var(--app-surface);
-  border-color: rgba(255, 255, 0, 0.28);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   color: var(--app-brand);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
 }
 
 :global(html.dark) .backBtn:hover {
-  background: rgba(255, 255, 0, 0.18);
-  border-color: rgba(255, 255, 0, 0.45);
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 :global(html.dark) .topBarTotal {
-  box-shadow: 0 10px 22px -8px rgba(255, 255, 0, 0.65);
+  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--app-brand) 65%, transparent);
 }
 
 :global(html.dark) .hero,
@@ -1633,7 +1633,7 @@
 
 :global(html.dark) .statusBadgeCancelled {
   background: rgba(127, 29, 29, 0.45);
-  border-color: rgba(255, 255, 0, 0.45);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
   color: var(--app-brand);
 }
 
@@ -1661,7 +1661,7 @@
 
 :global(html.dark) .chipPickup {
   background: rgba(127, 29, 29, 0.4);
-  border-color: rgba(255, 255, 0, 0.4);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
   color: var(--app-brand);
 }
 
@@ -1696,17 +1696,17 @@
 
 :global(html.dark) .progressStepDone .progressDot,
 :global(html.dark) .progressStepActive .progressDot {
-  background: #ffff00;
-  border-color: #ffff66;
+  background: var(--app-brand);
+  border-color: var(--app-brand-outline);
   color: #0a0a0a;
   box-shadow:
-    0 0 0 5px rgba(255, 255, 0, 0.28),
-    0 0 18px rgba(255, 255, 0, 0.45);
+    0 0 0 5px color-mix(in srgb, var(--app-brand) 28%, transparent),
+    0 0 18px color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 :global(html.dark) .progressStepDone:not(:last-child)::after,
 :global(html.dark) .progressStepActive:not(:last-child)::after {
-  background: linear-gradient(90deg, #ffff00, rgba(255, 255, 0, 0.35));
+  background: linear-gradient(90deg, var(--app-brand), color-mix(in srgb, var(--app-brand) 35%, transparent));
 }
 
 :global(html.dark) .progressLabel {
@@ -1728,7 +1728,7 @@
 }
 
 :global(html.dark) .panelIcon {
-  background: rgba(255, 255, 0, 0.22);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
   color: var(--app-brand);
 }
 
@@ -1756,7 +1756,7 @@
 }
 
 :global(html.dark) .deliveryCard:hover {
-  border-color: rgba(255, 255, 0, 0.35);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
@@ -1828,7 +1828,7 @@
 }
 
 :global(html.dark) .productCard:hover {
-  border-color: rgba(255, 255, 0, 0.32);
+  border-color: color-mix(in srgb, var(--app-brand) 32%, transparent);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
@@ -1871,7 +1871,7 @@
 :global(html.dark) .shipCancelled {
   background: rgba(127, 29, 29, 0.4);
   color: var(--app-brand);
-  border-color: rgba(255, 255, 0, 0.4);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
 }
 
 :global(html.dark) .shipDate {
@@ -1897,7 +1897,7 @@
 }
 
 :global(html.dark) .deliveryJump:not(:disabled):hover {
-  border-color: rgba(255, 255, 0, 0.35);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
 }
 
@@ -1946,15 +1946,15 @@
 :global(html.dark) .payStatus {
   border-color: rgba(255, 255, 255, 0.12);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 0, 0.18), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--app-brand) 18%, transparent), transparent 55%),
     linear-gradient(165deg, var(--app-surface-muted) 0%, var(--app-surface) 100%);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
 
 :global(html.dark) .payStatusCancelled {
-  border-color: rgba(255, 255, 0, 0.28);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 0, 0.28), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--app-brand) 28%, transparent), transparent 55%),
     linear-gradient(165deg, var(--app-surface-muted) 0%, rgba(127, 29, 29, 0.35) 100%);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
@@ -2063,8 +2063,8 @@
 }
 
 :global(html.dark) .paymentIcon {
-  background: rgba(255, 255, 0, 0.22);
-  border-color: rgba(255, 255, 0, 0.28);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   color: var(--app-brand);
 }
 
@@ -2079,5 +2079,5 @@
 }
 
 :global(html.dark) .totalBox {
-  box-shadow: 0 16px 32px -10px rgba(255, 255, 0, 0.55);
+  box-shadow: 0 16px 32px -10px color-mix(in srgb, var(--app-brand) 55%, transparent);
 }

@@ -1773,7 +1773,7 @@
 }
 
 :global(html.dark) .orderCard:hover {
-  border-color: rgba(255, 255, 0, 0.35);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
 }
 
@@ -1843,21 +1843,21 @@
 }
 
 :global(html.dark) .paymentMeta {
-  border-color: rgba(255, 255, 0, 0.28);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   background: linear-gradient(
     180deg,
     var(--app-surface) 0%,
-    rgba(255, 255, 0, 0.18) 100%
+    color-mix(in srgb, var(--app-brand) 18%, transparent) 100%
   );
 }
 
 :global(html.dark) .paymentIcon {
-  background: rgba(255, 255, 0, 0.22);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
   color: var(--app-brand);
 }
 
 :global(html.dark) .orderBadge {
-  background: rgba(255, 255, 0, 0.22);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
   color: var(--app-brand);
 }
 
@@ -1874,14 +1874,14 @@
 }
 
 :global(html.dark) .costChip {
-  background: rgba(255, 255, 0, 0.18);
-  border-color: rgba(255, 255, 0, 0.35);
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   color: var(--app-brand);
 }
 
 :global(html.dark) .itemStatusDate {
-  background: rgba(255, 255, 0, 0.16);
-  border-color: rgba(255, 255, 0, 0.28);
+  background: color-mix(in srgb, var(--app-brand) 16%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   color: var(--app-text);
 }
 
@@ -1891,7 +1891,7 @@
 
 :global(html.dark) .deliveryTile,
 :global(html.dark) .trackingCard {
-  border-color: rgba(255, 255, 0, 0.28);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
   background: linear-gradient(
     165deg,
     var(--app-surface) 0%,
@@ -1928,7 +1928,7 @@
 
 :global(html.dark) .deliveryAddressBlock {
   background: rgba(0, 0, 0, 0.22);
-  border-color: rgba(255, 255, 0, 0.22);
+  border-color: color-mix(in srgb, var(--app-brand) 22%, transparent);
 }
 
 :global(html.dark) .trackingNumberBox {
@@ -1938,7 +1938,7 @@
 }
 
 :global(html.dark) .detailBtn {
-  border-color: rgba(255, 255, 0, 0.35);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
   color: var(--app-brand);
   background: transparent;
 }
@@ -1958,7 +1958,7 @@
 :global(html.dark) .paymentStatusCancelled {
   background: rgba(127, 29, 29, 0.45);
   color: var(--app-brand);
-  border-color: rgba(255, 255, 0, 0.45);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 :global(html.dark) .statusDelivered,
@@ -1983,23 +1983,23 @@
 :global(html.dark) .statusCancelled {
   background: rgba(127, 29, 29, 0.4);
   color: var(--app-brand);
-  border-color: rgba(255, 255, 0, 0.4);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
 }
 
 :global(html.dark) .filtersCard {
-  border-color: rgba(255, 255, 0, 0.18);
+  border-color: color-mix(in srgb, var(--app-brand) 18%, transparent);
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.35);
 }
 
 :global(html.dark) .productsAccordionBtn {
-  background: rgba(255, 255, 0, 0.14);
-  border-color: rgba(255, 255, 0, 0.4);
+  background: color-mix(in srgb, var(--app-brand) 14%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
   color: var(--app-brand);
 }
 
 :global(html.dark) .productsAccordionBtn:hover {
-  background: rgba(255, 255, 0, 0.22);
-  border-color: rgba(255, 255, 0, 0.6);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 60%, transparent);
   color: var(--app-brand);
 }
 

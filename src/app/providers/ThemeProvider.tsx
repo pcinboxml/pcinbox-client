@@ -14,6 +14,7 @@ import {
   THEME_KEY,
   applyThemeToDocument,
   getStoredTheme,
+  isDarkSurfaceTheme,
   isValidTheme,
   setStoredTheme,
   type ThemeName,
@@ -22,14 +23,18 @@ import {
 type ThemeContextValue = {
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
+  /** Cicla claro → amarillo → naranja → claro */
   toggleTheme: () => void;
+  isDarkSurface: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+const THEME_CYCLE: ThemeName[] = ["light", "dark", "orange"];
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Siempre DEFAULT en el primer render (SSR + hydration). El script FOUC
-  // ya aplicó .dark en <html>; sincronizamos el estado React en useEffect.
+  // ya aplicó clases en <html>; sincronizamos el estado React en useEffect.
   const [theme, setThemeState] = useState<ThemeName>(DEFAULT_THEME);
 
   useEffect(() => {
@@ -62,11 +67,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    const idx = THEME_CYCLE.indexOf(theme);
+    const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+    setTheme(next);
   }, [setTheme, theme]);
 
   const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme }),
+    () => ({
+      theme,
+      setTheme,
+      toggleTheme,
+      isDarkSurface: isDarkSurfaceTheme(theme),
+    }),
     [theme, setTheme, toggleTheme],
   );
 

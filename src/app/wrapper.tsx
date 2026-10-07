@@ -27,6 +27,7 @@ import useService from "./services/useService";
 import { getAuthUserId } from "./utils/authStorage";
 import useMissingPhoneReminder from "./hooks/useMissingPhoneReminder";
 import EnvTestBanner from "./components/envTestBanner/EnvTestBanner";
+import HalloweenDecor from "./components/halloweenDecor/HalloweenDecor";
 
 export default function AppWrapper({
   children,
@@ -38,6 +39,7 @@ export default function AppWrapper({
   const [is404FullBleed, setIs404FullBleed] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const stickyHeaderRef = useRef<HTMLDivElement>(null);
 
   const pathName = usePathname();
   const { requestGet } = useService();
@@ -120,6 +122,32 @@ export default function AppWrapper({
 
   useScrollRestoration(scrollRef);
 
+  /* Altura del header sticky → barras Ordenar/Filtrar se pegan justo debajo */
+  useEffect(() => {
+    const el = stickyHeaderRef.current;
+    if (!el) return;
+
+    const syncHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        "--app-header-sticky-height",
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+
+    syncHeaderHeight();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncHeaderHeight)
+        : null;
+    ro?.observe(el);
+    window.addEventListener("resize", syncHeaderHeight);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", syncHeaderHeight);
+    };
+  }, [pathName, is404FullBleed]);
+
   useEffect(() => {
     const sync404Flag = () => {
       setIs404FullBleed(
@@ -168,40 +196,64 @@ export default function AppWrapper({
           color: "var(--app-text)",
         }}
       >
-        {/* Fuera del header sticky: no agranda la zona que tapa el contenido al scrollear */}
-        <EnvTestBanner />
-        {!isFullBleedRoute && <NavbarResponsive />}
-        <main
+        {/* Wrapper relativo: Halloween scrollea con el contenido (no fixed) */}
+        <div
           style={{
-            marginTop: isFullBleedRoute ? 0 : marginTop,
-            ...(isFullBleedRoute
-              ? {
-                flex: 1,
-                minHeight: 0,
-                height: "100%",
-                padding: 0,
-                // Un solo scroller: #scroll-container. Evita nested scroll en legales.
-                overflow: "visible",
-              }
-              : {}),
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            flex: "1 0 auto",
+            minHeight: "100%",
+            zIndex: 0,
           }}
-          className={!isFullBleedRoute ? "w-full max-w-7xl mx-auto px-4 md:px-8 xl:px-12 main-content" : ""}
         >
-          {children}
+          <HalloweenDecor />
+          {/* Header sticky como unidad: evita hueco bajo el top al scrollear */}
+          <div
+            ref={stickyHeaderRef}
+            style={{
+              position: "sticky",
+              top: 0,
+              zIndex: 9999,
+              background: "var(--app-bg)",
+            }}
+          >
+            <EnvTestBanner />
+            {!isFullBleedRoute && <NavbarResponsive />}
+          </div>
+          <main
+            style={{
+              marginTop: isFullBleedRoute ? 0 : marginTop,
+              position: "relative",
+              zIndex: 1,
+              ...(isFullBleedRoute
+                ? {
+                  flex: 1,
+                  minHeight: 0,
+                  height: "100%",
+                  padding: 0,
+                  overflow: "visible",
+                }
+                : {}),
+            }}
+            className={!isFullBleedRoute ? "w-full max-w-7xl mx-auto px-4 md:px-8 xl:px-12 main-content" : ""}
+          >
+            {children}
 
-          <Notification dataNotification={dataNotification} />
+            <Notification dataNotification={dataNotification} />
 
-          {!isFullBleedRoute && <Footer />}
+            {!isFullBleedRoute && <Footer />}
 
-          {!isFullBleedRoute && (
-            <>
-              <span className="block mx-auto my-2 text-center text-[13px] text-[var(--app-text-muted)]">
-                © {new Date().getFullYear().toString()} PCinBOX Todos los
-                derechos reservados, México.
-              </span>
-            </>
-          )}
-        </main>
+            {!isFullBleedRoute && (
+              <>
+                <span className="block mx-auto my-2 text-center text-[13px] text-[var(--app-text-muted)]">
+                  © {new Date().getFullYear().toString()} PCinBOX Todos los
+                  derechos reservados, México.
+                </span>
+              </>
+            )}
+          </main>
+        </div>
         {/* <a
           href="https://wa.me/524775334127"
           target="_blank"

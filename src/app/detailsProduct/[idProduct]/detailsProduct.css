@@ -488,9 +488,9 @@
 }
 
 .dp-branch-stock-badge--disabled {
-  background: rgba(255, 255, 0, 0.1);
+  background: color-mix(in srgb, var(--app-brand) 10%, transparent);
   color: var(--dp-gray);
-  border-color: rgba(255, 255, 0, 0.25);
+  border-color: color-mix(in srgb, var(--app-brand) 25%, transparent);
 }
 
 /* Garantía resaltada (solo si el catálogo trae valor) — responsive */

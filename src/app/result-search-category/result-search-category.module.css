@@ -284,14 +284,14 @@
 }
 
 :global(html.dark) .resetFiltersBtn {
-  background: rgba(255, 255, 0, 0.18);
-  border-color: rgba(255, 255, 0, 0.4);
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
   color: var(--app-brand);
 }
 
 :global(html.dark) .resetFiltersBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 0, 0.28);
-  border-color: rgba(255, 255, 0, 0.55);
+  background: color-mix(in srgb, var(--app-brand) 28%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
   color: var(--app-brand);
 }
 
@@ -1203,10 +1203,13 @@ html.dark .sidebarMobileCloseBtn {
   .sidebar {
     display: block;
     position: sticky;
-    top: 170px;
+    /* Debajo del header sticky medido en wrapper (evita que se corte al scrollear) */
+    top: calc(var(--app-header-sticky-height, 12.5rem) + 10px);
     align-self: start;
     /* height/max-height reales los fija useStickySidebarMaxHeight */
-    max-height: calc(100dvh - 190px);
+    max-height: calc(
+      100dvh - var(--app-header-sticky-height, 12.5rem) - 24px
+    );
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1282,7 +1285,7 @@ html.dark .sidebarMobileCloseBtn {
     height: 100dvh;
     max-height: 100dvh;
     background: var(--app-surface);
-    z-index: 10001;
+    z-index: 10060;
     transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     overflow-x: hidden;
@@ -1294,6 +1297,13 @@ html.dark .sidebarMobileCloseBtn {
     display: block !important;
     padding: 12px 14px calc(96px + env(safe-area-inset-bottom, 0px));
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* Opaco: que no se vea el listado “a través” / detrás */
+  :global(html.dark) .sidebar,
+  :global(html.orange) .sidebar {
+    background: #121214;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55);
   }
 
   .marcaList {
@@ -1313,21 +1323,24 @@ html.dark .sidebarMobileCloseBtn {
   .sidebarOverlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 10000;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 10055;
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
   }
 
   .sidebarOverlay.overlayOpen {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
   }
 
   .mobileBottomBar {
     position: sticky;
-    top: 70px; /* Debajo del navbar principal aprox */
+    /* Justo bajo el header sticky medido en wrapper */
+    top: var(--app-header-sticky-height, 0px);
     left: 0;
     width: 100%;
     height: 56px;
@@ -1407,7 +1420,7 @@ html.dark .sidebarMobileCloseBtn {
 
   :global(html.dark) .mobileBottomBar {
     background: #3f3f46;
-    border-color: rgba(255, 255, 0, 0.55);
+    border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
     border-bottom-color: var(--app-brand);
     box-shadow:
       0 2px 6px rgba(0, 0, 0, 0.45),
@@ -1419,7 +1432,7 @@ html.dark .sidebarMobileCloseBtn {
   }
 
   :global(html.dark) .mobileBottomBtn:active {
-    background: rgba(255, 255, 0, 0.22);
+    background: color-mix(in srgb, var(--app-brand) 22%, transparent);
   }
 
   :global(html.dark) .mobileSortIcon,
@@ -1447,7 +1460,7 @@ html.dark .sidebarMobileCloseBtn {
 }
 
 
-/* Mobile Sort Menu */
+/* Mobile Sort Menu — por encima del overlay (10055) */
 .mobileSortMenu {
   position: fixed;
   bottom: 0;
@@ -1456,10 +1469,18 @@ html.dark .sidebarMobileCloseBtn {
   background: var(--app-surface);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
-  z-index: 10003;
+  z-index: 10070;
   padding: 20px 20px 40px 20px;
   box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.15);
   animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: auto;
+}
+
+:global(html.dark) .mobileSortMenu,
+:global(html.orange) .mobileSortMenu {
+  background: #1c1c22;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.55);
 }
 
 @keyframes slideUp {
@@ -1525,18 +1546,24 @@ html.dark .sidebarMobileCloseBtn {
   color: #fafafa;
 }
 
-.mobileSortMenuList {
+.mobileSortMenuList,
+.mobileSortOptions {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+}
+
+.mobileSortOptions > li {
+  margin: 0;
+  padding: 0;
 }
 
 .mobileSortMenuOption {
   width: 100%;
-  padding: 14px;
+  padding: 15px 16px;
   text-align: left;
   background: var(--app-surface-muted);
   border: 1px solid var(--app-border);
@@ -1548,11 +1575,25 @@ html.dark .sidebarMobileCloseBtn {
   transition: all 0.2s ease;
 }
 
+:global(html.dark) .mobileSortMenuOption,
+:global(html.orange) .mobileSortMenuOption {
+  background: #2a2a32;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f4f4f5;
+}
+
 .mobileSortMenuOptionActive {
   background: var(--app-brand-glow);
   color: var(--app-brand);
   border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
   font-weight: 600;
+}
+
+:global(html.dark) .mobileSortMenuOptionActive,
+:global(html.orange) .mobileSortMenuOptionActive {
+  background: color-mix(in srgb, var(--app-brand) 22%, #1c1c22);
+  color: #fff7ed;
+  border-color: var(--app-brand);
 }
 
 @media (max-width: 1199px) {

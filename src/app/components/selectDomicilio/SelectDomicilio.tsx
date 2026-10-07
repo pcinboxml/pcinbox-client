@@ -96,7 +96,7 @@ const SelectDomicilio = ({
                   key={address.idAddress}
                   className={`relative block cursor-pointer rounded-xl border-2 transition-colors ${
                     isSelected
-                      ? "border-[var(--app-brand)] bg-red-50 dark:bg-[color-mix(in_srgb,var(--app-brand)_18%,transparent)] dark:border-[var(--app-brand)] dark:shadow-[0_0_18px_rgba(255,255,0,0.2)]"
+                      ? "border-[var(--app-brand)] bg-red-50 dark:bg-[color-mix(in_srgb,var(--app-brand)_18%,transparent)] dark:border-[var(--app-brand)] dark:shadow-[0_0_18px_color-mix(in srgb, var(--app-brand) 20%, transparent)]"
                       : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-gray-300 hover:bg-gray-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                   }`}
                   style={{ padding: "1rem 1.15rem" }}
@@ -182,7 +182,7 @@ const SelectDomicilio = ({
                     {isSelected && (
                       <CheckCircle
                         size={18}
-                        className="absolute text-[var(--app-brand)] dark:text-[var(--app-brand)] dark:drop-shadow-[0_0_8px_rgba(255,255,0,0.55)]"
+                        className="absolute text-[var(--app-brand)] dark:text-[var(--app-brand)] dark:drop-shadow-[0_0_8px_color-mix(in srgb, var(--app-brand) 55%, transparent)]"
                         style={{ top: "0.85rem", right: "0.85rem" }}
                       />
                     )}

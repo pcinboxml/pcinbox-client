@@ -23,8 +23,8 @@
 }
 
 :global(html.dark) .deliveryLegend {
-  background: rgba(255, 255, 0, 0.22);
-  border-color: rgba(255, 255, 0, 0.45);
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   color: #f4f4f5;
 }
@@ -42,7 +42,7 @@
 }
 
 :global(html.dark) .deliveryLegendIcon {
-  background: rgba(255, 255, 0, 0.35);
+  background: color-mix(in srgb, var(--app-brand) 35%, transparent);
   color: var(--app-brand);
 }
 
@@ -683,12 +683,12 @@
 
 :global(html.dark) .selectedAddressCard {
   background:
-    linear-gradient(165deg, rgba(255, 255, 0, 0.12) 0%, rgba(255, 255, 0, 0.03) 55%, transparent 100%),
+    linear-gradient(165deg, color-mix(in srgb, var(--app-brand) 12%, transparent) 0%, color-mix(in srgb, var(--app-brand) 3%, transparent) 55%, transparent 100%),
     var(--app-surface-elevated);
-  border-color: rgba(255, 255, 0, 0.5);
+  border-color: color-mix(in srgb, var(--app-brand) 50%, transparent);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 0, 0.12),
-    0 0 28px rgba(255, 255, 0, 0.1),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 12%, transparent),
+    0 0 28px color-mix(in srgb, var(--app-brand) 10%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -717,8 +717,8 @@
 }
 
 :global(html.dark) .selectedAddressClose:hover {
-  background: rgba(255, 255, 0, 0.14);
-  color: #ffff00;
+  background: color-mix(in srgb, var(--app-brand) 14%, transparent);
+  color: var(--app-brand);
 }
 
 .selectedAddressTitle {
@@ -811,7 +811,7 @@
 }
 
 :global(html.dark) .selectedAddressStreet {
-  color: #ffff00;
+  color: var(--app-brand);
 }
 
 :global(html.dark) .selectedAddressMeta {
@@ -830,24 +830,24 @@
 }
 
 :global(html.dark) .selectedAddressActionChange {
-  background: rgba(255, 255, 0, 0.1) !important;
-  border-color: rgba(255, 255, 0, 0.55) !important;
-  color: #ffff00 !important;
+  background: color-mix(in srgb, var(--app-brand) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent) !important;
+  color: var(--app-brand) !important;
 }
 
 :global(html.dark) .selectedAddressActionChange:hover {
-  background: rgba(255, 255, 0, 0.18) !important;
-  border-color: #ffffaa !important;
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent) !important;
+  border-color: var(--app-brand-outline) !important;
 }
 
 :global(html.dark) .selectedAddressActionDelete {
-  background: linear-gradient(180deg, #ffff66 0%, #ffff00 55%, #e6e600 100%) !important;
-  border-color: #ffffaa !important;
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
+  border-color: var(--app-brand-outline) !important;
   color: #0a0a0a !important;
 }
 
 :global(html.dark) .selectedAddressActionDelete:hover {
-  background: linear-gradient(180deg, #ffff99 0%, #ffff00 100%) !important;
+  background: linear-gradient(180deg, #ffff99 0%, var(--app-brand) 100%) !important;
 }
 
 @media (min-width: 768px) {

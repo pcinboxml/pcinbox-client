@@ -382,7 +382,7 @@
 
 @media (min-width: 1024px) {
   :global(html.dark) .card:hover {
-    border-color: rgba(255, 255, 0, 0.28);
+    border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 }

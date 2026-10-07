@@ -77,7 +77,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
   return (
     <div ref={containerRef} className="flex w-full relative items-center" style={{ zIndex: 10001 }}>
       <div 
-        className="global-search-field flex flex-1 relative items-center bg-[var(--app-input-bg)] border border-[var(--app-border-strong)] rounded px-3 cursor-text hover:border-[var(--app-text-subtle)] transition-colors focus-within:border-[var(--app-brand)] focus-within:ring-1 focus-within:ring-[var(--app-brand)]"
+        className="global-search-field flex flex-1 relative items-center bg-[var(--app-input-bg)] border border-[var(--app-border-strong)] rounded px-3 cursor-text hover:border-[var(--app-text-subtle)] transition-colors focus-within:border-[var(--app-border-strong)] focus-within:outline-none focus-within:ring-0"
         style={{ height: "40px" }}
         onClick={openSearch}
       >
