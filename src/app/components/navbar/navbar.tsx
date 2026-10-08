@@ -222,12 +222,18 @@ const Navbar = () => {
           <ImgWithFallback src="/logo.png" loading="lazy" />
         </div>
         <div className="search">
-          {isFocusedSearch && (
+          {isFocusedSearch ? (
             <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-19"
-              onClick={() => setIsFocusedSearch(false)}
+              className="global-search-focus-overlay"
+              onClick={() => {
+                setIsFocusedSearch(false);
+                if (document.activeElement instanceof HTMLElement) {
+                  document.activeElement.blur();
+                }
+              }}
+              aria-hidden
             />
-          )}
+          ) : null}
 
           <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
         </div>

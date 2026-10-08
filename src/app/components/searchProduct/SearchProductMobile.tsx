@@ -221,8 +221,8 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
       onSubmit={handleSubmit}
     >
       <SearchAutocomplete
-        disablePortal
-        forcePopupIcon
+        forcePopupIcon={false}
+        disableClearable
         clearOnBlur={false}
         open={dropdownOpen}
         options={options}
@@ -281,9 +281,33 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
             ? "Sin coincidencias con stock disponible"
             : "Sin búsquedas recientes"
         }
-        sx={{ width: "100%" }}
+        sx={{ width: "100%", flex: 1, minWidth: 0 }}
         slotProps={{
+          popper: {
+            className: "mobile-global-search-popper",
+            placement: "bottom-start",
+            modifiers: [
+              {
+                name: "computeStyles",
+                options: {
+                  // En móvil el CSS fuerza x=0 (ancho viewport); en tablet sigue el ancla.
+                  roundOffsets: ({ x, y }: { x: number; y: number }) => ({
+                    x:
+                      typeof window !== "undefined" && window.innerWidth <= 767
+                        ? 0
+                        : Math.round(x),
+                    y: Math.round(y),
+                  }),
+                },
+              },
+              {
+                name: "preventOverflow",
+                options: { padding: 0 },
+              },
+            ],
+          },
           paper: {
+            className: "mobile-global-search-paper",
             sx: {
               maxHeight: { xs: 300, sm: 400 },
               overflowY: "auto",
@@ -439,11 +463,13 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
               ...params.InputProps,
               endAdornment: (
                 <>
-                  {inputValue && (
-                    <InputAdornment position="end" className="search-clear-adornment">
-                      <span
-                        role="button"
-                        tabIndex={-1}
+                  {inputValue ? (
+                    <InputAdornment
+                      position="end"
+                      className="search-clear-adornment"
+                    >
+                      <button
+                        type="button"
                         aria-label="Limpiar búsqueda"
                         className="search-clear-btn"
                         onMouseDown={(event) => {
@@ -456,10 +482,10 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
                           clearSearchInput();
                         }}
                       >
-                        <X size={16} />
-                      </span>
+                        <X size={14} strokeWidth={2.25} />
+                      </button>
                     </InputAdornment>
-                  )}
+                  ) : null}
                 </>
               ),
             }}

@@ -320,6 +320,19 @@ export default function SoftwareCategoryContent() {
   useBodyClass("filter-drawer-open", sidebarOpen);
   useBodyClass("sort-sheet-open", sortMenuOpen);
   const isMobileFilters = useMaxWidth(1199);
+
+  type SidebarFilterDraft = { marcaId: string; searchText: string };
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const [applyingFilters, setApplyingFilters] = useState(false);
+  const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const deferFilters = isMobileFilters && filterDraft !== null;
+  const uiMarcaId = deferFilters ? filterDraft.marcaId : marcaId;
+  const uiSearchText = deferFilters ? filterDraft.searchText : searchText;
+
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [sectionStatus, setSectionStatus] = useState<
     Record<LicenseType, SectionStatus>
@@ -353,6 +366,62 @@ export default function SoftwareCategoryContent() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     if (resetPages) {
       scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
+    }
+  };
+
+  const openFilterSidebar = () => {
+    if (isMobileFilters) {
+      setFilterDraft({ marcaId, searchText });
+    }
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (!isMobileFilters) {
+      setSidebarOpen(false);
+      return;
+    }
+
+    if (filterDraft) {
+      setApplyingFilters(true);
+      const normalized = normalizeSearchTerm(filterDraft.searchText).trim();
+      const nextSearch = normalized.length >= 3 ? normalized : "";
+      setSearchText(filterDraft.searchText);
+      replaceParams({
+        marca: filterDraft.marcaId,
+        search: nextSearch,
+      });
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
+  const setUiSearchText = (value: string) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, searchText: value } : d));
+    } else {
+      setSearchText(value);
+    }
+  };
+
+  const setUiMarcaId = (value: string) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, marcaId: value } : d));
+    } else {
+      replaceParams({ marca: value });
     }
   };
 
@@ -390,9 +459,22 @@ export default function SoftwareCategoryContent() {
     return lockPageScroll();
   }, [sidebarOpen, sortMenuOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (applyingFiltersTimerRef.current) {
+        clearTimeout(applyingFiltersTimerRef.current);
+      }
+    };
+  }, []);
+
   const resetFilters = () => {
+    if (deferFilters) {
+      setFilterDraft({ marcaId: "", searchText: "" });
+      return;
+    }
     setSearchText("");
     replaceParams({ search: "", marca: "", order: "" });
+    setFilterDraft(null);
     setSidebarOpen(false);
     setSortMenuOpen(false);
   };
@@ -409,7 +491,10 @@ export default function SoftwareCategoryContent() {
     marcaId,
     order,
   };
-  const hasFilters = Boolean(searchParam || marcaId || order);
+  const hasFilters =
+    Boolean(searchParam || marcaId || order) ||
+    (deferFilters &&
+      Boolean(filterDraft?.marcaId || filterDraft?.searchText.trim()));
   const isLoading = Object.values(sectionStatus).some((item) => item.loading);
   const loadErrors = Object.values(sectionStatus)
     .map((item) => item.error)
@@ -422,8 +507,13 @@ export default function SoftwareCategoryContent() {
       ),
     [sectionStatus],
   );
-  const showInitialLoading = isLoading && totalProducts === 0;
-  const showEmpty = !isLoading && totalProducts === 0 && loadErrors.length === 0;
+  const showInitialLoading =
+    applyingFilters || (isLoading && totalProducts === 0);
+  const showEmpty =
+    !applyingFilters &&
+    !isLoading &&
+    totalProducts === 0 &&
+    loadErrors.length === 0;
   // Sin catálogo: ocultar filtros. Si hay filtros activos y 0 resultados, se mantienen para resetear.
   const hideFilters = showEmpty && !hasFilters;
 
@@ -442,7 +532,7 @@ export default function SoftwareCategoryContent() {
           <div className={styles.mobileBottomDivider} />
           <button
             className={styles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            onClick={openFilterSidebar}
             data-testid="software-mobile-filter"
           >
             <MdFilterList size={24} />
@@ -508,7 +598,7 @@ export default function SoftwareCategoryContent() {
         {sidebarOpen ? (
           <div
             className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeFilterSidebar}
           />
         ) : null}
         <aside
@@ -530,8 +620,8 @@ export default function SoftwareCategoryContent() {
               <input
                 type="text"
                 placeholder="Buscar en resultados..."
-                onChange={(event) => setSearchText(event.currentTarget.value)}
-                value={searchText}
+                onChange={(event) => setUiSearchText(event.currentTarget.value)}
+                value={uiSearchText}
                 style={{
                   width: "100%",
                   height: "42px",
@@ -641,12 +731,11 @@ export default function SoftwareCategoryContent() {
                       className={styles.marcaLabel}
                       onClick={(event) => {
                         event.preventDefault();
-                        replaceParams({
-                          marca:
-                            Number(marcaId) === Number(brand.idMarca)
-                              ? ""
-                              : String(brand.idMarca),
-                        });
+                        setUiMarcaId(
+                          Number(uiMarcaId) === Number(brand.idMarca)
+                            ? ""
+                            : String(brand.idMarca),
+                        );
                       }}
                     >
                       <input
@@ -654,7 +743,7 @@ export default function SoftwareCategoryContent() {
                         id={`software-marca-${brand.idMarca}`}
                         name="software-marca"
                         value={brand.idMarca}
-                        checked={Number(marcaId) === Number(brand.idMarca)}
+                        checked={Number(uiMarcaId) === Number(brand.idMarca)}
                         onChange={() => {}}
                         style={{ pointerEvents: "none" }}
                       />
@@ -669,10 +758,11 @@ export default function SoftwareCategoryContent() {
             <button
               type="button"
               className={styles.applyFiltersBtn}
-              onClick={() => setSidebarOpen(false)}
+              onClick={applyFilterSidebar}
               data-testid="software-apply-filters"
+              disabled={applyingFilters}
             >
-              Aplicar filtros
+              {applyingFilters ? "Aplicando..." : "Aplicar filtros"}
             </button>
           </div>
         </aside>
@@ -811,11 +901,13 @@ export default function SoftwareCategoryContent() {
             />
           )}
 
-          <SoftwareProductsPanel
-            filters={filters}
-            viewMode={viewMode}
-            onStatusChange={handleStatusChange}
-          />
+          {!applyingFilters ? (
+            <SoftwareProductsPanel
+              filters={filters}
+              viewMode={viewMode}
+              onStatusChange={handleStatusChange}
+            />
+          ) : null}
         </div>
       </div>
     </section>

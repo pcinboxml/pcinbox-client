@@ -1,7 +1,7 @@
-# Plan: Tema Inverso
+# Plan: Loading al Aplicar filtros (móvil/tablet)
 
 ## Hecho
-- id `inverse`, labels “Tema inverso” / “Inverso” (junto a Claro).
-- `html.dark.inverse`: marca `#BB3D4B` + ink blanco; superficies zinc oscuras.
-- Toggle, MUI, FOUC, Card icons, env banner.
-- No altera Cyberpunk / naranja / morada.
+- Draft/aplicar solo si `isMobileFilters` (≤1199px). Desktop sigue en vivo.
+- Al pulsar **Aplicar filtros**: `applyingFilters` → página muestra "Cargando..." / spinner.
+- Botón pasa a "Aplicando..." y se deshabilita brevemente (~400ms).
+- Archivos: SearchCategoryContent, MarcaContent, SoftwareCategoryContent.

@@ -66,6 +66,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   } = useTheContext();
 
   const [loadingData, setLoadingData] = useState<boolean>(false);
+  const [applyingFilters, setApplyingFilters] = useState(false);
+  const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const showPageLoading = loadingData || applyingFilters;
   const [loadingToogleFavorite, setLoadingToogleFavorite] = useState<
     Record<number, boolean>
   >({});
@@ -84,6 +89,14 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       }
     }
     setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (applyingFiltersTimerRef.current) {
+        clearTimeout(applyingFiltersTimerRef.current);
+      }
+    };
   }, []);
   const { requestPostProveedor } = useProveedores();
   const [dataCopy, setDataCopy] = useState<ProductI[]>([]);
@@ -108,6 +121,117 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   useBodyClass("sort-sheet-open", sortMenuOpen);
   const isMobileFilters = useMaxWidth(1199);
   const [orderBy, setOrderBy] = useState<any>("");
+
+  /** Borrador de filtros en drawer móvil/tablet: solo se aplica con "Aplicar filtros". */
+  type SidebarFilterDraft = {
+    marca: any;
+    processorBrand: "INTEL" | "AMD" | null;
+    processorTipoMemoria: string | null;
+    processorSocketProcesador: "AM4" | "AM5" | null;
+    searchText: string;
+  };
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const deferFilters = isMobileFilters && filterDraft !== null;
+  const uiMarca = deferFilters ? filterDraft.marca : marca;
+  const uiProcessorBrand = deferFilters
+    ? filterDraft.processorBrand
+    : processorBrand;
+  const uiProcessorTipoMemoria = deferFilters
+    ? filterDraft.processorTipoMemoria
+    : processorTipoMemoria;
+  const uiProcessorSocketProcesador = deferFilters
+    ? filterDraft.processorSocketProcesador
+    : processorSocketProcesador;
+  const uiSearchText = deferFilters ? filterDraft.searchText : searchText;
+
+  const openFilterSidebar = () => {
+    if (isMobileFilters) {
+      setFilterDraft({
+        marca,
+        processorBrand,
+        processorTipoMemoria,
+        processorSocketProcesador,
+        searchText,
+      });
+    }
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (!isMobileFilters) {
+      setSidebarOpen(false);
+      return;
+    }
+
+    if (filterDraft) {
+      setApplyingFilters(true);
+      setMarca(filterDraft.marca);
+      setProcessorBrand(filterDraft.processorBrand);
+      setProcessorTipoMemoria(filterDraft.processorTipoMemoria);
+      setProcessorSocketProcesador(filterDraft.processorSocketProcesador);
+      setSearchText(filterDraft.searchText);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
+  const setUiMarca = (value: any) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, marca: value } : d));
+    } else {
+      setMarca(value);
+    }
+  };
+
+  const setUiProcessorBrand = (value: "INTEL" | "AMD" | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, processorBrand: value } : d));
+    } else {
+      setProcessorBrand(value);
+    }
+  };
+
+  const setUiProcessorTipoMemoria = (value: string | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, processorTipoMemoria: value } : d));
+    } else {
+      setProcessorTipoMemoria(value);
+    }
+  };
+
+  const setUiProcessorSocketProcesador = (value: "AM4" | "AM5" | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) =>
+        d ? { ...d, processorSocketProcesador: value } : d,
+      );
+    } else {
+      setProcessorSocketProcesador(value);
+    }
+  };
+
+  const setUiSearchText = (value: string) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, searchText: value } : d));
+    } else {
+      setSearchText(value);
+    }
+  };
+
   const {
     formatCurrency,
     onRouterLink,
@@ -604,6 +728,19 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     availableMarcas[0]?.idMarca != null;
 
   const handleResetFilters = () => {
+    const emptyDraft: SidebarFilterDraft = {
+      marca: "",
+      processorBrand: null,
+      processorTipoMemoria: null,
+      processorSocketProcesador: null,
+      searchText: "",
+    };
+
+    if (deferFilters) {
+      setFilterDraft(emptyDraft);
+      return;
+    }
+
     if (dataCategories) {
       let findCategory = dataCategories.find(
         (categori) => Number(categori.idCategorie) === Number(categoryId),
@@ -643,7 +780,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
 
   return (
     <section className={styles.section}>
-      {!loadingData && hasSidebar && (
+      {!showPageLoading && hasSidebar && (
         <div className={styles.mobileBottomBar} data-list-sticky-filters>
           <button
             className={styles.mobileBottomBtn}
@@ -655,7 +792,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
           <div className={styles.mobileBottomDivider} />
           <button
             className={styles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            onClick={openFilterSidebar}
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
@@ -721,7 +858,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
           }
         }
       })()}
-      {!loadingData ? (
+      {!showPageLoading ? (
         <div className={`mt-2 w-full ${hasSidebar ? styles.mainGrid : ""}`}>
           {hasSidebar && (
             <>
@@ -771,7 +908,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
               {sidebarOpen ? (
                 <div
                   className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
-                  onClick={() => setSidebarOpen(false)}
+                  onClick={closeFilterSidebar}
                 />
               ) : null}
               <aside
@@ -784,7 +921,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     <button
                       type="button"
                       className={styles.sidebarMobileCloseBtn}
-                      onClick={() => setSidebarOpen(false)}
+                      onClick={closeFilterSidebar}
                       aria-label="Cerrar filtros"
                     >
                       <X size={18} strokeWidth={2.25} />
@@ -795,8 +932,8 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     <input
                       type="text"
                       placeholder="Buscar en resultados..."
-                      onChange={(event) => setSearchText(event.currentTarget.value)}
-                      value={searchText}
+                      onChange={(event) => setUiSearchText(event.currentTarget.value)}
+                      value={uiSearchText}
                       style={{
                         width: '100%',
                         height: '42px',
@@ -888,7 +1025,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                             className={styles.marcaLabel}
                             onClick={(e) => {
                               e.preventDefault();
-                              setMarca(Number(marca) === m.idMarca ? 0 : m.idMarca);
+                              setUiMarca(Number(uiMarca) === m.idMarca ? 0 : m.idMarca);
                             }}
                             style={{ display: "flex", alignItems: "center", cursor: "pointer", width: "100%", padding: "6px 0" }}
                           >
@@ -897,7 +1034,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                               id={`marca${m.idMarca}`}
                               name="marca"
                               value={m.idMarca ?? ""}
-                              checked={Number(marca) === m.idMarca}
+                              checked={Number(uiMarca) === m.idMarca}
                               onChange={() => { }}
                               style={{ cursor: "pointer", pointerEvents: "none" }}
                             />
@@ -940,8 +1077,8 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
-                                  setProcessorTipoMemoria(
-                                    processorTipoMemoria === tipoMemoria
+                                  setUiProcessorTipoMemoria(
+                                    uiProcessorTipoMemoria === tipoMemoria
                                       ? null
                                       : tipoMemoria,
                                   );
@@ -962,7 +1099,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                   type="radio"
                                   id={optionId}
                                   name="tipo-memoria"
-                                  checked={processorTipoMemoria === tipoMemoria}
+                                  checked={uiProcessorTipoMemoria === tipoMemoria}
                                   disabled={lengthBrand === 0}
                                   value={tipoMemoria}
                                   onChange={handleOnSelectTipoMemoria}
@@ -1028,7 +1165,9 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
-                                  setProcessorBrand(processorBrand === brand ? null : brand);
+                                  setUiProcessorBrand(
+                                    uiProcessorBrand === brand ? null : brand,
+                                  );
                                 }}
                                 style={{ display: "flex", alignItems: "center", cursor: lengthBrand === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthBrand === 0 ? 0.5 : 1 }}
                               >
@@ -1036,7 +1175,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                   type="radio"
                                   id={`marca-procesador-madre-${brand.toLowerCase()}`}
                                   name="marca-procesador"
-                                  checked={processorBrand === brand}
+                                  checked={uiProcessorBrand === brand}
                                   disabled={lengthBrand === 0}
                                   value={brand === "INTEL" ? 1 : 2}
                                   onChange={() => { }}
@@ -1087,7 +1226,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthSocketProcesador === 0) return;
-                                  setProcessorSocketProcesador(processorSocketProcesador === socketProcesador ? null : socketProcesador);
+                                  setUiProcessorSocketProcesador(
+                                    uiProcessorSocketProcesador === socketProcesador
+                                      ? null
+                                      : socketProcesador,
+                                  );
                                 }}
                                 style={{ display: "flex", alignItems: "center", cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", width: "100%", padding: "6px 0", opacity: lengthSocketProcesador === 0 ? 0.5 : 1 }}
                               >
@@ -1096,7 +1239,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                                   id={`socket-procesador-${socketProcesador.toLowerCase()}`}
                                   name="socket-procesador"
                                   checked={
-                                    processorSocketProcesador === socketProcesador
+                                    uiProcessorSocketProcesador === socketProcesador
                                   }
                                   disabled={lengthSocketProcesador === 0}
                                   value={socketProcesador === "AM4" ? 1 : 2}
@@ -1121,9 +1264,10 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                   <button
                     type="button"
                     className={styles.applyFiltersBtn}
-                    onClick={() => setSidebarOpen(false)}
+                    onClick={applyFilterSidebar}
+                    disabled={applyingFilters}
                   >
-                    Aplicar filtros
+                    {applyingFilters ? "Aplicando..." : "Aplicar filtros"}
                   </button>
                 </div>
               </aside>
@@ -1665,7 +1809,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
         <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
       )}
 
-      {visibleProducts.length > 0 && (
+      {!showPageLoading && visibleProducts.length > 0 && (
         <div className={styles.paginationWrapper}>
           <PaginationComponent
             onChange={handleChangePage}

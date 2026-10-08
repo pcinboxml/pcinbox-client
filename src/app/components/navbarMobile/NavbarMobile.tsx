@@ -236,8 +236,23 @@ const NavbarResponsive = () => {
     return Math.round((total + Number.EPSILON) * 100) / 100;
   }, [dataCart, dataCartStorege]);
 
+  const dismissSearchFocus = () => {
+    setIsFocusedSearch(false);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+
   return (
     <>
+      {isFocusedSearch ? (
+        <div
+          className="global-search-focus-overlay"
+          onClick={dismissSearchFocus}
+          aria-hidden
+        />
+      ) : null}
+
       {/* ======================== DESKTOP NAVBAR (original behavior) ======================== */}
       <header className="main-header desktop-only" ref={navRef}>
         <HalloweenNavTrim variant="desktop" />
@@ -252,12 +267,6 @@ const NavbarResponsive = () => {
             <BrandLogo loading="lazy" />
           </div>
           <div className="search">
-            {isFocusedSearch && (
-              <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-19"
-                onClick={() => setIsFocusedSearch(false)}
-              />
-            )}
             <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
           </div>
           <div className="container-car container-car-first">
@@ -782,7 +791,10 @@ const NavbarResponsive = () => {
             <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
             <button
               className="mobile-search-close"
-              onClick={() => setSearchOpen(false)}
+              onClick={() => {
+                setSearchOpen(false);
+                dismissSearchFocus();
+              }}
             >
               <MdClose size={22} />
             </button>
