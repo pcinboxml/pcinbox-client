@@ -18,19 +18,27 @@ export function MuiThemeProvider({ children }: { children: ReactNode }) {
             light: "#ff8533",
             contrastText: "#ffffff",
           }
-        : theme === "dark"
+        : theme === "purple"
           ? {
-              main: "#ffff00",
-              dark: "#e6e600",
-              light: "#ffff66",
-              contrastText: "#0a0a0a",
-            }
-          : {
-              main: "#BB3D4B",
-              dark: "#a32d39",
-              light: "#d25562",
+              main: "#9900CC",
+              dark: "#7A00A3",
+              light: "#B84DFF",
               contrastText: "#ffffff",
-            };
+            }
+          : theme === "dark"
+            ? {
+                main: "#FCEE0A",
+                dark: "#D4C809",
+                light: "#FFF45A",
+                contrastText: "#0A0A0F",
+              }
+            : {
+                /* Claro + Inverso: marca roja */
+                main: "#BB3D4B",
+                dark: "#a32d39",
+                light: "#d25562",
+                contrastText: "#ffffff",
+              };
 
     return createTheme({
       palette: {
@@ -39,14 +47,28 @@ export function MuiThemeProvider({ children }: { children: ReactNode }) {
         ...(darkSurface
           ? {
               background: {
-                default: "#0a0a0a",
-                paper: "#18181b",
+                default:
+                  theme === "dark"
+                    ? "#07060D"
+                    : theme === "purple"
+                      ? "#0A0610"
+                      : theme === "inverse"
+                        ? "#0f0f12"
+                        : "#0a0a0a",
+                paper:
+                  theme === "dark"
+                    ? "#12101C"
+                    : theme === "purple"
+                      ? "#140A1A"
+                      : theme === "inverse"
+                        ? "#18181b"
+                        : "#18181b",
               },
               text: {
-                primary: "#fafafa",
-                secondary: "#a1a1aa",
+                primary: "#f5f5f7",
+                secondary: "#e4e2ec",
               },
-              divider: "rgba(255,255,255,0.12)",
+              divider: "rgba(255,255,255,0.14)",
             }
           : {
               background: {

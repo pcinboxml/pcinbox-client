@@ -1,7 +1,7 @@
-# Plan: Marcas vacías en sidebar móvil (Memorias RAM)
+# Plan: Tema Inverso
 
-## Causa
-En ≤1199, `.marcaList` tenía `max-height` + `overflow: auto` dentro del aside flex; eso puede colapsar la lista a altura 0. Bodegas no (`.branchFilterList` con overflow visible). Desktop sí (max-height: none).
-
-## Fix
-Móvil: `.marcaList { max-height: none; overflow: visible }` — scroll en el aside.
+## Hecho
+- id `inverse`, labels “Tema inverso” / “Inverso” (junto a Claro).
+- `html.dark.inverse`: marca `#BB3D4B` + ink blanco; superficies zinc oscuras.
+- Toggle, MUI, FOUC, Card icons, env banner.
+- No altera Cyberpunk / naranja / morada.

@@ -1,7 +1,10 @@
 export const THEME_KEY = "pcinbox-theme";
 
-/** Claro | Oscuro amarillo | Oscuro naranja (Halloween) */
-export type ThemeName = "light" | "dark" | "orange";
+/**
+ * Claro | Inverso (claro invertido) | Cyberpunk | Naranja | Morada
+ * id `dark` = Cyberpunk (compat. storage)
+ */
+export type ThemeName = "light" | "inverse" | "dark" | "orange" | "purple";
 
 export const DEFAULT_THEME: ThemeName = "light";
 
@@ -11,17 +14,30 @@ export const THEME_OPTIONS: {
   shortLabel: string;
 }[] = [
   { id: "light", label: "Tema claro", shortLabel: "Claro" },
-  { id: "dark", label: "Tema amarillo", shortLabel: "Amarillo" },
+  { id: "inverse", label: "Tema inverso", shortLabel: "Inverso" },
+  { id: "dark", label: "Tema Cyberpunk", shortLabel: "Cyberpunk" },
   { id: "orange", label: "Tema naranja", shortLabel: "Naranja" },
+  { id: "purple", label: "Tema morada", shortLabel: "Morada" },
 ];
 
 export function isValidTheme(value: unknown): value is ThemeName {
-  return value === "light" || value === "dark" || value === "orange";
+  return (
+    value === "light" ||
+    value === "inverse" ||
+    value === "dark" ||
+    value === "orange" ||
+    value === "purple"
+  );
 }
 
-/** Superficie oscura (amarillo u naranja). */
+/** Superficie oscura (Inverso, Cyberpunk, naranja o morada). */
 export function isDarkSurfaceTheme(theme: ThemeName): boolean {
-  return theme === "dark" || theme === "orange";
+  return (
+    theme === "inverse" ||
+    theme === "dark" ||
+    theme === "orange" ||
+    theme === "purple"
+  );
 }
 
 function readStorage(): string | null {
@@ -61,9 +77,10 @@ export function applyThemeToDocument(theme: ThemeName): void {
   const safe = isValidTheme(theme) ? theme : DEFAULT_THEME;
 
   root.classList.toggle("dark", isDarkSurfaceTheme(safe));
+  root.classList.toggle("inverse", safe === "inverse");
   root.classList.toggle("orange", safe === "orange");
+  root.classList.toggle("purple", safe === "purple");
   root.setAttribute("data-theme", safe);
-  // Bootstrap solo light/dark
   root.setAttribute(
     "data-bs-theme",
     isDarkSurfaceTheme(safe) ? "dark" : "light",
@@ -72,4 +89,4 @@ export function applyThemeToDocument(theme: ThemeName): void {
 }
 
 /** Script inline (sin imports) para layout — evita FOUC. */
-export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_KEY)};var v=localStorage.getItem(k);if(v!=="light"&&v!=="dark"&&v!=="orange"){v="light";try{localStorage.setItem(k,v)}catch(e){}}var r=document.documentElement;var dark=v==="dark"||v==="orange";r.classList.toggle("dark",dark);r.classList.toggle("orange",v==="orange");r.setAttribute("data-theme",v);r.setAttribute("data-bs-theme",dark?"dark":"light");r.style.colorScheme=dark?"dark":"light"}catch(e){var d=document.documentElement;d.classList.remove("dark","orange");d.setAttribute("data-theme","light");d.setAttribute("data-bs-theme","light");d.style.colorScheme="light"}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_KEY)};var v=localStorage.getItem(k);if(v!=="light"&&v!=="inverse"&&v!=="dark"&&v!=="orange"&&v!=="purple"){v="light";try{localStorage.setItem(k,v)}catch(e){}}var r=document.documentElement;var dark=v==="inverse"||v==="dark"||v==="orange"||v==="purple";r.classList.toggle("dark",dark);r.classList.toggle("inverse",v==="inverse");r.classList.toggle("orange",v==="orange");r.classList.toggle("purple",v==="purple");r.setAttribute("data-theme",v);r.setAttribute("data-bs-theme",dark?"dark":"light");r.style.colorScheme=dark?"dark":"light"}catch(e){var d=document.documentElement;d.classList.remove("dark","inverse","orange","purple");d.setAttribute("data-theme","light");d.setAttribute("data-bs-theme","light");d.style.colorScheme="light"}})();`;

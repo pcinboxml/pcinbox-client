@@ -23,14 +23,20 @@ import {
 type ThemeContextValue = {
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
-  /** Cicla claro → amarillo → naranja → claro */
+  /** Cicla claro → inverso → Cyberpunk → naranja → morada → claro */
   toggleTheme: () => void;
   isDarkSurface: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const THEME_CYCLE: ThemeName[] = ["light", "dark", "orange"];
+const THEME_CYCLE: ThemeName[] = [
+  "light",
+  "inverse",
+  "dark",
+  "orange",
+  "purple",
+];
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Siempre DEFAULT en el primer render (SSR + hydration). El script FOUC

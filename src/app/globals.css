@@ -71,7 +71,7 @@ body.sort-sheet-open [data-fab-dock] {
   --app-brand-glow: rgba(187, 61, 75, 0.16);
   --app-brand: #bb3d4b;
   --app-brand-hover: #a32d39;
-  /* Texto/íconos sobre fills de marca (rojo light → blanco; amarillo dark → negro) */
+  /* Texto/íconos sobre fills de marca (rojo light → blanco; Cyberpunk → negro) */
   --app-brand-ink: #ffffff;
   --app-input-bg: #ffffff;
   --app-overlay: rgba(0, 0, 0, 0.45);
@@ -295,64 +295,76 @@ section {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 
-  /* App semantic tokens (dark) — Linear/Vercel depth + brand atmosphere */
+  /*
+   * Tema Cyberpunk (html.dark sin .inverse / .orange / .purple) — paleta CP2077:
+   * amarillo #FCEE0A, fondos negro/violeta, acentos cyan/magenta suaves.
+   * Texto siempre de alto contraste; glows moderados (sin velo/borroso).
+   */
+  --app-bg: #07060d;
+  --app-surface: #12101c;
+  --app-surface-muted: #1a1628;
+  --app-surface-elevated: #241e34;
+  --app-text: #f5f5f7;
+  --app-text-muted: #e8e6f0;
+  --app-text-subtle: #c8c4d8;
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-border-strong: rgba(255, 255, 255, 0.2);
+  --app-hairline: rgba(255, 255, 255, 0.08);
+  --app-brand: #fcee0a;
+  --app-brand-hover: #d4c809;
+  --app-brand-outline: #fff45a;
+  --app-brand-soft: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  --app-brand-glow: color-mix(in srgb, var(--app-brand) 26%, transparent);
+  --app-brand-edge:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 50%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 28%, transparent),
+    0 0 12px color-mix(in srgb, var(--app-brand) 22%, transparent);
+  --app-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 10px 30px rgba(0, 0, 0, 0.55);
+  --app-shadow-lg:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 18px 50px rgba(0, 0, 0, 0.65);
+  --app-brand-on-dark: #fcee0a;
+  /* Tinta sobre fills amarillos (botones, badges) */
+  --app-brand-ink: #0a0a0f;
+  --app-input-bg: #161222;
+  --app-overlay: rgba(0, 0, 0, 0.72);
+  --app-success-bg: rgba(6, 95, 70, 0.38);
+  --app-success-text: #6ee7b7;
+  /* Fills de alerta: amarillo sólido + tinta oscura (legible) */
+  --app-warning-bg: #fcee0a;
+  --app-warning-text: #0a0a0f;
+  --app-danger-bg: #fcee0a;
+  --app-danger-text: #0a0a0f;
+  --app-info-bg: rgba(5, 217, 232, 0.18);
+  --app-info-text: #7af6ff;
+
+  --checkout-brand: #fcee0a;
+  --checkout-brand-hover: #d4c809;
+  --checkout-surface: #12101c;
+  --checkout-surface-muted: #1a1628;
+  --checkout-border: rgba(255, 255, 255, 0.14);
+  --checkout-text: #f5f5f7;
+  --checkout-text-muted: #e8e6f0;
+  --checkout-skeleton-bg: #2a2438;
+  --checkout-skeleton-fg: #3a3348;
+}
+
+/* Tema naranja Halloween — RGB(255,102,0) + tinta blanca (superficies neutras, no violeta CP) */
+html.dark.orange,
+.dark.orange {
   --app-bg: #060608;
   --app-surface: #101014;
   --app-surface-muted: #17171d;
   --app-surface-elevated: #1e1e26;
   --app-text: #fafafa;
-  /* Muted/subtle más claros: legibles sobre fondos oscuros */
   --app-text-muted: #ececf1;
   --app-text-subtle: #d4d4dc;
   --app-border: rgba(255, 255, 255, 0.09);
   --app-border-strong: rgba(255, 255, 255, 0.16);
   --app-hairline: rgba(255, 255, 255, 0.06);
-  /* Dark accent: amarillo — alto contraste + glow (tema dark) */
-  --app-brand: #ffff00;
-  --app-brand-hover: #e6e600;
-  --app-brand-outline: #ffff66;
-  --app-brand-soft: color-mix(in srgb, var(--app-brand) 16%, transparent);
-  --app-brand-glow: color-mix(in srgb, var(--app-brand) 42%, transparent);
-  --app-brand-edge:
-    inset 0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 55%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--app-brand) 35%, transparent),
-    0 0 18px color-mix(in srgb, var(--app-brand) 35%, transparent);
-  --app-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 10px 30px rgba(0, 0, 0, 0.55);
-  --app-shadow-lg:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 18px 50px rgba(0, 0, 0, 0.65);
-  /* Texto/iconos de acento en dark */
-  --app-brand-on-dark: #ffff00;
-  /* Texto sobre fills amarillos */
-  --app-brand-ink: #0a0a0a;
   --app-input-bg: #14141a;
-  --app-overlay: rgba(0, 0, 0, 0.72);
-  --app-success-bg: rgba(6, 95, 70, 0.32);
-  --app-success-text: #6ee7b7;
-  --app-warning-bg: #ffff00;
-  --app-warning-text: #0a0a0a;
-  /* Fondo de alerta danger: amarillo sólido; texto accent sobre UI oscura */
-  --app-danger-bg: #ffff00;
-  --app-danger-text: #ffff00;
-  --app-info-bg: rgba(30, 64, 175, 0.35);
-  --app-info-text: #93c5fd;
-
-  --checkout-brand: #ffff00;
-  --checkout-brand-hover: #e6e600;
-  --checkout-surface: #101014;
-  --checkout-surface-muted: #17171d;
-  --checkout-border: rgba(255, 255, 255, 0.12);
-  --checkout-text: #ececf1;
-  --checkout-text-muted: #d4d4dc;
-  --checkout-skeleton-bg: #2a2a33;
-  --checkout-skeleton-fg: #3a3a44;
-}
-
-/* Tema naranja Halloween — RGB(255,102,0) + tinta blanca */
-html.dark.orange,
-.dark.orange {
   --app-brand-soft: rgba(255, 102, 0, 0.18);
   --app-brand-glow: rgba(255, 102, 0, 0.45);
   --app-brand-outline: #ff8533;
@@ -367,9 +379,18 @@ html.dark.orange,
   --app-warning-bg: #ff6600;
   --app-warning-text: #ffffff;
   --app-danger-bg: #ff6600;
-  --app-danger-text: #ff6600;
+  --app-danger-text: #ffffff;
+  --app-info-bg: rgba(30, 64, 175, 0.35);
+  --app-info-text: #93c5fd;
   --checkout-brand: #ff6600;
   --checkout-brand-hover: #e65c00;
+  --checkout-surface: #101014;
+  --checkout-surface-muted: #17171d;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #ececf1;
+  --checkout-text-muted: #d4d4dc;
+  --checkout-skeleton-bg: #2a2a33;
+  --checkout-skeleton-fg: #3a3a44;
 }
 
 html.dark.orange body {
@@ -378,6 +399,118 @@ html.dark.orange body {
     radial-gradient(780px 380px at 92% 4%, rgba(255, 102, 0, 0.08), transparent 50%),
     radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
     linear-gradient(180deg, #0c0806 0%, var(--app-bg) 42%, #080604 100%) !important;
+}
+
+/* Tema morada — RGB(153, 0, 204) = #9900CC + tinta blanca */
+html.dark.purple,
+.dark.purple {
+  --app-bg: #0a0610;
+  --app-surface: #140a1a;
+  --app-surface-muted: #1c1024;
+  --app-surface-elevated: #261430;
+  --app-text: #fafafa;
+  --app-text-muted: #ececf1;
+  --app-text-subtle: #d4d4dc;
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-hairline: rgba(255, 255, 255, 0.07);
+  --app-input-bg: #180e20;
+  --app-brand-soft: rgba(153, 0, 204, 0.2);
+  --app-brand-glow: rgba(153, 0, 204, 0.42);
+  --app-brand-outline: #b84dff;
+  --app-brand-edge:
+    inset 0 0 0 1px rgba(184, 77, 255, 0.45),
+    0 0 0 1px rgba(153, 0, 204, 0.35),
+    0 0 16px rgba(153, 0, 204, 0.32);
+  --app-brand: #9900cc;
+  --app-brand-hover: #7a00a3;
+  --app-brand-on-dark: #b84dff;
+  --app-brand-ink: #ffffff;
+  --app-warning-bg: #9900cc;
+  --app-warning-text: #ffffff;
+  --app-danger-bg: #9900cc;
+  --app-danger-text: #ffffff;
+  --app-info-bg: rgba(30, 64, 175, 0.35);
+  --app-info-text: #93c5fd;
+  --checkout-brand: #9900cc;
+  --checkout-brand-hover: #7a00a3;
+  --checkout-surface: #140a1a;
+  --checkout-surface-muted: #1c1024;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #ececf1;
+  --checkout-text-muted: #d4d4dc;
+  --checkout-skeleton-bg: #2a1a36;
+  --checkout-skeleton-fg: #3a2848;
+}
+
+html.dark.purple body {
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(153, 0, 204, 0.16), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(153, 0, 204, 0.09), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #120818 0%, var(--app-bg) 42%, #08040c 100%) !important;
+}
+
+/*
+ * Tema Inverso — misma marca del claro (#BB3D4B, grises) sobre UI oscura.
+ * Sobrescribe el Cyberpunk (amarillo) cuando html.dark.inverse.
+ */
+html.dark.inverse,
+.dark.inverse {
+  --app-bg: #0f0f12;
+  --app-surface: #18181b;
+  --app-surface-muted: #222226;
+  --app-surface-elevated: #2a2a30;
+  --app-text: #f4f4f5;
+  --app-text-muted: #d4d4d8;
+  --app-text-subtle: #a1a1aa;
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-hairline: rgba(255, 255, 255, 0.07);
+  --app-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  --app-shadow-lg:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 18px 50px rgba(0, 0, 0, 0.6);
+  --app-brand-soft: rgba(187, 61, 75, 0.18);
+  --app-brand-glow: rgba(187, 61, 75, 0.28);
+  --app-brand-outline: #d25562;
+  --app-brand-edge:
+    inset 0 0 0 1px rgba(210, 85, 98, 0.4),
+    0 0 0 1px rgba(187, 61, 75, 0.3),
+    0 0 14px rgba(187, 61, 75, 0.22);
+  --app-brand: #bb3d4b;
+  --app-brand-hover: #a32d39;
+  --app-brand-on-dark: #d25562;
+  --app-brand-ink: #ffffff;
+  --app-input-bg: #1c1c22;
+  --app-overlay: rgba(0, 0, 0, 0.7);
+  --app-success-bg: rgba(6, 95, 70, 0.35);
+  --app-success-text: #6ee7b7;
+  --app-warning-bg: rgba(187, 61, 75, 0.22);
+  --app-warning-text: #fecdd3;
+  --app-danger-bg: rgba(187, 61, 75, 0.22);
+  --app-danger-text: #fda4af;
+  --app-info-bg: rgba(30, 64, 175, 0.32);
+  --app-info-text: #93c5fd;
+  --checkout-brand: #b92b3d;
+  --checkout-brand-hover: #9a2433;
+  --checkout-surface: #18181b;
+  --checkout-surface-muted: #222226;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #e4e4e7;
+  --checkout-text-muted: #a1a1aa;
+  --checkout-skeleton-bg: #2a2a33;
+  --checkout-skeleton-fg: #3a3a44;
+}
+
+html.dark.inverse body {
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(187, 61, 75, 0.1), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(187, 61, 75, 0.06), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #141418 0%, var(--app-bg) 42%, #0a0a0c 100%) !important;
 }
 
 /* .main-content {
@@ -641,6 +774,21 @@ html.dark.orange body {
     height: auto;
     flex: 0 1 auto;
   }
+
+  /*
+   * Solo login embebido (.session-login-panel).
+   * No aplica a branch-selector, cancelar compra, DDR, domicilios, etc.
+   */
+  .app-modal-panel--fill:has(.session-login-panel) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(92dvh, 100%);
+  }
+
+  .app-modal-panel--fill:has(.session-login-panel) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
 }
 
 /* Desktop: cancelar compra también crece con el contenido. */
@@ -784,6 +932,68 @@ html.dark .app-modal-close--ghost:hover {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+/*
+ * Estilos exclusivos del panel SessionExpiredLoginPanel.
+ * Prefijo .session-login-panel — no toca .app-modal-actions / .app-modal-split genéricos.
+ */
+.session-login-panel {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.session-login-panel__body {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.35rem 1.15rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.session-login-panel .form-group {
+  margin-bottom: 12px;
+}
+
+.session-login-panel .formLogin-divider {
+  width: 100%;
+  max-width: 120px;
+  margin: 8px auto 14px;
+}
+
+.session-login-panel .group-btn {
+  margin-bottom: 14px;
+}
+
+.session-login-panel .btn-login-primary,
+.session-login-panel .btn-login-secondary,
+.session-login-panel .btn-login-google {
+  min-height: 46px;
+  border-radius: 10px;
+}
+
+@media (max-width: 1199px) {
+  .session-login-panel__body {
+    padding: 0.25rem 1rem 1.15rem;
+  }
+
+  .session-login-panel .btn-login-primary,
+  .session-login-panel .btn-login-secondary,
+  .session-login-panel .btn-login-google {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  /* Mensaje del shell solo cuando este panel está montado */
+  .app-modal-panel:has(.session-login-panel) .app-modal-message {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
 }
 
 .app-modal-scroll {
@@ -1467,14 +1677,15 @@ html.dark input[type="time"]::-webkit-calendar-picker-indicator,
   filter: invert(1) !important;
 }
 
+/* Cyberpunk atmosphere (naranja lo sobrescribe con html.dark.orange body) */
 html.dark body {
   background-color: var(--app-bg) !important;
   color: var(--app-text) !important;
   background-image:
-    radial-gradient(900px 420px at 12% -8%, color-mix(in srgb, var(--app-brand) 10%, transparent), transparent 55%),
-    radial-gradient(780px 380px at 92% 4%, color-mix(in srgb, var(--app-brand) 6%, transparent), transparent 50%),
-    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
-    linear-gradient(180deg, #08080c 0%, var(--app-bg) 42%, #050507 100%);
+    radial-gradient(920px 440px at 10% -10%, rgba(252, 238, 10, 0.1), transparent 56%),
+    radial-gradient(720px 360px at 96% 0%, rgba(255, 42, 109, 0.08), transparent 52%),
+    radial-gradient(640px 300px at 48% 108%, rgba(5, 217, 232, 0.06), transparent 55%),
+    linear-gradient(180deg, #0c0a14 0%, var(--app-bg) 44%, #05040a 100%);
   background-attachment: fixed;
 }
 
@@ -2460,7 +2671,7 @@ html.dark .dark\:text-black {
 }
 
 /* ============================================================
-   ORANGE THEME — acento #ff6600 + tinta blanca (vs amarillo/#0a0a0a)
+   ORANGE THEME — acento #ff6600 + tinta blanca (vs Cyberpunk/#0a0a0f)
    ============================================================ */
 html.dark.orange ::selection {
   background: rgba(255, 102, 0, 0.45);
@@ -2520,6 +2731,132 @@ html.dark.orange .navbar-register-link,
 html.dark.orange .nav-icon-muted,
 html.dark.orange a.navbar-register-link {
   color: #ff6600 !important;
+}
+
+/* ============================================================
+   PURPLE / MORADA — acento #9900CC + tinta blanca
+   ============================================================ */
+html.dark.purple ::selection {
+  background: rgba(153, 0, 204, 0.45);
+  color: #ffffff;
+}
+
+html.dark.purple :focus-visible {
+  outline-color: rgba(153, 0, 204, 0.9);
+}
+
+html.dark.purple .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(153, 0, 204, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(153, 0, 204, 0.22);
+}
+
+html.dark.purple .app-modal-btn--confirm,
+html.dark.purple .drawer-promo-btn--primary,
+html.dark.purple .drawer-submit-btn,
+html.dark.purple .drawer-register-btn,
+html.dark.purple .MuiPaginationItem-root.Mui-selected,
+html.dark.purple .btn-danger,
+html.dark.purple .add-btn,
+html.dark.purple .btn-login-primary,
+html.dark.purple [class*="addToCartBtn"],
+html.dark.purple [class*="AddToCartBtn"],
+html.dark.purple .site-footer-legal,
+html.dark.purple .badge-car,
+html.dark.purple .app-modal-close {
+  background: linear-gradient(180deg, #b84dff 0%, #9900cc 55%, #7a00a3 100%) !important;
+  background-color: #9900cc !important;
+  border-color: #b84dff !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(220, 180, 255, 0.35),
+    0 4px 16px rgba(153, 0, 204, 0.35) !important;
+}
+
+html.dark.purple .app-modal-btn--confirm *,
+html.dark.purple .drawer-promo-btn--primary *,
+html.dark.purple .drawer-register-btn,
+html.dark.purple .drawer-submit-btn,
+html.dark.purple .MuiPaginationItem-root.Mui-selected,
+html.dark.purple .add-btn,
+html.dark.purple [class*="addToCartBtn"],
+html.dark.purple [class*="AddToCartBtn"],
+html.dark.purple .badge-car *,
+html.dark.purple .app-modal-close {
+  color: #ffffff !important;
+}
+
+html.dark.purple .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark.purple .bg-\[var\(--app-brand\)\] {
+  color: #ffffff !important;
+}
+
+html.dark.purple .navbar-register-link,
+html.dark.purple .nav-icon-muted,
+html.dark.purple a.navbar-register-link {
+  color: #b84dff !important;
+}
+
+/* ============================================================
+   INVERSE — marca clara (#BB3D4B) + tinta blanca sobre UI oscura
+   ============================================================ */
+html.dark.inverse ::selection {
+  background: rgba(187, 61, 75, 0.45);
+  color: #ffffff;
+}
+
+html.dark.inverse :focus-visible {
+  outline-color: rgba(187, 61, 75, 0.9);
+}
+
+html.dark.inverse .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(187, 61, 75, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.22);
+}
+
+html.dark.inverse .app-modal-btn--confirm,
+html.dark.inverse .drawer-promo-btn--primary,
+html.dark.inverse .drawer-submit-btn,
+html.dark.inverse .drawer-register-btn,
+html.dark.inverse .MuiPaginationItem-root.Mui-selected,
+html.dark.inverse .btn-danger,
+html.dark.inverse .add-btn,
+html.dark.inverse .btn-login-primary,
+html.dark.inverse [class*="addToCartBtn"],
+html.dark.inverse [class*="AddToCartBtn"],
+html.dark.inverse .site-footer-legal,
+html.dark.inverse .badge-car,
+html.dark.inverse .app-modal-close {
+  background: linear-gradient(180deg, #d25562 0%, #bb3d4b 55%, #a32d39 100%) !important;
+  background-color: #bb3d4b !important;
+  border-color: #d25562 !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 205, 0.28),
+    0 4px 16px rgba(187, 61, 75, 0.32) !important;
+}
+
+html.dark.inverse .app-modal-btn--confirm *,
+html.dark.inverse .drawer-promo-btn--primary *,
+html.dark.inverse .drawer-register-btn,
+html.dark.inverse .drawer-submit-btn,
+html.dark.inverse .MuiPaginationItem-root.Mui-selected,
+html.dark.inverse .add-btn,
+html.dark.inverse [class*="addToCartBtn"],
+html.dark.inverse [class*="AddToCartBtn"],
+html.dark.inverse .badge-car *,
+html.dark.inverse .app-modal-close {
+  color: #ffffff !important;
+}
+
+html.dark.inverse .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark.inverse .bg-\[var\(--app-brand\)\] {
+  color: #ffffff !important;
+}
+
+html.dark.inverse .navbar-register-link,
+html.dark.inverse .nav-icon-muted,
+html.dark.inverse a.navbar-register-link {
+  color: #d25562 !important;
 }
 
 

@@ -9,9 +9,13 @@ export interface MappedFeature {
 
 /** Hex sin # — icons8 ios tint */
 export const FEATURE_ICON_COLOR_LIGHT = "BB3D4B";
-export const FEATURE_ICON_COLOR_DARK = "FFFF00";
+/** Inverso = misma marca roja del claro sobre UI oscura */
+export const FEATURE_ICON_COLOR_INVERSE = "BB3D4B";
+export const FEATURE_ICON_COLOR_DARK = "FCEE0A";
 /** Acento tema naranja Halloween */
 export const FEATURE_ICON_COLOR_ORANGE = "FF6600";
+/** Acento tema morada RGB(153, 0, 204) */
+export const FEATURE_ICON_COLOR_PURPLE = "9900CC";
 
 type IconRule = {
   kw: string[];

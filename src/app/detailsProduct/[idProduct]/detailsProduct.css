@@ -8,8 +8,8 @@
   --dp-red-pale: color-mix(in srgb, var(--app-brand) 8%, transparent);
   --dp-red-border: color-mix(in srgb, var(--app-brand) 25%, transparent);
 
-  --dp-yellow: rgb(244, 249, 0);
-  --dp-yellow-dim: rgb(200, 204, 0);
+  --dp-yellow: #fcee0a;
+  --dp-yellow-dim: #d4c809;
 
   --dp-gray: rgb(128, 128, 128);
   --dp-gray-light: rgb(200, 200, 200);

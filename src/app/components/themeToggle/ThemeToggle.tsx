@@ -2,8 +2,14 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MdDarkMode, MdExpandMore, MdLightMode, MdPalette } from "react-icons/md";
-import { GiPumpkin } from "react-icons/gi";
+import {
+  MdBolt,
+  MdContrast,
+  MdExpandMore,
+  MdLightMode,
+  MdPalette,
+} from "react-icons/md";
+import { GiCrystalBall, GiPumpkin } from "react-icons/gi";
 import { useThemeMode } from "@/app/providers/ThemeProvider";
 import {
   THEME_OPTIONS,
@@ -26,8 +32,10 @@ type MenuPos = {
 
 function ThemeGlyph({ theme, size = 15 }: { theme: ThemeName; size?: number }) {
   if (theme === "light") return <MdLightMode size={size} aria-hidden />;
+  if (theme === "inverse") return <MdContrast size={size} aria-hidden />;
   if (theme === "orange") return <GiPumpkin size={size} aria-hidden />;
-  return <MdDarkMode size={size} aria-hidden />;
+  if (theme === "purple") return <GiCrystalBall size={size} aria-hidden />;
+  return <MdBolt size={size} aria-hidden />;
 }
 
 export default function ThemeToggle({
@@ -55,7 +63,7 @@ export default function ThemeToggle({
     const el = triggerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const menuHeight = 180;
+    const menuHeight = 280;
     const gap = 6;
     const spaceBelow = window.innerHeight - rect.bottom;
     const openUp = spaceBelow < menuHeight && rect.top > spaceBelow;
