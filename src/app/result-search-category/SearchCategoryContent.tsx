@@ -185,6 +185,18 @@ const SearchCategoryContent = () => {
     setSidebarOpen(false);
   };
 
+  const pulseApplyingFilters = () => {
+    if (!isMobileFilters) return;
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
   const applyFilterSidebar = () => {
     // Solo móvil/tablet usan borrador; desktop aplica en vivo y no pasa por aquí.
     if (!isMobileFilters) {
@@ -193,7 +205,6 @@ const SearchCategoryContent = () => {
     }
 
     if (filterDraft) {
-      setApplyingFilters(true);
       setMarca(filterDraft.marca);
       setProcessorBrand(filterDraft.processorBrand);
       setProcessorTipoMemoria(filterDraft.processorTipoMemoria);
@@ -203,14 +214,7 @@ const SearchCategoryContent = () => {
     }
     setFilterDraft(null);
     setSidebarOpen(false);
-
-    if (applyingFiltersTimerRef.current) {
-      clearTimeout(applyingFiltersTimerRef.current);
-    }
-    applyingFiltersTimerRef.current = setTimeout(() => {
-      setApplyingFilters(false);
-      applyingFiltersTimerRef.current = null;
-    }, 400);
+    pulseApplyingFilters();
   };
 
   const setUiMarca = (value: any) => {
@@ -836,21 +840,7 @@ const SearchCategoryContent = () => {
   const hasSidebar = single !== "1";
 
   const handleResetFilters = () => {
-    const emptyDraft: SidebarFilterDraft = {
-      marca: "",
-      processorBrand: null,
-      processorTipoMemoria: null,
-      processorSocketProcesador: null,
-      selectedBranches: [],
-      searchText: "",
-    };
-
-    // En drawer móvil: solo limpia el borrador; "Aplicar filtros" confirma.
-    if (deferFilters) {
-      setFilterDraft(emptyDraft);
-      return;
-    }
-
+    // Reset siempre aplica de inmediato (también en móvil/tablet).
     if (dataCategories) {
       let findCategory = dataCategories.find(
         (categori) => Number(categori.idCategorie) === Number(categoryId),
@@ -880,6 +870,12 @@ const SearchCategoryContent = () => {
       orderBy: "",
       selectedBranches: [],
     };
+
+    if (isMobileFilters) {
+      setFilterDraft(null);
+      setSidebarOpen(false);
+      pulseApplyingFilters();
+    }
   };
 
   if (!isMounted) {

@@ -16,9 +16,11 @@ import BodyPortal from "../components/bodyPortal/BodyPortal";
 import { useBodyClass } from "../hooks/useBodyClass";
 import useHistorialDeCompras, {
   canCancelOrder,
+  DEFAULT_HISTORY_FILTERS,
   formatPaymentMethod,
   getOrderTotal,
   isOrderCancelled,
+  type HistoryFilterState,
 } from "./useHistorialCompras";
 import { Alert } from "@mui/material";
 import useService from "../services/useService";
@@ -317,7 +319,9 @@ function HistoryShop() {
     showModal,
     showUbicationStore,
     updateFilter,
+    applyFilters,
     searchInput,
+    setSearchInput,
     handleSearchInputChange,
     clearFilters,
     hasActiveFilters,
@@ -333,6 +337,52 @@ function HistoryShop() {
   } = useHistorialDeCompras();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   useBodyClass("filter-drawer-open", sidebarOpen);
+
+  /** Borrador del drawer móvil/tablet: se confirma con Aplicar. */
+  type SidebarFilterDraft = HistoryFilterState;
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const deferFilters = filterDraft !== null;
+
+  const openFilterSidebar = () => {
+    setFilterDraft({
+      status: dataFilter.status,
+      paymentStatus: dataFilter.paymentStatus,
+      startDate: dataFilter.startDate || "",
+      endDate: dataFilter.endDate || "",
+      searchProduct: searchInput,
+    });
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (filterDraft) {
+      setSearchInput(filterDraft.searchProduct);
+      applyFilters(filterDraft, 1);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    clearFilters();
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const draftHasFilters =
+    deferFilters &&
+    (filterDraft.status !== DEFAULT_HISTORY_FILTERS.status ||
+      filterDraft.paymentStatus !== DEFAULT_HISTORY_FILTERS.paymentStatus ||
+      Boolean(filterDraft.startDate) ||
+      Boolean(filterDraft.endDate) ||
+      Boolean(filterDraft.searchProduct.trim()));
   const [accountEmail, setAccountEmail] = useState("");
   const [expandedOrderIds, setExpandedOrderIds] = useState<Set<number>>(
     () => new Set(),
@@ -817,7 +867,7 @@ function HistoryShop() {
         <div className={sharedStyles.mobileBottomBar} style={{ gridTemplateColumns: '1fr' }}>
           <button
             className={sharedStyles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            onClick={openFilterSidebar}
           >
             <MdFilterList size={24} />
             <span>Búsqueda avanzada y Filtros</span>
@@ -828,7 +878,7 @@ function HistoryShop() {
         {sidebarOpen ? (
           <div
             className={`${sharedStyles.sidebarOverlay} ${sharedStyles.overlayOpen}`}
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeFilterSidebar}
           />
         ) : null}
         <aside
@@ -840,7 +890,7 @@ function HistoryShop() {
               <button
                 type="button"
                 className={sharedStyles.sidebarMobileCloseBtn}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeFilterSidebar}
                 aria-label="Cerrar filtros"
               >
                 <X size={24} />
@@ -856,12 +906,27 @@ function HistoryShop() {
                       type="search"
                       className={style.filterControl}
                       placeholder="Producto o #orden..."
-                      value={searchInput}
-                      onChange={(e) => handleSearchInputChange(e.target.value)}
+                      value={deferFilters ? filterDraft.searchProduct : searchInput}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, searchProduct: value } : d,
+                          );
+                        } else {
+                          handleSearchInputChange(value);
+                        }
+                      }}
                       autoComplete="off"
                       spellCheck={false}
                     />
-                    {isSearching ? <MdAutorenew size={18} className={`${style.searchSpinner} the-spinner`} aria-hidden /> : null}
+                    {!deferFilters && isSearching ? (
+                      <MdAutorenew
+                        size={18}
+                        className={`${style.searchSpinner} the-spinner`}
+                        aria-hidden
+                      />
+                    ) : null}
                   </div>
                 </div>
 
@@ -872,10 +937,21 @@ function HistoryShop() {
                   <select
                     className={style.filterControl}
                     id="paymentStatusMobile"
-                    value={dataFilter.paymentStatus}
-                    onChange={(event) =>
-                      updateFilter({ paymentStatus: event.target.value })
+                    value={
+                      deferFilters
+                        ? filterDraft.paymentStatus
+                        : dataFilter.paymentStatus
                     }
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (deferFilters) {
+                        setFilterDraft((d) =>
+                          d ? { ...d, paymentStatus: value } : d,
+                        );
+                      } else {
+                        updateFilter({ paymentStatus: value });
+                      }
+                    }}
                   >
                     <option value="allPayment">Todos</option>
                     <option value="paid">Pagado</option>
@@ -889,8 +965,17 @@ function HistoryShop() {
                   <select
                     className={style.filterControl}
                     id="stateMobile"
-                    value={dataFilter.status}
-                    onChange={(event) => updateFilter({ status: event.target.value })}
+                    value={deferFilters ? filterDraft.status : dataFilter.status}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (deferFilters) {
+                        setFilterDraft((d) =>
+                          d ? { ...d, status: value } : d,
+                        );
+                      } else {
+                        updateFilter({ status: value });
+                      }
+                    }}
                   >
                     <option value="allState">Todos los estados</option>
                     <option value="entregado">Entregado</option>
@@ -907,20 +992,49 @@ function HistoryShop() {
                     <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha desde"
-                      value={dataFilter.startDate || ""}
-                      onChange={(value) => updateFilter({ startDate: value })}
+                      value={
+                        deferFilters
+                          ? filterDraft.startDate
+                          : dataFilter.startDate || ""
+                      }
+                      onChange={(value) => {
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, startDate: value } : d,
+                          );
+                        } else {
+                          updateFilter({ startDate: value });
+                        }
+                      }}
                     />
                     <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha hasta"
-                      value={dataFilter.endDate || ""}
-                      onChange={(value) => updateFilter({ endDate: value })}
+                      value={
+                        deferFilters
+                          ? filterDraft.endDate
+                          : dataFilter.endDate || ""
+                      }
+                      onChange={(value) => {
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, endDate: value } : d,
+                          );
+                        } else {
+                          updateFilter({ endDate: value });
+                        }
+                      }}
                     />
                   </div>
                 </div>
 
-                {hasActiveFilters ? (
-                  <button type="button" className={style.clearFiltersBtn} style={{ marginTop: 8 }} onClick={clearFilters}>
+                {(deferFilters ? draftHasFilters : hasActiveFilters) ? (
+                  <button
+                    type="button"
+                    className={style.clearFiltersBtn}
+                    style={{ marginTop: 8 }}
+                    onClick={handleClearFilters}
+                  >
                     Limpiar filtros
                   </button>
                 ) : null}
@@ -930,9 +1044,10 @@ function HistoryShop() {
               <button
                 type="button"
                 className={style.applyFiltersBtn}
-                onClick={() => setSidebarOpen(false)}
+                onClick={applyFilterSidebar}
+                disabled={loading}
               >
-                Aplicar
+                {loading ? "Aplicando..." : "Aplicar"}
               </button>
             </div>
           </div>
@@ -947,7 +1062,7 @@ function HistoryShop() {
               <button
                 type="button"
                 className={style.clearFiltersBtn}
-                onClick={clearFilters}
+                onClick={handleClearFilters}
               >
                 Limpiar filtros
               </button>

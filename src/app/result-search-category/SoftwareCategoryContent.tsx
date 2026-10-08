@@ -381,6 +381,18 @@ export default function SoftwareCategoryContent() {
     setSidebarOpen(false);
   };
 
+  const pulseApplyingFilters = () => {
+    if (!isMobileFilters) return;
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
   const applyFilterSidebar = () => {
     if (!isMobileFilters) {
       setSidebarOpen(false);
@@ -388,7 +400,6 @@ export default function SoftwareCategoryContent() {
     }
 
     if (filterDraft) {
-      setApplyingFilters(true);
       const normalized = normalizeSearchTerm(filterDraft.searchText).trim();
       const nextSearch = normalized.length >= 3 ? normalized : "";
       setSearchText(filterDraft.searchText);
@@ -399,14 +410,7 @@ export default function SoftwareCategoryContent() {
     }
     setFilterDraft(null);
     setSidebarOpen(false);
-
-    if (applyingFiltersTimerRef.current) {
-      clearTimeout(applyingFiltersTimerRef.current);
-    }
-    applyingFiltersTimerRef.current = setTimeout(() => {
-      setApplyingFilters(false);
-      applyingFiltersTimerRef.current = null;
-    }, 400);
+    pulseApplyingFilters();
   };
 
   const setUiSearchText = (value: string) => {
@@ -468,15 +472,15 @@ export default function SoftwareCategoryContent() {
   }, []);
 
   const resetFilters = () => {
-    if (deferFilters) {
-      setFilterDraft({ marcaId: "", searchText: "" });
-      return;
-    }
+    // Reset siempre aplica de inmediato (también en móvil/tablet).
     setSearchText("");
     replaceParams({ search: "", marca: "", order: "" });
     setFilterDraft(null);
     setSidebarOpen(false);
     setSortMenuOpen(false);
+    if (isMobileFilters) {
+      pulseApplyingFilters();
+    }
   };
 
   const handleStatusChange = (type: LicenseType, status: SectionStatus) => {

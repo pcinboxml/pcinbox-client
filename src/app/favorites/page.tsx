@@ -159,7 +159,57 @@ const Favorites = () => {
   useBodyClass("filter-drawer-open", sidebarOpen);
   useBodyClass("sort-sheet-open", sortMenuOpen);
 
+  /** Borrador del drawer móvil/tablet: se confirma con Mostrar resultados. */
+  const [filterDraft, setFilterDraft] = useState<{ searchText: string } | null>(
+    null,
+  );
+  const deferFilters = filterDraft !== null;
+  const [applyingFilters, setApplyingFilters] = useState(false);
+  const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  const pulseApplyingFilters = () => {
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
+  const openFilterSidebar = () => {
+    setFilterDraft({ searchText });
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (filterDraft) {
+      setSearchText(filterDraft.searchText);
+      setDebouncedSearch(filterDraft.searchText.trim());
+      setPage(1);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+    pulseApplyingFilters();
+  };
+
   const isRestoringRef = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      if (applyingFiltersTimerRef.current) {
+        clearTimeout(applyingFiltersTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -226,15 +276,20 @@ const Favorites = () => {
   }, [page, searchText, sortValue, isReady]);
 
   const clearFilters = () => {
+    // Reset aplica de inmediato.
     setSearchText("");
     setDebouncedSearch("");
     setSortValue("date");
     setPage(1);
+    setFilterDraft(null);
     setSidebarOpen(false);
+    pulseApplyingFilters();
   };
 
   const hasActiveFilters =
     Boolean(searchText.trim()) || sortValue !== "date";
+  const draftHasFilters =
+    deferFilters && Boolean(filterDraft.searchText.trim());
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement> | string) => {
     const val = typeof event === "string" ? event : event.target.value;
@@ -730,7 +785,7 @@ const Favorites = () => {
               <div className={styles.mobileBottomDivider} />
               <button
                 className={styles.mobileBottomBtn}
-                onClick={() => setSidebarOpen(true)}
+                onClick={openFilterSidebar}
               >
                 <MdFilterList size={24} />
                 <span>Filtrar</span>
@@ -786,7 +841,7 @@ const Favorites = () => {
               {sidebarOpen ? (
                 <div
                   className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
-                  onClick={() => setSidebarOpen(false)}
+                  onClick={closeFilterSidebar}
                 />
               ) : null}
               <aside
@@ -798,7 +853,7 @@ const Favorites = () => {
                     <button
                       type="button"
                       className={styles.sidebarMobileCloseBtn}
-                      onClick={() => setSidebarOpen(false)}
+                      onClick={closeFilterSidebar}
                       aria-label="Cerrar filtros"
                     >
                       <X size={18} strokeWidth={2.25} />
@@ -811,10 +866,19 @@ const Favorites = () => {
                       type="text"
                       placeholder="Buscar producto..."
                       className={styles.searchInput}
-                      value={searchText}
+                      value={
+                        deferFilters ? filterDraft.searchText : searchText
+                      }
                       onChange={(event) => {
-                        setSearchText(event.currentTarget.value);
-                        setPage(1);
+                        const value = event.currentTarget.value;
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, searchText: value } : d,
+                          );
+                        } else {
+                          setSearchText(value);
+                          setPage(1);
+                        }
                       }}
                       style={{ width: "100%", marginTop: 8 }}
                     />
@@ -830,23 +894,34 @@ const Favorites = () => {
                         marginTop: "24px",
                         fontWeight: "bold",
                       }}
-                      onClick={() => setSidebarOpen(false)}
+                      onClick={applyFilterSidebar}
+                      disabled={applyingFilters}
                     >
-                      Mostrar resultados
+                      {applyingFilters
+                        ? "Aplicando..."
+                        : "Mostrar resultados"}
                     </button>
                     <button
                       type="button"
-                      disabled={!hasActiveFilters}
+                      disabled={
+                        !(deferFilters ? draftHasFilters : hasActiveFilters)
+                      }
                       style={{
                         width: "100%",
                         padding: "12px",
                         background: "transparent",
-                        color: hasActiveFilters ? "var(--app-brand)" : "#999",
+                        color:
+                          (deferFilters ? draftHasFilters : hasActiveFilters)
+                            ? "var(--app-brand)"
+                            : "#999",
                         border: "1px solid #ddd",
                         borderRadius: "8px",
                         marginTop: "12px",
                         fontWeight: "bold",
-                        cursor: hasActiveFilters ? "pointer" : "not-allowed",
+                        cursor:
+                          (deferFilters ? draftHasFilters : hasActiveFilters)
+                            ? "pointer"
+                            : "not-allowed",
                       }}
                       onClick={clearFilters}
                     >
@@ -924,7 +999,7 @@ const Favorites = () => {
 
             <hr />
 
-            {loadingFavorites ? (
+            {loadingFavorites || applyingFilters ? (
               <div style={{ display: "flex", justifyContent: "center", padding: "3rem" }}>
                 <MdAutorenew size={40} className="the-spinner" />
               </div>

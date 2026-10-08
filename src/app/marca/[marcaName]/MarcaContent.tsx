@@ -164,6 +164,18 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     setSidebarOpen(false);
   };
 
+  const pulseApplyingFilters = () => {
+    if (!isMobileFilters) return;
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
   const applyFilterSidebar = () => {
     if (!isMobileFilters) {
       setSidebarOpen(false);
@@ -171,7 +183,6 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     }
 
     if (filterDraft) {
-      setApplyingFilters(true);
       setMarca(filterDraft.marca);
       setProcessorBrand(filterDraft.processorBrand);
       setProcessorTipoMemoria(filterDraft.processorTipoMemoria);
@@ -180,14 +191,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     }
     setFilterDraft(null);
     setSidebarOpen(false);
-
-    if (applyingFiltersTimerRef.current) {
-      clearTimeout(applyingFiltersTimerRef.current);
-    }
-    applyingFiltersTimerRef.current = setTimeout(() => {
-      setApplyingFilters(false);
-      applyingFiltersTimerRef.current = null;
-    }, 400);
+    pulseApplyingFilters();
   };
 
   const setUiMarca = (value: any) => {
@@ -728,19 +732,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     availableMarcas[0]?.idMarca != null;
 
   const handleResetFilters = () => {
-    const emptyDraft: SidebarFilterDraft = {
-      marca: "",
-      processorBrand: null,
-      processorTipoMemoria: null,
-      processorSocketProcesador: null,
-      searchText: "",
-    };
-
-    if (deferFilters) {
-      setFilterDraft(emptyDraft);
-      return;
-    }
-
+    // Reset siempre aplica de inmediato (también en móvil/tablet).
     if (dataCategories) {
       let findCategory = dataCategories.find(
         (categori) => Number(categori.idCategorie) === Number(categoryId),
@@ -768,6 +760,12 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       searchText: "",
       orderBy: "",
     };
+
+    if (isMobileFilters) {
+      setFilterDraft(null);
+      setSidebarOpen(false);
+      pulseApplyingFilters();
+    }
   };
 
   if (!isMounted) {
