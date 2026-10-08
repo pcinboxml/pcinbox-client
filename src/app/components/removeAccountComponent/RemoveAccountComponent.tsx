@@ -150,7 +150,7 @@ const RemoveAccountComponent = () => {
           onClick={async () => {
             await handleOnRemoveAccount();
           }}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-destructive-border,#fca5a5)] bg-[var(--app-destructive-solid,#b91c1c)] text-[var(--app-destructive-on-solid,#fff)] font-bold cursor-pointer hover:bg-[var(--app-destructive-solid-hover,#991b1b)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loadingRemoveAccount ? (
             <MdAutorenew size={20} className="m-auto the-spinner" />

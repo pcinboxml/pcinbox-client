@@ -214,14 +214,14 @@ html.dark .emptyCartBtn {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--app-danger-text);
+  color: var(--app-destructive-text, #b91c1c);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .removeBtn:hover {
-  background: var(--app-danger-bg);
-  color: #b91c1c;
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
 }
 
 .summary {

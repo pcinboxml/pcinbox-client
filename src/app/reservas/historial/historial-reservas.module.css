@@ -240,7 +240,7 @@
 }
 
 .headerCancelled {
-  background: linear-gradient(90deg, var(--app-danger-bg) 0%, var(--app-surface) 72%);
+  background: linear-gradient(90deg, var(--app-destructive-bg, #fef2f2) 0%, var(--app-surface) 72%);
 }
 
 /* Dark: sin amarillo sólido (warning/danger = var(--app-brand)) → texto ilegible */
@@ -271,7 +271,7 @@
 :global(html.dark) .headerCancelled {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--app-brand) 12%, transparent) 0%,
+    rgba(127, 29, 29, 0.28) 0%,
     var(--app-surface) 78%
   );
 }
@@ -337,9 +337,9 @@
 }
 
 .statusCancelled {
-  background: var(--app-danger-bg);
-  color: #b91c1c;
-  border-color: var(--app-brand);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
 }
 
 :global(html.dark) .statusPending {
@@ -361,9 +361,9 @@
 }
 
 :global(html.dark) .statusCancelled {
-  background: rgba(127, 29, 29, 0.5);
-  color: var(--app-brand);
-  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
 }
 
 .cardBody {
@@ -442,26 +442,26 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: var(--app-danger-bg);
-  border: 1px solid var(--app-brand);
+  background: var(--app-destructive-bg, #fef2f2);
+  border: 1px solid var(--app-destructive-border, #fca5a5);
   border-radius: 10px;
   padding: 12px 14px;
 }
 
 :global(html.dark) .cancelReasonBox {
-  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
+  border-color: var(--app-destructive-border);
 }
 
 .cancelReasonText {
   margin: 0;
   font-size: 0.88rem;
-  color: #991b1b;
+  color: var(--app-destructive-text, #991b1b);
   line-height: 1.5;
   white-space: pre-line;
 }
 
 :global(html.dark) .cancelReasonText {
-  color: var(--app-danger-text);
+  color: var(--app-destructive-text);
 }
 
 .actions {
@@ -496,18 +496,18 @@
 }
 
 .actionBtnDanger {
-  border-color: rgba(239, 68, 68, 0.45);
-  color: var(--app-danger-text);
+  border-color: var(--app-destructive-border, rgba(239, 68, 68, 0.45));
+  color: var(--app-destructive-text, #b91c1c);
 }
 
 :global(html.dark) .actionBtnDanger {
-  background: rgba(127, 29, 29, 0.35);
-  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
-  color: var(--app-brand);
+  background: var(--app-destructive-bg);
+  border-color: var(--app-destructive-border);
+  color: var(--app-destructive-text);
 }
 
 .actionBtnDanger:hover {
-  background: var(--app-danger-bg);
+  background: var(--app-destructive-hover-bg, #fee2e2);
 }
 
 .loadingState,
@@ -572,9 +572,9 @@
   padding: 14px 16px;
   margin-bottom: 16px;
   border-radius: 10px;
-  border-left: 4px solid var(--app-danger-text);
-  background: var(--app-danger-bg);
-  color: #b91c1c;
+  border-left: 4px solid var(--app-destructive-text, #b91c1c);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
   font-size: 0.85rem;
 }
 

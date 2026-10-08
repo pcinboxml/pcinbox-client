@@ -690,9 +690,9 @@
 }
 
 .statusCancelled {
-  background: var(--app-danger-bg);
-  color: #b91c1c;
-  border-color: var(--app-brand);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
 }
 
 .orderTotal {
@@ -1626,9 +1626,9 @@
   border-color: #fcd34d;
 }
 .paymentStatusCancelled {
-  background: var(--app-danger-bg);
-  color: #b91c1c;
-  border-color: var(--app-brand);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
 }
 .itemStatusDate {
   padding: 6px 10px;
@@ -1980,9 +1980,9 @@
 }
 
 :global(html.dark) .paymentStatusCancelled {
-  background: rgba(127, 29, 29, 0.45);
-  color: var(--app-brand);
-  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
 }
 
 :global(html.dark) .statusDelivered,
@@ -2005,9 +2005,9 @@
 }
 
 :global(html.dark) .statusCancelled {
-  background: rgba(127, 29, 29, 0.4);
-  color: var(--app-brand);
-  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
 }
 
 :global(html.dark) .filtersCard {
@@ -2053,8 +2053,8 @@
     rgba(127, 29, 29, 0.4) 0%,
     var(--app-surface-muted) 100%
   );
-  border-color: rgba(252, 165, 165, 0.4);
-  color: var(--app-brand);
+  border-color: var(--app-destructive-border);
+  color: var(--app-destructive-text);
 }
 
 :global(html.dark) .refundCallout_default {

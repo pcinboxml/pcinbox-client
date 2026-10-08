@@ -162,7 +162,7 @@ const EliminarDomicilio = ({
             }
           }}
           disabled={loadingRemoveAddress}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-destructive-border,#fca5a5)] bg-[var(--app-destructive-solid,#b91c1c)] text-[var(--app-destructive-on-solid,#fff)] font-bold cursor-pointer hover:bg-[var(--app-destructive-solid-hover,#991b1b)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <LoadingButtonContent loading={loadingRemoveAddress} spinnerSize={20}>
             Eliminar

@@ -85,6 +85,14 @@ body.sort-sheet-open [data-fab-dock] {
   --app-warning-text: #92400e;
   --app-danger-bg: #fef2f2;
   --app-danger-text: #991b1b;
+  /* Destructivo fijo (eliminar/cancelar): no lo pisan temas brand */
+  --app-destructive-bg: #fef2f2;
+  --app-destructive-border: #fca5a5;
+  --app-destructive-text: #b91c1c;
+  --app-destructive-hover-bg: #fee2e2;
+  --app-destructive-solid: #b91c1c;
+  --app-destructive-solid-hover: #991b1b;
+  --app-destructive-on-solid: #ffffff;
   --app-info-bg: #eff6ff;
   --app-info-text: #1e40af;
 
@@ -660,6 +668,18 @@ html.dark.inverse body {
     linear-gradient(180deg, #141418 0%, var(--app-bg) 42%, #0a0a0c 100%) !important;
 }
 
+/* Destructivo en superficies oscuras — después de todos los temas brand */
+html.dark,
+.dark {
+  --app-destructive-bg: rgba(127, 29, 29, 0.4);
+  --app-destructive-border: rgba(252, 165, 165, 0.55);
+  --app-destructive-text: #fecaca;
+  --app-destructive-hover-bg: rgba(153, 27, 27, 0.65);
+  --app-destructive-solid: #991b1b;
+  --app-destructive-solid-hover: #7f1d1d;
+  --app-destructive-on-solid: #ffffff;
+}
+
 /* .main-content {
   margin-top: 50px !important;
 } */
@@ -770,14 +790,17 @@ html.dark.inverse body {
   width: min(420px, 100%);
   padding: 1.5rem;
   border-radius: var(--checkout-radius);
-  border: 1px solid var(--app-brand);
-  background: var(--app-danger-bg, #fef2f2);
-  color: var(--app-danger-text, #991b1b);
+  border: 1px solid var(--app-destructive-border, #fca5a5);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
   box-shadow: var(--app-shadow);
 }
 
-.dark .checkout-auth-error__card {
-  border-color: rgba(252, 165, 165, 0.35);
+.dark .checkout-auth-error__card,
+html.dark .checkout-auth-error__card {
+  border-color: var(--app-destructive-border);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
 }
 
 .checkout-auth-error__title {
@@ -2081,13 +2104,40 @@ html.dark .bg-\[\#e85d6c\],
 html.dark .bg-red-500,
 html.dark .bg-red-600,
 html.dark .bg-red-700,
-html.dark .hover\:bg-\[\#bb3d4b\]:hover,
-html.dark .btn-danger {
+html.dark .hover\:bg-\[\#bb3d4b\]:hover {
   background-color: var(--app-brand) !important;
   background-image: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
   border-color: var(--app-brand-outline) !important;
   box-shadow: var(--app-brand-edge);
   color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+/* Destructivos: nunca brand (amarillo/azul/…) en Eliminar */
+html.dark .btn-danger {
+  background-color: var(--app-destructive-solid) !important;
+  background-image: none !important;
+  border-color: var(--app-destructive-border) !important;
+  box-shadow: none !important;
+  color: var(--app-destructive-on-solid) !important;
+}
+
+html.dark .btn-danger:hover:not(:disabled) {
+  background-color: var(--app-destructive-solid-hover) !important;
+  color: var(--app-destructive-on-solid) !important;
+}
+
+/* deleteBtn = outline suave (checkout, etc.) */
+html.dark [class*="deleteBtn"] {
+  background-color: var(--app-destructive-bg) !important;
+  background-image: none !important;
+  border-color: var(--app-destructive-border) !important;
+  box-shadow: none !important;
+  color: var(--app-destructive-text) !important;
+}
+
+html.dark [class*="deleteBtn"]:hover:not(:disabled) {
+  background-color: var(--app-destructive-hover-bg) !important;
+  color: #ffffff !important;
 }
 
 /* Texto/íconos sobre fills amarillos: tinta oscura (no blanco) */
@@ -2099,11 +2149,21 @@ html.dark .bg-\[\#b92b3d\].text-white,
 html.dark .bg-red-500.text-white,
 html.dark .bg-red-600.text-white,
 html.dark .bg-red-700.text-white,
-html.dark .btn-danger.text-white,
-html.dark [class*="deleteBtn"].text-white,
 html.dark .hover\:bg-\[\#bb3d4b\]:hover.text-white,
 html.dark .hover\:bg-\[\#a32d39\]:hover.text-white {
   color: var(--app-brand-ink) !important;
+}
+
+html.dark .btn-danger.text-white,
+html.dark .btn-danger *,
+html.dark .btn-danger > svg {
+  color: var(--app-destructive-on-solid) !important;
+}
+
+html.dark [class*="deleteBtn"].text-white,
+html.dark [class*="deleteBtn"] *,
+html.dark [class*="deleteBtn"] > svg {
+  color: inherit !important;
 }
 
 /* Texto/hijos: solo color */
@@ -2115,8 +2175,6 @@ html.dark .bg-\[\#b92b3d\] *,
 html.dark .bg-red-500 *,
 html.dark .bg-red-600 *,
 html.dark .bg-red-700 *,
-html.dark .btn-danger *,
-html.dark [class*="deleteBtn"] *,
 html.dark .app-modal-btn--confirm *,
 html.dark .app-modal-close *,
 html.dark .MuiPaginationItem-root.Mui-selected *,
@@ -2142,8 +2200,6 @@ html.dark .bg-\[\#ba2b3d\] > svg,
 html.dark .bg-red-500 > svg,
 html.dark .bg-red-600 > svg,
 html.dark .bg-red-700 > svg,
-html.dark .btn-danger > svg,
-html.dark [class*="deleteBtn"] > svg,
 html.dark .app-modal-btn--confirm > svg,
 html.dark .site-footer-social-btn > svg,
 html.dark .badge-car > svg,
@@ -2197,7 +2253,6 @@ html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\] svg {
 /* Cualquier elemento con fondo brand sólido vía CSS var (modules) */
 html.dark .add-btn,
 html.dark .btn-login-primary,
-html.dark .btn-danger,
 html.dark [class*="addToCartBtn"],
 html.dark [class*="AddToCartBtn"],
 html.dark .drawer-promo-btn--primary,
@@ -2356,12 +2411,7 @@ html.dark [class*="pillClose"] svg {
   box-shadow: none !important;
 }
 
-html.dark .btn-danger,
-html.dark [class*="deleteBtn"] {
-  border: 1px solid var(--app-brand-outline) !important;
-  box-shadow: var(--app-brand-edge);
-  color: var(--app-brand-ink, #0a0a0a) !important;
-}
+/* deleteBtn / btn-danger: ver reglas destructivas arriba */
 
 /* Fondos soft de marca: contorno + glow */
 html.dark [style*="background: var(--app-brand-soft)"],
@@ -2413,16 +2463,6 @@ html.dark [style*="color: #8f2a36"],
 html.dark [style*="color:#8f2a36"],
 html.dark [style*="color: #e85d6c"],
 html.dark [style*="color:#e85d6c"],
-html.dark [style*="color: #f87171"],
-html.dark [style*="color:#f87171"],
-html.dark [style*="color: #fca5a5"],
-html.dark [style*="color:#fca5a5"],
-html.dark [style*="color: #ef4444"],
-html.dark [style*="color:#ef4444"],
-html.dark [style*="color: #dc2626"],
-html.dark [style*="color:#dc2626"],
-html.dark [style*="color: #d32f2f"],
-html.dark [style*="color:#d32f2f"],
 html.dark [style*="color: #a32d39"],
 html.dark [style*="color:#a32d39"],
 html.dark [style*="color: var(--app-brand)"],
@@ -2430,6 +2470,8 @@ html.dark [style*="color:var(--app-brand)"] {
   color: var(--app-brand) !important;
   text-shadow: 0 0 12px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
+
+/* Rojos destructivos (#ef4444, #fca5a5, etc.): no remapean a brand */
 
 html.dark [style*="background: #bb3d4b"],
 html.dark [style*="background:#bb3d4b"],
@@ -2621,8 +2663,6 @@ html.dark [class*="spinner"].loading-btn-spinner {
 /* Fallback: spinners sueltos sobre fills de marca */
 html.dark .add-btn .the-spinner,
 html.dark .btn-login-primary .the-spinner,
-html.dark .btn-danger .the-spinner,
-html.dark [class*="deleteBtn"] .the-spinner,
 html.dark [class*="btnPrimary"] .the-spinner,
 html.dark [class*="BtnPrimary"] .the-spinner,
 html.dark .pcx-modal-btn--confirm .the-spinner,
@@ -2633,6 +2673,16 @@ html.dark .bg-\[\#BA2B3D\] .the-spinner,
 html.dark .bg-\[var\(--app-brand\)\] .the-spinner,
 html.dark .bg-red-600 .the-spinner {
   color: var(--app-brand-ink, #0a0a0a) !important;
+  filter: none !important;
+}
+
+html.dark .btn-danger .the-spinner {
+  color: var(--app-destructive-on-solid) !important;
+  filter: none !important;
+}
+
+html.dark [class*="deleteBtn"] .the-spinner {
+  color: var(--app-destructive-text) !important;
   filter: none !important;
 }
 
@@ -2840,7 +2890,6 @@ html.dark.orange .drawer-promo-btn--primary,
 html.dark.orange .drawer-submit-btn,
 html.dark.orange .drawer-register-btn,
 html.dark.orange .MuiPaginationItem-root.Mui-selected,
-html.dark.orange .btn-danger,
 html.dark.orange .add-btn,
 html.dark.orange .btn-login-primary,
 html.dark.orange [class*="addToCartBtn"],
@@ -2903,7 +2952,6 @@ html.dark.purple .drawer-promo-btn--primary,
 html.dark.purple .drawer-submit-btn,
 html.dark.purple .drawer-register-btn,
 html.dark.purple .MuiPaginationItem-root.Mui-selected,
-html.dark.purple .btn-danger,
 html.dark.purple .add-btn,
 html.dark.purple .btn-login-primary,
 html.dark.purple [class*="addToCartBtn"],
@@ -2966,7 +3014,6 @@ html.dark.blue .drawer-promo-btn--primary,
 html.dark.blue .drawer-submit-btn,
 html.dark.blue .drawer-register-btn,
 html.dark.blue .MuiPaginationItem-root.Mui-selected,
-html.dark.blue .btn-danger,
 html.dark.blue .add-btn,
 html.dark.blue .btn-login-primary,
 html.dark.blue [class*="addToCartBtn"],
@@ -3029,7 +3076,6 @@ html.dark.inverse .drawer-promo-btn--primary,
 html.dark.inverse .drawer-submit-btn,
 html.dark.inverse .drawer-register-btn,
 html.dark.inverse .MuiPaginationItem-root.Mui-selected,
-html.dark.inverse .btn-danger,
 html.dark.inverse .add-btn,
 html.dark.inverse .btn-login-primary,
 html.dark.inverse [class*="addToCartBtn"],

@@ -260,10 +260,10 @@
   height: 40px;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid #f0c7cc;
+  border: 1px solid var(--app-destructive-border, #fca5a5);
   border-radius: 8px;
-  background: var(--app-brand-soft);
-  color: var(--app-brand);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -277,9 +277,9 @@
 }
 
 .deleteBtn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
-  border-color: #e8a8b1;
-  color: var(--app-brand-hover);
+  background: var(--app-destructive-hover-bg, #fee2e2);
+  border-color: var(--app-destructive-border, #fca5a5);
+  color: var(--app-destructive-text, #991b1b);
 }
 
 :global(html.dark) .card {
@@ -298,19 +298,19 @@
   background: rgba(127, 29, 29, 0.28);
 }
 
-/* Evita que globals html.dark [class*="productCard"] lo deje blanco */
 :global(html.dark) .deleteBtn {
-  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 100%) !important;
-  border-color: var(--app-brand-outline) !important;
-  color: #0a0a0a !important;
-  box-shadow: var(--app-brand-edge);
-  font-weight: 800;
+  background: var(--app-destructive-bg) !important;
+  background-image: none !important;
+  border-color: var(--app-destructive-border) !important;
+  color: var(--app-destructive-text) !important;
+  box-shadow: none !important;
+  font-weight: 700;
 }
 
 :global(html.dark) .deleteBtn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffff99 0%, var(--app-brand) 100%) !important;
-  border-color: var(--app-brand-outline) !important;
-  color: #0a0a0a !important;
+  background: var(--app-destructive-hover-bg) !important;
+  border-color: var(--app-destructive-border) !important;
+  color: #ffffff !important;
 }
 
 .deleteBtn:disabled {

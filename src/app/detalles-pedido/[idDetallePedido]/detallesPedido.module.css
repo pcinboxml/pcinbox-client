@@ -208,9 +208,9 @@
 }
 
 .statusBadgeCancelled {
-  background: var(--app-danger-bg);
-  border-color: var(--app-brand);
-  color: #b91c1c;
+  background: var(--app-destructive-bg, #fef2f2);
+  border-color: var(--app-destructive-border, #fca5a5);
+  color: var(--app-destructive-text, #b91c1c);
 }
 
 .metaRow {
@@ -914,9 +914,9 @@
 }
 
 .shipCancelled {
-  background: var(--app-danger-bg);
-  color: #b91c1c;
-  border-color: var(--app-brand);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
 }
 
 .shipDate {
@@ -1632,9 +1632,9 @@
 }
 
 :global(html.dark) .statusBadgeCancelled {
-  background: rgba(127, 29, 29, 0.45);
-  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
-  color: var(--app-brand);
+  background: var(--app-destructive-bg);
+  border-color: var(--app-destructive-border);
+  color: var(--app-destructive-text);
 }
 
 :global(html.dark) .metaPill {
@@ -1660,9 +1660,9 @@
 }
 
 :global(html.dark) .chipPickup {
-  background: rgba(127, 29, 29, 0.4);
-  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
-  color: var(--app-brand);
+  background: rgba(159, 18, 57, 0.35);
+  border-color: rgba(251, 113, 133, 0.45);
+  color: #fda4af;
 }
 
 :global(html.dark) .chipDigital {
@@ -1766,8 +1766,8 @@
 }
 
 :global(html.dark) .badgePickup {
-  background: rgba(127, 29, 29, 0.4);
-  color: var(--app-brand);
+  background: rgba(159, 18, 57, 0.35);
+  color: #fda4af;
 }
 
 :global(html.dark) .badgeDigital {
@@ -1869,9 +1869,9 @@
 }
 
 :global(html.dark) .shipCancelled {
-  background: rgba(127, 29, 29, 0.4);
-  color: var(--app-brand);
-  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
 }
 
 :global(html.dark) .shipDate {

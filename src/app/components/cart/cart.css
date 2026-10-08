@@ -149,30 +149,32 @@ html.dark .cart-modal-header {
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  border: 1px solid var(--app-brand);
+  border: 1px solid var(--app-destructive-border, #fca5a5);
   border-radius: 999px;
-  background: var(--app-surface);
-  color: #b91c1c;
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
   font-size: 0.6875rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-html.dark .cart-empty-btn {
-  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
-  background: rgba(127, 29, 29, 0.35);
-  color: var(--app-brand);
+.cart-empty-btn:hover:not(:disabled) {
+  background: var(--app-destructive-hover-bg, #fee2e2);
+  border-color: var(--app-destructive-border, #fca5a5);
+  color: var(--app-destructive-text, #991b1b);
 }
 
-.cart-empty-btn:hover:not(:disabled) {
-  background: var(--app-danger-bg);
+html.dark .cart-empty-btn {
+  border-color: var(--app-destructive-border);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
 }
 
 html.dark .cart-empty-btn:hover:not(:disabled) {
-  background: rgba(127, 29, 29, 0.55);
-  border-color: rgba(252, 165, 165, 0.7);
-  color: #fff;
+  background: var(--app-destructive-hover-bg);
+  border-color: var(--app-destructive-border);
+  color: #ffffff;
 }
 
 .cart-empty-btn:disabled {
@@ -351,13 +353,14 @@ html.dark .cart-empty-btn:hover:not(:disabled) {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--app-danger-text);
+  color: var(--app-destructive-text, #b91c1c);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .cart-remove-btn:hover {
-  background: var(--app-danger-bg);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
 }
 
 .cart-modal-footer {

@@ -586,14 +586,15 @@
 }
 
 .iconBtnDanger {
-  border: 1px solid #f3d0d5;
+  border: 1px solid var(--app-destructive-border, #fca5a5);
   background: var(--app-surface);
-  color: var(--app-brand);
+  color: var(--app-destructive-text, #b91c1c);
 }
 
 .iconBtnDanger:hover:not(:disabled) {
-  background: var(--app-brand-soft);
-  border-color: #e8a8b1;
+  background: var(--app-destructive-bg, #fef2f2);
+  border-color: var(--app-destructive-border, #fca5a5);
+  color: var(--app-destructive-text, #991b1b);
 }
 
 .iconBtn:disabled,
@@ -1033,13 +1034,17 @@
   align-items: center;
   justify-content: center;
   padding: 0.625rem 1rem;
-  border: none;
+  border: 1px solid var(--app-destructive-border, #fca5a5);
   border-radius: 10px;
-  background: var(--app-brand);
-  color: var(--app-brand-ink, #fff);
+  background: var(--app-destructive-solid, #b91c1c);
+  color: var(--app-destructive-on-solid, #fff);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.btnDanger:hover:not(:disabled) {
+  background: var(--app-destructive-solid-hover, #991b1b);
 }
 
 @media (min-width: 640px) {
@@ -1157,10 +1162,20 @@
 :global(html.dark) .sectionTitle,
 :global(html.dark) .profilePhoneTitle,
 :global(html.dark) .cardIcon,
-:global(html.dark) .iconBtnDanger,
 :global(html.dark) .btnGhostDanger,
 :global(html.dark) .listError {
   color: var(--app-brand);
+}
+
+:global(html.dark) .iconBtnDanger {
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
+  background: var(--app-surface);
+}
+
+:global(html.dark) .iconBtnDanger:hover:not(:disabled) {
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
 }
 
 :global(html.dark) .sectionSubtitle {

@@ -1,14 +1,12 @@
-# Plan: label Descripción de la falla/Servicio
+# Plan: empty vs loading en PC Gamers / Workstation
 
 ## Objetivo
-Cambiar el texto "Descripción de la falla" a algo como "Descripción de la falla/Servicio" en el flujo de reservas/mantenimiento.
+No mostrar “sin contenido” mientras carga; skeleton en carga; empty solo si terminó y no hay items.
 
-## Archivos
-- `src/app/reservas/mantenimiento/**` (y cualquier copy relacionado)
-
-## Pasos
-1. Buscar el string exacto.
-2. Actualizar label (y placeholders/errores si aplica) a "Descripción de la falla/Servicio".
+## Hecho
+1. `useProducts` expone `loading`.
+2. `pc-gamer` y `workstation`: skeleton `grid` mientras carga; EmptyState solo si `!loading && !hasAnyProducts`.
+3. `CatalogPageSkeleton` con `variant="grid"`.
 
 ## Fuera de alcance
-- Cambiar lógica de validación o envío del campo.
+- Filtros, paginación o API.

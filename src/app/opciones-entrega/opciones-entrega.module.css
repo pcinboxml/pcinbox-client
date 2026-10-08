@@ -801,9 +801,9 @@
 }
 
 .selectedAddressActionDelete {
-  color: var(--app-brand-ink, #fff);
-  border-color: var(--app-brand);
-  background: var(--app-brand);
+  color: var(--app-destructive-on-solid, #fff);
+  border-color: var(--app-destructive-solid, #b91c1c);
+  background: var(--app-destructive-solid, #b91c1c);
 }
 
 :global(html.dark) .selectedAddressTitle {
@@ -841,13 +841,15 @@
 }
 
 :global(html.dark) .selectedAddressActionDelete {
-  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
-  border-color: var(--app-brand-outline) !important;
-  color: #0a0a0a !important;
+  background: var(--app-destructive-solid) !important;
+  background-image: none !important;
+  border-color: var(--app-destructive-border) !important;
+  color: var(--app-destructive-on-solid) !important;
 }
 
 :global(html.dark) .selectedAddressActionDelete:hover {
-  background: linear-gradient(180deg, #ffff99 0%, var(--app-brand) 100%) !important;
+  background: var(--app-destructive-solid-hover) !important;
+  color: var(--app-destructive-on-solid) !important;
 }
 
 @media (min-width: 768px) {

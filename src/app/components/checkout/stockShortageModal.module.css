@@ -108,9 +108,9 @@
 }
 
 :global(html.dark) .badgeAvailable {
-  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
-  color: var(--app-brand);
-  border: 1px solid color-mix(in srgb, var(--app-brand) 40%, transparent);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border: 1px solid var(--app-destructive-border);
 }
 
 :global(html.dark) .badgeRequested {
