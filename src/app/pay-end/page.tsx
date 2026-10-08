@@ -40,6 +40,7 @@ const PayEnd = () => {
   const [idOrder, setIdOrder] = useState("");
   const [methodPay, setMethodPay] = useState("");
   const [expired, setExpired] = useState("");
+  const [paramsChecked, setParamsChecked] = useState(false);
 
   const {
     dataOrderCash,
@@ -71,18 +72,20 @@ const PayEnd = () => {
     }
 
     if (methodPayParam) {
-      handleGetOrderCash(idParam, idOrderParam);
+      void handleGetOrderCash(idParam, idOrderParam);
       setMethodPay(methodPayParam);
     }
 
     if (expiredParam) {
       setExpired(expiredParam);
     }
+
+    setParamsChecked(true);
   }, []);
 
   return (
     <section className={styles.section}>
-      {loadingOrderCash ? (
+      {!paramsChecked || loadingOrderCash ? (
         <div
           className={`${styles.loadingRow} text-[#808080] dark:text-zinc-400`}
           aria-busy="true"

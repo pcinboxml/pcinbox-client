@@ -77,7 +77,7 @@ const SearchCategoryContent = () => {
     dataCategories,
   } = useTheContext();
 
-  const [loadingData, setLoadingData] = useState<boolean>(false);
+  const [loadingData, setLoadingData] = useState<boolean>(true);
   /** Loading breve al confirmar filtros desde el drawer (móvil/tablet). */
   const [applyingFilters, setApplyingFilters] = useState(false);
   const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -329,7 +329,11 @@ const SearchCategoryContent = () => {
   const prevSearchContextRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!(idProduct || name || categoryId)) return;
+    if (!(idProduct || name || categoryId)) {
+      setDataCopy([]);
+      setLoadingData(false);
+      return;
+    }
 
     const nextKey = [
       idProduct ?? "",

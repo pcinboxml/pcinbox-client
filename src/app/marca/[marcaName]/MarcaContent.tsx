@@ -65,7 +65,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     dataCategories,
   } = useTheContext();
 
-  const [loadingData, setLoadingData] = useState<boolean>(false);
+  const [loadingData, setLoadingData] = useState<boolean>(true);
   const [applyingFilters, setApplyingFilters] = useState(false);
   const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -286,9 +286,12 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   const isRestoringRef = useRef(true);
 
   useEffect(() => {
-    if (marcaName) {
-      handleGetData();
+    if (!marcaName) {
+      setDataCopy([]);
+      setLoadingData(false);
+      return;
     }
+    handleGetData();
   }, [marcaName]);
   // useEffect(() => {
   //   const allowedParams = [

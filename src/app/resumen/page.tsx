@@ -31,6 +31,7 @@ import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import { AddressI } from "../interfaces/address/address.interface";
 
 const PAYMENT_TERMS_PLACEHOLDER = (
@@ -59,6 +60,7 @@ const Resumen = () => {
     dataUserAddress,
     setDataUserAddress,
   } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
 
   const { onRouterLink, formatCurrency, productsToShow, requestGet } =
     useService();
@@ -678,7 +680,7 @@ const Resumen = () => {
             </div>
           </div>
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={3} />
       ) : (
         <EmptyState

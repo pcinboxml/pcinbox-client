@@ -16,7 +16,7 @@ const useMisCompras = () => {
     useState<boolean>(false);
 
   const [listError, setListError] = useState("");
-  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(true);
 
   const [dataHistoryCompras, setDataHistoryCompras] = useState<
     {

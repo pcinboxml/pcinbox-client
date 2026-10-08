@@ -12,6 +12,8 @@ type Props = {
   setAddressByStore: Dispatch<SetStateAction<Record<string, number>>>;
   setOptionEnvio: Dispatch<SetStateAction<Record<string, string>>>;
   isChangeMode?: boolean;
+  /** false mientras se hidratan domicilios del servidor */
+  addressesReady?: boolean;
 };
 
 const SelectDomicilio = ({
@@ -20,6 +22,7 @@ const SelectDomicilio = ({
   setAddressByStore,
   setOptionEnvio,
   isChangeMode = false,
+  addressesReady = true,
 }: Props) => {
   const {
     dataUserAddress,
@@ -38,6 +41,21 @@ const SelectDomicilio = ({
   const selectedId = Number(localAddressByStore[envioKey] || 0);
   const hasSelectedAddress = selectedId > 0;
   const addresses = dataUserAddress ?? [];
+  const [ready, setReady] = useState(addressesReady);
+
+  useEffect(() => {
+    setReady(addressesReady);
+  }, [addressesReady]);
+
+  useEffect(() => {
+    if (addresses.length > 0) setReady(true);
+  }, [addresses.length]);
+
+  useEffect(() => {
+    if (ready) return;
+    const timer = window.setTimeout(() => setReady(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   const openRegisterAddress = () => {
     setIsEditAddress({
@@ -233,6 +251,13 @@ const SelectDomicilio = ({
             </button>
           </div>
         </>
+      ) : !ready ? (
+        <div
+          className="app-modal-scroll px-5 py-8 text-center text-sm text-[var(--app-text-muted)]"
+          aria-busy="true"
+        >
+          Cargando domicilios…
+        </div>
       ) : (
         <>
           <div className="app-modal-scroll px-5 py-4 flex flex-col gap-3">

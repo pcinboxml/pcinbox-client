@@ -23,6 +23,7 @@ import LoadingButtonContent from "../components/loadingButtonContent/LoadingButt
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { openActionErrorModal } from "../utils/actionErrorModal";
 
@@ -45,6 +46,7 @@ const FormaDePago = () => {
     buyNowProduct,
     hasToken,
   } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
   const { onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
@@ -420,7 +422,7 @@ const FormaDePago = () => {
             )}
           </div>
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={2} />
       ) : (
         <EmptyState

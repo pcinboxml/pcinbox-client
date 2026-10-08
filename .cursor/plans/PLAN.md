@@ -1,12 +1,13 @@
-# Plan: empty vs loading en PC Gamers / Workstation
-
-## Objetivo
-No mostrar “sin contenido” mientras carga; skeleton en carga; empty solo si terminó y no hay items.
+# Plan: empty prematuro → loading (app-wide)
 
 ## Hecho
-1. `useProducts` expone `loading`.
-2. `pc-gamer` y `workstation`: skeleton `grid` mientras carga; EmptyState solo si `!loading && !hasAnyProducts`.
-3. `CatalogPageSkeleton` con `variant="grid"`.
+- Catálogo: SearchCategory + Marca (`loadingData` inicial true)
+- mis-compras: `loadingHistory` inicial true
+- write-review / pay-end: params listos antes de empty
+- SelectDomicilio: espera hidratar domicilios
+- Checkout (confirma / entrega / pago / resumen): `useCheckoutContentReady` → skeleton
+- detailsProduct: skeleton mientras `dataProduct === undefined`
+- pc-gamer / workstation: ya corregidos antes
 
 ## Fuera de alcance
-- Filtros, paginación o API.
+- Empty intencional post-carga (favoritos vacíos, sin stock, etc.)

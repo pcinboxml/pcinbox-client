@@ -66,6 +66,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import useDeliveryOptionsQuote from "../hooks/useDeliveryOptionsQuote";
 import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 import {
@@ -151,6 +152,7 @@ const OpcionesEntrega = () => {
     buyNowProduct,
     hasToken,
   } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
 
   // const productsToShow =
   //   checkoutMode === "buy_now" && buyNowProduct != null
@@ -1533,7 +1535,7 @@ const OpcionesEntrega = () => {
           {/* Elemento fantasma al final para detectar cuando el scroll llega al final */}
           <div ref={bottomSentinelRef} style={{ height: "1px", width: "100%" }} />
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={1} />
       ) : (
         <EmptyState

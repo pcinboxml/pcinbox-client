@@ -41,9 +41,11 @@ import { MdAutorenew, MdSchedule } from "react-icons/md";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken, dataCart } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
   const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
@@ -370,7 +372,7 @@ const ConfirmaProducts = () => {
             />
           </div>
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={0} />
       ) : (
         <EmptyState
