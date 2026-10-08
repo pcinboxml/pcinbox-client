@@ -8,6 +8,7 @@ import {
   MdExpandMore,
   MdLightMode,
   MdPalette,
+  MdWaterDrop,
 } from "react-icons/md";
 import { GiCrystalBall, GiPumpkin } from "react-icons/gi";
 import { useThemeMode } from "@/app/providers/ThemeProvider";
@@ -35,6 +36,7 @@ function ThemeGlyph({ theme, size = 15 }: { theme: ThemeName; size?: number }) {
   if (theme === "inverse") return <MdContrast size={size} aria-hidden />;
   if (theme === "orange") return <GiPumpkin size={size} aria-hidden />;
   if (theme === "purple") return <GiCrystalBall size={size} aria-hidden />;
+  if (theme === "blue") return <MdWaterDrop size={size} aria-hidden />;
   return <MdBolt size={size} aria-hidden />;
 }
 
@@ -63,7 +65,7 @@ export default function ThemeToggle({
     const el = triggerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const menuHeight = 280;
+    const menuHeight = 340;
     const gap = 6;
     const spaceBelow = window.innerHeight - rect.bottom;
     const openUp = spaceBelow < menuHeight && rect.top > spaceBelow;

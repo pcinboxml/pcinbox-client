@@ -184,6 +184,17 @@
     0 0 24px rgba(153, 0, 204, 0.15);
 }
 
+.menuPortal.tone_blue {
+  --tt-menu-bg: #0c1220;
+  --tt-menu-border: rgba(23, 101, 190, 0.45);
+  --tt-option: #f0f7ff;
+  --tt-option-hover: #1a2438;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(23, 101, 190, 0.22),
+    0 0 24px rgba(23, 101, 190, 0.15);
+}
+
 @keyframes ttPop {
   from {
     opacity: 0;
@@ -255,6 +266,10 @@
   color: #9900cc;
 }
 
+.opt_blue .optionIcon {
+  color: #1765be;
+}
+
 .optionActive.opt_light {
   background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
   color: #0f172a;
@@ -282,6 +297,12 @@
   background: linear-gradient(135deg, #b84dff, #9900cc 55%, #7a00a3);
   color: #fff;
   box-shadow: 0 4px 12px rgba(153, 0, 204, 0.3);
+}
+
+.optionActive.opt_blue {
+  background: linear-gradient(135deg, #3d8ae0, #1765be 55%, #14549e);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(23, 101, 190, 0.3);
 }
 
 .rowPanel {
@@ -346,6 +367,12 @@
   color: #faf5ff;
 }
 
+.tone_blue .rowTrigger {
+  background: #1a2438;
+  border-color: #1765be;
+  color: #f0f7ff;
+}
+
 .tone_inverse .rowTrigger {
   background: #222226;
   border-color: #bb3d4b;
@@ -397,7 +424,8 @@
 .rowPanel .rowOption.optionActive.opt_inverse,
 .rowPanel .rowOption.optionActive.opt_dark,
 .rowPanel .rowOption.optionActive.opt_orange,
-.rowPanel .rowOption.optionActive.opt_purple {
+.rowPanel .rowOption.optionActive.opt_purple,
+.rowPanel .rowOption.optionActive.opt_blue {
   border-color: transparent;
 }
 
@@ -520,4 +548,31 @@
     0 12px 32px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(153, 0, 204, 0.18),
     0 0 24px rgba(153, 0, 204, 0.12);
+}
+
+.tone_blue .field {
+  --tt-bg-from: #143056;
+  --tt-bg-to: #0c1220;
+  --tt-border: #1765be;
+  --tt-ink: #f0f7ff;
+  --tt-glyph: #3d8ae0;
+  --tt-ring: rgba(23, 101, 190, 0.35);
+  --tt-menu-bg: #0c1220;
+  --tt-menu-border: rgba(23, 101, 190, 0.4);
+  --tt-option: #f0f7ff;
+  --tt-option-hover: #1a2438;
+}
+
+.tone_blue .trigger {
+  box-shadow:
+    0 0 0 1px rgba(23, 101, 190, 0.2),
+    0 4px 16px rgba(23, 101, 190, 0.18),
+    inset 0 1px 0 rgba(160, 200, 255, 0.16);
+}
+
+.tone_blue .menu {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(23, 101, 190, 0.18),
+    0 0 24px rgba(23, 101, 190, 0.12);
 }

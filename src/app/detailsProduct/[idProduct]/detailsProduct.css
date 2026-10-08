@@ -204,24 +204,72 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid var(--dp-border);
-  color: var(--app-text);
   width: 36px;
   height: 36px;
+  padding: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background var(--dp-transition);
   z-index: 2;
+  /* Claro: flecha oscura sobre círculo blanco (alto contraste) */
+  color: #111111;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition:
+    background var(--dp-transition),
+    color var(--dp-transition),
+    border-color var(--dp-transition),
+    box-shadow var(--dp-transition),
+    transform 0.15s ease;
+}
+
+.dp-nav-btn svg {
+  color: inherit;
+  flex-shrink: 0;
 }
 
 .dp-nav-btn:hover {
-  background: var(--dp-yellow);
-  color: var(--app-text);
-  border-color: var(--dp-yellow);
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  border-color: var(--app-brand-outline, var(--app-brand));
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--app-brand) 35%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.dp-nav-btn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.dp-nav-btn:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+/* Oscuro: flecha clara sobre círculo oscuro (nunca blanco+blanco) */
+html.dark .dp-nav-btn {
+  color: #fafafa;
+  background: rgba(10, 12, 18, 0.88);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 50%, transparent);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 18%, transparent),
+    0 0 14px color-mix(in srgb, var(--app-brand) 16%, transparent);
+}
+
+html.dark .dp-nav-btn:hover {
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  border-color: var(--app-brand-outline, var(--app-brand));
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.55),
+    0 0 18px color-mix(in srgb, var(--app-brand) 35%, transparent);
 }
 
 .dp-nav-prev {

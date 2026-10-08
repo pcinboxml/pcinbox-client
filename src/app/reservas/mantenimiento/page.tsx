@@ -9,7 +9,7 @@ import useIsLoggedIn from "@/app/hooks/useIsLoggedIn";
 import {
   MdBuild,
   MdLaptop,
-  MdComputer,
+  MdDesktopWindows,
   MdSearch,
   MdAutorenew,
   MdCheckCircle,
@@ -389,7 +389,7 @@ function MaintenanceBookingPageContent() {
     }
     if (description.trim().length < 10) {
       errors.description =
-        "Describe la falla o síntomas en al menos 10 caracteres.";
+        "Describe la falla, síntomas o servicio en al menos 10 caracteres.";
     }
     if (!selectedDate) {
       errors.date = "Selecciona un día para tu cita.";
@@ -712,7 +712,7 @@ function MaintenanceBookingPageContent() {
                     fontWeight: deviceType === "pc" ? 700 : 500,
                   }}
                 >
-                  <MdComputer size={20} className={deviceType === "pc" ? "text-[var(--app-brand)]" : "text-zinc-400"} />
+                  <MdDesktopWindows size={20} className={deviceType === "pc" ? "text-[var(--app-brand)]" : "text-zinc-400"} />
                   <span style={{ fontSize: "0.75rem", color: "var(--app-text)" }}>PC Escritorio</span>
                 </div>
               </div>
@@ -896,7 +896,7 @@ function MaintenanceBookingPageContent() {
               {/* Descripción de Falla */}
               <div>
                 <label className={styles.fieldLabel}>
-                  Descripción de la falla (min. 10 caract.)
+                  Descripción de la falla/Servicio (min. 10 caract.)
                 </label>
                 <textarea
                   id="booking-description"

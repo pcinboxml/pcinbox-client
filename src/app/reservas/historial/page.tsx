@@ -19,7 +19,7 @@ import {
 import {
   MdBuild,
   MdLaptop,
-  MdComputer,
+  MdDesktopWindows,
   MdCalendarToday,
   MdAccessTime,
   MdInfoOutline,
@@ -776,7 +776,7 @@ export default function BookingHistoryPage() {
                         <span className={style.fieldValue}>
                           <span className={style.serviceInline}>
                             {res.deviceType === "PC" ? (
-                              <MdComputer className={style.serviceIcon} />
+                              <MdDesktopWindows className={style.serviceIcon} />
                             ) : (
                               <MdLaptop className={style.serviceIcon} />
                             )}

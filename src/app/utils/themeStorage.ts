@@ -1,10 +1,16 @@
 export const THEME_KEY = "pcinbox-theme";
 
 /**
- * Claro | Inverso (claro invertido) | Cyberpunk | Naranja | Morada
+ * Claro | Inverso | Cyberpunk | Naranja | Morada | Azul
  * id `dark` = Cyberpunk (compat. storage)
  */
-export type ThemeName = "light" | "inverse" | "dark" | "orange" | "purple";
+export type ThemeName =
+  | "light"
+  | "inverse"
+  | "dark"
+  | "orange"
+  | "purple"
+  | "blue";
 
 export const DEFAULT_THEME: ThemeName = "light";
 
@@ -18,6 +24,7 @@ export const THEME_OPTIONS: {
   { id: "dark", label: "Tema Cyberpunk", shortLabel: "Cyberpunk" },
   { id: "orange", label: "Tema naranja", shortLabel: "Naranja" },
   { id: "purple", label: "Tema morada", shortLabel: "Morada" },
+  { id: "blue", label: "Tema azul", shortLabel: "Azul" },
 ];
 
 export function isValidTheme(value: unknown): value is ThemeName {
@@ -26,17 +33,19 @@ export function isValidTheme(value: unknown): value is ThemeName {
     value === "inverse" ||
     value === "dark" ||
     value === "orange" ||
-    value === "purple"
+    value === "purple" ||
+    value === "blue"
   );
 }
 
-/** Superficie oscura (Inverso, Cyberpunk, naranja o morada). */
+/** Superficie oscura (Inverso, Cyberpunk, naranja, morada o azul). */
 export function isDarkSurfaceTheme(theme: ThemeName): boolean {
   return (
     theme === "inverse" ||
     theme === "dark" ||
     theme === "orange" ||
-    theme === "purple"
+    theme === "purple" ||
+    theme === "blue"
   );
 }
 
@@ -80,6 +89,7 @@ export function applyThemeToDocument(theme: ThemeName): void {
   root.classList.toggle("inverse", safe === "inverse");
   root.classList.toggle("orange", safe === "orange");
   root.classList.toggle("purple", safe === "purple");
+  root.classList.toggle("blue", safe === "blue");
   root.setAttribute("data-theme", safe);
   root.setAttribute(
     "data-bs-theme",
@@ -89,4 +99,4 @@ export function applyThemeToDocument(theme: ThemeName): void {
 }
 
 /** Script inline (sin imports) para layout — evita FOUC. */
-export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_KEY)};var v=localStorage.getItem(k);if(v!=="light"&&v!=="inverse"&&v!=="dark"&&v!=="orange"&&v!=="purple"){v="light";try{localStorage.setItem(k,v)}catch(e){}}var r=document.documentElement;var dark=v==="inverse"||v==="dark"||v==="orange"||v==="purple";r.classList.toggle("dark",dark);r.classList.toggle("inverse",v==="inverse");r.classList.toggle("orange",v==="orange");r.classList.toggle("purple",v==="purple");r.setAttribute("data-theme",v);r.setAttribute("data-bs-theme",dark?"dark":"light");r.style.colorScheme=dark?"dark":"light"}catch(e){var d=document.documentElement;d.classList.remove("dark","inverse","orange","purple");d.setAttribute("data-theme","light");d.setAttribute("data-bs-theme","light");d.style.colorScheme="light"}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_KEY)};var v=localStorage.getItem(k);if(v!=="light"&&v!=="inverse"&&v!=="dark"&&v!=="orange"&&v!=="purple"&&v!=="blue"){v="light";try{localStorage.setItem(k,v)}catch(e){}}var r=document.documentElement;var dark=v==="inverse"||v==="dark"||v==="orange"||v==="purple"||v==="blue";r.classList.toggle("dark",dark);r.classList.toggle("inverse",v==="inverse");r.classList.toggle("orange",v==="orange");r.classList.toggle("purple",v==="purple");r.classList.toggle("blue",v==="blue");r.setAttribute("data-theme",v);r.setAttribute("data-bs-theme",dark?"dark":"light");r.style.colorScheme=dark?"dark":"light"}catch(e){var d=document.documentElement;d.classList.remove("dark","inverse","orange","purple","blue");d.setAttribute("data-theme","light");d.setAttribute("data-bs-theme","light");d.style.colorScheme="light"}})();`;

@@ -349,15 +349,37 @@
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--app-border-strong, #d1d5db);
   background: var(--app-surface);
   color: var(--app-text);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.addressPagerBtn:hover:not(:disabled) {
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  border-color: var(--app-brand-outline, var(--app-brand));
 }
 
 .addressPagerBtn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+:global(html.dark) .addressPagerBtn {
+  background: rgba(10, 12, 18, 0.9);
+  color: #fafafa;
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent);
+}
+
+:global(html.dark) .addressPagerBtn:hover:not(:disabled) {
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  border-color: var(--app-brand-outline, var(--app-brand));
 }
 
 .addressPagerLabel {

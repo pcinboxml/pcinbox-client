@@ -16,6 +16,8 @@ export const FEATURE_ICON_COLOR_DARK = "FCEE0A";
 export const FEATURE_ICON_COLOR_ORANGE = "FF6600";
 /** Acento tema morada RGB(153, 0, 204) */
 export const FEATURE_ICON_COLOR_PURPLE = "9900CC";
+/** Acento tema azul RGB(23, 101, 190) */
+export const FEATURE_ICON_COLOR_BLUE = "1765BE";
 
 type IconRule = {
   kw: string[];

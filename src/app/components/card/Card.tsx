@@ -8,6 +8,7 @@ import useCard from "./useCard";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import {
+  FEATURE_ICON_COLOR_BLUE,
   FEATURE_ICON_COLOR_DARK,
   FEATURE_ICON_COLOR_INVERSE,
   FEATURE_ICON_COLOR_LIGHT,
@@ -58,11 +59,13 @@ const Card = ({ product }: { product: ProductI }) => {
       ? FEATURE_ICON_COLOR_ORANGE
       : theme === "purple"
         ? FEATURE_ICON_COLOR_PURPLE
-        : theme === "dark"
-          ? FEATURE_ICON_COLOR_DARK
-          : theme === "inverse"
-            ? FEATURE_ICON_COLOR_INVERSE
-            : FEATURE_ICON_COLOR_LIGHT;
+        : theme === "blue"
+          ? FEATURE_ICON_COLOR_BLUE
+          : theme === "dark"
+            ? FEATURE_ICON_COLOR_DARK
+            : theme === "inverse"
+              ? FEATURE_ICON_COLOR_INVERSE
+              : FEATURE_ICON_COLOR_LIGHT;
 
   useEffect(() => {
     setIsFavorite(Boolean((product as any)?.isFavorite));
