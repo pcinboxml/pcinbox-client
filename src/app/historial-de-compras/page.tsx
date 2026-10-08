@@ -866,11 +866,20 @@ function HistoryShop() {
         {/* --- INICIO DE BARRA MÓVIL Y OVERLAYS --- */}
         <div className={sharedStyles.mobileBottomBar} style={{ gridTemplateColumns: '1fr' }}>
           <button
-            className={sharedStyles.mobileBottomBtn}
+            type="button"
+            className={`${sharedStyles.mobileBottomBtn}${hasActiveFilters ? ` ${sharedStyles.mobileBottomBtnHasFilters}` : ""}`}
             onClick={openFilterSidebar}
+            aria-label={
+              hasActiveFilters
+                ? "Búsqueda avanzada y filtros (filtros activos)"
+                : "Búsqueda avanzada y filtros"
+            }
           >
             <MdFilterList size={24} />
             <span>Búsqueda avanzada y Filtros</span>
+            {hasActiveFilters ? (
+              <span className={sharedStyles.filterActiveDot} aria-hidden />
+            ) : null}
           </button>
         </div>
 

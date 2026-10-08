@@ -495,8 +495,9 @@ export default function SoftwareCategoryContent() {
     marcaId,
     order,
   };
+  const hasAppliedFilters = Boolean(searchParam || marcaId || order);
   const hasFilters =
-    Boolean(searchParam || marcaId || order) ||
+    hasAppliedFilters ||
     (deferFilters &&
       Boolean(filterDraft?.marcaId || filterDraft?.searchText.trim()));
   const isLoading = Object.values(sectionStatus).some((item) => item.loading);
@@ -535,12 +536,19 @@ export default function SoftwareCategoryContent() {
           </button>
           <div className={styles.mobileBottomDivider} />
           <button
-            className={styles.mobileBottomBtn}
+            type="button"
+            className={`${styles.mobileBottomBtn}${hasAppliedFilters ? ` ${styles.mobileBottomBtnHasFilters}` : ""}`}
             onClick={openFilterSidebar}
             data-testid="software-mobile-filter"
+            aria-label={
+              hasAppliedFilters ? "Filtrar (filtros activos)" : "Filtrar"
+            }
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
+            {hasAppliedFilters ? (
+              <span className={styles.filterActiveDot} aria-hidden />
+            ) : null}
           </button>
         </div>
       ) : null}

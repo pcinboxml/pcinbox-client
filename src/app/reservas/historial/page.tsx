@@ -594,13 +594,16 @@ export default function BookingHistoryPage() {
         >
           <button
             type="button"
-            className={sharedStyles.mobileBottomBtn}
+            className={`${sharedStyles.mobileBottomBtn}${hasActiveFilters ? ` ${sharedStyles.mobileBottomBtnHasFilters}` : ""}`}
             onClick={openFilterSidebar}
+            aria-label={
+              hasActiveFilters ? "Filtrar (filtros activos)" : "Filtrar"
+            }
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
             {hasActiveFilters ? (
-              <span className={style.filterActiveDot} aria-hidden />
+              <span className={sharedStyles.filterActiveDot} aria-hidden />
             ) : null}
           </button>
         </div>

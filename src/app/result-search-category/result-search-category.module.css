@@ -1499,6 +1499,7 @@ html.dark .sidebarMobileCloseBtn {
     flex-direction: row;
     align-items: center;
     justify-content: center;
+    position: relative;
     background: transparent;
     border: none;
     color: var(--app-text);
@@ -1515,6 +1516,20 @@ html.dark .sidebarMobileCloseBtn {
 
   .mobileBottomBtn:active {
     background: var(--app-surface-muted);
+  }
+
+  /* Indicador: hay filtros aplicados en la lista */
+  .mobileBottomBtnHasFilters {
+    color: var(--app-brand);
+  }
+
+  .filterActiveDot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--app-brand);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-surface) 70%, transparent);
+    flex-shrink: 0;
   }
 
   .mobileSortWrapper {
@@ -1563,6 +1578,14 @@ html.dark .sidebarMobileCloseBtn {
 
   :global(html.dark) .mobileBottomBtn {
     color: #fafafa;
+  }
+
+  :global(html.dark) .mobileBottomBtnHasFilters {
+    color: var(--app-brand);
+  }
+
+  :global(html.dark) .filterActiveDot {
+    box-shadow: 0 0 0 2px #3f3f46;
   }
 
   :global(html.dark) .mobileBottomBtn:active {

@@ -839,6 +839,15 @@ const SearchCategoryContent = () => {
 
   const hasSidebar = single !== "1";
 
+  const hasActiveFilters = Boolean(
+    (marca && Number(marca) !== 0) ||
+      selectedBranches.length > 0 ||
+      processorBrand ||
+      processorTipoMemoria ||
+      processorSocketProcesador ||
+      searchText.trim(),
+  );
+
   const handleResetFilters = () => {
     // Reset siempre aplica de inmediato (también en móvil/tablet).
     if (dataCategories) {
@@ -899,11 +908,18 @@ const SearchCategoryContent = () => {
           </button>
           <div className={styles.mobileBottomDivider} />
           <button
-            className={styles.mobileBottomBtn}
+            type="button"
+            className={`${styles.mobileBottomBtn}${hasActiveFilters ? ` ${styles.mobileBottomBtnHasFilters}` : ""}`}
             onClick={openFilterSidebar}
+            aria-label={
+              hasActiveFilters ? "Filtrar (filtros activos)" : "Filtrar"
+            }
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
+            {hasActiveFilters ? (
+              <span className={styles.filterActiveDot} aria-hidden />
+            ) : null}
           </button>
         </div>
       )}

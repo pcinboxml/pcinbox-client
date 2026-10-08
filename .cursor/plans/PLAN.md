@@ -1,12 +1,6 @@
-# Plan: Draft/Aplicar/Reset en todos los sidebars
+# Plan: Indicador de filtros activos en botón Filtrar
 
 ## Hecho
-- Catálogo (categoría, marca, software) — ya estaba.
-- **Historial de reservas**: draft + Aplicar + Limpiar inmediato + loading.
-- **Historial de compras**: draft + Aplicar + Limpiar inmediato + loading API.
-- **Favoritos**: draft + Mostrar resultados + Limpiar inmediato + loading.
-
-## Comportamiento común (móvil/tablet drawer)
-- Selecciones → borrador hasta Aplicar.
-- Limpiar/Reset → aplica al instante y cierra.
-- Desktop (filtros visibles) → sigue en vivo.
+- CSS compartido: `.filterActiveDot` + `.mobileBottomBtnHasFilters` (color marca).
+- Indicador en: categoría, marca, software, reservas, compras, favoritos.
+- Solo con filtros **aplicados** (no el borrador del drawer).

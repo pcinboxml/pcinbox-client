@@ -784,11 +784,20 @@ const Favorites = () => {
               </button>
               <div className={styles.mobileBottomDivider} />
               <button
-                className={styles.mobileBottomBtn}
+                type="button"
+                className={`${styles.mobileBottomBtn}${searchText.trim() ? ` ${styles.mobileBottomBtnHasFilters}` : ""}`}
                 onClick={openFilterSidebar}
+                aria-label={
+                  searchText.trim()
+                    ? "Filtrar (filtros activos)"
+                    : "Filtrar"
+                }
               >
                 <MdFilterList size={24} />
                 <span>Filtrar</span>
+                {searchText.trim() ? (
+                  <span className={styles.filterActiveDot} aria-hidden />
+                ) : null}
               </button>
             </div>
 
