@@ -33,6 +33,9 @@ import Link from "next/link";
 import useCheckoutSession from "../hooks/useCheckoutSession";
 import useAuthGuard from "../hooks/useAuthGuard";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import ImportQuoteBar from "../components/cart/ImportQuoteBar";
+import "../components/cart/importQuoteBar.css";
+import useImportQuoteToCart from "../hooks/useImportQuoteToCart";
 
 const Ordenes = () => {
   const { isAuthenticated } = useAuthGuard({ required: false });
@@ -69,6 +72,27 @@ const Ordenes = () => {
     setPage,
     refreshPage,
   } = useCartPagedList({ enabled: isAuthenticated === true });
+
+  const cartHasItems =
+    totalRows > 0 || (Array.isArray(dataCart) && dataCart.length > 0);
+  const canImportQuote = Boolean(hasToken);
+
+  const {
+    quoteInput,
+    setQuoteInput,
+    loading: importingQuote,
+    importQuote,
+    alert: importQuoteAlert,
+    clearAlert: clearImportQuoteAlert,
+    pendingMergeQuote,
+    confirmPendingMerge,
+    cancelPendingMerge,
+  } = useImportQuoteToCart({
+    cartHasItems,
+    onImported: async () => {
+      await refreshPage();
+    },
+  });
 
   useScrollOnPaginationChange(page);
 
@@ -112,6 +136,22 @@ const Ordenes = () => {
         <h1 id={LIST_RESULTS_HEADER_ID} className={styles.title}>
           Carrito de compras
         </h1>
+
+        {canImportQuote ? (
+          <div className={styles.importQuoteWrap}>
+            <ImportQuoteBar
+              quoteInput={quoteInput}
+              onQuoteInputChange={setQuoteInput}
+              onImport={importQuote}
+              loading={importingQuote}
+              alert={importQuoteAlert}
+              onDismissAlert={clearImportQuoteAlert}
+              pendingMerge={Boolean(pendingMergeQuote)}
+              onConfirmMerge={confirmPendingMerge}
+              onCancelMerge={cancelPendingMerge}
+            />
+          </div>
+        ) : null}
 
         <div className={styles.listScroll}>
           {!ready && loadingCartPage ? (

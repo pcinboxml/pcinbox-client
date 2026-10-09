@@ -1,12 +1,8 @@
-# Plan: merge `theme` → `validateAll`
+# Plan: Encriptar teléfono capturado
 
-## Objetivo
-Integrar todos los cambios de `theme` (temas UI, empty/loading, etc.) en `validateAll`.
-
-## Resolución de conflictos
-- `useDeliveryReconfiguration.ts` → se conserva la de `validateAll` (sync de grupos/carrito).
-- `useResumen.tsx` → lógica de `validateAll` + comentario de theme.
-- `PLAN.md` → este plan del merge.
-
-## Fuera de alcance
-- Push a remoto (salvo petición explícita).
+## Hecho
+- AES-256-GCM en `quotePhoneCrypto.service.ts`
+- DB: `capturedPhone` VARCHAR(255) para ciphertext
+- Create: cifra al guardar; admin list: descifra para mostrar
+- Clave: `COTIZACIONES_PHONE_ENCRYPTION_KEY` o derivada de `KEY_JWT`
+- Legacy plaintext `+NN …` sigue legible si existiera

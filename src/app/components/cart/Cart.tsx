@@ -33,6 +33,9 @@ import useCartPagedList from "@/app/hooks/useCartPagedList";
 import PaginationComponent from "@/app/components/pagination/PaginationComponent";
 import Link from "next/link";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import ImportQuoteBar from "./ImportQuoteBar";
+import "./importQuoteBar.css";
+import useImportQuoteToCart from "@/app/hooks/useImportQuoteToCart";
 
 export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
@@ -93,6 +96,27 @@ export const ModalCart = ({
     setPage,
     refreshPage,
   } = useCartPagedList({ enabled: showDivCart });
+
+  const cartHasItems =
+    totalRows > 0 || (Array.isArray(dataCart) && dataCart.length > 0);
+  const canImportQuote = Boolean(hasToken);
+
+  const {
+    quoteInput,
+    setQuoteInput,
+    loading: importingQuote,
+    importQuote,
+    alert: importQuoteAlert,
+    clearAlert: clearImportQuoteAlert,
+    pendingMergeQuote,
+    confirmPendingMerge,
+    cancelPendingMerge,
+  } = useImportQuoteToCart({
+    cartHasItems,
+    onImported: async () => {
+      await refreshPage();
+    },
+  });
 
   const prevCartPageRef = useRef(page);
   useEffect(() => {
@@ -362,6 +386,23 @@ export const ModalCart = ({
             <X size={20} />
           </button>
         </header>
+
+        {canImportQuote ? (
+          <div className="cart-import-quote-wrap">
+            <ImportQuoteBar
+              compact
+              quoteInput={quoteInput}
+              onQuoteInputChange={setQuoteInput}
+              onImport={importQuote}
+              loading={importingQuote}
+              alert={importQuoteAlert}
+              onDismissAlert={clearImportQuoteAlert}
+              pendingMerge={Boolean(pendingMergeQuote)}
+              onConfirmMerge={confirmPendingMerge}
+              onCancelMerge={cancelPendingMerge}
+            />
+          </div>
+        ) : null}
 
         {totalRows > 0 ? (
           <div className="cart-empty-btn-wrap">

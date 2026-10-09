@@ -19,6 +19,7 @@ import {
   type DeliveryQuoteBreakdown,
 } from "../utils/deliveryQuoteBreakdown";
 import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import { validateQuoteContactPhone } from "../utils/quoteWhatsApp";
 
 type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
 
@@ -38,9 +39,8 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
 
   return (
     <div className="mt-3 flex w-full flex-col gap-3 text-left">
-      <p className="m-0 text-sm text-gray-500 dark:text-zinc-400">
-        Opcional. Si dejas vacío, se usarán los datos de tu cuenta. Si solo
-        llenas uno, ese será el único dato de cliente en el PDF.
+      <p className="m-0 text-sm text-gray-500">
+        Opcional. Si dejas vacío, se usarán los datos de tu cuenta en el PDF.
       </p>
       <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-zinc-200">
         Nombre
@@ -340,15 +340,17 @@ export default function useDeliveryOptionsQuote(
       downloadQuote(quote);
       const remaining = saved.quota?.remaining;
 
+      const quotaMessage =
+        typeof remaining === "number"
+          ? `Descarga completada. Puedes generar ${remaining} cotización${
+              remaining === 1 ? "" : "es"
+            } más con esta misma configuración durante las próximas 24 horas.`
+          : "Descarga completada";
+
       openQuoteModal("result", {
         type: "success",
         title: "Cotización",
-        message:
-          typeof remaining === "number"
-            ? `Descarga completada. Puedes generar ${remaining} cotización${
-                remaining === 1 ? "" : "es"
-              } más con esta misma configuración durante las próximas 24 horas.`
-            : "Descarga completada",
+        message: quotaMessage,
         confirmLabel: "Aceptar",
         cancelLabel: "",
         onConfirm: dismissQuoteResult,
@@ -457,6 +459,8 @@ export default function useDeliveryOptionsQuote(
               unitPrice: Number(product.price) || 0,
             })),
           },
+          capturedName: contactOverrides.name.trim(),
+          capturedPhone: contactOverrides.phone.trim(),
         },
         flowId,
       );
@@ -541,6 +545,24 @@ export default function useDeliveryOptionsQuote(
         }
 
         const overrides = readQuoteContactOverrides();
+        const phoneCheck = validateQuoteContactPhone(overrides.phone);
+        if (!phoneCheck.ok) {
+          openQuoteModal("contact", {
+            type: "warning",
+            title: "Teléfono incorrecto",
+            message: phoneCheck.error,
+            showActions: true,
+            confirmLabel: "Corregir",
+            cancelLabel: "Cancelar",
+            children: <QuoteContactFields onConfirm={handleConfirm} />,
+            onConfirm: handleConfirm,
+            onClose: () => {
+              cancelQuoteFlow();
+            },
+          });
+          return;
+        }
+
         setQuotePhase("generating");
         closeOwnedModal();
 

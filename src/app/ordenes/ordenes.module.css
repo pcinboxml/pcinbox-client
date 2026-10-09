@@ -35,6 +35,15 @@
   line-height: 1.25;
 }
 
+.importQuoteWrap {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+  box-sizing: border-box;
+}
+
 .emptyCartBtn {
   display: inline-flex;
   align-items: center;

@@ -91,6 +91,11 @@ html.dark .cart-modal-header {
   border-radius: 14px 14px 0 0;
 }
 
+.cart-import-quote-wrap {
+  padding: 10px 18px 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
 .cart-modal-header {
   display: flex;
   align-items: center;
@@ -400,6 +405,7 @@ html.dark .cart-empty-btn:hover:not(:disabled) {
 
 .cart-footer-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   width: 100%;
