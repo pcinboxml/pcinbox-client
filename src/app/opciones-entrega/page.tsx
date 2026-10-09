@@ -68,6 +68,7 @@ import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback"
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import useDeliveryOptionsQuote from "../hooks/useDeliveryOptionsQuote";
 import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 import {
@@ -153,6 +154,7 @@ const OpcionesEntrega = () => {
     buyNowProduct,
     hasToken,
   } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
 
   // const productsToShow =
   //   checkoutMode === "buy_now" && buyNowProduct != null
@@ -802,7 +804,7 @@ const OpcionesEntrega = () => {
                               >
                                 <span className={style.shippingOptionBrand}>
                                   <span className={style.shippingOptionIcon}>
-                                    <MdEmail size={22} color="#BB3D4B" />
+                                    <MdEmail size={22} color="var(--app-brand)" />
                                   </span>
                                   <span className={style.shippingOptionName}>
                                     Entrega digital
@@ -886,14 +888,14 @@ const OpcionesEntrega = () => {
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
                             <span
-                              style={{ fontWeight: "bold", color: "black" }}
+                              style={{ fontWeight: "bold", color: "var(--app-text)" }}
                             >
                               PCinBOX
                             </span>{" "}
                             realice el envío a tu domicilio, el monto mínimo de
                             compra debe ser de{" "}
                             <span
-                              style={{ fontWeight: "bold", color: "black" }}
+                              style={{ fontWeight: "bold", color: "var(--app-text)" }}
                             >
                               $5,000 pesos
                             </span>
@@ -1344,7 +1346,7 @@ const OpcionesEntrega = () => {
                               <div className={style.selectedAddressBody}>
                                 <CheckCircle
                                   size={18}
-                                  className="text-[#BB3D4B] flex-shrink-0 mt-0.5"
+                                  className="text-[var(--app-brand)] flex-shrink-0 mt-0.5"
                                 />
                                 <div className={style.selectedAddressText}>
                                   <p className={style.selectedAddressStreet}>
@@ -1437,7 +1439,7 @@ const OpcionesEntrega = () => {
               ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
+                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center"
                 data-cy="checkout-back"
               >
                 Atrás
@@ -1457,7 +1459,7 @@ const OpcionesEntrega = () => {
                 </button>
               ) : null}
               <button
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-delivery-continue"
                 disabled={!canPay || continuing || savingDraft}
                 aria-busy={continuing || savingDraft}
@@ -1540,7 +1542,7 @@ const OpcionesEntrega = () => {
           {/* Elemento fantasma al final para detectar cuando el scroll llega al final */}
           <div ref={bottomSentinelRef} style={{ height: "1px", width: "100%" }} />
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={1} />
       ) : (
         <EmptyState

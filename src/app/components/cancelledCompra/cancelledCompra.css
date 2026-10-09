@@ -7,7 +7,7 @@
   height: auto;
   max-height: min(85dvh, 560px);
   box-sizing: border-box;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .cancel-compra-modal__body {
@@ -24,12 +24,12 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.5;
-  color: #4b5563;
+  color: var(--app-text-muted);
   text-align: center;
 }
 
 .cancel-compra-modal__question strong {
-  color: #111827;
+  color: var(--app-text);
 }
 
 .cancel-compra-modal__hint {
@@ -50,7 +50,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .cancel-compra-modal__textarea {
@@ -64,17 +64,17 @@
   padding: 0.85rem 1rem;
   border: 1px solid #d1d5db;
   border-radius: 10px;
-  background: #fff;
+  background: var(--app-surface);
   font: inherit;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: #111827;
+  color: var(--app-text);
 }
 
 .cancel-compra-modal__textarea:focus {
-  outline: 2px solid rgba(187, 61, 75, 0.3);
+  outline: 2px solid color-mix(in srgb, var(--app-brand) 30%, transparent);
   outline-offset: 1px;
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .cancel-compra-modal__textarea.is-invalid {
@@ -100,8 +100,8 @@
   gap: 0.75rem;
   margin: 0;
   padding: 0.9rem 1.5rem 1.15rem;
-  border-top: 1px solid #e5e7eb;
-  background: #fff;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-surface);
   box-sizing: border-box;
 }
 
@@ -123,20 +123,27 @@
 }
 
 .cancel-compra-modal__btn--secondary {
-  background: #fff;
-  border-color: #d1d5db;
-  color: #374151;
+  background: var(--app-surface);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
 }
 
 .cancel-compra-modal__btn--secondary:hover:not(:disabled) {
-  background: #f9fafb;
+  background: var(--app-surface-muted);
 }
 
 .cancel-compra-modal__btn--danger {
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-destructive-solid, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
+  color: var(--app-destructive-on-solid, #fff);
 }
 
 .cancel-compra-modal__btn--danger:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-destructive-solid-hover, #991b1b);
+}
+
+html.dark .cancel-compra-modal__hint {
+  background: rgba(120, 53, 15, 0.4);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
 }

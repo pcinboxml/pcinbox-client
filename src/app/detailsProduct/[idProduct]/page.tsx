@@ -20,6 +20,7 @@ import {
 } from "react-icons/md";
 import useFavorites from "../../services/useFavorites";
 import EmptyState from "@/app/components/emptyState/EmptyState";
+import CatalogPageSkeleton from "@/app/components/skeleton/CatalogPageSkeleton";
 import { Box, Modal } from "@mui/material";
 import { useParams } from "next/navigation";
 import ReactPlayer from "react-player";
@@ -233,7 +234,9 @@ const DetailsProduct = () => {
 
   return (
     <div className="dp-root">
-      {dataProduct === null ? (
+      {dataProduct === undefined ? (
+        <CatalogPageSkeleton />
+      ) : dataProduct === null ? (
         <div className="dp-empty">
           <EmptyState
             title="Sin contenido disponible"
@@ -621,7 +624,7 @@ const DetailsProduct = () => {
       {/* ── LIGHTBOX MODAL ── */}
       <Modal
         open={openModal}
-        onClose={(_, reason) => {
+        onClose={(_: any, reason: any) => {
           if (reason === "backdropClick" || reason === "escapeKeyDown") {
             closeGalleryModal();
           }

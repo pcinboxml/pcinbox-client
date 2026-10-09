@@ -30,8 +30,19 @@ export function useStickySidebarMaxHeight(
       }
 
       const rect = sidebar.getBoundingClientRect();
+      const headerVar = getComputedStyle(document.documentElement)
+        .getPropertyValue("--app-header-sticky-height")
+        .trim();
+      const headerPx = headerVar.endsWith("px")
+        ? Number.parseFloat(headerVar)
+        : Number.NaN;
+      /* Preferir top real; si aún no sticky, no subir por encima del header */
+      const topFloor = Number.isFinite(headerPx)
+        ? headerPx + 10
+        : 0;
+      const stickyTop = Math.max(rect.top, topFloor);
       const available = Math.floor(
-        window.innerHeight - rect.top - BOTTOM_GAP_PX,
+        window.innerHeight - stickyTop - BOTTOM_GAP_PX,
       );
       sidebar.style.maxHeight = `${Math.max(MIN_HEIGHT_PX, available)}px`;
     };

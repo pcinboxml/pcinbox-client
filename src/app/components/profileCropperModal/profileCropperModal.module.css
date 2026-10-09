@@ -15,7 +15,7 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
@@ -32,7 +32,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border);
   flex-shrink: 0;
 }
 
@@ -40,14 +40,14 @@
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
 }
 
 .closeBtn {
   background: none;
   border: none;
   cursor: pointer;
-  color: #888;
+  color: var(--app-text-muted);
   display: flex;
   padding: 4px;
   border-radius: 50%;
@@ -55,8 +55,8 @@
 }
 
 .closeBtn:hover {
-  background: #f0f0f0;
-  color: #333;
+  background: var(--app-surface-muted);
+  color: var(--app-text);
 }
 
 .cropContainer {
@@ -86,9 +86,13 @@
   flex: 1;
   -webkit-appearance: none;
   height: 4px;
-  background: #ddd;
+  background: var(--app-border-strong, #ddd);
   border-radius: 4px;
   outline: none;
+}
+
+:global(html.dark) .slider {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .slider::-webkit-slider-thumb {
@@ -97,7 +101,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #bb3d4b;
+  background: var(--app-brand);
   cursor: pointer;
 }
 
@@ -118,19 +122,23 @@
 }
 
 .cancelBtn {
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  color: #4b5563;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-muted);
 }
 
 .cancelBtn:hover {
   background: #e5e7eb;
 }
 
+:global(html.dark) .cancelBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .confirmBtn {
-  background: #bb3d4b;
+  background: var(--app-brand);
   border: none;
-  color: white;
+  color: var(--app-brand-ink, #fff);
 }
 
 .confirmBtn:hover {

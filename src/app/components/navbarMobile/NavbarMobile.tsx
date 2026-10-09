@@ -45,6 +45,10 @@ import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountN
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import ThemeToggle from "../themeToggle/ThemeToggle";
+import BrandLogo from "../brandLogo/BrandLogo";
+import HalloweenAccent from "../halloweenDecor/HalloweenAccent";
+import HalloweenNavTrim from "../halloweenDecor/HalloweenNavTrim";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -118,6 +122,13 @@ const NavbarResponsive = () => {
     "main" | "login" | "account" | "products" | "search"
   >("main");
   const [searchOpen, setSearchOpen] = useState(false);
+  // Evita mismatch SSR/cliente: hasToken se resuelve en useEffect (localStorage).
+  const [authMenuReady, setAuthMenuReady] = useState(false);
+  useEffect(() => {
+    setAuthMenuReady(true);
+  }, []);
+  const showReservasNav = authMenuReady && hasToken === true;
+  const showRegisterNav = authMenuReady && hasToken === false;
 
   useEffect(() => {
     document.addEventListener("mousedown", handleDOM);
@@ -225,27 +236,37 @@ const NavbarResponsive = () => {
     return Math.round((total + Number.EPSILON) * 100) / 100;
   }, [dataCart, dataCartStorege]);
 
+  const dismissSearchFocus = () => {
+    setIsFocusedSearch(false);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+
   return (
     <>
+      {isFocusedSearch ? (
+        <div
+          className="global-search-focus-overlay"
+          onClick={dismissSearchFocus}
+          aria-hidden
+        />
+      ) : null}
+
       {/* ======================== DESKTOP NAVBAR (original behavior) ======================== */}
       <header className="main-header desktop-only" ref={navRef}>
-        <div className="flex justify-between px-5 py-1 bg-[#bb3d4b]">
-          <span className="text-white font-bold">¡Bienvenido a PCINBOX!</span>
-          <span className="text-white" style={{ fontStyle: "italic" }}>
+        <HalloweenNavTrim variant="desktop" />
+        <div className="flex justify-between px-5 py-1 bg-[var(--app-brand)] text-[var(--app-brand-ink)] relative z-[2]">
+          <span className="font-bold">¡Bienvenido a PCINBOX!</span>
+          <span style={{ fontStyle: "italic" }}>
             Tenemos lo más destacado en Gaming!
           </span>
         </div>
         <div className="container-header container flex w-full justify-center p-2 items-center">
           <div className="logo" onClick={() => onRouterLink("/principal")}>
-            <ImgWithFallback src="/logo.png" loading="lazy" />
+            <BrandLogo loading="lazy" />
           </div>
           <div className="search">
-            {isFocusedSearch && (
-              <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-19"
-                onClick={() => setIsFocusedSearch(false)}
-              />
-            )}
             <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
           </div>
           <div className="container-car container-car-first">
@@ -269,7 +290,7 @@ const NavbarResponsive = () => {
               {totalItems > 0 && (
                 <span
                   className="absolute badge badge-car"
-                  style={{ background: "#bb3d4b" }}
+                  style={{ background: "var(--app-brand)" }}
                 >
                   {totalItems > 9 ? (
                     <>
@@ -282,7 +303,7 @@ const NavbarResponsive = () => {
               )}
             </div>
             <div className="container-cash">
-              <b style={{ color: "#BB3D4B" }}>{formatCurrency(totalPrice)}</b>
+              <b className="cart-total-price">{formatCurrency(totalPrice)}</b>
             </div>
           </div>
         </div>
@@ -303,7 +324,7 @@ const NavbarResponsive = () => {
           </div>
           <div className="navbar-promo-actions">
             <button
-              className="navbar-action-btn bg-[#BB3D4B] rounded text-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="navbar-action-btn bg-[var(--app-brand)] rounded text-[var(--app-brand-ink,#fff)] font-bold flex items-center gap-1.5 whitespace-nowrap"
               onClick={goToLaptopsCategory}
             >
               <span className="navbar-promo-btn-text--long">Gama de Laptops 2026</span>
@@ -311,7 +332,7 @@ const NavbarResponsive = () => {
               <MdLaptop size={18} />
             </button>
             <button
-              className="navbar-action-btn box-border rounded text-[#BB3D4B] border-2 border-[#BB3D4B] bg-white font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="navbar-action-btn box-border rounded text-[var(--app-brand)] border-2 border-[var(--app-brand)] bg-[var(--app-surface)] font-bold flex items-center gap-1.5 whitespace-nowrap"
               onClick={goToReservasMantenimiento}
             >
               <span className="navbar-promo-btn-text--long">Reservar mantenimiento</span>
@@ -321,6 +342,7 @@ const NavbarResponsive = () => {
           </div>
           </div>
           <div className="container-submenu navbar-secondary-right">
+            <ThemeToggle className="navbar-theme-toggle" />
             <div className="submenu">
               <ul>
                 <li
@@ -339,28 +361,28 @@ const NavbarResponsive = () => {
                   }}
                 >
                   <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
-                    {hasToken ? "Mi cuenta" : "Ingresar"}
-                    <MdArrowDropDown size={22} color="gray" />
+                    {hasToken === true ? "Mi cuenta" : "Ingresar"}
+                    <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
                   <div
                     id="1"
                     style={{
                       display: openSubmenu === "1" ? "block" : "none",
                     }}
-                    className="absolute bg-white container-sub-menu shadow"
+                    className="absolute container-sub-menu shadow"
                   >
                     <button
                       onClick={() => {
                         setOpenSubmenu(null);
                         setIsLoginLocked(false);
                       }}
-                      className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 transition-colors"
+                      className="absolute top-2 right-2 text-[var(--app-text-muted)] hover:text-[var(--app-text)] transition-colors"
                       aria-label="Cerrar"
                     >
                       <MdClose size={24} />
                     </button>
                     <div className="list-options-cuenta cursor-default pt-4">
-                      {!hasToken ? (
+                      {hasToken !== true ? (
                         <form
                           className="formLogin"
                           {...cyAttr(cyReady, "login-form")}
@@ -541,7 +563,7 @@ const NavbarResponsive = () => {
                               ))}
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
-                              Salir de la cuenta
+                              Cerrar Sesión
                             </button>
                           </div>
                         </div>
@@ -556,11 +578,11 @@ const NavbarResponsive = () => {
                 >
                   <a href="#">
                     Favoritos ({formatBadgeCount(totalFavorites)})
-                    <MdArrowDropDown size={22} color="gray" />
+                    <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
                   <div
                     id="2"
-                    className="absolute w-auto bg-white p-1 cursor-default shadow-2xl rounded"
+                    className="absolute w-auto app-dropdown-panel p-1 cursor-default shadow-2xl rounded"
                     // style={{ top: "100%", zIndex: "60", display: "none" }}
                     style={{
                       display: openSubmenu === "2" ? "block" : "none",
@@ -572,16 +594,16 @@ const NavbarResponsive = () => {
                       <div className="grid grid-cols-[1fr_1fr] w-[450px] border">
                         <div className="p-3 flex flex-col">
                           <span
-                            className="text-[#bb3d4b] text-center"
+                            className="text-[var(--app-brand)] text-center"
                             style={{ fontSize: "18px", fontWeight: "bold" }}
                           >
                             Mis favoritos
                           </span>
                           <a
-                            className="text-[#606060] text-sm text-center"
+                            className="text-sm text-center"
                             style={{
                               fontSize: "10px",
-                              color: "black",
+                              color: "var(--app-text)",
                               borderBottom: "3px solid #a67845",
                             }}
                           >
@@ -609,7 +631,7 @@ const NavbarResponsive = () => {
                           </div> */}
                           <div className="w-full flex justify-center mb-2">
                             <button
-                              className="border px-4 py-1 bg-white"
+                              className="border border-[var(--app-border)] px-4 py-1 bg-[var(--app-surface)] text-[var(--app-text)]"
                               onClick={() => onRouterLink("/favorites")}
                             >
                               Ver lista
@@ -623,7 +645,7 @@ const NavbarResponsive = () => {
                         style={{ borderRadius: "10px" }}
                       >
                         <span
-                          className="text-[#bb3d4b]"
+                          className="text-[var(--app-brand)]"
                           style={{
                             fontSize: "15px",
                             fontWeight: "600",
@@ -637,7 +659,7 @@ const NavbarResponsive = () => {
                             : "Inicia sesión para ver tus favoritos"}
                           <MdFavorite
                             size={20}
-                            color="#bb3d4b"
+                            color="var(--app-brand)"
                             className="mx-2"
                           />
                         </span>
@@ -645,7 +667,7 @@ const NavbarResponsive = () => {
                     )}
                   </div>
                 </li>
-                {hasToken && (
+                {showReservasNav && (
                   <li
                     className="relative"
                     onMouseEnter={() => onMouseEnterSubmenu("3")}
@@ -653,11 +675,11 @@ const NavbarResponsive = () => {
                   >
                     <a href="#">
                       Reservas
-                      <MdArrowDropDown size={22} color="gray" />
+                      <MdArrowDropDown size={22} className="nav-icon-muted" />
                     </a>
                     <div
                       id="3"
-                      className="absolute w-auto bg-white cursor-default shadow-2xl rounded"
+                      className="absolute w-auto app-dropdown-panel cursor-default shadow-2xl rounded"
                       style={{
                         display: openSubmenu === "3" ? "block" : "none",
                         zIndex: "60",
@@ -673,7 +695,7 @@ const NavbarResponsive = () => {
                             className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/mantenimiento")}
                           >
-                            <MdBuild size={18} color="#bb3d4b" aria-hidden />
+                            <MdBuild size={18} color="var(--app-brand)" aria-hidden />
                             <span>Mantenimiento de PC/Laptops</span>
                           </a>
                         </li>
@@ -683,7 +705,7 @@ const NavbarResponsive = () => {
                             className="menu-reservas-link"
                             onClick={() => onRouterLink("/reservas/historial")}
                           >
-                            <MdHistory size={18} color="#bb3d4b" aria-hidden />
+                            <MdHistory size={18} color="var(--app-brand)" aria-hidden />
                             <span>Historial de reservas</span>
                           </a>
                         </li>
@@ -691,12 +713,16 @@ const NavbarResponsive = () => {
                     </div>
                   </li>
                 )}
-                {!hasToken && (
+                {showRegisterNav && (
                   <li>
                     <a
                       role="button"
-                      onClick={() => onRouterLink("/register")}
-                      style={{ color: "#BB3D4B", fontWeight: "600" }}
+                      className="navbar-register-link"
+                      href="/register"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onRouterLink("/register");
+                      }}
                     >
                       ¿Eres nuevo? ¡Registrate!
                     </a>
@@ -711,8 +737,9 @@ const NavbarResponsive = () => {
 
       {/* ======================== MOBILE / TABLET NAVBAR ======================== */}
       <header className="mobile-navbar">
+        <HalloweenNavTrim variant="mobile" />
         {/* Top bar */}
-        <div className="mobile-topbar">
+        <div className="mobile-topbar relative z-[2]">
           <div className="mobile-topbar-inner">
             <span>¡Bienvenido a PCINBOX!</span>
             <span style={{ fontStyle: "italic" }}>Gaming</span>
@@ -720,7 +747,7 @@ const NavbarResponsive = () => {
         </div>
 
         {/* Main bar */}
-        <div className="mobile-mainbar">
+        <div className="mobile-mainbar relative z-[2]">
           <button
             className="mobile-hamburger"
             onClick={() => {
@@ -728,28 +755,29 @@ const NavbarResponsive = () => {
               setMobileView("main");
             }}
           >
-            <MdMenu size={26} color="#333" />
+            <MdMenu size={26} className="nav-icon" />
           </button>
 
           <div
             className="mobile-logo"
             onClick={() => onRouterLink("/principal")}
           >
-            <ImgWithFallback src="/logo.png" loading="lazy" alt="PCINBOX" />
+            <BrandLogo size="mobile" loading="lazy" />
           </div>
 
           <div className="mobile-actions">
+            <ThemeToggle variant="compact" className="mobile-theme-toggle" />
             <button
               className="mobile-action-btn"
               onClick={() => setSearchOpen(!searchOpen)}
             >
-              <MdSearch size={24} color="#333" />
+              <MdSearch size={24} className="nav-icon" />
             </button>
             <button
               className="mobile-action-btn relative"
               onClick={() => onRouterLink("/ordenes")}
             >
-              <MdShoppingCart size={24} color="#333" />
+              <MdShoppingCart size={24} className="nav-icon" />
               {totalItems > 0 && (
                 <span className="mobile-cart-badge">{totalItems}</span>
               )}
@@ -763,7 +791,10 @@ const NavbarResponsive = () => {
             <SearchProduct setIsFocusedSearch={setIsFocusedSearch} />
             <button
               className="mobile-search-close"
-              onClick={() => setSearchOpen(false)}
+              onClick={() => {
+                setSearchOpen(false);
+                dismissSearchFocus();
+              }}
             >
               <MdClose size={22} />
             </button>
@@ -776,11 +807,19 @@ const NavbarResponsive = () => {
         <div className="mobile-drawer-overlay" onClick={closeMobileMenu}>
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             {/* Drawer Header */}
-            <div className="drawer-header">
-              <ImgWithFallback src="/logo.png" alt="PCINBOX" className="drawer-logo" />
-              <button className="drawer-close" onClick={closeMobileMenu}>
-                <MdClose size={24} />
-              </button>
+            <div className="drawer-header relative overflow-hidden">
+              <HalloweenNavTrim variant="drawer" />
+              <div className="relative z-[2] flex w-full items-center justify-between gap-3">
+                <BrandLogo size="drawer" alt="PCINBOX" />
+                <button
+                  type="button"
+                  className="drawer-close"
+                  onClick={closeMobileMenu}
+                  aria-label="Cerrar menú"
+                >
+                  <MdClose size={22} />
+                </button>
+              </div>
             </div>
 
             {/* ---- MAIN VIEW ---- */}
@@ -805,6 +844,10 @@ const NavbarResponsive = () => {
                 )}
 
                 <nav className="drawer-nav">
+                  <div className="drawer-theme-row">
+                    <ThemeToggle variant="row" />
+                  </div>
+
                   <button
                     className="drawer-nav-item"
                     onClick={() => {
@@ -812,7 +855,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    <MdHome size={20} color="#bb3d4b" />
+                    <MdHome size={20} color="var(--app-brand)" />
                     <span>Inicio</span>
                     <MdChevronRight
                       size={18}
@@ -825,7 +868,7 @@ const NavbarResponsive = () => {
                     className="drawer-nav-item"
                     onClick={() => setMobileView("products")}
                   >
-                    <MdList size={20} color="#bb3d4b" />
+                    <MdList size={20} color="var(--app-brand)" />
                     <span>Productos</span>
                     <MdChevronRight
                       size={18}
@@ -841,7 +884,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    <MdFavorite size={20} color="#bb3d4b" />
+                    <MdFavorite size={20} color="var(--app-brand)" />
                     <span>Favoritos</span>
                     <span className="drawer-badge">{formatBadgeCount(totalFavorites)}</span>
                     <MdChevronRight
@@ -860,7 +903,7 @@ const NavbarResponsive = () => {
                           closeMobileMenu();
                         }}
                       >
-                        <MdBuild size={20} color="#bb3d4b" />
+                        <MdBuild size={20} color="var(--app-brand)" />
                         <span>Mantenimiento de PC/Laptops</span>
                         <MdChevronRight
                           size={18}
@@ -875,7 +918,7 @@ const NavbarResponsive = () => {
                           closeMobileMenu();
                         }}
                       >
-                        <MdHistory size={20} color="#bb3d4b" />
+                        <MdHistory size={20} color="var(--app-brand)" />
                         <span>Historial de reservas</span>
                         <MdChevronRight
                           size={18}
@@ -893,7 +936,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    <MdShoppingCart size={20} color="#bb3d4b" />
+                    <MdShoppingCart size={20} color="var(--app-brand)" />
                     <span>Carrito</span>
                     {totalItems > 0 && (
                       <span className="drawer-badge">{totalItems}</span>
@@ -911,7 +954,7 @@ const NavbarResponsive = () => {
                       setMobileView(hasToken ? "account" : "login")
                     }
                   >
-                    <MdPerson size={20} color="#bb3d4b" />
+                    <MdPerson size={20} color="var(--app-brand)" />
                     <span>{hasToken ? "Mi cuenta" : "Ingresar"}</span>
                     <MdChevronRight
                       size={18}
@@ -938,15 +981,23 @@ const NavbarResponsive = () => {
 
                 {!hasToken && (
                   <div className="drawer-register-cta">
-                    <p>¿Eres nuevo?</p>
+                    <p className="drawer-register-cta__title">
+                      <HalloweenAccent seed="drawer-register-title" size="md" />
+                      ¿Eres nuevo?
+                    </p>
+                    <p className="drawer-register-cta__sub">
+                      Crea tu cuenta y empieza a comprar
+                    </p>
                     <button
+                      type="button"
                       onClick={() => {
                         onRouterLink("/register");
                         closeMobileMenu();
                       }}
                       className="drawer-register-btn"
                     >
-                      Registrate aquí
+                      <HalloweenAccent seed="drawer-register-btn" />
+                      Regístrate aquí
                     </button>
                   </div>
                 )}
@@ -959,7 +1010,7 @@ const NavbarResponsive = () => {
                       closeMobileMenu();
                     }}
                   >
-                    Salir de la cuenta
+                    Cerrar Sesión
                   </button>
                 )}
               </div>
@@ -1166,7 +1217,7 @@ const NavbarResponsive = () => {
                     closeMobileMenu();
                   }}
                 >
-                  Salir de la cuenta
+                  Cerrar Sesión
                 </button>
               </div>
             )}

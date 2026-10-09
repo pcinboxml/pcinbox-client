@@ -131,7 +131,7 @@ const EstatusPay = () => {
             zIndex: 9999,
           }}
         >
-          <GridLoader color="#bb3d4b" size={20} aria-label="Cargando..." />
+          <GridLoader color="var(--app-brand)" size={20} aria-label="Cargando..." />
         </div>
       }
     >

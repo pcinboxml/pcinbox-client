@@ -73,15 +73,15 @@ const EliminarDomicilio = ({
   return (
     <div className="app-modal-split">
       <div className="app-modal-scroll px-5 py-4 text-center">
-        <p className="m-0 mb-4 text-base font-semibold text-gray-700">
+        <p className="m-0 mb-4 text-base font-semibold text-gray-700 dark:text-zinc-200">
           ¿Seguro que deseas eliminar el domicilio?
         </p>
-        <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left">
-          <p className="m-0 text-[0.9375rem] font-semibold text-gray-800">
+        <div className="rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 px-4 py-3 text-left">
+          <p className="m-0 text-[0.9375rem] font-semibold text-gray-800 dark:text-zinc-100">
             {address.street} #{address.noExt}
             {address.noInt && ` Int. ${address.noInt}`}
           </p>
-          <p className="m-0 mt-1 text-[0.8125rem] text-gray-500">
+          <p className="m-0 mt-1 text-[0.8125rem] text-gray-500 dark:text-zinc-400">
             {address.cologne}, {address.city} · CP {address.postalCode}
           </p>
         </div>
@@ -90,7 +90,7 @@ const EliminarDomicilio = ({
       <div className="app-modal-actions grid grid-cols-2 gap-3">
         <button
           type="button"
-          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] font-medium cursor-pointer hover:bg-[var(--app-surface-muted)] disabled:opacity-60 disabled:cursor-not-allowed"
           disabled={loadingRemoveAddress}
           onClick={() => {
             if (loadingRemoveAddress) return;
@@ -162,7 +162,7 @@ const EliminarDomicilio = ({
             }
           }}
           disabled={loadingRemoveAddress}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-destructive-border,#fca5a5)] bg-[var(--app-destructive-solid,#b91c1c)] text-[var(--app-destructive-on-solid,#fff)] font-bold cursor-pointer hover:bg-[var(--app-destructive-solid-hover,#991b1b)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <LoadingButtonContent loading={loadingRemoveAddress} spinnerSize={20}>
             Eliminar

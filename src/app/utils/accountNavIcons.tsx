@@ -27,7 +27,7 @@ type AccountNavIconProps = {
 export function AccountNavIcon({
   path,
   size = 18,
-  color = "#bb3d4b",
+  color = "var(--app-brand)",
 }: AccountNavIconProps) {
   const Icon = ACCOUNT_NAV_ICONS[path];
   if (!Icon) return null;

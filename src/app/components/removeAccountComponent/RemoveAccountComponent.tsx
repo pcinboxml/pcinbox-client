@@ -99,7 +99,7 @@ const RemoveAccountComponent = () => {
       }}
     >
       <div className="app-modal-scroll px-5 py-4">
-        <span className="block text-center text-gray-700">
+        <span className="block text-center text-gray-700 dark:text-zinc-200">
           ¿Estas seguro de {authGoogle ? "desvincular" : "eliminar"} tu cuenta?
           esto no se puede deshacer
         </span>
@@ -140,7 +140,7 @@ const RemoveAccountComponent = () => {
           onClick={() => {
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           }}
-          className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] font-medium cursor-pointer hover:bg-[var(--app-surface-muted)]"
         >
           Cancelar
         </button>
@@ -150,7 +150,7 @@ const RemoveAccountComponent = () => {
           onClick={async () => {
             await handleOnRemoveAccount();
           }}
-          className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-destructive-border,#fca5a5)] bg-[var(--app-destructive-solid,#b91c1c)] text-[var(--app-destructive-on-solid,#fff)] font-bold cursor-pointer hover:bg-[var(--app-destructive-solid-hover,#991b1b)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loadingRemoveAccount ? (
             <MdAutorenew size={20} className="m-auto the-spinner" />

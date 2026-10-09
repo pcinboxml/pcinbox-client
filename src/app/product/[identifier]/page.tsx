@@ -134,7 +134,7 @@ export default function ProductPage({ params }: ProductPageProps) {
         <MdStar
           key={star}
           size={20}
-          color={star <= value ? "#BB3D4B" : "#ccc"}
+          color={star <= value ? "var(--app-brand)" : "#ccc"}
         />
       ))}
     </div>
@@ -167,14 +167,14 @@ export default function ProductPage({ params }: ProductPageProps) {
 
                   location.href = `/detailsProduct/${product.idProduct}`;
                 }}
-                className="text-[#BB3D4B] font-bold"
+                className="text-[var(--app-brand)] font-bold"
                 style={{
-                  color: "#BB3D4B",
+                  color: "var(--app-brand)",
                 }}
               >
                 {product?.name}
               </a>
-              {/* <span className="text-[#BB3D4B] font-bold">
+              {/* <span className="text-[var(--app-brand)] font-bold">
                                 {item.name}
                               </span> */}
               <div className="grid grid-cols-[1fr_1fr_1fr] my-1">
@@ -184,7 +184,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                       <span className="text-[#808080]">
                         SKU: {product?.sku}
                       </span>
-                      <span className="font-bold text-black">
+                      <span className="font-bold text-black dark:text-zinc-50">
                         UPC:
                         <span className="font-normal mx-1">{product?.upc}</span>
                       </span>
@@ -218,7 +218,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                                   >
                                     {/* Clave */}
                                     <span
-                                      className="font-bold text-black"
+                                      className="font-bold text-black dark:text-zinc-50"
                                       style={{
                                         marginTop: "5px",
                                       }}
@@ -264,7 +264,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                 <div>
                   <button
                     disabled={loading || maxStock <= 0}
-                    className="bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] px-4 py-2 rounded flex items-center gap-2"
                     onClick={() => {
                       if (needsBranchSelector(product)) {
                         openBranchSelectorModal(setDataModal, hasToken, product);
@@ -282,7 +282,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                     ) : (
                       <>
                         Agregar al carrito
-                        <MdShoppingCart size={20} color="white" />
+                        <MdShoppingCart size={20} color="currentColor" />
                       </>
                     )}
                   </button>
@@ -339,7 +339,7 @@ export default function ProductPage({ params }: ProductPageProps) {
       </div>
 
       {/* <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-[#BB3D4B]">{product.name}</h1>
+        <h1 className="text-2xl font-bold text-[var(--app-brand)]">{product.name}</h1>
 
         <div className="flex gap-4">
           <div className="w-[150px]">
@@ -372,7 +372,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             </div>
             <button
               disabled={loading || product?.stock == 0 || product?.stock == "0"}
-              className="bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2"
+              className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] px-4 py-2 rounded flex items-center gap-2"
               onClick={() => {
                 if (
                   (product?.isPC == 0 || product?.isPc == 0) &&
@@ -394,7 +394,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               ) : (
                 <>
                   Agregar al carrito
-                  <MdShoppingCart size={20} color="white" />
+                  <MdShoppingCart size={20} color="currentColor" />
                 </>
               )}
             </button>

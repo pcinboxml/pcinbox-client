@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "@mui/material";
 import { DataGrid, GridColDef, GridRowsProp } from "@mui/x-data-grid";
 
 const Table = ({
@@ -9,6 +10,9 @@ const Table = ({
   rowsDataGrid: GridRowsProp;
   columnsDataGrid: GridColDef[];
 }) => {
+  const theme = useTheme();
+  const divider = theme.palette.divider;
+
   return (
     rowsDataGrid.length > 0 &&
     columnsDataGrid.length > 0 && (
@@ -33,15 +37,15 @@ const Table = ({
         rowHeight={80}
         sx={{
           "& .MuiDataGrid-cell": {
-            borderRight: "1px solid #e5e7eb",
+            borderRight: `1px solid ${divider}`,
           },
           "& .MuiDataGrid-columnHeaders": {
-            borderBottom: "1px solid #e5e7eb",
+            borderBottom: `1px solid ${divider}`,
           },
           "& .MuiDataGrid-columnHeaderTitle": {
             fontSize: "18px",
             fontWeight: "500",
-            color: "#808080",
+            color: theme.palette.text.secondary,
             display: "block",
             margin: "auto",
           },

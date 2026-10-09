@@ -36,6 +36,8 @@ import ProductRatingSummary from "../components/productRatingSummary/ProductRati
 import { openActionErrorModal } from "../utils/actionErrorModal";
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
+import BodyPortal from "../components/bodyPortal/BodyPortal";
+import { useBodyClass } from "../hooks/useBodyClass";
 import PaginationComponent from "../components/pagination/PaginationComponent";
 import { buildPathWithSearchParams } from "../utils/urlQuery";
 import {
@@ -154,8 +156,60 @@ const Favorites = () => {
 
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+  useBodyClass("sort-sheet-open", sortMenuOpen);
+
+  /** Borrador del drawer móvil/tablet: se confirma con Mostrar resultados. */
+  const [filterDraft, setFilterDraft] = useState<{ searchText: string } | null>(
+    null,
+  );
+  const deferFilters = filterDraft !== null;
+  const [applyingFilters, setApplyingFilters] = useState(false);
+  const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  const pulseApplyingFilters = () => {
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
+  const openFilterSidebar = () => {
+    setFilterDraft({ searchText });
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (filterDraft) {
+      setSearchText(filterDraft.searchText);
+      setDebouncedSearch(filterDraft.searchText.trim());
+      setPage(1);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+    pulseApplyingFilters();
+  };
 
   const isRestoringRef = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      if (applyingFiltersTimerRef.current) {
+        clearTimeout(applyingFiltersTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -222,15 +276,20 @@ const Favorites = () => {
   }, [page, searchText, sortValue, isReady]);
 
   const clearFilters = () => {
+    // Reset aplica de inmediato.
     setSearchText("");
     setDebouncedSearch("");
     setSortValue("date");
     setPage(1);
+    setFilterDraft(null);
     setSidebarOpen(false);
+    pulseApplyingFilters();
   };
 
   const hasActiveFilters =
     Boolean(searchText.trim()) || sortValue !== "date";
+  const draftHasFilters =
+    deferFilters && Boolean(filterDraft.searchText.trim());
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement> | string) => {
     const val = typeof event === "string" ? event : event.target.value;
@@ -335,7 +394,7 @@ const Favorites = () => {
               alignItems: "center",
               gap: "0.5rem",
               padding: "3rem",
-              color: "#666",
+              color: "var(--app-text-muted)",
             }}
           >
             <MdAutorenew size={28} className="the-spinner" />
@@ -544,7 +603,7 @@ const Favorites = () => {
               ) : (
                 <>
                   Agregar
-                  <MdShoppingCart size={14} color="white" />
+                  <MdShoppingCart size={14} color="currentColor" />
                 </>
               )}
             </button>
@@ -590,7 +649,7 @@ const Favorites = () => {
 
     return (
       <div key={favorite.idFavorite} className={styles.productCard}>
-        <div className="flex justify-end" style={{ marginLeft: "auto", gap: "8px" }}>
+        <div className={`flex justify-end ${styles.productCardActions}`} style={{ gap: "8px" }}>
           {renderShareHeaderBtn(favorite)}
           {renderDeleteHeaderBtn(favorite)}
         </div>
@@ -607,18 +666,14 @@ const Favorites = () => {
               </a>
 
               <div className={styles.skuRatingGrid}>
-                <div>
-                  {product.upc && (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <span style={{ color: "#808080" }}>SKU: {product.sku}</span>
-                      <span style={{ fontWeight: "bold" }}>
-                        UPC:
-                        <span style={{ fontWeight: "normal", marginLeft: 4 }}>
-                          {product.upc}
-                        </span>
-                      </span>
-                    </div>
-                  )}
+                <div className={styles.skuMeta}>
+                  <span className={styles.skuText}>SKU: {product.sku}</span>
+                  {product.upc ? (
+                    <span className={styles.upcText}>
+                      UPC:
+                      <span className={styles.upcValue}>{product.upc}</span>
+                    </span>
+                  ) : null}
                 </div>
                 {renderRatingBlock(product)}
               </div>
@@ -626,8 +681,8 @@ const Favorites = () => {
               <div className={styles.detailGrid}>
                 <div>{renderCaracteristicas(product)}</div>
 
-                <div style={{ padding: "0 12px" }}>
-                  <span style={{ fontSize: 20, fontWeight: "bold" }}>
+                <div className={styles.priceBlock}>
+                  <span className={styles.priceValue}>
                     {formatCurrency(Number(product.price))}
                   </span>
                   {renderStock(product)}
@@ -641,7 +696,7 @@ const Favorites = () => {
                       localFetchingStockId == product.idProduct ||
                       isProductPurchaseDisabled(product)
                     }
-                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                    className={styles.addToCartBtn}
                     onClick={() => handleAddToCart(favorite)}
                   >
                     {loadingAddId == product.idProduct ||
@@ -652,20 +707,19 @@ const Favorites = () => {
                     ) : (
                       <>
                         Agregar al carrito
-                        <MdShoppingCart size={20} color="white" />
+                        <MdShoppingCart size={20} color="currentColor" />
                       </>
                     )}
                   </button>
 
                   <button
                     type="button"
-                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                    className={styles.buyNowBtn}
                     disabled={
                       localFetchingStockId == product.idProduct ||
                       isProductPurchaseDisabled(product)
                     }
                     onClick={() => handleComprarAhora(favorite)}
-                    style={{ marginTop: 8 }}
                   >
                     {isProductPurchaseDisabled(product)
                       ? "No disponible"
@@ -730,128 +784,162 @@ const Favorites = () => {
               </button>
               <div className={styles.mobileBottomDivider} />
               <button
-                className={styles.mobileBottomBtn}
-                onClick={() => setSidebarOpen(true)}
+                type="button"
+                className={`${styles.mobileBottomBtn}${searchText.trim() ? ` ${styles.mobileBottomBtnHasFilters}` : ""}`}
+                onClick={openFilterSidebar}
+                aria-label={
+                  searchText.trim()
+                    ? "Filtrar (filtros activos)"
+                    : "Filtrar"
+                }
               >
                 <MdFilterList size={24} />
                 <span>Filtrar</span>
+                {searchText.trim() ? (
+                  <span className={styles.filterActiveDot} aria-hidden />
+                ) : null}
               </button>
             </div>
 
-            {/* Menú inferior para Ordenar */}
-            {sortMenuOpen && (
-              <>
+            {/* Menús móvil: portal a body para no quedar detrás del navbar */}
+            <BodyPortal>
+              {sortMenuOpen ? (
+                <>
+                  <div
+                    className={styles.mobileSortOverlay}
+                    onClick={() => setSortMenuOpen(false)}
+                  />
+                  <div
+                    className={`${styles.mobileSortMenu} ${styles.menuOpen}`}
+                    role="dialog"
+                    aria-label="Ordenar por"
+                  >
+                    <div className={styles.mobileSortMenuHeader}>
+                      <h4>Ordenar por</h4>
+                      <button
+                        type="button"
+                        className={styles.mobileSortMenuClose}
+                        onClick={() => setSortMenuOpen(false)}
+                      >
+                        <MdClose size={24} />
+                      </button>
+                    </div>
+                    <div className={styles.mobileSortOptions}>
+                      {[
+                        { value: "date", label: "Fecha" },
+                        { value: "a_z", label: "Nombre A-Z" },
+                        { value: "z_a", label: "Nombre Z-A" },
+                        { value: "menor_precio", label: "Menor precio" },
+                        { value: "mayor_precio", label: "Mayor precio" },
+                      ].map((opt) => (
+                        <li key={opt.value} style={{ listStyle: "none" }}>
+                          <button
+                            type="button"
+                            className={`${styles.mobileSortMenuOption} ${sortValue === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
+                            onClick={() => handleSortChange(opt.value)}
+                          >
+                            {opt.label}
+                          </button>
+                        </li>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              ) : null}
+
+              {sidebarOpen ? (
                 <div
                   className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
-                  onClick={() => setSortMenuOpen(false)}
+                  onClick={closeFilterSidebar}
                 />
-                <div className={`${styles.mobileSortMenu} ${styles.menuOpen}`}>
-                  <div className={styles.mobileSortMenuHeader}>
-                    <h4>Ordenar por</h4>
+              ) : null}
+              <aside
+                className={`${styles.sidebar} ${styles.mobileOnlySidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
+              >
+                <div className={styles.sidebarMobileOnlyContent}>
+                  <div className={styles.sidebarMobileHeader}>
+                    <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
                     <button
-                      className={styles.mobileSortMenuClose}
-                      onClick={() => setSortMenuOpen(false)}
+                      type="button"
+                      className={styles.sidebarMobileCloseBtn}
+                      onClick={closeFilterSidebar}
+                      aria-label="Cerrar filtros"
                     >
-                      <MdClose size={24} />
+                      <X size={18} strokeWidth={2.25} />
                     </button>
                   </div>
-                  <div className={styles.mobileSortOptions}>
-                    {[
-                      { value: "date", label: "Fecha" },
-                      { value: "a_z", label: "Nombre A-Z" },
-                      { value: "z_a", label: "Nombre Z-A" },
-                      { value: "menor_precio", label: "Menor precio" },
-                      { value: "mayor_precio", label: "Mayor precio" },
-                    ].map((opt) => (
-                      <li key={opt.value} style={{ listStyle: "none" }}>
-                        <button
-                          className={`${styles.mobileSortMenuOption} ${sortValue === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
-                          onClick={() => {
-                            handleSortChange(opt.value);
-                            setSortMenuOpen(false);
-                          }}
-                        >
-                          {opt.label}
-                        </button>
-                      </li>
-                    ))}
+
+                  <div style={{ padding: "16px" }}>
+                    <span className={styles.sidebarTitle}>Buscar en favoritos</span>
+                    <input
+                      type="text"
+                      placeholder="Buscar producto..."
+                      className={styles.searchInput}
+                      value={
+                        deferFilters ? filterDraft.searchText : searchText
+                      }
+                      onChange={(event) => {
+                        const value = event.currentTarget.value;
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, searchText: value } : d,
+                          );
+                        } else {
+                          setSearchText(value);
+                          setPage(1);
+                        }
+                      }}
+                      style={{ width: "100%", marginTop: 8 }}
+                    />
+
+                    <button
+                      type="button"
+                      style={{
+                        width: "100%",
+                        padding: "12px",
+                        background: "var(--app-brand)",
+                        color: "white",
+                        borderRadius: "8px",
+                        marginTop: "24px",
+                        fontWeight: "bold",
+                      }}
+                      onClick={applyFilterSidebar}
+                      disabled={applyingFilters}
+                    >
+                      {applyingFilters
+                        ? "Aplicando..."
+                        : "Mostrar resultados"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        !(deferFilters ? draftHasFilters : hasActiveFilters)
+                      }
+                      style={{
+                        width: "100%",
+                        padding: "12px",
+                        background: "transparent",
+                        color:
+                          (deferFilters ? draftHasFilters : hasActiveFilters)
+                            ? "var(--app-brand)"
+                            : "#999",
+                        border: "1px solid #ddd",
+                        borderRadius: "8px",
+                        marginTop: "12px",
+                        fontWeight: "bold",
+                        cursor:
+                          (deferFilters ? draftHasFilters : hasActiveFilters)
+                            ? "pointer"
+                            : "not-allowed",
+                      }}
+                      onClick={clearFilters}
+                    >
+                      Limpiar filtros
+                    </button>
                   </div>
                 </div>
-              </>
-            )}
-
-            {/* Drawer lateral para Filtrar */}
-            <div
-              className={`${styles.sidebarOverlay} ${sidebarOpen ? styles.overlayOpen : ""}`}
-              onClick={() => setSidebarOpen(false)}
-            />
-            <aside
-              className={`${styles.sidebar} ${styles.mobileOnlySidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
-            >
-              <div className={styles.sidebarMobileOnlyContent}>
-                <div className={styles.sidebarMobileHeader}>
-                  <h4 className={styles.sidebarMobileTitle}>Filtrar</h4>
-                  <button
-                    type="button"
-                    className={styles.sidebarMobileCloseBtn}
-                    onClick={() => setSidebarOpen(false)}
-                    aria-label="Cerrar filtros"
-                  >
-                    <X size={18} strokeWidth={2.25} />
-                  </button>
-                </div>
-
-                {/* Búsqueda en el sidebar */}
-                <div style={{ padding: "16px" }}>
-                  <span className={styles.sidebarTitle}>Buscar en favoritos</span>
-                  <input
-                    type="text"
-                    placeholder="Buscar producto..."
-                    className={styles.searchInput}
-                    value={searchText}
-                    onChange={(event) => {
-                      setSearchText(event.currentTarget.value);
-                      setPage(1);
-                    }}
-                    style={{ width: "100%", marginTop: 8 }}
-                  />
-                  
-                  <button
-                    type="button"
-                    style={{
-                      width: "100%",
-                      padding: "12px",
-                      background: "#BB3D4B",
-                      color: "white",
-                      borderRadius: "8px",
-                      marginTop: "24px",
-                      fontWeight: "bold",
-                    }}
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    Mostrar resultados
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!hasActiveFilters}
-                    style={{
-                      width: "100%",
-                      padding: "12px",
-                      background: "transparent",
-                      color: hasActiveFilters ? "#BB3D4B" : "#999",
-                      border: "1px solid #ddd",
-                      borderRadius: "8px",
-                      marginTop: "12px",
-                      fontWeight: "bold",
-                      cursor: hasActiveFilters ? "pointer" : "not-allowed",
-                    }}
-                    onClick={clearFilters}
-                  >
-                    Limpiar filtros
-                  </button>
-                </div>
-              </div>
-            </aside>
+              </aside>
+            </BodyPortal>
             {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
 
             <div className={`${styles.searchBar} hidden md:flex`}>
@@ -920,7 +1008,7 @@ const Favorites = () => {
 
             <hr />
 
-            {loadingFavorites ? (
+            {loadingFavorites || applyingFilters ? (
               <div style={{ display: "flex", justifyContent: "center", padding: "3rem" }}>
                 <MdAutorenew size={40} className="the-spinner" />
               </div>
@@ -936,7 +1024,7 @@ const Favorites = () => {
                 />
                 <button
                   type="button"
-                  className="bg-[#BB3D4B] text-white px-4 py-2 rounded mx-auto"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] px-4 py-2 rounded mx-auto"
                   data-cy="favorites-list-retry"
                   onClick={() => void refreshPage()}
                 >

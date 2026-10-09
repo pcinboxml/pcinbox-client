@@ -63,16 +63,16 @@ export default function StoreLocationModalContent({
     <div className="app-modal-split">
       <div className="app-modal-scroll px-5 py-4">
         <div className="flex flex-col gap-[0.45rem]">
-          <p className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.04em] text-slate-500">
+          <p className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.04em] text-slate-500 dark:text-zinc-400">
             Ubicación
           </p>
-          <p className="m-0 text-[0.9rem] font-medium leading-relaxed text-slate-700">
+          <p className="m-0 text-[0.9rem] font-medium leading-relaxed text-slate-700 dark:text-zinc-100">
             {address}
           </p>
         </div>
 
         <div className="mt-4 flex flex-col gap-[0.65rem]">
-          <p className="m-0 flex items-center gap-[0.4rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-slate-500">
+          <p className="m-0 flex items-center gap-[0.4rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-slate-500 dark:text-zinc-400">
             <Clock className="h-4 w-4" />
             Horarios
           </p>
@@ -80,14 +80,16 @@ export default function StoreLocationModalContent({
             {hours.map((item) => (
               <div
                 key={`${item.dia}-${item.hora}`}
-                className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"
+                className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 dark:bg-zinc-800/80 px-3 py-2"
               >
-                <span className="text-sm font-medium text-slate-700">
+                <span className="text-sm font-medium text-slate-700 dark:text-zinc-100">
                   {item.dia}
                 </span>
                 <span
                   className={`whitespace-nowrap text-sm font-bold ${
-                    item.hora === "Cerrado" ? "text-red-600" : "text-emerald-600"
+                    item.hora === "Cerrado"
+                      ? "text-red-600 dark:text-red-400"
+                      : "text-emerald-600 dark:text-emerald-400"
                   }`}
                 >
                   {item.hora}
@@ -104,7 +106,7 @@ export default function StoreLocationModalContent({
           onClick={() => {
             if (mapsUrl) window.open(mapsUrl, "_blank");
           }}
-          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border-0 bg-slate-900 px-4 py-2.5 font-bold text-white"
+          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border-0 bg-[var(--app-brand)] px-4 py-2.5 font-bold text-[var(--app-brand-ink,#fff)] hover:bg-[var(--app-brand-hover)] transition-colors"
         >
           <MdLocationOn className="h-4 w-4" />
           Ver en Google Maps

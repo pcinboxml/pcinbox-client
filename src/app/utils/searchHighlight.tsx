@@ -33,9 +33,10 @@ export function highlightMatch(
         return (
           <mark
             key={index}
+            className="theme-keep-light"
             style={{
               backgroundColor: "#fef08a",
-              color: "inherit",
+              color: "#18181b",
               padding: "0 1px",
               borderRadius: 2,
             }}

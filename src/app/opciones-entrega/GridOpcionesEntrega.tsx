@@ -16,7 +16,7 @@
 //   const htmlFormAddress = (
 //     <div className="w-full flex justify-end">
 //       <div className="w-[600px] max-h-[500px] min-h-[400px] overflow-y-auto px-3">
-//         <span className="text-[#BB3D4B] text-xl font-bold">Datos de Envío</span>
+//         <span className="text-[var(--app-brand)] text-xl font-bold">Datos de Envío</span>
 
 //         <form className="w-[100%] my-3 mx-auto">
 //           <div className="grid grid-cols-[1fr_2fr] gap-2 items-center mt-4 relative">
@@ -186,7 +186,7 @@
 //                 registerAddress(dataAddress);
 //               }}
 //               disabled={loadingRegisterAddress}
-//               className="p-2 bg-[#BB3D4B] text-white font-bold mt-4"
+//               className="p-2 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold mt-4"
 //               style={{ borderRadius: "10px" }}
 //             >
 //               {loadingRegisterAddress ? (

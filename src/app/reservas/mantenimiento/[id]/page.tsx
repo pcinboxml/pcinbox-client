@@ -600,7 +600,7 @@ ${timeLabel} ${timeStr}
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
-          <MdAutorenew size={40} className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} />
+          <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
           <span className="text-sm text-zinc-500 font-semibold">Cargando comprobante de reserva...</span>
         </div>
       </div>
@@ -611,18 +611,18 @@ ${timeLabel} ${timeStr}
     return (
       <section className="w-full flex flex-col lg:flex-row min-h-screen bg-[#fafafa] dark:bg-zinc-950">
         {isLoggedIn ? (
-          <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid #e4e4e7", paddingRight: "16px" }}>
+          <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid var(--app-border-strong)", paddingRight: "16px" }}>
             <SidebarMiCuenta />
           </div>
         ) : null}
         <div className="w-full lg:flex-grow flex flex-col items-center justify-center p-10">
-          <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl text-center">
-            <MdInfoOutline size={48} className="text-[#BB3D4B] mx-auto mb-4" />
+          <div className="max-w-md w-full border rounded-3xl p-8 shadow-xl text-center" style={{ background: "var(--app-surface)", borderColor: "var(--app-border-strong)", color: "var(--app-text)" }}>
+            <MdInfoOutline size={48} className="text-[var(--app-brand)] mx-auto mb-4" />
             <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">Comprobante no encontrado</h3>
             <p className="text-xs text-zinc-500 mb-6">{errorMsg}</p>
             <button
               onClick={() => onRouterLink("/reservas/mantenimiento")}
-              className="w-full bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 rounded-xl transition-all cursor-pointer"
+              className="w-full bg-[var(--app-brand)] hover:bg-[var(--app-brand-hover)] text-[var(--app-brand-ink,#fff)] text-xs font-bold py-3 rounded-xl transition-all cursor-pointer"
             >
               Ir a Reservas de Mantenimiento
             </button>
@@ -640,7 +640,8 @@ ${timeLabel} ${timeStr}
   // Configuración de visualización basada en estatus
   let ticketTitle = "¡Reserva Confirmada!";
   let ticketSubtitle = "Cita registrada correctamente en nuestro sistema";
-  let statusBadgeBg = "bg-yellow-100 text-yellow-800";
+  let statusBadgeBg =
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-950/30 dark:text-yellow-400";
   let statusBadgeLabel = "Pendiente";
 
   if (reservation.status === "cancelled") {
@@ -667,14 +668,14 @@ ${timeLabel} ${timeStr}
         ? "linear-gradient(to right, #059669, #047857)"
         : reservation.status === "in_process"
           ? "linear-gradient(to right, #2563eb, #1d4ed8)"
-          : "linear-gradient(to right, #BB3D4B, #b32b39)";
+          : "linear-gradient(to right, var(--app-brand), var(--app-brand-hover))";
 
   const pageSectionStyle: React.CSSProperties = {
     width: "100%",
     display: "flex",
     flexDirection: isDesktop ? "row" : "column",
     alignItems: "stretch",
-    background: "#fafafa",
+    background: "var(--app-bg)",
     paddingBottom: isDesktop ? "48px" : "32px",
     boxSizing: "border-box",
   };
@@ -692,7 +693,7 @@ ${timeLabel} ${timeStr}
   };
 
   const pageHeaderStyle: React.CSSProperties = {
-    borderBottom: "1px solid #f4f4f5",
+    borderBottom: "1px solid var(--app-border-strong)",
     paddingBottom: "14px",
     marginTop: isDesktop ? "8px" : "4px",
     marginBottom: isDesktop ? "16px" : "20px",
@@ -703,9 +704,9 @@ ${timeLabel} ${timeStr}
     maxWidth: isDesktop ? "920px" : "100%",
     marginLeft: "auto",
     marginRight: "auto",
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: isDesktop ? "16px" : "24px",
-    border: "1px solid #e4e4e7",
+    border: "1px solid var(--app-border-strong)",
     boxShadow: "0 16px 40px rgba(0, 0, 0, 0.08)",
     overflow: "hidden",
     display: "flex",
@@ -756,7 +757,7 @@ ${timeLabel} ${timeStr}
     display: "flex",
     flexDirection: "column",
     gap: isDesktop ? "12px" : "22px",
-    color: "#3f3f46",
+    color: "var(--app-text)",
     boxSizing: "border-box",
   };
 
@@ -770,7 +771,7 @@ ${timeLabel} ${timeStr}
 
   const fieldLabelStyle: React.CSSProperties = {
     fontSize: isDesktop ? "9px" : "11px",
-    color: "#a1a1aa",
+    color: "var(--app-text-subtle)",
     textTransform: "uppercase",
     display: "block",
     fontWeight: 600,
@@ -779,7 +780,7 @@ ${timeLabel} ${timeStr}
 
   const fieldValueStyle: React.CSSProperties = {
     fontWeight: 600,
-    color: "#18181b",
+    color: "var(--app-text)",
     lineHeight: 1.35,
   };
 
@@ -793,7 +794,7 @@ ${timeLabel} ${timeStr}
             display: isDesktop ? "block" : "none",
             width: "280px",
             flexShrink: 0,
-            border: "1px solid #e4e4e7",
+            border: "1px solid var(--app-border-strong)",
             paddingRight: "16px",
             boxSizing: "border-box",
           }}
@@ -808,7 +809,7 @@ ${timeLabel} ${timeStr}
         <div style={pageHeaderStyle}>
           <span
             style={{
-              color: "#BB3D4B",
+              color: "var(--app-brand)",
               fontWeight: 700,
               fontSize: isDesktop ? "12px" : "13px",
               letterSpacing: "0.08em",
@@ -823,7 +824,7 @@ ${timeLabel} ${timeStr}
             style={{
               fontSize: isDesktop ? "22px" : "20px",
               fontWeight: 700,
-              color: "#09090b",
+              color: "var(--app-text)",
               margin: 0,
             }}
           >
@@ -836,10 +837,10 @@ ${timeLabel} ${timeStr}
         {successMsg && (
           <div
             style={{
-              background: "#ecfdf5",
+              background: "var(--app-success-bg)",
               borderLeft: "4px solid #10b981",
               borderRadius: "8px",
-              color: "#047857",
+              color: "var(--app-success-text)",
               display: "flex",
               alignItems: "center",
               marginBottom: "16px",
@@ -909,7 +910,7 @@ ${timeLabel} ${timeStr}
                     width: "32px",
                     height: "32px",
                     borderRadius: "9999px",
-                    background: "#fafafa",
+                    background: "var(--app-bg)",
                     bottom: "-16px",
                     left: "-16px",
                     zIndex: 20,
@@ -921,7 +922,7 @@ ${timeLabel} ${timeStr}
                     width: "32px",
                     height: "32px",
                     borderRadius: "9999px",
-                    background: "#fafafa",
+                    background: "var(--app-bg)",
                     bottom: "-16px",
                     right: "-16px",
                     zIndex: 20,
@@ -967,7 +968,7 @@ ${timeLabel} ${timeStr}
                           });
                         }}
                         className={`rounded-lg border text-center cursor-pointer min-w-[70px] transition-all flex flex-col justify-center items-center ${isSame
-                          ? "border-[#BB3D4B] bg-[#BB3D4B] text-white shadow-md shadow-[#BB3D4B]/20"
+                          ? "border-[var(--app-brand)] bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] shadow-md shadow-[color-mix(in_srgb,var(--app-brand)_20%,transparent)]"
                           : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700"
                           }`}
                         style={{ padding: "8px" }}
@@ -992,8 +993,8 @@ ${timeLabel} ${timeStr}
                 {selectedDate && (
                   <div id="reschedule-time" tabIndex={-1}>
                     {isLoadingSlots ? (
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#808080", fontSize: "12px", padding: "8px 0" }}>
-                        <MdAutorenew className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} size={16} />
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--app-text-muted)", fontSize: "12px", padding: "8px 0" }}>
+                        <MdAutorenew className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} size={16} />
                         <span>Consultando horarios...</span>
                       </div>
                     ) : (
@@ -1017,10 +1018,10 @@ ${timeLabel} ${timeStr}
                                 });
                               }}
                               className={`rounded-full border transition-all duration-200 flex items-center justify-between ${isBusy
-                                ? "bg-zinc-100 dark:bg-zinc-800/40 text-zinc-300 dark:text-zinc-700 border-zinc-200 dark:border-zinc-800 cursor-not-allowed"
+                                ? "bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border-[var(--app-border)] cursor-not-allowed"
                                 : isSelected
-                                  ? "border-[#BB3D4B] bg-[#BB3D4B]/10 dark:bg-[#BB3D4B]/15 text-[#BB3D4B]"
-                                  : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300"
+                                  ? "border-[var(--app-brand)] bg-[var(--app-brand)]/10 dark:bg-[var(--app-brand)]/15 text-[var(--app-brand)]"
+                                  : "border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:border-[var(--app-border-strong)]"
                                 }`}
                               style={{
                                 padding: "8px 14px",
@@ -1057,7 +1058,7 @@ ${timeLabel} ${timeStr}
                   <button
                     type="submit"
                     disabled={isSubmitting || isCancelling}
-                    className="flex-1 rounded-xl bg-[#BB3D4B] hover:bg-[#b32b39] text-white text-xs font-bold py-3 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex-1 rounded-xl bg-[var(--app-brand)] hover:bg-[var(--app-brand-hover)] text-[var(--app-brand-ink,#fff)] text-xs font-bold py-3 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? <MdAutorenew className="animate-spin" size={16} /> : <MdCheckCircle size={16} />}
                     <span>Confirmar Cambios</span>
@@ -1105,7 +1106,7 @@ ${timeLabel} ${timeStr}
                     <span style={{ ...fieldValueStyle, display: "block" }}>
                       {reservation.contactName}
                     </span>
-                    <span style={{ fontSize: isDesktop ? "11px" : "12px", color: "#71717a", display: "block", marginTop: "2px" }}>
+                    <span style={{ fontSize: isDesktop ? "11px" : "12px", color: "var(--app-text-muted)", display: "block", marginTop: "2px" }}>
                       {reservation.contactEmail} | {reservation.contactPhone}
                     </span>
                   </div>
@@ -1113,22 +1114,23 @@ ${timeLabel} ${timeStr}
                   (reservation.cancelReason) && (
                     <div
                       style={{
-                        background: "#fef2f2",
-                        borderLeft: "4px solid #ef4444",
+                        background: "var(--app-danger-bg)",
+                        borderLeft: "4px solid var(--app-danger-text)",
                         borderRadius: "8px",
                         padding: "12px 16px",
                         marginBottom: "16px",
                         display: "flex",
                         alignItems: "flex-start",
                         gap: "12px",
+                        color: "var(--app-danger-text)",
                       }}
                     >
                       <MdInfoOutline className="text-red-500 mt-1 flex-shrink-0" size={24} />
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-red-900 dark:text-red-400 text-sm mb-1">
+                        <p className="font-bold text-sm mb-1" style={{ color: "var(--app-danger-text)" }}>
                           Motivo de Cancelación:
                         </p>
-                        <p className="text-red-700 dark:text-red-400 whitespace-pre-line leading-relaxed">
+                        <p className="whitespace-pre-line leading-relaxed" style={{ color: "var(--app-danger-text)" }}>
                           {reservation.cancelReason}
                         </p>
                       </div>
@@ -1140,27 +1142,27 @@ ${timeLabel} ${timeStr}
                 {reservation.status !== "cancelled" && (
                   <div
                     style={{
-                      background: "#fafafa",
+                      background: "var(--app-surface-muted)",
                       borderRadius: "10px",
-                      border: "1px solid #f4f4f5",
+                      border: "1px solid var(--app-border-strong)",
                       display: "flex",
                       alignItems: "flex-start",
                       padding: isDesktop ? "10px 12px" : "16px",
                       gap: "10px",
                     }}
                   >
-                    <MdInfoOutline color="#BB3D4B" style={{ flexShrink: 0, marginTop: "1px" }} size={isDesktop ? 16 : 18} />
+                    <MdInfoOutline color="var(--app-brand)" style={{ flexShrink: 0, marginTop: "1px" }} size={isDesktop ? 16 : 18} />
                     <div
                       style={{
                         fontSize: isDesktop ? "10px" : "12px",
-                        color: "#52525b",
+                        color: "var(--app-text-muted)",
                         display: "flex",
                         flexDirection: isDesktop ? "row" : "column",
                         flexWrap: isDesktop ? "wrap" : "nowrap",
                         gap: isDesktop ? "6px 14px" : "4px",
                       }}
                     >
-                      <span style={{ fontWeight: 600, color: "#18181b", width: isDesktop ? "100%" : "auto", margin: 0 }}>
+                      <span style={{ fontWeight: 600, color: "var(--app-text)", width: isDesktop ? "100%" : "auto", margin: 0 }}>
                         Instrucciones:
                       </span>
                       <span style={{ margin: 0 }}>Te contactaremos pronto.</span>
@@ -1217,9 +1219,9 @@ ${timeLabel} ${timeStr}
                         style={{
                           flex: 1,
                           borderRadius: "10px",
-                          border: "1px solid #e4e4e7",
-                          background: "#ffffff",
-                          color: "#3f3f46",
+                          border: "1px solid var(--app-border-strong)",
+                          background: "var(--app-surface)",
+                          color: "var(--app-text)",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",
@@ -1247,8 +1249,8 @@ ${timeLabel} ${timeStr}
                           flex: 1,
                           borderRadius: "10px",
                           border: "1px solid #fecaca",
-                          background: "#ffffff",
-                          color: "#dc2626",
+                          background: "var(--app-surface)",
+                          color: "var(--app-danger-text)",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",
@@ -1284,7 +1286,7 @@ export default function ReservationDetailPage() {
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
-          <MdAutorenew size={40} className="animate-spin text-[#BB3D4B]" style={{ animation: "spin 1s linear infinite" }} />
+          <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
           <span className="text-sm text-zinc-500 font-semibold">Cargando comprobante de reserva...</span>
         </div>
       </div>

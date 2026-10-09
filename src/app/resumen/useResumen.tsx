@@ -192,7 +192,8 @@ const useResumen = () => {
 
       try {
         if (isBuyNowLine) {
-          const { restoredCart } = abandonBuyNow();
+          const cartProducts = dataCart ?? [];
+          const { restoredCart } = abandonBuyNow(cartProducts);
           if (!restoredCart) {
             onRouterLink("/principal");
             return;
@@ -224,6 +225,8 @@ const useResumen = () => {
           return;
         }
 
+        // Pasar el carrito ya actualizado: evita reevaluar entrega/snapshot
+        // con líneas borradas (bloqueaba Confirmar orden).
         await refreshDeliveryState(remaining);
         await fetchSummary(remaining);
       } catch (error: any) {

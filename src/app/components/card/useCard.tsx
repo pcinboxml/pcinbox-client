@@ -52,7 +52,7 @@ const useCard = () => {
           justifyContent: "center",
         }}
       >
-        <MdArrowBackIosNew size={20} color="#BB3D4B" />
+        <MdArrowBackIosNew size={20} color="var(--app-brand)" />
       </div>
     );
   };
@@ -72,7 +72,7 @@ const useCard = () => {
           justifyContent: "center",
         }}
       >
-        <MdArrowForwardIos size={20} color="#BB3D4B" />
+        <MdArrowForwardIos size={20} color="var(--app-brand)" />
       </div>
     );
   };

@@ -16,7 +16,12 @@
   flex-shrink: 0;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid #ececec;
-  background: #fff;
+  background: var(--app-surface);
+}
+
+:global(html.dark) .pcx-modal-toolbar {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  background: #27272a;
 }
 
 .pcx-modal-toolbar .pcx-modal-title {
@@ -28,7 +33,7 @@
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.4;
-  color: #333;
+  color: var(--app-text);
   letter-spacing: normal;
 }
 
@@ -40,15 +45,15 @@
   height: 2rem;
   border: none;
   border-radius: 999px;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s ease;
 }
 
 .pcx-modal-close:hover {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .pcx-modal-close--floating {
@@ -77,7 +82,7 @@
 
 .pcx-modal-title {
   margin: 0;
-  color: #404040;
+  color: var(--app-text);
   font-weight: 700;
   font-size: 1.125rem;
   line-height: 1.4;
@@ -104,7 +109,7 @@
 .pcx-modal-message {
   margin: 0 auto;
   max-width: 26rem;
-  color: #808080;
+  color: var(--app-text-muted);
   text-align: center;
   line-height: 1.55;
   font-size: 0.95rem;
@@ -118,7 +123,7 @@
   gap: 0.65rem;
   padding: 0.85rem 1.25rem 1.1rem;
   border-top: 1px solid #ececec;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .pcx-modal-btn {
@@ -133,25 +138,25 @@
 
 .pcx-modal-btn--cancel {
   border: 1px solid #d1d5db;
-  background: #fff;
-  color: #666;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
 }
 
 .pcx-modal-btn--cancel:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #9ca3af;
+  background: var(--app-surface-muted);
+  border-color: var(--app-text-subtle);
 }
 
 .pcx-modal-btn--confirm {
   border: none;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   min-width: 140px;
 }
 
 .pcx-modal-btn--confirm:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .pcx-modal-btn:disabled {
@@ -191,7 +196,7 @@
   gap: 0.75rem;
   padding: 0.85rem 1.25rem 1.1rem;
   border-top: 1px solid #ececec;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .pcx-modal-form-field {
@@ -204,13 +209,13 @@
 .pcx-modal-form-field label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #555;
+  color: var(--app-text-muted);
   line-height: 1.3;
 }
 
 .pcx-modal-form-field label span {
   font-weight: 400;
-  color: #888;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
 }
 
@@ -219,10 +224,10 @@
   width: 100%;
   min-height: 42px;
   padding: 0.55rem 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--app-border-strong, #d1d5db);
   border-radius: 8px;
-  background: #fff;
-  color: #333;
+  background: var(--app-input-bg);
+  color: var(--app-text);
   font-size: 0.9375rem;
   line-height: 1.4;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -231,14 +236,14 @@
 .pcx-modal-form-input:focus,
 .pcx-modal-form-select:focus {
   outline: none;
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .pcx-modal-form-input:disabled,
 .pcx-modal-form-select:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
+  background: var(--app-surface-muted);
+  color: var(--app-text-subtle);
   cursor: not-allowed;
 }
 
@@ -281,19 +286,19 @@
   border: 1.5px solid #e5e7eb;
   border-radius: 10px;
   padding: 0.85rem 1rem;
-  background: #fff;
+  background: var(--app-surface);
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pcx-modal-address-card:hover {
-  border-color: #d1d5db;
-  background: #fafafa;
+  border-color: var(--app-border-strong);
+  background: var(--app-bg);
 }
 
 .pcx-modal-address-card--selected {
-  border-color: #bb3d4b;
-  background: #fef2f2;
-  box-shadow: 0 0 0 1px rgba(187, 61, 75, 0.15);
+  border-color: var(--app-brand);
+  background: var(--app-danger-bg, var(--app-danger-bg));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 15%, transparent);
 }
 
 .pcx-modal-address-card input {
@@ -315,22 +320,22 @@
   margin-top: 0.15rem;
   border-radius: 999px;
   border: 2px solid #d1d5db;
-  background: #fff;
+  background: var(--app-surface);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .pcx-modal-address-card--selected .pcx-modal-address-card__radio {
-  border-color: #bb3d4b;
-  background: #bb3d4b;
+  border-color: var(--app-brand);
+  background: var(--app-brand);
 }
 
 .pcx-modal-address-card__radio-dot {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 999px;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .pcx-modal-address-card__content {
@@ -342,14 +347,14 @@
   margin: 0 0 0.2rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--app-text);
   line-height: 1.35;
 }
 
 .pcx-modal-address-card__line {
   margin: 0;
   font-size: 0.8125rem;
-  color: #6b7280;
+  color: var(--app-text-muted);
   line-height: 1.45;
 }
 
@@ -357,9 +362,21 @@
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .pcx-modal-address-empty {
   margin: 0.5rem 1.25rem 1rem;
+}
+
+html.dark .pcx-modal-btn--cancel {
+  border-color: var(--app-border);
+}
+
+html.dark .pcx-modal-address-card {
+  border-color: var(--app-border);
+}
+
+html.dark .pcx-modal-address-card__radio {
+  border-color: var(--app-border);
 }

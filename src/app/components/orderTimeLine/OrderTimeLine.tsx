@@ -46,7 +46,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
   return product.length > 0 ? (
     product.map((p, index) => {
       return (
-        <div className="p-4 bg-white shadow rounded my-5" key={index}>
+        <div className="p-4 bg-white dark:bg-zinc-900 shadow rounded my-5" key={index}>
           <div className="flex gap-4 mb-6  items-center p-3">
             <ImgWithFallback
               src={
@@ -62,18 +62,18 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               <h3 className="text-lg font-semibold" title={p.name}>
                 {p.name.length > 20 ? `${p.name.slice(0, 20)}...` : p.name}
               </h3>
-              {/* <p className="text-sm text-gray-500">{product.provider}</p> */}
-              <p className="text-sm text-gray-600">
+              {/* <p className="text-sm text-gray-500 dark:text-zinc-400">{product.provider}</p> */}
+              <p className="text-sm text-gray-600 dark:text-zinc-300">
                 No. de Orden: #{p.idOrder}
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-zinc-300">
                 Precio: {formatCurrency(Number(p.price))}
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-zinc-300">
                 Total con IVA {formatCurrency(Number(p.totalAmount))}
               </p>
               {p.status == "paid" ? (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-zinc-300">
                   {/* Entrega estimada: {product.estimatedDelivery} */}
                   Entrega estimada: {"2025-07-10"}
                 </p>
@@ -84,12 +84,12 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
               {(p.pay_method == "tarjeta_de_debito" ||
                 p.pay_method == "tarjeta_de_credito") &&
               p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido Cancelado <br />
-                  <span className="text-[#606060] text-[15px] font-bold">
+                  <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                     Tu reembolso estará reflejado a tu tarjeta en un periodo de{" "}
-                    <span className="text-[#000] font-bold">5</span> a{" "}
-                    <span className="text-[#000] font-bold">10</span> días
+                    <span className="text-[#000] dark:text-zinc-50 font-bold">5</span> a{" "}
+                    <span className="text-[#000] dark:text-zinc-50 font-bold">10</span> días
                     habiles.
                   </span>
                 </p>
@@ -97,7 +97,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 <button
                   disabled={loadingCancelledCompra}
                   onClick={() => handleCancelledCompra(p.idOrder)}
-                  className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                 >
                   {loadingCancelledCompra ? (
                     <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -106,13 +106,13 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                   )}
                 </button>
               ) : p.pay_method == "oxxo" && p.status == "pending" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Esperando el pago en el OXXO
                   <br />
                   {/* <button
                     disabled={loadingCancelledCompra}
                     onClick={() => handleCancelledCompraInSucursal(p.idOrder)}
-                    className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                   >
                     {loadingCancelledCompra ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -122,16 +122,16 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                   </button> */}
                 </p>
               ) : p.pay_method == "oxxo" && p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido Cancelado <br />
-                  <span className="text-[#606060] text-[15px] font-bold">
+                  <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                     El pago se realizó en un establecimiento afiliado. Acude a
                     la sucursal{" "}
-                    <span className="text-[#000] font-bold">PCInbox</span> con
+                    <span className="text-[#000] dark:text-zinc-50 font-bold">PCInbox</span> con
                     tu comprobante para coordinar tu reembolso en efectivo o por
                     transferencia.
                     <br />
-                    <span className="text-[#606060] text-[15px] font-bold">
+                    <span className="text-[#606060] dark:text-zinc-300 text-[15px] font-bold">
                       Envía el No. de orden #{p.idOrder} y tu nombre por favor.
                     </span>
                   </span>
@@ -142,7 +142,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 <button
                   disabled={loadingCancelledCompra}
                   onClick={() => handleCancelledCompra(p.idOrder)}
-                  className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                 >
                   {loadingCancelledCompra ? (
                     <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -152,13 +152,13 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 </button>
               ) : p.pay_method == "tarjeta_sucursal" &&
                 p.status == "pending" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Esperando el pago en la sucursal PCInbox con tarjeta
                   <br />
                   <button
                     disabled={loadingCancelledCompra}
                     onClick={() => handleCancelledCompraInSucursal(p.idOrder)}
-                    className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                   >
                     {loadingCancelledCompra ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -169,18 +169,18 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 </p>
               ) : p.pay_method == "tarjeta_sucursal" &&
                 p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido cancelado
                 </p>
               ) : p.pay_method == "efectivo_sucursal" &&
                 p.status == "pending" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Esperando el pago en la sucursal PCInbox en efectivo
                   <br />
                   <button
                     disabled={loadingCancelledCompra}
                     onClick={() => handleCancelledCompraInSucursal(p.idOrder)}
-                    className="bg-[#bb3d4b] text-white font-bold p-2 rounded"
+                    className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold p-2 rounded"
                   >
                     {loadingCancelledCompra ? (
                       <MdAutorenew size={20} className="m-auto the-spinner" />
@@ -191,7 +191,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                 </p>
               ) : p.pay_method == "efectivo_sucursal" &&
                 p.status == "cancelled" ? (
-                <p className="text-[#bb3d4b] text-[22px] font-bold">
+                <p className="text-[var(--app-brand)] text-[22px] font-bold">
                   Pedido cancelado
                 </p>
               ) : null}
@@ -201,17 +201,17 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
           </div>
 
           {p.status == "paid" ? (
-            <ol className="relative border-l border-gray-300 ml-4">
+            <ol className="relative border-l border-gray-300 dark:border-zinc-600 ml-4">
               {steps.map((step, index) => (
                 <li key={step.id} className="mb-10 ml-6">
                   <span
-                    className={`absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-8 ring-white
+                    className={`absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-8 ring-white dark:ring-zinc-900
                 ${
                   step.completed
                     ? step.current
                       ? "bg-blue-500"
                       : "bg-green-500"
-                    : "bg-gray-300"
+                    : "bg-gray-300 dark:bg-zinc-600"
                 }
               `}
                   >
@@ -227,7 +227,7 @@ export const OrderTimeline = ({ steps, product }: OrderTimelineProps) => {
                         ? "text-blue-600"
                         : step.completed
                         ? "text-green-600"
-                        : "text-gray-500"
+                        : "text-gray-500 dark:text-zinc-400"
                     }`}
                   >
                     {step.title}

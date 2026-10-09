@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import { DM_Sans } from "next/font/google";
 import { ReactQueryProvider } from "./providers/ReactQueryProvider";
+import { ThemeProvider } from "./providers/ThemeProvider";
+import { MuiThemeProvider } from "./providers/MuiThemeProvider";
 import { GlobalProvider } from "./services/globalContext";
 import ClientLayout from "./clientLayout";
 import "./globals.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Suspense } from "react";
 import { buildHomeShareMetadata } from "@/app/lib/homeShareMetadata";
+import { THEME_INIT_SCRIPT } from "./utils/themeStorage";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export const metadata: Metadata = buildHomeShareMetadata("/");
 
@@ -15,14 +26,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning>
-      <body>
+    <html
+      lang="es"
+      suppressHydrationWarning
+      data-bs-theme="light"
+      className={dmSans.variable}
+    >
+      <body className={dmSans.className}>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <ReactQueryProvider>
-          <GlobalProvider>
-            <Suspense>
-              <ClientLayout>{children}</ClientLayout>
-            </Suspense>
-          </GlobalProvider>
+          <ThemeProvider>
+            <MuiThemeProvider>
+              <GlobalProvider>
+                <Suspense>
+                  <ClientLayout>{children}</ClientLayout>
+                </Suspense>
+              </GlobalProvider>
+            </MuiThemeProvider>
+          </ThemeProvider>
         </ReactQueryProvider>
       </body>
     </html>

@@ -23,6 +23,7 @@ import LoadingButtonContent from "../components/loadingButtonContent/LoadingButt
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { openActionErrorModal } from "../utils/actionErrorModal";
 
@@ -45,6 +46,7 @@ const FormaDePago = () => {
     buyNowProduct,
     hasToken,
   } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
   const { onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
@@ -115,7 +117,7 @@ const FormaDePago = () => {
                     style={{
                       fontWeight: "bold",
                       fontSize: "17px",
-                      color: "#666666",
+                      color: "var(--app-text-muted)",
                     }}
                     className="text-center"
                   >
@@ -123,7 +125,7 @@ const FormaDePago = () => {
                   </h5>
                 </div>
 
-                <div className="border rounded w-full md:w-[80%] lg:w-[60%] mt-3">
+                <div className="border border-[var(--app-border)] dark:border-zinc-700 dark:bg-zinc-900 rounded w-full md:w-[80%] lg:w-[60%] mt-3">
                   {optionsPago &&
                     optionsPago
                       .filter((f) => {
@@ -147,7 +149,7 @@ const FormaDePago = () => {
                         return (
                           <div
                             className="flex items-center relative py-2 px-3"
-                            style={{ borderBottom: "1px solid #ccc" }}
+                            style={{ borderBottom: "1px solid var(--app-border)" }}
                             key={index}
                             onClick={() => handleSelectOptionPayById(pag_.id)}
                           >
@@ -170,7 +172,7 @@ const FormaDePago = () => {
                               <div className="w-full flex items-center">
                                 {pag_.icon}
                                 <span
-                                  className="text-[#666666] mx-2"
+                                  className="text-[#666666] dark:text-zinc-300 mx-2"
                                   style={{ fontWeight: "100" }}
                                 >
                                   {pag_.label}
@@ -193,13 +195,13 @@ const FormaDePago = () => {
                             style={{
                               fontWeight: "bold",
                               fontSize: "17px",
-                              color: "#666666",
+                              color: "var(--app-text-muted)",
                             }}
                           >
                             Selecciona el metodo de pago
                           </h5>
                           <div
-                            className="h-[auto] max-h-[250px] border py-2 px-3 rounded"
+                            className="h-[auto] max-h-[250px] border border-[var(--app-border)] dark:border-zinc-700 dark:bg-zinc-900/60 py-2 px-3 rounded"
                             style={{
                               overflowY: "auto",
                               overflowX: "hidden",
@@ -210,7 +212,7 @@ const FormaDePago = () => {
                           <div className="flex justify-start gap-2 mb-5">
                             <button
                               onClick={handleRegisterCard}
-                              className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#990000] text-white font-bold"
+                              className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[var(--app-brand)] text-[var(--app-brand-ink)] font-bold"
                             >
                               <MdAdd /> Agregar tarjeta
                             </button>
@@ -220,7 +222,7 @@ const FormaDePago = () => {
                             !selectedCard ? null : (
                               <button
                                 onClick={handleRemoveCard}
-                                className="cursor-pointer text-white border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#808080]"
+                                className="cursor-pointer text-white border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#52525b] dark:bg-zinc-700 font-bold"
                               >
                                 <MdDelete /> Eliminar tarjeta
                               </button>
@@ -230,7 +232,7 @@ const FormaDePago = () => {
                       ) : (
                         <button
                           onClick={handleRegisterCard}
-                          className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[#990000] text-white font-bold"
+                          className="cursor-pointer border rounded px-3 py-2 my-2 flex justify-center items-center gap-2 bg-[var(--app-brand)] text-[var(--app-brand-ink)] font-bold"
                         >
                           <MdAdd /> Agregar tarjeta
                         </button>
@@ -243,7 +245,7 @@ const FormaDePago = () => {
                       style={{
                         fontWeight: "bold",
                         fontSize: "17px",
-                        color: "#666666",
+                        color: "var(--app-text-muted)",
                       }}
                     >
                       {idMethodPay == 1
@@ -268,13 +270,13 @@ const FormaDePago = () => {
               <div className="w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
-                  className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center"
+                  className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center"
                   data-cy="checkout-back"
                 >
                   Atrás
                 </button>
                 <button
-                  className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                  className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                   data-cy="checkout-payment-continue"
                   disabled={!canPay || continuing || savingDraft}
                   aria-busy={continuing || savingDraft}
@@ -420,7 +422,7 @@ const FormaDePago = () => {
             )}
           </div>
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={2} />
       ) : (
         <EmptyState

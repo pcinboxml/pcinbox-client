@@ -4,7 +4,7 @@
 @import "slick-carousel/slick/slick-theme.css";
 @import "react-responsive-carousel/lib/styles/carousel.min.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 *,
 *::before,
@@ -12,7 +12,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: Arial !important;
+  font-family: var(--font-dm-sans), "DM Sans", "Segoe UI", sans-serif !important;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
@@ -33,6 +33,14 @@ body {
   overflow-x: hidden;
 }
 
+/* Sheets: ocultar FABs para que no tapen Ordenar/Filtros (drawer va a body via portal) */
+body.filter-drawer-open [data-fab-dock],
+body.sort-sheet-open [data-fab-dock] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 :root {
   --z-dropdown: 9100;
   --z-mobile-drawer: 9500;
@@ -44,6 +52,49 @@ body {
   --z-global-loader: 99999;
   --app-header-height: 8.75rem;
   --app-mobile-header-height: 4.25rem;
+  --app-header-sticky-height: var(--app-mobile-header-height);
+
+  /* App semantic tokens (light) */
+  --app-bg: #fafafa;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f3f4f6;
+  --app-surface-elevated: #ffffff;
+  --app-text: #1f2937;
+  --app-text-muted: #6b7280;
+  --app-text-subtle: #9ca3af;
+  --app-border: #e5e7eb;
+  --app-border-strong: #d1d5db;
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --app-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --app-hairline: #eef0f3;
+  --app-brand-soft: rgba(187, 61, 75, 0.1);
+  --app-brand-glow: rgba(187, 61, 75, 0.16);
+  --app-brand: #bb3d4b;
+  --app-brand-hover: #a32d39;
+  --app-brand-outline: #d25562;
+  --app-brand-on-dark: #d25562;
+  /* Acento texto (links/íconos); en claro = marca */
+  --app-brand-text: #bb3d4b;
+  /* Texto/íconos sobre fills de marca (rojo light → blanco; Cyberpunk → negro) */
+  --app-brand-ink: #ffffff;
+  --app-input-bg: #ffffff;
+  --app-overlay: rgba(0, 0, 0, 0.45);
+  --app-success-bg: #ecfdf5;
+  --app-success-text: #065f46;
+  --app-warning-bg: #fffbeb;
+  --app-warning-text: #92400e;
+  --app-danger-bg: #fef2f2;
+  --app-danger-text: #991b1b;
+  /* Destructivo fijo (eliminar/cancelar): no lo pisan temas brand */
+  --app-destructive-bg: #fef2f2;
+  --app-destructive-border: #fca5a5;
+  --app-destructive-text: #b91c1c;
+  --app-destructive-hover-bg: #fee2e2;
+  --app-destructive-solid: #b91c1c;
+  --app-destructive-solid-hover: #991b1b;
+  --app-destructive-on-solid: #ffffff;
+  --app-info-bg: #eff6ff;
+  --app-info-text: #1e40af;
 
   /* Checkout design tokens */
   --checkout-brand: #b92b3d;
@@ -67,10 +118,15 @@ section {
 .slick-prev,
 .slick-next {
   z-index: 10;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   top: 50%;
   transform: translateY(-50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .slick-prev {
@@ -83,8 +139,51 @@ section {
 
 .slick-prev:before,
 .slick-next:before {
-  color: #000;
-  font-size: 30px;
+  color: #111111 !important;
+  font-size: 28px;
+  opacity: 1 !important;
+  line-height: 1;
+}
+
+.slick-prev:hover,
+.slick-next:hover {
+  background: var(--app-brand) !important;
+}
+
+.slick-prev:hover:before,
+.slick-next:hover:before {
+  color: var(--app-brand-ink, #fff) !important;
+}
+
+html.dark .slick-prev,
+html.dark .slick-next,
+.dark .slick-prev,
+.dark .slick-next {
+  background: rgba(10, 12, 18, 0.9) !important;
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 45%, transparent);
+}
+
+html.dark .slick-prev:before,
+html.dark .slick-next:before,
+.dark .slick-prev:before,
+.dark .slick-next:before {
+  color: #fafafa !important;
+}
+
+html.dark .slick-prev:hover,
+html.dark .slick-next:hover,
+.dark .slick-prev:hover,
+.dark .slick-next:hover {
+  background: var(--app-brand) !important;
+}
+
+html.dark .slick-prev:hover:before,
+html.dark .slick-next:hover:before,
+.dark .slick-prev:hover:before,
+.dark .slick-next:hover:before {
+  color: var(--app-brand-ink, #fff) !important;
 }
 
 .OffsetContainer {
@@ -103,23 +202,25 @@ section {
   display: none !important;
 }
 
-/* Forzamos que las flechas sean visibles */
+/* Flechas react-responsive-carousel: contraste claro/oscuro */
 .carousel .control-arrow {
-  width: 30px;
-  background: rgba(0, 0, 0, 0.4) !important;
-}
-
-.carousel .control-arrow {
-  color: #fff;
+  width: 36px;
   margin-top: 0;
   padding: 5px;
   font-size: 26px;
   top: 0;
   bottom: 0;
+  opacity: 1 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #111111;
 }
 
 .carousel .control-prev.control-arrow:before {
-  border-right: 8px solid #fff;
+  border-right: 8px solid #111111;
+}
+
+.carousel .control-next.control-arrow:before {
+  border-left: 8px solid #111111;
 }
 
 .carousel .control-arrow:before,
@@ -132,7 +233,47 @@ section {
 }
 
 .carousel .control-arrow:hover {
-  background: rgba(0, 0, 0, 0.5) !important;
+  background: var(--app-brand) !important;
+}
+
+.carousel .control-prev.control-arrow:hover:before {
+  border-right-color: var(--app-brand-ink, #fff);
+}
+
+.carousel .control-next.control-arrow:hover:before {
+  border-left-color: var(--app-brand-ink, #fff);
+}
+
+html.dark .carousel .control-arrow,
+.dark .carousel .control-arrow {
+  background: rgba(10, 12, 18, 0.9) !important;
+  color: #fafafa;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 45%, transparent);
+}
+
+html.dark .carousel .control-prev.control-arrow:before,
+.dark .carousel .control-prev.control-arrow:before {
+  border-right-color: #fafafa;
+}
+
+html.dark .carousel .control-next.control-arrow:before,
+.dark .carousel .control-next.control-arrow:before {
+  border-left-color: #fafafa;
+}
+
+html.dark .carousel .control-arrow:hover,
+.dark .carousel .control-arrow:hover {
+  background: var(--app-brand) !important;
+}
+
+html.dark .carousel .control-prev.control-arrow:hover:before,
+.dark .carousel .control-prev.control-arrow:hover:before {
+  border-right-color: var(--app-brand-ink, #fff);
+}
+
+html.dark .carousel .control-next.control-arrow:hover:before,
+.dark .carousel .control-next.control-arrow:hover:before {
+  border-left-color: var(--app-brand-ink, #fff);
 }
 
 .carousel-root {
@@ -250,6 +391,293 @@ section {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /*
+   * Tema Cyberpunk (html.dark sin .inverse / .orange / .purple / .blue) — paleta CP2077:
+   * amarillo #FCEE0A, fondos negro/violeta, acentos cyan/magenta suaves.
+   * Texto siempre de alto contraste; glows moderados (sin velo/borroso).
+   */
+  --app-bg: #07060d;
+  --app-surface: #12101c;
+  --app-surface-muted: #1a1628;
+  --app-surface-elevated: #241e34;
+  --app-text: #f5f5f7;
+  --app-text-muted: #e8e6f0;
+  --app-text-subtle: #c8c4d8;
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-border-strong: rgba(255, 255, 255, 0.2);
+  --app-hairline: rgba(255, 255, 255, 0.08);
+  --app-brand: #fcee0a;
+  --app-brand-hover: #d4c809;
+  --app-brand-outline: #fff45a;
+  --app-brand-soft: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  --app-brand-glow: color-mix(in srgb, var(--app-brand) 26%, transparent);
+  --app-brand-edge:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 50%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 28%, transparent),
+    0 0 12px color-mix(in srgb, var(--app-brand) 22%, transparent);
+  --app-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 10px 30px rgba(0, 0, 0, 0.55);
+  --app-shadow-lg:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 18px 50px rgba(0, 0, 0, 0.65);
+  --app-brand-on-dark: #fcee0a;
+  /* Texto/íconos acento sobre fondo oscuro (puede ser más claro que el fill) */
+  --app-brand-text: #fcee0a;
+  /* Tinta sobre fills amarillos (botones, badges) */
+  --app-brand-ink: #0a0a0f;
+  --app-input-bg: #161222;
+  --app-overlay: rgba(0, 0, 0, 0.72);
+  --app-success-bg: rgba(6, 95, 70, 0.38);
+  --app-success-text: #6ee7b7;
+  /* Fills de alerta: amarillo sólido + tinta oscura (legible) */
+  --app-warning-bg: #fcee0a;
+  --app-warning-text: #0a0a0f;
+  --app-danger-bg: #fcee0a;
+  --app-danger-text: #0a0a0f;
+  --app-info-bg: rgba(5, 217, 232, 0.18);
+  --app-info-text: #7af6ff;
+
+  --checkout-brand: #fcee0a;
+  --checkout-brand-hover: #d4c809;
+  --checkout-surface: #12101c;
+  --checkout-surface-muted: #1a1628;
+  --checkout-border: rgba(255, 255, 255, 0.14);
+  --checkout-text: #f5f5f7;
+  --checkout-text-muted: #e8e6f0;
+  --checkout-skeleton-bg: #2a2438;
+  --checkout-skeleton-fg: #3a3348;
+}
+
+/* Tema naranja Halloween — RGB(255,102,0) + tinta blanca (superficies neutras, no violeta CP) */
+html.dark.orange,
+.dark.orange {
+  --app-bg: #060608;
+  --app-surface: #101014;
+  --app-surface-muted: #17171d;
+  --app-surface-elevated: #1e1e26;
+  --app-text: #fafafa;
+  --app-text-muted: #ececf1;
+  --app-text-subtle: #d4d4dc;
+  --app-border: rgba(255, 255, 255, 0.09);
+  --app-border-strong: rgba(255, 255, 255, 0.16);
+  --app-hairline: rgba(255, 255, 255, 0.06);
+  --app-input-bg: #14141a;
+  --app-brand-soft: rgba(255, 102, 0, 0.18);
+  --app-brand-glow: rgba(255, 102, 0, 0.45);
+  --app-brand-outline: #ff8533;
+  --app-brand-edge:
+    inset 0 0 0 1px rgba(255, 180, 120, 0.45),
+    0 0 0 1px rgba(255, 102, 0, 0.35),
+    0 0 18px rgba(255, 102, 0, 0.35);
+  --app-brand: #ff6600;
+  --app-brand-hover: #e65c00;
+  --app-brand-on-dark: #ff6600;
+  --app-brand-text: #ff8533;
+  /* Blanco sobre #ff6600 ~2.9:1 (bajo); tinta oscura ~7:1 como Cyberpunk */
+  --app-brand-ink: #0a0a0f;
+  --app-warning-bg: #ff6600;
+  --app-warning-text: #0a0a0f;
+  --app-danger-bg: #ff6600;
+  --app-danger-text: #0a0a0f;
+  --app-info-bg: rgba(30, 64, 175, 0.35);
+  --app-info-text: #93c5fd;
+  --checkout-brand: #ff6600;
+  --checkout-brand-hover: #e65c00;
+  --checkout-surface: #101014;
+  --checkout-surface-muted: #17171d;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #ececf1;
+  --checkout-text-muted: #d4d4dc;
+  --checkout-skeleton-bg: #2a2a33;
+  --checkout-skeleton-fg: #3a3a44;
+}
+
+html.dark.orange body {
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(255, 102, 0, 0.14), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(255, 102, 0, 0.08), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #0c0806 0%, var(--app-bg) 42%, #080604 100%) !important;
+}
+
+/* Tema morada — RGB(153, 0, 204) = #9900CC + tinta blanca */
+html.dark.purple,
+.dark.purple {
+  --app-bg: #0a0610;
+  --app-surface: #140a1a;
+  --app-surface-muted: #1c1024;
+  --app-surface-elevated: #261430;
+  --app-text: #fafafa;
+  --app-text-muted: #ececf1;
+  --app-text-subtle: #d4d4dc;
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-hairline: rgba(255, 255, 255, 0.07);
+  --app-input-bg: #180e20;
+  --app-brand-soft: rgba(153, 0, 204, 0.2);
+  --app-brand-glow: rgba(153, 0, 204, 0.42);
+  --app-brand-outline: #b84dff;
+  --app-brand-edge:
+    inset 0 0 0 1px rgba(184, 77, 255, 0.45),
+    0 0 0 1px rgba(153, 0, 204, 0.35),
+    0 0 16px rgba(153, 0, 204, 0.32);
+  --app-brand: #9900cc;
+  --app-brand-hover: #7a00a3;
+  --app-brand-on-dark: #b84dff;
+  --app-brand-text: #b84dff;
+  --app-brand-ink: #ffffff;
+  --app-warning-bg: #9900cc;
+  --app-warning-text: #ffffff;
+  --app-danger-bg: #9900cc;
+  --app-danger-text: #ffffff;
+  --app-info-bg: rgba(30, 64, 175, 0.35);
+  --app-info-text: #93c5fd;
+  --checkout-brand: #9900cc;
+  --checkout-brand-hover: #7a00a3;
+  --checkout-surface: #140a1a;
+  --checkout-surface-muted: #1c1024;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #ececf1;
+  --checkout-text-muted: #d4d4dc;
+  --checkout-skeleton-bg: #2a1a36;
+  --checkout-skeleton-fg: #3a2848;
+}
+
+html.dark.purple body {
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(153, 0, 204, 0.16), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(153, 0, 204, 0.09), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #120818 0%, var(--app-bg) 42%, #08040c 100%) !important;
+}
+
+/* Tema azul — RGB(23, 101, 190) = #1765BE + tinta blanca */
+html.dark.blue,
+.dark.blue {
+  --app-bg: #060a12;
+  --app-surface: #0c1220;
+  --app-surface-muted: #121a2c;
+  --app-surface-elevated: #1a2438;
+  --app-text: #fafafa;
+  --app-text-muted: #ececf1;
+  --app-text-subtle: #d4d4dc;
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-hairline: rgba(255, 255, 255, 0.07);
+  --app-input-bg: #0e1626;
+  --app-brand-soft: rgba(23, 101, 190, 0.22);
+  --app-brand-glow: rgba(23, 101, 190, 0.42);
+  --app-brand-outline: #3d8ae0;
+  --app-brand-edge:
+    inset 0 0 0 1px rgba(61, 138, 224, 0.45),
+    0 0 0 1px rgba(23, 101, 190, 0.35),
+    0 0 16px rgba(23, 101, 190, 0.32);
+  --app-brand: #1765be;
+  --app-brand-hover: #14549e;
+  --app-brand-on-dark: #3d8ae0;
+  /* Acento texto más claro que el fill → no se “apaga” sobre navy */
+  --app-brand-text: #4ea0f0;
+  --app-brand-ink: #ffffff;
+  --app-warning-bg: #1765be;
+  --app-warning-text: #ffffff;
+  --app-danger-bg: #1765be;
+  --app-danger-text: #ffffff;
+  --app-info-bg: rgba(23, 101, 190, 0.28);
+  --app-info-text: #93c5fd;
+  --checkout-brand: #1765be;
+  --checkout-brand-hover: #14549e;
+  --checkout-surface: #0c1220;
+  --checkout-surface-muted: #121a2c;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #ececf1;
+  --checkout-text-muted: #d4d4dc;
+  --checkout-skeleton-bg: #1a2438;
+  --checkout-skeleton-fg: #2a3650;
+}
+
+html.dark.blue body {
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(23, 101, 190, 0.18), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(23, 101, 190, 0.1), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #0a1220 0%, var(--app-bg) 42%, #04080e 100%) !important;
+}
+
+/*
+ * Tema Inverso — misma marca del claro (#BB3D4B, grises) sobre UI oscura.
+ * Sobrescribe el Cyberpunk (amarillo) cuando html.dark.inverse.
+ */
+html.dark.inverse,
+.dark.inverse {
+  --app-bg: #0f0f12;
+  --app-surface: #18181b;
+  --app-surface-muted: #222226;
+  --app-surface-elevated: #2a2a30;
+  --app-text: #f4f4f5;
+  --app-text-muted: #d4d4d8;
+  --app-text-subtle: #a1a1aa;
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-hairline: rgba(255, 255, 255, 0.07);
+  --app-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  --app-shadow-lg:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 18px 50px rgba(0, 0, 0, 0.6);
+  --app-brand-soft: rgba(187, 61, 75, 0.18);
+  --app-brand-glow: rgba(187, 61, 75, 0.28);
+  --app-brand-outline: #d25562;
+  --app-brand-edge:
+    inset 0 0 0 1px rgba(210, 85, 98, 0.4),
+    0 0 0 1px rgba(187, 61, 75, 0.3),
+    0 0 14px rgba(187, 61, 75, 0.22);
+  --app-brand: #bb3d4b;
+  --app-brand-hover: #a32d39;
+  --app-brand-on-dark: #d25562;
+  --app-brand-text: #d25562;
+  --app-brand-ink: #ffffff;
+  --app-input-bg: #1c1c22;
+  --app-overlay: rgba(0, 0, 0, 0.7);
+  --app-success-bg: rgba(6, 95, 70, 0.35);
+  --app-success-text: #6ee7b7;
+  --app-warning-bg: rgba(187, 61, 75, 0.22);
+  --app-warning-text: #fecdd3;
+  --app-danger-bg: rgba(187, 61, 75, 0.22);
+  --app-danger-text: #fda4af;
+  --app-info-bg: rgba(30, 64, 175, 0.32);
+  --app-info-text: #93c5fd;
+  --checkout-brand: #b92b3d;
+  --checkout-brand-hover: #9a2433;
+  --checkout-surface: #18181b;
+  --checkout-surface-muted: #222226;
+  --checkout-border: rgba(255, 255, 255, 0.12);
+  --checkout-text: #e4e4e7;
+  --checkout-text-muted: #a1a1aa;
+  --checkout-skeleton-bg: #2a2a33;
+  --checkout-skeleton-fg: #3a3a44;
+}
+
+html.dark.inverse body {
+  background-image:
+    radial-gradient(900px 420px at 12% -8%, rgba(187, 61, 75, 0.1), transparent 55%),
+    radial-gradient(780px 380px at 92% 4%, rgba(187, 61, 75, 0.06), transparent 50%),
+    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
+    linear-gradient(180deg, #141418 0%, var(--app-bg) 42%, #0a0a0c 100%) !important;
+}
+
+/* Destructivo en superficies oscuras — después de todos los temas brand */
+html.dark,
+.dark {
+  --app-destructive-bg: rgba(127, 29, 29, 0.4);
+  --app-destructive-border: rgba(252, 165, 165, 0.55);
+  --app-destructive-text: #fecaca;
+  --app-destructive-hover-bg: rgba(153, 27, 27, 0.65);
+  --app-destructive-solid: #991b1b;
+  --app-destructive-solid-hover: #7f1d1d;
+  --app-destructive-on-solid: #ffffff;
 }
 
 /* .main-content {
@@ -333,7 +761,7 @@ section {
 
 .checkout-btn--primary {
   background: var(--checkout-brand);
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .checkout-btn--primary:hover {
@@ -362,10 +790,17 @@ section {
   width: min(420px, 100%);
   padding: 1.5rem;
   border-radius: var(--checkout-radius);
-  border: 1px solid #fecaca;
-  background: #fef2f2;
-  color: #991b1b;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--app-destructive-border, #fca5a5);
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  box-shadow: var(--app-shadow);
+}
+
+.dark .checkout-auth-error__card,
+html.dark .checkout-auth-error__card {
+  border-color: var(--app-destructive-border);
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
 }
 
 .checkout-auth-error__title {
@@ -509,6 +944,21 @@ section {
     height: auto;
     flex: 0 1 auto;
   }
+
+  /*
+   * Solo login embebido (.session-login-panel).
+   * No aplica a branch-selector, cancelar compra, DDR, domicilios, etc.
+   */
+  .app-modal-panel--fill:has(.session-login-panel) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(92dvh, 100%);
+  }
+
+  .app-modal-panel--fill:has(.session-login-panel) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
 }
 
 /* Desktop: cancelar compra también crece con el contenido. */
@@ -541,8 +991,107 @@ section {
   min-height: 0;
   height: 100%;
   overflow: hidden;
-  background: #fff;
+  background: #ffffff;
+  color: #1f2937;
   border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+html.dark .app-modal-card {
+  background: linear-gradient(
+    165deg,
+    var(--app-surface-elevated) 0%,
+    var(--app-surface) 100%
+  ) !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Marco exterior del modal (shell) */
+.app-modal-shell {
+  background: #f3f4f6;
+  border: 1.5px solid #d1d5db;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  color: #1f2937;
+}
+
+html.dark .app-modal-shell {
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--app-brand) 10%, transparent), transparent 50%),
+    linear-gradient(180deg, #1a1a22 0%, #101014 100%);
+  border-color: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 14%, transparent),
+    0 0 40px color-mix(in srgb, var(--app-brand) 8%, transparent),
+    0 28px 64px rgba(0, 0, 0, 0.72);
+  color: var(--app-text);
+  backdrop-filter: blur(12px);
+}
+
+.app-modal-title {
+  margin: 0;
+  font-weight: 800;
+  color: #111827;
+}
+
+html.dark .app-modal-title {
+  color: #fafafa;
+}
+
+.app-modal-message {
+  color: #4b5563;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+html.dark .app-modal-message {
+  color: #d4d4d8;
+}
+
+.app-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.app-modal-close:hover {
+  background: var(--app-brand-hover);
+}
+
+.app-modal-close--ghost {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+}
+
+.app-modal-close--ghost:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #111827;
+}
+
+html.dark .app-modal-close--ghost {
+  color: #e4e4e7;
+}
+
+html.dark .app-modal-close--ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
 }
 
 .app-modal-split {
@@ -553,6 +1102,68 @@ section {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+/*
+ * Estilos exclusivos del panel SessionExpiredLoginPanel.
+ * Prefijo .session-login-panel — no toca .app-modal-actions / .app-modal-split genéricos.
+ */
+.session-login-panel {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.session-login-panel__body {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.35rem 1.15rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.session-login-panel .form-group {
+  margin-bottom: 12px;
+}
+
+.session-login-panel .formLogin-divider {
+  width: 100%;
+  max-width: 120px;
+  margin: 8px auto 14px;
+}
+
+.session-login-panel .group-btn {
+  margin-bottom: 14px;
+}
+
+.session-login-panel .btn-login-primary,
+.session-login-panel .btn-login-secondary,
+.session-login-panel .btn-login-google {
+  min-height: 46px;
+  border-radius: 10px;
+}
+
+@media (max-width: 1199px) {
+  .session-login-panel__body {
+    padding: 0.25rem 1rem 1.15rem;
+  }
+
+  .session-login-panel .btn-login-primary,
+  .session-login-panel .btn-login-secondary,
+  .session-login-panel .btn-login-google {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  /* Mensaje del shell solo cuando este panel está montado */
+  .app-modal-panel:has(.session-login-panel) .app-modal-message {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
 }
 
 .app-modal-scroll {
@@ -569,7 +1180,12 @@ section {
   flex-shrink: 0;
   padding: 1rem 1.25rem 1.25rem;
   border-top: 1px solid #e5e7eb;
-  background: #fff;
+  background: #ffffff;
+}
+
+html.dark .app-modal-actions {
+  background: #27272a !important;
+  border-top-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 .app-modal-btn {
@@ -597,6 +1213,46 @@ section {
   box-sizing: border-box;
 }
 
+/* Tablet + móvil: columna, centrados, más anchos (sin full-bleed) */
+@media (max-width: 1199px) {
+  .app-modal-actions {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.75rem !important;
+    padding: 1.1rem 1.25rem 1.35rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-modal-actions .app-modal-btn,
+  .app-modal-panel .app-modal-actions .app-modal-btn,
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    width: 94% !important;
+    max-width: 440px !important;
+    min-width: min(340px, 94vw) !important;
+    min-height: 54px !important;
+    padding: 0.95rem 1.4rem !important;
+    font-size: 1.05rem !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 1199px) and (max-width: 380px) {
+  .app-modal-actions .app-modal-btn,
+  .app-modal-panel .app-modal-actions .app-modal-btn,
+  .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
+    min-width: 0 !important;
+    width: 94% !important;
+  }
+}
+
 .app-modal-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -605,33 +1261,77 @@ section {
 
 .app-modal-btn--cancel {
   border: 1.5px solid #d1d5db;
-  background: #fff;
+  background: #ffffff;
   color: #374151;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .app-modal-btn--cancel:hover:not(:disabled) {
-  background: #f9fafb;
+  background: #f3f4f6;
   border-color: #9ca3af;
 }
 
+html.dark .app-modal-btn--cancel {
+  background: #3f3f46 !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #f4f4f5 !important;
+}
+
+html.dark .app-modal-btn--cancel:hover:not(:disabled) {
+  background: #52525b !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
 .app-modal-btn--confirm {
-  border: 1.5px solid #9f2d3a;
-  background: linear-gradient(180deg, #c44755 0%, #bb3d4b 100%);
-  color: #fff;
+  border: 1.5px solid var(--app-brand-hover);
+  background: linear-gradient(180deg, var(--app-brand-hover) 0%, var(--app-brand) 100%);
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(187, 61, 75, 0.28);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
 
 .app-modal-btn--confirm:hover:not(:disabled) {
-  background: linear-gradient(180deg, #bb3d4b 0%, #a32d39 100%);
-  border-color: #8f2834;
+  background: linear-gradient(180deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
+  border-color: var(--app-brand-hover);
 }
 
 .app-modal-btn--confirm:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(187, 61, 75, 0.22);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--app-brand) 22%, transparent);
+}
+
+html.dark .app-modal-btn--confirm {
+  border-color: var(--app-brand-outline);
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%);
+  box-shadow: var(--app-brand-edge), 0 4px 18px color-mix(in srgb, var(--app-brand) 35%, transparent);
+  color: var(--app-brand-ink, #0a0a0a);
+  font-weight: 800;
+}
+
+html.dark .app-modal-btn--confirm:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 50%, #f0f000 100%);
+  border-color: var(--app-brand-outline);
+  box-shadow: var(--app-brand-edge), 0 6px 24px color-mix(in srgb, var(--app-brand) 45%, transparent);
+}
+
+html.dark .app-modal-close {
+  background: var(--app-brand);
+  border: 1px solid var(--app-brand-outline);
+  box-shadow: var(--app-brand-edge);
+  color: var(--app-brand-ink, #0a0a0a);
+}
+
+html.dark .app-modal-close:hover {
+  background: var(--app-brand-outline);
+  border-color: var(--app-brand-outline);
+}
+
+html.dark .MuiPaginationItem-root.Mui-selected {
+  background-color: var(--app-brand) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  border: 1px solid var(--app-brand-outline) !important;
+  box-shadow: var(--app-brand-edge);
 }
 
 /* Modal incompatibilidad DDR: cabe en viewport; scroll solo si el alto no alcanza. */
@@ -668,8 +1368,8 @@ section {
   flex-shrink: 0;
   gap: 0.65rem;
   padding: 0.85rem 1.15rem 1.05rem;
-  border-top: 1px solid #e8e8e8;
-  background: #fff;
+  border-top: 1px solid var(--app-border, #e8e8e8);
+  background: var(--app-surface, #fff);
 }
 
 .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
@@ -683,7 +1383,7 @@ section {
   white-space: nowrap;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 1200px) {
   .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions {
     flex-direction: row;
     justify-content: center;
@@ -756,11 +1456,11 @@ section {
 
 
 /* Estilos Globales de Paginacion MUI */
-.MuiPaginationItem-root { background-color: transparent !important; color: #374151 !important; border-radius: 50% !important; font-weight: 500 !important; transition: all 0.2s ease !important; }
-.MuiPaginationItem-page { background-color: #f3f4f6 !important; }
-.MuiPaginationItem-page:hover { background-color: #e5e7eb !important; }
-.MuiPaginationItem-root.Mui-selected { background-color: #bb3d4b !important; color: white !important; }
-.MuiPaginationItem-root.Mui-selected:hover { background-color: #a32d39 !important; }
+.MuiPaginationItem-root { background-color: transparent !important; color: var(--app-text, #374151) !important; border-radius: 50% !important; font-weight: 500 !important; transition: all 0.2s ease !important; }
+.MuiPaginationItem-page { background-color: var(--app-surface-muted, #f3f4f6) !important; }
+.MuiPaginationItem-page:hover { background-color: var(--app-border, #e5e7eb) !important; }
+.MuiPaginationItem-root.Mui-selected { background-color: var(--app-brand) !important; color: var(--app-brand-ink, #fff)!important; }
+.MuiPaginationItem-root.Mui-selected:hover { background-color: var(--app-brand-hover) !important; }
 .MuiPaginationItem-previousNext { background-color: transparent !important; }
 
 @keyframes app-field-error-in {
@@ -774,6 +1474,22 @@ section {
   }
 }
 
+@keyframes app-alert-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 65%, transparent),
+      0 0 18px color-mix(in srgb, var(--app-brand) 45%, transparent),
+      0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 220, 0.9),
+      0 0 28px color-mix(in srgb, var(--app-brand) 65%, transparent),
+      0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+}
+
 .app-field-error {
   display: flex;
   align-items: flex-start;
@@ -781,31 +1497,1623 @@ section {
   margin: 0.45rem 0 0;
   padding: 0.55rem 0.7rem;
   border-radius: 8px;
-  background: #fff1f2;
+  background: var(--app-danger-bg, #fff1f2);
   border: 1px solid #fda4af;
-  color: #9f1239;
-  font-size: 0.8125rem;
+  color: var(--app-danger-text, #9f1239);
+  font-family: var(--font-dm-sans), "DM Sans", "Segoe UI", sans-serif;
+  font-size: 0.875rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
   line-height: 1.4;
   animation: app-field-error-in 0.22s ease-out;
+}
+
+html.dark .app-field-error,
+.dark .app-field-error {
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%);
+  border: 1px solid var(--app-brand-outline);
+  /* Cyberpunk: tinta oscura; azul/naranja/morada/inverso: blanca via --app-brand-ink */
+  color: var(--app-brand-ink, #fff);
+  font-weight: 800;
+  animation:
+    app-field-error-in 0.22s ease-out,
+    app-alert-pulse 2.2s ease-in-out 0.22s 3;
 }
 
 .app-field-error svg {
   flex-shrink: 0;
   margin-top: 1px;
-  color: #bb3d4b;
+  color: var(--app-brand);
+}
+
+html.dark .app-field-error svg,
+.dark .app-field-error svg {
+  color: var(--app-brand-ink, #fff);
 }
 
 .app-field-invalid {
-  border-color: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
   border-width: 2px !important;
-  background-color: #fff7f8 !important;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.2) !important;
+  background-color: color-mix(in srgb, var(--app-brand) 8%, #ffffff) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 20%, transparent) !important;
+}
+
+html.dark .app-field-invalid,
+.dark .app-field-invalid {
+  background-color: color-mix(in srgb, var(--app-brand) 15%, transparent) !important;
 }
 
 .app-field-invalid:focus {
-  border-color: #9f1239 !important;
-  box-shadow: 0 0 0 4px rgba(187, 61, 75, 0.28) !important;
+  border-color: var(--app-brand-hover) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-brand) 28%, transparent) !important;
   outline: none;
 }
+
+/* ---- Dark mode: inputs / surfaces compartidas ---- */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.dark textarea,
+.dark select {
+  background-color: var(--app-input-bg);
+  color: var(--app-text);
+  border-color: var(--app-border-strong);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--app-text-subtle);
+}
+
+.dark .MuiPaper-root,
+.dark .MuiAutocomplete-paper,
+.dark .MuiMenu-paper,
+.dark .MuiPopover-paper {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+.dark .MuiOutlinedInput-root {
+  background-color: var(--app-input-bg);
+  color: var(--app-text);
+}
+
+.dark .MuiOutlinedInput-notchedOutline {
+  border-color: var(--app-border-strong) !important;
+}
+
+.dark .MuiInputBase-input {
+  color: var(--app-text) !important;
+}
+
+.dark .MuiDataGrid-root {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+
+.dark .MuiDataGrid-columnHeaders {
+  background-color: var(--app-surface-muted);
+}
+
+/* MUI Alert — light + dark con borde y contraste */
+.MuiAlert-root {
+  border-radius: 10px !important;
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.MuiAlert-standardWarning {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+
+.MuiAlert-standardError {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+
+.MuiAlert-standardInfo {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border-color: #93c5fd !important;
+}
+
+.MuiAlert-standardSuccess {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.dark .MuiAlert-root {
+  color: inherit;
+}
+
+html.dark .MuiAlert-standardWarning,
+html.dark .MuiAlert-standardError,
+html.dark .MuiAlert-outlinedWarning,
+html.dark .MuiAlert-outlinedError,
+html.dark .MuiAlert-filledWarning,
+html.dark .MuiAlert-filledError {
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
+  background-color: var(--app-brand) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  border: 1px solid var(--app-brand-outline) !important;
+  font-weight: 800 !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-brand-outline) 55%, transparent),
+    0 0 22px color-mix(in srgb, var(--app-brand) 45%, transparent),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: app-alert-pulse 2.2s ease-in-out 3;
+}
+
+html.dark .MuiAlert-standardInfo,
+html.dark .MuiAlert-outlinedInfo,
+html.dark .MuiAlert-filledInfo {
+  background-color: rgba(30, 58, 138, 0.55) !important;
+  color: #bfdbfe !important;
+  border: 1px solid rgba(96, 165, 250, 0.55) !important;
+}
+
+html.dark .MuiAlert-standardSuccess,
+html.dark .MuiAlert-outlinedSuccess,
+html.dark .MuiAlert-filledSuccess {
+  background-color: rgba(6, 78, 59, 0.55) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(52, 211, 153, 0.55) !important;
+}
+
+html.dark .MuiAlert-message,
+html.dark .MuiAlert-icon {
+  color: inherit !important;
+}
+
+html.dark .MuiAlert-standardWarning .MuiAlert-icon,
+html.dark .MuiAlert-standardError .MuiAlert-icon,
+html.dark .MuiAlert-outlinedWarning .MuiAlert-icon,
+html.dark .MuiAlert-outlinedError .MuiAlert-icon,
+html.dark .MuiAlert-filledWarning .MuiAlert-icon,
+html.dark .MuiAlert-filledError .MuiAlert-icon,
+html.dark .MuiAlert-standardWarning .MuiAlert-message,
+html.dark .MuiAlert-standardError .MuiAlert-message,
+html.dark .MuiAlert-outlinedWarning .MuiAlert-message,
+html.dark .MuiAlert-outlinedError .MuiAlert-message,
+html.dark .MuiAlert-filledWarning .MuiAlert-message,
+html.dark .MuiAlert-filledError .MuiAlert-message {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  font-weight: 800;
+}
+
+.dark #scroll-container,
+.dark .main-content {
+  background-color: transparent;
+  color: var(--app-text);
+}
+
+.dark .card,
+.dark .Card {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  border-color: var(--app-border);
+  box-shadow: var(--app-shadow);
+}
+
+/* Endurecer superficies: dropdowns, paneles, tablas y modales */
+.app-dropdown-panel,
+.submenu .container-sub-menu,
+.list-options-cuenta {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border);
+}
+
+.dark .app-dropdown-panel a,
+.dark .container-sub-menu a,
+.dark .menu-cuenta-link,
+.dark .menu-cuenta-link span,
+.dark .menu-reservas-link,
+.dark .menu-reservas-link span {
+  color: var(--app-text) !important;
+}
+
+.dark .navbar-secondary-row a:not(.navbar-register-link),
+.dark .submenu > ul > li > a:not(.navbar-register-link) {
+  color: var(--app-text-muted) !important;
+}
+
+.dark .navbar-secondary-row a:not(.navbar-register-link):hover,
+.dark .submenu > ul > li > a:not(.navbar-register-link):hover {
+  color: var(--app-text) !important;
+}
+
+.dark .navbar-register-link,
+.dark a.navbar-register-link,
+.dark .submenu > ul > li > a.navbar-register-link,
+.dark .navbar-secondary-row a.navbar-register-link,
+.dark .submenu > ul > li > a.navbar-register-link:link,
+.dark .submenu > ul > li > a.navbar-register-link:visited {
+  color: var(--app-brand) !important;
+  font-weight: 700 !important;
+}
+
+.dark .navbar-register-link:hover,
+.dark a.navbar-register-link:hover,
+.dark .submenu > ul > li > a.navbar-register-link:hover,
+.dark .navbar-secondary-row a.navbar-register-link:hover {
+  color: var(--app-brand-outline) !important;
+}
+
+.dark .nav-icon-muted,
+.dark .submenu .nav-icon-muted {
+  color: var(--app-brand) !important;
+}
+
+.dark .container-tabla,
+.dark .header-container-tabla + *,
+.dark table,
+.dark .table,
+.dark .modal-content,
+.dark .card {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.dark .table,
+.dark table,
+.dark .table th,
+.dark .table td,
+.dark table th,
+.dark table td {
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.dark .table thead th,
+.dark table thead th {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+}
+
+.dark .modal-body,
+.dark .modal-header,
+.dark .modal-footer {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Evitar paneles “blancos flotando” en contenido principal */
+.dark section,
+.dark .section,
+.dark [class*="container-tabla"],
+.dark [class*="formContainer"] {
+  color: var(--app-text);
+}
+
+.dark .slick-slide img,
+.dark .carousel img {
+  opacity: 0.95;
+}
+
+.dark .mobile-logo img,
+.dark .container-header .logo img {
+  /* logo blanco ya se inyecta en JSX; sin filtros que lo oscurezcan */
+  filter: none;
+}
+
+.dark .drawer-logo {
+  filter: none;
+}
+
+/* ============================================================
+   DARK HARDEN — contraste agresivo (texto / paneles / utilidades)
+   ============================================================ */
+html.dark {
+  color-scheme: dark;
+  background-color: var(--app-bg);
+}
+
+/*
+ * Date picker icon (WebKit/Blink):
+ * El documento usa color-scheme:dark (ícono claro). Si además se aplica
+ * filter:invert, el ícono queda negro. Forzamos light en el input
+ * (ícono negro nativo) + invert → blanco legible.
+ */
+html.dark input[type="date"],
+html.dark input[type="datetime-local"],
+html.dark input[type="month"],
+html.dark input[type="week"],
+html.dark input[type="time"],
+.dark input[type="date"],
+.dark input[type="datetime-local"],
+.dark input[type="month"],
+.dark input[type="week"],
+.dark input[type="time"] {
+  color-scheme: light only;
+}
+
+html.dark input[type="date"]::-webkit-calendar-picker-indicator,
+html.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+html.dark input[type="month"]::-webkit-calendar-picker-indicator,
+html.dark input[type="week"]::-webkit-calendar-picker-indicator,
+html.dark input[type="time"]::-webkit-calendar-picker-indicator,
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.dark input[type="month"]::-webkit-calendar-picker-indicator,
+.dark input[type="week"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1 !important;
+  filter: invert(1) !important;
+}
+
+/* Cyberpunk atmosphere (naranja lo sobrescribe con html.dark.orange body) */
+html.dark body {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+  background-image:
+    radial-gradient(920px 440px at 10% -10%, rgba(252, 238, 10, 0.1), transparent 56%),
+    radial-gradient(720px 360px at 96% 0%, rgba(255, 42, 109, 0.08), transparent 52%),
+    radial-gradient(640px 300px at 48% 108%, rgba(5, 217, 232, 0.06), transparent 55%),
+    linear-gradient(180deg, #0c0a14 0%, var(--app-bg) 44%, #05040a 100%);
+  background-attachment: fixed;
+}
+
+html.dark #scroll-container,
+html.dark .main-content {
+  background-color: transparent;
+}
+
+html.dark ::selection {
+  background: color-mix(in srgb, var(--app-brand) 45%, transparent);
+  color: var(--app-brand-ink, #0a0a0a);
+}
+
+/* Scrollbars premium */
+html.dark * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+html.dark *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html.dark *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.dark *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html.dark *::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--app-brand) 40%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html.dark td,
+html.dark th,
+html.dark dt,
+html.dark dd,
+html.dark figcaption,
+html.dark legend {
+  color: inherit;
+}
+
+/* Utilidades Tailwind claras → oscuras */
+html.dark .bg-white,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-zinc-50,
+html.dark .bg-zinc-100,
+html.dark .bg-neutral-50,
+html.dark .bg-neutral-100,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-\[\#fff\],
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-\[\#FFF\],
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-\[\#fafafa\],
+html.dark .bg-\[\#FAFAFA\],
+html.dark .bg-\[\#f5f5f5\],
+html.dark .bg-\[\#F5F5F5\],
+html.dark .bg-\[\#f7f7f7\],
+html.dark .bg-\[\#f8f9fa\],
+html.dark .bg-\[\#F8F9FA\],
+html.dark .bg-\[\#f3f4f6\],
+html.dark .bg-\[\#ececec\],
+html.dark .bg-\[\#f9fafb\] {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text);
+}
+
+html.dark .bg-white.theme-keep-light,
+html.dark .theme-keep-light {
+  background-color: #fff !important;
+  color: inherit;
+}
+
+/* Search highlight marks: keep yellow + dark ink */
+html.dark mark.theme-keep-light {
+  background-color: #fef08a !important;
+  color: #18181b !important;
+}
+
+/* Hover claros → oscuros */
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-zinc-50:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-\[\#fff5f6\]:hover,
+html.dark .hover\:bg-\[\#fce8ea\]:hover {
+  background-color: var(--app-surface-muted) !important;
+}
+
+/* Gradientes claros de paneles (emerald/amber/slate) */
+html.dark .from-emerald-50,
+html.dark .from-green-50,
+html.dark .from-slate-50,
+html.dark .from-zinc-50,
+html.dark .to-white,
+html.dark .to-green-50,
+html.dark .to-emerald-50,
+html.dark .bg-emerald-50,
+html.dark .bg-green-50,
+html.dark .bg-amber-50 {
+  --tw-gradient-from: var(--app-surface-muted) var(--tw-gradient-from-position);
+  --tw-gradient-to: var(--app-surface) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  background-color: var(--app-surface-muted);
+}
+
+html.dark .text-black,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-zinc-950,
+html.dark .text-zinc-900,
+html.dark .text-zinc-800,
+html.dark .text-zinc-700,
+html.dark .text-neutral-900,
+html.dark .text-neutral-800,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-\[\#000\],
+html.dark .text-\[\#000000\],
+html.dark .text-\[\#111\],
+html.dark .text-\[\#111111\],
+html.dark .text-\[\#222\],
+html.dark .text-\[\#333\],
+html.dark .text-\[\#333333\],
+html.dark .text-\[\#374151\],
+html.dark .text-\[\#1f2937\],
+html.dark .text-\[\#111827\],
+html.dark .text-\[\#18181b\],
+html.dark .text-\[\#3f3f46\],
+html.dark .text-\[\#52525b\],
+html.dark .text-\[\#495057\],
+html.dark .text-\[\#404040\],
+html.dark .text-\[\#4a5568\],
+html.dark .text-\[\#606060\],
+html.dark .text-\[\#555\],
+html.dark .text-\[\#555555\] {
+  color: var(--app-text) !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .text-gray-300,
+html.dark .text-zinc-600,
+html.dark .text-zinc-500,
+html.dark .text-zinc-400,
+html.dark .text-zinc-300,
+html.dark .text-neutral-600,
+html.dark .text-neutral-500,
+html.dark .text-neutral-400,
+html.dark .text-neutral-300,
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-slate-300,
+html.dark .dark\:text-zinc-400,
+html.dark .dark\:text-zinc-500,
+html.dark .dark\:text-zinc-600,
+html.dark .dark\:text-gray-400,
+html.dark .dark\:text-gray-500,
+html.dark .dark\:text-gray-600,
+html.dark .dark\:text-neutral-400,
+html.dark .text-\[\#666\],
+html.dark .text-\[\#666666\],
+html.dark .text-\[\#6b7280\],
+html.dark .text-\[\#6c757d\],
+html.dark .text-\[\#71717a\],
+html.dark .text-\[\#808080\],
+html.dark .text-\[\#888\],
+html.dark .text-\[\#888888\],
+html.dark .text-\[\#999\],
+html.dark .text-\[\#999999\],
+html.dark .text-\[\#94a3b8\],
+html.dark .text-\[\#64748b\],
+html.dark .text-\[\#a1a1aa\],
+html.dark .text-\[\#a3a3a3\],
+html.dark .text-\[\#9ca3af\],
+html.dark .text-\[\#d4d4d8\],
+html.dark .text-\[\#c4c4cc\],
+html.dark .text-\[\#8e8e98\] {
+  color: var(--app-text-muted) !important;
+}
+
+/* Placeholders y labels secundarios */
+html.dark ::placeholder {
+  color: var(--app-text-subtle) !important;
+  opacity: 1;
+}
+
+html.dark .text-muted,
+html.dark .text-secondary,
+html.dark .MuiFormHelperText-root,
+html.dark .MuiInputLabel-root:not(.Mui-focused):not(.Mui-error),
+html.dark .MuiFormLabel-root:not(.Mui-focused):not(.Mui-error) {
+  color: var(--app-text-muted) !important;
+}
+
+/* Brand / accents: en dark → amarillo var(--app-brand) */
+html.dark .text-\[\#bb3d4b\],
+html.dark .text-\[\#BB3D4B\],
+html.dark .text-\[\#ba2b3d\],
+html.dark .text-\[\#BA2B3D\],
+html.dark .text-\[\#b92b3d\],
+html.dark .text-\[\#B92B3D\],
+html.dark .text-\[\#9a2433\],
+html.dark .text-\[\#8f2a36\],
+html.dark .text-\[\#e85d6c\],
+html.dark .text-\[\#f87171\],
+html.dark .text-\[\#fca5a5\],
+html.dark .text-\[\#f0717e\],
+html.dark .text-\[\#f0717c\],
+html.dark .text-\[\#dc2626\],
+html.dark .text-red-400,
+html.dark .text-red-500,
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-red-800,
+html.dark .text-red-900 {
+  color: var(--app-brand-text, var(--app-brand)) !important;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--app-brand) 28%, transparent);
+}
+
+html.dark .bg-\[\#bb3d4b\],
+html.dark .bg-\[\#BB3D4B\],
+html.dark .bg-\[\#ba2b3d\],
+html.dark .bg-\[\#BA2B3D\],
+html.dark .bg-\[\#b92b3d\],
+html.dark .bg-\[\#B92B3D\],
+html.dark .bg-\[\#9a2433\],
+html.dark .bg-\[\#a32d39\],
+html.dark .bg-\[\#990000\],
+html.dark .bg-\[\#e85d6c\],
+html.dark .bg-red-500,
+html.dark .bg-red-600,
+html.dark .bg-red-700,
+html.dark .hover\:bg-\[\#bb3d4b\]:hover {
+  background-color: var(--app-brand) !important;
+  background-image: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
+  border-color: var(--app-brand-outline) !important;
+  box-shadow: var(--app-brand-edge);
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+/* Destructivos: nunca brand (amarillo/azul/…) en Eliminar */
+html.dark .btn-danger {
+  background-color: var(--app-destructive-solid) !important;
+  background-image: none !important;
+  border-color: var(--app-destructive-border) !important;
+  box-shadow: none !important;
+  color: var(--app-destructive-on-solid) !important;
+}
+
+html.dark .btn-danger:hover:not(:disabled) {
+  background-color: var(--app-destructive-solid-hover) !important;
+  color: var(--app-destructive-on-solid) !important;
+}
+
+/* deleteBtn = outline suave (checkout, etc.) */
+html.dark [class*="deleteBtn"] {
+  background-color: var(--app-destructive-bg) !important;
+  background-image: none !important;
+  border-color: var(--app-destructive-border) !important;
+  box-shadow: none !important;
+  color: var(--app-destructive-text) !important;
+}
+
+html.dark [class*="deleteBtn"]:hover:not(:disabled) {
+  background-color: var(--app-destructive-hover-bg) !important;
+  color: #ffffff !important;
+}
+
+/* Texto/íconos sobre fills amarillos: tinta oscura (no blanco) */
+html.dark .bg-\[\#bb3d4b\].text-white,
+html.dark .bg-\[\#BB3D4B\].text-white,
+html.dark .bg-\[\#ba2b3d\].text-white,
+html.dark .bg-\[\#BA2B3D\].text-white,
+html.dark .bg-\[\#b92b3d\].text-white,
+html.dark .bg-red-500.text-white,
+html.dark .bg-red-600.text-white,
+html.dark .bg-red-700.text-white,
+html.dark .hover\:bg-\[\#bb3d4b\]:hover.text-white,
+html.dark .hover\:bg-\[\#a32d39\]:hover.text-white {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark .btn-danger.text-white,
+html.dark .btn-danger *,
+html.dark .btn-danger > svg {
+  color: var(--app-destructive-on-solid) !important;
+}
+
+html.dark [class*="deleteBtn"].text-white,
+html.dark [class*="deleteBtn"] *,
+html.dark [class*="deleteBtn"] > svg {
+  color: inherit !important;
+}
+
+/* Texto/hijos: solo color */
+html.dark .bg-\[\#bb3d4b\] *,
+html.dark .bg-\[\#BB3D4B\] *,
+html.dark .bg-\[\#ba2b3d\] *,
+html.dark .bg-\[\#BA2B3D\] *,
+html.dark .bg-\[\#b92b3d\] *,
+html.dark .bg-red-500 *,
+html.dark .bg-red-600 *,
+html.dark .bg-red-700 *,
+html.dark .app-modal-btn--confirm *,
+html.dark .app-modal-close *,
+html.dark .MuiPaginationItem-root.Mui-selected *,
+html.dark .site-footer-social-btn *,
+html.dark .site-footer-legal *,
+html.dark .badge-car *,
+html.dark .drawer-promo-btn--primary *,
+html.dark .bg-\[\#bb3d4b\] [style*="color: white"],
+html.dark .bg-\[\#bb3d4b\] [style*="color:white"],
+html.dark .bg-\[\#BB3D4B\] [style*="color: white"],
+html.dark .bg-\[\#BB3D4B\] [style*="color:white"],
+html.dark .bg-\[\#BA2B3D\] [style*="color: white"],
+html.dark .bg-red-600 [style*="color: white"],
+html.dark .bg-red-600 [style*="color:white"] {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Íconos en fills de marca: solo color (react-icons ya trae fill=currentColor) */
+html.dark .bg-\[\#bb3d4b\] > svg,
+html.dark .bg-\[\#BB3D4B\] > svg,
+html.dark .bg-\[\#BA2B3D\] > svg,
+html.dark .bg-\[\#ba2b3d\] > svg,
+html.dark .bg-red-500 > svg,
+html.dark .bg-red-600 > svg,
+html.dark .bg-red-700 > svg,
+html.dark .app-modal-btn--confirm > svg,
+html.dark .site-footer-social-btn > svg,
+html.dark .badge-car > svg,
+html.dark .drawer-promo-btn--primary > svg,
+html.dark .navbar-action-btn.bg-\[\#BB3D4B\] > svg,
+html.dark .navbar-action-btn.bg-\[\#bb3d4b\] > svg,
+html.dark .add-btn > svg,
+html.dark .btn-login-primary > svg,
+html.dark [class*="addToCartBtn"] > svg,
+html.dark [class*="AddToCartBtn"] > svg {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Tailwind text-white sobre botones de marca (mismo nodo o hijo) */
+html.dark .text-white.bg-\[\#bb3d4b\],
+html.dark .text-white.bg-\[\#BB3D4B\],
+html.dark .text-white.bg-\[\#ba2b3d\],
+html.dark .text-white.bg-\[\#BA2B3D\],
+html.dark .text-white.bg-\[\#b92b3d\],
+html.dark .text-white.bg-red-500,
+html.dark .text-white.bg-red-600,
+html.dark .text-white.bg-red-700,
+html.dark .bg-\[\#bb3d4b\] .text-white,
+html.dark .bg-\[\#BB3D4B\] .text-white,
+html.dark .bg-\[\#BA2B3D\] .text-white,
+html.dark .bg-red-600 .text-white,
+html.dark .hover\:bg-\[\#a32d39\]:hover.text-white {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+/* bg-[var(--app-brand)] — fills amarillos con texto blanco forzado */
+html.dark .bg-\[var\(--app-brand\)\],
+html.dark .bg-\[var\(--checkout-brand\)\],
+html.dark .hover\:bg-\[var\(--app-brand\)\]:hover,
+html.dark .hover\:bg-\[var\(--app-brand-hover\)\]:hover {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+html.dark .bg-\[var\(--app-brand\)\].text-white,
+html.dark .bg-\[var\(--checkout-brand\)\].text-white,
+html.dark .text-white.bg-\[var\(--app-brand\)\],
+html.dark .text-white.bg-\[var\(--checkout-brand\)\],
+html.dark .bg-\[var\(--app-brand\)\] .text-white,
+html.dark .bg-\[var\(--app-brand\)\] *,
+html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\] *,
+html.dark .navbar-action-btn.bg-\[var\(--app-brand\)\] svg {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+/* Cualquier elemento con fondo brand sólido vía CSS var (modules) */
+html.dark .add-btn,
+html.dark .btn-login-primary,
+html.dark [class*="addToCartBtn"],
+html.dark [class*="AddToCartBtn"],
+html.dark .drawer-promo-btn--primary,
+html.dark .drawer-submit-btn,
+html.dark .drawer-register-btn,
+html.dark .site-footer-legal,
+html.dark .site-footer-legal a,
+html.dark .site-footer-social-btn,
+html.dark .badge-car,
+html.dark .MuiPaginationItem-root.Mui-selected,
+html.dark .app-modal-btn--confirm {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+html.dark .bg-\[var\(--app-brand\)\] svg,
+html.dark .add-btn svg,
+html.dark [class*="addToCartBtn"] svg,
+html.dark .drawer-promo-btn--primary svg,
+html.dark .site-footer-social-btn svg {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+html.dark .MuiPaginationItem-root.Mui-selected {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Botones de marca por clase común (CSS modules / card / cart) */
+html.dark .add-btn,
+html.dark .btn-login-primary,
+html.dark [class*="addToCartBtn"],
+html.dark [class*="AddToCartBtn"],
+html.dark .drawer-promo-btn--primary,
+html.dark .navbar-action-btn.bg-\[\#BB3D4B\],
+html.dark .navbar-action-btn.bg-\[\#bb3d4b\] {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark .add-btn [style*="color: white"],
+html.dark .add-btn [style*="color:white"],
+html.dark .add-btn [style*="color: #fff"],
+html.dark .add-btn [style*="color:#fff"],
+html.dark .add-btn [style*="color: #ffffff"],
+html.dark .add-btn [style*="color:#ffffff"],
+html.dark [class*="addToCartBtn"] [style*="color: white"],
+html.dark [class*="addToCartBtn"] [style*="color:white"],
+html.dark [class*="AddToCartBtn"] [style*="color: white"],
+html.dark [class*="AddToCartBtn"] [style*="color:white"] {
+  color: var(--app-brand-ink) !important;
+}
+
+/* Cualquier fill sólido con --app-brand: tinta legible (sin tocar fill de SVG) */
+html.dark [style*="background: var(--app-brand)"],
+html.dark [style*="background:var(--app-brand)"],
+html.dark [style*="background-color: var(--app-brand)"],
+html.dark [style*="background-color:var(--app-brand)"] {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark [style*="background: var(--app-brand)"] > svg,
+html.dark [style*="background:var(--app-brand)"] > svg,
+html.dark [style*="background: var(--app-brand)"] [style*="color: white"],
+html.dark [style*="background:var(--app-brand)"] [style*="color:white"] {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark .hover\:bg-\[\#a32d39\]:hover,
+html.dark .hover\:bg-\[\#a03240\]:hover,
+html.dark .hover\:bg-\[\#a5323e\]:hover,
+html.dark .hover\:bg-\[\#a83240\]:hover,
+html.dark .hover\:bg-\[\#a0323e\]:hover,
+html.dark .hover\:bg-\[\#8f2a36\]:hover,
+html.dark .hover\:bg-\[\#9a2433\]:hover,
+html.dark .hover\:bg-\[\#990000\]:hover,
+html.dark .hover\:bg-\[\#fff5f6\]:hover {
+  background-color: var(--app-brand-hover) !important;
+  background-image: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 100%) !important;
+  border-color: var(--app-brand-outline) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+/* Hover de botones/tags brand: nunca rojo residual */
+html.dark .btnAdd:hover,
+html.dark .btnPrimary:hover,
+html.dark .modalBtnPrimary:hover,
+html.dark .primaryBtn:hover,
+html.dark .submitBtn:hover,
+html.dark .applyFiltersBtn:hover,
+html.dark .pr-write-btn:hover,
+html.dark [class*="btnPrimary"]:hover,
+html.dark [class*="BtnPrimary"]:hover,
+html.dark [class*="add-btn"]:hover,
+html.dark .add-btn:hover,
+html.dark .btn-login-primary:hover,
+html.dark .app-modal-btn--confirm:hover,
+html.dark .pcx-modal-btn--confirm:hover {
+  background-color: var(--app-brand-hover) !important;
+  background-image: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
+  border-color: var(--app-brand-outline, var(--app-brand-outline)) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+}
+
+html.dark .tagA:hover,
+html.dark [class*="tagA"]:hover,
+html.dark [class*="tagLi"]:hover .tagA,
+html.dark [class*="tagLi"]:hover [class*="tagA"],
+html.dark .li:hover .tagA,
+html.dark .itemNameBtn:hover .itemName {
+  color: var(--app-brand) !important;
+}
+
+html.dark .bg-red-50,
+html.dark .bg-red-100,
+html.dark .bg-red-200 {
+  background-color: color-mix(in srgb, var(--app-brand) 12%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 45%, transparent);
+}
+
+html.dark .border-\[\#bb3d4b\],
+html.dark .border-\[\#BB3D4B\],
+html.dark .border-\[\#b92b3d\],
+html.dark .border-\[\#B92B3D\],
+html.dark .border-\[\#e85d6c\],
+html.dark .border-\[\#f87171\],
+html.dark .border-red-400,
+html.dark .border-red-500,
+html.dark .border-red-600,
+html.dark .focus\:border-\[\#bb3d4b\]:focus {
+  border-color: var(--app-brand) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 25%, transparent);
+}
+
+/* Soft chips / tags / badges con glow amarillo
+   (evitar [class*="pill"]: rompe íconos lucide en pillClose) */
+html.dark .badge,
+html.dark .Badge,
+html.dark .badge-car,
+html.dark .MuiChip-root,
+html.dark [class*="tagBadge"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 55%, transparent),
+    0 0 14px color-mix(in srgb, var(--app-brand) 25%, transparent);
+}
+
+html.dark [class*="pillBtn"]:not(svg):not(button[class*="pillClose"]) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 45%, transparent),
+    0 0 10px color-mix(in srgb, var(--app-brand) 15%, transparent);
+}
+
+/* Lucide stroke icons (no aplicar a corazones filled de favoritos) */
+html.dark svg.lucide:not([fill="currentColor"]),
+html.dark [class*="pillClose"],
+html.dark [class*="pillClose"] svg {
+  fill: none !important;
+  stroke: currentColor;
+  box-shadow: none !important;
+}
+
+/* deleteBtn / btn-danger: ver reglas destructivas arriba */
+
+/* Fondos soft de marca: contorno + glow */
+html.dark [style*="background: var(--app-brand-soft)"],
+html.dark [style*="background:var(--app-brand-soft)"],
+html.dark [style*="background: color-mix(in srgb, var(--app-brand)"],
+html.dark [style*="background:color-mix(in srgb, var(--app-brand)"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 50%, transparent),
+    0 0 16px color-mix(in srgb, var(--app-brand) 18%, transparent);
+}
+
+/* Inline styles que escapan remaps de clases */
+/* Nota: #808080 aquí es texto muted (checkout), no acento de marca */
+html.dark [style*="color: #71717a"],
+html.dark [style*="color:#71717a"],
+html.dark [style*="color: #64748b"],
+html.dark [style*="color:#64748b"],
+html.dark [style*="color: #94a3b8"],
+html.dark [style*="color:#94a3b8"],
+html.dark [style*="color: #a1a1aa"],
+html.dark [style*="color:#a1a1aa"] {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark [style*="color: #18181b"],
+html.dark [style*="color:#18181b"],
+html.dark [style*="color: #3f3f46"],
+html.dark [style*="color:#3f3f46"],
+html.dark [style*="color: #52525b"],
+html.dark [style*="color:#52525b"],
+html.dark [style*="color: #111827"],
+html.dark [style*="color:#111827"] {
+  color: var(--app-text) !important;
+}
+
+html.dark [style*="color: #bb3d4b"],
+html.dark [style*="color:#bb3d4b"],
+html.dark [style*="color: #BB3D4B"],
+html.dark [style*="color:#BB3D4B"],
+html.dark [style*="color: #ba2b3d"],
+html.dark [style*="color:#ba2b3d"],
+html.dark [style*="color: #BA2B3D"],
+html.dark [style*="color:#BA2B3D"],
+html.dark [style*="color: #b92b3d"],
+html.dark [style*="color:#b92b3d"],
+html.dark [style*="color: #9a2433"],
+html.dark [style*="color:#9a2433"],
+html.dark [style*="color: #8f2a36"],
+html.dark [style*="color:#8f2a36"],
+html.dark [style*="color: #e85d6c"],
+html.dark [style*="color:#e85d6c"],
+html.dark [style*="color: #a32d39"],
+html.dark [style*="color:#a32d39"],
+html.dark [style*="color: var(--app-brand)"],
+html.dark [style*="color:var(--app-brand)"] {
+  color: var(--app-brand) !important;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--app-brand) 35%, transparent);
+}
+
+/* Rojos destructivos (#ef4444, #fca5a5, etc.): no remapean a brand */
+
+html.dark [style*="background: #bb3d4b"],
+html.dark [style*="background:#bb3d4b"],
+html.dark [style*="background: #BB3D4B"],
+html.dark [style*="background:#BB3D4B"],
+html.dark [style*="background-color: #bb3d4b"],
+html.dark [style*="background-color:#bb3d4b"],
+html.dark [style*="background-color: #BB3D4B"],
+html.dark [style*="background-color:#BB3D4B"],
+html.dark [style*="backgroundColor: #bb3d4b"],
+html.dark [style*="backgroundColor:#bb3d4b"],
+html.dark [style*="backgroundColor: #BB3D4B"],
+html.dark [style*="backgroundColor:#BB3D4B"],
+html.dark [style*="background-color: var(--app-brand)"],
+html.dark [style*="background-color:var(--app-brand)"],
+html.dark [style*="backgroundColor: var(--app-brand)"],
+html.dark [style*="backgroundColor:var(--app-brand)"],
+html.dark [style*="background: #b92b3d"],
+html.dark [style*="background:#b92b3d"],
+html.dark [style*="background: #ef4444"],
+html.dark [style*="background:#ef4444"],
+html.dark [style*="background: #dc2626"],
+html.dark [style*="background:#dc2626"],
+html.dark [style*="background: #990000"],
+html.dark [style*="background:#990000"],
+html.dark [style*="background: var(--app-brand)"],
+html.dark [style*="background:var(--app-brand)"] {
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%) !important;
+  background-color: var(--app-brand) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  border: 1px solid var(--app-brand-outline) !important;
+  box-shadow: var(--app-brand-edge);
+}
+
+html.dark [style*="border-color: var(--app-brand)"],
+html.dark [style*="border-color:var(--app-brand)"],
+html.dark [style*="borderColor: var(--app-brand)"],
+html.dark [style*="borderColor:#bb3d4b"],
+html.dark [style*="border: 1px solid var(--app-brand)"],
+html.dark [style*="border:1px solid var(--app-brand)"],
+html.dark [style*="borderLeft: 4px solid #ef4444"],
+html.dark [style*="borderLeft:#ef4444"],
+html.dark [style*="4px solid #ef4444"],
+html.dark [style*="border-left: 4px solid #ef4444"] {
+  border-color: var(--app-brand) !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-zinc-100,
+html.dark .border-zinc-200,
+html.dark .border-zinc-300,
+html.dark .border-\[\#e5e7eb\],
+html.dark .border-\[\#eee\],
+html.dark .border-\[\#ececec\],
+html.dark .border-\[\#dee2e6\],
+html.dark .border-\[\#d9d9d9\],
+html.dark .border-\[\#e8e8e8\] {
+  border-color: var(--app-border) !important;
+}
+
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--app-border) !important;
+}
+
+html.dark .shadow,
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.45);
+}
+
+/* Paneles / cards / forms genéricos (sin overlays/backdrops) */
+html.dark .card,
+html.dark .Card,
+html.dark .modal-content,
+html.dark .dropdown-menu,
+html.dark .list-group-item,
+html.dark .accordion-item,
+html.dark .accordion-button,
+html.dark .offcanvas,
+html.dark .toast,
+html.dark .productCard,
+html.dark .productSquareCard,
+html.dark .app-modal-card,
+html.dark .app-dropdown-panel,
+html.dark .container-mi-cuenta,
+html.dark .cart-modal-panel,
+html.dark .mobile-drawer,
+html.dark .MuiPaper-root {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+html.dark .accordion-button:not(.collapsed) {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .form-control,
+html.dark .form-select,
+html.dark .form-control:focus,
+html.dark .form-select:focus,
+html.dark textarea.form-control {
+  background-color: var(--app-input-bg) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border-strong) !important;
+}
+
+html.dark .form-control::placeholder {
+  color: var(--app-text-subtle) !important;
+}
+
+html.dark .input-group-text {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+html.dark .MuiPaper-root,
+html.dark .MuiDialog-paper,
+html.dark .MuiMenu-paper,
+html.dark .MuiPopover-paper,
+html.dark .MuiAutocomplete-paper,
+html.dark .MuiCard-root,
+html.dark .MuiDrawer-paper {
+  background-image: none !important;
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiTypography-root,
+html.dark .MuiFormLabel-root,
+html.dark .MuiInputLabel-root,
+html.dark .MuiTableCell-root,
+html.dark .MuiListItemText-primary,
+html.dark .MuiListItemText-secondary {
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiListItemText-secondary {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark .MuiOutlinedInput-root,
+html.dark .MuiInputBase-root {
+  background-color: var(--app-input-bg) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiSvgIcon-root {
+  color: inherit;
+}
+
+/* Skeleton / loaders / progress — acento amarillo */
+html.dark .animate-pulse {
+  background-color: var(--checkout-skeleton-bg) !important;
+}
+
+html.dark .the-spinner,
+html.dark .image-spinner,
+html.dark [class*="spinner"],
+html.dark [class*="Spinner"] {
+  color: var(--app-brand) !important;
+  border-left-color: var(--app-brand);
+  /* Glow suave: un drop-shadow grande + rotate se veía como “sacudón” */
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--app-brand) 35%, transparent));
+}
+
+/*
+ * Spinner en botones (LoadingButtonContent): hereda el color del botón.
+ * En fills amarillos el botón ya usa --app-brand-ink (negro); el amarillo
+ * global de .the-spinner lo hacía invisible.
+ */
+html.dark .loading-btn-spinner,
+html.dark .the-spinner.loading-btn-spinner,
+html.dark [class*="spinner"].loading-btn-spinner {
+  color: inherit !important;
+  fill: currentColor !important;
+  border-left-color: currentColor !important;
+  filter: none !important;
+}
+
+/* Fallback: spinners sueltos sobre fills de marca */
+html.dark .add-btn .the-spinner,
+html.dark .btn-login-primary .the-spinner,
+html.dark [class*="btnPrimary"] .the-spinner,
+html.dark [class*="BtnPrimary"] .the-spinner,
+html.dark .pcx-modal-btn--confirm .the-spinner,
+html.dark .app-modal-btn--confirm .the-spinner,
+html.dark .bg-\[\#bb3d4b\] .the-spinner,
+html.dark .bg-\[\#BB3D4B\] .the-spinner,
+html.dark .bg-\[\#BA2B3D\] .the-spinner,
+html.dark .bg-\[var\(--app-brand\)\] .the-spinner,
+html.dark .bg-red-600 .the-spinner {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  filter: none !important;
+}
+
+html.dark .btn-danger .the-spinner {
+  color: var(--app-destructive-on-solid) !important;
+  filter: none !important;
+}
+
+html.dark [class*="deleteBtn"] .the-spinner {
+  color: var(--app-destructive-text) !important;
+  filter: none !important;
+}
+
+html.dark .MuiCircularProgress-root,
+html.dark .MuiCircularProgress-colorPrimary {
+  color: var(--app-brand) !important;
+}
+
+html.dark .MuiLinearProgress-bar,
+html.dark .MuiLinearProgress-barColorPrimary {
+  background-color: var(--app-brand) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--app-brand) 45%, transparent);
+}
+
+html.dark .MuiLinearProgress-root {
+  background-color: color-mix(in srgb, var(--app-brand) 12%, transparent) !important;
+}
+
+html.dark .MuiRating-iconFilled {
+  color: var(--app-brand) !important;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--app-brand) 45%, transparent));
+}
+
+/* Links genéricos (no marca) */
+html.dark a:not([class*="bb3d"]):not([class*="BB3D"]):not(.text-white):not([class*="text-\[\#BB"]):not([class*="text-\[\#bb"]) {
+  color: var(--app-text);
+}
+
+html.dark a.text-\[\#606060\],
+html.dark a.text-\[\#666\] {
+  color: var(--app-text-muted) !important;
+}
+
+html.dark .container-header .MuiOutlinedInput-root,
+html.dark .mobile-search-bar .MuiOutlinedInput-root,
+html.dark .search .MuiOutlinedInput-root {
+  background-color: var(--app-input-bg) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .container-header .MuiOutlinedInput-notchedOutline,
+html.dark .mobile-search-bar .MuiOutlinedInput-notchedOutline,
+html.dark .search .MuiOutlinedInput-notchedOutline {
+  border-color: var(--app-border-strong) !important;
+}
+
+html.dark .MuiAutocomplete-listbox,
+html.dark .MuiAutocomplete-option {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+html.dark .MuiAutocomplete-option:hover,
+html.dark .MuiAutocomplete-option.Mui-focused {
+  background-color: var(--app-surface-muted) !important;
+}
+
+/* Forzar textos de precio / SKU / meta en cards.
+   No usar [class*="productCard"]: matchea CSS modules como
+   checkoutProductCard_* y pisa botones (p. ej. Eliminar). */
+html.dark .productCard,
+html.dark .productSquareCard,
+html.dark .rectangular-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 42%),
+    var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .productCard:hover,
+html.dark .productSquareCard:hover,
+html.dark .rectangular-card:hover {
+  border-color: color-mix(in srgb, var(--app-brand) 45%, transparent) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-brand) 25%, transparent),
+    0 0 28px color-mix(in srgb, var(--app-brand) 12%, transparent),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Cart / content blocks */
+html.dark .contentCart,
+html.dark .cart-modal-footer,
+html.dark .cart-modal-body {
+  background-color: transparent !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .cart-modal-panel {
+  color: var(--app-text) !important;
+}
+
+html.dark .cart-modal-header {
+  background: transparent !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Empty / not-found / auth shells */
+html.dark .empty-state,
+html.dark [class*="emptyState"],
+html.dark [class*="EmptyState"],
+html.dark [class*="notFound"],
+html.dark [class*="NotFound"] {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+/* Soften pure-white brand buttons that stay white intentionally */
+html.dark .btn-light {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Charts / rating stars remain readable */
+html.dark .MuiRating-iconEmpty {
+  color: var(--app-text-subtle) !important;
+}
+
+html.dark .cart-icon-img,
+html.dark .icon-car img.cart-icon-img,
+html.dark .container-car .icon-car img {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+html.dark .cart-item-card {
+  background: var(--app-surface-muted) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.dark .cart-item-meta,
+html.dark .cart-item-branch,
+html.dark .cart-empty-title,
+html.dark .cart-modal-subtitle {
+  color: #d4d4d8 !important;
+}
+
+/* Outline / ghost buttons visibles en dark */
+html.dark button[class*="outline"],
+html.dark .btn-outline,
+html.dark [class*="BtnOutline"],
+html.dark [class*="btn-outline"],
+html.dark .checkout-btn--ghost {
+  background: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html.dark .navbar-action-btn.bg-\[var\(--app-surface\)\],
+html.dark button.border-2.border-\[\#BB3D4B\] {
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent) !important;
+  color: var(--app-brand) !important;
+  border-color: var(--app-brand) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--app-brand) 20%, transparent);
+}
+
+/* Focus rings (amarillo en dark) */
+html.dark :focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--app-brand) 85%, transparent);
+  outline-offset: 2px;
+}
+
+html.dark .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: color-mix(in srgb, var(--app-brand) 85%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 22%, transparent);
+}
+
+/* Inverse surfaces in dark: keep dark ink */
+html.dark .dark\:bg-zinc-100,
+html.dark .dark\:bg-zinc-50,
+html.dark .dark\:bg-white {
+  color: #18181b !important;
+}
+html.dark .dark\:text-zinc-900,
+html.dark .dark\:text-gray-900,
+html.dark .dark\:text-black {
+  color: #18181b !important;
+}
+
+/* ============================================================
+   ORANGE THEME — acento #ff6600 + tinta oscura (legible sobre naranja)
+   ============================================================ */
+html.dark.orange ::selection {
+  background: rgba(255, 102, 0, 0.45);
+  color: #0a0a0f;
+}
+
+html.dark.orange :focus-visible {
+  outline-color: rgba(255, 102, 0, 0.9);
+}
+
+html.dark.orange .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(255, 102, 0, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.22);
+}
+
+html.dark.orange .app-modal-btn--confirm,
+html.dark.orange .drawer-promo-btn--primary,
+html.dark.orange .drawer-submit-btn,
+html.dark.orange .drawer-register-btn,
+html.dark.orange .MuiPaginationItem-root.Mui-selected,
+html.dark.orange .add-btn,
+html.dark.orange .btn-login-primary,
+html.dark.orange [class*="addToCartBtn"],
+html.dark.orange [class*="AddToCartBtn"],
+html.dark.orange .site-footer-legal,
+html.dark.orange .badge-car,
+html.dark.orange .app-modal-close {
+  background: linear-gradient(180deg, #ff8533 0%, #ff6600 55%, #e65c00 100%) !important;
+  background-color: #ff6600 !important;
+  border-color: #ff8533 !important;
+  color: #0a0a0f !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 150, 0.35),
+    0 4px 16px rgba(255, 102, 0, 0.35) !important;
+}
+
+html.dark.orange .app-modal-btn--confirm *,
+html.dark.orange .drawer-promo-btn--primary *,
+html.dark.orange .drawer-register-btn,
+html.dark.orange .drawer-submit-btn,
+html.dark.orange .MuiPaginationItem-root.Mui-selected,
+html.dark.orange .add-btn,
+html.dark.orange [class*="addToCartBtn"],
+html.dark.orange [class*="AddToCartBtn"],
+html.dark.orange .badge-car *,
+html.dark.orange .app-modal-close {
+  color: #0a0a0f !important;
+}
+
+html.dark.orange .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark.orange .bg-\[var\(--app-brand\)\] {
+  color: #0a0a0f !important;
+}
+
+html.dark.orange .navbar-register-link,
+html.dark.orange .nav-icon-muted,
+html.dark.orange a.navbar-register-link {
+  color: #ff6600 !important;
+}
+
+/* ============================================================
+   PURPLE / MORADA — acento #9900CC + tinta blanca
+   ============================================================ */
+html.dark.purple ::selection {
+  background: rgba(153, 0, 204, 0.45);
+  color: #ffffff;
+}
+
+html.dark.purple :focus-visible {
+  outline-color: rgba(153, 0, 204, 0.9);
+}
+
+html.dark.purple .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(153, 0, 204, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(153, 0, 204, 0.22);
+}
+
+html.dark.purple .app-modal-btn--confirm,
+html.dark.purple .drawer-promo-btn--primary,
+html.dark.purple .drawer-submit-btn,
+html.dark.purple .drawer-register-btn,
+html.dark.purple .MuiPaginationItem-root.Mui-selected,
+html.dark.purple .add-btn,
+html.dark.purple .btn-login-primary,
+html.dark.purple [class*="addToCartBtn"],
+html.dark.purple [class*="AddToCartBtn"],
+html.dark.purple .site-footer-legal,
+html.dark.purple .badge-car,
+html.dark.purple .app-modal-close {
+  background: linear-gradient(180deg, #b84dff 0%, #9900cc 55%, #7a00a3 100%) !important;
+  background-color: #9900cc !important;
+  border-color: #b84dff !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(220, 180, 255, 0.35),
+    0 4px 16px rgba(153, 0, 204, 0.35) !important;
+}
+
+html.dark.purple .app-modal-btn--confirm *,
+html.dark.purple .drawer-promo-btn--primary *,
+html.dark.purple .drawer-register-btn,
+html.dark.purple .drawer-submit-btn,
+html.dark.purple .MuiPaginationItem-root.Mui-selected,
+html.dark.purple .add-btn,
+html.dark.purple [class*="addToCartBtn"],
+html.dark.purple [class*="AddToCartBtn"],
+html.dark.purple .badge-car *,
+html.dark.purple .app-modal-close {
+  color: #ffffff !important;
+}
+
+html.dark.purple .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark.purple .bg-\[var\(--app-brand\)\] {
+  color: #ffffff !important;
+}
+
+html.dark.purple .navbar-register-link,
+html.dark.purple .nav-icon-muted,
+html.dark.purple a.navbar-register-link {
+  color: #b84dff !important;
+}
+
+/* ============================================================
+   BLUE / AZUL — acento #1765BE + tinta blanca
+   ============================================================ */
+html.dark.blue ::selection {
+  background: rgba(23, 101, 190, 0.45);
+  color: #ffffff;
+}
+
+html.dark.blue :focus-visible {
+  outline-color: rgba(23, 101, 190, 0.9);
+}
+
+html.dark.blue .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(23, 101, 190, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(23, 101, 190, 0.22);
+}
+
+html.dark.blue .app-modal-btn--confirm,
+html.dark.blue .drawer-promo-btn--primary,
+html.dark.blue .drawer-submit-btn,
+html.dark.blue .drawer-register-btn,
+html.dark.blue .MuiPaginationItem-root.Mui-selected,
+html.dark.blue .add-btn,
+html.dark.blue .btn-login-primary,
+html.dark.blue [class*="addToCartBtn"],
+html.dark.blue [class*="AddToCartBtn"],
+html.dark.blue .site-footer-legal,
+html.dark.blue .badge-car,
+html.dark.blue .app-modal-close {
+  background: linear-gradient(180deg, #3d8ae0 0%, #1765be 55%, #14549e 100%) !important;
+  background-color: #1765be !important;
+  border-color: #3d8ae0 !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(160, 200, 255, 0.35),
+    0 4px 16px rgba(23, 101, 190, 0.35) !important;
+}
+
+html.dark.blue .app-modal-btn--confirm *,
+html.dark.blue .drawer-promo-btn--primary *,
+html.dark.blue .drawer-register-btn,
+html.dark.blue .drawer-submit-btn,
+html.dark.blue .MuiPaginationItem-root.Mui-selected,
+html.dark.blue .add-btn,
+html.dark.blue [class*="addToCartBtn"],
+html.dark.blue [class*="AddToCartBtn"],
+html.dark.blue .badge-car *,
+html.dark.blue .app-modal-close {
+  color: #ffffff !important;
+}
+
+html.dark.blue .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark.blue .bg-\[var\(--app-brand\)\] {
+  color: #ffffff !important;
+}
+
+html.dark.blue .navbar-register-link,
+html.dark.blue .nav-icon-muted,
+html.dark.blue a.navbar-register-link {
+  color: var(--app-brand-text, #4ea0f0) !important;
+}
+
+/* ============================================================
+   INVERSE — marca clara (#BB3D4B) + tinta blanca sobre UI oscura
+   ============================================================ */
+html.dark.inverse ::selection {
+  background: rgba(187, 61, 75, 0.45);
+  color: #ffffff;
+}
+
+html.dark.inverse :focus-visible {
+  outline-color: rgba(187, 61, 75, 0.9);
+}
+
+html.dark.inverse .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(187, 61, 75, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.22);
+}
+
+html.dark.inverse .app-modal-btn--confirm,
+html.dark.inverse .drawer-promo-btn--primary,
+html.dark.inverse .drawer-submit-btn,
+html.dark.inverse .drawer-register-btn,
+html.dark.inverse .MuiPaginationItem-root.Mui-selected,
+html.dark.inverse .add-btn,
+html.dark.inverse .btn-login-primary,
+html.dark.inverse [class*="addToCartBtn"],
+html.dark.inverse [class*="AddToCartBtn"],
+html.dark.inverse .site-footer-legal,
+html.dark.inverse .badge-car,
+html.dark.inverse .app-modal-close {
+  background: linear-gradient(180deg, #d25562 0%, #bb3d4b 55%, #a32d39 100%) !important;
+  background-color: #bb3d4b !important;
+  border-color: #d25562 !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 205, 0.28),
+    0 4px 16px rgba(187, 61, 75, 0.32) !important;
+}
+
+html.dark.inverse .app-modal-btn--confirm *,
+html.dark.inverse .drawer-promo-btn--primary *,
+html.dark.inverse .drawer-register-btn,
+html.dark.inverse .drawer-submit-btn,
+html.dark.inverse .MuiPaginationItem-root.Mui-selected,
+html.dark.inverse .add-btn,
+html.dark.inverse [class*="addToCartBtn"],
+html.dark.inverse [class*="AddToCartBtn"],
+html.dark.inverse .badge-car *,
+html.dark.inverse .app-modal-close {
+  color: #ffffff !important;
+}
+
+html.dark.inverse .navbar-action-btn.bg-\[var\(--app-brand\)\],
+html.dark.inverse .bg-\[var\(--app-brand\)\] {
+  color: #ffffff !important;
+}
+
+html.dark.inverse .navbar-register-link,
+html.dark.inverse .nav-icon-muted,
+html.dark.inverse a.navbar-register-link {
+  color: #d25562 !important;
+}
+
 

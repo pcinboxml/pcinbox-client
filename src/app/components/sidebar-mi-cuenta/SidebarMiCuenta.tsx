@@ -12,6 +12,7 @@ import {
 } from "@/app/utils/accountNavLinks";
 import { isAuthGoogle } from "@/app/utils/authStorage";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();
@@ -37,7 +38,7 @@ const SidebarMiCuenta = () => {
             style={{
               textDecoration: "none",
               fontSize: "18px",
-              color: "#BB3D4B",
+              color: "var(--app-brand)",
               fontWeight: "bold",
             }}
           >
@@ -60,17 +61,11 @@ const SidebarMiCuenta = () => {
           </li>
         ))}
 
-        <li>
+        <li className={styles.logoutLi}>
           <a
             role="button"
             onClick={Logout}
-            style={{
-              textDecoration: "none",
-              color: "#808080",
-              fontSize: "14px",
-              fontWeight: "500",
-              marginLeft: "10px",
-            }}
+            className={styles.logoutBtn}
           >
             {ACCOUNT_LOGOUT_LABEL}
           </a>
@@ -78,7 +73,7 @@ const SidebarMiCuenta = () => {
       </ul>
       <div className="containerNoCuenta flex justify-center p-3 w-full mt-3">
         <span
-          className="relative font-medium text-[#BB3D4B]"
+          className="relative font-medium text-[var(--app-brand)]"
           style={{ fontSize: "18px", fontWeight: "700" }}
         >
           Numero de cliente: 000

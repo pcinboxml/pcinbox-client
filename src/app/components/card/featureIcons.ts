@@ -7,13 +7,29 @@ export interface MappedFeature {
   label: string;
 }
 
-const COLOR = "BB3D4B";
+/** Hex sin # — icons8 ios tint */
+export const FEATURE_ICON_COLOR_LIGHT = "BB3D4B";
+/** Inverso = misma marca roja del claro sobre UI oscura */
+export const FEATURE_ICON_COLOR_INVERSE = "BB3D4B";
+export const FEATURE_ICON_COLOR_DARK = "FCEE0A";
+/** Acento tema naranja Halloween */
+export const FEATURE_ICON_COLOR_ORANGE = "FF6600";
+/** Acento tema morada RGB(153, 0, 204) */
+export const FEATURE_ICON_COLOR_PURPLE = "9900CC";
+/** Acento tema azul RGB(23, 101, 190) */
+export const FEATURE_ICON_COLOR_BLUE = "1765BE";
 
-const ICON_MAP = [
+type IconRule = {
+  kw: string[];
+  file: string;
+  label: (f: Feature) => string;
+};
+
+const ICON_MAP: IconRule[] = [
   {
     kw: ["procesador", "cpu", "chipset", "socket", "ryzen", "intel", "core"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/processor.png`,
-    label: (f: Feature) => f.value,
+    file: "processor.png",
+    label: (f) => f.value,
   },
   {
     kw: [
@@ -27,72 +43,71 @@ const ICON_MAP = [
       "geforce",
       "vega",
     ],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/video-card.png`,
-    label: (f: Feature) => f.value,
+    file: "video-card.png",
+    label: (f) => f.value,
   },
   {
     kw: ["tarjeta madre", "motherboard", "tarjeta m"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/motherboard.png`,
-    label: (f: Feature) => f.value,
+    file: "motherboard.png",
+    label: (f) => f.value,
   },
   {
     kw: ["memoria ram", "ram", "ddr", "dimm", "memoria interna"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/memory-slot.png`,
-    label: (f: Feature) => f.value,
+    file: "memory-slot.png",
+    label: (f) => f.value,
   },
   {
     kw: ["ssd", "disco", "almacenamiento", "nvme", "m.2", "sata"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/ssd.png`,
-    label: (f: Feature) => f.value,
+    file: "ssd.png",
+    label: (f) => f.value,
   },
   {
     kw: ["gabinete", "case", "chasis"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/computer.png`,
-    label: (f: Feature) => f.value,
+    file: "computer.png",
+    label: (f) => f.value,
   },
   {
     kw: ["disipador", "cooler", "ventilador", "refriger"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/fan.png`,
-    label: (f: Feature) => f.value,
+    file: "fan.png",
+    label: (f) => f.value,
   },
   {
     kw: ["fuente", "psu", "watts", "poder"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/power.png`,
-    label: (f: Feature) => f.value,
+    file: "power.png",
+    label: (f) => f.value,
   },
   {
     kw: ["sistema operativo", "windows", "linux", "os"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/windows-10.png`,
-    label: (f: Feature) => f.value,
+    file: "windows-10.png",
+    label: (f) => f.value,
   },
   {
     kw: ["audio", "sonido", "canal"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/speaker.png`,
-    label: (f: Feature) => f.value,
+    file: "speaker.png",
+    label: (f) => f.value,
   },
   {
     kw: ["wifi", "wireless", "bluetooth", "inalámbrico"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/wifi.png`,
-    label: (f: Feature) => f.value,
+    file: "wifi.png",
+    label: (f) => f.value,
   },
   {
     kw: ["ethernet", "lan", "gigabit", "red"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/network-card.png`,
-    label: (f: Feature) => f.value,
+    file: "network-card.png",
+    label: (f) => f.value,
   },
   {
     kw: ["hdmi", "displayport", "dvi"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/hdmi-cable.png`,
-    label: (f: Feature) => f.value,
+    file: "hdmi-cable.png",
+    label: (f) => f.value,
   },
   {
     kw: ["usb"],
-    icon: `https://img.icons8.com/ios/50/${COLOR}/usb-2.png`,
-    label: (f: Feature) => f.value,
+    file: "usb-2.png",
+    label: (f) => f.value,
   },
 ];
 
-// Orden de prioridad — qué props se muestran primero
 const PRIORITY = [
   "procesador",
   "tarjeta gr",
@@ -109,23 +124,32 @@ const PRIORITY = [
   "ethernet",
 ];
 
+function iconUrl(file: string, colorHex: string) {
+  const color = colorHex.replace("#", "").toUpperCase();
+  return `https://img.icons8.com/ios/50/${color}/${file}`;
+}
+
 export function getTopFeatures(
   features: Feature[],
   limit = 3,
+  colorHex: string = FEATURE_ICON_COLOR_LIGHT,
 ): MappedFeature[] {
   const seen = new Set<string>();
   const matched: (MappedFeature & { prop: string })[] = [];
 
   for (const f of features) {
-    // lowercase para que "Procesador" y "procesador" hagan match igual
     const haystack = `${f.prop} ${f.value}`.toLowerCase();
     for (const rule of ICON_MAP) {
       if (rule.kw.some((k) => haystack.includes(k))) {
-        if (seen.has(rule.icon)) break;
+        if (seen.has(rule.file)) break;
         const label = rule.label(f);
         if (!label) break;
-        seen.add(rule.icon);
-        matched.push({ icon: rule.icon, label, prop: f.prop.toLowerCase() });
+        seen.add(rule.file);
+        matched.push({
+          icon: iconUrl(rule.file, colorHex),
+          label,
+          prop: f.prop.toLowerCase(),
+        });
         break;
       }
     }

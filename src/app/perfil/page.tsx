@@ -155,7 +155,7 @@ const MiCuenta = () => {
             <MdAutorenew
               size={60}
               className="the-spinner"
-              style={{ color: "#bb3d4b", marginBottom: "1rem" }}
+              style={{ color: "var(--app-brand)", marginBottom: "1rem" }}
             />
             <p
               style={{

@@ -7,7 +7,7 @@
 }
 
 .main-header {
-  background: white;
+  background: var(--app-surface);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
@@ -18,11 +18,23 @@
   display: flex;
   flex-direction: column;
   overflow: visible;
+  isolation: isolate;
+}
+
+html.dark .main-header {
+  background: var(--app-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .container-header {
+  position: relative;
+  z-index: 5; /* por encima de fila secundaria: sugerencias del buscador */
   min-height: 80px;
   gap: 20px;
+  overflow: visible;
 }
 
 .container-header .search {
@@ -38,6 +50,7 @@
   align-items: center;
   padding-top: 15px;
   margin-top: 20px;
+  overflow: visible;
 }
 
 .container-header .logo {
@@ -53,8 +66,11 @@
 }
 
 .container-header .logo img {
-  width: 180px;
-  object-fit: cover;
+  width: auto;
+  max-width: 200px;
+  max-height: 56px;
+  height: auto;
+  object-fit: contain;
   cursor: pointer;
 }
 
@@ -66,8 +82,11 @@
 
 .container-header .search form input {
   width: 80%;
-  /* border: 1px solid #ccc; */
+  /* border: 1px solid var(--app-border-strong); */
   padding: 5px;
+  background: var(--app-input-bg);
+  color: var(--app-text);
+  border: 1px solid var(--app-border-strong);
 }
 
 .container-header .search form button {
@@ -88,22 +107,66 @@
   z-index: 50;
 }
 
+.container-car .icon-car {
+  position: relative;
+  overflow: visible;
+}
+
+/* Anular estilos Bootstrap .badge en el contador del carrito */
+.container-car .badge.badge-car,
 .container-car .badge-car {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%;
-  padding: 0 0 6px 0;
-  width: 38px;
-  position: absolute;
-  top: -60%;
-  left: -11%;
-  height: 35px;
-  background: #bb3d4b;
-  color: white;
-  font-weight: 700;
-  font-size: 16px;
-  z-index: 40;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  border-radius: 50% !important;
+  padding: 0 0 6px 0 !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  position: absolute !important;
+  top: -60% !important;
+  left: -11% !important;
+  height: 35px !important;
+  background: var(--app-brand) !important;
+  color: var(--app-brand-ink, #fff)!important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  line-height: 1.1 !important;
+  z-index: -1 !important;
+  box-shadow: none !important;
+  border: none !important;
+  vertical-align: unset !important;
+  white-space: nowrap !important;
+}
+
+html.dark .container-car .badge.badge-car,
+html.dark .container-car .badge-car {
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 100%) !important;
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  border: 1px solid var(--app-brand-outline, var(--app-brand-outline)) !important;
+  box-shadow: var(--app-brand-edge) !important;
+}
+
+html.dark .the-spinner {
+  color: var(--app-brand) !important;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--app-brand) 35%, transparent));
+}
+
+html.dark .add-btn .the-spinner,
+html.dark .btn-login-primary .the-spinner {
+  color: var(--app-brand-ink, #0a0a0a) !important;
+  filter: none;
+}
+
+.container-cash b,
+.container-car .container-cash b,
+.cart-total-price {
+  color: var(--app-brand) !important;
+}
+
+html.dark .container-cash b,
+html.dark .container-car .container-cash b,
+html.dark .cart-total-price {
+  color: var(--app-brand) !important;
 }
 
 .container-products {
@@ -116,6 +179,8 @@
 }
 
 .navbar-secondary-row {
+  position: relative;
+  z-index: 2; /* bajo .container-header; sobre HalloweenNavTrim (z:1) */
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -151,8 +216,40 @@
 }
 
 .navbar-secondary-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
   flex: 0 0 auto;
   margin-left: 0;
+}
+
+.navbar-theme-toggle {
+  margin-bottom: 0;
+  align-self: flex-end;
+}
+
+html.dark .navbar-action-btn.border-2 {
+  background: color-mix(in srgb, var(--app-brand) 14%, transparent) !important;
+  color: var(--app-brand) !important;
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent) !important;
+}
+
+html.dark .container-products .btn-products {
+  background: linear-gradient(180deg, #2a2a33 0%, #1e1e26 100%);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.dark .container-products .container-list-products {
+  background: var(--app-surface-elevated);
+  color: var(--app-text);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.dark .container-list-products ul li a {
+  color: var(--app-text);
 }
 
 .navbar-action-btn {
@@ -190,7 +287,7 @@
   border-top-right-radius: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
-  background: #808080;
+  background: #52525b;
   color: white;
   position: relative;
   font-weight: 700;
@@ -214,6 +311,9 @@
   padding: 9px;
   z-index: 999;
   box-sizing: border-box;
+  background: #52525b;
+  color: #fff;
+  border: none;
 }
 
 .container-list-products ul {
@@ -225,7 +325,7 @@
 }
 
 /* .container-list-products ul li a {
-  color: #5f5f5f;
+  color: #fff;
   text-decoration: none;
 } */
 
@@ -233,7 +333,7 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  color: #5f5f5f;
+  color: #fff;
   text-decoration: none;
   border-bottom: 3px solid transparent;
   /* reserva espacio */
@@ -270,7 +370,7 @@
 }
 
 .container-submenu .icon-hamburguer button {
-  background: #bb3d4b;
+  background: var(--app-brand);
   height: 100%;
   display: block;
   margin-left: auto;
@@ -300,7 +400,7 @@
 }
 
 .container-submenu-responsive ul li a {
-  color: #999;
+  color: var(--app-text-subtle);
   display: flex;
   align-items: end;
   justify-content: center;
@@ -340,7 +440,7 @@
 }
 
 .submenu>ul>li>a {
-  color: #999;
+  color: var(--app-text-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -353,6 +453,51 @@
 .navbar-promo-btn-text--short,
 .navbar-register-text--short {
   display: none;
+}
+
+.navbar-register-link,
+a.navbar-register-link,
+.submenu > ul > li > a.navbar-register-link,
+.navbar-secondary-row a.navbar-register-link {
+  color: var(--app-brand) !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+.navbar-register-link:hover,
+a.navbar-register-link:hover,
+.submenu > ul > li > a.navbar-register-link:hover,
+.navbar-secondary-row a.navbar-register-link:hover {
+  color: var(--app-brand-hover) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+html.dark .navbar-register-link,
+html.dark a.navbar-register-link,
+html.dark .submenu > ul > li > a.navbar-register-link,
+html.dark .navbar-secondary-row a.navbar-register-link,
+html.dark .submenu > ul > li > a.navbar-register-link:visited {
+  color: var(--app-brand) !important;
+}
+
+html.dark .navbar-register-link:hover,
+html.dark a.navbar-register-link:hover,
+html.dark .submenu > ul > li > a.navbar-register-link:hover,
+html.dark .navbar-secondary-row a.navbar-register-link:hover {
+  color: var(--app-brand-outline) !important;
+}
+
+/* Flechas de menú (Ingresar / Productos / Reservas) */
+.nav-icon-muted {
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+
+html.dark .nav-icon-muted,
+html.dark .submenu .nav-icon-muted,
+html.dark .submenu > ul > li > a .nav-icon-muted {
+  color: var(--app-brand) !important;
 }
 
 @media (max-width: 1360px) {
@@ -392,10 +537,13 @@
   transform: translateX(-50%);
   border-radius: 10px;
   z-index: 100;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--app-shadow-lg, 0 4px 20px rgba(0, 0, 0, 0.12));
   overflow: hidden;
   min-width: 340px;
   animation: slideDownMenu 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border: 1px solid var(--app-border);
 }
 
 .submenu .container-sub-menu .list-options-cuenta {
@@ -418,7 +566,7 @@
 }
 
 .formLogin .form-group label {
-  color: #555;
+  color: var(--app-text-muted);
   font-weight: 600;
   font-size: 13px;
 }
@@ -426,23 +574,24 @@
 .formLogin .form-group input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--app-border-strong, #d1d5db);
   border-radius: 8px;
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
   transition: border-color 0.2s ease;
-  background: #fff;
+  background: var(--app-input-bg);
+  color: var(--app-text);
 }
 
 .formLogin .form-group input:focus {
-  border-color: #bb3d4b;
+  border-color: var(--app-brand);
 }
 
 .formLogin-divider {
   width: 72%;
   height: 3px;
-  background: #bb3d4b;
+  background: var(--app-brand);
   margin: 4px auto 14px;
   border-radius: 2px;
 }
@@ -450,7 +599,7 @@
 .formLogin-forgot {
   display: block;
   text-align: center;
-  color: #bb3d4b !important;
+  color: var(--app-brand) !important;
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
@@ -482,13 +631,13 @@
 }
 
 .formLogin .btn-login-primary {
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   border-radius: 999px;
 }
 
 .formLogin .btn-login-primary:hover:not(:disabled) {
-  background: #991f2e !important;
+  background: var(--app-brand-hover) !important;
 }
 
 .formLogin .btn-login-primary:disabled {
@@ -497,13 +646,23 @@
 }
 
 .formLogin .btn-login-secondary {
-  background: #808080;
+  background: #52525b;
   color: #fff;
   border-radius: 999px;
 }
 
 .formLogin .btn-login-secondary:hover {
-  background: #666 !important;
+  background: #3f3f46 !important;
+}
+
+html.dark .formLogin .btn-login-secondary {
+  background: var(--app-surface-elevated);
+  color: var(--app-text);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .formLogin .btn-login-secondary:hover {
+  background: #2a2a33 !important;
 }
 
 .formLogin-or {
@@ -520,7 +679,7 @@
 }
 
 .formLogin-or-text {
-  color: #9ca3af;
+  color: var(--app-text-subtle);
   font-size: 14px;
   line-height: 1;
 }
@@ -530,15 +689,23 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #fff;
-  color: #333;
+  background: var(--app-surface);
+  color: var(--app-text);
   border: 1px solid #d1d5db;
   border-radius: 8px;
   padding: 10px 16px;
 }
 
 .formLogin .btn-login-google:hover {
-  background: #f9fafb;
+  background: var(--app-surface-muted);
+}
+
+html.dark .formLogin-or-line {
+  background: var(--app-border);
+}
+
+html.dark .formLogin .btn-login-google {
+  border-color: var(--app-border);
 }
 
 .container-mi-cuenta {
@@ -549,6 +716,8 @@
   gap: 20px;
   box-sizing: border-box;
   min-width: 380px;
+  background: var(--app-surface);
+  color: var(--app-text);
 }
 
 .container-mi-cuenta .containerImageUser {
@@ -564,9 +733,9 @@
   height: 110px;
   object-fit: cover;
   border-radius: 50%;
-  border: 4px solid #fff;
+  border: 4px solid var(--app-surface);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0,0,0,0.05);
-  background: #f8f9fa;
+  background: var(--app-surface-muted);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -576,7 +745,7 @@
 }
 
 .container-mi-cuenta .containerImageUser .user-name {
-  color: #a67845;
+  color: #c4a574;
   font-size: 18px;
   font-weight: 600;
   text-align: center;
@@ -589,6 +758,10 @@
   -webkit-box-orient: vertical;
   word-break: break-word;
   line-height: 1.2;
+}
+
+.dark .container-mi-cuenta .containerImageUser .user-name {
+  color: #e0c08a;
 }
 
 .container-mi-cuenta .menu-cuenta-col {
@@ -614,7 +787,7 @@
 }
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link {
-  color: #000;
+  color: var(--app-text) !important;
   font-size: 15px;
   font-weight: 400;
   text-decoration: none;
@@ -625,7 +798,7 @@
 }
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link span {
-  color: #000;
+  color: var(--app-text) !important;
   font-weight: inherit;
   text-decoration: none;
   text-underline-offset: 3px;
@@ -633,13 +806,13 @@
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:hover,
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:focus-visible {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
 }
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:hover span,
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:focus-visible span {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: #a67845;
@@ -666,13 +839,13 @@
 }
 
 .submenu .menu-reservas-links li + li {
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--app-border);
   margin-top: 4px;
   padding-top: 4px;
 }
 
 .submenu .menu-reservas-links li a.menu-reservas-link {
-  color: #000 !important;
+  color: var(--app-text) !important;
   font-size: 15px;
   font-weight: 400;
   text-decoration: none !important;
@@ -686,7 +859,7 @@
 }
 
 .submenu .menu-reservas-links li a.menu-reservas-link span {
-  color: #000;
+  color: var(--app-text);
   font-weight: inherit;
   text-decoration: none;
   text-underline-offset: 3px;
@@ -695,13 +868,13 @@
 /* text-decoration en flex casi no se ve: el underline va en el span */
 .submenu .menu-reservas-links li a.menu-reservas-link:hover,
 .submenu .menu-reservas-links li a.menu-reservas-link:focus-visible {
-  color: #bb3d4b !important;
+  color: var(--app-brand) !important;
   font-weight: 600 !important;
 }
 
 .submenu .menu-reservas-links li a.menu-reservas-link:hover span,
 .submenu .menu-reservas-links li a.menu-reservas-link:focus-visible span {
-  color: #bb3d4b !important;
+  color: var(--app-brand) !important;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: #a67845;
@@ -710,33 +883,53 @@
 
 .container-mi-cuenta .btn-logout {
   cursor: pointer;
-  background: #808080;
-  color: white;
-  font-weight: 600;
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
+  font-weight: 700;
   font-size: 15px;
   width: 100%;
   margin-top: 16px;
-  padding: 8px 16px;
+  padding: 10px 16px;
   height: auto;
   border-radius: 10px;
-  border: none;
+  border: 1.5px solid color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 .container-mi-cuenta .btn-logout:hover {
-  background: #666666;
+  background: var(--app-brand);
+  border-color: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+}
+
+html.dark .container-mi-cuenta .btn-logout {
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
+  color: var(--app-brand);
+}
+
+html.dark .container-mi-cuenta .btn-logout:hover {
+  background: var(--app-brand);
+  border-color: var(--app-brand-outline);
+  color: var(--app-brand-ink, #0a0a0a);
+  box-shadow: var(--app-brand-edge);
 }
 
 .the-spinner {
-  animation: girar 300ms ease-in-out infinite;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  transform-origin: center center;
+  /* linear + duración estable: evita el “sacudón” del ease-in-out a 300ms */
+  animation: girar 0.85s linear infinite;
+  will-change: transform;
 }
 
 @keyframes girar {
-  to {
-    transform: rotateZ(0deg);
-  }
-
   from {
-    transform: rotateZ(360deg);
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 

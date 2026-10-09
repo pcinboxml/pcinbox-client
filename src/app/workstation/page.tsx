@@ -8,12 +8,13 @@ import {
 } from "../components/pagination/listViewSession";
 import useProducts from "../hooks/products";
 import EmptyState from "../components/emptyState/EmptyState";
+import CatalogPageSkeleton from "../components/skeleton/CatalogPageSkeleton";
 import "../principal/principal.css";
 
 const WORKSTATION_SESSION_KEY = "workstation-pages";
 
 const WorkstationPage = () => {
-  const { products } = useProducts({ isPc: true });
+  const { products, loading } = useProducts({ isPc: true });
   const [pages, setPages] = useState<Record<string, number>>(() => {
     const session = readListViewSession<{ filters: Record<string, number> }>(
       WORKSTATION_SESSION_KEY,
@@ -66,16 +67,17 @@ const WorkstationPage = () => {
         currentPageProducts,
         page,
         totalPages,
+        totalCount: filtrados.length,
       };
     });
   }, [products, pages]);
 
   const hasAnyProducts = useMemo(() => {
-    return productosPorTipo.some((p) => p.currentPageProducts.length > 0);
+    return productosPorTipo.some((p) => p.totalCount > 0);
   }, [productosPorTipo]);
 
   return (
-    <div className="container mx-auto px-4 pt-8 pb-20">
+    <div className="container mx-auto px-2 sm:px-4 pt-8 pb-20">
       <div className="w-full mb-6">
         <h1 className="text-3xl font-extrabold text-zinc-950 mt-4 border-b pb-2">
           Estaciones de Trabajo
@@ -83,27 +85,33 @@ const WorkstationPage = () => {
       </div>
 
       <div className="w-full">
-        {productosPorTipo.map(
-          ({ tipo, label, currentPageProducts, page, totalPages }) => (
-            <PaginatedProductTypeSection
-              key={tipo}
-              tipo={tipo}
-              label={label}
-              anchorPrefix="workstation"
-              products={currentPageProducts}
-              page={page}
-              totalPages={totalPages}
-              onPageChange={handlePageChange(tipo)}
-            />
-          ),
-        )}
+        {loading ? (
+          <CatalogPageSkeleton variant="grid" />
+        ) : (
+          <>
+            {productosPorTipo.map(
+              ({ tipo, label, currentPageProducts, page, totalPages }) => (
+                <PaginatedProductTypeSection
+                  key={tipo}
+                  tipo={tipo}
+                  label={label}
+                  anchorPrefix="workstation"
+                  products={currentPageProducts}
+                  page={page}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange(tipo)}
+                />
+              ),
+            )}
 
-        {!hasAnyProducts && (
-          <EmptyState
-            title="Sin workstations disponibles"
-            description="No hay computadoras de trabajo disponibles en este momento."
-            icon="products"
-          />
+            {!hasAnyProducts && (
+              <EmptyState
+                title="Sin workstations disponibles"
+                description="No hay computadoras de trabajo disponibles en este momento."
+                icon="products"
+              />
+            )}
+          </>
         )}
       </div>
     </div>

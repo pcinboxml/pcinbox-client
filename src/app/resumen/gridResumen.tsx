@@ -89,7 +89,7 @@ const GridResumen = ({
           <Link href={`/detailsProduct/${params.row.idProduct ?? params.row.id}`} passHref>
             <span
               title={params.value}
-              className="text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer text-[#B92B3D]"
+              className="text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer text-[var(--checkout-brand)]"
             >
               {params?.value?.length > 150
                 ? `${params.value.slice(0, 150)}...`
@@ -139,7 +139,7 @@ const GridResumen = ({
         return (
           <div className="flex justify-center items-center min-h-[100%]">
             <select
-              className="form-select border-gray-300"
+              className="form-select border-gray-300 dark:border-zinc-600"
               value={selectValue}
               disabled={changingSucursal || loadingRemoveProduct}
               onChange={(e) => {

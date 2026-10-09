@@ -273,64 +273,76 @@ const useOpcionesEntrega = () => {
         delete next[envioKey];
         return next;
       });
+      void (async () => {
+        if (!addressesHydrated) {
+          await loadingAddressUser();
+        }
+        setDataModal({
+          isOpen: true,
+          title: "Selecciona el domicilio",
+          type: "info",
+          showActions: false,
+          message: (
+            <SelectDomicilio
+              key={`${envioKey}-${value}-${addressByStore[envioKey] || "empty"}`}
+              addressByStore={addressByStore}
+              setAddressByStore={setAddressByStore}
+              envioKey={envioKey}
+              setOptionEnvio={setOptionEnvio}
+              addressesReady
+            />
+          ),
+          children: undefined,
+          onClose: () => {
+            setOptionEnvio((prev) => ({
+              ...prev,
+              [envioKey]: "",
+            }));
+            setAddressByStore((prev) => ({
+              ...prev,
+              [envioKey]: 0,
+            }));
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+          },
+          onConfirm: () => {
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+          },
+        });
+      })();
+    }
+  };
+
+  const handleChangeAddress = (envioKey: string) => {
+    void (async () => {
+      if (!addressesHydrated) {
+        await loadingAddressUser();
+      }
       setDataModal({
         isOpen: true,
-        title: "Selecciona el domicilio",
+        title: "Selecciona otro domicilio",
         type: "info",
         showActions: false,
         message: (
           <SelectDomicilio
-            key={`${envioKey}-${value}-${addressByStore[envioKey] || "empty"}`}
+            key={`${envioKey}-${addressByStore[envioKey] || "empty"}-change`}
             addressByStore={addressByStore}
             setAddressByStore={setAddressByStore}
             envioKey={envioKey}
             setOptionEnvio={setOptionEnvio}
+            isChangeMode={true}
+            addressesReady
           />
         ),
         children: undefined,
         onClose: () => {
-          setOptionEnvio((prev) => ({
-            ...prev,
-            [envioKey]: "",
-          }));
-          setAddressByStore((prev) => ({
-            ...prev,
-            [envioKey]: 0,
-          }));
+          // En modo cambio, si se cierra no borramos nada
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
         onConfirm: () => {
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
       });
-    }
-  };
-
-  const handleChangeAddress = (envioKey: string) => {
-    setDataModal({
-      isOpen: true,
-      title: "Selecciona otro domicilio",
-      type: "info",
-      showActions: false,
-      message: (
-        <SelectDomicilio
-          key={`${envioKey}-${addressByStore[envioKey] || "empty"}-change`}
-          addressByStore={addressByStore}
-          setAddressByStore={setAddressByStore}
-          envioKey={envioKey}
-          setOptionEnvio={setOptionEnvio}
-          isChangeMode={true}
-        />
-      ),
-      children: undefined,
-      onClose: () => {
-        // En modo cambio, si se cierra no borramos nada
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
-      },
-      onConfirm: () => {
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
-      },
-    });
+    })();
   };
 
   const handleRemoveAddress = async (address: AddressI) => {

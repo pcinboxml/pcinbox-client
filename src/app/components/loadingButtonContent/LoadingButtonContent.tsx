@@ -35,7 +35,10 @@ export default function LoadingButtonContent({
           className="absolute inset-0 flex items-center justify-center"
           aria-hidden
         >
-          <MdAutorenew size={spinnerSize} className="the-spinner" />
+          <MdAutorenew
+            size={spinnerSize}
+            className="the-spinner loading-btn-spinner"
+          />
         </span>
       ) : null}
     </span>

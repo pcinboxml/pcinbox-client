@@ -7,6 +7,8 @@ import {
   getMpOrderId,
   navigateToMpPayEnd,
 } from "@/app/utils/paymentHelpers";
+import { Hourglass } from "lucide-react";
+import styles from "@/app/components/paymentResult/paymentResult.module.css";
 
 const PendingMP = ({
   dataMpPay,
@@ -28,94 +30,75 @@ const PendingMP = ({
   const payEndPath = buildMpPayEndPath(dataMpPay, preferenceId);
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#f59e0b] to-[#d97706] overflow-x-hidden"
-      style={{ padding: "20px" }}
-    >
-      <div className="max-w-[512px] w-full relative z-10">
-        <div
-          className="bg-white rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.3)]"
-          style={{ padding: "40px" }}
-        >
-          <div className="text-center" style={{ marginBottom: "24px" }}>
-            <h1
-              className="text-[30px] font-bold text-[#f59e0b]"
-              style={{ marginBottom: "8px" }}
-            >
-              Pago pendiente
-            </h1>
-            <p className="text-base text-gray-500">
+    <div className={styles.page}>
+      <div className={styles.shell}>
+        <div className={styles.card}>
+          <div className={styles.header}>
+            <div className={`${styles.iconWrap} ${styles.iconPending}`}>
+              <div className={styles.iconPulse} />
+              <div className={styles.iconCircle}>
+                <Hourglass size={26} strokeWidth={2.5} aria-hidden />
+              </div>
+            </div>
+            <h1 className={styles.title}>Pago pendiente</h1>
+            <p className={styles.subtitle}>
               Estamos procesando tu pago con Mercado Pago
             </p>
           </div>
 
-          <div
-            className="bg-gradient-to-br from-[#fef3c7] to-[#fde68a] rounded-2xl text-center border-2 border-[#fcd34d]"
-            style={{ padding: "20px", marginBottom: "20px" }}
-          >
-            <p className="text-lg font-semibold text-[#d97706]">
-              Verificación en proceso
-            </p>
-            <p className="text-sm text-[#78350f] mt-2">
+          <div className={styles.alertBox}>
+            Verificación en proceso
+            <p className={styles.alertBoxMuted}>
               Recibirás un correo cuando se confirme. No es necesario pagar de
               nuevo.
             </p>
           </div>
 
-          <div
-            className="bg-gray-50 rounded-xl text-center"
-            style={{ padding: "16px", marginBottom: "20px" }}
-          >
-            <p className="text-sm text-gray-500">Monto</p>
-            <p className="text-[28px] font-bold text-gray-700">
-              {formatCurrency(amount)}
-            </p>
+          <div className={styles.amountBox}>
+            <p className={styles.amountLabel}>Monto</p>
+            <p className={styles.amountValue}>{formatCurrency(amount)}</p>
           </div>
 
-          <div
-            className="bg-gray-50 rounded-2xl"
-            style={{ padding: "16px", marginBottom: "24px" }}
-          >
-            {orderId != null && (
-              <div className="flex justify-between py-2 border-b border-gray-200">
-                <span className="text-sm text-gray-600">Número de orden</span>
-                <span className="text-sm font-semibold">#{orderId}</span>
+          <div className={styles.panel}>
+            {orderId != null ? (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Número de orden</span>
+                <span className={styles.detailValue}>#{orderId}</span>
               </div>
-            )}
-            {dataMpPay?.id && (
-              <div className="flex justify-between py-2">
-                <span className="text-sm text-gray-600">ID de transacción</span>
-                <span className="text-sm font-semibold font-mono">
+            ) : null}
+            {dataMpPay?.id ? (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>ID de transacción</span>
+                <span
+                  className={`${styles.detailValue} ${styles.detailValueMono}`}
+                >
                   {dataMpPay.id}
                 </span>
               </div>
-            )}
+            ) : null}
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className={styles.actions}>
             <button
               type="button"
+              className={styles.btnPrimary}
               onClick={() => window.location.reload()}
-              className="w-full bg-[#f59e0b] text-white font-semibold rounded-lg cursor-pointer text-base"
-              style={{ padding: "14px 16px" }}
             >
               Verificar estado
             </button>
-            {payEndPath && (
+            {payEndPath ? (
               <button
                 type="button"
+                className={styles.btnSecondary}
                 onClick={() => navigateToMpPayEnd(payEndPath)}
-                className="w-full bg-[#009ee3] text-white font-semibold rounded-lg cursor-pointer text-base"
-                style={{ padding: "14px 16px" }}
               >
                 Ver detalle del pedido
               </button>
-            )}
+            ) : null}
             <button
               type="button"
+              className={styles.btnSecondary}
               onClick={() => onRouterLink("/principal")}
-              className="w-full bg-gray-100 text-gray-700 font-semibold rounded-lg cursor-pointer text-base"
-              style={{ padding: "14px 16px" }}
             >
               Volver al inicio
             </button>

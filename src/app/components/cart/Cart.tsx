@@ -454,7 +454,7 @@ export const ModalCart = ({
                     ) : (
                       <div
                         className="cart-item-image"
-                        style={{ background: "#e5e7eb" }}
+                        style={{ background: "var(--app-surface-muted)" }}
                       />
                     )}
 

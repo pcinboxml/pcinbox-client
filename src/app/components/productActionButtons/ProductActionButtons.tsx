@@ -56,8 +56,9 @@ export function FavoriteActionButton({
       <Heart
         size={iconSize}
         fill={isFavorite ? "currentColor" : "none"}
-        strokeWidth={isFavorite ? 0 : 2.25}
+        strokeWidth={isFavorite ? 2 : 2.25}
         aria-hidden
+        className={isFavorite ? styles.heartFilled : undefined}
       />
     </button>
   );
