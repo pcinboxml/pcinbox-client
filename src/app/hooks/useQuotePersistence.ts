@@ -31,6 +31,9 @@ export interface PersistedQuoteFile {
   itemCount: number;
   includeAssemblyService: boolean;
   checkoutContext: QuoteCheckoutContext;
+  /** Nombre/tel capturados en el modal (vacío = admin usa cuenta). */
+  capturedName?: string;
+  capturedPhone?: string;
 }
 
 export default function useQuotePersistence() {
@@ -63,6 +66,12 @@ export default function useQuotePersistence() {
         "checkoutContext",
         JSON.stringify(quote.checkoutContext),
       );
+      if (quote.capturedName?.trim()) {
+        formData.append("capturedName", quote.capturedName.trim());
+      }
+      if (quote.capturedPhone?.trim()) {
+        formData.append("capturedPhone", quote.capturedPhone.trim());
+      }
 
       try {
         const response = await requestPost(formData, "/cotizaciones", {

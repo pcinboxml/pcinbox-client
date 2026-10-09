@@ -658,6 +658,8 @@ const useConfirmaProductos = () => {
               unitPrice: Number(product.price) || 0,
             })),
           },
+          capturedName: contactOverrides.name.trim(),
+          capturedPhone: contactOverrides.phone.trim(),
         },
         flowId,
       );
