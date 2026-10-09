@@ -1,18 +1,7 @@
-# Plan: Enviar PDF de cotización por WhatsApp
+# Plan: Quitar WhatsApp al generar cotización
 
-## Objetivo
-Tras generar la cotización con teléfono capturado, compartir el PDF adjunto (no solo texto en `wa.me`).
-
-## Archivos
-- `src/app/utils/quoteWhatsApp.ts` — Web Share con `File` PDF + fallback `wa.me`
-- `src/app/confirma-productos/useConfirmaProductos.tsx`
-- `src/app/hooks/useDeliveryOptionsQuote.tsx`
-
-## Pasos
-1. Función `shareQuotePdfViaWhatsApp`: intenta `navigator.share({ files: [pdf] })`; si no hay soporte o falla, abre `wa.me` con el número.
-2. En ambos flujos de cotización: llamar esa función con `quote.blob` tras guardar/descargar.
-3. Mensajes de éxito según modo (`shared` / `wa_me` / cancelado).
-
-## Fuera de alcance
-- Envío silencioso sin UI de WhatsApp (requiere WhatsApp Cloud API / Business; no hay integración en el server).
-- Prefijar el contacto exacto cuando se usa Web Share (el SO pide elegir destino).
+## Hecho
+- Sin compartir/abrir WhatsApp tras generar PDF
+- Modal de éxito solo con mensaje de descarga/cuota
+- Textos del modal de contacto sin mención a WhatsApp
+- `quoteWhatsApp.ts` solo valida teléfono para el PDF

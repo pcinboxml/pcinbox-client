@@ -31,10 +31,7 @@ import { getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
 import { needsAssemblyPassword } from "../utils/assemblyQuote";
 import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
-import {
-  shareQuotePdfViaWhatsApp,
-  validateQuoteContactPhone,
-} from "../utils/quoteWhatsApp";
+import { validateQuoteContactPhone } from "../utils/quoteWhatsApp";
 
 type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
 
@@ -54,9 +51,7 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
   return (
     <div className="mt-3 flex w-full flex-col gap-3 text-left">
       <p className="m-0 text-sm text-gray-500">
-        Opcional. Si capturas teléfono (10 dígitos), al terminar se abrirá
-        WhatsApp con ese número para enviar la cotización. Si dejas vacío, se
-        usarán los datos de tu cuenta en el PDF.
+        Opcional. Si dejas vacío, se usarán los datos de tu cuenta en el PDF.
       </p>
       <label className="flex flex-col gap-1 text-sm text-gray-700">
         Nombre
@@ -235,9 +230,6 @@ const useConfirmaProductos = () => {
   const changingSucursalRef = useRef(false);
   const quotePhaseRef = useRef<QuoteUiPhase>("idle");
   const quoteFlowIdRef = useRef(0);
-  /** Teléfono E.164 capturado en el modal (solo dígitos) para abrir WhatsApp. */
-  const pendingWhatsAppE164Ref = useRef<string | null>(null);
-
   const { isSaving, saveQuote, clearPendingQuote } = useQuotePersistence();
 
   const beginChangingSucursal = () => {
@@ -340,7 +332,6 @@ const useConfirmaProductos = () => {
     generatingQuoteRef.current = false;
     setIsGeneratingQuote(false);
     clearPendingQuote();
-    pendingWhatsAppE164Ref.current = null;
     setQuotePhase("idle");
     closeOwnedModal();
   };
@@ -576,18 +567,6 @@ const useConfirmaProductos = () => {
       downloadQuote(quote);
       const remaining = saved.quota?.remaining;
 
-      const whatsAppE164 = pendingWhatsAppE164Ref.current;
-      pendingWhatsAppE164Ref.current = null;
-      let whatsAppHint = "";
-      if (whatsAppE164) {
-        const shareResult = await shareQuotePdfViaWhatsApp({
-          blob: quote.blob,
-          quoteNumber: quote.quoteNumber,
-          e164Digits: whatsAppE164,
-        });
-        whatsAppHint = shareResult.message;
-      }
-
       const quotaMessage =
         typeof remaining === "number"
           ? `Descarga completada. Puedes generar ${remaining} cotización${
@@ -598,14 +577,13 @@ const useConfirmaProductos = () => {
       openQuoteModal("result", {
         type: "success",
         title: "Cotización",
-        message: `${quotaMessage}${whatsAppHint}`,
+        message: quotaMessage,
         confirmLabel: "Aceptar",
         cancelLabel: "",
         onConfirm: dismissQuoteResult,
         onClose: dismissQuoteResult,
       });
     } catch (error) {
-      pendingWhatsAppE164Ref.current = null;
       if (!isActiveQuoteFlow(flowId)) return;
 
       const quoteError = error as {
@@ -780,8 +758,6 @@ const useConfirmaProductos = () => {
         return;
       }
 
-      pendingWhatsAppE164Ref.current = phoneCheck.e164Digits;
-
       // Sale de contact antes de abrir ensamble/PDF para no quedar bloqueado.
       setQuotePhase("generating");
       closeOwnedModal();
@@ -797,7 +773,7 @@ const useConfirmaProductos = () => {
       type: "info",
       title: "Datos de la cotización",
       message:
-        "Indica nombre y/o teléfono para esta cotización (opcional). Si capturas teléfono, se abrirá WhatsApp al terminar.",
+        "Indica nombre y/o teléfono para esta cotización (opcional).",
       showActions: true,
       confirmLabel: "Continuar",
       cancelLabel: "Cancelar",
