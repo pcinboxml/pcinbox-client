@@ -58,7 +58,7 @@ const BranchStockTooltipContent = ({
           gap: 8,
         }}
       >
-        <MdStore size={18} color="#bb3d4b" />
+        <MdStore size={18} color="var(--app-brand)" />
         <p
           style={{
             margin: 0,
@@ -191,7 +191,7 @@ const BranchStockTooltip = ({
           cursor: "help",
           display: "inline-flex",
           alignItems: "center",
-          borderBottom: "1px dashed rgba(187, 61, 75, 0.45)",
+          borderBottom: "1px dashed color-mix(in srgb, var(--app-brand) 45%, transparent)",
         }}
       >
         {children}

@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   margin-top: 8px;
-  background-color: #fff;
+  background-color: var(--app-surface);
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   border: 1px solid #eaeaea;
@@ -21,7 +21,7 @@
   right: 1.5rem;
   background: transparent;
   border: none;
-  color: #888;
+  color: var(--app-text-muted);
   cursor: pointer;
   z-index: 10;
   display: flex;
@@ -31,7 +31,7 @@
 }
 
 .closeDropdownBtn:hover {
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .content {
@@ -51,7 +51,7 @@
 .sectionTitle {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
   margin-bottom: 1rem;
 }
 
@@ -71,12 +71,12 @@
   align-items: center;
 }
 .pillBtn {
-  background: #f5f5f5;
+  background: var(--app-surface-muted);
   border: 1px solid #e0e0e0;
   border-radius: 20px;
   padding: 0.4rem 0.8rem;
   font-size: 0.9rem;
-  color: #555;
+  color: var(--app-text-muted);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -84,9 +84,9 @@
   transition: all 0.2s;
 }
 .pillBtn:hover {
-  background: #e8e8e8;
-  border-color: #d0d0d0;
-  color: #333;
+  background: var(--app-surface-muted);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
 }
 .pillCloseWrapper {
   background: transparent;
@@ -99,10 +99,26 @@
   cursor: pointer;
 }
 .pillClose {
-  color: #999;
+  color: var(--app-text-subtle);
+  fill: none !important;
+  stroke: currentColor;
+  box-shadow: none !important;
 }
 .pillClose:hover {
-  color: #BB3D4B;
+  color: var(--app-brand);
+}
+
+:global(html.dark) .pillBtn {
+  background: var(--app-surface-muted);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
+  color: var(--app-text);
+}
+
+:global(html.dark) .pillClose {
+  color: #c4c4cc;
+  fill: none !important;
+  stroke: currentColor !important;
+  box-shadow: none !important;
 }
 .clearAllBtn {
   background: transparent;
@@ -134,12 +150,12 @@
 }
 .popularList li {
   font-size: 0.95rem;
-  color: #555;
+  color: var(--app-text-muted);
   cursor: pointer;
   padding: 0.3rem 0;
 }
 .popularList li:hover {
-  color: #BB3D4B;
+  color: var(--app-brand);
   text-decoration: underline;
 }
 
@@ -152,7 +168,7 @@
   gap: 1rem;
 }
 .productCardRec {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 8px;
   border: 1px solid #eaeaea;
   padding: 1rem;
@@ -199,7 +215,7 @@
 .filterTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #333;
+  color: var(--app-text);
   margin: 0;
 }
 
@@ -224,20 +240,20 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: #555;
+  color: var(--app-text-muted);
   cursor: pointer;
 }
 
 .filterCount {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--app-text-subtle);
 }
 
 .mainArea {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: #fafafa;
+  background-color: var(--app-bg);
 }
 
 .resultsHeader {
@@ -250,16 +266,16 @@
 
 .resultsCount {
   font-size: 0.95rem;
-  color: #555;
+  color: var(--app-text-muted);
 }
 
 .sortSelect {
   padding: 0.4rem 0.8rem;
   border: 1px solid #ddd;
   border-radius: 6px;
-  background-color: #fff;
+  background-color: var(--app-surface);
   font-size: 0.9rem;
-  color: #333;
+  color: var(--app-text);
   cursor: pointer;
   outline: none;
 }
@@ -276,7 +292,7 @@
 }
 
 .productCard {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 8px;
   border: 1px solid #eaeaea;
   padding: 1rem;
@@ -302,7 +318,7 @@
 
 .productName {
   font-size: 0.9rem;
-  color: #333;
+  color: var(--app-text);
   line-height: 1.4;
   flex: 1;
   display: -webkit-box;
@@ -315,7 +331,7 @@
 .productPrice {
   font-weight: bold;
   font-size: 1.1rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .loadingWrapper {
@@ -326,7 +342,7 @@
   height: 100%;
   padding: 2rem;
   gap: 1rem;
-  color: #888;
+  color: var(--app-text-muted);
 }
 
 @media (max-width: 768px) {
@@ -361,4 +377,11 @@
   .popularSearchesCol {
     flex: auto;
   }
+}
+
+:global(html.dark) .closeDropdownBtn:hover,
+:global(html.dark) .pillClose:hover,
+:global(html.dark) .popularList li:hover,
+:global(html.dark) .productPrice {
+  color: var(--app-brand);
 }

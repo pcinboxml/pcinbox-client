@@ -18,7 +18,7 @@ const AssemblyPasswordInput = ({
     <div className="flex min-w-[200px] max-w-[240px] flex-col gap-1">
       <label
         htmlFor={inputId}
-        className="text-xs font-semibold uppercase tracking-wide text-[#666666]"
+        className="text-xs font-semibold uppercase tracking-wide text-[#666666] dark:text-zinc-300"
       >
         Contraseña ensamble
       </label>
@@ -26,7 +26,7 @@ const AssemblyPasswordInput = ({
         <input
           type={showPassword ? "text" : "password"}
           id={inputId}
-          className="w-full rounded border border-gray-300 p-2 pr-11 text-sm text-black outline-none focus:border-[#bb3d4b]"
+          className="w-full rounded border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 pr-11 text-sm text-[var(--app-text)] outline-none focus:border-[var(--app-brand)]"
           placeholder="Contraseña..."
           data-ignore-confirm="true"
           onKeyDown={(event) => {
@@ -39,7 +39,7 @@ const AssemblyPasswordInput = ({
         <button
           type="button"
           onClick={() => setShowPassword((current) => !current)}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 hover:text-gray-700"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center border-0 bg-transparent text-gray-500 dark:text-zinc-400 hover:text-gray-700"
           aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
           aria-pressed={showPassword}
         >
@@ -47,7 +47,7 @@ const AssemblyPasswordInput = ({
         </button>
       </div>
       {error ? (
-        <p className="m-0 text-xs leading-snug text-[#bb3d4b]" role="alert">
+        <p className="m-0 text-xs leading-snug text-[var(--app-brand)]" role="alert">
           {error}
         </p>
       ) : null}

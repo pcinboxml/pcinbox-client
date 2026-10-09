@@ -1,14 +1,15 @@
 .section {
   display: flex;
   min-height: calc(100vh - 120px);
-  background: linear-gradient(180deg, #fafafa 0%, #f3f4f6 100%);
+  background: linear-gradient(180deg, var(--app-bg) 0%, var(--app-surface-muted) 100%);
+  color: var(--app-text);
 }
 
 .sidebarWrap {
   width: 280px;
   flex-shrink: 0;
-  border-right: 1px solid #ececec;
-  background: #fff;
+  border-right: 1px solid var(--app-border);
+  background: var(--app-surface);
 }
 
 .content {
@@ -24,23 +25,23 @@
 }
 
 .pageTitle {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 1.75rem;
   font-weight: 700;
   margin: 0 0 6px;
 }
 
 .pageSubtitle {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
 
 .filtersCard {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(187, 61, 75, 0.08);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 8%, transparent);
   padding: 22px 24px 24px;
   margin-bottom: 24px;
 }
@@ -63,12 +64,12 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.9rem;
-  color: #333;
-  background: #fafafa;
+  color: var(--app-text);
+  background: var(--app-bg);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -76,14 +77,14 @@
 }
 
 .filterControl:hover {
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .filterControl:focus {
   outline: none;
-  border-color: #bb3d4b;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  background: var(--app-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .dateRange {
@@ -103,23 +104,21 @@
   appearance: auto;
   min-height: 44px;
   position: relative;
-  color-scheme: light;
-  padding-right: 2rem;
+  padding-right: 2.25rem;
 }
 
 .dateRange .filterControl[type="date"]::-webkit-calendar-picker-indicator,
 .filterControl[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 0.75;
   cursor: pointer;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
   margin: 0;
-  padding: 0.25rem;
-  background-size: 1.125rem 1.125rem;
+  padding: 0;
+  opacity: 0.85;
 }
 
 .dateSeparator {
-  color: #808080;
+  color: var(--app-text-muted);
   flex-shrink: 0;
   font-size: 0.875rem;
   text-align: center;
@@ -133,7 +132,7 @@
 }
 
 .filterLabel {
-  color: #666;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -204,9 +203,9 @@
 }
 
 .clearFiltersBtn {
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  color: #374151;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 0.875rem;
@@ -232,19 +231,43 @@
   padding: 12px 16px;
   border: none;
   border-radius: 10px;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .applyFiltersBtn:hover {
-  background: #a33441;
+  background: var(--app-brand-hover);
+}
+
+@media (max-width: 1199px) {
+  .mobileFiltersScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 2px 12px;
+  }
+
+  .mobileFiltersFooter {
+    flex-shrink: 0;
+    padding: 12px 0 4px;
+    margin-top: auto;
+    background: inherit;
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .applyFiltersBtn {
+    margin-top: 0;
+    padding: 14px 16px;
+  }
 }
 
 .resultsMeta {
   margin: 0 0 16px;
-  color: #6b7280;
+  color: var(--app-text-muted);
   font-size: 0.875rem;
 }
 
@@ -262,13 +285,13 @@
   top: 50%;
   right: 12px;
   transform: translateY(-50%);
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .searchingHint {
   margin: 0 0 8px;
   font-size: 0.8125rem;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .filtersHeader {
@@ -283,7 +306,7 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .paginationBar {
@@ -304,13 +327,13 @@
   justify-content: center;
   gap: 12px;
   padding: 48px 16px;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .orderCard {
-  --brand: #bb3d4b;
-  --brand-dark: #8f2a36;
-  background: #fff;
+  --brand: var(--app-brand);
+  --brand-dark: var(--app-brand-hover);
+  background: var(--app-surface);
   border-radius: 20px;
   border: 1px solid rgba(24, 24, 27, 0.08);
   box-shadow: 0 8px 28px rgba(24, 24, 27, 0.05);
@@ -325,7 +348,7 @@
 @media (hover: hover) {
   .orderCard:hover {
     transform: translateY(-2px);
-    border-color: rgba(187, 61, 75, 0.18);
+    border-color: color-mix(in srgb, var(--app-brand) 18%, transparent);
     box-shadow: 0 14px 32px rgba(24, 24, 27, 0.08);
   }
 
@@ -347,7 +370,7 @@
 }
 
 .orderHeader {
-  background: linear-gradient(180deg, #fcfcfd 0%, #f7f8fa 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, #f7f8fa 100%);
   padding: 22px 22px 18px;
   border-bottom: 1px solid #eceef2;
 }
@@ -402,7 +425,7 @@
   padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid rgba(24, 24, 27, 0.08);
-  background: #fff;
+  background: var(--app-surface);
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
 }
 
@@ -487,7 +510,7 @@
 }
 
 .refundCallout_card {
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+  background: linear-gradient(135deg, #eef2ff 0%, var(--app-surface-muted) 100%);
   border-color: #c7d2fe;
   color: #312e81;
 }
@@ -532,7 +555,7 @@
 }
 
 .refundCallout_default {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: linear-gradient(135deg, var(--app-surface-muted) 0%, #f1f5f9 100%);
   border-color: #cbd5e1;
   color: #0f172a;
 }
@@ -550,8 +573,8 @@
   margin-top: 0.75rem;
   padding: 0.85rem 1rem;
   border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  background: #f9fafb;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-muted);
 }
 
 .cancelReasonTitle {
@@ -559,21 +582,21 @@
   margin-bottom: 0.25rem;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .cancelReasonText {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.45;
-  color: #4b5563;
+  color: var(--app-text-muted);
   white-space: pre-wrap;
 }
 
 .cancelBtn {
   border: none;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   font-weight: 600;
   padding: 8px 14px;
   border-radius: 8px;
@@ -582,8 +605,8 @@
 
 .detailBtn {
   border: 1px solid #d1d5db;
-  background: #fff;
-  color: #374151;
+  background: var(--app-surface);
+  color: var(--app-text);
   font-weight: 600;
   padding: 10px 16px;
   border-radius: 8px;
@@ -593,16 +616,16 @@
 .emptyState {
   text-align: center;
   padding: 48px 24px;
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
-  border: 1px dashed #e5e7eb;
+  border: 1px dashed var(--app-border);
 }
 
 .emptyStateTitle {
   margin: 0 0 8px;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .locationLink {
@@ -612,7 +635,7 @@
   margin-top: 6px;
   border: none;
   background: none;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: underline;
@@ -667,9 +690,9 @@
 }
 
 .statusCancelled {
-  background: #fef2f2;
-  color: #b91c1c;
-  border-color: #fca5a5;
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
 }
 
 .orderTotal {
@@ -685,7 +708,7 @@
   justify-content: flex-end;
   margin-top: 6px;
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .orderItems {
@@ -695,7 +718,7 @@
 .item {
   display: flex;
   padding: 20px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--app-border);
   gap: 20px;
   align-items: flex-start;
   min-width: 0;
@@ -711,7 +734,7 @@
   height: 88px;
   border-radius: 10px;
   border: 2px solid #f0f0f0;
-  background: #f8f9fa;
+  background: var(--app-surface-muted);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -773,7 +796,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding-top: 4px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--app-border);
 }
 
 .itemQuantityChip {
@@ -781,7 +804,7 @@
   align-items: center;
   padding: 5px 10px;
   border-radius: 999px;
-  background: #f8fafc;
+  background: var(--app-surface-muted);
   border: 1px solid #e2e8f0;
   color: #475569;
   font-size: 0.8125rem;
@@ -795,8 +818,8 @@
   align-items: flex-start;
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  background: #f8fafc;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-muted);
   color: #334155;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -831,12 +854,12 @@
 }
 
 .infoCardNeutral {
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  background: linear-gradient(180deg, var(--app-surface-muted) 0%, var(--app-surface) 100%);
 }
 
 .infoCardInfo {
   border-color: #bfdbfe;
-  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+  background: linear-gradient(180deg, #eff6ff 0%, var(--app-surface) 100%);
 }
 
 .infoCardInfo svg {
@@ -845,7 +868,7 @@
 
 .infoCardSuccess {
   border-color: #bbf7d0;
-  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  background: linear-gradient(180deg, #f0fdf4 0%, var(--app-surface) 100%);
 }
 
 .infoCardSuccess svg {
@@ -870,8 +893,8 @@
   gap: 12px;
   padding: 16px;
   border-radius: 14px;
-  border: 1px solid rgba(187, 61, 75, 0.18);
-  background: linear-gradient(165deg, #fffafb 0%, #ffffff 55%, #f8fafc 100%);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
+  background: linear-gradient(165deg, var(--app-surface) 0%, var(--app-surface) 55%, var(--app-surface-muted) 100%);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
   min-width: 0;
 }
@@ -888,8 +911,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(187, 61, 75, 0.1);
-  color: #bb3d4b;
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
   flex-shrink: 0;
 }
 
@@ -903,7 +926,7 @@
 .trackingCarrier {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--app-text);
 }
 
 .trackingHint {
@@ -918,7 +941,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px dashed #d1d5db;
-  background: #ffffff;
+  background: var(--app-surface);
   font-family: Consolas, Monaco, "Courier New", monospace;
   font-size: 0.95rem;
   font-weight: 700;
@@ -936,8 +959,8 @@
   align-self: flex-start;
   padding: 10px 16px;
   border-radius: 10px;
-  background: #bb3d4b;
-  color: #ffffff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -985,7 +1008,7 @@
   margin-top: 4px;
   border: none;
   background: none;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.8rem;
   font-weight: 600;
   padding: 0;
@@ -994,7 +1017,7 @@
 
 .itemName {
   font-weight: 700;
-  color: #111827;
+  color: var(--app-text);
   font-size: 1.02rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -1004,7 +1027,7 @@
 }
 
 .itemVariant {
-  color: #666;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -1018,7 +1041,7 @@
 
 .orderActions {
   padding: 20px;
-  background: #f8f9fa;
+  background: var(--app-surface-muted);
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -1325,7 +1348,7 @@
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--brand, #bb3d4b);
+  color: var(--brand, var(--app-brand));
   font-variant-numeric: tabular-nums;
 }
 .orderItems { padding: 8px; }
@@ -1335,7 +1358,7 @@
   border: 1px solid #eceef2;
   border-radius: 16px;
   border-bottom: 1px solid #eceef2;
-  background: #fff;
+  background: var(--app-surface);
   gap: 18px;
 }
 .itemImageWrap {
@@ -1351,7 +1374,7 @@
 .itemName {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--brand, #bb3d4b);
+  color: var(--brand, var(--app-brand));
   line-height: 1.45;
   letter-spacing: -0.01em;
 }
@@ -1367,7 +1390,7 @@
   color: inherit;
 }
 .itemNameBtn:hover .itemName {
-  color: #8f2a36;
+  color: var(--app-brand-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1390,7 +1413,7 @@
 }
 .itemQuantityChip {
   padding: 6px 12px;
-  background: #fafafa;
+  background: var(--app-bg);
   border-color: #e4e4e7;
   color: #71717a;
   font-weight: 500;
@@ -1401,7 +1424,7 @@
   color: #a1a1aa;
 }
 .itemPrice {
-  color: var(--brand, #bb3d4b);
+  color: var(--brand, var(--app-brand));
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -1421,7 +1444,7 @@
   padding: 14px;
   border: 1px solid rgba(24, 24, 27, 0.08);
   border-radius: 14px;
-  background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-bg) 100%);
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
   color: #3f3f46;
 }
@@ -1433,8 +1456,8 @@
   padding: 6px 8px;
   border: 1px solid #ececec;
   border-radius: 12px;
-  background: #fff;
-  color: var(--brand, #bb3d4b);
+  background: var(--app-surface);
+  color: var(--brand, var(--app-brand));
   box-sizing: border-box;
 }
 .deliveryTileBody { min-width: 0; }
@@ -1467,20 +1490,20 @@
 }
 .deliveryTileReady {
   border-color: rgba(22, 163, 74, 0.18);
-  background: linear-gradient(180deg, #f7fdf9 0%, #fff 100%);
+  background: linear-gradient(180deg, #f7fdf9 0%, var(--app-surface) 100%);
 }
 .deliveryTileDigital {
   border-color: rgba(37, 99, 235, 0.16);
-  background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+  background: linear-gradient(180deg, #f8fbff 0%, var(--app-surface) 100%);
 }
 .trackingCardIcon {
   min-width: 56px;
   width: auto;
   height: 44px;
   padding: 6px 8px;
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid #ececec;
-  color: var(--brand, #bb3d4b);
+  color: var(--brand, var(--app-brand));
   box-sizing: border-box;
 }
 .trackingCarrier {
@@ -1498,13 +1521,13 @@
   color: #a1a1aa;
 }
 .orderActions {
-  background: linear-gradient(180deg, #fcfcfd 0%, #f7f8fa 100%);
+  background: linear-gradient(180deg, var(--app-surface) 0%, #f7f8fa 100%);
   border-top: 1px solid #eceef2;
 }
 .detailBtn {
   border-radius: 12px;
-  border-color: rgba(187, 61, 75, 0.2);
-  color: var(--brand, #bb3d4b);
+  border-color: color-mix(in srgb, var(--app-brand) 20%, transparent);
+  color: var(--brand, var(--app-brand));
   font-weight: 700;
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
 }
@@ -1567,11 +1590,11 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 .paymentMeta {
-  border-color: rgba(187, 61, 75, 0.2);
-  background: linear-gradient(180deg, #fff 0%, #fff7f8 100%);
+  border-color: color-mix(in srgb, var(--app-brand) 20%, transparent);
+  background: linear-gradient(180deg, var(--app-surface) 0%, color-mix(in srgb, var(--app-brand) 12%, transparent) 100%);
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -1603,27 +1626,27 @@
   border-color: #fcd34d;
 }
 .paymentStatusCancelled {
-  background: #fef2f2;
-  color: #b91c1c;
-  border-color: #fecaca;
+  background: var(--app-destructive-bg, #fef2f2);
+  color: var(--app-destructive-text, #b91c1c);
+  border-color: var(--app-destructive-border, #fca5a5);
 }
 .itemStatusDate {
   padding: 6px 10px;
   border-radius: 10px;
-  background: #fff7f8;
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
   border: 1px solid #f0d4d8;
   color: #3f3f46;
   font-weight: 600;
   text-align: left;
 }
 .itemStatusDateLabel {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 700;
 }
 .deliveryTile {
-  border-color: rgba(187, 61, 75, 0.16);
-  background: linear-gradient(165deg, #fffafb 0%, #ffffff 55%, #fafafa 100%);
-  box-shadow: 0 4px 14px rgba(187, 61, 75, 0.06);
+  border-color: var(--app-brand-glow);
+  background: linear-gradient(165deg, var(--app-surface) 0%, var(--app-surface) 55%, var(--app-bg) 100%);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--app-brand) 6%, transparent);
 }
 .deliveryTileBody strong {
   color: #18181b;
@@ -1666,8 +1689,8 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #fff;
-  border: 1px solid rgba(187, 61, 75, 0.14);
+  background: var(--app-surface);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 14%, transparent);
   box-sizing: border-box;
 }
 .deliveryAddressEyebrow {
@@ -1676,7 +1699,7 @@
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 .deliveryAddressPrimary,
 .deliveryAddressLine,
@@ -1709,7 +1732,7 @@
   align-items: center;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fff7f8;
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
   border: 1px solid #f0c9ce;
   color: #992230;
   font-size: 0.78rem;
@@ -1727,3 +1750,322 @@
   border: 1px solid #e4e4e7;
   color: #3f3f46;
 }
+
+.productsAccordionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  margin: 4px 8px 12px;
+  padding: 12px 16px;
+  border: 1px dashed color-mix(in srgb, var(--app-brand) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--app-brand) 6%, transparent);
+  color: var(--app-brand);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.productsAccordionBtn:hover {
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
+}
+
+.productsAccordionBtn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--app-brand) 45%, transparent);
+  outline-offset: 2px;
+}
+
+/* -- Dark theme contrast ------------------------------------- */
+:global(html.dark) .orderCard {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+:global(html.dark) .pageTitle,
+:global(html.dark) .locationLink,
+:global(html.dark) .clampToggle,
+:global(html.dark) .itemStatusDateLabel,
+:global(html.dark) .trackingCardIcon {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .orderCard:hover {
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+:global(html.dark) .orderHeader,
+:global(html.dark) .orderActions {
+  background: linear-gradient(
+    180deg,
+    var(--app-surface) 0%,
+    var(--app-surface-muted) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global(html.dark) .orderNumber,
+:global(html.dark) .paymentLabel,
+:global(html.dark) .deliveryTileBody strong,
+:global(html.dark) .deliveryTileHeader strong,
+:global(html.dark) .trackingCarrier,
+:global(html.dark) .deliveryAddressPrimary {
+  color: var(--app-text);
+}
+
+:global(html.dark) .orderDate,
+:global(html.dark) .deliveryAddressLine,
+:global(html.dark) .deliveryAddressCountry,
+:global(html.dark) .deliveryAddress,
+:global(html.dark) .deliveryTileBody p,
+:global(html.dark) .itemStatusDate,
+:global(html.dark) .trackingHint,
+:global(html.dark) .orderTotalLabel,
+:global(html.dark) .itemStatusDateLabel,
+:global(html.dark) .costMeta,
+:global(html.dark) .orderCostBreakdown {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .orderDateLabel,
+:global(html.dark) .deliveryAddressEyebrow {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .item {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: var(--app-surface-muted);
+}
+
+:global(html.dark) .itemImageWrap {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    180deg,
+    var(--app-surface) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+:global(html.dark) .itemName {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .itemNameBtn:hover .itemName {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .itemPrice,
+:global(html.dark) .orderTotal {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .paymentMeta {
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--app-surface) 0%,
+    color-mix(in srgb, var(--app-brand) 18%, transparent) 100%
+  );
+}
+
+:global(html.dark) .paymentIcon {
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  color: var(--app-brand);
+}
+
+:global(html.dark) .orderBadge {
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  color: var(--app-brand);
+}
+
+:global(html.dark) .orderCostBreakdown span {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--app-text);
+}
+
+:global(html.dark) .itemQuantityChip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .costChip {
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
+  color: var(--app-brand);
+}
+
+:global(html.dark) .itemStatusDate {
+  background: color-mix(in srgb, var(--app-brand) 16%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
+  color: var(--app-text);
+}
+
+:global(html.dark) .itemStatusDateLabel {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .deliveryTile,
+:global(html.dark) .trackingCard {
+  border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
+  background: linear-gradient(
+    165deg,
+    var(--app-surface) 0%,
+    var(--app-surface-muted) 100%
+  );
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  color: var(--app-text);
+}
+
+:global(html.dark) .deliveryTileReady {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(6, 78, 59, 0.35) 0%,
+    var(--app-surface) 100%
+  );
+}
+
+:global(html.dark) .deliveryTileDigital {
+  border-color: rgba(96, 165, 250, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(30, 58, 138, 0.35) 0%,
+    var(--app-surface) 100%
+  );
+}
+
+:global(html.dark) .deliveryTileIcon,
+:global(html.dark) .trackingCardIcon {
+  background: var(--app-surface);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--app-brand);
+}
+
+:global(html.dark) .deliveryAddressBlock {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: color-mix(in srgb, var(--app-brand) 22%, transparent);
+}
+
+:global(html.dark) .trackingNumberBox {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--app-text);
+}
+
+:global(html.dark) .detailBtn {
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
+  color: var(--app-brand);
+  background: transparent;
+}
+
+:global(html.dark) .paymentStatusPaid {
+  background: rgba(6, 78, 59, 0.45);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+:global(html.dark) .paymentStatusPending {
+  background: rgba(120, 53, 15, 0.45);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+:global(html.dark) .paymentStatusCancelled {
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
+}
+
+:global(html.dark) .statusDelivered,
+:global(html.dark) .statusReady {
+  background: rgba(6, 78, 59, 0.4);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+:global(html.dark) .statusShipped {
+  background: rgba(30, 58, 138, 0.4);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+:global(html.dark) .statusProcessing {
+  background: rgba(120, 53, 15, 0.4);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+:global(html.dark) .statusCancelled {
+  background: var(--app-destructive-bg);
+  color: var(--app-destructive-text);
+  border-color: var(--app-destructive-border);
+}
+
+:global(html.dark) .filtersCard {
+  border-color: color-mix(in srgb, var(--app-brand) 18%, transparent);
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.35);
+}
+
+:global(html.dark) .productsAccordionBtn {
+  background: color-mix(in srgb, var(--app-brand) 14%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 40%, transparent);
+  color: var(--app-brand);
+}
+
+:global(html.dark) .productsAccordionBtn:hover {
+  background: color-mix(in srgb, var(--app-brand) 22%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 60%, transparent);
+  color: var(--app-brand);
+}
+
+:global(html.dark) .refundCallout_card {
+  background: linear-gradient(
+    135deg,
+    rgba(49, 46, 129, 0.45) 0%,
+    var(--app-surface-muted) 100%
+  );
+  border-color: rgba(165, 180, 252, 0.4);
+  color: #c7d2fe;
+}
+
+:global(html.dark) .refundCallout_branch {
+  background: linear-gradient(
+    135deg,
+    rgba(120, 53, 15, 0.4) 0%,
+    var(--app-surface-muted) 100%
+  );
+  border-color: rgba(253, 186, 116, 0.4);
+  color: #fdba74;
+}
+
+:global(html.dark) .refundCallout_cash {
+  background: linear-gradient(
+    135deg,
+    rgba(127, 29, 29, 0.4) 0%,
+    var(--app-surface-muted) 100%
+  );
+  border-color: var(--app-destructive-border);
+  color: var(--app-destructive-text);
+}
+
+:global(html.dark) .refundCallout_default {
+  background: var(--app-surface-muted);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--app-text);
+}
+
+:global(html.dark) .costPill {
+  background: rgba(120, 53, 15, 0.4);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fdba74;
+}
+

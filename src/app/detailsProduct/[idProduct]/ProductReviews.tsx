@@ -140,7 +140,7 @@ export default function ProductReviews({
 
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }).map((_, i) => (
-      i < rating ? <FaStar key={i} color="#bb3d4b" /> : <FaRegStar key={i} color="#bb3d4b" opacity={0.4} />
+      i < rating ? <FaStar key={i} color="var(--app-brand)" /> : <FaRegStar key={i} color="var(--app-brand)" opacity={0.4} />
     ));
   };
 
@@ -198,7 +198,7 @@ export default function ProductReviews({
         
         <div className="pr-empty-modern">
           <div className="pr-empty-icon">
-            <FaRegStar size={54} color="#bb3d4b" opacity={0.9} />
+            <FaRegStar size={54} color="var(--app-brand)" opacity={0.9} />
           </div>
           <h3 className="pr-empty-title">¡Sé el primero en opinar!</h3>
           <p className="pr-empty-subtitle">Aún no hay reseñas para este producto. Comparte tu experiencia para ayudar a otros clientes.</p>

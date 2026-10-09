@@ -33,7 +33,7 @@ const FormFactura = () => {
       onSubmit={onSubmit2}
     >
       <div className="app-modal-scroll px-5 py-4">
-        <span className="text-[#BB3D4B] text-xl font-bold">
+        <span className="text-[var(--app-brand)] text-xl font-bold">
           Datos de Facturación
         </span>
 
@@ -217,7 +217,7 @@ const FormFactura = () => {
             {loadingPostalCode ? (
               <span
                 id="factura-cp-loading"
-                className="text-xs text-gray-500 mt-1 block"
+                className="text-xs text-gray-500 dark:text-zinc-400 mt-1 block"
               >
                 Consultando código postal…
               </span>
@@ -299,7 +299,7 @@ const FormFactura = () => {
       <div className="app-modal-actions">
         <button
           type="submit"
-          className="w-full min-h-[42px] p-2 bg-[#BB3D4B] text-white font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full min-h-[42px] p-2 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
           style={{ borderRadius: "10px" }}
           disabled={loadingDataFacturacion}
         >

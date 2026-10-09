@@ -47,7 +47,7 @@ const MisCompras = () => {
 
       <main className="w-full p-3">
         <span
-          className="text-[#bb3d4b]"
+          className="text-[var(--app-brand)]"
           style={{
             fontWeight: "bold",
             fontSize: "20px",
@@ -58,7 +58,7 @@ const MisCompras = () => {
         >
           Mis compras
         </span>
-        <p className="text-gray-600 mb-6">
+        <p className="text-gray-600 dark:text-zinc-300 mb-6">
           Compras en curso (
           {dataHistoryCompras &&
             dataHistoryCompras.filter((c) => c.status == "paid").length}
@@ -67,7 +67,7 @@ const MisCompras = () => {
 
         {listError ? (
           <div
-            className="mb-6 p-4 rounded border border-red-200 bg-red-50 text-red-800"
+            className="mb-6 p-4 rounded border border-red-200 bg-red-50 text-red-800 dark:bg-red-950/50 dark:border-red-800 dark:text-red-200"
             data-cy="mis-compras-list-error"
             style={{ display: "grid", gap: 12 }}
           >
@@ -75,16 +75,16 @@ const MisCompras = () => {
             <button
               type="button"
               data-cy="mis-compras-list-retry"
-              className="justify-self-start px-4 py-2 rounded bg-[#bb3d4b] text-white"
+              className="justify-self-start px-4 py-2 rounded bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)]"
               onClick={() => void handleMisCompras()}
             >
               Reintentar
             </button>
           </div>
         ) : loadingHistory ? (
-          <p className="text-gray-500 mb-6">Cargando tus compras...</p>
+          <p className="text-gray-500 dark:text-zinc-400 mb-6">Cargando tus compras...</p>
         ) : (
-          <div className="bg-white mb-10">
+          <div className="bg-white dark:bg-zinc-900 mb-10">
             <OrderTimeLine steps={trackingSteps} product={dataHistoryCompras} />
           </div>
         )}

@@ -12,11 +12,15 @@ import {
 import SidebarMiCuenta from "../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import style from "./historial-de-compras.module.css";
 import sharedStyles from "../result-search-category/result-search-category.module.css";
+import BodyPortal from "../components/bodyPortal/BodyPortal";
+import { useBodyClass } from "../hooks/useBodyClass";
 import useHistorialDeCompras, {
   canCancelOrder,
+  DEFAULT_HISTORY_FILTERS,
   formatPaymentMethod,
   getOrderTotal,
   isOrderCancelled,
+  type HistoryFilterState,
 } from "./useHistorialCompras";
 import { Alert } from "@mui/material";
 import useService from "../services/useService";
@@ -24,6 +28,8 @@ import EmptyState from "../components/emptyState/EmptyState";
 import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock3,
   CreditCard,
   ExternalLink,
@@ -68,6 +74,8 @@ import {
   shipStatusChangedAtLabel,
 } from "../utils/shipStatusChangedAt";
 import { formatProductDisplayName } from "../utils/productDisplayName";
+
+const PRODUCTS_COLLAPSE_LIMIT = 3;
 
 function ShippingMethodVisual({
   method,
@@ -311,7 +319,9 @@ function HistoryShop() {
     showModal,
     showUbicationStore,
     updateFilter,
+    applyFilters,
     searchInput,
+    setSearchInput,
     handleSearchInputChange,
     clearFilters,
     hasActiveFilters,
@@ -326,11 +336,70 @@ function HistoryShop() {
     getCancelRefundNotice,
   } = useHistorialDeCompras();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+
+  /** Borrador del drawer móvil/tablet: se confirma con Aplicar. */
+  type SidebarFilterDraft = HistoryFilterState;
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const deferFilters = filterDraft !== null;
+
+  const openFilterSidebar = () => {
+    setFilterDraft({
+      status: dataFilter.status,
+      paymentStatus: dataFilter.paymentStatus,
+      startDate: dataFilter.startDate || "",
+      endDate: dataFilter.endDate || "",
+      searchProduct: searchInput,
+    });
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (filterDraft) {
+      setSearchInput(filterDraft.searchProduct);
+      applyFilters(filterDraft, 1);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    clearFilters();
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const draftHasFilters =
+    deferFilters &&
+    (filterDraft.status !== DEFAULT_HISTORY_FILTERS.status ||
+      filterDraft.paymentStatus !== DEFAULT_HISTORY_FILTERS.paymentStatus ||
+      Boolean(filterDraft.startDate) ||
+      Boolean(filterDraft.endDate) ||
+      Boolean(filterDraft.searchProduct.trim()));
   const [accountEmail, setAccountEmail] = useState("");
+  const [expandedOrderIds, setExpandedOrderIds] = useState<Set<number>>(
+    () => new Set(),
+  );
   const { formatCurrency, onRouterLink } = useService();
   const router = useRouter();
   const { hasToken } = useTheContext();
   useScrollOnPaginationChange(page);
+
+  const toggleOrderProducts = useCallback((orderId: number) => {
+    setExpandedOrderIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(orderId)) next.delete(orderId);
+      else next.add(orderId);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated === true && hasToken) {
@@ -387,6 +456,15 @@ function HistoryShop() {
           : refundNotice?.tone === "cash"
             ? style.refundCallout_cash
             : style.refundCallout_default;
+
+    const products = historyCompra.products || [];
+    const hasOverflow = products.length > PRODUCTS_COLLAPSE_LIMIT;
+    const isProductsExpanded = expandedOrderIds.has(historyCompra.idOrder);
+    const visibleProducts =
+      hasOverflow && !isProductsExpanded
+        ? products.slice(0, PRODUCTS_COLLAPSE_LIMIT)
+        : products;
+    const hiddenProductCount = products.length - PRODUCTS_COLLAPSE_LIMIT;
 
     return (
       <article className={style.orderCard} key={historyCompra.idOrder}>
@@ -503,8 +581,8 @@ function HistoryShop() {
         </div>
 
         <div className={style.orderItems}>
-          {(historyCompra.products || []).map((d, indexD) => {
-            const address = historyCompra.products?.[indexD]?.address;
+          {visibleProducts.map((d, indexD) => {
+            const address = d?.address ?? products[indexD]?.address;
             const imageSrc =
               d?.image_url && Array.isArray(d.image_url) && d.image_url[0]
                 ? d.image_url[0]
@@ -730,6 +808,25 @@ function HistoryShop() {
               </div>
             );
           })}
+          {hasOverflow ? (
+            <button
+              type="button"
+              className={style.productsAccordionBtn}
+              onClick={() => toggleOrderProducts(historyCompra.idOrder)}
+              aria-expanded={isProductsExpanded}
+            >
+              <span>
+                {isProductsExpanded
+                  ? "Ver menos productos"
+                  : `Ver ${hiddenProductCount} producto${hiddenProductCount !== 1 ? "s" : ""} más`}
+              </span>
+              {isProductsExpanded ? (
+                <ChevronUp size={20} aria-hidden />
+              ) : (
+                <ChevronDown size={20} aria-hidden />
+              )}
+            </button>
+          ) : null}
         </div>
 
         {canViewOrderDetails(historyCompra) ? (
@@ -769,18 +866,30 @@ function HistoryShop() {
         {/* --- INICIO DE BARRA MÓVIL Y OVERLAYS --- */}
         <div className={sharedStyles.mobileBottomBar} style={{ gridTemplateColumns: '1fr' }}>
           <button
-            className={sharedStyles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            type="button"
+            className={`${sharedStyles.mobileBottomBtn}${hasActiveFilters ? ` ${sharedStyles.mobileBottomBtnHasFilters}` : ""}`}
+            onClick={openFilterSidebar}
+            aria-label={
+              hasActiveFilters
+                ? "Búsqueda avanzada y filtros (filtros activos)"
+                : "Búsqueda avanzada y filtros"
+            }
           >
             <MdFilterList size={24} />
             <span>Búsqueda avanzada y Filtros</span>
+            {hasActiveFilters ? (
+              <span className={sharedStyles.filterActiveDot} aria-hidden />
+            ) : null}
           </button>
         </div>
 
-        <div
-          className={`${sharedStyles.sidebarOverlay} ${sidebarOpen ? sharedStyles.overlayOpen : ""}`}
-          onClick={() => setSidebarOpen(false)}
-        />
+        <BodyPortal>
+        {sidebarOpen ? (
+          <div
+            className={`${sharedStyles.sidebarOverlay} ${sharedStyles.overlayOpen}`}
+            onClick={closeFilterSidebar}
+          />
+        ) : null}
         <aside
           className={`${sharedStyles.sidebar} ${sidebarOpen ? sharedStyles.sidebarOpen : ""} ${style.hideOnDesktop}`}
         >
@@ -788,13 +897,15 @@ function HistoryShop() {
             <div className={sharedStyles.sidebarMobileHeader}>
               <h4 className={sharedStyles.sidebarMobileTitle}>Filtros</h4>
               <button
+                type="button"
                 className={sharedStyles.sidebarMobileCloseBtn}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeFilterSidebar}
+                aria-label="Cerrar filtros"
               >
                 <X size={24} />
               </button>
             </div>
-            <div style={{ padding: 16 }}>
+            <div className={style.mobileFiltersScroll}>
               <div className={style.filtersGridMobile}>
                 <div className={`${style.filterGroup} ${style.filterGroupSearch}`}>
                   <label htmlFor="searchProductMobile" className={style.filterLabel}>Buscar</label>
@@ -804,12 +915,27 @@ function HistoryShop() {
                       type="search"
                       className={style.filterControl}
                       placeholder="Producto o #orden..."
-                      value={searchInput}
-                      onChange={(e) => handleSearchInputChange(e.target.value)}
+                      value={deferFilters ? filterDraft.searchProduct : searchInput}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, searchProduct: value } : d,
+                          );
+                        } else {
+                          handleSearchInputChange(value);
+                        }
+                      }}
                       autoComplete="off"
                       spellCheck={false}
                     />
-                    {isSearching ? <MdAutorenew size={18} className={`${style.searchSpinner} the-spinner`} aria-hidden /> : null}
+                    {!deferFilters && isSearching ? (
+                      <MdAutorenew
+                        size={18}
+                        className={`${style.searchSpinner} the-spinner`}
+                        aria-hidden
+                      />
+                    ) : null}
                   </div>
                 </div>
 
@@ -820,10 +946,21 @@ function HistoryShop() {
                   <select
                     className={style.filterControl}
                     id="paymentStatusMobile"
-                    value={dataFilter.paymentStatus}
-                    onChange={(event) =>
-                      updateFilter({ paymentStatus: event.target.value })
+                    value={
+                      deferFilters
+                        ? filterDraft.paymentStatus
+                        : dataFilter.paymentStatus
                     }
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (deferFilters) {
+                        setFilterDraft((d) =>
+                          d ? { ...d, paymentStatus: value } : d,
+                        );
+                      } else {
+                        updateFilter({ paymentStatus: value });
+                      }
+                    }}
                   >
                     <option value="allPayment">Todos</option>
                     <option value="paid">Pagado</option>
@@ -837,8 +974,17 @@ function HistoryShop() {
                   <select
                     className={style.filterControl}
                     id="stateMobile"
-                    value={dataFilter.status}
-                    onChange={(event) => updateFilter({ status: event.target.value })}
+                    value={deferFilters ? filterDraft.status : dataFilter.status}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (deferFilters) {
+                        setFilterDraft((d) =>
+                          d ? { ...d, status: value } : d,
+                        );
+                      } else {
+                        updateFilter({ status: value });
+                      }
+                    }}
                   >
                     <option value="allState">Todos los estados</option>
                     <option value="entregado">Entregado</option>
@@ -855,35 +1001,67 @@ function HistoryShop() {
                     <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha desde"
-                      value={dataFilter.startDate || ""}
-                      onChange={(value) => updateFilter({ startDate: value })}
+                      value={
+                        deferFilters
+                          ? filterDraft.startDate
+                          : dataFilter.startDate || ""
+                      }
+                      onChange={(value) => {
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, startDate: value } : d,
+                          );
+                        } else {
+                          updateFilter({ startDate: value });
+                        }
+                      }}
                     />
                     <DateFilterInput
                       className={style.filterControl}
                       aria-label="Fecha hasta"
-                      value={dataFilter.endDate || ""}
-                      onChange={(value) => updateFilter({ endDate: value })}
+                      value={
+                        deferFilters
+                          ? filterDraft.endDate
+                          : dataFilter.endDate || ""
+                      }
+                      onChange={(value) => {
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, endDate: value } : d,
+                          );
+                        } else {
+                          updateFilter({ endDate: value });
+                        }
+                      }}
                     />
                   </div>
                 </div>
 
-                {hasActiveFilters ? (
-                  <button type="button" className={style.clearFiltersBtn} style={{ marginTop: 8 }} onClick={clearFilters}>
+                {(deferFilters ? draftHasFilters : hasActiveFilters) ? (
+                  <button
+                    type="button"
+                    className={style.clearFiltersBtn}
+                    style={{ marginTop: 8 }}
+                    onClick={handleClearFilters}
+                  >
                     Limpiar filtros
                   </button>
                 ) : null}
-
-                <button
-                  type="button"
-                  className={style.applyFiltersBtn}
-                  onClick={() => setSidebarOpen(false)}
-                >
-                  Aplicar
-                </button>
               </div>
+            </div>
+            <div className={style.mobileFiltersFooter}>
+              <button
+                type="button"
+                className={style.applyFiltersBtn}
+                onClick={applyFilterSidebar}
+                disabled={loading}
+              >
+                {loading ? "Aplicando..." : "Aplicar"}
+              </button>
             </div>
           </div>
         </aside>
+        </BodyPortal>
         {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
 
         <div className={`${style.filtersCard} ${style.desktopOnlyFilters}`}>
@@ -893,7 +1071,7 @@ function HistoryShop() {
               <button
                 type="button"
                 className={style.clearFiltersBtn}
-                onClick={clearFilters}
+                onClick={handleClearFilters}
               >
                 Limpiar filtros
               </button>
@@ -1000,7 +1178,7 @@ function HistoryShop() {
                 data-cy="historial-compras-list-retry"
                 onClick={() => initDataHistory()}
                 style={{
-                  background: "#bb3d4b",
+                  background: "var(--app-brand)",
                   color: "#fff",
                   border: "none",
                   borderRadius: 8,

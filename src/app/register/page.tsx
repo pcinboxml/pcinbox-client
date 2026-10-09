@@ -31,13 +31,8 @@ const Register = () => {
   useBeforeUnloadGuard(loadingRegister || loadingRegisterGoogle);
 
   return (
-    <section
-      className={`border flex ${styles.section}`}
-      style={{
-        marginBottom: "80px",
-      }}
-    >
-      <div className={`w-[50%] ${styles.containerImg}`}>
+    <section className={`border ${styles.section}`}>
+      <div className={styles.containerImg}>
         <ImgWithFallback
           className={styles.img}
           src="/pc_gamer.jpeg"
@@ -46,7 +41,7 @@ const Register = () => {
         />
       </div>
 
-      <div className={`w-[50%] ${styles.containerForm}`}>
+      <div className={styles.containerForm}>
         <div className={styles.theHead}>
           <span>PCinbox tu mejor opción para empezar a armar tu PC Gamer.</span>
           <br />
@@ -94,7 +89,7 @@ const Register = () => {
               name="lada"
               value={formData.lada}
               onChange={handleInputChange}
-              className={`border bg-gray-50 outline-none ${styles.ladaSelect}`}
+              className={`border bg-gray-50 dark:bg-zinc-900 outline-none ${styles.ladaSelect}`}
               style={{ width: "90px" }}
             >
               <option value="+52">+52</option>

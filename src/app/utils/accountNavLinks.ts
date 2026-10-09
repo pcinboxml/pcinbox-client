@@ -19,7 +19,7 @@ export function getAccountNavLinks(options?: {
   return ACCOUNT_NAV_LINKS.filter((link) => link.path !== "/cambiar-contrasena");
 }
 
-export const ACCOUNT_LOGOUT_LABEL = "Cerrar sesión";
+export const ACCOUNT_LOGOUT_LABEL = "Cerrar Sesión";
 
 export const ACCOUNT_PREFETCH_PATHS = [
   ...ACCOUNT_NAV_LINKS.map((link) => link.path),

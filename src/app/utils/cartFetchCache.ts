@@ -53,6 +53,15 @@ export function invalidateCartFetchCache() {
   pageInFlight.clear();
 }
 
+/** true si ya hubo al menos un getCart resuelto (incluye carrito vacío). */
+export function hasCartFetchSettled(): boolean {
+  return cachedItems !== undefined;
+}
+
+export function getCartFetchInFlight(): Promise<ProductI[]> | null {
+  return inFlight;
+}
+
 export function markCartMutationFetch() {
   lastMutationFetchAt = Date.now();
 }

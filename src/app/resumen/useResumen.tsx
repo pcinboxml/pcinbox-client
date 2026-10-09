@@ -125,7 +125,8 @@ const useResumen = () => {
           nextProducts = await refreshCartFromServer({ force: true });
         }
 
-        await refreshDeliveryState();
+        if (!nextProducts?.length) return;
+        await refreshDeliveryState(nextProducts);
         await fetchSummary(nextProducts);
 
         if (showQuantityAlert) {
@@ -191,13 +192,15 @@ const useResumen = () => {
 
       try {
         if (isBuyNowLine) {
-          const { restoredCart } = abandonBuyNow();
+          const cartProducts = dataCart ?? [];
+          const { restoredCart } = abandonBuyNow(cartProducts);
           if (!restoredCart) {
             onRouterLink("/principal");
             return;
           }
-          await refreshDeliveryState();
-          await fetchSummary();
+          const restoredProducts = dataCart ?? [];
+          await refreshDeliveryState(restoredProducts);
+          await fetchSummary(restoredProducts);
           return;
         }
 
@@ -222,7 +225,9 @@ const useResumen = () => {
           return;
         }
 
-        await refreshDeliveryState();
+        // Pasar el carrito ya actualizado: evita reevaluar entrega/snapshot
+        // con líneas borradas (bloqueaba Confirmar orden).
+        await refreshDeliveryState(remaining);
         await fetchSummary(remaining);
       } catch (error: any) {
         setDataModal({
@@ -276,7 +281,7 @@ const useResumen = () => {
     if (!productsKey || !productsToShow?.length) return;
     void (async () => {
       try {
-        await refreshDeliveryState();
+        await refreshDeliveryState(productsToShow);
         await fetchSummary(productsToShow);
       } catch {
         // fetchSummary ya traga errores de API; evitar unhandled rejection.
@@ -319,7 +324,9 @@ const useResumen = () => {
     setLoadingCreateOrder(true);
 
     try {
-      const deliveryState = await refreshDeliveryState();
+      const deliveryState = await refreshDeliveryState(
+        productsToShow ?? undefined,
+      );
       if (deliveryState.needsWarning) {
         creatingOrderRef.current = false;
         setLoadingCreateOrder(false);

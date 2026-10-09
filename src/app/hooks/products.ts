@@ -9,20 +9,33 @@ import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
 
 const useProducts = (options?: { isPc?: boolean }) => {
   const [products, setProducts] = useState<ProductI[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const getProducts = async () => {
-      const params = new URLSearchParams();
-      if (options?.isPc) params.set("isPc", "1");
-      const query = params.toString();
-      const res = await fetch(
-        `${publicEnv.apiUrlProveedor}/getAllProduct${query ? `?${query}` : ""}`,
-      );
-      const data = await res.json();
-      setProducts(data?.data ?? []);
+      setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (options?.isPc) params.set("isPc", "1");
+        const query = params.toString();
+        const res = await fetch(
+          `${publicEnv.apiUrlProveedor}/getAllProduct${query ? `?${query}` : ""}`,
+        );
+        const data = await res.json();
+        if (!cancelled) setProducts(data?.data ?? []);
+      } catch {
+        if (!cancelled) setProducts([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
 
     void getProducts();
+    return () => {
+      cancelled = true;
+    };
   }, [options?.isPc]);
 
   useEffect(() => {
@@ -37,6 +50,7 @@ const useProducts = (options?: { isPc?: boolean }) => {
 
   return {
     products,
+    loading,
   };
 };
 

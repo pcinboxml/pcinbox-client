@@ -41,9 +41,11 @@ import { MdAutorenew, MdSchedule } from "react-icons/md";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken, dataCart } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
   const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
@@ -292,8 +294,10 @@ const ConfirmaProducts = () => {
             </div>
 
             {/* SUBTOTAL */}
-            <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-3 py-2 mt-4">
-              <div className="text-[#666666] font-bold text-lg">
+            <div
+              className={`w-full flex flex-col sm:flex-row justify-between items-center gap-3 py-2 mt-4 ${style.subtotalBar}`}
+            >
+              <div className="text-[#666666] dark:text-zinc-300 font-bold text-lg">
                 {/* Total de productos: {productsToShow.reduce((sum, item) => sum + (item.quantity || 1), 0)} productos */}
               </div>
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
@@ -311,10 +315,10 @@ const ConfirmaProducts = () => {
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2 border-t sm:border-t-0 border-[#ececec] pt-2 sm:pt-0">
-                  <span className="font-bold text-[#666666] text-lg">
+                  <span className="font-bold text-[#666666] dark:text-zinc-300 text-lg">
                     Sub total:
                   </span>
-                  <span className="font-bold text-[#bb3d4b] text-xl">
+                  <span className="font-bold text-[var(--app-brand)] text-xl">
                     {formatCurrency(subTotal)}
                   </span>
                 </div>
@@ -326,7 +330,7 @@ const ConfirmaProducts = () => {
               className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
-                className="border-2 border-[#B92B3D] bg-white text-[#B92B3D] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar || changingSucursal}
                 data-cy="checkout-empty-cart"
@@ -353,7 +357,7 @@ const ConfirmaProducts = () => {
                   void handleNextStep();
                 }}
                 disabled={!canPay || continuing || savingDraft || changingSucursal}
-                className="bg-[#B92B3D] py-2 px-5 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
                 data-cy="checkout-next-step"
                 aria-busy={continuing || savingDraft}
               >
@@ -368,7 +372,7 @@ const ConfirmaProducts = () => {
             />
           </div>
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={0} />
       ) : (
         <EmptyState

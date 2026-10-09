@@ -7,7 +7,10 @@ import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useCheckoutDraft, { CheckoutDraft } from "./useCheckoutDraft";
-import { invalidateCheckoutDraftCache } from "../utils/checkoutDraftCache";
+import {
+  invalidateCheckoutDraftCache,
+  setCheckoutDraftCache,
+} from "../utils/checkoutDraftCache";
 import {
   CheckoutStep,
   checkoutRoutes,
@@ -21,13 +24,18 @@ import {
 } from "../utils/checkoutStorage";
 import {
   CheckoutUiSession,
+  forgetDeliveryMethods,
   readCheckoutUiSession,
+  readDeliveryMethodStash,
+  rememberDeliveryMethods,
   writeCheckoutUiSession,
 } from "../utils/checkoutSessionStorage";
 import {
+  deliveryGroupKeyFromProduct,
   getUnconfiguredDeliveryGroupKeys,
   hasCartLinesChanged,
   requiresDeliveryReconfiguration,
+  retainDeliveryRecordsForProducts,
   snapshotToConfiguredGroupKeys,
   toCheckoutSnapshot,
 } from "../utils/checkoutValidation";
@@ -44,6 +52,40 @@ import {
   collectPendingDeliveryKeys,
   writeDeliveryReconfigFocusKeys,
 } from "../utils/deliveryReconfigFocus";
+
+let deliveryDraftWriteQueue: Promise<unknown> = Promise.resolve();
+
+/** Una sola escritura de deliveryGroups a la vez (hay varias instancias del hook). */
+export function enqueueDeliveryDraftWrite<T>(task: () => Promise<T>): Promise<T> {
+  const run = deliveryDraftWriteQueue.then(task, task);
+  deliveryDraftWriteQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+let deliveryEvalSeq = 0;
+let deliveryEvalAppliedSeq = 0;
+let deliveryEvalChain: Promise<void> = Promise.resolve();
+let deliveryEvalResult: DeliveryReconfigState | null = null;
+const deliveryEvalListeners = new Set<(state: DeliveryReconfigState) => void>();
+
+function claimDeliveryEval(): number {
+  deliveryEvalSeq += 1;
+  return deliveryEvalSeq;
+}
+
+function isDeliveryEvalCurrent(seq: number): boolean {
+  return seq === deliveryEvalSeq;
+}
+
+function publishDeliveryEval(seq: number, state: DeliveryReconfigState) {
+  if (seq !== deliveryEvalSeq) return;
+  deliveryEvalAppliedSeq = seq;
+  deliveryEvalResult = state;
+  deliveryEvalListeners.forEach((listener) => listener(state));
+}
 
 const CHECKOUT_RECONFIG_PATH_PREFIXES = [
   "/confirma-productos",
@@ -242,6 +284,98 @@ export function evaluateDeliveryReconfigState(
   return empty;
 }
 
+function pruneCheckoutUiSession(
+  uiSession: CheckoutUiSession,
+  products: ProductI[],
+): CheckoutUiSession {
+  return {
+    ...uiSession,
+    optionEnvio: retainDeliveryRecordsForProducts(uiSession.optionEnvio, products),
+    seguroEnvioRequired: retainDeliveryRecordsForProducts(
+      uiSession.seguroEnvioRequired,
+      products,
+    ),
+    addressByStore: retainDeliveryRecordsForProducts(
+      uiSession.addressByStore,
+      products,
+    ),
+  };
+}
+
+/** El borrador que se evalúa no debe conservar grupos del producto ya eliminado. */
+function withActiveDeliveryGroups(
+  draft: CheckoutDraft | null,
+  products: ProductI[] | null | undefined,
+): CheckoutDraft | null {
+  if (!draft?.deliveryGroups || !products?.length) return draft;
+  const deliveryGroups = retainDeliveryRecordsForProducts(
+    draft.deliveryGroups,
+    products,
+  );
+  const previousKeys = Object.keys(draft.deliveryGroups);
+  const removed = previousKeys.some((key) => !(key in deliveryGroups));
+  if (!removed) return draft;
+  return { ...draft, deliveryGroups };
+}
+
+function mergeStashIntoDraft(
+  draft: CheckoutDraft | null,
+  products: ProductI[] | null | undefined,
+): { draft: CheckoutDraft | null; changed: boolean } {
+  const stash = readDeliveryMethodStash();
+  const deliveryGroups = { ...(draft?.deliveryGroups ?? {}) };
+  let changed = false;
+
+  for (const product of products ?? []) {
+    const key = deliveryGroupKeyFromProduct(product);
+    const stashed = stash[key];
+    if (!stashed?.shipping_method || deliveryGroups[key]?.shipping_method) continue;
+    deliveryGroups[key] = {
+      shipping_method: stashed.shipping_method,
+      idAddress: stashed.idAddress ?? null,
+      wantsInsurance: stashed.wantsInsurance ?? null,
+    };
+    changed = true;
+  }
+
+  if (!changed) return { draft, changed: false };
+  return { draft: { ...(draft ?? {}), deliveryGroups }, changed: true };
+}
+
+function mergeStashIntoSession(
+  uiSession: CheckoutUiSession,
+  products: ProductI[] | null | undefined,
+): { uiSession: CheckoutUiSession; changed: boolean } {
+  const stash = readDeliveryMethodStash();
+  const optionEnvio = { ...(uiSession.optionEnvio ?? {}) };
+  const addressByStore = { ...(uiSession.addressByStore ?? {}) };
+  const seguroEnvioRequired = { ...(uiSession.seguroEnvioRequired ?? {}) };
+  let changed = false;
+
+  for (const product of products ?? []) {
+    const key = deliveryGroupKeyFromProduct(product);
+    const stashed = stash[key];
+    if (!stashed?.shipping_method || optionEnvio[key]) continue;
+    optionEnvio[key] = stashed.shipping_method;
+    if (stashed.idAddress && addressByStore[key] == null) {
+      addressByStore[key] = stashed.idAddress;
+    }
+    if (
+      (stashed.wantsInsurance === "si" || stashed.wantsInsurance === "no") &&
+      !seguroEnvioRequired[key]
+    ) {
+      seguroEnvioRequired[key] = stashed.wantsInsurance;
+    }
+    changed = true;
+  }
+
+  if (!changed) return { uiSession, changed: false };
+  return {
+    uiSession: { ...uiSession, optionEnvio, addressByStore, seguroEnvioRequired },
+    changed: true,
+  };
+}
+
 export default function useDeliveryReconfiguration() {
   const pathname = usePathname();
   const { hasToken } = useTheContext();
@@ -275,8 +409,8 @@ export default function useDeliveryReconfiguration() {
   const checkoutModeRef = useRef(checkoutMode);
   const hasTokenRef = useRef(hasToken);
   const stateRef = useRef(state);
-  const refreshInFlightRef = useRef(false);
   const forceDraftRef = useRef(false);
+  const lastResultRef = useRef(state);
 
   productsToShowRef.current = productsToShow;
   getDraftRef.current = getDraft;
@@ -285,30 +419,157 @@ export default function useDeliveryReconfiguration() {
   hasTokenRef.current = hasToken;
   stateRef.current = state;
 
-  const refresh = useCallback(async () => {
-    if (refreshInFlightRef.current) {
-      return stateRef.current;
-    }
-    refreshInFlightRef.current = true;
+  const runRefreshRef = useRef<
+    (
+      products: ProductI[] | null | undefined,
+      isStale: () => boolean,
+    ) => Promise<DeliveryReconfigState | null>
+  >(async () => null);
 
+  runRefreshRef.current = async (products, isStale) => {
     try {
-      const products = productsToShowRef.current;
       let draft: CheckoutDraft | null = null;
+      const forceDraft = forceDraftRef.current;
 
       if (hasTokenRef.current) {
         try {
-          draft = await getDraftRef.current({
-            force: forceDraftRef.current,
-          });
+          draft = await getDraftRef.current({ force: forceDraft });
         } catch {
           draft = null;
-        } finally {
-          forceDraftRef.current = false;
         }
       }
 
+      // Otro refresh (carrito ya actualizado) quedó en cola: no guardar ni
+      // evaluar con esta lista.
+      if (isStale()) {
+        if (forceDraft) forceDraftRef.current = true;
+        return null;
+      }
+      forceDraftRef.current = false;
+
       let uiSession = readCheckoutUiSession();
-      let selections = buildShippingSelections(draft, uiSession);
+
+      const persistActiveGroups = async (
+        source: CheckoutDraft | null,
+        requested: NonNullable<CheckoutDraft["deliveryGroups"]>,
+      ): Promise<CheckoutDraft | null> => {
+        if (!hasTokenRef.current || isStale()) return source;
+        const active = retainDeliveryRecordsForProducts(requested, products);
+        const previous = source?.deliveryGroups ?? {};
+        const previousKeys = Object.keys(previous).filter(
+          (key) => previous[key] != null,
+        );
+        const activeKeys = Object.keys(active);
+        const hasOrphan = previousKeys.some((key) => !(key in active));
+        const same =
+          !hasOrphan &&
+          previousKeys.length === activeKeys.length &&
+          activeKeys.every((key) => {
+            const nextGroup = active[key];
+            const prevGroup = previous[key];
+            return (
+              nextGroup?.shipping_method === prevGroup?.shipping_method &&
+              (nextGroup?.idAddress ?? null) === (prevGroup?.idAddress ?? null) &&
+              (nextGroup?.wantsInsurance ?? null) ===
+                (prevGroup?.wantsInsurance ?? null)
+            );
+          });
+        if (same) return source;
+
+        const saved = await enqueueDeliveryDraftWrite(async () => {
+          if (isStale()) return undefined;
+          // Un merge parcial dejaría la bodega o el proveedor ya eliminado.
+          if (hasOrphan) {
+            await saveDraftRef.current({ deliveryGroups: null });
+            if (!activeKeys.length) return undefined;
+          }
+          return saveDraftRef.current({ deliveryGroups: active });
+        });
+        if (isStale()) return null;
+        const next: CheckoutDraft = {
+          ...(source || {}),
+          ...(saved || {}),
+          deliveryGroups: active,
+        };
+        setCheckoutDraftCache(next);
+        return next;
+      };
+
+      rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
+
+      const restoredDraft = mergeStashIntoDraft(draft, products);
+      draft = restoredDraft.draft;
+      const restoredSession = mergeStashIntoSession(uiSession, products);
+      uiSession = restoredSession.uiSession;
+
+      if (restoredSession.changed && !isStale()) {
+        writeCheckoutUiSession({
+          optionEnvio: uiSession.optionEnvio,
+          seguroEnvioRequired: uiSession.seguroEnvioRequired,
+          addressByStore: uiSession.addressByStore,
+        });
+      }
+
+      if (products?.length && !isStale()) {
+        const activeGroups = retainDeliveryRecordsForProducts(
+          draft?.deliveryGroups,
+          products,
+        );
+        try {
+          const persisted = await persistActiveGroups(draft, activeGroups);
+          if (persisted === null) return null;
+          draft = persisted;
+        } catch {
+          draft = { ...(draft || {}), deliveryGroups: activeGroups };
+        }
+      }
+
+      if (isStale()) return null;
+
+      // La evaluación usa solo grupos del carrito visible.
+      // El servidor también: si sobra la bodega de un producto eliminado,
+      // responde que los grupos no coinciden con el checkout.
+      const draftForEval = withActiveDeliveryGroups(draft, products) ?? draft;
+      const sessionForEval = products?.length
+        ? pruneCheckoutUiSession(uiSession, products)
+        : uiSession;
+
+      let selections = buildShippingSelections(draftForEval, sessionForEval);
+
+      // Si un refresh anterior alcanzó a vaciar el draft, reponer los métodos
+      // que la sesión todavía tiene para el carrito vigente.
+      if (products?.length && hasTokenRef.current) {
+        const draftHasMethod = Object.values(draft?.deliveryGroups ?? {}).some(
+          (group) => Boolean(group?.shipping_method),
+        );
+        const missing = Object.entries(selections).filter(
+          ([key, method]) =>
+            Boolean(method) && !draft?.deliveryGroups?.[key]?.shipping_method,
+        );
+        if (!draftHasMethod && missing.length && !isStale()) {
+          const deliveryGroups = retainDeliveryRecordsForProducts(
+            draft?.deliveryGroups,
+            products,
+          );
+          for (const [key, method] of missing) {
+            deliveryGroups[key] = {
+              ...(deliveryGroups[key] || {}),
+              shipping_method: method,
+              idAddress: deliveryGroups[key]?.idAddress ?? null,
+              wantsInsurance: deliveryGroups[key]?.wantsInsurance ?? null,
+            };
+          }
+          try {
+            const persisted = await persistActiveGroups(draft, deliveryGroups);
+            if (persisted === null) return null;
+            draft = persisted;
+            selections = buildShippingSelections(draft, uiSession);
+          } catch {
+            draft = { ...(draft || {}), deliveryGroups };
+          }
+          if (isStale()) return null;
+        }
+      }
 
       // 1) Licencias digitales nuevas → método digital automático.
       const digitalAuto = buildAutoDigitalShippingSelections(
@@ -316,13 +577,19 @@ export default function useDeliveryReconfiguration() {
         selections,
       );
       if (digitalAuto.changed) {
+        if (isStale()) return null;
         selections = digitalAuto.nextSelections;
-        writeCheckoutUiSession({ optionEnvio: selections });
+        const optionEnvio = {
+          ...(readCheckoutUiSession().optionEnvio ?? {}),
+          ...selections,
+        };
+        writeCheckoutUiSession({ optionEnvio });
         uiSession = { ...uiSession, optionEnvio: selections };
 
-        // Persistir siempre (aunque no hubiera draft previo): el summary del
-        // servidor solo mira deliveryGroups del borrador.
-        const deliveryGroups = { ...(draft?.deliveryGroups || {}) };
+        const deliveryGroups = retainDeliveryRecordsForProducts(
+          draft?.deliveryGroups,
+          products,
+        );
         for (const key of digitalAuto.autoKeys) {
           deliveryGroups[key] = {
             ...(deliveryGroups[key] || {}),
@@ -332,15 +599,14 @@ export default function useDeliveryReconfiguration() {
           };
         }
         try {
-          const saved = await saveDraftRef.current({ deliveryGroups });
-          draft = {
-            ...(draft || {}),
-            ...(saved || {}),
-            deliveryGroups: saved?.deliveryGroups ?? deliveryGroups,
-          };
+          const persisted = await persistActiveGroups(draft, deliveryGroups);
+          if (persisted === null) return null;
+          draft = persisted;
+          rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
         } catch {
           draft = { ...(draft || {}), deliveryGroups };
         }
+        if (isStale()) return null;
       }
 
       // 2) Ajuste de carriers inválidos (Estafeta → PE, etc.).
@@ -351,19 +617,35 @@ export default function useDeliveryReconfiguration() {
         );
 
         if (adjustment.changed) {
-          writeCheckoutUiSession({ optionEnvio: adjustment.nextSelections });
+          if (isStale()) return null;
+          const optionEnvio = {
+            ...(readCheckoutUiSession().optionEnvio ?? {}),
+            ...adjustment.nextSelections,
+          };
+          for (const key of adjustment.clearedKeys) {
+            delete optionEnvio[key];
+          }
+          writeCheckoutUiSession({ optionEnvio });
+          forgetDeliveryMethods(adjustment.clearedKeys);
           uiSession = readCheckoutUiSession();
           selections = adjustment.nextSelections;
 
-          if (draft?.deliveryGroups) {
-            const deliveryGroups = { ...draft.deliveryGroups };
+          if (draft?.deliveryGroups || adjustment.changed) {
+            const deliveryGroups = retainDeliveryRecordsForProducts(
+              draft?.deliveryGroups,
+              products,
+            );
 
             for (const [key, method] of Object.entries(
               adjustment.nextSelections,
             )) {
-              if (!deliveryGroups[key] || !method) continue;
+              if (!method) continue;
               deliveryGroups[key] = {
-                ...deliveryGroups[key],
+                ...(deliveryGroups[key] || {
+                  shipping_method: method,
+                  idAddress: null,
+                  wantsInsurance: null,
+                }),
                 shipping_method: method,
               };
             }
@@ -377,19 +659,19 @@ export default function useDeliveryReconfiguration() {
             }
 
             try {
-              const saved = await saveDraftRef.current({ deliveryGroups });
-              if (saved) {
-                draft = {
-                  ...draft,
-                  deliveryGroups: saved.deliveryGroups ?? deliveryGroups,
-                };
-              }
+              const persisted = await persistActiveGroups(draft, deliveryGroups);
+              if (persisted === null) return null;
+              draft = persisted;
+              rememberDeliveryMethods(draft?.deliveryGroups, uiSession);
             } catch {
               // La UI seguirá mostrando advertencia si aplica.
             }
           }
+          if (isStale()) return null;
         }
       }
+
+      if (isStale()) return null;
 
       const step =
         getCheckoutStep() ??
@@ -397,11 +679,16 @@ export default function useDeliveryReconfiguration() {
           ? (draft.checkoutStep as CheckoutStep)
           : null);
 
+      const evaluatedDraft = withActiveDeliveryGroups(draft, products) ?? draft;
+      const evaluatedSession = products?.length
+        ? pruneCheckoutUiSession(uiSession, products)
+        : uiSession;
+
       const next = evaluateDeliveryReconfigState(products, {
-        draft,
+        draft: evaluatedDraft,
         checkoutStep: step,
         checkoutMode: checkoutModeRef.current,
-        uiSession,
+        uiSession: evaluatedSession,
       });
 
       // Snapshot al día solo si ya no hay pendientes (evita “olvidar” grupos nuevos).
@@ -409,9 +696,11 @@ export default function useDeliveryReconfiguration() {
         writeCheckoutSnapshot(toCheckoutSnapshot(products));
       }
 
+      lastResultRef.current = next;
       setState((prev) => (sameReconfigState(prev, next) ? prev : next));
       return next;
     } catch {
+      if (isStale()) return null;
       const fallback: DeliveryReconfigState = {
         needsWarning: false,
         unconfiguredKeys: [],
@@ -421,12 +710,69 @@ export default function useDeliveryReconfiguration() {
           getCheckoutStep() ?? CheckoutStep.CONFIRMAR_PRODUCTOS,
         isPastDeliveryStep: false,
       };
+      lastResultRef.current = fallback;
       setState((prev) => (sameReconfigState(prev, fallback) ? prev : fallback));
       return fallback;
-    } finally {
-      refreshInFlightRef.current = false;
     }
-  }, [productsKey]);
+  };
+
+  useEffect(() => {
+    const onEval = (next: DeliveryReconfigState) => {
+      lastResultRef.current = next;
+      setState((prev) => (sameReconfigState(prev, next) ? prev : next));
+    };
+    deliveryEvalListeners.add(onEval);
+    return () => {
+      deliveryEvalListeners.delete(onEval);
+    };
+  }, []);
+
+  const refresh = useCallback(
+    (productsOverride?: ProductI[]): Promise<DeliveryReconfigState> => {
+      const seq = claimDeliveryEval();
+      const products =
+        productsOverride !== undefined
+          ? productsOverride
+          : (productsToShowRef.current ?? undefined);
+
+      const run = deliveryEvalChain.then(async () => {
+        if (!isDeliveryEvalCurrent(seq)) return null;
+        const value = await runRefreshRef.current(
+          products,
+          () => !isDeliveryEvalCurrent(seq),
+        );
+        if (value && isDeliveryEvalCurrent(seq)) {
+          publishDeliveryEval(seq, value);
+        }
+        return value;
+      });
+
+      deliveryEvalChain = run.then(
+        () => undefined,
+        () => undefined,
+      );
+
+      return run.then(async (value) => {
+        if (value && isDeliveryEvalCurrent(seq)) return value;
+
+        let spins = 0;
+        while (deliveryEvalAppliedSeq !== deliveryEvalSeq && spins < 10) {
+          spins += 1;
+          const pending = deliveryEvalChain;
+          await pending;
+          if (
+            pending === deliveryEvalChain &&
+            deliveryEvalAppliedSeq !== deliveryEvalSeq
+          ) {
+            break;
+          }
+        }
+
+        return deliveryEvalResult ?? lastResultRef.current;
+      });
+    },
+    [],
+  );
 
   useEffect(() => {
     void refresh();

@@ -7,10 +7,19 @@ import ProductI from "@/app/interfaces/products/product.interface";
 import useCard from "./useCard";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
-import { getTopFeatures } from "./featureIcons";
+import {
+  FEATURE_ICON_COLOR_BLUE,
+  FEATURE_ICON_COLOR_DARK,
+  FEATURE_ICON_COLOR_INVERSE,
+  FEATURE_ICON_COLOR_LIGHT,
+  FEATURE_ICON_COLOR_ORANGE,
+  FEATURE_ICON_COLOR_PURPLE,
+  getTopFeatures,
+} from "./featureIcons";
 import BranchStockTooltip from "../branchStockTooltip/BranchStockTooltip";
 import { useTheContext } from "@/app/services/globalContext";
 import ProductImageCarousel from "../productImageCarousel/ProductImageCarousel";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 import {
   FavoriteActionButton,
   ProductActionButtonsRow,
@@ -21,6 +30,7 @@ import {
   needsBranchSelector,
   openBranchSelectorModal,
 } from "@/app/utils/branchSelectorModal";
+import { useThemeMode } from "@/app/providers/ThemeProvider";
 
 function resolveProductImages(product: ProductI): string[] {
   const raw =
@@ -38,11 +48,24 @@ const Card = ({ product }: { product: ProductI }) => {
   const { onRouterLink, formatCurrency, handleToggleFavorites, handleShare } =
     useService();
   const { setDataModal, hasToken } = useTheContext();
+  const { theme } = useThemeMode();
   const { handleAddProductCart, isAdding } = useCard();
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [isFavorite, setIsFavorite] = useState(
     Boolean((product as any)?.isFavorite),
   );
+  const featureIconColor =
+    theme === "orange"
+      ? FEATURE_ICON_COLOR_ORANGE
+      : theme === "purple"
+        ? FEATURE_ICON_COLOR_PURPLE
+        : theme === "blue"
+          ? FEATURE_ICON_COLOR_BLUE
+          : theme === "dark"
+            ? FEATURE_ICON_COLOR_DARK
+            : theme === "inverse"
+              ? FEATURE_ICON_COLOR_INVERSE
+              : FEATURE_ICON_COLOR_LIGHT;
 
   useEffect(() => {
     setIsFavorite(Boolean((product as any)?.isFavorite));
@@ -141,10 +164,14 @@ const Card = ({ product }: { product: ProductI }) => {
           title={product.name}
           onClick={goToDetails}
         >
+          <HalloweenAccent seed={`card-name-${product.idProduct}`} />
           {product.name}
         </a>
 
-        <span className="code">SKU: {product.sku}</span>
+        <span className="code">
+          <HalloweenAccent seed={`card-sku-${product.idProduct}`} />
+          SKU: {product.sku}
+        </span>
 
         <div className="rating-row">
           <Rating
@@ -153,7 +180,7 @@ const Card = ({ product }: { product: ProductI }) => {
             readOnly
             value={ratingTotal}
             size="small"
-            sx={{ color: "#BB3D4B" }}
+            sx={{ color: "var(--app-brand)" }}
           />
           <span className="review-count">({product.reviews?.length ?? 0})</span>
         </div>
@@ -166,7 +193,7 @@ const Card = ({ product }: { product: ProductI }) => {
                   typeof product.caracteristicas === "string"
                     ? JSON.parse(product.caracteristicas)
                     : product.caracteristicas;
-                const features = getTopFeatures(parsed, 3);
+                const features = getTopFeatures(parsed, 3, featureIconColor);
                 if (!features.length) return null;
                 return (
                   <>
@@ -187,6 +214,7 @@ const Card = ({ product }: { product: ProductI }) => {
                       className="feat-more"
                       onClick={goToDetails}
                     >
+                      <HalloweenAccent seed={`card-more-${product.idProduct}`} />
                       Ver más
                     </button>
                   </>
@@ -228,8 +256,9 @@ const Card = ({ product }: { product: ProductI }) => {
                 <MdAutorenew size={18} className="the-spinner" />
               ) : product.stock > 0 ? (
                 <>
+                  <HalloweenAccent seed={`card-add-${product.idProduct}`} />
                   Agregar
-                  <MdShoppingCart size={16} color="white" />
+                  <MdShoppingCart size={16} color="currentColor" />
                 </>
               ) : (
                 "No disponible"

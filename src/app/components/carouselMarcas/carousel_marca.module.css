@@ -30,6 +30,12 @@
   height: 48px !important;
 }
 
+/* Dark: silueta blanca (sin chips) */
+:global(html.dark) .image {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
 @keyframes scroll {
   from {
     transform: translateX(0);

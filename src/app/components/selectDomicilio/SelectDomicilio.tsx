@@ -12,6 +12,8 @@ type Props = {
   setAddressByStore: Dispatch<SetStateAction<Record<string, number>>>;
   setOptionEnvio: Dispatch<SetStateAction<Record<string, string>>>;
   isChangeMode?: boolean;
+  /** false mientras se hidratan domicilios del servidor */
+  addressesReady?: boolean;
 };
 
 const SelectDomicilio = ({
@@ -20,6 +22,7 @@ const SelectDomicilio = ({
   setAddressByStore,
   setOptionEnvio,
   isChangeMode = false,
+  addressesReady = true,
 }: Props) => {
   const {
     dataUserAddress,
@@ -38,6 +41,21 @@ const SelectDomicilio = ({
   const selectedId = Number(localAddressByStore[envioKey] || 0);
   const hasSelectedAddress = selectedId > 0;
   const addresses = dataUserAddress ?? [];
+  const [ready, setReady] = useState(addressesReady);
+
+  useEffect(() => {
+    setReady(addressesReady);
+  }, [addressesReady]);
+
+  useEffect(() => {
+    if (addresses.length > 0) setReady(true);
+  }, [addresses.length]);
+
+  useEffect(() => {
+    if (ready) return;
+    const timer = window.setTimeout(() => setReady(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   const openRegisterAddress = () => {
     setIsEditAddress({
@@ -96,8 +114,8 @@ const SelectDomicilio = ({
                   key={address.idAddress}
                   className={`relative block cursor-pointer rounded-xl border-2 transition-colors ${
                     isSelected
-                      ? "border-[#bb3d4b] bg-red-50"
-                      : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+                      ? "border-[var(--app-brand)] bg-red-50 dark:bg-[color-mix(in_srgb,var(--app-brand)_18%,transparent)] dark:border-[var(--app-brand)] dark:shadow-[0_0_18px_color-mix(in srgb, var(--app-brand) 20%, transparent)]"
+                      : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-gray-300 hover:bg-gray-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                   }`}
                   style={{ padding: "1rem 1.15rem" }}
                 >
@@ -122,8 +140,8 @@ const SelectDomicilio = ({
                     <div
                       className={`shrink-0 rounded-full border-2 flex items-center justify-center ${
                         isSelected
-                          ? "border-[#bb3d4b] bg-[#bb3d4b]"
-                          : "border-gray-300 bg-white"
+                          ? "border-[var(--app-brand)] bg-[var(--app-brand)]"
+                          : "border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-900"
                       }`}
                       style={{
                         width: "18px",
@@ -132,28 +150,48 @@ const SelectDomicilio = ({
                       }}
                     >
                       {isSelected && (
-                        <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[var(--app-brand-ink,#fff)]" />
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <p
-                        className="m-0 text-[0.9375rem] font-semibold text-gray-800 leading-snug"
+                        className={`m-0 text-[0.9375rem] font-semibold leading-snug ${
+                          isSelected
+                            ? "text-gray-900 dark:text-zinc-50"
+                            : "text-gray-800 dark:text-zinc-100"
+                        }`}
                         style={{ marginBottom: "0.25rem" }}
                       >
                         {address.street} #{address.noExt}
                         {address.noInt && ` Int. ${address.noInt}`}
                       </p>
                       <p
-                        className="m-0 text-[0.8125rem] text-gray-500 leading-relaxed"
+                        className={`m-0 text-[0.8125rem] leading-relaxed ${
+                          isSelected
+                            ? "text-gray-600 dark:text-zinc-300"
+                            : "text-gray-500 dark:text-zinc-400"
+                        }`}
                         style={{ marginTop: "0.2rem" }}
                       >
                         {address.cologne}, {address.city}
                       </p>
-                      <p className="m-0 text-[0.8125rem] text-gray-500 leading-relaxed">
+                      <p
+                        className={`m-0 text-[0.8125rem] leading-relaxed ${
+                          isSelected
+                            ? "text-gray-600 dark:text-zinc-300"
+                            : "text-gray-500 dark:text-zinc-400"
+                        }`}
+                      >
                         {address.state}, {address.country} · CP {address.postalCode}
                       </p>
-                      <p className="m-0 mt-0.5 text-[0.75rem] text-gray-400">
+                      <p
+                        className={`m-0 mt-0.5 text-[0.75rem] ${
+                          isSelected
+                            ? "text-gray-500 dark:text-zinc-400"
+                            : "text-gray-400 dark:text-zinc-500"
+                        }`}
+                      >
                         {address.phone1}
                         {address.phone2 && ` · ${address.phone2}`}
                       </p>
@@ -162,7 +200,7 @@ const SelectDomicilio = ({
                     {isSelected && (
                       <CheckCircle
                         size={18}
-                        className="absolute text-[#bb3d4b]"
+                        className="absolute text-[var(--app-brand)] dark:text-[var(--app-brand)] dark:drop-shadow-[0_0_8px_color-mix(in srgb, var(--app-brand) 55%, transparent)]"
                         style={{ top: "0.85rem", right: "0.85rem" }}
                       />
                     )}
@@ -192,7 +230,7 @@ const SelectDomicilio = ({
                 }
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
-              className="min-h-[42px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+              className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] font-medium cursor-pointer hover:bg-[var(--app-surface-muted)]"
             >
               Cancelar
             </button>
@@ -207,12 +245,19 @@ const SelectDomicilio = ({
                 }));
                 setDataModal((prev) => ({ ...prev, isOpen: false }));
               }}
-              className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Aceptar
             </button>
           </div>
         </>
+      ) : !ready ? (
+        <div
+          className="app-modal-scroll px-5 py-8 text-center text-sm text-[var(--app-text-muted)]"
+          aria-busy="true"
+        >
+          Cargando domicilios…
+        </div>
       ) : (
         <>
           <div className="app-modal-scroll px-5 py-4 flex flex-col gap-3">
@@ -227,7 +272,7 @@ const SelectDomicilio = ({
             <button
               type="button"
               onClick={openRegisterAddress}
-              className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[#bb3d4b] text-white font-bold cursor-pointer hover:bg-[#a32d39]"
+              className="min-h-[42px] w-full px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)]"
             >
               Agregar domicilio
             </button>

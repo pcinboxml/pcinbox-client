@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import BrandLogo from "@/app/components/brandLogo/BrandLogo";
 import styles from "./notFound.module.css";
 
 export default function NotFoundView() {
@@ -36,13 +37,7 @@ export default function NotFoundView() {
     <section className={styles.root} aria-labelledby="not-found-title">
       <div className={styles.card}>
         <div className={styles.logoWrap}>
-          <img
-            src="/logo.png"
-            alt="PCINBOX"
-            className={styles.logo}
-            width={200}
-            height={56}
-          />
+          <BrandLogo size="desktop" alt="PCINBOX" />
         </div>
 
         <p className={styles.code} aria-hidden="true">

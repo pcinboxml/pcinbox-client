@@ -11,7 +11,7 @@ const Stars = ({ rating }: { rating: number }) => (
     {Array.from({ length: 5 }).map((_, i) => (
       <svg
         key={i}
-        className={`w-4 h-4 ${i < Math.round(rating) ? "text-amber-400" : "text-zinc-200"}`}
+        className={`w-4 h-4 ${i < Math.round(rating) ? "text-amber-400" : "text-zinc-200 dark:text-zinc-500"}`}
         fill="currentColor"
         viewBox="0 0 20 20"
       >
@@ -31,7 +31,7 @@ const ReviewCard = ({ review }: { review: GoogleReviewItem }) => {
   return (
     <div
       style={{ padding: "10px" }}
-      className="review-card flex-shrink-0 w-80 bg-white rounded-2xl p-6 shadow-sm border border-zinc-100 mx-3 select-none"
+      className="review-card flex-shrink-0 w-80 bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-100 dark:border-zinc-700 mx-3 select-none"
     >
       <div className="flex items-center gap-3 mb-4 relative">
         <div
@@ -53,10 +53,10 @@ const ReviewCard = ({ review }: { review: GoogleReviewItem }) => {
           </span>
         </div>
         <div className="overflow-hidden">
-          <p className="font-semibold text-zinc-800 text-sm truncate">
+          <p className="font-semibold text-zinc-800 dark:text-zinc-100 text-sm truncate">
             {review.author_name}
           </p>
-          <p className="text-zinc-400 text-xs">
+          <p className="text-zinc-400 dark:text-zinc-500 text-xs">
             {new Date(review.date).toLocaleDateString("es-MX", {
               year: "numeric",
               month: "long",
@@ -71,7 +71,7 @@ const ReviewCard = ({ review }: { review: GoogleReviewItem }) => {
 
       <Stars rating={review.rating} />
 
-      <p className="mt-3 text-zinc-600 text-sm leading-relaxed line-clamp-4">
+      <p className="mt-3 text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed line-clamp-4">
         {review.text}
       </p>
     </div>
@@ -212,23 +212,23 @@ export default function GoogleReviewsCarousel() {
 
   return (
     <div className="border w-full">
-      <section className="bg-gradient-to-b from-slate-50 to-white overflow-hidden">
+      <section className="bg-gradient-to-b from-slate-50 to-white dark:from-zinc-950 dark:to-zinc-900 overflow-hidden">
         <div className="text-center mb-10 px-4" style={{ padding: "10px" }}>
           <div
             style={{ padding: "10px" }}
-            className="inline-flex items-center gap-2 bg-white border border-zinc-200 rounded-full px-4 py-1.5 mb-4 shadow-sm"
+            className="inline-flex items-center gap-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-full px-4 py-1.5 mb-4 shadow-sm"
           >
             <GoogleIcon />
-            <span className="text-sm font-medium text-zinc-600">
+            <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300">
               Reseñas de Google
             </span>
           </div>
-          <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">
+          <h2 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
             Lo que dicen nuestros clientes
           </h2>
           <div className="flex items-center justify-center gap-2 mt-3">
             <Stars rating={mediaRating} />
-            <span className="text-zinc-500 text-sm font-medium">
+            <span className="text-zinc-500 dark:text-zinc-400 text-sm font-medium">
               {mediaRating}
             </span>
           </div>
@@ -237,7 +237,7 @@ export default function GoogleReviewsCarousel() {
               href={googleReviewsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block mt-4 text-sm font-medium text-blue-600 hover:text-blue-700 underline"
+              className="inline-block mt-4 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline"
             >
               Ver todas las reseñas en Google
             </a>
@@ -252,8 +252,8 @@ export default function GoogleReviewsCarousel() {
             onTouchStart={() => setIsPaused(true)}
             onTouchEnd={() => setIsPaused(false)}
           >
-            <div className="pointer-events-none absolute left-0 top-0 h-full w-24 z-10 bg-gradient-to-r from-slate-50 to-transparent" />
-            <div className="pointer-events-none absolute right-0 top-0 h-full w-24 z-10 bg-gradient-to-l from-white to-transparent" />
+            <div className="pointer-events-none absolute left-0 top-0 h-full w-24 z-10 bg-gradient-to-r from-slate-50 dark:from-zinc-950 to-transparent" />
+            <div className="pointer-events-none absolute right-0 top-0 h-full w-24 z-10 bg-gradient-to-l from-white dark:from-zinc-900 to-transparent" />
 
             <div className="overflow-hidden">
               <div ref={trackRef} className="flex will-change-transform py-4">

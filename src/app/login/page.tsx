@@ -15,7 +15,7 @@ export default function LoginRedirectPage() {
   }, [router]);
 
   return (
-    <main className="min-h-[40vh] flex items-center justify-center text-gray-600 text-sm">
+    <main className="min-h-[40vh] flex items-center justify-center text-gray-600 dark:text-zinc-300 text-sm">
       Redirigiendo al inicio de sesión…
     </main>
   );

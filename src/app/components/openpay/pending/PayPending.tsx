@@ -5,22 +5,16 @@ import useCheckoutSession from "@/app/hooks/useCheckoutSession";
 import { useTheContext } from "@/app/services/globalContext";
 import usePasarelaDePagos from "@/app/services/pasarela-de-pagos/usePasarelaDePagos";
 import useService from "@/app/services/useService";
-import { Download } from "lucide-react";
+import { Download, Hourglass } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Barcode from "react-barcode";
 import { MdAutorenew } from "react-icons/md";
-import {
-  markCheckoutOrderPendingCleanup,
-} from "@/app/utils/checkoutOrderCleanup";
-import styles from "./payPending.module.css";
+import { markCheckoutOrderPendingCleanup } from "@/app/utils/checkoutOrderCleanup";
+import styles from "@/app/components/paymentResult/paymentResult.module.css";
 
 function isBankTransferMethod(data: ChargesOpenPay | null) {
   const type = data?.payment_method?.type ?? data?.method;
-  return (
-    type === "bank_transfer" ||
-    type === "bank_account" ||
-    type === "bank"
-  );
+  return type === "bank_transfer" || type === "bank_account" || type === "bank";
 }
 
 function isOfflineOpenPayMethod(data: ChargesOpenPay | null) {
@@ -33,6 +27,15 @@ function isOfflineOpenPayMethod(data: ChargesOpenPay | null) {
   );
 }
 
+function methodLabel(data: ChargesOpenPay | null) {
+  const type = data?.payment_method?.type;
+  if (type === "store") return "Tienda / establecimiento";
+  if (type === "bank_transfer" || type === "bank_account" || type === "bank") {
+    return "Transferencia SPEI";
+  }
+  return "Pago pendiente";
+}
+
 const PayPending = ({
   dataPayOpenPay,
 }: {
@@ -40,7 +43,7 @@ const PayPending = ({
 }) => {
   const { onRouterLink } = useService();
   const { requestGetPagos } = usePasarelaDePagos();
-  const [loadingDownloadBar, setLoadingDownloadBar] = useState<boolean>(false);
+  const [loadingDownloadBar, setLoadingDownloadBar] = useState(false);
   const { socketPagos } = useTheContext();
   const { clearCartAfterOrderPlaced } = useCheckoutSession();
   const cleanedUpRef = useRef(false);
@@ -48,51 +51,24 @@ const PayPending = ({
   useEffect(() => {
     if (!dataPayOpenPay || cleanedUpRef.current) return;
     if (!isOfflineOpenPayMethod(dataPayOpenPay)) return;
-
     cleanedUpRef.current = true;
     const orderId = dataPayOpenPay.order_id;
     markCheckoutOrderPendingCleanup(orderId);
     void clearCartAfterOrderPlaced(orderId);
   }, [dataPayOpenPay, clearCartAfterOrderPlaced]);
 
-  const formatAmount = (value: number) => {
-    return new Intl.NumberFormat("es-MX", {
+  const formatAmount = (value: number) =>
+    new Intl.NumberFormat("es-MX", {
       style: "currency",
       currency: "mxn",
     }).format(value);
-  };
 
-  const getPaymentMethodDetails = () => {
-    switch (dataPayOpenPay?.payment_method?.type) {
-      case "store":
-        return {
-          name: "Tienda",
-          icon: "🏪",
-          color: "from-amber-500 to-orange-600",
-        };
-      case "bank_transfer":
-      case "bank_account":
-      case "bank":
-        return {
-          name: "Transferencia SPEI",
-          icon: "🏦",
-          color: "from-amber-500 to-orange-600",
-        };
-      default:
-        return {
-          name: "Pago Pendiente",
-          icon: "⏳",
-          color: "from-amber-500 to-orange-600",
-        };
-    }
-  };
-
-  const details = getPaymentMethodDetails();
+  const detailsName = methodLabel(dataPayOpenPay);
   const showBarcodeSection =
     Boolean(dataPayOpenPay?.payment_method?.reference) &&
     !isBankTransferMethod(dataPayOpenPay);
 
-  const handleDownloadBar = async (valueBar: any) => {
+  const handleDownloadBar = async (valueBar: string) => {
     try {
       setLoadingDownloadBar(true);
       const resp = await requestGetPagos(
@@ -108,42 +84,40 @@ const PayPending = ({
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
       setLoadingDownloadBar(false);
-    } catch (error) {
+    } catch {
       setLoadingDownloadBar(false);
     }
   };
 
-  return (
-    <div
-      className={`${styles.root} bg-gradient-to-br ${details.color}`}
-    >
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className={styles.bgOrbA} />
-        <div className={styles.bgOrbB} />
-      </div>
+  const resolveMethodPay = () => {
+    if (dataPayOpenPay?.payment_method?.type == "card") {
+      return dataPayOpenPay?.card?.type == "credit"
+        ? "tarjeta_de_credito"
+        : "tarjeta_de_debito";
+    }
+    return dataPayOpenPay?.payment_method?.type == "store"
+      ? "oxxo"
+      : "transferencia";
+  };
 
+  return (
+    <div className={styles.page}>
       <div className={styles.shell}>
-        <div className={`${styles.card} ${styles.cardAnimated}`}>
+        <div className={styles.card}>
           <div className={styles.header}>
-            <div className={styles.clockWrap}>
-              <div className={styles.clockPulse} />
-              <div className={styles.clockFace}>
-                <div className={styles.clockInner}>
-                  <div className={styles.clockHour} />
-                  <div className={styles.clockMinute} />
-                </div>
+            <div className={`${styles.iconWrap} ${styles.iconPending}`}>
+              <div className={styles.iconPulse} />
+              <div className={styles.iconCircle}>
+                <Hourglass size={26} strokeWidth={2.5} aria-hidden />
               </div>
             </div>
-
-            <h1 className={styles.title}>
-              <span>{details.icon}</span>
-              Pago Pendiente
-            </h1>
+            <h1 className={styles.title}>Pago pendiente</h1>
+            <p className={styles.subtitle}>{detailsName}</p>
           </div>
 
           {showBarcodeSection ? (
             <div className={styles.barcodeBox}>
-              <p className={styles.barcodeLabel}>Referencia de Pago</p>
+              <p className={styles.barcodeLabel}>Referencia de pago</p>
               <div className={styles.barcodeWrap}>
                 <Barcode
                   value={dataPayOpenPay?.payment_method?.reference ?? ""}
@@ -155,16 +129,19 @@ const PayPending = ({
               <button
                 type="button"
                 disabled={loadingDownloadBar}
+                className={styles.btnSecondary}
+                style={{ marginTop: 10, minHeight: 38, fontSize: "0.8rem" }}
                 onClick={() =>
-                  handleDownloadBar(dataPayOpenPay?.payment_method?.reference)
+                  handleDownloadBar(
+                    dataPayOpenPay?.payment_method?.reference ?? "",
+                  )
                 }
-                className={styles.downloadBtn}
               >
                 {loadingDownloadBar ? (
-                  <MdAutorenew size={18} className="the-spinner" />
+                  <MdAutorenew size={18} className="the-spinner loading-btn-spinner" />
                 ) : (
                   <>
-                    <Download className="w-3 h-3 mr-1" />
+                    <Download size={14} aria-hidden />
                     Descargar código
                   </>
                 )}
@@ -173,23 +150,8 @@ const PayPending = ({
           ) : null}
 
           {isBankTransferMethod(dataPayOpenPay) ? (
-            <div className={styles.section}>
-              <h3 className={styles.sectionTitle}>
-                <svg
-                  className="w-4 h-4 text-blue-600 shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  aria-hidden
-                >
-                  <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
-                  <path
-                    fillRule="evenodd"
-                    d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                Datos bancarios y pago
-              </h3>
+            <div className={styles.panel}>
+              <h3 className={styles.panelTitle}>Datos bancarios y pago</h3>
               <DetailRow
                 label="Banco"
                 value={dataPayOpenPay?.payment_method.bank!}
@@ -201,11 +163,7 @@ const PayPending = ({
                   mono
                 />
               ) : null}
-              <DetailRow
-                label="Beneficiario"
-                value="LIZBETH ORDAZ CAMACHO"
-                mono
-              />
+              <DetailRow label="Beneficiario" value="LIZBETH ORDAZ CAMACHO" mono />
               <DetailRow
                 label="Referencia"
                 value={dataPayOpenPay?.payment_method?.name!}
@@ -216,7 +174,7 @@ const PayPending = ({
                 value={formatAmount(Number(dataPayOpenPay?.amount))}
                 bold
               />
-              <DetailRow label="Método seleccionado" value={details.name} />
+              <DetailRow label="Método" value={detailsName} />
               <DetailRow
                 label="ID de transacción"
                 value={dataPayOpenPay!.id.toString()}
@@ -224,13 +182,13 @@ const PayPending = ({
               />
             </div>
           ) : (
-            <div className={styles.section}>
+            <div className={styles.panel}>
               <DetailRow
                 label="Monto a pagar"
                 value={formatAmount(Number(dataPayOpenPay?.amount))}
                 bold
               />
-              <DetailRow label="Método seleccionado" value={details.name} />
+              <DetailRow label="Método" value={detailsName} />
               <DetailRow
                 label="ID de transacción"
                 value={dataPayOpenPay!.id.toString()}
@@ -239,41 +197,30 @@ const PayPending = ({
             </div>
           )}
 
+          <div className={styles.alertBox}>
+            Completa el pago con los datos indicados. Recibirás confirmación
+            cuando se acredite.
+          </div>
+
           <div className={styles.actions}>
             <button
               type="button"
+              className={styles.btnPrimary}
               onClick={() => {
                 const orderId = dataPayOpenPay?.order_id;
+                const methodPay = resolveMethodPay();
                 markCheckoutOrderPendingCleanup(orderId);
                 void clearCartAfterOrderPlaced(orderId);
                 onRouterLink(
-                  `/pay-end?id=${dataPayOpenPay?.id}&idOrder=${
-                    dataPayOpenPay?.order_id
-                  }&method_pay=${
-                    dataPayOpenPay?.payment_method?.type == "card"
-                      ? dataPayOpenPay?.card?.type == "credit"
-                        ? "tarjeta_de_credito"
-                        : "tarjeta_de_debito"
-                      : dataPayOpenPay?.payment_method?.type == "store"
-                        ? "oxxo"
-                        : "transferencia"
-                  }`,
+                  `/pay-end?id=${dataPayOpenPay?.id}&idOrder=${orderId}&method_pay=${methodPay}`,
                 );
                 socketPagos.current?.emit("updateOrder", {
                   idOrder: Number(dataPayOpenPay?.order_id),
-                  method_pay:
-                    dataPayOpenPay?.payment_method?.type == "card"
-                      ? dataPayOpenPay?.card?.type == "credit"
-                        ? "tarjeta_de_credito"
-                        : "tarjeta_de_debito"
-                      : dataPayOpenPay?.payment_method?.type == "store"
-                        ? "oxxo"
-                        : "transferencia",
+                  method_pay: methodPay,
                   statusPay: "pending",
                   statusShip: "procesando",
                 });
               }}
-              className={styles.continueBtn}
             >
               Continuar
             </button>
@@ -284,7 +231,6 @@ const PayPending = ({
   );
 };
 
-// Componente auxiliar para las filas de detalles
 function DetailRow({
   label,
   value,

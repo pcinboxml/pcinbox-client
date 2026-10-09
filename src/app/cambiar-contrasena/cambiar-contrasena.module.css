@@ -3,6 +3,19 @@
   columns: 2;
 }
 
+.sidebarPanel {
+  width: 280px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+.contentPanel {
+  width: 80%;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  padding: 0.75rem;
+}
+
 .eye {
   position: absolute;
   right: 10px;

@@ -19,7 +19,7 @@ import {
 import {
   MdBuild,
   MdLaptop,
-  MdComputer,
+  MdDesktopWindows,
   MdCalendarToday,
   MdAccessTime,
   MdInfoOutline,
@@ -34,6 +34,9 @@ import EmptyState from "@/app/components/emptyState/EmptyState";
 import style from "./historial-reservas.module.css";
 import sharedStyles from "@/app/result-search-category/result-search-category.module.css";
 import { useListQuerySession } from "@/app/hooks/useListQuerySession";
+import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
+import BodyPortal from "@/app/components/bodyPortal/BodyPortal";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
 
 const RESERVATIONS_PAGE_SIZE = 5;
 const LIST_ANCHOR_ID = "reservas-historial-list";
@@ -119,6 +122,20 @@ export default function BookingHistoryPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+
+  /** Borrador del drawer móvil/tablet: se confirma con Aplicar. */
+  type SidebarFilterDraft = {
+    search: string;
+    status: string;
+    startDate: string;
+    endDate: string;
+  };
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const deferFilters = filterDraft !== null;
+
   const cancelingRef = useRef(false);
   const fetchGenRef = useRef(0);
   const isRestoringRef = useRef(true);
@@ -129,6 +146,36 @@ export default function BookingHistoryPage() {
     status !== "all" ||
     startDate !== "" ||
     endDate !== "";
+
+  const draftHasFilters =
+    deferFilters &&
+    (filterDraft.search.trim() !== "" ||
+      filterDraft.status !== "all" ||
+      filterDraft.startDate !== "" ||
+      filterDraft.endDate !== "");
+
+  const openFilterSidebar = () => {
+    setFilterDraft({ search, status, startDate, endDate });
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const applyFilterSidebar = () => {
+    if (filterDraft) {
+      setSearch(filterDraft.search);
+      setDebouncedSearch(filterDraft.search);
+      setStatus(filterDraft.status);
+      setStartDate(filterDraft.startDate);
+      setEndDate(filterDraft.endDate);
+      setPage(1);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
 
   const totalPages = Math.max(1, Number(pagination?.totalPages) || 1);
   const totalItems = Number(pagination?.total) || 0;
@@ -290,12 +337,15 @@ export default function BookingHistoryPage() {
   };
 
   const clearFilters = () => {
+    // Reset aplica de inmediato (también desde el drawer).
     setSearch("");
     setDebouncedSearch("");
     setStatus("all");
     setStartDate("");
     setEndDate("");
     setPage(1);
+    setFilterDraft(null);
+    setSidebarOpen(false);
   };
 
   const confirmCancellation = async (ref: string) => {
@@ -385,6 +435,13 @@ export default function BookingHistoryPage() {
 
   const renderFilters = (opts?: { mobileIds?: boolean }) => {
     const suffix = opts?.mobileIds ? "-mobile" : "";
+    const useDraft = Boolean(opts?.mobileIds) && deferFilters;
+    const uiSearch = useDraft ? filterDraft.search : search;
+    const uiStatus = useDraft ? filterDraft.status : status;
+    const uiStartDate = useDraft ? filterDraft.startDate : startDate;
+    const uiEndDate = useDraft ? filterDraft.endDate : endDate;
+    const showClear = useDraft ? draftHasFilters : hasActiveFilters;
+
     return (
       <div className={style.filtersGrid}>
         <div className={style.filterGroup}>
@@ -400,8 +457,15 @@ export default function BookingHistoryPage() {
               id={`reservas-search${suffix}`}
               type="search"
               placeholder="Folio, marca, modelo, servicio..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              value={uiSearch}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (useDraft) {
+                  setFilterDraft((d) => (d ? { ...d, search: value } : d));
+                } else {
+                  setSearch(value);
+                }
+              }}
               className={`${style.filterControl} ${style.searchInput}`}
               autoComplete="off"
             />
@@ -417,10 +481,15 @@ export default function BookingHistoryPage() {
           </label>
           <select
             id={`reservas-status${suffix}`}
-            value={status}
+            value={uiStatus}
             onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
+              const value = e.target.value;
+              if (useDraft) {
+                setFilterDraft((d) => (d ? { ...d, status: value } : d));
+              } else {
+                setStatus(value);
+                setPage(1);
+              }
             }}
             className={style.filterControl}
           >
@@ -441,10 +510,14 @@ export default function BookingHistoryPage() {
           </label>
           <DateFilterInput
             id={`reservas-from${suffix}`}
-            value={startDate}
+            value={uiStartDate}
             onChange={(value) => {
-              setStartDate(value);
-              setPage(1);
+              if (useDraft) {
+                setFilterDraft((d) => (d ? { ...d, startDate: value } : d));
+              } else {
+                setStartDate(value);
+                setPage(1);
+              }
             }}
             className={style.filterControl}
           />
@@ -456,17 +529,21 @@ export default function BookingHistoryPage() {
           </label>
           <DateFilterInput
             id={`reservas-to${suffix}`}
-            value={endDate}
+            value={uiEndDate}
             onChange={(value) => {
-              setEndDate(value);
-              setPage(1);
+              if (useDraft) {
+                setFilterDraft((d) => (d ? { ...d, endDate: value } : d));
+              } else {
+                setEndDate(value);
+                setPage(1);
+              }
             }}
             className={style.filterControl}
           />
         </div>
 
         <div className={style.filterGroup}>
-          {hasActiveFilters ? (
+          {showClear ? (
             <button
               type="button"
               className={style.clearBtn}
@@ -499,7 +576,12 @@ export default function BookingHistoryPage() {
 
       <div className={style.content}>
         <header id={LIST_RESULTS_HEADER_ID} className={style.pageHeader}>
-          <h1 className={style.pageTitle}>Historial de reservas</h1>
+          <h1 className={style.pageTitle}>
+            <span className="inline-flex items-center gap-1">
+              <HalloweenAccent seed="page-historial-reservas" size="md" />
+              Historial de reservas
+            </span>
+          </h1>
           <p className={style.pageSubtitle}>
             Consulta, reprograma o cancela tus citas de mantenimiento
           </p>
@@ -512,23 +594,27 @@ export default function BookingHistoryPage() {
         >
           <button
             type="button"
-            className={sharedStyles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            className={`${sharedStyles.mobileBottomBtn}${hasActiveFilters ? ` ${sharedStyles.mobileBottomBtnHasFilters}` : ""}`}
+            onClick={openFilterSidebar}
+            aria-label={
+              hasActiveFilters ? "Filtrar (filtros activos)" : "Filtrar"
+            }
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
             {hasActiveFilters ? (
-              <span className={style.filterActiveDot} aria-hidden />
+              <span className={sharedStyles.filterActiveDot} aria-hidden />
             ) : null}
           </button>
         </div>
 
-        <div
-          className={`${sharedStyles.sidebarOverlay} ${
-            sidebarOpen ? sharedStyles.overlayOpen : ""
-          }`}
-          onClick={() => setSidebarOpen(false)}
-        />
+        <BodyPortal>
+        {sidebarOpen ? (
+          <div
+            className={`${sharedStyles.sidebarOverlay} ${sharedStyles.overlayOpen}`}
+            onClick={closeFilterSidebar}
+          />
+        ) : null}
         <aside
           className={`${sharedStyles.sidebar} ${
             sidebarOpen ? sharedStyles.sidebarOpen : ""
@@ -540,7 +626,7 @@ export default function BookingHistoryPage() {
               <button
                 type="button"
                 className={sharedStyles.sidebarMobileCloseBtn}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeFilterSidebar}
                 aria-label="Cerrar filtros"
               >
                 <X size={24} />
@@ -551,13 +637,15 @@ export default function BookingHistoryPage() {
               <button
                 type="button"
                 className={style.applyFiltersBtn}
-                onClick={() => setSidebarOpen(false)}
+                onClick={applyFilterSidebar}
+                disabled={loading}
               >
-                Aplicar
+                {loading ? "Aplicando..." : "Aplicar"}
               </button>
             </div>
           </div>
         </aside>
+        </BodyPortal>
 
         <div className={`${style.filtersCard} ${style.desktopOnlyFilters}`}>
           {renderFilters()}
@@ -688,7 +776,7 @@ export default function BookingHistoryPage() {
                         <span className={style.fieldValue}>
                           <span className={style.serviceInline}>
                             {res.deviceType === "PC" ? (
-                              <MdComputer className={style.serviceIcon} />
+                              <MdDesktopWindows className={style.serviceIcon} />
                             ) : (
                               <MdLaptop className={style.serviceIcon} />
                             )}

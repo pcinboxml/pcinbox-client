@@ -22,6 +22,7 @@ import ResumenProductCards from "./ResumenProductCards";
 import ResumenShippingAddresses from "./ResumenShippingAddresses";
 import ResumenPaymentMethod from "./ResumenPaymentMethod";
 import { collectResumenDeliveryEntries } from "./resumenAddress.utils";
+import { retainDeliveryRecordsForProducts } from "../utils/checkoutValidation";
 import PhoneNumberForm from "../components/googlePhonePrompt/PhoneNumberForm";
 import {
   clearPendingPhonePrompt,
@@ -31,6 +32,7 @@ import { useBeforeUnloadGuard } from "../hooks/useBeforeUnloadGuard";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import CheckoutSummarySkeleton from "../components/skeleton/CheckoutSummarySkeleton";
 import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
+import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import { AddressI } from "../interfaces/address/address.interface";
 
 const PAYMENT_TERMS_PLACEHOLDER = (
@@ -59,6 +61,7 @@ const Resumen = () => {
     dataUserAddress,
     setDataUserAddress,
   } = useTheContext();
+  const checkoutContentReady = useCheckoutContentReady();
 
   const { onRouterLink, formatCurrency, productsToShow, requestGet } =
     useService();
@@ -181,8 +184,18 @@ const Resumen = () => {
   const deliveryEntries = useMemo(
     () =>
       collectResumenDeliveryEntries({
-        dataPurchase: summary?.dataPurchase,
-        deliveryGroups: summary?.draft?.deliveryGroups,
+        dataPurchase: productsToShow?.length
+          ? retainDeliveryRecordsForProducts(
+              summary?.dataPurchase,
+              productsToShow,
+            )
+          : summary?.dataPurchase,
+        deliveryGroups: productsToShow?.length
+          ? retainDeliveryRecordsForProducts(
+              summary?.draft?.deliveryGroups,
+              productsToShow,
+            )
+          : summary?.draft?.deliveryGroups,
         addresses: dataUserAddress ?? [],
         // Evita "pendiente de confirmar" mientras carga /address.
         waitForAddresses: !addressesHydrated,
@@ -190,6 +203,7 @@ const Resumen = () => {
     [
       summary?.dataPurchase,
       summary?.draft?.deliveryGroups,
+      productsToShow,
       dataUserAddress,
       addressesHydrated,
     ],
@@ -298,6 +312,7 @@ const Resumen = () => {
     if (
       loadingCreateOrder ||
       changingSucursal ||
+      loadingRemoveProduct ||
       loadingSummary ||
       summaryError ||
       !summary ||
@@ -471,7 +486,7 @@ const Resumen = () => {
                         <Alert severity="error">{summaryError}</Alert>
                         <button
                           type="button"
-                          className="self-start border border-[#B92B3D] text-[#B92B3D] px-4 py-2 rounded hover:bg-[#fff5f6]"
+                          className="self-start border border-[var(--checkout-brand)] text-[var(--checkout-brand)] px-4 py-2 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15"
                           data-cy="checkout-summary-retry"
                           onClick={() => void fetchSummary(productsToShow)}
                         >
@@ -587,9 +602,12 @@ const Resumen = () => {
                                   if (checked) setShowTermsAlert(false);
                                 }}
                                 data-cy="checkout-terms-checkbox"
+                                className={
+                                  showTermsAlert ? style.termsCheckboxAlert : style.termsCheckbox
+                                }
                                 sx={{
-                                  color: showTermsAlert ? "#d32f2f" : "#bb3d4b",
-                                  "&.Mui-checked": { color: "#bb3d4b" },
+                                  color: "var(--app-brand)",
+                                  "&.Mui-checked": { color: "var(--app-brand)" },
                                 }}
                               />
                             }
@@ -613,7 +631,7 @@ const Resumen = () => {
                         {showTermsAlert ? (
                           <Alert
                             severity="warning"
-                            variant="outlined"
+                            variant="filled"
                             className={style.termsAlert}
                             data-cy="checkout-terms-alert"
                             role="alert"
@@ -632,6 +650,7 @@ const Resumen = () => {
                           loadingCreateOrder ||
                           validatingPhone ||
                           changingSucursal ||
+                          loadingRemoveProduct ||
                           loadingSummary ||
                           Boolean(summaryError) ||
                           !summary ||
@@ -675,7 +694,7 @@ const Resumen = () => {
             </div>
           </div>
         </>
-      ) : dataCart?.length || buyNowProduct ? (
+      ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={3} />
       ) : (
         <EmptyState

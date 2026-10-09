@@ -39,14 +39,14 @@ const CambiarContrasena = () => {
 
   return (
     <section className={styles.section}>
-      <div className="w-[280px] border ">
+      <div className={styles.sidebarPanel}>
         <SidebarMiCuenta />
       </div>
 
-      <div className="w-[80%] border p-3">
+      <div className={styles.contentPanel}>
         <div>
           <span
-            className="text-[#BB3D4B] font-bold my-3 block text-center"
+            className="text-[var(--app-brand)] font-bold my-3 block text-center"
             style={{ fontSize: "20px" }}
           >
             Cambiar contraseña
@@ -203,7 +203,7 @@ const CambiarContrasena = () => {
                 <label htmlFor=""></label>
                 <button
                   type="submit"
-                  className="bg-[#BB3D4B] text-white font-bold text-center p-2 rounded"
+                  className="bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold text-center p-2 rounded"
                   disabled={loadingChangePassword}
                 >
                   <LoadingButtonContent loading={loadingChangePassword}>

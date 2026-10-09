@@ -5,6 +5,9 @@
 
 const nodeEnvLabel = process.env.NEXT_PUBLIC_NODE_ENV?.trim() || (process.env.NODE_ENV !== "production" ? "local" : "prod");
 const IS_LOCAL = nodeEnvLabel === "local";
+/** local / qa: ambientes no productivos (banner de prueba). */
+export const isTestEnvironment =
+  nodeEnvLabel === "local" || nodeEnvLabel === "qa";
 
 const DEV_DEFAULTS = {
   API_URL: "http://localhost:8000/api/v1",

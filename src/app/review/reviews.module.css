@@ -4,7 +4,7 @@
   margin: 0 auto;
   padding: 20px 16px 40px;
   box-sizing: border-box;
-  background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+  background: linear-gradient(180deg, var(--app-bg) 0%, #f5f5f5 100%);
   min-height: calc(100vh - 120px);
   overflow-x: hidden;
 }
@@ -16,7 +16,7 @@
 
 .pageEyebrow {
   display: inline-block;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -25,7 +25,7 @@
 }
 
 .pageTitle {
-  color: #333;
+  color: var(--app-text);
   font-size: clamp(1.1rem, 4vw, 1.75rem);
   font-weight: 700;
   margin: 0;
@@ -36,7 +36,7 @@
 }
 
 .pageTitleAccent {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-style: italic;
   font-weight: 600;
 }
@@ -57,7 +57,7 @@
 }
 
 .productCard {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
   padding: 16px;
@@ -75,14 +75,14 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #bb3d4b, #d45664);
+  background: linear-gradient(90deg, var(--app-brand), var(--app-brand-hover));
   border-radius: 16px 16px 0 0;
 }
 
 .productCardName {
   font-weight: 700;
   font-size: clamp(0.9rem, 3vw, 1.05rem);
-  color: #333;
+  color: var(--app-text);
   display: block;
   line-height: 1.4;
   word-break: break-word;
@@ -105,7 +105,7 @@
   height: auto;
   aspect-ratio: 1;
   border-radius: 12px;
-  background: #fafafa;
+  background: var(--app-bg);
   padding: 10px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   flex-shrink: 0;
@@ -122,7 +122,7 @@
 }
 
 .priceText {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: clamp(1.15rem, 4.5vw, 1.65rem);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -133,7 +133,7 @@
 }
 
 .stockText {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: clamp(0.8rem, 2.5vw, 0.875rem);
   font-weight: 600;
   line-height: 1.3;
@@ -146,22 +146,22 @@
 }
 
 .addToCartBtn {
-  background: linear-gradient(135deg, #bb3d4b 0%, #a33441 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
+  color: var(--app-brand-ink, #fff);
   font-weight: 700;
   border: none;
   border-radius: 12px;
   padding: 12px 16px;
   cursor: pointer;
   width: 100%;
-  box-shadow: 0 4px 14px rgba(187, 61, 75, 0.35);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--app-brand) 35%, transparent);
   transition: transform 0.2s, box-shadow 0.2s;
   font-size: clamp(0.85rem, 2.5vw, 0.95rem);
 }
 
 .addToCartBtn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(187, 61, 75, 0.4);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--app-brand) 40%, transparent);
 }
 
 .addToCartBtn:disabled {
@@ -185,7 +185,7 @@
 }
 
 .opinionesPanel {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
   padding: 16px;
@@ -211,7 +211,7 @@
 .ratingScoreBig {
   font-size: clamp(2rem, 6vw, 2.5rem);
   font-weight: 800;
-  color: #333;
+  color: var(--app-text);
   line-height: 1;
   flex-shrink: 0;
 }
@@ -222,7 +222,7 @@
 }
 
 .ratingHeaderCount {
-  color: #808080;
+  color: var(--app-text-muted);
   font-weight: 600;
   font-size: clamp(0.85rem, 2.5vw, 0.95rem);
   display: block;
@@ -230,7 +230,7 @@
 }
 
 .ratingStarsLabel {
-  color: #666666;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   display: block;
   margin-bottom: 12px;
@@ -257,20 +257,20 @@
 
 .ratingBarFill {
   height: 100%;
-  background: linear-gradient(90deg, #bb3d4b, #d45664);
+  background: linear-gradient(90deg, var(--app-brand), var(--app-brand-hover));
   border-radius: 6px;
   transition: width 0.4s ease;
 }
 
 .ratingBarNumber {
   font-size: 0.8rem;
-  color: #666666;
+  color: var(--app-text-muted);
   font-weight: 700;
   text-align: center;
 }
 
 .ratingBarCount {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   text-align: right;
 }
@@ -278,10 +278,10 @@
 .experienciaBox {
   background: linear-gradient(
     135deg,
-    rgba(187, 61, 75, 0.06) 0%,
-    rgba(187, 61, 75, 0.02) 100%
+    color-mix(in srgb, var(--app-brand) 6%, transparent) 0%,
+    color-mix(in srgb, var(--app-brand) 2%, transparent) 100%
   );
-  border: 1px solid rgba(187, 61, 75, 0.15);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 15%, transparent);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -295,7 +295,7 @@
 }
 
 .experienciaTitle {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-size: clamp(0.9rem, 2.8vw, 1rem);
   font-weight: 700;
   line-height: 1.35;
@@ -303,7 +303,7 @@
 }
 
 .experienciaDesc {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: clamp(0.8rem, 2.5vw, 0.85rem);
   margin: 0;
   line-height: 1.45;
@@ -312,26 +312,26 @@
 
 .writeReviewBtn {
   padding: 10px 18px;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   border: none;
   border-radius: 10px;
   font-weight: 700;
   cursor: pointer;
   font-size: clamp(0.8rem, 2.5vw, 0.875rem);
-  box-shadow: 0 2px 10px rgba(187, 61, 75, 0.3);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--app-brand) 30%, transparent);
   transition: background 0.2s, transform 0.15s;
   width: 100%;
   max-width: 260px;
 }
 
 .writeReviewBtn:hover {
-  background: #a33441;
+  background: var(--app-brand-hover);
   transform: translateY(-1px);
 }
 
 .listOpiniones {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
   padding: 16px;
@@ -345,11 +345,11 @@
   gap: 12px;
   margin-bottom: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .opinionesCount {
-  color: #333;
+  color: var(--app-text);
   font-weight: 700;
   font-size: clamp(1rem, 3vw, 1.1rem);
   word-break: break-word;
@@ -364,18 +364,18 @@
 }
 
 .ordenarLabel {
-  color: #666666;
+  color: var(--app-text-muted);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 .sortSelect {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 0.875rem;
-  color: #333;
-  background: #fafafa;
+  color: var(--app-text);
+  background: var(--app-bg);
   flex: 1;
   min-width: 0;
   max-width: 100%;
@@ -383,8 +383,8 @@
 
 .sortSelect:focus {
   outline: none;
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .reviewRow {
@@ -392,7 +392,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .reviewRow:last-child {
@@ -410,8 +410,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #bb3d4b, #d45664);
-  color: #fff;
+  background: linear-gradient(135deg, var(--app-brand), var(--app-brand-hover));
+  color: var(--app-brand-ink, #fff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -427,7 +427,7 @@
 }
 
 .reviewerName {
-  color: #333;
+  color: var(--app-text);
   font-weight: 700;
   font-size: 0.9rem;
   word-break: break-word;
@@ -435,7 +435,7 @@
 
 .reviewDate {
   font-size: 0.75rem;
-  color: #808080;
+  color: var(--app-text-muted);
 }
 
 .reviewContent {
@@ -445,7 +445,7 @@
 }
 
 .reviewTitle {
-  color: #333;
+  color: var(--app-text);
   font-weight: 700;
   font-size: 0.95rem;
   display: block;
@@ -455,7 +455,7 @@
 
 .reviewDescription {
   font-size: 0.875rem;
-  color: #666666;
+  color: var(--app-text-muted);
   margin: 0;
   line-height: 1.55;
   word-break: break-word;
@@ -465,12 +465,12 @@
 .noReviews {
   text-align: center;
   padding: 32px 16px;
-  color: #808080;
+  color: var(--app-text-muted);
 }
 
 .noReviewsTitle {
   font-weight: 600;
-  color: #666666;
+  color: var(--app-text-muted);
   margin-bottom: 6px;
 }
 
@@ -693,4 +693,15 @@
     width: 800px;
     max-width: 800px;
   }
+}
+
+:global(html.dark) .section {
+  background: linear-gradient(180deg, var(--app-bg) 0%, var(--app-surface-muted) 100%);
+}
+
+:global(html.dark) .pageEyebrow,
+:global(html.dark) .pageTitleAccent,
+:global(html.dark) .priceText,
+:global(html.dark) .experienciaTitle {
+  color: var(--app-brand);
 }

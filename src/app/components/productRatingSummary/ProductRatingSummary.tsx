@@ -163,7 +163,7 @@ export default function ProductRatingSummary({
         value={Number(averageRating) || 0}
         size={ratingSize}
         precision={0.5}
-        sx={{ color: "#BB3D4B" }}
+        sx={{ color: "var(--app-brand)" }}
       />
 
       <button
@@ -231,7 +231,7 @@ export default function ProductRatingSummary({
               readOnly
               size="medium"
               precision={0.5}
-              sx={{ color: "#BB3D4B" }}
+              sx={{ color: "var(--app-brand)" }}
             />
             <span className={styles.panelOpinions}>
               {opinionsCount.toLocaleString()} Opiniones

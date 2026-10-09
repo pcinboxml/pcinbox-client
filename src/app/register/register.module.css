@@ -1,18 +1,41 @@
 .section {
   width: 90%;
-  margin: 20px auto;
+  margin: 20px auto 80px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+/* Columna imagen: altura fija al viewport; no crece ni se estira con el formulario */
+.containerImg {
+  flex: 0 0 50%;
+  width: 50%;
+  position: sticky;
+  top: 0.75rem;
+  align-self: flex-start;
+  height: calc(100dvh - 7.5rem);
+  min-height: 360px;
+  max-height: 820px;
+  overflow: hidden;
+  background: #0f0f12;
 }
 
 .section .img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
+  display: block;
 }
 
 .containerForm {
+  flex: 1 1 50%;
+  width: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
+  padding-bottom: 1.5rem;
 }
 
 .containerForm .theHead {
@@ -21,7 +44,7 @@
 }
 
 .containerForm .theHead>span {
-  color: #808080;
+  color: var(--app-text-muted);
   font-weight: 600;
   font-size: 17px;
   display: block;
@@ -29,14 +52,14 @@
 }
 
 .containerForm .theHead>p {
-  color: #808080;
+  color: var(--app-text-muted);
   font-size: 14px;
   margin-top: -18px;
   text-align: center;
 }
 
 .containerForm .theHead>p span {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
   font-size: 16px;
 }
@@ -76,16 +99,16 @@
 }
 
 .containerStrength span {
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
   font-size: 15px;
 }
 
 .btnRegisterActions button:nth-of-type(1) {
   padding: 10px;
-  color: white;
+  color: var(--app-brand-ink, #fff);
   font-weight: 600;
-  background: #bb3d4b;
+  background: var(--app-brand);
   border-radius: 10px;
   width: 100%;
   margin-bottom: 15px;
@@ -93,9 +116,9 @@
 
 .btnRegisterActions button:nth-of-type(2) {
   padding: 10px;
-  color: black;
+  color: var(--app-text);
   font-weight: 100;
-  background: white;
+  background: var(--app-surface);
   border-radius: 10px;
   width: 100%;
   margin-bottom: 15px;
@@ -113,10 +136,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
-  color: #374151;
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-muted) 100%);
+  color: var(--app-text);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -130,10 +153,10 @@
 }
 
 .btnBackHome:hover {
-  border-color: #bb3d4b;
-  color: #bb3d4b;
-  background: #fff5f6;
-  box-shadow: 0 6px 16px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  color: var(--app-brand);
+  background: var(--app-brand-soft);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--app-brand) 12%, transparent);
   transform: translateY(-1px);
 }
 
@@ -143,7 +166,7 @@
 }
 
 .btnBackHome:focus-visible {
-  outline: 2px solid #bb3d4b;
+  outline: 2px solid var(--app-brand);
   outline-offset: 2px;
 }
 
@@ -154,28 +177,29 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: var(--app-surface-muted);
   color: inherit;
   transition: background 0.2s ease;
 }
 
 .btnBackHome:hover .btnBackHomeIcon {
-  background: rgba(187, 61, 75, 0.12);
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 @media (max-width: 1090px) {
-  .section .img {
-    object-fit: cover;
-    object-position: center center;
+  .containerImg {
+    height: calc(100dvh - 6.5rem);
+    max-height: 680px;
   }
 }
 
 @media (max-width: 992px) {
-  .section>div:nth-of-type(1) {
+  .containerImg {
     display: none !important;
   }
 
-  .section>div:nth-of-type(2) {
+  .containerForm {
+    flex: 1 1 100%;
     width: 100% !important;
   }
 }
@@ -196,3 +220,9 @@
     width: 1200px;
   }
 } */
+
+:global(html.dark) .containerForm .theHead>p span,
+:global(html.dark) .containerStrength span,
+:global(html.dark) .btnBackHome:hover {
+  color: var(--app-brand);
+}

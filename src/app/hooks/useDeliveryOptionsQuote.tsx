@@ -42,7 +42,7 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
       <p className="m-0 text-sm text-gray-500">
         Opcional. Si dejas vacío, se usarán los datos de tu cuenta en el PDF.
       </p>
-      <label className="flex flex-col gap-1 text-sm text-gray-700">
+      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-zinc-200">
         Nombre
         <input
           id="delivery-quote-contact-name"
@@ -51,11 +51,11 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
           onChange={(event) => setName(event.target.value)}
           data-ignore-confirm="true"
           placeholder="Nombre para la cotización"
-          className="w-full rounded border border-gray-300 p-2 text-black outline-none focus:border-blue-500"
+          className="w-full rounded border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-blue-500"
           autoFocus
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-gray-700">
+      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-zinc-200">
         Teléfono
         <div className="flex items-stretch">
           <select
@@ -63,7 +63,7 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
             value={lada}
             onChange={(event) => setLada(event.target.value)}
             data-ignore-confirm="true"
-            className="w-[90px] shrink-0 rounded-l border border-r-0 border-gray-300 bg-gray-50 p-2 text-black outline-none"
+            className="w-[90px] shrink-0 rounded-l border border-r-0 border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none"
           >
             {LADA_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -79,7 +79,7 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
             value={phone}
             data-ignore-confirm="true"
             placeholder="Teléfono (10 dígitos)"
-            className="w-full rounded-r border border-gray-300 p-2 text-black outline-none focus:border-blue-500"
+            className="w-full rounded-r border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-blue-500"
             onChange={(event) => {
               const val = event.target.value;
               if (/^\d*$/.test(val) && val.length <= 10) {

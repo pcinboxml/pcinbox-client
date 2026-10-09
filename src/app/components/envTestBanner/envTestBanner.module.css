@@ -1,0 +1,276 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  /* Contraste fuerte vs barra “¡Bienvenido!” (amarilla/roja) */
+  background:
+    radial-gradient(120% 180% at 10% 50%, color-mix(in srgb, var(--app-brand) 14%, transparent), transparent 55%),
+    linear-gradient(90deg, #121218 0%, #0a0a0e 45%, #121218 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--app-brand) 35%, transparent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 50%, var(--app-brand-hover) 100%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--app-brand) 55%, transparent);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.85rem;
+  width: min(720px, 100%);
+  position: relative;
+  z-index: 1;
+}
+
+.pulse {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--app-brand);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 55%, transparent);
+  animation: envPulse 1.8s ease-out infinite;
+}
+
+.label {
+  margin: 0;
+  color: #fafafa;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.labelStrong {
+  color: var(--app-brand);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.55rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--app-brand) 65%, transparent);
+  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  color: var(--app-brand);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Tema naranja: acento Halloween */
+:global(html.dark.orange) .banner {
+  background:
+    radial-gradient(120% 180% at 10% 50%, rgba(255, 102, 0, 0.2), transparent 55%),
+    linear-gradient(90deg, #1a100c 0%, #120c0a 45%, #1a100c 100%);
+  border-bottom-color: rgba(255, 102, 0, 0.45);
+}
+
+:global(html.dark.orange) .banner::before {
+  background: linear-gradient(180deg, #ff8533 0%, #ff6600 50%, #e65c00 100%);
+  box-shadow: 0 0 16px rgba(255, 102, 0, 0.55);
+}
+
+:global(html.dark.orange) .pulse {
+  background: #ff6600;
+  box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.55);
+  animation-name: envPulseOrange;
+}
+
+:global(html.dark.orange) .labelStrong {
+  color: #ff6600;
+}
+
+:global(html.dark.orange) .badge {
+  border-color: rgba(255, 102, 0, 0.7);
+  background: rgba(255, 102, 0, 0.14);
+  color: #ff8533;
+}
+
+/* Tema inverso (rojo del claro sobre oscuro) */
+:global(html.dark.inverse) .banner {
+  background:
+    radial-gradient(120% 180% at 10% 50%, rgba(187, 61, 75, 0.18), transparent 55%),
+    linear-gradient(90deg, #1a1416 0%, #121214 45%, #1a1416 100%);
+  border-bottom-color: rgba(187, 61, 75, 0.45);
+}
+
+:global(html.dark.inverse) .banner::before {
+  background: linear-gradient(180deg, #d25562 0%, #bb3d4b 50%, #a32d39 100%);
+  box-shadow: 0 0 16px rgba(187, 61, 75, 0.5);
+}
+
+:global(html.dark.inverse) .pulse {
+  background: #bb3d4b;
+  box-shadow: 0 0 0 0 rgba(187, 61, 75, 0.55);
+  animation-name: envPulseInverse;
+}
+
+:global(html.dark.inverse) .labelStrong {
+  color: #d25562;
+}
+
+:global(html.dark.inverse) .badge {
+  border-color: rgba(187, 61, 75, 0.65);
+  background: rgba(187, 61, 75, 0.16);
+  color: #fda4af;
+}
+
+@keyframes envPulseInverse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(187, 61, 75, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(187, 61, 75, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(187, 61, 75, 0);
+  }
+}
+
+/* Tema morada */
+:global(html.dark.purple) .banner {
+  background:
+    radial-gradient(120% 180% at 10% 50%, rgba(153, 0, 204, 0.22), transparent 55%),
+    linear-gradient(90deg, #140a1a 0%, #0a0610 45%, #140a1a 100%);
+  border-bottom-color: rgba(153, 0, 204, 0.5);
+}
+
+:global(html.dark.purple) .banner::before {
+  background: linear-gradient(180deg, #b84dff 0%, #9900cc 50%, #7a00a3 100%);
+  box-shadow: 0 0 16px rgba(153, 0, 204, 0.55);
+}
+
+:global(html.dark.purple) .pulse {
+  background: #9900cc;
+  box-shadow: 0 0 0 0 rgba(153, 0, 204, 0.55);
+  animation-name: envPulsePurple;
+}
+
+:global(html.dark.purple) .labelStrong {
+  color: #b84dff;
+}
+
+:global(html.dark.purple) .badge {
+  border-color: rgba(153, 0, 204, 0.7);
+  background: rgba(153, 0, 204, 0.16);
+  color: #b84dff;
+}
+
+@keyframes envPulsePurple {
+  0% {
+    box-shadow: 0 0 0 0 rgba(153, 0, 204, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(153, 0, 204, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(153, 0, 204, 0);
+  }
+}
+
+@keyframes envPulseOrange {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(255, 102, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 102, 0, 0);
+  }
+}
+
+/* Light: misma pieza oscura (se lee sobre UI clara y no choca con bienvenida roja) */
+:global(html:not(.dark)) .banner {
+  background:
+    radial-gradient(120% 180% at 10% 50%, rgba(187, 61, 75, 0.22), transparent 55%),
+    linear-gradient(90deg, #1f1520 0%, #161018 45%, #1f1520 100%);
+  border-bottom-color: rgba(187, 61, 75, 0.45);
+}
+
+:global(html:not(.dark)) .banner::before {
+  background: linear-gradient(180deg, #e85d6c 0%, #bb3d4b 50%, #a32d39 100%);
+  box-shadow: 0 0 14px rgba(187, 61, 75, 0.45);
+}
+
+:global(html:not(.dark)) .pulse {
+  background: #ff6b7a;
+  box-shadow: 0 0 0 0 rgba(187, 61, 75, 0.45);
+  animation-name: envPulseLight;
+}
+
+:global(html:not(.dark)) .labelStrong {
+  color: #ff8a96;
+}
+
+:global(html:not(.dark)) .badge {
+  border-color: rgba(255, 138, 150, 0.7);
+  background: rgba(187, 61, 75, 0.22);
+  color: #ffc1c8;
+}
+
+@keyframes envPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--app-brand) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 0%, transparent);
+  }
+}
+
+@keyframes envPulseLight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(187, 61, 75, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(187, 61, 75, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(187, 61, 75, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  .banner {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .label {
+    font-size: 0.74rem;
+  }
+
+  .badge {
+    min-height: 1.4rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.62rem;
+  }
+}

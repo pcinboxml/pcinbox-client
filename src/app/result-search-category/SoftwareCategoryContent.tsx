@@ -21,6 +21,10 @@ import "../principal/principal.css";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
+import BodyPortal from "@/app/components/bodyPortal/BodyPortal";
+import MaybeBodyPortal from "@/app/components/bodyPortal/MaybeBodyPortal";
+import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import {
   formatCategoryResultsLabel,
   isDirectCategoryBrowse,
@@ -313,6 +317,22 @@ export default function SoftwareCategoryContent() {
   const sidebarRef = useRef<HTMLElement>(null);
   useStickySidebarMaxHeight(sidebarRef);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+  useBodyClass("sort-sheet-open", sortMenuOpen);
+  const isMobileFilters = useMaxWidth(1199);
+
+  type SidebarFilterDraft = { marcaId: string; searchText: string };
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const [applyingFilters, setApplyingFilters] = useState(false);
+  const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const deferFilters = isMobileFilters && filterDraft !== null;
+  const uiMarcaId = deferFilters ? filterDraft.marcaId : marcaId;
+  const uiSearchText = deferFilters ? filterDraft.searchText : searchText;
+
   const [viewMode, setViewMode] = useState<"rectangular" | "square">("square");
   const [sectionStatus, setSectionStatus] = useState<
     Record<LicenseType, SectionStatus>
@@ -346,6 +366,66 @@ export default function SoftwareCategoryContent() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     if (resetPages) {
       scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
+    }
+  };
+
+  const openFilterSidebar = () => {
+    if (isMobileFilters) {
+      setFilterDraft({ marcaId, searchText });
+    }
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const pulseApplyingFilters = () => {
+    if (!isMobileFilters) return;
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
+  const applyFilterSidebar = () => {
+    if (!isMobileFilters) {
+      setSidebarOpen(false);
+      return;
+    }
+
+    if (filterDraft) {
+      const normalized = normalizeSearchTerm(filterDraft.searchText).trim();
+      const nextSearch = normalized.length >= 3 ? normalized : "";
+      setSearchText(filterDraft.searchText);
+      replaceParams({
+        marca: filterDraft.marcaId,
+        search: nextSearch,
+      });
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+    pulseApplyingFilters();
+  };
+
+  const setUiSearchText = (value: string) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, searchText: value } : d));
+    } else {
+      setSearchText(value);
+    }
+  };
+
+  const setUiMarcaId = (value: string) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, marcaId: value } : d));
+    } else {
+      replaceParams({ marca: value });
     }
   };
 
@@ -383,11 +463,24 @@ export default function SoftwareCategoryContent() {
     return lockPageScroll();
   }, [sidebarOpen, sortMenuOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (applyingFiltersTimerRef.current) {
+        clearTimeout(applyingFiltersTimerRef.current);
+      }
+    };
+  }, []);
+
   const resetFilters = () => {
+    // Reset siempre aplica de inmediato (también en móvil/tablet).
     setSearchText("");
     replaceParams({ search: "", marca: "", order: "" });
+    setFilterDraft(null);
     setSidebarOpen(false);
     setSortMenuOpen(false);
+    if (isMobileFilters) {
+      pulseApplyingFilters();
+    }
   };
 
   const handleStatusChange = (type: LicenseType, status: SectionStatus) => {
@@ -402,7 +495,11 @@ export default function SoftwareCategoryContent() {
     marcaId,
     order,
   };
-  const hasFilters = Boolean(searchParam || marcaId || order);
+  const hasAppliedFilters = Boolean(searchParam || marcaId || order);
+  const hasFilters =
+    hasAppliedFilters ||
+    (deferFilters &&
+      Boolean(filterDraft?.marcaId || filterDraft?.searchText.trim()));
   const isLoading = Object.values(sectionStatus).some((item) => item.loading);
   const loadErrors = Object.values(sectionStatus)
     .map((item) => item.error)
@@ -415,8 +512,13 @@ export default function SoftwareCategoryContent() {
       ),
     [sectionStatus],
   );
-  const showInitialLoading = isLoading && totalProducts === 0;
-  const showEmpty = !isLoading && totalProducts === 0 && loadErrors.length === 0;
+  const showInitialLoading =
+    applyingFilters || (isLoading && totalProducts === 0);
+  const showEmpty =
+    !applyingFilters &&
+    !isLoading &&
+    totalProducts === 0 &&
+    loadErrors.length === 0;
   // Sin catálogo: ocultar filtros. Si hay filtros activos y 0 resultados, se mantienen para resetear.
   const hideFilters = showEmpty && !hasFilters;
 
@@ -434,12 +536,19 @@ export default function SoftwareCategoryContent() {
           </button>
           <div className={styles.mobileBottomDivider} />
           <button
-            className={styles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            type="button"
+            className={`${styles.mobileBottomBtn}${hasAppliedFilters ? ` ${styles.mobileBottomBtnHasFilters}` : ""}`}
+            onClick={openFilterSidebar}
             data-testid="software-mobile-filter"
+            aria-label={
+              hasAppliedFilters ? "Filtrar (filtros activos)" : "Filtrar"
+            }
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
+            {hasAppliedFilters ? (
+              <span className={styles.filterActiveDot} aria-hidden />
+            ) : null}
           </button>
         </div>
       ) : null}
@@ -449,42 +558,21 @@ export default function SoftwareCategoryContent() {
           hideFilters ? ` ${styles.mainGridNoSidebar}` : ""
         }`}
       >
-        {!hideFilters ? (
-          <div
-            className={`${styles.sidebarOverlay} ${
-              sidebarOpen ? styles.overlayOpen : ""
-            }`}
-            onClick={() => setSidebarOpen(false)}
-          />
-        ) : null}
-
         {!hideFilters && sortMenuOpen ? (
-          <>
+          <BodyPortal>
             <div
-              className={styles.sidebarOverlay}
-              style={{ opacity: 1, visibility: "visible", zIndex: 10002 }}
+              className={styles.mobileSortOverlay}
               onClick={() => setSortMenuOpen(false)}
             />
-            <div className={styles.mobileSortMenu}>
+            <div className={styles.mobileSortMenu} role="dialog" aria-label="Ordenar por">
               <div className={styles.mobileSortMenuHeader}>
-                <span
-                  style={{
-                    fontWeight: 600,
-                    fontSize: "18px",
-                    color: "#1f2937",
-                  }}
-                >
+                <span className={styles.mobileSortMenuTitle}>
                   Ordenar por
                 </span>
                 <button
+                  type="button"
                   onClick={() => setSortMenuOpen(false)}
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    fontSize: "24px",
-                    cursor: "pointer",
-                    color: "#6b7280",
-                  }}
+                  className={styles.mobileSortMenuClose}
                   aria-label="Cerrar"
                 >
                   &times;
@@ -497,6 +585,7 @@ export default function SoftwareCategoryContent() {
                 ].map((opt) => (
                   <li key={opt.value}>
                     <button
+                      type="button"
                       className={`${styles.mobileSortMenuOption} ${
                         order === opt.value
                           ? styles.mobileSortMenuOptionActive
@@ -513,10 +602,17 @@ export default function SoftwareCategoryContent() {
                 ))}
               </ul>
             </div>
-          </>
+          </BodyPortal>
         ) : null}
 
         {!hideFilters ? (
+        <MaybeBodyPortal enabled={isMobileFilters}>
+        {sidebarOpen ? (
+          <div
+            className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+            onClick={closeFilterSidebar}
+          />
+        ) : null}
         <aside
           ref={sidebarRef}
           className={`${styles.sidebar} ${
@@ -536,18 +632,18 @@ export default function SoftwareCategoryContent() {
               <input
                 type="text"
                 placeholder="Buscar en resultados..."
-                onChange={(event) => setSearchText(event.currentTarget.value)}
-                value={searchText}
+                onChange={(event) => setUiSearchText(event.currentTarget.value)}
+                value={uiSearchText}
                 style={{
                   width: "100%",
                   height: "42px",
                   padding: "0 16px 0 38px",
                   borderRadius: "21px",
-                  border: "1px solid #e5e7eb",
-                  backgroundColor: "#f9fafb",
+                  border: "1px solid var(--app-border)",
+                  backgroundColor: "var(--app-input-bg)",
                   fontSize: "14px",
                   outline: "none",
-                  color: "#374151",
+                  color: "var(--app-text)",
                   transition: "all 0.2s",
                   boxSizing: "border-box",
                 }}
@@ -558,7 +654,8 @@ export default function SoftwareCategoryContent() {
                 height="18"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#9ca3af"
+                stroke="currentColor"
+                className="text-[var(--app-text-subtle)]"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -646,12 +743,11 @@ export default function SoftwareCategoryContent() {
                       className={styles.marcaLabel}
                       onClick={(event) => {
                         event.preventDefault();
-                        replaceParams({
-                          marca:
-                            Number(marcaId) === Number(brand.idMarca)
-                              ? ""
-                              : String(brand.idMarca),
-                        });
+                        setUiMarcaId(
+                          Number(uiMarcaId) === Number(brand.idMarca)
+                            ? ""
+                            : String(brand.idMarca),
+                        );
                       }}
                     >
                       <input
@@ -659,7 +755,7 @@ export default function SoftwareCategoryContent() {
                         id={`software-marca-${brand.idMarca}`}
                         name="software-marca"
                         value={brand.idMarca}
-                        checked={Number(marcaId) === Number(brand.idMarca)}
+                        checked={Number(uiMarcaId) === Number(brand.idMarca)}
                         onChange={() => {}}
                         style={{ pointerEvents: "none" }}
                       />
@@ -669,7 +765,20 @@ export default function SoftwareCategoryContent() {
                 ))}
             </ul>
           )}
+
+          <div className={styles.sidebarMobileFooter}>
+            <button
+              type="button"
+              className={styles.applyFiltersBtn}
+              onClick={applyFilterSidebar}
+              data-testid="software-apply-filters"
+              disabled={applyingFilters}
+            >
+              {applyingFilters ? "Aplicando..." : "Aplicar filtros"}
+            </button>
+          </div>
         </aside>
+        </MaybeBodyPortal>
         ) : null}
 
         <div className={styles.mainContent}>
@@ -754,7 +863,7 @@ export default function SoftwareCategoryContent() {
                 display: "grid",
                 placeItems: "center",
                 padding: "48px 16px",
-                color: "#6b7280",
+                color: "var(--app-text-muted)",
               }}
               data-testid="software-loading"
             >
@@ -791,7 +900,7 @@ export default function SoftwareCategoryContent() {
                     style={{
                       border: "none",
                       background: "transparent",
-                      color: "#BB3D4B",
+                      color: "var(--app-brand)",
                       fontWeight: 700,
                       cursor: "pointer",
                       textDecoration: "underline",
@@ -804,11 +913,13 @@ export default function SoftwareCategoryContent() {
             />
           )}
 
-          <SoftwareProductsPanel
-            filters={filters}
-            viewMode={viewMode}
-            onStatusChange={handleStatusChange}
-          />
+          {!applyingFilters ? (
+            <SoftwareProductsPanel
+              filters={filters}
+              viewMode={viewMode}
+              onStatusChange={handleStatusChange}
+            />
+          ) : null}
         </div>
       </div>
     </section>

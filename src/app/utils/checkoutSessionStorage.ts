@@ -37,7 +37,98 @@ export function writeCheckoutUiSession(partial: CheckoutUiSession) {
   );
 }
 
+const DELIVERY_METHOD_STASH_KEY = "checkout_delivery_method_stash";
+
+export type StashedDeliveryGroup = {
+  shipping_method: string;
+  idAddress?: number | null;
+  wantsInsurance?: "si" | "no" | null;
+};
+
+/** Métodos ya elegidos, aunque el producto ya no esté en esa bodega. */
+export function readDeliveryMethodStash(): Record<string, StashedDeliveryGroup> {
+  if (typeof window === "undefined") return {};
+  return (
+    safeParse<Record<string, StashedDeliveryGroup>>(
+      sessionStorage.getItem(DELIVERY_METHOD_STASH_KEY),
+    ) ?? {}
+  );
+}
+
+function writeDeliveryMethodStash(stash: Record<string, StashedDeliveryGroup>) {
+  if (typeof window === "undefined") return;
+  sessionStorage.setItem(DELIVERY_METHOD_STASH_KEY, JSON.stringify(stash));
+}
+
+export function rememberDeliveryMethods(
+  groups?: Record<
+    string,
+    {
+      shipping_method?: string;
+      idAddress?: number | null;
+      wantsInsurance?: "si" | "no" | null;
+    }
+  >,
+  uiSession?: CheckoutUiSession,
+) {
+  const stash = readDeliveryMethodStash();
+  let changed = false;
+
+  const keep = (
+    key: string,
+    method: string | undefined,
+    idAddress?: number | null,
+    wantsInsurance?: "si" | "no" | null,
+  ) => {
+    if (!method) return;
+    const current = stash[key];
+    if (
+      current?.shipping_method === method &&
+      (current.idAddress ?? null) === (idAddress ?? current.idAddress ?? null) &&
+      (current.wantsInsurance ?? null) ===
+        (wantsInsurance ?? current.wantsInsurance ?? null)
+    ) {
+      return;
+    }
+    stash[key] = {
+      shipping_method: method,
+      idAddress: idAddress ?? current?.idAddress ?? null,
+      wantsInsurance: wantsInsurance ?? current?.wantsInsurance ?? null,
+    };
+    changed = true;
+  };
+
+  for (const [key, group] of Object.entries(groups ?? {})) {
+    keep(key, group?.shipping_method, group?.idAddress, group?.wantsInsurance);
+  }
+
+  for (const [key, method] of Object.entries(uiSession?.optionEnvio ?? {})) {
+    const insurance = uiSession?.seguroEnvioRequired?.[key];
+    keep(
+      key,
+      method,
+      uiSession?.addressByStore?.[key],
+      insurance === "si" || insurance === "no" ? insurance : undefined,
+    );
+  }
+
+  if (changed) writeDeliveryMethodStash(stash);
+}
+
+export function forgetDeliveryMethods(keys: string[]) {
+  if (!keys.length) return;
+  const stash = readDeliveryMethodStash();
+  let changed = false;
+  for (const key of keys) {
+    if (!(key in stash)) continue;
+    delete stash[key];
+    changed = true;
+  }
+  if (changed) writeDeliveryMethodStash(stash);
+}
+
 export function clearCheckoutUiSession() {
   if (typeof window === "undefined") return;
   sessionStorage.removeItem(CHECKOUT_SESSION_KEYS.ui);
+  sessionStorage.removeItem(DELIVERY_METHOD_STASH_KEY);
 }

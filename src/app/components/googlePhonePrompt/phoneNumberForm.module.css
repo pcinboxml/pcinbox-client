@@ -29,7 +29,7 @@
 
 .intro {
   margin: 0;
-  color: #6b7280;
+  color: var(--app-text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -42,7 +42,7 @@
 }
 
 .label {
-  color: #6b7280;
+  color: var(--app-text-muted);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -59,10 +59,10 @@
 .input {
   box-sizing: border-box;
   min-height: 2.75rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
-  background: #fff;
-  color: #111827;
+  background: var(--app-surface);
+  color: var(--app-text);
   font-size: 0.9375rem;
   outline: none;
   transition:
@@ -85,32 +85,32 @@
 
 .lada:focus,
 .input:focus {
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.12);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .lada:disabled,
 .input:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
+  background: var(--app-surface-muted);
+  color: var(--app-text-subtle);
   cursor: not-allowed;
 }
 
 .inputError {
-  border-color: #bb3d4b !important;
+  border-color: var(--app-brand) !important;
   border-width: 2px;
-  background-color: #fff7f8;
-  box-shadow: 0 0 0 3px rgba(187, 61, 75, 0.2);
+  background-color: color-mix(in srgb, var(--app-brand) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 20%, transparent);
 }
 
 .inputError:focus {
   border-color: #9f1239;
-  box-shadow: 0 0 0 4px rgba(187, 61, 75, 0.28);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
 
 .error {
   margin: 0;
-  color: #dc2626;
+  color: var(--app-danger-text);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
@@ -150,24 +150,31 @@
 .btnSecondary {
   flex: 1 1 8rem;
   border: 1px solid #d1d5db;
-  background: #fff;
-  color: #4b5563;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
 }
 
 .btnPrimary {
   flex: 1 1 10rem;
   border: none;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+}
+
+:global(html.dark) .btnPrimary :global(.the-spinner),
+:global(html.dark) .btnPrimary :global(.loading-btn-spinner) {
+  color: #0a0a0a !important;
+  fill: #0a0a0a !important;
+  filter: none !important;
 }
 
 .btnSecondary:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #9ca3af;
+  background: var(--app-surface-muted);
+  border-color: var(--app-text-subtle);
 }
 
 .btnPrimary:hover:not(:disabled) {
-  background: #a32d39;
+  background: var(--app-brand-hover);
 }
 
 .btnSecondary:disabled {
@@ -195,7 +202,7 @@
   align-items: center;
   justify-content: center;
   min-height: 5.5rem;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 .maskedWrap {
@@ -207,10 +214,10 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--app-surface-muted);
+  color: var(--app-text);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -232,18 +239,49 @@
   font-size: 0.8125rem;
 }
 
+:global(html.dark) .embedded .intro {
+  background: color-mix(in srgb, var(--app-brand) 16%, transparent);
+  border-color: color-mix(in srgb, var(--app-brand) 35%, transparent);
+  color: var(--app-text);
+}
+
+:global(html.dark) .btnSecondary {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
+:global(html.dark) .btnSecondary:hover:not(:disabled) {
+  background: var(--app-surface-muted);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+:global(html.dark) .success {
+  color: #6ee7b7;
+}
+
+:global(html.dark) .error {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .maskedValue {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--app-text);
+}
+
 .embedded .label {
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .embedded .lada,
 .embedded .input {
-  background: #fafafa;
+  background: var(--app-bg);
 }
 
 .embedded .lada:focus,
 .embedded .input:focus {
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .embedded .actions {

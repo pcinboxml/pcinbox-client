@@ -112,12 +112,12 @@ export default function useCheckoutLiveSync() {
 
       void (async () => {
         if (pathname?.startsWith("/opciones-entrega")) {
-          await refreshDeliveryState();
+          await refreshDeliveryState(products);
           return;
         }
 
         if (isSummaryRequotePath(pathname)) {
-          await refreshDeliveryState();
+          await refreshDeliveryState(products);
           await fetchSummary(products);
         }
       })();

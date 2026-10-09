@@ -1,0 +1,89 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  line-height: 0;
+  max-width: 100%;
+}
+
+.wrapDark {
+  gap: 4px;
+}
+
+.lightAssets {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.darkAssets {
+  display: none;
+  align-items: center;
+  line-height: 0;
+}
+
+:global(html.dark) .lightAssets {
+  display: none;
+}
+
+:global(html.dark) .darkAssets {
+  display: inline-flex;
+}
+
+.fullLogo,
+.wordmark,
+.box {
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.sizeDesktop .fullLogo {
+  height: 52px;
+  max-width: 180px;
+}
+
+.sizeDesktop .wordmark {
+  height: 40px;
+  max-width: 140px;
+}
+
+.sizeDesktop .box {
+  height: 38px;
+}
+
+.sizeMobile .fullLogo,
+.sizeMobile .wordmark {
+  height: 28px;
+  max-width: 110px;
+}
+
+.sizeMobile .box {
+  height: 26px;
+}
+
+.sizeDrawer .fullLogo,
+.sizeDrawer .wordmark {
+  height: 26px;
+  max-width: 100px;
+}
+
+.sizeDrawer .box {
+  height: 24px;
+}
+
+@media (max-width: 1200px) {
+  .sizeDesktop .fullLogo {
+    height: 44px;
+    max-width: 160px;
+  }
+
+  .sizeDesktop .wordmark {
+    height: 34px;
+    max-width: 120px;
+  }
+
+  .sizeDesktop .box {
+    height: 32px;
+  }
+}

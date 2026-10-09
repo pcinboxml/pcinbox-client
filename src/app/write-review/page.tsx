@@ -15,14 +15,27 @@ import {
   invalidFieldClass,
 } from "../utils/formFieldValidation";
 
+function readReviewQuery() {
+  if (typeof window === "undefined") {
+    return { idProduct: "", image_url: "", description: "" };
+  }
+  const urlParams = new URLSearchParams(window.location.search);
+  return {
+    idProduct: urlParams.get("idProduct") ?? "",
+    image_url: urlParams.get("image_url") ?? "",
+    description: urlParams.get("description") ?? "",
+  };
+}
+
 const WriteReview = () => {
   const { isAuthenticated } = useAuthGuard();
   const { setDataAddReview, handleAddReview, loadingAddReview, dataAddReview, fieldErrors, setFieldErrors } =
     useWriteReview();
   const [fullName, setFullName] = useState<string>("");
-  const [idProduct, setIdProduct] = useState("");
-  const [image_url, setImageUrl] = useState<string>("");
-  const [description, setDescription] = useState<string>("");
+  const initialQuery = readReviewQuery();
+  const [idProduct, setIdProduct] = useState(initialQuery.idProduct);
+  const [image_url, setImageUrl] = useState(initialQuery.image_url);
+  const [description, setDescription] = useState(initialQuery.description);
 
   useEffect(() => {
     if (isAuthenticated !== true) return;
@@ -34,21 +47,13 @@ const WriteReview = () => {
       setFullName(`${name} ${lastname}`.trim());
     }
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const idProductParam = urlParams.get("idProduct");
-    const imageUrl = urlParams.get("image_url");
-    const descrip = urlParams.get("description");
-
-    if (idProductParam) {
-      setIdProduct(idProductParam);
-      setDataAddReview((prev) => ({ ...prev, idProduct: idProductParam }));
+    const query = readReviewQuery();
+    if (query.idProduct) {
+      setIdProduct(query.idProduct);
+      setDataAddReview((prev) => ({ ...prev, idProduct: query.idProduct }));
     }
-    if (imageUrl) {
-      setImageUrl(imageUrl);
-    }
-    if (descrip) {
-      setDescription(descrip);
-    }
+    if (query.image_url) setImageUrl(query.image_url);
+    if (query.description) setDescription(query.description);
   }, [isAuthenticated, setDataAddReview]);
 
   if (isAuthenticated === null) {
@@ -98,7 +103,7 @@ const WriteReview = () => {
             </label>
             <Rating
               size="large"
-              sx={{ color: "#bb3d4b" }}
+              sx={{ color: "var(--app-brand)" }}
               value={dataAddReview.rating}
               onChange={(_e: SyntheticEvent, value: number | null) => {
                 if (value) {

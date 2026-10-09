@@ -20,10 +20,10 @@ const ListCardsSave = ({ dataCard }: { dataCard: CardI[] }) => {
       {dataCard.map((card) => (
         <label
           key={card.idRegisterCard}
-          className={`block p-4 bg-white rounded-lg border-2 cursor-pointer transition-all mt-2 ${
+          className={`block p-4 bg-white dark:bg-zinc-900 rounded-lg border-2 cursor-pointer transition-all mt-2 ${
             selectedCard === card.cardId
               ? "border-blue-500 shadow-md"
-              : "border-gray-200 hover:border-gray-300"
+              : "border-gray-200 dark:border-zinc-700 hover:border-gray-300"
           }`}
         >
           <div className="flex items-center gap-4">
@@ -42,13 +42,13 @@ const ListCardsSave = ({ dataCard }: { dataCard: CardI[] }) => {
 
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-semibold text-gray-900">
+                <span className="font-semibold text-gray-900 dark:text-zinc-50">
                   {card.brand}
                 </span>
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-gray-500 dark:text-zinc-400">
                   •••• {card.lastFourDigits}
                 </span>
-                <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                <span className="text-xs bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 px-2 py-1 rounded">
                   {card.brand == "visa" ? (
                     <FaCcVisa size={30} />
                   ) : card.brand == "amex" ? (
@@ -66,7 +66,7 @@ const ListCardsSave = ({ dataCard }: { dataCard: CardI[] }) => {
                   )}
                 </span>
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 dark:text-zinc-300">
                 • Vence {card.expirationMonth} / {card.expirationYear}
               </div>
             </div>

@@ -243,7 +243,7 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
                 <h4 className={styles.sectionTitle}>Productos recomendados</h4>
                 {isLoadingRec ? (
                   <div className={styles.loadingWrapper}>
-                     <span className="the-spinner block mx-auto w-6 h-6 rounded-full border-4 border-[#bb3d4b] border-t-transparent animate-spin"></span>
+                     <span className="the-spinner block mx-auto w-6 h-6 rounded-full border-4 border-[var(--app-brand)] border-t-transparent animate-spin"></span>
                   </div>
                 ) : (
                   <div className={styles.recommendedGrid}>
@@ -336,7 +336,7 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
               <div className={styles.resultsGridWrapper}>
                 {isLoading ? (
                   <div className={styles.loadingWrapper}>
-                    <span className="the-spinner block mx-auto w-8 h-8 rounded-full border-4 border-[#bb3d4b] border-t-transparent animate-spin"></span>
+                    <span className="the-spinner block mx-auto w-8 h-8 rounded-full border-4 border-[var(--app-brand)] border-t-transparent animate-spin"></span>
                     <span>Buscando...</span>
                   </div>
                 ) : isError ? (

@@ -39,6 +39,10 @@ import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
+import BodyPortal from "@/app/components/bodyPortal/BodyPortal";
+import MaybeBodyPortal from "@/app/components/bodyPortal/MaybeBodyPortal";
+import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
 import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
@@ -73,7 +77,13 @@ const SearchCategoryContent = () => {
     dataCategories,
   } = useTheContext();
 
-  const [loadingData, setLoadingData] = useState<boolean>(false);
+  const [loadingData, setLoadingData] = useState<boolean>(true);
+  /** Loading breve al confirmar filtros desde el drawer (móvil/tablet). */
+  const [applyingFilters, setApplyingFilters] = useState(false);
+  const applyingFiltersTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const showPageLoading = loadingData || applyingFilters;
   const [loadingToogleFavorite, setLoadingToogleFavorite] = useState<
     Record<number, boolean>
   >({});
@@ -92,6 +102,14 @@ const SearchCategoryContent = () => {
       }
     }
     setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (applyingFiltersTimerRef.current) {
+        clearTimeout(applyingFiltersTimerRef.current);
+      }
+    };
   }, []);
   const { requestPostProveedor } = useProveedores();
   const [dataCopy, setDataCopy] = useState<ProductI[]>([]);
@@ -115,7 +133,132 @@ const SearchCategoryContent = () => {
   >([]);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
+  useBodyClass("filter-drawer-open", sidebarOpen);
+  useBodyClass("sort-sheet-open", sortMenuOpen);
+  const isMobileFilters = useMaxWidth(1199);
   const [orderBy, setOrderBy] = useState<any>("");
+
+  /** Borrador de filtros en drawer móvil/tablet: solo se aplica con "Aplicar filtros". */
+  type SidebarFilterDraft = {
+    marca: any;
+    processorBrand: "INTEL" | "AMD" | null;
+    processorTipoMemoria: string | null;
+    processorSocketProcesador: "AM4" | "AM5" | null;
+    selectedBranches: BranchStockFilterId[];
+    searchText: string;
+  };
+  const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
+    null,
+  );
+  const deferFilters = isMobileFilters && filterDraft !== null;
+  const uiMarca = deferFilters ? filterDraft.marca : marca;
+  const uiProcessorBrand = deferFilters
+    ? filterDraft.processorBrand
+    : processorBrand;
+  const uiProcessorTipoMemoria = deferFilters
+    ? filterDraft.processorTipoMemoria
+    : processorTipoMemoria;
+  const uiProcessorSocketProcesador = deferFilters
+    ? filterDraft.processorSocketProcesador
+    : processorSocketProcesador;
+  const uiSelectedBranches = deferFilters
+    ? filterDraft.selectedBranches
+    : selectedBranches;
+  const uiSearchText = deferFilters ? filterDraft.searchText : searchText;
+
+  const openFilterSidebar = () => {
+    if (isMobileFilters) {
+      setFilterDraft({
+        marca,
+        processorBrand,
+        processorTipoMemoria,
+        processorSocketProcesador,
+        selectedBranches: [...selectedBranches],
+        searchText,
+      });
+    }
+    setSidebarOpen(true);
+  };
+
+  const closeFilterSidebar = () => {
+    setFilterDraft(null);
+    setSidebarOpen(false);
+  };
+
+  const pulseApplyingFilters = () => {
+    if (!isMobileFilters) return;
+    setApplyingFilters(true);
+    if (applyingFiltersTimerRef.current) {
+      clearTimeout(applyingFiltersTimerRef.current);
+    }
+    applyingFiltersTimerRef.current = setTimeout(() => {
+      setApplyingFilters(false);
+      applyingFiltersTimerRef.current = null;
+    }, 400);
+  };
+
+  const applyFilterSidebar = () => {
+    // Solo móvil/tablet usan borrador; desktop aplica en vivo y no pasa por aquí.
+    if (!isMobileFilters) {
+      setSidebarOpen(false);
+      return;
+    }
+
+    if (filterDraft) {
+      setMarca(filterDraft.marca);
+      setProcessorBrand(filterDraft.processorBrand);
+      setProcessorTipoMemoria(filterDraft.processorTipoMemoria);
+      setProcessorSocketProcesador(filterDraft.processorSocketProcesador);
+      setSelectedBranches(filterDraft.selectedBranches);
+      setSearchText(filterDraft.searchText);
+    }
+    setFilterDraft(null);
+    setSidebarOpen(false);
+    pulseApplyingFilters();
+  };
+
+  const setUiMarca = (value: any) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, marca: value } : d));
+    } else {
+      setMarca(value);
+    }
+  };
+
+  const setUiProcessorBrand = (value: "INTEL" | "AMD" | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, processorBrand: value } : d));
+    } else {
+      setProcessorBrand(value);
+    }
+  };
+
+  const setUiProcessorTipoMemoria = (value: string | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, processorTipoMemoria: value } : d));
+    } else {
+      setProcessorTipoMemoria(value);
+    }
+  };
+
+  const setUiProcessorSocketProcesador = (value: "AM4" | "AM5" | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) =>
+        d ? { ...d, processorSocketProcesador: value } : d,
+      );
+    } else {
+      setProcessorSocketProcesador(value);
+    }
+  };
+
+  const setUiSearchText = (value: string) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, searchText: value } : d));
+    } else {
+      setSearchText(value);
+    }
+  };
+
   const {
     formatCurrency,
     onRouterLink,
@@ -156,6 +299,16 @@ const SearchCategoryContent = () => {
   });
 
   const toggleBranchFilter = (branchId: BranchStockFilterId) => {
+    if (deferFilters) {
+      setFilterDraft((d) => {
+        if (!d) return d;
+        const next = d.selectedBranches.includes(branchId)
+          ? d.selectedBranches.filter((id) => id !== branchId)
+          : [...d.selectedBranches, branchId];
+        return { ...d, selectedBranches: next };
+      });
+      return;
+    }
     setSelectedBranches((prev) =>
       prev.includes(branchId)
         ? prev.filter((id) => id !== branchId)
@@ -176,7 +329,11 @@ const SearchCategoryContent = () => {
   const prevSearchContextRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!(idProduct || name || categoryId)) return;
+    if (!(idProduct || name || categoryId)) {
+      setDataCopy([]);
+      setLoadingData(false);
+      return;
+    }
 
     const nextKey = [
       idProduct ?? "",
@@ -686,7 +843,17 @@ const SearchCategoryContent = () => {
 
   const hasSidebar = single !== "1";
 
+  const hasActiveFilters = Boolean(
+    (marca && Number(marca) !== 0) ||
+      selectedBranches.length > 0 ||
+      processorBrand ||
+      processorTipoMemoria ||
+      processorSocketProcesador ||
+      searchText.trim(),
+  );
+
   const handleResetFilters = () => {
+    // Reset siempre aplica de inmediato (también en móvil/tablet).
     if (dataCategories) {
       let findCategory = dataCategories.find(
         (categori) => Number(categori.idCategorie) === Number(categoryId),
@@ -716,6 +883,12 @@ const SearchCategoryContent = () => {
       orderBy: "",
       selectedBranches: [],
     };
+
+    if (isMobileFilters) {
+      setFilterDraft(null);
+      setSidebarOpen(false);
+      pulseApplyingFilters();
+    }
   };
 
   if (!isMounted) {
@@ -728,7 +901,7 @@ const SearchCategoryContent = () => {
 
   return (
     <section className={styles.section}>
-      {!loadingData && hasSidebar && (
+      {!showPageLoading && hasSidebar && (
         <div className={styles.mobileBottomBar} data-list-sticky-filters>
           <button
             className={styles.mobileBottomBtn}
@@ -739,11 +912,18 @@ const SearchCategoryContent = () => {
           </button>
           <div className={styles.mobileBottomDivider} />
           <button
-            className={styles.mobileBottomBtn}
-            onClick={() => setSidebarOpen(true)}
+            type="button"
+            className={`${styles.mobileBottomBtn}${hasActiveFilters ? ` ${styles.mobileBottomBtnHasFilters}` : ""}`}
+            onClick={openFilterSidebar}
+            aria-label={
+              hasActiveFilters ? "Filtrar (filtros activos)" : "Filtrar"
+            }
           >
             <MdFilterList size={24} />
             <span>Filtrar</span>
+            {hasActiveFilters ? (
+              <span className={styles.filterActiveDot} aria-hidden />
+            ) : null}
           </button>
         </div>
       )}
@@ -783,7 +963,7 @@ const SearchCategoryContent = () => {
     "
                 > */}
                 {/* Glow decorativo */}
-                {/* <div className="absolute inset-0 bg-white/5 pointer-events-none" /> */}
+                {/* <div className="absolute inset-0 bg-white dark:bg-zinc-900/5 pointer-events-none" /> */}
 
                 <ImageWithFallback
                   src={findImg?.pathImg}
@@ -805,27 +985,23 @@ const SearchCategoryContent = () => {
           }
         }
       })()}
-      {!loadingData ? (
+      {!showPageLoading ? (
         <div className={`mt-2 w-full ${hasSidebar ? styles.mainGrid : ""}`}>
           {hasSidebar && (
             <>
-              <div
-                className={`${styles.sidebarOverlay} ${sidebarOpen ? styles.overlayOpen : ""}`}
-                onClick={() => setSidebarOpen(false)}
-              />
-              {sortMenuOpen && (
-                <>
+              {sortMenuOpen ? (
+                <BodyPortal>
                   <div
-                    className={styles.sidebarOverlay}
-                    style={{ opacity: 1, visibility: 'visible', zIndex: 10002 }}
+                    className={styles.mobileSortOverlay}
                     onClick={() => setSortMenuOpen(false)}
                   />
-                  <div className={styles.mobileSortMenu}>
+                  <div className={styles.mobileSortMenu} role="dialog" aria-label="Ordenar por">
                     <div className={styles.mobileSortMenuHeader}>
-                      <span style={{ fontWeight: 600, fontSize: '18px', color: '#1f2937' }}>Ordenar por</span>
+                      <span className={styles.mobileSortMenuTitle}>Ordenar por</span>
                       <button
+                        type="button"
                         onClick={() => setSortMenuOpen(false)}
-                        style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#6b7280' }}
+                        className={styles.mobileSortMenuClose}
                         aria-label="Cerrar"
                       >
                         &times;
@@ -833,12 +1009,13 @@ const SearchCategoryContent = () => {
                     </div>
                     <ul className={styles.mobileSortMenuList}>
                       {[
-                        { label: 'Mayor Precio', value: '1' },
-                        { label: 'Menor Precio', value: '2' },
-                      ].map(opt => (
+                        { label: "Mayor Precio", value: "1" },
+                        { label: "Menor Precio", value: "2" },
+                      ].map((opt) => (
                         <li key={opt.value}>
                           <button
-                            className={`${styles.mobileSortMenuOption} ${orderBy === opt.value ? styles.mobileSortMenuOptionActive : ''}`}
+                            type="button"
+                            className={`${styles.mobileSortMenuOption} ${orderBy === opt.value ? styles.mobileSortMenuOptionActive : ""}`}
                             onClick={() => {
                               setFilterValue(opt.value);
                               setOrderBy(opt.value);
@@ -851,8 +1028,16 @@ const SearchCategoryContent = () => {
                       ))}
                     </ul>
                   </div>
-                </>
-              )}
+                </BodyPortal>
+              ) : null}
+
+              <MaybeBodyPortal enabled={isMobileFilters}>
+              {sidebarOpen ? (
+                  <div
+                    className={`${styles.sidebarOverlay} ${styles.overlayOpen}`}
+                    onClick={closeFilterSidebar}
+                  />
+              ) : null}
 
               <aside
                 ref={sidebarRef}
@@ -865,7 +1050,7 @@ const SearchCategoryContent = () => {
                     <button
                       type="button"
                       className={styles.sidebarMobileCloseBtn}
-                      onClick={() => setSidebarOpen(false)}
+                      onClick={closeFilterSidebar}
                       aria-label="Cerrar filtros"
                     >
                       <X size={18} strokeWidth={2.25} />
@@ -876,29 +1061,29 @@ const SearchCategoryContent = () => {
                     <input
                       type="text"
                       placeholder="Buscar en resultados..."
-                      onChange={(event) => setSearchText(event.currentTarget.value)}
-                      value={searchText}
+                      onChange={(event) => setUiSearchText(event.currentTarget.value)}
+                      value={uiSearchText}
                       style={{
                         width: '100%',
                         height: '42px',
                         padding: '0 16px 0 38px',
                         borderRadius: '21px',
-                        border: '1px solid #e5e7eb',
-                        backgroundColor: '#f9fafb',
+                        border: '1px solid var(--app-border)',
+                        backgroundColor: 'var(--app-input-bg)',
                         fontSize: '14px',
                         outline: 'none',
-                        color: '#374151',
+                        color: 'var(--app-text)',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box'
                       }}
                       onFocus={(e) => {
-                        e.currentTarget.style.borderColor = '#bb3d4b';
-                        e.currentTarget.style.backgroundColor = '#fff';
-                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(187, 61, 75, 0.1)';
+                        e.currentTarget.style.borderColor = 'var(--app-brand)';
+                        e.currentTarget.style.backgroundColor = 'var(--app-surface)';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px var(--app-brand-soft)';
                       }}
                       onBlur={(e) => {
-                        e.currentTarget.style.borderColor = '#e5e7eb';
-                        e.currentTarget.style.backgroundColor = '#f9fafb';
+                        e.currentTarget.style.borderColor = 'var(--app-border)';
+                        e.currentTarget.style.backgroundColor = 'var(--app-input-bg)';
                         e.currentTarget.style.boxShadow = 'none';
                       }}
                     />
@@ -908,7 +1093,8 @@ const SearchCategoryContent = () => {
                       height="18"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#9ca3af"
+                      stroke="currentColor"
+                      className="text-[var(--app-text-subtle)]"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -960,7 +1146,7 @@ const SearchCategoryContent = () => {
                 <ul className={`${styles.marcaList} ${styles.branchFilterList}`}>
                   {BRANCH_STOCK_FILTER_OPTIONS.map((branch) => {
                     const count = countProductsWithBranchStock(dataCopy, branch);
-                    const checked = selectedBranches.includes(branch.id);
+                    const checked = uiSelectedBranches.includes(branch.id);
                     const optionId = `branch-stock-${branch.id}`;
 
                     return (
@@ -1011,7 +1197,7 @@ const SearchCategoryContent = () => {
                             className={styles.marcaLabel}
                             onClick={(e) => {
                               e.preventDefault();
-                              setMarca(Number(marca) === m.idMarca ? 0 : m.idMarca);
+                              setUiMarca(Number(uiMarca) === m.idMarca ? 0 : m.idMarca);
                             }}
                           >
                             <input
@@ -1019,7 +1205,7 @@ const SearchCategoryContent = () => {
                               id={`marca${m.idMarca}`}
                               name="marca"
                               value={m.idMarca ?? ""}
-                              checked={Number(marca) === m.idMarca}
+                              checked={Number(uiMarca) === m.idMarca}
                               onChange={() => { }}
                               style={{ pointerEvents: "none" }}
                             />
@@ -1064,8 +1250,8 @@ const SearchCategoryContent = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
-                                  setProcessorTipoMemoria(
-                                    processorTipoMemoria === tipoMemoria
+                                  setUiProcessorTipoMemoria(
+                                    uiProcessorTipoMemoria === tipoMemoria
                                       ? null
                                       : tipoMemoria,
                                   );
@@ -1075,7 +1261,7 @@ const SearchCategoryContent = () => {
                                   type="radio"
                                   id={optionId}
                                   name="tipo-memoria"
-                                  checked={processorTipoMemoria === tipoMemoria}
+                                  checked={uiProcessorTipoMemoria === tipoMemoria}
                                   disabled={lengthBrand === 0}
                                   value={tipoMemoria}
                                   onChange={handleOnSelectTipoMemoria}
@@ -1122,14 +1308,16 @@ const SearchCategoryContent = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthBrand === 0) return;
-                                  setProcessorBrand(processorBrand === brand ? null : brand);
+                                  setUiProcessorBrand(
+                                    uiProcessorBrand === brand ? null : brand,
+                                  );
                                 }}
                               >
                                 <input
                                   type="radio"
                                   id={`marca-procesador-madre-${brand.toLowerCase()}`}
                                   name="marca-procesador"
-                                  checked={processorBrand === brand}
+                                  checked={uiProcessorBrand === brand}
                                   disabled={lengthBrand === 0}
                                   value={brand === "INTEL" ? 1 : 2}
                                   onChange={() => { }}
@@ -1180,7 +1368,11 @@ const SearchCategoryContent = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   if (lengthSocketProcesador === 0) return;
-                                  setProcessorSocketProcesador(processorSocketProcesador === socketProcesador ? null : socketProcesador);
+                                  setUiProcessorSocketProcesador(
+                                    uiProcessorSocketProcesador === socketProcesador
+                                      ? null
+                                      : socketProcesador,
+                                  );
                                 }}
                               >
                                 <input
@@ -1188,7 +1380,7 @@ const SearchCategoryContent = () => {
                                   id={`socket-procesador-${socketProcesador.toLowerCase()}`}
                                   name="socket-procesador"
                                   checked={
-                                    processorSocketProcesador === socketProcesador
+                                    uiProcessorSocketProcesador === socketProcesador
                                   }
                                   disabled={lengthSocketProcesador === 0}
                                   value={socketProcesador === "AM4" ? 1 : 2}
@@ -1208,7 +1400,19 @@ const SearchCategoryContent = () => {
                       </ul>
                     </div>
                   )}
+
+                <div className={styles.sidebarMobileFooter}>
+                  <button
+                    type="button"
+                    className={styles.applyFiltersBtn}
+                    onClick={applyFilterSidebar}
+                    disabled={applyingFilters}
+                  >
+                    {applyingFilters ? "Aplicando..." : "Aplicar filtros"}
+                  </button>
+                </div>
               </aside>
+              </MaybeBodyPortal>
             </>
           )}
 
@@ -1464,7 +1668,7 @@ const SearchCategoryContent = () => {
                               ) : (
                                 <>
                                   Agregar
-                                  <MdShoppingCart size={14} color="white" />
+                                  <MdShoppingCart size={14} color="currentColor" />
                                 </>
                               )}
                             </button>
@@ -1485,7 +1689,7 @@ const SearchCategoryContent = () => {
                   <div className={styles.productsList}>
                     {paginatedProducts.map((item) => (
                       <div key={item.idProduct} className={styles.productCard}>
-                        <ProductActionButtonsRow style={{ marginLeft: "auto" }}>
+                        <ProductActionButtonsRow className={styles.productCardActions}>
                           <FavoriteActionButton
                             isFavorite={Boolean((item as any)?.isFavorite)}
                             loading={Boolean(
@@ -1535,31 +1739,18 @@ const SearchCategoryContent = () => {
                               </a>
 
                               <div className={styles.skuRatingGrid}>
-                                <div>
-                                  {item?.upc && (
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 4,
-                                      }}
-                                    >
-                                      <span style={{ color: "#808080" }}>
-                                        SKU: {item.sku}
+                                <div className={styles.skuMeta}>
+                                  <span className={styles.skuText}>
+                                    SKU: {item.sku}
+                                  </span>
+                                  {item?.upc ? (
+                                    <span className={styles.upcText}>
+                                      UPC:
+                                      <span className={styles.upcValue}>
+                                        {item.upc}
                                       </span>
-                                      <span style={{ fontWeight: "bold" }}>
-                                        UPC:
-                                        <span
-                                          style={{
-                                            fontWeight: "normal",
-                                            marginLeft: 4,
-                                          }}
-                                        >
-                                          {item.upc}
-                                        </span>
-                                      </span>
-                                    </div>
-                                  )}
+                                    </span>
+                                  ) : null}
                                 </div>
 
                                 {(() => {
@@ -1641,27 +1832,27 @@ const SearchCategoryContent = () => {
                                           );
                                         }
                                         return (
-                                          <span>
+                                          <span className={styles.featuresText}>
                                             Sin características disponibles
                                           </span>
                                         );
                                       } catch (e) {
                                         return (
-                                          <span>
+                                          <span className={styles.featuresText}>
                                             Sin características disponibles
                                           </span>
                                         );
                                       }
                                     })()
                                   ) : (
-                                    <span>Sin características disponibles</span>
+                                    <span className={styles.featuresText}>
+                                      Sin características disponibles
+                                    </span>
                                   )}
                                 </div>
 
-                                <div style={{ padding: "0 12px" }}>
-                                  <span
-                                    style={{ fontSize: 20, fontWeight: "bold" }}
-                                  >
+                                <div className={styles.priceBlock}>
+                                  <span className={styles.priceValue}>
                                     {formatCurrency(Number(item.price))}
                                   </span>
                                   <div className={styles.stockRow}>
@@ -1689,13 +1880,12 @@ const SearchCategoryContent = () => {
                                 </div>
 
                                 <div className={styles.addToCartWrapper}>
-                                  {/* === BOTÓN CORREGIDO === */}
                                   <button
                                     disabled={
                                       loadingAddProductCar[item.idProduct] ||
                                       item.stock == 0
                                     }
-                                    className={`${styles.addToCartBtn} bg-[#BB3D4B] text-white px-4 py-2 rounded flex items-center gap-2`}
+                                    className={styles.addToCartBtn}
                                     onClick={() => {
                                       if (needsBranchSelector(item)) {
                                         openBranchSelectorModal(
@@ -1720,14 +1910,13 @@ const SearchCategoryContent = () => {
                                     ) : (
                                       <>
                                         Agregar al carrito
-                                        <MdShoppingCart size={20} color="white" />
+                                        <MdShoppingCart size={20} color="currentColor" />
                                       </>
                                     )}
                                   </button>
-                                  {/* === FIN DEL BOTÓN CORREGIDO === */}
 
                                   <button
-                                    className={`w-full bg-[#BB3D4B] text-white px-4 py-1 rounded flex items-center justify-center mt-2`}
+                                    className={styles.buyNowBtn}
                                     disabled={item?.stock === 0}
                                     onClick={() => handleComprarAhora(item)}
                                   >
@@ -1771,7 +1960,7 @@ const SearchCategoryContent = () => {
         <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
       )}
 
-      {visibleProducts.length > 0 && (
+      {!showPageLoading && visibleProducts.length > 0 && (
         <div className={styles.paginationWrapper}>
           <PaginationComponent
             onChange={handleChangePage}

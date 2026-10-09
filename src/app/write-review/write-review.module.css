@@ -9,7 +9,7 @@
   display: flex;
   align-items: stretch;
   justify-content: center;
-  background: linear-gradient(135deg, #fff5f6 0%, #fafafa 60%, #fff 100%);
+  background: linear-gradient(135deg, var(--app-brand-soft) 0%, var(--app-bg) 60%, var(--app-surface) 100%);
   padding: 0;
 }
 
@@ -18,7 +18,7 @@
    Card simple centrada con header rojo
 ───────────────────────────────────────────────────────────── */
 .card {
-  background: #fff;
+  background: var(--app-surface);
   width: 100%;
   max-width: 600px;
   margin: 24px 16px 48px;
@@ -26,7 +26,7 @@
   overflow: hidden;
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.05),
-    0 16px 48px rgba(187, 61, 75, 0.1);
+    0 16px 48px var(--app-brand-soft);
   animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   display: flex;
   flex-direction: column;
@@ -39,7 +39,8 @@
 
 /* ─── Header ────────────────────────────────────────────────── */
 .cardHeader {
-  background: linear-gradient(135deg, #bb3d4b 0%, #8f2634 100%);
+  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
+  color: var(--app-brand-ink, #fff);
   padding: 28px 28px 24px;
   position: relative;
   overflow: hidden;
@@ -69,21 +70,21 @@
   font-weight: 700;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.6);
+  color: color-mix(in srgb, var(--app-brand-ink, #fff) 60%, transparent);
   margin: 0 0 6px;
 }
 
 .headerTitle {
   font-size: 22px;
   font-weight: 800;
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   margin: 0;
   line-height: 1.2;
 }
 
 .headerSubtitle {
   font-size: 13px;
-  color: rgba(255,255,255,0.7);
+  color: color-mix(in srgb, var(--app-brand-ink, #fff) 70%, transparent);
   margin: 6px 0 0;
 }
 
@@ -101,7 +102,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #fafafa;
+  background: var(--app-bg);
   border: 1px solid #efefef;
   border-radius: 12px;
   padding: 14px;
@@ -113,7 +114,7 @@
   height: 70px;
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--app-surface);
   box-shadow: 0 2px 10px rgba(0,0,0,0.08);
   display: flex;
   align-items: center;
@@ -128,7 +129,7 @@
 
 .productDescription {
   font-size: 12.5px;
-  color: #444;
+  color: var(--app-text);
   font-weight: 600;
   line-height: 1.5;
   margin: 0;
@@ -150,7 +151,7 @@
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: #999;
+  color: var(--app-text-subtle);
 }
 
 .fieldInput {
@@ -159,16 +160,16 @@
   border-radius: 10px;
   padding: 11px 14px;
   font-size: 14px;
-  color: #222;
-  background: #fafafa;
+  color: var(--app-text);
+  background: var(--app-bg);
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   outline: none;
 }
 
 .fieldInput:focus {
-  border-color: #bb3d4b;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(187,61,75,0.1);
+  border-color: var(--app-brand);
+  background: var(--app-surface);
+  box-shadow: 0 0 0 3px var(--app-brand-soft);
 }
 
 .fieldTextarea {
@@ -187,14 +188,14 @@
 
 .ratingHint {
   font-size: 12px;
-  color: #bb3d4b;
+  color: var(--app-brand);
   font-weight: 600;
 }
 
 /* ─── Divisor ───────────────────────────────────────────────── */
 .divider {
   height: 1px;
-  background: #f0f0f0;
+  background: var(--app-surface-muted);
   border: none;
   margin: 0;
 }
@@ -205,42 +206,42 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  background: #fff5f6;
+  background: var(--app-brand-soft);
   border-radius: 10px;
-  border: 1px solid rgba(187,61,75,0.12);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 .authorAvatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #bb3d4b, #8f2634);
+  background: linear-gradient(135deg, var(--app-brand), var(--app-brand-hover));
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   font-weight: 800;
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
   flex-shrink: 0;
 }
 
 .authorText {
   font-size: 12.5px;
-  color: #666;
+  color: var(--app-text-muted);
   margin: 0;
 }
 
 .authorName {
   font-weight: 700;
-  color: #bb3d4b;
+  color: var(--app-brand);
 }
 
 /* ─── Botón ─────────────────────────────────────────────────── */
 .submitBtn {
   width: 100%;
   padding: 14px 24px;
-  background: linear-gradient(135deg, #bb3d4b 0%, #8f2634 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--app-brand) 0%, var(--app-brand-hover) 100%);
+  color: var(--app-brand-ink, #fff);
   font-size: 15px;
   font-weight: 700;
   border: none;
@@ -251,18 +252,18 @@
   justify-content: center;
   gap: 8px;
   transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
-  box-shadow: 0 4px 16px rgba(187,61,75,0.35);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--app-brand) 35%, transparent);
   letter-spacing: 0.3px;
 }
 
 .submitBtn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(187,61,75,0.45);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 
 .submitBtn:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(187,61,75,0.3);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--app-brand) 30%, transparent);
 }
 
 .submitBtn:disabled {
@@ -346,7 +347,7 @@
   .page {
     padding: 0;
     align-items: stretch;
-    background: #fafafa;
+    background: var(--app-bg);
   }
 
   /* El "card" se convierte en el contenedor flex de dos columnas */
@@ -359,7 +360,7 @@
     align-items: stretch;
     box-shadow:
       0 4px 6px rgba(0,0,0,0.04),
-      0 24px 80px rgba(187,61,75,0.1);
+      0 24px 80px var(--app-brand-soft);
   }
 
   /* ── Panel izquierdo (producto) ── */
@@ -417,7 +418,7 @@
     padding: 48px 44px 48px;
     gap: 24px;
     overflow-y: auto;
-    background: #fff;
+    background: var(--app-surface);
     border-radius: 0 24px 24px 0;
   }
 }
@@ -445,4 +446,30 @@
   .cardBody {
     padding: 56px 56px 56px;
   }
+}
+
+:global(html.dark) .ratingHint,
+:global(html.dark) .authorName {
+  color: var(--app-brand);
+}
+
+:global(html.dark) .productPreview {
+  border-color: var(--app-border);
+  background: var(--app-surface-muted);
+}
+
+:global(html.dark) .fieldLabel,
+:global(html.dark) .authorText {
+  color: var(--app-text-muted);
+}
+
+:global(html.dark) .productDescription {
+  color: var(--app-text);
+}
+
+:global(html.dark) .fieldInput,
+:global(html.dark) .fieldTextarea {
+  color: var(--app-text);
+  border-color: var(--app-border);
+  background: var(--app-input-bg);
 }

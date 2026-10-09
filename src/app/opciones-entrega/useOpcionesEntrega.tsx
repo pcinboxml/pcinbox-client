@@ -10,7 +10,7 @@ import SelectDomicilio from "../components/selectDomicilio/SelectDomicilio";
 import EliminarDomicilio from "../components/eliminarDomicilio/EliminarDomicilio";
 import StoreLocationModalContent from "../components/modal/StoreLocationModalContent";
 
-import { readCheckoutUiSession, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import { readCheckoutUiSession, readDeliveryMethodStash, writeCheckoutUiSession } from "../utils/checkoutSessionStorage";
 import { getCheckoutDraftCached } from "../utils/checkoutDraftCache";
 import {
   calculateCarrierInsuranceForGroup,
@@ -273,64 +273,76 @@ const useOpcionesEntrega = () => {
         delete next[envioKey];
         return next;
       });
+      void (async () => {
+        if (!addressesHydrated) {
+          await loadingAddressUser();
+        }
+        setDataModal({
+          isOpen: true,
+          title: "Selecciona el domicilio",
+          type: "info",
+          showActions: false,
+          message: (
+            <SelectDomicilio
+              key={`${envioKey}-${value}-${addressByStore[envioKey] || "empty"}`}
+              addressByStore={addressByStore}
+              setAddressByStore={setAddressByStore}
+              envioKey={envioKey}
+              setOptionEnvio={setOptionEnvio}
+              addressesReady
+            />
+          ),
+          children: undefined,
+          onClose: () => {
+            setOptionEnvio((prev) => ({
+              ...prev,
+              [envioKey]: "",
+            }));
+            setAddressByStore((prev) => ({
+              ...prev,
+              [envioKey]: 0,
+            }));
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+          },
+          onConfirm: () => {
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+          },
+        });
+      })();
+    }
+  };
+
+  const handleChangeAddress = (envioKey: string) => {
+    void (async () => {
+      if (!addressesHydrated) {
+        await loadingAddressUser();
+      }
       setDataModal({
         isOpen: true,
-        title: "Selecciona el domicilio",
+        title: "Selecciona otro domicilio",
         type: "info",
         showActions: false,
         message: (
           <SelectDomicilio
-            key={`${envioKey}-${value}-${addressByStore[envioKey] || "empty"}`}
+            key={`${envioKey}-${addressByStore[envioKey] || "empty"}-change`}
             addressByStore={addressByStore}
             setAddressByStore={setAddressByStore}
             envioKey={envioKey}
             setOptionEnvio={setOptionEnvio}
+            isChangeMode={true}
+            addressesReady
           />
         ),
         children: undefined,
         onClose: () => {
-          setOptionEnvio((prev) => ({
-            ...prev,
-            [envioKey]: "",
-          }));
-          setAddressByStore((prev) => ({
-            ...prev,
-            [envioKey]: 0,
-          }));
+          // En modo cambio, si se cierra no borramos nada
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
         onConfirm: () => {
           setDataModal((prev) => ({ ...prev, isOpen: false }));
         },
       });
-    }
-  };
-
-  const handleChangeAddress = (envioKey: string) => {
-    setDataModal({
-      isOpen: true,
-      title: "Selecciona otro domicilio",
-      type: "info",
-      showActions: false,
-      message: (
-        <SelectDomicilio
-          key={`${envioKey}-${addressByStore[envioKey] || "empty"}-change`}
-          addressByStore={addressByStore}
-          setAddressByStore={setAddressByStore}
-          envioKey={envioKey}
-          setOptionEnvio={setOptionEnvio}
-          isChangeMode={true}
-        />
-      ),
-      children: undefined,
-      onClose: () => {
-        // En modo cambio, si se cierra no borramos nada
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
-      },
-      onConfirm: () => {
-        setDataModal((prev) => ({ ...prev, isOpen: false }));
-      },
-    });
+    })();
   };
 
   const handleRemoveAddress = async (address: AddressI) => {
@@ -403,6 +415,18 @@ const useOpcionesEntrega = () => {
         // No poner 0 en envioLeon: la UI interpreta 0 como "Gratis" antes de cotizar zona.
         if (item.shipping_method && item.shipping_method !== "envioLeon") {
           newCostoEnvioProductByZone[key] = 0;
+        }
+      }
+
+      for (const [key, stashed] of Object.entries(readDeliveryMethodStash())) {
+        if (!stashed.shipping_method || newOptionEnvio[key]) continue;
+        newOptionEnvio[key] = stashed.shipping_method;
+        newSeguroEnvio[key] = newSeguroEnvio[key] ?? {
+          required: stashed.wantsInsurance ?? "",
+          costo: 0,
+        };
+        if (stashed.idAddress && !newAddressByStore[key]) {
+          newAddressByStore[key] = stashed.idAddress;
         }
       }
 
@@ -617,8 +641,15 @@ const useOpcionesEntrega = () => {
 
   useEffect(() => {
     const ui = readCheckoutUiSession();
-    if (ui.optionEnvio && Object.keys(ui.optionEnvio).length > 0) {
-      setOptionEnvioState(ui.optionEnvio);
+    const stash = readDeliveryMethodStash();
+    const optionEnvio = { ...(ui.optionEnvio ?? {}) };
+    for (const [key, stashed] of Object.entries(stash)) {
+      if (!optionEnvio[key] && stashed.shipping_method) {
+        optionEnvio[key] = stashed.shipping_method;
+      }
+    }
+    if (Object.keys(optionEnvio).length > 0) {
+      setOptionEnvioState(optionEnvio);
     }
     if (ui.addressByStore && Object.keys(ui.addressByStore).length > 0) {
       setAddressByStoreState(ui.addressByStore);

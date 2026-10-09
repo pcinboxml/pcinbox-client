@@ -175,10 +175,10 @@ const BranchSelector = ({
       {branches && branches.length > 0 ? (
         <>
           <div className="shrink-0 px-4 pt-3">
-            <span className="block text-white text-base text-center bg-[#bb3d4b] py-2 px-3 rounded">
+            <span className="block text-[var(--app-brand-ink,#fff)] text-base text-center bg-[var(--app-brand)] py-2 px-3 rounded">
               Selecciona la bodega que atenderá tu pedido:
             </span>
-            <span className="text-sm text-[#606060] block text-center mt-2 line-clamp-2">
+            <span className="text-sm text-[var(--app-text-muted)] block text-center mt-2 line-clamp-2">
               {liveProduct.name || liveProduct.description}
             </span>
           </div>
@@ -196,7 +196,7 @@ const BranchSelector = ({
                 <col style={{ width: "38%" }} />
               </colgroup>
               <thead>
-                <tr style={{ backgroundColor: "#f8f9fa" }}>
+                <tr style={{ backgroundColor: "var(--app-surface-muted)" }}>
                   {["Bodega", "Existencia (Stock)", "Precio", ""].map(
                     (h, i) => (
                       <th
@@ -204,8 +204,8 @@ const BranchSelector = ({
                         style={{
                           padding: "10px 8px",
                           textAlign: i === 3 ? "left" : "center",
-                          borderBottom: "2px solid #dee2e6",
-                          color: "#495057",
+                          borderBottom: "2px solid var(--app-border)",
+                          color: "var(--app-text)",
                           fontWeight: 600,
                           fontSize: 13,
                         }}
@@ -224,14 +224,18 @@ const BranchSelector = ({
                   <tr
                     key={sucursal.id + indexBranches}
                     style={{
-                      borderBottom: "1px solid #e9ecef",
-                      backgroundColor: branchDisabled ? "#f8f9fa" : undefined,
+                      borderBottom: "1px solid var(--app-border)",
+                      backgroundColor: branchDisabled
+                        ? "var(--app-surface-muted)"
+                        : "var(--app-surface)",
                     }}
                   >
                     <td
                       style={{
                         padding: "10px 8px",
-                        color: branchDisabled ? "#adb5bd" : "#495057",
+                        color: branchDisabled
+                          ? "var(--app-text-subtle)"
+                          : "var(--app-text)",
                         textAlign: "center",
                         wordBreak: "break-word",
                       }}
@@ -243,7 +247,7 @@ const BranchSelector = ({
                             display: "block",
                             fontSize: "12px",
                             fontWeight: 600,
-                            color: "#bb3d4b",
+                            color: "var(--app-brand)",
                             marginTop: "4px",
                           }}
                         >
@@ -254,7 +258,9 @@ const BranchSelector = ({
                     <td
                       style={{
                         padding: "10px 8px",
-                        color: branchDisabled ? "#adb5bd" : "black",
+                        color: branchDisabled
+                          ? "var(--app-text-subtle)"
+                          : "var(--app-text)",
                         fontWeight: 600,
                         textAlign: "center",
                       }}
@@ -264,7 +270,9 @@ const BranchSelector = ({
                     <td
                       style={{
                         padding: "10px 8px",
-                        color: branchDisabled ? "#adb5bd" : "#4a5568",
+                        color: branchDisabled
+                          ? "var(--app-text-subtle)"
+                          : "var(--app-text-muted)",
                         fontSize: "15px",
                         textAlign: "center",
                         whiteSpace: "nowrap",
@@ -297,10 +305,12 @@ const BranchSelector = ({
                 <div
                   key={sucursal.id + indexBranches}
                   style={{
-                    border: "1px solid #dee2e6",
+                    border: "1px solid var(--app-border)",
                     borderRadius: "8px",
                     padding: "14px",
-                    backgroundColor: branchDisabled ? "#f8f9fa" : "#fff",
+                    backgroundColor: branchDisabled
+                      ? "var(--app-surface-muted)"
+                      : "var(--app-surface)",
                   }}
                 >
                   {/* Nombre de sucursal */}
@@ -308,7 +318,9 @@ const BranchSelector = ({
                     style={{
                       fontWeight: 700,
                       fontSize: "15px",
-                      color: branchDisabled ? "#adb5bd" : "#495057",
+                      color: branchDisabled
+                        ? "var(--app-text-subtle)"
+                        : "var(--app-text)",
                       marginBottom: "8px",
                     }}
                   >
@@ -319,7 +331,7 @@ const BranchSelector = ({
                           display: "block",
                           fontSize: "12px",
                           fontWeight: 600,
-                          color: "#bb3d4b",
+                          color: "var(--app-brand)",
                           marginTop: "4px",
                         }}
                       >
@@ -337,18 +349,18 @@ const BranchSelector = ({
                     }}
                   >
                     <div>
-                      <span style={{ color: "#6c757d", fontSize: "14px" }}>
+                      <span style={{ color: "var(--app-text-muted)", fontSize: "14px" }}>
                         Stock:
                       </span>
-                      <span style={{ fontWeight: "bold", marginLeft: "8px", color: branchDisabled ? "#adb5bd" : "inherit" }}>
+                      <span style={{ fontWeight: "bold", marginLeft: "8px", color: branchDisabled ? "var(--app-text-subtle)" : "var(--app-text)" }}>
                         {sucursal.stock}
                       </span>
                     </div>
                     <div>
-                      <span style={{ color: "#6c757d", fontSize: "14px" }}>
+                      <span style={{ color: "var(--app-text-muted)", fontSize: "14px" }}>
                         Precio:
                       </span>
-                      <span style={{ fontWeight: "bold", marginLeft: "8px", color: branchDisabled ? "#adb5bd" : "inherit" }}>
+                      <span style={{ fontWeight: "bold", marginLeft: "8px", color: branchDisabled ? "var(--app-text-subtle)" : "var(--app-text)" }}>
                         {formatCurrency(Number(sucursal?.price))}
                       </span>
                     </div>
@@ -442,8 +454,11 @@ const QuantityCartRow = ({
         disabled={isDisabled}
         style={{
           backgroundColor:
-            outOfStock || branchDisabled ? "#6c757d" : "#bb3d4b",
-          color: "white",
+            outOfStock || branchDisabled ? "#6c757d" : "var(--app-brand)",
+          color:
+            outOfStock || branchDisabled
+              ? "#fff"
+              : "var(--app-brand-ink, #fff)",
           border: "none",
           padding: "10px 12px",
           borderRadius: "4px",
@@ -461,7 +476,7 @@ const QuantityCartRow = ({
       >
         <LoadingButtonContent loading={isLoading} spinnerSize={20}>
           <span className="inline-flex items-center justify-center gap-1.5">
-            <MdShoppingCart size={20} color="white" />
+            <MdShoppingCart size={20} color="currentColor" />
             {fullWidth && (
               <span style={{ fontSize: "14px" }}>
                 {branchDisabled

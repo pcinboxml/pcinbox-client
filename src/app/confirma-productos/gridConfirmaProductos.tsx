@@ -64,7 +64,7 @@ const GridConfirmaProductos = ({
             <span
               title={params.value}
               className={`text-sm md:text-base text-center break-words hover:underline transition-colors cursor-pointer ${
-                params.row.isUnavailable ? "text-[#B92B3D] line-through opacity-70" : "text-[#B92B3D]"
+                params.row.isUnavailable ? "text-[var(--checkout-brand)] line-through opacity-70" : "text-[var(--checkout-brand)]"
               }`}
             >
               {params?.value?.length > 150
@@ -73,7 +73,7 @@ const GridConfirmaProductos = ({
             </span>
           </Link>
           {params.row.availabilityMessage ? (
-            <span className="text-xs font-semibold text-[#B92B3D]">
+            <span className="text-xs font-semibold text-[var(--checkout-brand)]">
               {params.row.availabilityMessage}
             </span>
           ) : null}
@@ -129,7 +129,7 @@ const GridConfirmaProductos = ({
                 padding: "2px",
                 fontSize: "14px",
                 fontWeight: "600",
-                color: "#808080",
+                color: "var(--app-text-muted)",
                 MozAppearance: "textfield",
               }}
             />
@@ -259,7 +259,7 @@ const GridConfirmaProductos = ({
                 if (sucursalesValidas.length === 0) {
                   return (
                     <span
-                      className="text-[#808080] block text-center"
+                      className="text-[color:var(--app-text-muted)] block text-center"
                       style={{ fontSize: "16px", fontWeight: "600" }}
                     >
                       Sin bodega
@@ -269,7 +269,7 @@ const GridConfirmaProductos = ({
 
                 return (
                   <select
-                    className="form-select border-gray-300"
+                    className="form-select border-gray-300 dark:border-zinc-600"
                     value={selectValue}
                     disabled={
                       changingSucursal ||
@@ -341,7 +341,7 @@ const GridConfirmaProductos = ({
           return (
             <div className="flex justify-center items-center min-h-[100%]">
               <span
-                className="text-[#808080] block text-center"
+                className="text-[color:var(--app-text-muted)] block text-center"
                 style={{ fontSize: "18px", fontWeight: "600" }}
               >
                 {stockProvider1 === 999 ? "León" : `León (${stockProvider1})`}
@@ -358,7 +358,7 @@ const GridConfirmaProductos = ({
       minWidth: 150,
       renderCell: (params: any) => (
         <div className="flex justify-center items-center min-h-[100%] p-1">
-          <span className="text-center text-sm md:text-base font-semibold text-[#808080]">
+          <span className="text-center text-sm md:text-base font-semibold text-[color:var(--app-text-muted)]">
             {formatCurrency(Number(params.value))}
           </span>
         </div>
@@ -371,7 +371,7 @@ const GridConfirmaProductos = ({
       minWidth: 150,
       renderCell: (params: any) => (
         <div className="flex justify-center items-center min-h-[100%] p-1">
-          <span className="text-center text-sm md:text-base font-semibold text-[#808080]">
+          <span className="text-center text-sm md:text-base font-semibold text-[color:var(--app-text-muted)]">
             {formatCurrency(Number(params.value))}
           </span>
         </div>
