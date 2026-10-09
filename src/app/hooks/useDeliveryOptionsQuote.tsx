@@ -39,10 +39,10 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
 
   return (
     <div className="mt-3 flex w-full flex-col gap-3 text-left">
-      <p className="m-0 text-sm text-gray-500">
+      <p className="m-0 text-sm text-[var(--app-text-muted)]">
         Opcional. Si dejas vacío, se usarán los datos de tu cuenta en el PDF.
       </p>
-      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-zinc-200">
+      <label className="flex flex-col gap-1 text-sm text-[var(--app-text)]">
         Nombre
         <input
           id="delivery-quote-contact-name"
@@ -51,11 +51,11 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
           onChange={(event) => setName(event.target.value)}
           data-ignore-confirm="true"
           placeholder="Nombre para la cotización"
-          className="w-full rounded border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-blue-500"
+          className="w-full rounded border border-[var(--app-border-strong)] bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-[var(--app-brand)]"
           autoFocus
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-zinc-200">
+      <label className="flex flex-col gap-1 text-sm text-[var(--app-text)]">
         Teléfono
         <div className="flex items-stretch">
           <select
@@ -63,7 +63,7 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
             value={lada}
             onChange={(event) => setLada(event.target.value)}
             data-ignore-confirm="true"
-            className="w-[90px] shrink-0 rounded-l border border-r-0 border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none"
+            className="w-[90px] shrink-0 rounded-l border border-r-0 border-[var(--app-border-strong)] bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none"
           >
             {LADA_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -79,7 +79,7 @@ const QuoteContactFields = ({ onConfirm }: { onConfirm: () => void }) => {
             value={phone}
             data-ignore-confirm="true"
             placeholder="Teléfono (10 dígitos)"
-            className="w-full rounded-r border border-gray-300 dark:border-zinc-600 bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-blue-500"
+            className="w-full rounded-r border border-[var(--app-border-strong)] bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-[var(--app-brand)]"
             onChange={(event) => {
               const val = event.target.value;
               if (/^\d*$/.test(val) && val.length <= 10) {

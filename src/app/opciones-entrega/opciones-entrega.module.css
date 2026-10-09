@@ -75,10 +75,10 @@
   width: 100%;
   padding: 10px 14px;
   box-sizing: border-box;
-  background: rgb(102, 102, 102);
+  background: var(--app-brand);
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
-  color: #fff;
+  color: var(--app-brand-ink, #fff);
 }
 
 .deliveryGroupLogo {

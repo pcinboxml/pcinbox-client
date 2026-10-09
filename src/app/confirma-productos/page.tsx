@@ -343,7 +343,7 @@ const ConfirmaProducts = () => {
               <button
                 disabled={loadingCotizacion || changingSucursal}
                 onClick={() => handleGenerateCotizacion(productsToShow)}
-                className="relative w-full rounded bg-[#666666] px-4 py-2 text-center text-white sm:w-auto"
+                className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] sm:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors"
                 data-cy="checkout-generate-quote"
                 aria-busy={loadingCotizacion}
               >

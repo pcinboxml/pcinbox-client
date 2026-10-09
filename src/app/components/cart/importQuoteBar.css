@@ -10,7 +10,7 @@
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--app-text);
 }
 
 .import-quote-bar__row {
@@ -31,11 +31,11 @@
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--app-border-strong, var(--app-border));
   border-radius: 10px;
   font-size: 0.9375rem;
-  color: #111827;
-  background: #fff;
+  color: var(--app-text);
+  background: var(--app-input-bg, var(--app-surface));
   outline: none;
   box-sizing: border-box;
 }
@@ -45,8 +45,8 @@
 }
 
 .import-quote-bar__input:focus {
-  border-color: #bb3d4b;
-  box-shadow: 0 0 0 2px rgba(187, 61, 75, 0.15);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 2px var(--app-brand-glow, color-mix(in srgb, var(--app-brand) 18%, transparent));
 }
 
 .import-quote-bar__input:disabled {
@@ -68,13 +68,13 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: #6b7280;
+  color: var(--app-text-muted);
   cursor: pointer;
 }
 
 .import-quote-bar__clear:hover:not(:disabled) {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--app-surface-muted);
+  color: var(--app-text);
 }
 
 .import-quote-bar__clear:disabled {
@@ -89,8 +89,8 @@
   padding: 8px 14px;
   border: none;
   border-radius: 10px;
-  background: #bb3d4b;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -102,14 +102,14 @@
 }
 
 .import-quote-bar__btn:hover:not(:disabled) {
-  background: #a33440;
+  background: var(--app-brand-hover);
 }
 
 .import-quote-bar__hint {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.35;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .import-quote-bar--compact .import-quote-bar__input,
@@ -142,27 +142,27 @@
 }
 
 .import-quote-alert--success {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
+  background: var(--app-success-bg);
+  border-color: color-mix(in srgb, var(--app-success-text) 40%, transparent);
+  color: var(--app-success-text);
 }
 
 .import-quote-alert--warning {
-  background: #fffbeb;
-  border-color: #fcd34d;
-  color: #92400e;
+  background: var(--app-warning-bg);
+  border-color: color-mix(in srgb, var(--app-warning-text) 40%, transparent);
+  color: var(--app-warning-text);
 }
 
 .import-quote-alert--error {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
+  background: var(--app-destructive-bg, #fef2f2);
+  border-color: var(--app-destructive-border, #fecaca);
+  color: var(--app-destructive-text, #991b1b);
 }
 
 .import-quote-alert--info {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1e3a8a;
+  background: var(--app-info-bg);
+  border-color: color-mix(in srgb, var(--app-info-text) 40%, transparent);
+  color: var(--app-info-text);
 }
 
 .import-quote-alert__header {
@@ -286,10 +286,10 @@
 
 .import-quote-alert__btn--confirm {
   border: none;
-  background: #0f766e;
-  color: #fff;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
 }
 
 .import-quote-alert__btn--confirm:hover:not(:disabled) {
-  background: #0d9488;
+  background: var(--app-brand-hover);
 }
