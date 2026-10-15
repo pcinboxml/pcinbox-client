@@ -463,6 +463,82 @@
   box-shadow: none;
 }
 
+.chargerNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--app-brand) 42%, #d8dde3);
+  border-left: 4px solid var(--app-brand);
+  background: color-mix(in srgb, var(--app-brand) 10%, #ffffff);
+  color: var(--app-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  animation:
+    chargerNoticeIn 0.45s ease-out both,
+    chargerNoticePulse 1.35s ease-in-out 0.45s infinite;
+}
+
+.chargerNotice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--app-brand);
+  animation: chargerNoticeIcon 0.7s ease-in-out 0.15s 2;
+}
+
+:global(html.dark) .chargerNotice {
+  border-color: color-mix(in srgb, var(--app-brand) 55%, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--app-brand) 18%, #1f1f23);
+  color: var(--app-text);
+}
+
+:global(html.dark) .chargerNotice svg {
+  color: var(--app-brand-text, var(--app-brand));
+}
+
+@keyframes chargerNoticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chargerNoticePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-brand) 0%, transparent);
+  }
+  45% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--app-brand) 32%, transparent);
+  }
+}
+
+@keyframes chargerNoticeIcon {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(1.2) rotate(-10deg);
+  }
+  65% {
+    transform: scale(1.05) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chargerNotice,
+  .chargerNotice svg {
+    animation: none;
+  }
+}
+
 .successBanner {
   background: #ecfdf5;
   border: 1px solid #6ee7b7;

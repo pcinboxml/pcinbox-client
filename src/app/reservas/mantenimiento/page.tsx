@@ -718,6 +718,15 @@ function MaintenanceBookingPageContent() {
               </div>
               <FieldError id="booking-device-error" message={fieldErrors.device} />
 
+              {deviceType === "laptop" && (
+                <div className={styles.chargerNotice} role="note">
+                  <MdInfoOutline size={18} aria-hidden />
+                  <span>
+                    Es importante llevar tu cargador para cualquier servicio solicitado
+                  </span>
+                </div>
+              )}
+
               {/* Marca y Modelo: columna en móvil/tablet, fila desde desktop (lg) */}
               <div
                 className="grid grid-cols-1 lg:grid-cols-2"
