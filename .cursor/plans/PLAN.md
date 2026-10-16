@@ -1,16 +1,18 @@
-# Plan: leyenda de cargador en reservas
+# Plan: el buscador del listado no mueve el scroll
 
 ## Objetivo
-Mostrar una leyenda destacada en `/reservas/mantenimiento` solo cuando el usuario elige Laptop: "Es importante llevar tu cargador para cualquier servicio solicitado".
+En desktop, escribir en "Buscar..." filtra los productos sin desplazar ni sacudir la página.
 
 ## Archivos
-- `src/app/reservas/mantenimiento/page.tsx`
-- `src/app/reservas/mantenimiento/mantenimiento.module.css`
+- `src/app/result-search-category/SearchCategoryContent.tsx`
+- `src/app/marca/[marcaName]/MarcaContent.tsx`
+- `src/app/result-search-category/SoftwareCategoryContent.tsx`
+- `src/app/result-search-category/result-search-category.module.css`
 
 ## Pasos
-1. Renderizar un aviso destacado debajo del selector Laptop / PC Escritorio cuando `deviceType === "laptop"`.
-2. Callout con tokens de cada tema (claro, inverso, cyberpunk, naranja, morada, azul). Al aparecer entra con un movimiento corto y el pulso del recuadro se repite de forma continua.
+1. Si el único filtro que cambió es el texto de búsqueda, no llamar al scroll del encabezado ni al de cambio de página.
+2. En software, actualizar la búsqueda en la URL sin ese scroll.
+3. Quitar el ancla de scroll del navegador en la rejilla, para que al desaparecer tarjetas no tire la página.
 
 ## Fuera de alcance
-- No cambia validación, envío ni WhatsApp.
-- No aparece en PC de escritorio ni en historial / detalle de cita.
+- Ordenar, cambiar de página o aplicar marca/bodega sigue llevando al encabezado del listado.

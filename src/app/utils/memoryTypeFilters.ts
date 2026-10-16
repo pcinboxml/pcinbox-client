@@ -339,48 +339,97 @@ export function normalizeCaracteristicasRows(value: unknown): SpecRow[] {
   return [];
 }
 
+type MemoryProduct = {
+  caracteristicas?: unknown;
+  name?: string | null;
+  description?: string | null;
+  sku?: string | null;
+};
+
+function isProductLike(value: unknown): value is MemoryProduct {
+  return (
+    value != null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    ("caracteristicas" in value ||
+      "name" in value ||
+      "description" in value ||
+      "sku" in value)
+  );
+}
+
+/** Memorias RAM aunque el nombre de categoría no sea idéntico entre proveedores. */
+export function isRamCategoryName(name: unknown): boolean {
+  const key = normalizePropKey(name);
+  if (!key) return false;
+  const ram =
+    key.includes("memoria") ||
+    key.includes("memory") ||
+    /(^|\s)ram(\s|$)/.test(key);
+  return ram && (key.includes("ram") || key.includes("flash") || key.includes("ddr"));
+}
+
+function rememberMemoryType(byKey: Map<string, string>, label: string) {
+  const text = label.trim();
+  if (!text) return;
+  const key = text.toLowerCase();
+  if (!byKey.has(key)) byKey.set(key, text);
+}
+
+function memoryTypesFromRows(
+  rows: Array<{ prop?: string; value?: string }>,
+): string[] {
+  const byKey = new Map<string, string>();
+  for (const row of rows) {
+    if (!isMemoryTypeProp(row.prop)) continue;
+    for (const ddr of extractDdrGenerations(row.value)) {
+      rememberMemoryType(byKey, ddr);
+    }
+  }
+  return [...byKey.values()].sort(sortMemoryTypes);
+}
+
+/**
+ * DDR de la ficha. Si el proveedor no trae esa prop, o el valor no es una
+ * generación (TechSmart suele dejar la ficha vacía), se lee del nombre,
+ * la descripción o el SKU.
+ */
+export function readProductMemoryTypes(source: unknown): string[] {
+  const product: MemoryProduct = isProductLike(source)
+    ? source
+    : { caracteristicas: source };
+  const rows = normalizeCaracteristicasRows(product.caracteristicas);
+  const fromSpecs = memoryTypesFromRows(rows);
+  if (fromSpecs.length) return fromSpecs;
+
+  return extractDdrGenerations(
+    [product.name, product.description, product.sku].filter(Boolean).join(" "),
+  );
+}
+
 export function productMatchesMemoryType(
-  caracteristicas: unknown,
+  source: unknown,
   memoryType: string,
 ): boolean {
   const needle = memoryType.toLowerCase().trim();
   if (!needle) return false;
-
-  const rows = normalizeCaracteristicasRows(caracteristicas);
-  if (!rows.length) return false;
-
-  return rows.some((c) => {
-    if (!isMemoryTypeProp(c.prop)) return false;
-    const value = String(c.value ?? "").toLowerCase().trim();
-    if (value === needle) return true;
-    return extractDdrGenerations(c.value).some(
-      (ddr) => ddr.toLowerCase() === needle,
-    );
-  });
+  return readProductMemoryTypes(source).some(
+    (ddr) => ddr.toLowerCase() === needle,
+  );
 }
 
 /**
- * Tipos de memoria presentes en el listado (prop flexible).
- * Ej.: DDR3, DDR4, DDR5 — dinámico según productos dados de alta.
+ * Tipos de memoria presentes en el listado.
+ * Ej.: DDR3, DDR4, DDR5 — según ficha o título del producto.
  */
 export function collectMemoryTypesFromProducts(
-  products: Array<{ caracteristicas?: unknown }>,
+  products: unknown[],
 ): string[] {
   const byKey = new Map<string, string>();
 
   for (const item of products) {
-    const rows = normalizeCaracteristicasRows(item.caracteristicas);
-    for (const row of rows) {
-      if (!isMemoryTypeProp(row.prop)) continue;
-      for (const ddr of extractDdrGenerations(row.value)) {
-        const key = ddr.toLowerCase();
-        if (!byKey.has(key)) byKey.set(key, ddr);
-      }
-      const raw = String(row.value ?? "").trim();
-      if (raw && !extractDdrGenerations(raw).length) {
-        const key = raw.toLowerCase();
-        if (!byKey.has(key)) byKey.set(key, raw);
-      }
+    for (const ddr of readProductMemoryTypes(item)) {
+      rememberMemoryType(byKey, ddr);
     }
   }
 
@@ -388,10 +437,9 @@ export function collectMemoryTypesFromProducts(
 }
 
 export function countProductsByMemoryType(
-  products: Array<{ caracteristicas?: unknown }>,
+  products: unknown[],
   memoryType: string,
 ): number {
-  return products.filter((item) =>
-    productMatchesMemoryType(item.caracteristicas, memoryType),
-  ).length;
+  return products.filter((item) => productMatchesMemoryType(item, memoryType))
+    .length;
 }

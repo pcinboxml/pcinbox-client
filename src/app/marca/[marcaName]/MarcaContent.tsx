@@ -50,8 +50,18 @@ import {
   MEMORY_TYPE_PROP,
   collectMemoryTypesFromProducts,
   countProductsByMemoryType,
+  isRamCategoryName,
   productMatchesMemoryType,
 } from "../../utils/memoryTypeFilters";
+import {
+  collectProcessorBrandsFromProducts,
+  collectProcessorSocketsFromProducts,
+  countProductsByProcessorBrand,
+  countProductsByProcessorSocket,
+  isMotherboardCategoryName,
+  productMatchesProcessorBrand,
+  productMatchesProcessorSocket,
+} from "../../utils/motherboardFilters";
 const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -110,7 +120,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   );
 
   const [processorSocketProcesador, setProcessorSocketProcesador] = useState<
-    "AM4" | "AM5" | null
+    string | null
   >(null);
 
   const [searchText, setSearchText] = useState<string>("");
@@ -127,7 +137,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     marca: any;
     processorBrand: "INTEL" | "AMD" | null;
     processorTipoMemoria: string | null;
-    processorSocketProcesador: "AM4" | "AM5" | null;
+    processorSocketProcesador: string | null;
     searchText: string;
   };
   const [filterDraft, setFilterDraft] = useState<SidebarFilterDraft | null>(
@@ -218,7 +228,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     }
   };
 
-  const setUiProcessorSocketProcesador = (value: "AM4" | "AM5" | null) => {
+  const setUiProcessorSocketProcesador = (value: string | null) => {
     if (deferFilters) {
       setFilterDraft((d) =>
         d ? { ...d, processorSocketProcesador: value } : d,
@@ -358,11 +368,23 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     [dataCopy],
   );
 
+  const availableProcessorSockets = useMemo(
+    () => collectProcessorSocketsFromProducts(dataCopy),
+    [dataCopy],
+  );
+
+  const availableProcessorBrands = useMemo(
+    () => collectProcessorBrandsFromProducts(dataCopy),
+    [dataCopy],
+  );
+
   const handleOnSelectSocketProcesador = (
     event: ChangeEvent<HTMLInputElement>,
   ) => {
-    const type = event?.target?.value === "1" ? "AM4" : "AM5";
-    setProcessorSocketProcesador(type);
+    const type = String(event?.target?.value ?? "").trim();
+    if (type === "1") setProcessorSocketProcesador("AM4");
+    else if (type === "2") setProcessorSocketProcesador("AM5");
+    else setProcessorSocketProcesador(type || null);
   };
 
   const visibleProducts = useMemo(() => {
@@ -374,34 +396,16 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
 
     if (processorBrand || processorTipoMemoria || processorSocketProcesador) {
       filtered = filtered.filter((item: any) => {
-        const caract =
-          parseProductCaracteristicas(item.caracteristicas);
-
-        if (!Array.isArray(caract)) return false;
-
         const matchBrand = processorBrand
-          ? caract.some(
-            (c) =>
-              c.prop === "Fabricante de procesador" &&
-              c.value?.toLowerCase() === processorBrand.toLowerCase(),
-          )
+          ? productMatchesProcessorBrand(item, processorBrand)
           : true;
 
         const matchMemory = processorTipoMemoria
-          ? productMatchesMemoryType(
-              item.caracteristicas,
-              processorTipoMemoria,
-            )
+          ? productMatchesMemoryType(item, processorTipoMemoria)
           : true;
 
         const matchSocket = processorSocketProcesador
-          ? caract.some(
-            (c) =>
-              c.prop === "Socket de procesador" &&
-              c.value
-                ?.toLowerCase()
-                .includes(processorSocketProcesador.toLowerCase()),
-          )
+          ? productMatchesProcessorSocket(item, processorSocketProcesador)
           : true;
 
         return matchBrand && matchMemory && matchSocket;
@@ -443,6 +447,8 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   );
 
   const isFilterChangeRef = useRef(false);
+  /** Escribir en "Buscar..." no debe mover el scroll. */
+  const skipScrollForSearchRef = useRef(false);
 
   // Detectar cambios de filtro INICIADOS POR EL USUARIO y resetear la página.
   // Se omite durante la restauración desde URL (isRestoringRef=true) para evitar
@@ -466,15 +472,29 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       JSON.stringify(currentFilters) !== JSON.stringify(prevFiltersRef.current);
 
     if (filtersChanged) {
+      const previous = prevFiltersRef.current;
+      const searchOnly =
+        previous.marca === currentFilters.marca &&
+        previous.processorBrand === currentFilters.processorBrand &&
+        previous.processorTipoMemoria === currentFilters.processorTipoMemoria &&
+        previous.processorSocketProcesador ===
+          currentFilters.processorSocketProcesador &&
+        previous.orderBy === currentFilters.orderBy &&
+        previous.searchText !== currentFilters.searchText;
+
       isFilterChangeRef.current = true;
+      if (searchOnly && prevPageRef.current !== 1) {
+        skipScrollForSearchRef.current = true;
+      }
       setPage(1);
       prevFiltersRef.current = currentFilters;
-      // Anclar al header del listado (no full top), igual que al paginar.
-      import("../../utils/scrollUtils").then((mod) =>
-        mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
-          force: true,
-        }),
-      );
+      if (!searchOnly) {
+        import("../../utils/scrollUtils").then((mod) =>
+          mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
+            force: true,
+          }),
+        );
+      }
     }
   }, [
     marca,
@@ -492,12 +512,16 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       return;
     }
     if (prevPageRef.current !== page) {
+      const skipForSearch = skipScrollForSearchRef.current;
+      skipScrollForSearchRef.current = false;
       isFilterChangeRef.current = false;
-      import("../../utils/scrollUtils").then((mod) =>
-        mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
-          force: true,
-        }),
-      );
+      if (!skipForSearch) {
+        import("../../utils/scrollUtils").then((mod) =>
+          mod.scrollAppToListPaginationTop(mod.LIST_RESULTS_HEADER_ID, {
+            force: true,
+          }),
+        );
+      }
     }
     prevPageRef.current = page;
   }, [page]);
@@ -675,7 +699,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     const orderParam = get("order") || "";
     const processorBrandParam = get("processorBrand") as "INTEL" | "AMD" | null;
     const tipoMemoriaParam = get("tipoMemoria")?.trim() || null;
-    const socketProcesadorParam = get("socketProcesador") as "AM4" | "AM5" | null;
+    const socketProcesadorParam = get("socketProcesador") as string | null;
     const searchParam = get("search") || "";
 
     // ── 1. Restaurar state ─────────────────────────────────────────────────
@@ -748,12 +772,12 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       let findCategory = dataCategories.find(
         (categori) => Number(categori.idCategorie) === Number(categoryId),
       );
-      if (findCategory && findCategory.name === "TARJETAS MADRE") {
+      if (findCategory && isMotherboardCategoryName(findCategory.name)) {
         setProcessorBrand(null);
         setProcessorSocketProcesador(null);
       }
 
-      if (findCategory && findCategory?.name === "MEMORIAS RAM Y FLASH") {
+      if (findCategory && isRamCategoryName(findCategory.name)) {
         setProcessorTipoMemoria(null);
       }
     }
@@ -1066,10 +1090,12 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                         </li>
                       ))}
                 </ul>
-                {dataCategories.find(
-                  (categorie) =>
-                    Number(categorie?.idCategorie) === Number(categoryId),
-                )?.name === "MEMORIAS RAM Y FLASH" &&
+                {isRamCategoryName(
+                  dataCategories.find(
+                    (categorie) =>
+                      Number(categorie?.idCategorie) === Number(categoryId),
+                  )?.name,
+                ) &&
                   availableMemoryTypes.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <span className={styles?.sidebarTitle}>
@@ -1152,26 +1178,23 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     </div>
                   )}
 
-                {dataCategories.find(
-                  (categorie) =>
-                    Number(categorie?.idCategorie) === Number(categoryId),
-                )?.name === "TARJETAS MADRE" && (
+                {isMotherboardCategoryName(
+                  dataCategories.find(
+                    (categorie) =>
+                      Number(categorie?.idCategorie) === Number(categoryId),
+                  )?.name,
+                ) &&
+                  availableProcessorBrands.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <span className={styles.sidebarTitle}>
                         Marca del procesador
                       </span>
                       <ul className={styles.marcaList}>
-                        {(["AMD", "INTEL"] as const).map((brand) => {
-                          const lengthBrand = dataCopy.filter((item: any) => {
-                            const caract =
-                              parseProductCaracteristicas(item.caracteristicas);
-                            if (!Array.isArray(caract)) return false;
-                            return caract.some(
-                              (c: any) =>
-                                c.prop === "Fabricante de procesador" &&
-                                c.value?.toLowerCase() === brand.toLowerCase(),
-                            );
-                          }).length;
+                        {availableProcessorBrands.map((brand) => {
+                          const lengthBrand = countProductsByProcessorBrand(
+                            dataCopy,
+                            brand,
+                          );
 
                           return (
                             <li key={brand}>
@@ -1209,35 +1232,32 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     </div>
                   )}
 
-                {dataCategories.find(
-                  (categorie) =>
-                    Number(categorie?.idCategorie) === Number(categoryId),
-                )?.name === "TARJETAS MADRE" && (
+                {isMotherboardCategoryName(
+                  dataCategories.find(
+                    (categorie) =>
+                      Number(categorie?.idCategorie) === Number(categoryId),
+                  )?.name,
+                ) &&
+                  availableProcessorSockets.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <span className={styles.sidebarTitle}>
                         Socket del procesador
                       </span>
                       <ul className={styles.marcaList}>
-                        {(["AM4", "AM5"] as const).map((socketProcesador) => {
-                          const lengthSocketProcesador = dataCopy.filter(
-                            (item) => {
-                              const caract =
-                                parseProductCaracteristicas(item.caracteristicas);
-                              if (!Array.isArray(caract)) return false;
-                              return caract.some(
-                                (c: any) =>
-                                  c.prop === "Socket de procesador" &&
-                                  c.value
-                                    ?.toLowerCase()
-                                    .includes(socketProcesador.toLowerCase()),
-                              );
-                            },
-                          ).length;
+                        {availableProcessorSockets.map((socketProcesador) => {
+                          const lengthSocketProcesador =
+                            countProductsByProcessorSocket(
+                              dataCopy,
+                              socketProcesador,
+                            );
+                          const socketOptionId = `socket-procesador-${socketProcesador
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}`;
 
                           return (
                             <li key={socketProcesador}>
                               <label
-                                htmlFor={`socket-procesador-${socketProcesador.toLowerCase()}`}
+                                htmlFor={socketOptionId}
                                 className={styles.marcaLabel}
                                 onClick={(e) => {
                                   e.preventDefault();
@@ -1252,13 +1272,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                               >
                                 <input
                                   type="radio"
-                                  id={`socket-procesador-${socketProcesador.toLowerCase()}`}
+                                  id={socketOptionId}
                                   name="socket-procesador"
                                   checked={
                                     uiProcessorSocketProcesador === socketProcesador
                                   }
                                   disabled={lengthSocketProcesador === 0}
-                                  value={socketProcesador === "AM4" ? 1 : 2}
+                                  value={socketProcesador}
                                   onChange={() => { }}
                                   style={{ cursor: lengthSocketProcesador === 0 ? "not-allowed" : "pointer", pointerEvents: "none" }}
                                 />

@@ -79,14 +79,18 @@ export function productHasStockInBranch(
   });
 }
 
-/** Sin selección → todos; con selección → stock > 0 en al menos una (OR). */
+/**
+ * Sin selección → todos.
+ * Con una o varias bodegas → stock > 0 en cada bodega elegida.
+ * Así no entra un producto que tiene existencia en una y 0 en otra.
+ */
 export function productMatchesSelectedBranches(
   product: Pick<ProductI, "product_stock">,
   selectedIds: BranchStockFilterId[],
 ): boolean {
   if (!selectedIds.length) return true;
 
-  return selectedIds.some((id) => {
+  return selectedIds.every((id) => {
     const option = BRANCH_STOCK_FILTER_OPTIONS.find((item) => item.id === id);
     return option ? productHasStockInBranch(product, option) : false;
   });

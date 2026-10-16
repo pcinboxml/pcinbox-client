@@ -2,8 +2,9 @@
  * Política de scroll de la app (#scroll-container):
  *
  * - restore / reassert → instant (`auto`)
- * - filter / sort / search en listados de categoría/marca → smooth al header del listado
+ * - filter / sort en listados de categoría/marca → smooth al header del listado
  *   (`scrollAppToListPaginationTop`), no full top
+ * - texto de "Buscar..." en ese listado → no mueve el scroll
  * - paginado (solo cambia `page` / `softwarePage`) → smooth al header del listado
  * - chrome (logo / “subir”) → instant top (`force` si hace falta)
  * - focus a contenido (bloque entrega, sección PC) → smooth

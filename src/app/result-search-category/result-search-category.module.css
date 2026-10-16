@@ -225,6 +225,7 @@
   gap: 12px;
   margin: 16px 0 12px;
   width: 100%;
+  overflow-anchor: none;
 }
 
 .searchInput {
@@ -350,6 +351,7 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  overflow-anchor: none;
 }
 
 .productCard {
@@ -575,6 +577,7 @@
   gap: clamp(10px, 2vw, 16px);
   width: 100%;
   margin-top: 16px;
+  overflow-anchor: none;
 }
 
 .productsGrid :global(.mi-card) {
@@ -834,6 +837,7 @@
   padding: 16px 8px;
   width: 100%;
   overflow-x: auto;
+  overflow-anchor: none;
 }
 
 .branchSelectorWrapper {

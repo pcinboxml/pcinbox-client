@@ -352,6 +352,7 @@ export default function SoftwareCategoryContent() {
   const replaceParams = (
     updates: Record<string, string>,
     resetPages = true,
+    options?: { scroll?: boolean },
   ) => {
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(updates).forEach(([key, value]) => {
@@ -364,7 +365,7 @@ export default function SoftwareCategoryContent() {
     }
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-    if (resetPages) {
+    if (resetPages && options?.scroll !== false) {
       scrollAppToListPaginationTop(LIST_RESULTS_HEADER_ID, { force: true });
     }
   };
@@ -438,7 +439,7 @@ export default function SoftwareCategoryContent() {
     const nextSearch = normalized.length >= 3 ? normalized : "";
     const current = normalizeSearchTerm(searchParam).trim();
     if (nextSearch === current || (nextSearch === "" && !searchParam)) return;
-    replaceParams({ search: nextSearch });
+    replaceParams({ search: nextSearch }, true, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParam, debouncedSearchText]);
 
