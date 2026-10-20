@@ -1,18 +1,17 @@
-# Plan: el buscador del listado no mueve el scroll
+# Plan: cards del catálogo
 
 ## Objetivo
-En desktop, escribir en "Buscar..." filtra los productos sin desplazar ni sacudir la página.
+Los productos del armado se ven casi como los de result-search-category. El botón de precio de esta página se conserva.
 
 ## Archivos
-- `src/app/result-search-category/SearchCategoryContent.tsx`
-- `src/app/marca/[marcaName]/MarcaContent.tsx`
-- `src/app/result-search-category/SoftwareCategoryContent.tsx`
-- `src/app/result-search-category/result-search-category.module.css`
+- `src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx`
+- `src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css`
 
 ## Pasos
-1. Si el único filtro que cambió es el texto de búsqueda, no llamar al scroll del encabezado ni al de cambio de página.
-2. En software, actualizar la búsqueda en la URL sin ese scroll.
-3. Quitar el ancla de scroll del navegador en la rejilla, para que al desaparecer tarjetas no tire la página.
+1. Armar el card con imagen, nombre, SKU y stock con punto de color.
+2. Dejar el botón de precio como la acción para elegir la pieza.
+3. En pantallas angostas, mostrar dos cards por fila.
 
 ## Fuera de alcance
-- Ordenar, cambiar de página o aplicar marca/bodega sigue llevando al encabezado del listado.
+- Favoritos, compartir, reseñas, Agregar y Comprar ahora.
+- Cambiar lo que hace el botón de precio.

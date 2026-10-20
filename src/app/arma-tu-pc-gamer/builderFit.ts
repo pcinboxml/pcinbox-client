@@ -1,0 +1,236 @@
+import ProductI from "@/app/interfaces/products/product.interface";
+import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
+import { BUILDER_STEPS } from "./builderSteps";
+import {
+  detectEntrySocket,
+  entryRamPlatform,
+  matchesEntryLevel,
+} from "./entryLevelRules";
+import {
+  extractDdrGenerations,
+  normalizeCaracteristicasRows,
+} from "@/app/utils/memoryTypeFilters";
+
+const RADIATOR_SIZES = [120, 140, 240, 280, 360, 420, 480];
+
+function normalize(value: unknown): string {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function textOf(product: ProductI): string {
+  const specs = normalizeCaracteristicasRows(product.caracteristicas).map(
+    (row) => row.value,
+  );
+  return [product.name, product.sku, product.description, ...specs]
+    .map(normalize)
+    .filter(Boolean)
+    .join(" ");
+}
+
+function millimeters(blob: string): number[] {
+  return RADIATOR_SIZES.filter((size) =>
+    new RegExp(`\\b${size}\\s*mm\\b`).test(blob),
+  );
+}
+
+export function isLiquidCooler(product: ProductI): boolean {
+  return /liquid|liquido|aio|water cooling|enfriamiento liquido/.test(textOf(product));
+}
+
+/** Largo de la tarjeta, en mm, solo si el texto lo dice. */
+export function declaredGpuLength(product: ProductI): number | null {
+  const blob = textOf(product);
+  const patterns = [
+    /(?:largo|longitud|length)\s*(?:de\s*)?(\d{2,4})\s*mm/,
+    /(\d{2,4})\s*mm\s*(?:de\s*)?(?:largo|longitud|length)/,
+  ];
+  for (const pattern of patterns) {
+    const value = Number(blob.match(pattern)?.[1]);
+    if (value >= 150 && value <= 500) return value;
+  }
+  return null;
+}
+
+/** Espacio máximo para la tarjeta, en mm, solo si el gabinete lo dice. */
+export function declaredGpuClearance(product: ProductI): number | null {
+  const blob = textOf(product);
+  const patterns = [
+    /(?:gpu|vga|video|grafica)[^.]{0,60}?(\d{2,4})\s*mm/,
+    /(\d{2,4})\s*mm[^.]{0,60}?(?:gpu|vga|video|grafica)/,
+  ];
+  for (const pattern of patterns) {
+    const value = Number(blob.match(pattern)?.[1]);
+    if (value >= 150 && value <= 500) return value;
+  }
+  return null;
+}
+export function declaredRadiators(product: ProductI): number[] {
+  const blob = textOf(product);
+  const sizes = millimeters(blob);
+  if (!sizes.length) return [];
+  if (isLiquidCooler(product)) return sizes;
+  if (!/radiador|aio|water|liquido|liquid/.test(blob)) return [];
+  return sizes;
+}
+
+function entryMessage(stepId: string): string {
+  if (stepId === "procesador") return "Ese procesador no está en la lista de PC de entrada.";
+  if (stepId === "madre") return "Esa tarjeta madre no está en la lista de PC de entrada.";
+  if (stepId === "ram") return "Esa memoria no corresponde a la plataforma de esta PC.";
+  if (stepId === "gpu") return "Esa tarjeta de video no está en la lista de PC de entrada.";
+  if (stepId === "cooling") {
+    return "En PC de entrada el enfriamiento líquido solo puede ser de 120 o 240 mm.";
+  }
+  if (stepId === "fuente") {
+    return "La fuente debe ser de 500 a 750 W, con 80 Plus blanco, bronce u oro.";
+  }
+  return "Esa pieza no cumple las reglas de PC de entrada.";
+}
+
+function sellableIssue(product: ProductI): string | null {
+  if (product.active != null && Number(product.active) !== 1) {
+    return "Esta pieza ya no está disponible.";
+  }
+  const stock = resolveProductMaxStock(product);
+  const quantity = Math.max(1, Number(product.quantity) || 1);
+  if (stock <= 0) return "Esta pieza no tiene stock.";
+  if (quantity > stock) return "La bodega no alcanza para esa cantidad.";
+  return null;
+}
+
+/** Ajusta una pieza ya elegida cuando el stock o el estado cambian en vivo. */
+export function livePieceVerdict(product: ProductI): {
+  product: ProductI | null;
+  note: string | null;
+  level: "info" | "warning" | "error";
+} {
+  if (product.active != null && Number(product.active) !== 1) {
+    return {
+      product: null,
+      note: "ya no está disponible y se quitó de la build.",
+      level: "error",
+    };
+  }
+
+  const maxStock = resolveProductMaxStock(product);
+  const quantity = Math.max(1, Number(product.quantity) || 1);
+  if (maxStock <= 0) {
+    return {
+      product: null,
+      note: "se quedó sin stock en la bodega elegida y se quitó de la build.",
+      level: "warning",
+    };
+  }
+
+  if (quantity > maxStock) {
+    return {
+      product: { ...product, quantity: maxStock },
+      note: `la bodega ahora tiene ${maxStock}. La cantidad quedó en ${maxStock}.`,
+      level: "warning",
+    };
+  }
+
+  return { product, note: null, level: "info" };
+}
+
+function socketIssue(
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  if (stepId !== "procesador" && stepId !== "madre") return null;
+  const other = stepId === "procesador" ? selected.madre : selected.procesador;
+  if (!other) return null;
+  const next = detectEntrySocket(product);
+  const current = detectEntrySocket(other);
+  if (next && current && next !== current) {
+    return `Ese componente es ${next} y el otro es ${current}. Deben ser el mismo socket.`;
+  }
+  return null;
+}
+
+function ramIssue(
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  if (stepId !== "ram") return null;
+  const platform = entryRamPlatform({ ...selected, ram: product });
+  if (!platform) return null;
+  const ddr = extractDdrGenerations(textOf(product)).filter(
+    (item) => item === "DDR4" || item === "DDR5",
+  );
+  if (ddr.length && !ddr.includes(platform)) {
+    return `Para esta plataforma la memoria tiene que ser ${platform}.`;
+  }
+  return null;
+}
+
+function radiatorIssue(
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  const cooler = stepId === "cooling" ? product : selected.cooling;
+  const cabinet = stepId === "gabinete" ? product : selected.gabinete;
+  if (!cooler || !cabinet) return null;
+  if (stepId !== "cooling" && stepId !== "gabinete") return null;
+  const coolerSizes = declaredRadiators(cooler);
+  const caseSizes = declaredRadiators(cabinet);
+  if (!coolerSizes.length || !caseSizes.length) return null;
+  if (coolerSizes.some((size) => caseSizes.includes(size))) return null;
+  return `El gabinete declara radiador de ${caseSizes.join(" o ")} mm y el enfriamiento es de ${coolerSizes.join(" o ")} mm.`;
+}
+
+function gpuIssue(
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  if (stepId !== "gpu" && stepId !== "gabinete") return null;
+  const gpu = stepId === "gpu" ? product : selected.gpu;
+  const cabinet = stepId === "gabinete" ? product : selected.gabinete;
+  if (!gpu || !cabinet) return null;
+  const length = declaredGpuLength(gpu);
+  const clearance = declaredGpuClearance(cabinet);
+  if (length == null || clearance == null || length <= clearance) return null;
+  return `La tarjeta mide ${length} mm y el gabinete admite hasta ${clearance} mm.`;
+}
+
+/** Primera razón por la que esta pieza no puede quedarse en la build. */
+export function selectionIssue(
+  nivel: string,
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  const stock = sellableIssue(product);
+  if (stock) return stock;
+  if (nivel === "entrada" && !matchesEntryLevel(stepId, product, selected)) {
+    return entryMessage(stepId);
+  }
+  return (
+    socketIssue(stepId, product, selected) ??
+    ramIssue(stepId, product, selected) ??
+    radiatorIssue(stepId, product, selected) ??
+    gpuIssue(stepId, product, selected)
+  );
+}
+
+export function firstBuildIssue(
+  nivel: string,
+  selected: Record<string, ProductI>,
+): { stepId: string; message: string } | null {
+  for (const step of BUILDER_STEPS) {
+    const product = selected[step.id];
+    if (!product) continue;
+    const message = selectionIssue(nivel, step.id, product, selected);
+    if (message) return { stepId: step.id, message: `${step.label}: ${message}` };
+  }
+  return null;
+}
