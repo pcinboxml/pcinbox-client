@@ -1,8 +1,9 @@
 "use client";
 
 import Image, { ImageProps } from "next/image";
-import { useEffect, useState, useRef } from "react";
+import { useLayoutEffect, useState, useRef } from "react";
 import "./imageWithFallback.css";
+import useClearImageLoading from "./useClearImageLoading";
 
 interface ImageWithFallbackProps extends ImageProps {
   fallbackSrc?: string;
@@ -23,15 +24,12 @@ const ImageWithFallback = ({
 
   const imgRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setImgSrc(src);
-    setIsLoading(true);
     setHasError(false);
-    
-    if (imgRef.current && imgRef.current.complete) {
-      setIsLoading(false);
-    }
   }, [src]);
+
+  useClearImageLoading(imgRef, imgSrc, setIsLoading);
 
   const isFill = rest.fill || (!rest.width && !rest.height);
   const imageProps = { ...rest };

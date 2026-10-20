@@ -2,6 +2,17 @@ import { getAuthUserId } from "./authStorage";
 
 const PROFILE_PHOTO_CACHE_PREFIX = "profilePhotoUrl_";
 
+/** Sube al borrar la foto para descartar un getPhotoUser que aún no respondió. */
+let profilePhotoEpoch = 0;
+
+export function invalidateProfilePhotoFetches(): void {
+  profilePhotoEpoch += 1;
+}
+
+export function getProfilePhotoEpoch(): number {
+  return profilePhotoEpoch;
+}
+
 function isImageKitPhotoUrl(url: string): boolean {
   return url.includes("ik.imagekit.io");
 }

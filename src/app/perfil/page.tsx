@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useSession } from "next-auth/react";
-import { getAuthProfile, getAuthUserId, isAuthGoogle } from "@/app/utils/authStorage";
-import { resolveProfilePhotoUrl } from "@/app/utils/profilePhoto";
+import { useEffect, useState } from "react";
+import { getAuthProfile, isAuthGoogle } from "@/app/utils/authStorage";
+import useResolvedProfilePhotoUrl from "@/app/hooks/useResolvedProfilePhotoUrl";
 import SidebarMiCuenta from "./../components/sidebar-mi-cuenta/SidebarMiCuenta";
 import styles from "./perfil.module.css";
 import usePerfil from "./usePerfil";
@@ -36,16 +35,7 @@ const MiCuenta = () => {
   } = usePerfil();
 
   const { rutaImgPerfil } = useTheContext();
-  const { data: session } = useSession();
-  const profilePhotoUrl = useMemo(
-    () =>
-      resolveProfilePhotoUrl(rutaImgPerfil, {
-        googleImageUrl: isAuthGoogle() ? session?.user?.image : null,
-        sessionEmail: session?.user?.email,
-        userId: getAuthUserId(),
-      }),
-    [rutaImgPerfil, session?.user?.image, session?.user?.email],
-  );
+  const profilePhotoUrl = useResolvedProfilePhotoUrl();
   const [authGoogle, setAuthGoogle] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -100,6 +90,7 @@ const MiCuenta = () => {
       </aside>
 
       <div className={styles.content}>
+        <div className={styles.profileTop}>
         <header className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>Mi perfil</h1>
           <p className={styles.pageSubtitle}>
@@ -149,6 +140,7 @@ const MiCuenta = () => {
             </div>
           </div>
         )}
+        </div>
 
         {showLineaProgress ? (
           <div className={styles.fullScreenOverlay}>

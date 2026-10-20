@@ -18,6 +18,7 @@ import useCartSync from "@/app/hooks/useCartSync";
 import useProductLiveSync from "@/app/hooks/useProductLiveSync";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
+import { rememberNewestCartLine } from "@/app/utils/cartAddedOrder";
 import { Carousel } from "react-responsive-carousel";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -95,6 +96,13 @@ export default function ProductPage({ params }: ProductPageProps) {
 
       if (productInCart && productInCart.quantity >= maxStock)
         return;
+
+      if (!productInCart) {
+        rememberNewestCartLine({
+          idProduct: productProp.idProduct,
+          storeId: productProp.storeId ?? null,
+        });
+      }
 
       setLoading(true);
 

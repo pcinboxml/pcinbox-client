@@ -38,7 +38,7 @@ import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
 import { useSession } from "next-auth/react";
-import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
+import useResolvedProfilePhotoUrl from "@/app/hooks/useResolvedProfilePhotoUrl";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
 import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
 import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountNavLinks";
@@ -87,11 +87,11 @@ const NavbarResponsive = () => {
     setDataCart,
     setHasToken,
     hasToken,
-    rutaImgPerfil,
     dataFavorites,
     dataCategories,
     totalFavorites,
   } = useTheContext();
+  const profilePhotoUrl = useResolvedProfilePhotoUrl();
   usePrefetchRoute(hasToken ? [...ACCOUNT_PREFETCH_PATHS] : []);
 
   const [totalItems, setTotalItems] = useState<number>(0);
@@ -532,16 +532,9 @@ const NavbarResponsive = () => {
                       ) : (
                         <div className="container-mi-cuenta">
                           <div className="containerImageUser">
-                            <ImageWithFallback
+                            <ImgWithFallback
                               alt="Foto de perfil"
-                              width={120}
-                              height={120}
-                              src={
-                                rutaImgPerfil === ""
-                                  ? "/user.jpeg"
-                                  : rutaImgPerfil
-                              }
-                              priority={true}
+                              src={profilePhotoUrl}
                             />
                             <span className="user-name">
                               {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`}
@@ -828,7 +821,7 @@ const NavbarResponsive = () => {
                 {hasToken && (
                   <div className="drawer-user-card">
                     <ImgWithFallback
-                      src={rutaImgPerfil === "" ? "/user.jpeg" : rutaImgPerfil}
+                      src={profilePhotoUrl}
                       alt="perfil"
                       className="drawer-user-avatar"
                     />

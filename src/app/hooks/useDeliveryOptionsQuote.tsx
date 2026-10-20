@@ -13,6 +13,7 @@ import useStorage from "../services/useStorage";
 import { getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
 import { normalizeStoreId } from "../utils/checkoutStorage";
+import { sortProductsByAddedOrder } from "../utils/cartAddedOrder";
 import {
   buildDeliveryQuoteBreakdown,
   canGenerateAssemblyAuthorizedQuote,
@@ -423,7 +424,7 @@ export default function useDeliveryOptionsQuote(
       const { userName, userEmail, userPhone } =
         await resolvePdfClientIdentity(contactOverrides);
       const quoteNumber = String(new Date().getTime());
-      const productsArray = input.products;
+      const productsArray = sortProductsByAddedOrder(input.products);
       const itemCount = productsArray.reduce(
         (total, product) => total + Number(product.quantity ?? 1),
         0,

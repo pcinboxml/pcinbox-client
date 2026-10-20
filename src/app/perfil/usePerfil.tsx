@@ -17,6 +17,8 @@ import {
   getCachedProfilePhotoUrl,
   setCachedProfilePhotoUrl,
   clearCachedProfilePhotoUrl,
+  getProfilePhotoEpoch,
+  invalidateProfilePhotoFetches,
 } from "../utils/profilePhoto";
 import {
   isBlankValue,
@@ -217,52 +219,61 @@ const usePerfil = () => {
       title: "¿Eliminar foto de perfil?",
       message: "¿Estás seguro de que deseas eliminar tu foto de perfil actual?",
       confirmLoading: false,
-      onClose: () =>
+      onClose: () => {
+        if (deletingPhotoRef.current) return;
         setDataModal((prev) => ({
           ...prev,
           isOpen: false,
           confirmLoading: false,
-        })),
+        }));
+      },
       onConfirm: async () => {
         if (deletingPhotoRef.current) return;
         deletingPhotoRef.current = true;
-        setDataModal((prev) => ({ ...prev, confirmLoading: true }));
+        invalidateProfilePhotoFetches();
+        setDataModal((prev) => ({
+          ...prev,
+          confirmLoading: true,
+          preventClose: true,
+        }));
         try {
-          setShowLinearProgress(true);
-          setShowLoader(true);
-          const resp = await requestDelete("/user/deletePhotoUser");
-          setShowLoader(false);
-          setShowLinearProgress(false);
+          const resp = await requestDelete("/user/deletePhotoUser", {
+            suppressErrorModal: true,
+          });
 
-          if (resp.status == 200) {
+          if (resp?.status === 200) {
             setRutaImgPerfil("");
             const userId = getAuthUserId();
-            if (userId) {
-              setCachedProfilePhotoUrl(userId, "");
-            }
+            if (userId) clearCachedProfilePhotoUrl(userId);
             setDataModal({
               isOpen: true,
               type: "success",
               title: "Correcto",
               message: "Foto eliminada correctamente",
               confirmLoading: false,
+              preventClose: false,
+              replaceCurrent: true,
               onClose: () =>
                 setDataModal((prev) => ({ ...prev, isOpen: false })),
               onConfirm: () =>
                 setDataModal((prev) => ({ ...prev, isOpen: false })),
             });
-          } else {
-            deletingPhotoRef.current = false;
-            setDataModal((prev) => ({
-              ...prev,
-              isOpen: false,
-              confirmLoading: false,
-            }));
+            return;
           }
+
+          setDataModal({
+            isOpen: true,
+            type: "error",
+            title: "Error",
+            message: "No se pudo eliminar la foto",
+            confirmLoading: false,
+            preventClose: false,
+            replaceCurrent: true,
+            onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
+            onConfirm: () =>
+              setDataModal((prev) => ({ ...prev, isOpen: false })),
+          });
         } catch (error: any) {
-          deletingPhotoRef.current = false;
-          setShowLoader(false);
-          setShowLinearProgress(false);
           setDataModal({
             isOpen: true,
             type: "error",
@@ -272,38 +283,47 @@ const usePerfil = () => {
               error?.message ||
               "Error al eliminar la foto",
             confirmLoading: false,
+            preventClose: false,
+            replaceCurrent: true,
             onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
             onConfirm: () =>
               setDataModal((prev) => ({ ...prev, isOpen: false })),
           });
+        } finally {
+          deletingPhotoRef.current = false;
+          setShowLoader(false);
+          setShowLinearProgress(false);
         }
       },
     });
   };
 
   const getPhotoUser = async () => {
+    const epoch = getProfilePhotoEpoch();
     const userId = getAuthUserId();
     const cachedPhoto = userId ? getCachedProfilePhotoUrl(userId) : "";
 
-    if (cachedPhoto) {
+    if (cachedPhoto && epoch === getProfilePhotoEpoch()) {
       setRutaImgPerfil(cachedPhoto);
     }
 
     try {
       const resp = await requestGet("/user/getPhotoUser", true);
+      if (epoch !== getProfilePhotoEpoch()) return;
+
       const rutaImg = resp?.data?.data?.rutaImg;
       if (resp.status === 200) {
         const url = typeof rutaImg === "string" ? rutaImg.trim() : "";
         if (url) {
           setRutaImgPerfil(url);
           if (userId) setCachedProfilePhotoUrl(userId, url);
-        } else if (!cachedPhoto) {
-          setRutaImgPerfil("");
-          if (userId) clearCachedProfilePhotoUrl(userId);
+        } else {
+          const liveCache = userId ? getCachedProfilePhotoUrl(userId) : "";
+          if (!liveCache) setRutaImgPerfil("");
         }
       }
     } catch {
-      if (cachedPhoto) {
+      if (cachedPhoto && epoch === getProfilePhotoEpoch()) {
         setRutaImgPerfil(cachedPhoto);
       }
     }

@@ -1,7 +1,8 @@
 "use client";
 
-import { ImgHTMLAttributes, useEffect, useState, useRef } from "react";
+import { ImgHTMLAttributes, useLayoutEffect, useState, useRef } from "react";
 import "./imageWithFallback.css";
+import useClearImageLoading from "./useClearImageLoading";
 
 interface ImgWithFallbackProps extends ImgHTMLAttributes<HTMLImageElement> {
   fallbackSrc?: string;
@@ -22,15 +23,12 @@ const ImgWithFallback = ({
 
   const imgRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setImgSrc(src);
-    setIsLoading(true);
     setHasError(false);
-    
-    if (imgRef.current && imgRef.current.complete) {
-      setIsLoading(false);
-    }
   }, [src]);
+
+  useClearImageLoading(imgRef, imgSrc, setIsLoading);
 
   return (
     <div 
