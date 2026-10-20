@@ -10,8 +10,9 @@ import {
   extractDdrGenerations,
   normalizeCaracteristicasRows,
 } from "@/app/utils/memoryTypeFilters";
+import { declaredRadiators } from "./radiatorFit";
 
-const RADIATOR_SIZES = [120, 140, 240, 280, 360, 420, 480];
+export { declaredRadiators, isLiquidCooler } from "./radiatorFit";
 
 function normalize(value: unknown): string {
   return String(value ?? "")
@@ -30,16 +31,6 @@ function textOf(product: ProductI): string {
     .map(normalize)
     .filter(Boolean)
     .join(" ");
-}
-
-function millimeters(blob: string): number[] {
-  return RADIATOR_SIZES.filter((size) =>
-    new RegExp(`\\b${size}\\s*mm\\b`).test(blob),
-  );
-}
-
-export function isLiquidCooler(product: ProductI): boolean {
-  return /liquid|liquido|aio|water cooling|enfriamiento liquido/.test(textOf(product));
 }
 
 /** Largo de la tarjeta, en mm, solo si el texto lo dice. */
@@ -69,15 +60,6 @@ export function declaredGpuClearance(product: ProductI): number | null {
   }
   return null;
 }
-export function declaredRadiators(product: ProductI): number[] {
-  const blob = textOf(product);
-  const sizes = millimeters(blob);
-  if (!sizes.length) return [];
-  if (isLiquidCooler(product)) return sizes;
-  if (!/radiador|aio|water|liquido|liquid/.test(blob)) return [];
-  return sizes;
-}
-
 function entryMessage(stepId: string): string {
   if (stepId === "procesador") return "Ese procesador no está en la lista de PC de entrada.";
   if (stepId === "madre") return "Esa tarjeta madre no está en la lista de PC de entrada.";

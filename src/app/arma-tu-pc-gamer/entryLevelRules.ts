@@ -4,6 +4,7 @@ import {
   normalizeCaracteristicasRows,
 } from "@/app/utils/memoryTypeFilters";
 import { extractProcessorSockets } from "@/app/utils/motherboardFilters";
+import { declaredRadiators, isLiquidCooler } from "./radiatorFit";
 
 export type EntrySocket = "AM4" | "AM5" | "LGA1700";
 
@@ -182,12 +183,8 @@ function allowsPsu(product: ProductI): boolean {
 }
 
 function allowsCooler(product: ProductI): boolean {
-  const blob = textOf(product);
-  const liquid = /liquid|liquido|aio|water cooling|enfriamiento liquido/.test(blob);
-  if (!liquid) return true;
-  const sizes = [120, 140, 240, 280, 360, 420, 480].filter((size) =>
-    new RegExp(`\\b${size}\\s*mm\\b`).test(blob),
-  );
+  if (!isLiquidCooler(product)) return true;
+  const sizes = declaredRadiators(product);
   if (!sizes.length) return true;
   return sizes.every((size) => size === 120 || size === 240);
 }
