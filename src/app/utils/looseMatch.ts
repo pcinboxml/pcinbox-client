@@ -28,8 +28,23 @@ function compact(value: string): string {
   return value.replace(/[^a-z0-9]/g, "");
 }
 
-const BRAND_SUFFIX =
-  /^(x|xt|pro|plus|core|wifi|ti|super|gaming|s|e|link|byte|master|rog)?$/;
+const BRAND_TAILS = [
+  "master",
+  "gaming",
+  "super",
+  "byte",
+  "plus",
+  "core",
+  "wifi",
+  "link",
+  "rog",
+  "pro",
+  "xt",
+  "ti",
+  "x",
+  "s",
+  "e",
+];
 
 function piecesOf(text: string): string[] {
   const tokens = text.split(" ").filter(Boolean);
@@ -43,9 +58,19 @@ function piecesOf(text: string): string[] {
   return pieces;
 }
 
+/** Cola vacía, un sufijo comercial o ese sufijo más el modelo: x700 entra, corei no. */
+function brandSuffixOk(suffix: string): boolean {
+  if (!suffix) return true;
+  if (/^\d/.test(suffix)) return true;
+  return BRAND_TAILS.some((tail) => {
+    if (suffix === tail) return true;
+    return suffix.startsWith(tail) && /^\d/.test(suffix.slice(tail.length));
+  });
+}
+
 /**
- * La marca coincide aunque esté pegada, separada o con una cola corta.
- * INTEL, INTELX e Intel Core entran. "inteligente" no.
+ * La marca coincide aunque esté pegada, separada o con el modelo junto.
+ * INTEL, INTELX e INTELx700 entran. "inteligente" y ASUSTOR no.
  */
 export function textHasLooseBrand(brandName: string, text: unknown): boolean {
   const brand = compact(hardenText(brandName));
@@ -55,9 +80,7 @@ export function textHasLooseBrand(brandName: string, text: unknown): boolean {
   return piecesOf(spaced).some((piece) => {
     if (piece === brand) return true;
     if (!piece.startsWith(brand)) return false;
-    const suffix = piece.slice(brand.length);
-    if (brand.length <= 3) return suffix.length <= 2;
-    return suffix.length <= 2 || BRAND_SUFFIX.test(suffix);
+    return brandSuffixOk(piece.slice(brand.length));
   });
 }
 

@@ -1,21 +1,25 @@
-# Plan: endurecer enfriamiento contra gabinete
+# Plan: reglas de PC Gamer intermedia
 
 ## Objetivo
-La medida del radiador se reconoce aunque el proveedor cambie acentos, espacios, guiones o la unidad, y se compara con el gabinete solo cuando ambos la declaran.
+El catálogo de PC Gamer intermedia solo ofrece las piezas del documento: procesadores, chipsets, tarjetas de video, gabinetes de mid tower a full tower, fuentes de 750 a 1000 W y el enfriamiento indicado. El socket y la memoria siguen la plataforma, igual que en entrada.
 
 ## Archivos
-- `src/app/arma-tu-pc-gamer/radiatorFit.ts`
+- `src/app/arma-tu-pc-gamer/midLevelRules.ts`
+- `src/app/arma-tu-pc-gamer/midLevelRules.test.ts`
+- `src/app/arma-tu-pc-gamer/builderCatalogQuery.ts`
+- `src/app/arma-tu-pc-gamer/builderCatalog.ts`
 - `src/app/arma-tu-pc-gamer/builderFit.ts`
-- `src/app/arma-tu-pc-gamer/entryLevelRules.ts`
+- `src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx`
 
 ## Pasos
-1. Leer nombre, claves, descripción y cada característica (nombre y valor).
-2. Aceptar 120/240/280/360 y el resto de medidas escritas como mm, milímetros, cm, 2x120 o listas.
-3. En un gabinete, ignorar los milímetros que son de ventiladores. En un líquido, el tamaño es el del radiador, no el del ventilador.
-4. En PC de entrada, el líquido sigue limitado a 120 y 240 mm cuando esa medida sí está escrita.
-5. Si falta la medida en alguno de los dos, no inventarla y no bloquear.
+1. Lista de procesadores AMD, Intel y Core Ultra, sin ampliar modelos que el documento no trae.
+2. Tarjetas madre por chipset y socket: AM4, AM5, LGA1700 y LGA1851.
+3. Video, fuente, líquido de 240 a 360 mm, torre desde 120 mm y gabinete de mid a full tower. Un micro ATX, mini torre o líquido de 120 mm no entra.
+4. Encajar el filtro en el catálogo y en el aviso al elegir una pieza.
+5. Probar los modelos permitidos y los que quedan fuera.
 
 ## Fuera de alcance
-- Medir fotos del gabinete.
-- Listas de componentes para intermedia y profesional.
-- Cambiar la validación de largo de la tarjeta de video.
+- Cambiar la lista de PC de entrada.
+- Definir la PC profesional.
+- Filtrar ventiladores, SSD, almacenamiento extra o licencia: el documento los deja abiertos.
+- Inventar una certificación 80 Plus que el documento no pide.

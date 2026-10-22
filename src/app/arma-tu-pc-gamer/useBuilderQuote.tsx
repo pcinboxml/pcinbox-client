@@ -3,13 +3,11 @@
 import { pdf } from "@react-pdf/renderer";
 import { useRef, useState } from "react";
 import CotizacionPDF from "@/app/components/UI/Cotizacion/Cotizacion";
-import AssemblyPasswordInput from "@/app/components/checkout/AssemblyPasswordInput";
 import useQuotePersistence, {
   PersistedQuoteFile,
 } from "@/app/hooks/useQuotePersistence";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext, type ModalData } from "@/app/services/globalContext";
-import { needsAssemblyPassword } from "@/app/utils/assemblyQuote";
 import { getAuthToken } from "@/app/utils/authStorage";
 import { isJwtExpired } from "@/app/utils/jwt.utils";
 import { normalizeStoreId } from "@/app/utils/checkoutStorage";
@@ -128,15 +126,8 @@ async function resolveIdentity(overrides: QuoteContact) {
   return { userName: overrides.name, userEmail: undefined, userPhone: overrides.phone };
 }
 
-function readAssemblyPassword(): string {
-  return (
-    (document.getElementById("assembly-pwd-input") as HTMLInputElement | null)?.value?.trim() ||
-    ""
-  );
-}
-
 export default function useBuilderQuote() {
-  const { dataCategories, setDataModal } = useTheContext();
+  const { setDataModal } = useTheContext();
   const { saveQuote, clearPendingQuote } = useQuotePersistence();
   const flowRef = useRef(0);
   const [quoting, setQuoting] = useState(false);
@@ -205,7 +196,7 @@ export default function useBuilderQuote() {
     }
 
     const flowId = ++flowRef.current;
-    const generate = async (contact: QuoteContact, includeAssembly: boolean, assemblyNote: string) => {
+    const generate = async (contact: QuoteContact) => {
       if (flowRef.current !== flowId) return;
       setQuoting(true);
       try {
@@ -226,7 +217,7 @@ export default function useBuilderQuote() {
             userName={identity.userName}
             userEmail={identity.userEmail}
             userPhone={identity.userPhone}
-            includeAssemblyService={includeAssembly}
+            includeAssemblyService
           />,
         ).toBlob();
         if (flowRef.current !== flowId) return;
@@ -235,7 +226,7 @@ export default function useBuilderQuote() {
           quoteNumber,
           totalAmount: Math.round((totalAmount + Number.EPSILON) * 100) / 100,
           itemCount,
-          includeAssemblyService: includeAssembly,
+          includeAssemblyService: true,
           checkoutContext: {
             mode: "cart",
             lines: products.map((product) => ({
@@ -259,7 +250,7 @@ export default function useBuilderQuote() {
         openModal({
           type: "success",
           title: "Cotización",
-          message: assemblyNote ? `${assemblyNote} ${quotaMessage}` : quotaMessage,
+          message: quotaMessage,
           confirmLabel: "Aceptar",
           cancelLabel: "",
         });
@@ -289,15 +280,8 @@ export default function useBuilderQuote() {
       }
     };
 
-    const confirmContact = () => {
+    const confirmContact = async () => {
       const contact = readContact();
-      const expected = needsAssemblyPassword(products, dataCategories);
-      const typed = readAssemblyPassword();
-      const includeAssembly = Boolean(expected) && typed === expected;
-      const assemblyNote =
-        expected && typed && !includeAssembly
-          ? "Contraseña incorrecta. La cotización se generará sin ensamble."
-          : "";
       const phoneCheck = validateQuoteContactPhone(contact.phone);
       if (!phoneCheck.ok) {
         openModal({
@@ -315,23 +299,16 @@ export default function useBuilderQuote() {
         });
         return;
       }
-      closeModal();
-      void generate(contact, includeAssembly, assemblyNote);
+      await generate(contact);
     };
 
-    const showAssembly = Boolean(needsAssemblyPassword(products, dataCategories));
     openModal({
       type: "info",
       title: "Datos de la cotización",
       message: "Indica nombre y/o teléfono para esta cotización (opcional).",
       confirmLabel: "Continuar",
       cancelLabel: "Cancelar",
-      children: (
-        <>
-          <QuoteContactFields onConfirm={confirmContact} />
-          {showAssembly ? <AssemblyPasswordInput /> : null}
-        </>
-      ),
+      children: <QuoteContactFields onConfirm={confirmContact} />,
       onConfirm: confirmContact,
       onClose: () => {
         flowRef.current += 1;

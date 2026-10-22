@@ -1,5 +1,5 @@
 import { productCatalogText } from "./catalogText";
-import { foldedIncludes, hardenText } from "./looseMatch";
+import { foldedIncludes, hardenText, textHasLooseBrand } from "./looseMatch";
 
 export type ProcessorBrand = "INTEL" | "AMD";
 
@@ -187,22 +187,22 @@ export function extractProcessorSockets(value: unknown): string[] {
   // "AM4", "AM 4" y "SOCKETAM4" (TechSmart a veces no separa).
   // El lookbehind evita leer "AM4" dentro de otra palabra (p. ej. TEAM4).
   const amRe =
-    /(?:(?<=SOCKET[\s.\-_]*)|(?<=^)|(?<=[^A-Z0-9]))AM[\s.\-_]*([345])(?![A-Z0-9])/gi;
+    /(?:(?<=SOCKET[\s.\-_]*)|(?<=^)|(?<=[^A-Z0-9]))AM[\s.\-_]*([345])(?!\d)/gi;
   while ((match = amRe.exec(raw)) !== null) {
     found.add(`AM${match[1]}`);
   }
 
-  if (/(?:^|[^A-Z0-9])TR\s*4(?![A-Z0-9])/i.test(raw)) found.add("TR4");
-  if (/S?\s*TRX\s*4(?![A-Z0-9])/i.test(raw)) found.add("sTRX4");
-  if (/(?:^|[^A-Z0-9])SP\s*3(?![A-Z0-9])/i.test(raw)) found.add("SP3");
-  if (/(?:^|[^A-Z0-9])SP\s*5(?![A-Z0-9])/i.test(raw)) found.add("SP5");
+  if (/(?:^|[^A-Z0-9])TR\s*4(?!\d)/i.test(raw)) found.add("TR4");
+  if (/S?\s*TRX\s*4(?!\d)/i.test(raw)) found.add("sTRX4");
+  if (/(?:^|[^A-Z0-9])SP\s*3(?!\d)/i.test(raw)) found.add("SP3");
+  if (/(?:^|[^A-Z0-9])SP\s*5(?!\d)/i.test(raw)) found.add("SP5");
 
-  const lgaRe = /LGA[\s.\-_]*(\d{3,4})(?![A-Z0-9])/gi;
+  const lgaRe = /LGA[\s.\-_]*(\d{3,4})(?!\d)/gi;
   while ((match = lgaRe.exec(raw)) !== null) {
     found.add(`LGA ${match[1]}`);
   }
 
-  const socketNumRe = /SOCKET[\s.\-_]*(\d{3,4})(?![A-Z0-9])/gi;
+  const socketNumRe = /SOCKET[\s.\-_]*(\d{3,4})(?!\d)/gi;
   while ((match = socketNumRe.exec(raw)) !== null) {
     found.add(`LGA ${match[1]}`);
   }
@@ -213,10 +213,8 @@ export function extractProcessorSockets(value: unknown): string[] {
 export function extractProcessorBrand(value: unknown): ProcessorBrand | null {
   const key = normalizePropKey(value);
   if (!key) return null;
-  const loose = (brand: string) =>
-    new RegExp(`(?:^|[^a-z0-9])${brand}[a-z0-9]{0,2}(?![a-z0-9])`).test(key);
-  const hasIntel = loose("intel");
-  const hasAmd = loose("amd") || key.includes("ryzen");
+  const hasIntel = textHasLooseBrand("intel", key);
+  const hasAmd = textHasLooseBrand("amd", key) || key.includes("ryzen");
   if (hasIntel && !hasAmd) return "INTEL";
   if (hasAmd && !hasIntel) return "AMD";
   return null;
@@ -241,13 +239,13 @@ export function readProcessorBrands(product: SpecProduct): ProcessorBrand[] {
   const found = new Set<ProcessorBrand>();
   const folded = hardenText(text);
   if (
-    /(?:^|[^a-z0-9])intel(?:x|core)?(?![a-z])/.test(folded) ||
+    textHasLooseBrand("intel", text) ||
     /pentium|celeron|corei[3579]|core ultra/.test(folded)
   ) {
     found.add("INTEL");
   }
   if (
-    /(?:^|[^a-z0-9])amd[a-z0-9]{0,2}(?![a-z0-9])/.test(folded) ||
+    textHasLooseBrand("amd", text) ||
     /ryzen|threadripper|epyc|athlon/.test(folded)
   ) {
     found.add("AMD");

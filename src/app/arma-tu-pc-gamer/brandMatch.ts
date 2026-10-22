@@ -3,7 +3,7 @@ import { productCatalogText } from "@/app/utils/catalogText";
 import { textHasLooseBrand } from "@/app/utils/looseMatch";
 import type { CatalogBrand } from "./builderCatalogCache";
 
-/** Intel, INTELX, Intel Core, Giga Byte y TPLINK coinciden. "inteligente" no. */
+/** Intel, INTELX, INTELx700, Intel Core, Giga Byte y TPLINK coinciden. "inteligente" no. */
 export function textHasBrand(brandName: string, text: unknown): boolean {
   return textHasLooseBrand(brandName, text);
 }

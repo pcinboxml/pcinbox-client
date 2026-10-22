@@ -6,7 +6,7 @@ import { BranchStockFilterId } from "@/app/utils/branchStockFilters";
 import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "@/app/utils/catalogLiveSync.utils";
 import { ProcessorBrand } from "@/app/utils/motherboardFilters";
-import { EntrySocket } from "./entryLevelRules";
+import { MidSocket } from "./midLevelRules";
 
 const PAGE_SIZE = 12;
 
@@ -45,7 +45,7 @@ export type BuilderCatalogArgs = {
   memoryType: string | null;
   cpuBrand: ProcessorBrand | null;
   socket: string | null;
-  socketLock: EntrySocket | null;
+  socketLock: MidSocket | null;
   memoryLock: "DDR4" | "DDR5" | null;
   radiators: number[];
   gpuLength: number | null;

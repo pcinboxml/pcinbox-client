@@ -7,6 +7,11 @@ import {
   matchesEntryLevel,
 } from "./entryLevelRules";
 import {
+  detectMidSocket,
+  matchesMidLevel,
+  midRamPlatform,
+} from "./midLevelRules";
+import {
   extractDdrGenerations,
   normalizeCaracteristicasRows,
 } from "@/app/utils/memoryTypeFilters";
@@ -120,7 +125,21 @@ export function livePieceVerdict(product: ProductI): {
   return { product, note: null, level: "info" };
 }
 
+function midMessage(stepId: string): string {
+  if (stepId === "procesador") return "Ese procesador no está en la lista de PC intermedia.";
+  if (stepId === "madre") return "Esa tarjeta madre no está en la lista de PC intermedia.";
+  if (stepId === "ram") return "Esa memoria no corresponde a la plataforma de esta PC.";
+  if (stepId === "gpu") return "Esa tarjeta de video no está en la lista de PC intermedia.";
+  if (stepId === "cooling") {
+    return "En PC intermedia el líquido va de 240 a 360 mm y la torre desde 120 mm.";
+  }
+  if (stepId === "fuente") return "La fuente debe ser de 750 a 1000 W.";
+  if (stepId === "gabinete") return "El gabinete debe ser de mid tower a full tower.";
+  return "Esa pieza no cumple las reglas de PC intermedia.";
+}
+
 function socketIssue(
+  nivel: string,
   stepId: string,
   product: ProductI,
   selected: Record<string, ProductI>,
@@ -128,8 +147,9 @@ function socketIssue(
   if (stepId !== "procesador" && stepId !== "madre") return null;
   const other = stepId === "procesador" ? selected.madre : selected.procesador;
   if (!other) return null;
-  const next = detectEntrySocket(product);
-  const current = detectEntrySocket(other);
+  const detect = nivel === "intermedia" ? detectMidSocket : detectEntrySocket;
+  const next = detect(product);
+  const current = detect(other);
   if (next && current && next !== current) {
     return `Ese componente es ${next} y el otro es ${current}. Deben ser el mismo socket.`;
   }
@@ -137,12 +157,16 @@ function socketIssue(
 }
 
 function ramIssue(
+  nivel: string,
   stepId: string,
   product: ProductI,
   selected: Record<string, ProductI>,
 ): string | null {
   if (stepId !== "ram") return null;
-  const platform = entryRamPlatform({ ...selected, ram: product });
+  const platform =
+    nivel === "intermedia"
+      ? midRamPlatform({ ...selected, ram: product })
+      : entryRamPlatform({ ...selected, ram: product });
   if (!platform) return null;
   const ddr = extractDdrGenerations(textOf(product)).filter(
     (item) => item === "DDR4" || item === "DDR5",
@@ -196,9 +220,12 @@ export function selectionIssue(
   if (nivel === "entrada" && !matchesEntryLevel(stepId, product, selected)) {
     return entryMessage(stepId);
   }
+  if (nivel === "intermedia" && !matchesMidLevel(stepId, product, selected)) {
+    return midMessage(stepId);
+  }
   return (
-    socketIssue(stepId, product, selected) ??
-    ramIssue(stepId, product, selected) ??
+    socketIssue(nivel, stepId, product, selected) ??
+    ramIssue(nivel, stepId, product, selected) ??
     radiatorIssue(stepId, product, selected) ??
     gpuIssue(stepId, product, selected)
   );

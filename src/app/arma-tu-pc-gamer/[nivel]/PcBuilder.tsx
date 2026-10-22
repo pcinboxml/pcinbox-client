@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { MdAutorenew } from "react-icons/md";
+import { MdArrowDropDown, MdAutorenew, MdCheck, MdFilterList, MdInbox } from "react-icons/md";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useAddToCart from "@/app/hooks/useAddToCart";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import BuilderFinishModal from "../BuilderFinishModal";
 import BuilderWarehouseModal from "../BuilderWarehouseModal";
-import { setBuilderAssembly } from "../builderAssembly";
 import useBuilderQuote from "../useBuilderQuote";
+import { useBodyClass } from "@/app/hooks/useBodyClass";
+import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { needsBranchSelector } from "@/app/utils/branchSelectorModal";
 import { resolveProductBranchLabel } from "@/app/utils/branchDisplay";
 import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
@@ -29,6 +31,7 @@ import {
   detectEntrySocket,
   entryRamPlatform,
 } from "../entryLevelRules";
+import { detectMidSocket, midRamPlatform } from "../midLevelRules";
 import styles from "./pc-build.module.css";
 
 type Props = {
@@ -42,6 +45,66 @@ function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
 
+function toggleValue<T>(selected: T[], value: T): T[] {
+  return selected.includes(value)
+    ? selected.filter((item) => item !== value)
+    : [...selected, value];
+}
+
+function MultiFilterSelect<T extends string | number>({
+  name,
+  emptyLabel,
+  options,
+  selected,
+  onChange,
+}: {
+  name: string;
+  emptyLabel: string;
+  options: Array<{ value: T; label: string }>;
+  selected: T[];
+  onChange: (next: T[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const summary =
+    selected.length === 0
+      ? emptyLabel
+      : options
+          .filter((option) => selected.includes(option.value))
+          .map((option) => option.label)
+          .join(", ");
+
+  return (
+    <div className={styles.multiSelect}>
+      <button
+        type="button"
+        className={cx(styles.multiSelectButton, open && styles.multiSelectOpen)}
+        aria-expanded={open}
+        aria-label={name}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{summary}</span>
+      </button>
+      {open ? (
+        <div className={styles.multiSelectMenu} role="group" aria-label={name}>
+          {options.map((option) => {
+            const checked = selected.includes(option.value);
+            return (
+              <label key={String(option.value)}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => onChange(toggleValue(selected, option.value))}
+                />
+                {option.label}
+              </label>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function BusyLabel({ label }: { label: string }) {
   return (
     <span className={styles.busy}>
@@ -52,6 +115,16 @@ function BusyLabel({ label }: { label: string }) {
 }
 
 type NoticeType = "success" | "error" | "warning" | "info";
+
+type FilterDraft = {
+  query: string;
+  sort: "" | "1" | "2";
+  marcaIds: number[];
+  cpuBrand: ProcessorBrand | null;
+  socket: string | null;
+  memoryType: string | null;
+  branches: BranchStockFilterId[];
+};
 
 const PAGE_SIZE = 12;
 const UNDO_MS = 8000;
@@ -174,7 +247,7 @@ function readDraft(nivel: string): BuilderDraft {
 
 export default function PcBuilder({ nivel, title, image, className }: Props) {
   const { dataCategories, setDataModal, setDataNotification } = useTheContext();
-  const { formatCurrency, onRouterLink } = useService();
+  const { formatCurrency } = useService();
   const { addToCart } = useAddToCart();
   const { startQuote, quoting } = useBuilderQuote();
   const [stepId, setStepId] = useState(BUILDER_STEPS[0].id);
@@ -193,6 +266,13 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const [undo, setUndo] = useState<ClearedBuild | null>(null);
   const [undoLeft, setUndoLeft] = useState(0);
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [drawerLayout, setDrawerLayout] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [filterDraft, setFilterDraft] = useState<FilterDraft | null>(null);
+  const narrowFilters = useMaxWidth(1199);
+  useBodyClass("filter-drawer-open", filtersOpen);
+  useBodyClass("sort-sheet-open", sortOpen);
   const selectedRef = useRef(selected);
   const stepIdRef = useRef(stepId);
   const finishingRef = useRef(false);
@@ -366,18 +446,20 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
   const step = BUILDER_STEPS.find((item) => item.id === stepId) ?? BUILDER_STEPS[0];
   const isEntry = nivel === "entrada";
+  const isMid = nivel === "intermedia";
   const showSocket = step.id === "procesador" || step.id === "madre";
   const showCpuBrand = step.id === "madre";
   const showMemory = step.id === "ram";
   const socketLock = useMemo(() => {
     if (step.id !== "procesador" && step.id !== "madre") return null;
     const other = step.id === "procesador" ? selected.madre : selected.procesador;
-    return other ? detectEntrySocket(other) : null;
-  }, [step.id, selected.madre, selected.procesador]);
+    if (!other) return null;
+    return isMid ? detectMidSocket(other) : detectEntrySocket(other);
+  }, [isMid, step.id, selected.madre, selected.procesador]);
   const memoryLock = useMemo(() => {
     if (step.id !== "ram") return null;
-    return entryRamPlatform(selected);
-  }, [step.id, selected]);
+    return isMid ? midRamPlatform(selected) : entryRamPlatform(selected);
+  }, [isMid, step.id, selected]);
   const radiators = useMemo(() => {
     if (step.id === "cooling" && selected.gabinete) return declaredRadiators(selected.gabinete);
     if (step.id === "gabinete" && selected.cooling) return declaredRadiators(selected.cooling);
@@ -439,7 +521,55 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     setCpuBrand(null);
     setSocket(null);
     setPage(1);
+    setFilterDraft(null);
+    setFiltersOpen(false);
+    setSortOpen(false);
   };
+
+  const openFilters = () => {
+    setSortOpen(false);
+    setTimelineOpen(false);
+    setFilterDraft({
+      query,
+      sort,
+      marcaIds: [...marcaIds],
+      cpuBrand,
+      socket,
+      memoryType,
+      branches: [...branches],
+    });
+    setFiltersOpen(true);
+  };
+
+  const closeFilters = () => {
+    setFilterDraft(null);
+    setFiltersOpen(false);
+  };
+
+  const applyFilters = () => {
+    if (filterDraft) {
+      setQuery(filterDraft.query);
+      setDebouncedQuery(filterDraft.query.trim());
+      setSort(filterDraft.sort);
+      setMarcaIds(filterDraft.marcaIds);
+      setCpuBrand(filterDraft.cpuBrand);
+      setSocket(filterDraft.socket);
+      setMemoryType(filterDraft.memoryType);
+      setBranches(filterDraft.branches);
+      setPage(1);
+    }
+    setFilterDraft(null);
+    setFiltersOpen(false);
+  };
+
+  const hasActiveFilters =
+    query.trim().length > 0 ||
+    sort !== "" ||
+    marcaIds.length > 0 ||
+    Boolean(cpuBrand) ||
+    Boolean(socket) ||
+    Boolean(memoryType) ||
+    branches.length > 0;
 
   useEffect(() => {
     setPage(1);
@@ -578,13 +708,15 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     });
   };
 
-  const dismissModal = () =>
+  const dismissModal = (force = false) => {
+    if (!force && finishingRef.current) return;
     setDataModal((prev) => ({
       ...prev,
       isOpen: false,
       children: undefined,
       source: undefined,
     }));
+  };
 
   const currentPieces = () => {
     const current = selectedRef.current;
@@ -615,7 +747,6 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     const pieces = currentPieces();
     if (!pieces) return false;
     finishingRef.current = true;
-    dismissModal();
     setFinishing(true);
     const notes: string[] = [];
     try {
@@ -653,6 +784,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         }
       }
       notify(notes.join(" "), "success");
+      dismissModal(true);
       return true;
     } finally {
       finishingRef.current = false;
@@ -668,13 +800,6 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       dismissModal();
       startQuote(pieces);
     },
-    buy: (assembled: boolean) => {
-      void addBuildToCart().then((ok) => {
-        if (!ok) return;
-        setBuilderAssembly(assembled);
-        onRouterLink("/confirma-productos");
-      });
-    },
   });
   finishActions.current = {
     add: addBuildToCart,
@@ -683,13 +808,6 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       if (!pieces) return;
       dismissModal();
       startQuote(pieces);
-    },
-    buy: (assembled: boolean) => {
-      void addBuildToCart().then((ok) => {
-        if (!ok) return;
-        setBuilderAssembly(assembled);
-        onRouterLink("/confirma-productos");
-      });
     },
   };
 
@@ -705,18 +823,9 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       source: "pc-builder-finish",
       message: (
         <BuilderFinishModal
-          busy={finishing || quoting}
-          onCart={() => {
-            void finishActions.current.add();
-          }}
+          onCart={() => finishActions.current.add()}
           onQuote={() => {
             finishActions.current.quote();
-          }}
-          onBuyParts={() => {
-            finishActions.current.buy(false);
-          }}
-          onBuyAssembled={() => {
-            finishActions.current.buy(true);
           }}
         />
       ),
@@ -789,13 +898,38 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   }, [undo]);
 
   useEffect(() => {
-    if (!timelineOpen) return;
+    const media = window.matchMedia("(max-width: 980px)");
+    const sync = () => setDrawerLayout(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (narrowFilters) return;
+    setFiltersOpen(false);
+    setSortOpen(false);
+    setFilterDraft(null);
+  }, [narrowFilters]);
+
+  useEffect(() => {
+    if (!timelineOpen && !filtersOpen && !sortOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setTimelineOpen(false);
+      if (event.key !== "Escape") return;
+      if (sortOpen) {
+        setSortOpen(false);
+        return;
+      }
+      if (filtersOpen) {
+        setFilterDraft(null);
+        setFiltersOpen(false);
+        return;
+      }
+      setTimelineOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [timelineOpen]);
+  }, [timelineOpen, filtersOpen, sortOpen]);
 
   const restoreProgress = () => {
     if (!undo || undo.expiresAt <= Date.now()) return;
@@ -803,6 +937,338 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     setStepId(undo.stepId);
     setUndo(null);
   };
+
+  const timelinePanel = (
+    <>
+      {timelineOpen ? (
+        <button
+          type="button"
+          className={styles.timelineBackdrop}
+          aria-label="Cerrar la línea de tiempo"
+          onClick={() => setTimelineOpen(false)}
+        />
+      ) : null}
+      <aside
+        id="pc-builder-timeline"
+        className={cx(styles.side, timelineOpen && styles.timelineOpen)}
+      >
+        <div className={styles.timelineHead}>
+          <strong>{title}</strong>
+          <button type="button" aria-label="Cerrar" onClick={() => setTimelineOpen(false)}>
+            X
+          </button>
+        </div>
+        <div className={styles.progress}>
+          <div className={styles.progressMeta}>
+            <strong>Armado</strong>
+            <span>
+              {readySteps}/{requiredSteps.length}
+            </span>
+          </div>
+          <div className={styles.progressTrack} aria-hidden>
+            <span style={{ width: `${(readySteps / requiredSteps.length) * 100}%` }} />
+          </div>
+        </div>
+        <div className={styles.timelineScroll}>
+          <ol className={styles.steps}>
+            {BUILDER_STEPS.map((item, index) => {
+              const picked = selected[item.id];
+              const isLast = index === BUILDER_STEPS.length - 1;
+              const detail = picked
+                ? [productLabel(picked), chosenBranch(picked)].filter(Boolean).join(" · ")
+                : item.required
+                  ? "Elige uno"
+                  : "Puedes omitirlo";
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={cx(
+                      styles.step,
+                      item.id === step.id && styles.active,
+                      picked && styles.done,
+                    )}
+                    onClick={() => {
+                      setStepId(item.id);
+                      resetStepFilters();
+                      setTimelineOpen(false);
+                    }}
+                  >
+                    <span className={styles.rail}>
+                      <span className={styles.marker}>
+                        {picked ? <MdCheck size={16} aria-hidden /> : index + 1}
+                      </span>
+                      {isLast ? null : <span className={styles.line} />}
+                    </span>
+                    <span className={styles.stepCard}>
+                      <span className={styles.stepTop}>
+                        <strong>{item.label}</strong>
+                        <em>
+                          {picked ? "Listo" : item.required ? "Obligatorio" : "Opcional"}
+                        </em>
+                      </span>
+                      <span className={styles.stepDetail}>{detail}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className={styles.timelineFoot}>
+          <div className={styles.sideTotal}>
+            <span>Costo de tu PC</span>
+            <strong>{formatCurrency(total)}</strong>
+          </div>
+          <button
+            type="button"
+            className={styles.finish}
+            onClick={openFinish}
+            disabled={finishing || quoting}
+            aria-busy={finishing || quoting}
+          >
+            {finishing ? (
+              <BusyLabel label="Agregando..." />
+            ) : quoting ? (
+              <BusyLabel label="Generando..." />
+            ) : (
+              "Finalizar"
+            )}
+          </button>
+          <button
+            type="button"
+            className={styles.clear}
+            onClick={askClearProgress}
+            disabled={!hasProgress || finishing || quoting}
+          >
+            Borrar progreso
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+
+  const sortOptions: Array<{ value: "" | "1" | "2"; label: string }> = [
+    { value: "", label: "Sin orden" },
+    { value: "1", label: "Mayor precio" },
+    { value: "2", label: "Menor precio" },
+  ];
+
+  const filterPanel =
+    filtersOpen && filterDraft
+      ? createPortal(
+          <>
+            <button
+              type="button"
+              className={styles.filterOverlay}
+              aria-label="Cerrar filtros"
+              onClick={closeFilters}
+            />
+            <aside className={styles.filterDrawer} role="dialog" aria-label="Filtros">
+              <div className={styles.filterDrawerHead}>
+                <strong>Filtros</strong>
+                <button type="button" aria-label="Cerrar" onClick={closeFilters}>
+                  X
+                </button>
+              </div>
+              <div className={styles.filterDrawerBody}>
+                <div className={styles.filterFields}>
+                  <label>
+                    Buscar
+                    <span className={styles.search}>
+                      <input
+                        value={filterDraft.query}
+                        onChange={(event) =>
+                          setFilterDraft((current) =>
+                            current ? { ...current, query: event.target.value } : current,
+                          )
+                        }
+                        placeholder="Buscar modelo, clave, SKU o UPC"
+                        aria-label="Buscar en esta categoría"
+                      />
+                      {filterDraft.query ? (
+                        <button
+                          type="button"
+                          className={styles.searchClear}
+                          aria-label="Borrar búsqueda"
+                          onClick={() =>
+                            setFilterDraft((current) =>
+                              current ? { ...current, query: "" } : current,
+                            )
+                          }
+                        >
+                          X
+                        </button>
+                      ) : null}
+                    </span>
+                  </label>
+                  <label>
+                    Ordenar
+                    <select
+                      value={filterDraft.sort}
+                      onChange={(event) =>
+                        setFilterDraft((current) =>
+                          current
+                            ? { ...current, sort: event.target.value as "" | "1" | "2" }
+                            : current,
+                        )
+                      }
+                    >
+                      <option value="">Sin orden</option>
+                      <option value="1">Mayor precio</option>
+                      <option value="2">Menor precio</option>
+                    </select>
+                  </label>
+                  {marcas.length > 0 && (
+                    <div className={styles.filterField}>
+                      <span>Marca</span>
+                      <MultiFilterSelect
+                        name="Marca"
+                        emptyLabel="Todas"
+                        options={marcas.map((marca) => ({ value: marca.id, label: marca.name }))}
+                        selected={filterDraft.marcaIds}
+                        onChange={(marcaIds) =>
+                          setFilterDraft((current) => (current ? { ...current, marcaIds } : current))
+                        }
+                      />
+                    </div>
+                  )}
+                  {showCpuBrand && cpuBrands.length > 0 && (
+                    <label>
+                      Marca del procesador
+                      <select
+                        value={filterDraft.cpuBrand ?? ""}
+                        onChange={(event) =>
+                          setFilterDraft((current) =>
+                            current
+                              ? {
+                                  ...current,
+                                  cpuBrand: (event.target.value || null) as ProcessorBrand | null,
+                                }
+                              : current,
+                          )
+                        }
+                      >
+                        <option value="">Todas</option>
+                        {cpuBrands.map((brand) => (
+                          <option key={brand} value={brand}>
+                            {brand}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {showSocket && sockets.length > 0 && (
+                    <label>
+                      Socket
+                      <select
+                        value={filterDraft.socket ?? ""}
+                        onChange={(event) =>
+                          setFilterDraft((current) =>
+                            current
+                              ? { ...current, socket: event.target.value || null }
+                              : current,
+                          )
+                        }
+                      >
+                        <option value="">Todos</option>
+                        {sockets.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {showMemory && memoryTypes.length > 0 && (
+                    <label>
+                      Tipo de memoria
+                      <select
+                        value={filterDraft.memoryType ?? ""}
+                        onChange={(event) =>
+                          setFilterDraft((current) =>
+                            current
+                              ? { ...current, memoryType: event.target.value || null }
+                              : current,
+                          )
+                        }
+                      >
+                        <option value="">Todos</option>
+                        {memoryTypes.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <div className={styles.filterField}>
+                    <span>Bodega</span>
+                    <MultiFilterSelect
+                      name="Bodega"
+                      emptyLabel="Todas"
+                      options={BRANCH_STOCK_FILTER_OPTIONS.map((branch) => ({
+                        value: branch.id,
+                        label: branch.label,
+                      }))}
+                      selected={filterDraft.branches}
+                      onChange={(branches) =>
+                        setFilterDraft((current) => (current ? { ...current, branches } : current))
+                      }
+                    />
+                  </div>
+                  <button type="button" className={styles.filterReset} onClick={resetStepFilters}>
+                    Resetear filtro
+                  </button>
+                </div>
+              </div>
+              <div className={styles.filterDrawerFoot}>
+                <button type="button" onClick={applyFilters} disabled={loading} aria-busy={loading}>
+                  {loading ? <BusyLabel label="Aplicando..." /> : "Aplicar filtros"}
+                </button>
+              </div>
+            </aside>
+          </>,
+          document.body,
+        )
+      : null;
+
+  const sortPanel = sortOpen
+    ? createPortal(
+        <>
+          <button
+            type="button"
+            className={styles.sortOverlay}
+            aria-label="Cerrar orden"
+            onClick={() => setSortOpen(false)}
+          />
+          <div className={styles.sortSheet} role="dialog" aria-label="Ordenar por">
+            <div className={styles.sortSheetHead}>
+              <strong>Ordenar por</strong>
+              <button type="button" aria-label="Cerrar" onClick={() => setSortOpen(false)}>
+                X
+              </button>
+            </div>
+            <div className={styles.sortSheetList}>
+              {sortOptions.map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  className={sort === option.value ? styles.sortOptionOn : undefined}
+                  onClick={() => {
+                    setSort(option.value);
+                    setSortOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>,
+        document.body,
+      )
+    : null;
 
   return (
     <section className={className ?? styles.root}>
@@ -828,10 +1294,16 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           <Link href="/arma-tu-pc-gamer">Cambiar nivel</Link>
         </div>
         <div className={styles.stageTotal}>
-          <small>Total de la build</small>
+          <small>Costo de tu PC</small>
           <strong>{formatCurrency(total)}</strong>
-          <button type="button" onClick={openFinish} disabled={finishing || quoting}>
-            {finishing || quoting ? <BusyLabel label="Un momento..." /> : "Finalizar"}
+          <button type="button" onClick={openFinish} disabled={finishing || quoting} aria-busy={finishing || quoting}>
+            {finishing ? (
+              <BusyLabel label="Agregando..." />
+            ) : quoting ? (
+              <BusyLabel label="Generando..." />
+            ) : (
+              "Finalizar"
+            )}
           </button>
         </div>
       </header>
@@ -874,6 +1346,57 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               </button>
             ) : null}
           </div>
+        </div>
+        <div className={styles.edgeActions}>
+          <button
+            type="button"
+            className={hasActiveFilters ? styles.edgeOn : undefined}
+            aria-expanded={filtersOpen}
+            aria-label={hasActiveFilters ? "Filtros, filtros activos" : "Filtros"}
+            onClick={openFilters}
+          >
+            <MdFilterList size={20} aria-hidden />
+            <span>Filtros</span>
+            {hasActiveFilters ? <span className={styles.filterDot} aria-hidden /> : null}
+          </button>
+          <button
+            type="button"
+            aria-expanded={timelineOpen}
+            aria-controls="pc-builder-timeline"
+            onClick={() => setTimelineOpen(true)}
+          >
+            <span>Tu PC</span>
+            <strong>
+              {readySteps}/{requiredSteps.length}
+            </strong>
+          </button>
+        </div>
+        <div className={styles.filterBar}>
+          <button
+            type="button"
+            className={sort ? styles.filterBarOn : undefined}
+            onClick={() => {
+              setFiltersOpen(false);
+              setFilterDraft(null);
+              setTimelineOpen(false);
+              setSortOpen(true);
+            }}
+          >
+            <MdArrowDropDown size={24} aria-hidden />
+            <span>Ordenar</span>
+          </button>
+          <span className={styles.filterBarDivider} aria-hidden />
+          <button
+            type="button"
+            className={hasActiveFilters ? styles.filterBarOn : undefined}
+            aria-expanded={filtersOpen}
+            aria-label={hasActiveFilters ? "Filtrar, filtros activos" : "Filtrar"}
+            onClick={openFilters}
+          >
+            <MdFilterList size={22} aria-hidden />
+            <span>Filtrar</span>
+            {hasActiveFilters ? <span className={styles.filterDot} aria-hidden /> : null}
+          </button>
         </div>
         <div className={styles.filters}>
           {marcas.length > 0 && (
@@ -986,7 +1509,9 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         <p className={styles.live}>
           {isEntry
             ? "PC de entrada: modelos, socket, memoria y fuente según la lista. Precios y stock en tiempo real."
-            : "Precios y stock del catálogo, en tiempo real."}
+            : isMid
+              ? "PC intermedia: procesador, chipset, video, gabinete, fuente y enfriamiento según la lista. Precios y stock en tiempo real."
+              : "Precios y stock del catálogo, en tiempo real."}
         </p>
         <div className={styles.grid}>
           {loading ? (
@@ -1002,8 +1527,9 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               </button>
             </div>
           ) : catalogCount === 0 ? (
-            <p className={styles.empty}>
-              No hay productos con stock en {step.label}.
+            <p className={styles.emptyNotice} role="status">
+              <MdInbox size={52} aria-hidden />
+              <span>Sin contenido disponible.</span>
             </p>
           ) : (
             pageItems.map((product) => {
@@ -1075,7 +1601,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           <nav className={styles.pager} aria-label="Páginas del catálogo">
             <button
               type="button"
-              disabled={currentPage <= 1}
+              disabled={loading || currentPage <= 1}
+              aria-busy={loading}
               onClick={() => setPage(currentPage - 1)}
             >
               Anterior
@@ -1086,6 +1613,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                 type="button"
                 className={number === currentPage ? styles.current : undefined}
                 aria-current={number === currentPage ? "page" : undefined}
+                aria-busy={loading || undefined}
+                disabled={loading}
                 onClick={() => setPage(number)}
               >
                 {number}
@@ -1093,7 +1622,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
             ))}
             <button
               type="button"
-              disabled={currentPage >= pageCount}
+              disabled={loading || currentPage >= pageCount}
+              aria-busy={loading}
               onClick={() => setPage(currentPage + 1)}
             >
               Siguiente
@@ -1102,95 +1632,9 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         ) : null}
       </div>
 
-      <button
-        type="button"
-        className={cx(styles.timelineToggle, timelineOpen && styles.timelineToggleHidden)}
-        aria-expanded={timelineOpen}
-        aria-controls="pc-builder-timeline"
-        onClick={() => setTimelineOpen(true)}
-      >
-        <span>Tu PC</span>
-        <strong>
-          {readySteps}/{requiredSteps.length}
-        </strong>
-      </button>
-      {timelineOpen ? (
-        <button
-          type="button"
-          className={styles.timelineBackdrop}
-          aria-label="Cerrar la línea de tiempo"
-          onClick={() => setTimelineOpen(false)}
-        />
-      ) : null}
-      <aside
-        id="pc-builder-timeline"
-        className={cx(styles.side, timelineOpen && styles.timelineOpen)}
-      >
-        <div className={styles.timelineHead}>
-          <strong>{title}</strong>
-          <button type="button" onClick={() => setTimelineOpen(false)}>
-            Cerrar
-          </button>
-        </div>
-        <div className={styles.timelineScroll}>
-        <ol className={styles.steps}>
-          {BUILDER_STEPS.map((item, index) => {
-            const picked = selected[item.id];
-            const isLast = index === BUILDER_STEPS.length - 1;
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={cx(
-                    styles.step,
-                    item.id === step.id && styles.active,
-                    picked && styles.done,
-                  )}
-                  onClick={() => {
-                    setStepId(item.id);
-                    resetStepFilters();
-                    setTimelineOpen(false);
-                  }}
-                >
-                  <span className={styles.rail}>
-                    <span className={styles.dot} />
-                    {isLast ? null : <span className={styles.line} />}
-                  </span>
-                  <span className={styles.stepCopy}>
-                    <strong>{item.label}</strong>
-                    <span>
-                      {picked
-                        ? [productLabel(picked), chosenBranch(picked)]
-                            .filter(Boolean)
-                            .join(" · ")
-                        : item.required
-                          ? "Elige uno"
-                          : "Opcional"}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <button
-          type="button"
-          className={styles.finish}
-          onClick={openFinish}
-          disabled={finishing || quoting}
-        >
-          {finishing || quoting ? <BusyLabel label="Un momento..." /> : "Finalizar"}
-        </button>
-        <button
-          type="button"
-          className={styles.clear}
-          onClick={askClearProgress}
-          disabled={!hasProgress || finishing || quoting}
-        >
-          Borrar progreso
-        </button>
-        </div>
-      </aside>
+      {drawerLayout ? createPortal(timelinePanel, document.body) : timelinePanel}
+      {filterPanel}
+      {sortPanel}
       </div>
     </section>
   );
