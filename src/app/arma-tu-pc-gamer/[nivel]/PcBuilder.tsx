@@ -32,6 +32,7 @@ import {
   entryRamPlatform,
 } from "../entryLevelRules";
 import { detectMidSocket, midRamPlatform } from "../midLevelRules";
+import { detectProSocket, proRamPlatform } from "../proLevelRules";
 import styles from "./pc-build.module.css";
 
 type Props = {
@@ -447,6 +448,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const step = BUILDER_STEPS.find((item) => item.id === stepId) ?? BUILDER_STEPS[0];
   const isEntry = nivel === "entrada";
   const isMid = nivel === "intermedia";
+  const isPro = nivel === "profesional";
   const showSocket = step.id === "procesador" || step.id === "madre";
   const showCpuBrand = step.id === "madre";
   const showMemory = step.id === "ram";
@@ -454,12 +456,14 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     if (step.id !== "procesador" && step.id !== "madre") return null;
     const other = step.id === "procesador" ? selected.madre : selected.procesador;
     if (!other) return null;
+    if (isPro) return detectProSocket(other);
     return isMid ? detectMidSocket(other) : detectEntrySocket(other);
-  }, [isMid, step.id, selected.madre, selected.procesador]);
+  }, [isMid, isPro, step.id, selected.madre, selected.procesador]);
   const memoryLock = useMemo(() => {
     if (step.id !== "ram") return null;
+    if (isPro) return proRamPlatform(selected);
     return isMid ? midRamPlatform(selected) : entryRamPlatform(selected);
-  }, [isMid, step.id, selected]);
+  }, [isMid, isPro, step.id, selected]);
   const radiators = useMemo(() => {
     if (step.id === "cooling" && selected.gabinete) return declaredRadiators(selected.gabinete);
     if (step.id === "gabinete" && selected.cooling) return declaredRadiators(selected.cooling);
@@ -1511,7 +1515,9 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
             ? "PC de entrada: modelos, socket, memoria y fuente según la lista. Precios y stock en tiempo real."
             : isMid
               ? "PC intermedia: procesador, chipset, video, gabinete, fuente y enfriamiento según la lista. Precios y stock en tiempo real."
-              : "Precios y stock del catálogo, en tiempo real."}
+              : isPro
+                ? "PC profesional: procesador, chipset, video, gabinete, fuente y enfriamiento según la lista. Precios y stock en tiempo real."
+                : "Precios y stock del catálogo, en tiempo real."}
         </p>
         <div className={styles.grid}>
           {loading ? (

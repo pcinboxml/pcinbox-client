@@ -32,6 +32,10 @@ import {
   matchesMidLevel,
   type MidSocket,
 } from "./midLevelRules";
+import {
+  detectProSocket,
+  matchesProLevel,
+} from "./proLevelRules";
 import { productCatalogText } from "@/app/utils/catalogText";
 import { looseIncludes } from "@/app/utils/looseMatch";
 import { brandsInProducts, productMatchesBrand } from "./brandMatch";
@@ -149,7 +153,8 @@ export function queryBuilderCatalog(
   const step = BUILDER_STEPS.find((item) => item.id === request.stepId) as BuilderStep;
   const isEntry = request.nivel === "entrada";
   const isMid = request.nivel === "intermedia";
-  const detectSocket = isMid ? detectMidSocket : detectEntrySocket;
+  const isPro = request.nivel === "profesional";
+  const detectSocket = isPro ? detectProSocket : isMid ? detectMidSocket : detectEntrySocket;
   const seen = new Set<string>();
   const memoryContext = selectedForMemory(request.memoryLock);
 
@@ -161,6 +166,7 @@ export function queryBuilderCatalog(
     if (!productMatchesStep(product, step, snapshot.categories)) return false;
     if (isEntry && !matchesEntryLevel(step.id, product, memoryContext)) return false;
     if (isMid && !matchesMidLevel(step.id, product, memoryContext)) return false;
+    if (isPro && !matchesProLevel(step.id, product, memoryContext)) return false;
     if (request.memoryLock && step.id === "ram") {
       const specs = normalizeCaracteristicasRows(product.caracteristicas).map(
         (row) => row.value,

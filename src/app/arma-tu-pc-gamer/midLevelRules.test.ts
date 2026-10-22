@@ -19,6 +19,7 @@ test("el procesador de intermedia es la lista del documento", () => {
     "Intel Core i7-14700KF",
     "Intel Core Ultra 5 225",
     "Intel Core Ultra 5 245KF",
+    "Intel Core Ultra 7 265F",
     "Intel Core Ultra 7 265K",
   ]) {
     assert.equal(matchesMidLevel("procesador", piece(name), {}), true, name);
@@ -49,6 +50,7 @@ test("la tarjeta madre entra por chipset y declara su socket", () => {
   assert.equal(detectMidSocket(piece("Ryzen 5 7600")), "AM5");
   assert.equal(detectMidSocket(piece("Intel Core i5-12400F")), "LGA1700");
   assert.equal(detectMidSocket(piece("Intel Core Ultra 5 245K")), "LGA1851");
+  assert.equal(detectMidSocket(piece("Intel Core Ultra 7 265F")), "LGA1851");
   assert.equal(detectMidSocket(piece("MSI MAG B650")), "AM5");
   assert.equal(detectMidSocket(piece("ASUS Z890")), "LGA1851");
   assert.equal(detectMidSocket(piece("Gigabyte B550")), "AM4");

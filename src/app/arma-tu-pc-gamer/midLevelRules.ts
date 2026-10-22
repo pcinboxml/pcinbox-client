@@ -44,7 +44,7 @@ const LGA1700_MODELS = [
   "13700",
   "14700",
 ];
-const ULTRA_MODELS = ["225f", "245kf", "245k", "250kf", "250k", "265kf", "265k", "225", "265"];
+const ULTRA_MODELS = ["225f", "245kf", "245k", "250kf", "250k", "265kf", "265f", "265k", "225", "265"];
 
 const CHIPSETS: Record<MidSocket, string[]> = {
   AM4: ["b550", "x570"],
