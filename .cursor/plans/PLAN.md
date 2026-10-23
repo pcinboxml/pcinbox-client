@@ -1,19 +1,17 @@
-# Plan: quitar el historial de PC
+# Plan: búsqueda del armado con Aplicar filtros
 
 ## Objetivo
-Dejar el cierre del armado otra vez con solo carrito y cotización.
+En Arma tu PC, escribir en la barra de búsqueda no consulta el catálogo hasta pulsar Aplicar filtros. Si se borra todo el texto y no hay otros filtros seleccionados ni aplicados, los resultados vuelven solos al listado completo.
 
 ## Archivos
-- `src/app/arma-tu-pc-gamer/BuilderFinishModal.tsx`
 - `src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx`
 - `src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css`
-- `src/app/arma-tu-pc-gamer/page.tsx`
-- `src/app/arma-tu-pc-gamer/arma-tu-pc-gamer.css`
-- Eliminar `builderHistory.ts`, `builderHistory.test.ts` y `BuilderHistory.tsx`
 
 ## Pasos
-1. Quitar el botón y el guardado en el navegador.
-2. Quitar la sección de historial en Arma tu PC.
+1. Separar el texto escrito del texto ya aplicado al catálogo.
+2. Aplicar la búsqueda solo con Aplicar filtros.
+3. Si el texto queda vacío y no hay marca, orden, socket, memoria ni bodega, limpiar la búsqueda aplicada en ese momento.
+4. En escritorio, mostrar Aplicar filtros junto a la barra solo cuando el texto aún no está aplicado.
 
 ## Fuera de alcance
-- Cambiar carrito, cotización o las listas de componentes.
+- El encabezado, el carrito, la cotización y el aviso de Finalizar.

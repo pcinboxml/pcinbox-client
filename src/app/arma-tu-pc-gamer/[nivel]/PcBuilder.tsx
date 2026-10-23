@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { MdArrowDropDown, MdAutorenew, MdCheck, MdFilterList, MdInbox } from "react-icons/md";
@@ -19,6 +19,7 @@ import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdate } from "@/app/utils/catalogLiveSync.utils";
 import { findDdrIncompatibility } from "@/app/utils/componentCompatibility";
 import { formatProductDisplayName } from "@/app/utils/productDisplayName";
+import { scrollAppToElement } from "@/app/utils/scrollUtils";
 import {
   BRANCH_STOCK_FILTER_OPTIONS,
   BranchStockFilterId,
@@ -127,8 +128,47 @@ type FilterDraft = {
   branches: BranchStockFilterId[];
 };
 
+function hasFiltersBesidesSearch(filters: {
+  sort: "" | "1" | "2";
+  marcaIds: number[];
+  cpuBrand: ProcessorBrand | null;
+  socket: string | null;
+  memoryType: string | null;
+  branches: BranchStockFilterId[];
+}) {
+  return (
+    filters.sort !== "" ||
+    filters.marcaIds.length > 0 ||
+    Boolean(filters.cpuBrand) ||
+    Boolean(filters.socket) ||
+    Boolean(filters.memoryType) ||
+    filters.branches.length > 0
+  );
+}
+
 const PAGE_SIZE = 12;
 const UNDO_MS = 8000;
+
+function scrollBuilderCatalog() {
+  const target = document.getElementById("pc-builder-catalog");
+  if (!target) return;
+  const header =
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--app-header-sticky-height",
+      ),
+    ) || 0;
+  scrollAppToElement(target, {
+    behavior: "auto",
+    offsetPx: header + 12,
+    force: true,
+  });
+}
+
+function joinLabels(labels: string[]) {
+  if (labels.length <= 1) return labels[0] ?? "";
+  return `${labels.slice(0, -1).join(", ")} y ${labels[labels.length - 1]}`;
+}
 
 function pageNumbers(current: number, total: number): number[] {
   const end = Math.min(total, Math.max(current + 2, 5));
@@ -253,7 +293,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const { startQuote, quoting } = useBuilderQuote();
   const [stepId, setStepId] = useState(BUILDER_STEPS[0].id);
   const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(1);
   const [marcaIds, setMarcaIds] = useState<number[]>([]);
   const [sort, setSort] = useState<"" | "1" | "2">("");
@@ -489,7 +529,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     stepId: step.id,
     nivel,
     page,
-    query: debouncedQuery,
+    query: appliedQuery,
     marcaIds,
     sort,
     branches,
@@ -509,15 +549,27 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           : null,
   });
   const currentPage = responsePage || page;
+  const catalogPageRef = useRef(page);
+  const scrollAfterPage = useRef(false);
+  const catalogWasLoading = useRef(loading);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 280);
-    return () => window.clearTimeout(timer);
-  }, [query]);
+    if (catalogPageRef.current === page) return;
+    catalogPageRef.current = page;
+    scrollAfterPage.current = true;
+  }, [page]);
+
+  useLayoutEffect(() => {
+    const finishedLoading = catalogWasLoading.current && !loading;
+    catalogWasLoading.current = loading;
+    if (!finishedLoading || !scrollAfterPage.current) return;
+    scrollAfterPage.current = false;
+    scrollBuilderCatalog();
+  }, [loading, pageItems]);
 
   const resetStepFilters = () => {
     setQuery("");
-    setDebouncedQuery("");
+    setAppliedQuery("");
     setMarcaIds([]);
     setSort("");
     setBranches([]);
@@ -553,7 +605,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const applyFilters = () => {
     if (filterDraft) {
       setQuery(filterDraft.query);
-      setDebouncedQuery(filterDraft.query.trim());
+      setAppliedQuery(filterDraft.query.trim());
       setSort(filterDraft.sort);
       setMarcaIds(filterDraft.marcaIds);
       setCpuBrand(filterDraft.cpuBrand);
@@ -566,8 +618,26 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     setFiltersOpen(false);
   };
 
+  const otherFiltersOn = hasFiltersBesidesSearch({
+    sort,
+    marcaIds,
+    cpuBrand,
+    socket,
+    memoryType,
+    branches,
+  });
+  const searchPending = query.trim() !== appliedQuery;
+
+  const clearSearchIfAlone = (draft?: FilterDraft | null) => {
+    if (!appliedQuery) return;
+    if (otherFiltersOn || (draft && hasFiltersBesidesSearch(draft))) return;
+    setQuery("");
+    setAppliedQuery("");
+    setPage(1);
+  };
+
   const hasActiveFilters =
-    query.trim().length > 0 ||
+    appliedQuery.length > 0 ||
     sort !== "" ||
     marcaIds.length > 0 ||
     Boolean(cpuBrand) ||
@@ -577,7 +647,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
   useEffect(() => {
     setPage(1);
-  }, [stepId, debouncedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, memoryLock, radiators, gpuLength, gpuClearance, selected.ssd, selected.extra]);
+  }, [stepId, appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, memoryLock, radiators, gpuLength, gpuClearance, selected.ssd, selected.extra]);
 
   const total = Object.values(selected).reduce(
     (sum, product) =>
@@ -722,23 +792,47 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     }));
   };
 
+  const showFinishBlock = (block: {
+    stepId: string;
+    message: string;
+    confirmLabel: string;
+  }) => {
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: "Aún no puedes finalizar",
+      message: block.message,
+      showActions: true,
+      confirmLabel: block.confirmLabel,
+      cancelLabel: "Cerrar",
+      replaceCurrent: true,
+      source: "pc-builder-finish-block",
+      onClose: dismissModal,
+      onConfirm: () => {
+        setStepId(block.stepId);
+        dismissModal();
+      },
+    });
+  };
+
   const currentPieces = () => {
     const current = selectedRef.current;
     const missing = BUILDER_STEPS.filter((item) => item.required && !current[item.id]);
     if (missing.length) {
-      notify(
-        `Falta elegir: ${missing.map((item) => item.label).join(", ")}`,
-        "warning",
-      );
-      setStepId(missing[0].id);
-      dismissModal();
+      showFinishBlock({
+        stepId: missing[0].id,
+        message: `Faltan piezas obligatorias: ${joinLabels(missing.map((item) => item.label))}. Elige cada una para poder finalizar.`,
+        confirmLabel: `Elegir ${missing[0].label}`,
+      });
       return null;
     }
     const broken = firstBuildIssue(nivel, current);
     if (broken) {
-      notify(broken.message, "warning");
-      setStepId(broken.stepId);
-      dismissModal();
+      showFinishBlock({
+        stepId: broken.stepId,
+        message: broken.message,
+        confirmLabel: "Revisar",
+      });
       return null;
     }
     return BUILDER_STEPS.map((item) => current[item.id]).filter(
@@ -1082,11 +1176,13 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                     <span className={styles.search}>
                       <input
                         value={filterDraft.query}
-                        onChange={(event) =>
+                        onChange={(event) => {
+                          const value = event.target.value;
                           setFilterDraft((current) =>
-                            current ? { ...current, query: event.target.value } : current,
-                          )
-                        }
+                            current ? { ...current, query: value } : current,
+                          );
+                          if (value.trim() === "") clearSearchIfAlone(filterDraft);
+                        }}
                         placeholder="Buscar modelo, clave, SKU o UPC"
                         aria-label="Buscar en esta categoría"
                       />
@@ -1095,11 +1191,12 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                           type="button"
                           className={styles.searchClear}
                           aria-label="Borrar búsqueda"
-                          onClick={() =>
+                          onClick={() => {
                             setFilterDraft((current) =>
                               current ? { ...current, query: "" } : current,
-                            )
-                          }
+                            );
+                            clearSearchIfAlone(filterDraft);
+                          }}
                         >
                           X
                         </button>
@@ -1288,10 +1385,19 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         </div>
       ) : null}
       <header className={styles.stage}>
-        <img src={image} alt={title} />
+        <div className={styles.poster}>
+          <img src={image} alt="" />
+        </div>
         <div className={styles.stageCopy}>
           <p>Arma tu PC</p>
           <h1>{title}</h1>
+          <div className={styles.stageMeter} aria-hidden>
+            <span
+              style={{
+                width: `${(readySteps / Math.max(requiredSteps.length, 1)) * 100}%`,
+              }}
+            />
+          </div>
           <span>
             {readySteps} de {requiredSteps.length} piezas obligatorias
           </span>
@@ -1314,7 +1420,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
       <div className={styles.body}>
       <div className={styles.catalog}>
-        <div className={styles.toolbar}>
+        <div className={styles.toolbar} id="pc-builder-catalog">
           <div>
             <h2>{step.label}</h2>
             {loading ? (
@@ -1328,25 +1434,43 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               </p>
             )}
           </div>
-          <div className={styles.search}>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar modelo, clave, SKU o UPC"
-              aria-label="Buscar en esta categoría"
-            />
-            {query ? (
+          <div className={styles.searchRow}>
+            <div className={styles.search}>
+              <input
+                value={query}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setQuery(value);
+                  if (value.trim() === "") clearSearchIfAlone();
+                }}
+                placeholder="Buscar modelo, clave, SKU o UPC"
+                aria-label="Buscar en esta categoría"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className={styles.searchClear}
+                  aria-label="Borrar búsqueda"
+                  onClick={() => {
+                    setQuery("");
+                    clearSearchIfAlone();
+                  }}
+                >
+                  X
+                </button>
+              ) : null}
+            </div>
+            {searchPending ? (
               <button
                 type="button"
-                className={styles.searchClear}
-                aria-label="Borrar búsqueda"
+                className={styles.searchApply}
                 onClick={() => {
-                  setQuery("");
-                  setDebouncedQuery("");
+                  setAppliedQuery(query.trim());
                   setPage(1);
                 }}
+                disabled={loading}
               >
-                X
+                Aplicar filtros
               </button>
             ) : null}
           </div>
@@ -1561,6 +1685,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                     className={styles.cardMedia}
                     onClick={() => requestProduct(product)}
                   >
+                    {active ? <span className={styles.picked}>Elegido</span> : null}
                     <img
                       src={productImage(product)}
                       alt={formatProductDisplayName(product.name)}
@@ -1609,7 +1734,10 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               type="button"
               disabled={loading || currentPage <= 1}
               aria-busy={loading}
-              onClick={() => setPage(currentPage - 1)}
+              onClick={(event) => {
+                event.currentTarget.blur();
+                setPage(currentPage - 1);
+              }}
             >
               Anterior
             </button>
@@ -1621,7 +1749,10 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                 aria-current={number === currentPage ? "page" : undefined}
                 aria-busy={loading || undefined}
                 disabled={loading}
-                onClick={() => setPage(number)}
+                onClick={(event) => {
+                  event.currentTarget.blur();
+                  setPage(number);
+                }}
               >
                 {number}
               </button>
@@ -1630,7 +1761,10 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               type="button"
               disabled={loading || currentPage >= pageCount}
               aria-busy={loading}
-              onClick={() => setPage(currentPage + 1)}
+              onClick={(event) => {
+                event.currentTarget.blur();
+                setPage(currentPage + 1);
+              }}
             >
               Siguiente
             </button>
