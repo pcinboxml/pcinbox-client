@@ -81,15 +81,27 @@
 
 .stageCopy a {
   display: inline-flex;
-  margin-top: 8px;
-  color: var(--app-brand-text);
+  align-items: center;
+  width: fit-content;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--app-brand);
+  color: var(--app-brand-ink) !important;
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
+  box-shadow: 0 0 0 3px var(--app-brand-soft);
 }
 
 .stageCopy a:hover {
-  text-decoration: underline;
+  filter: brightness(1.06);
+}
+
+.stageCopy a:focus-visible {
+  outline: 2px solid var(--app-brand-ink);
+  outline-offset: 2px;
 }
 
 .stageTotal {

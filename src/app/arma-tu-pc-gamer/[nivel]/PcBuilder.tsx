@@ -19,7 +19,7 @@ import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdate } from "@/app/utils/catalogLiveSync.utils";
 import { findDdrIncompatibility } from "@/app/utils/componentCompatibility";
 import { formatProductDisplayName } from "@/app/utils/productDisplayName";
-import { scrollAppToElement } from "@/app/utils/scrollUtils";
+import { getScrollContainer, scrollAppToElement } from "@/app/utils/scrollUtils";
 import {
   BRANCH_STOCK_FILTER_OPTIONS,
   BranchStockFilterId,
@@ -158,11 +158,20 @@ function scrollBuilderCatalog() {
         "--app-header-sticky-height",
       ),
     ) || 0;
-  scrollAppToElement(target, {
-    behavior: "auto",
-    offsetPx: header + 12,
-    force: true,
-  });
+  const container = getScrollContainer();
+  if (!container) {
+    scrollAppToElement(target, {
+      behavior: "auto",
+      offsetPx: header + 12,
+      force: true,
+    });
+    return;
+  }
+  const nextTop =
+    container.scrollTop +
+    (target.getBoundingClientRect().top - container.getBoundingClientRect().top) -
+    (header + 12);
+  container.scrollTop = Math.max(0, nextTop);
 }
 
 function joinLabels(labels: string[]) {
@@ -552,6 +561,17 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const catalogPageRef = useRef(page);
   const scrollAfterPage = useRef(false);
   const catalogWasLoading = useRef(loading);
+  const pageGridMin = useRef(0);
+
+  useLayoutEffect(() => {
+    const container = getScrollContainer();
+    if (!container) return;
+    const previous = container.style.overflowAnchor;
+    container.style.overflowAnchor = "none";
+    return () => {
+      container.style.overflowAnchor = previous;
+    };
+  }, []);
 
   useEffect(() => {
     if (catalogPageRef.current === page) return;
@@ -560,12 +580,27 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   }, [page]);
 
   useLayoutEffect(() => {
-    const finishedLoading = catalogWasLoading.current && !loading;
+    const wasLoading = catalogWasLoading.current;
     catalogWasLoading.current = loading;
-    if (!finishedLoading || !scrollAfterPage.current) return;
-    scrollAfterPage.current = false;
+    if (!scrollAfterPage.current) return;
+    const startedLoading = loading && !wasLoading;
+    const finishedLoading = !loading && wasLoading;
+    if (!startedLoading && !finishedLoading) return;
     scrollBuilderCatalog();
+    if (finishedLoading) {
+      scrollAfterPage.current = false;
+      pageGridMin.current = 0;
+    }
   }, [loading, pageItems]);
+
+  const goToPage = (next: number) => {
+    if (loading || next === currentPage) return;
+    const grid = document.getElementById("pc-builder-grid");
+    pageGridMin.current = grid?.getBoundingClientRect().height ?? 0;
+    scrollAfterPage.current = true;
+    scrollBuilderCatalog();
+    setPage(next);
+  };
 
   const resetStepFilters = () => {
     setQuery("");
@@ -1643,7 +1678,15 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                 ? "PC profesional: procesador, chipset, video, gabinete, fuente y enfriamiento según la lista. Precios y stock en tiempo real."
                 : "Precios y stock del catálogo, en tiempo real."}
         </p>
-        <div className={styles.grid}>
+        <div
+          className={styles.grid}
+          id="pc-builder-grid"
+          style={
+            loading && pageGridMin.current > 0
+              ? { minHeight: pageGridMin.current }
+              : undefined
+          }
+        >
           {loading ? (
             <div className={styles.loading} role="status">
               <MdAutorenew className={styles.spin} size={46} aria-hidden />
@@ -1736,7 +1779,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               aria-busy={loading}
               onClick={(event) => {
                 event.currentTarget.blur();
-                setPage(currentPage - 1);
+                goToPage(currentPage - 1);
               }}
             >
               Anterior
@@ -1751,7 +1794,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                 disabled={loading}
                 onClick={(event) => {
                   event.currentTarget.blur();
-                  setPage(number);
+                  goToPage(number);
                 }}
               >
                 {number}
@@ -1763,7 +1806,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               aria-busy={loading}
               onClick={(event) => {
                 event.currentTarget.blur();
-                setPage(currentPage + 1);
+                goToPage(currentPage + 1);
               }}
             >
               Siguiente
