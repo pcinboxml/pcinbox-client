@@ -8,17 +8,9 @@ import { declaredRadiators, isLiquidCooler } from "./radiatorFit";
 
 export type EntrySocket = "AM4" | "AM5" | "LGA1700";
 
-const CPU_MODELS = [
-  "5600xt",
-  "5600x",
-  "5600g",
-  "5700g",
-  "5700x",
-  "5500",
-  "5700",
-  "8500g",
-  "8600g",
-  "8400f",
+const AM4_MODELS = ["5600xt", "5600x", "5600g", "5700g", "5700x", "5600", "5500", "5700"];
+const AM5_MODELS = ["8500g", "8600g", "8400f"];
+const LGA1700_MODELS = [
   "12100f",
   "12100",
   "12400f",
@@ -28,6 +20,12 @@ const CPU_MODELS = [
   "14400",
 ];
 
+const CHIPSETS: Record<EntrySocket, string[]> = {
+  AM4: ["a520", "b550"],
+  AM5: ["a620", "b650", "b840"],
+  LGA1700: [],
+};
+
 function normalizeText(value: unknown): string {
   return String(value ?? "")
     .toLowerCase()
@@ -36,13 +34,13 @@ function normalizeText(value: unknown): string {
     .trim();
 }
 
-/** Nombre, SKU, descripción y cada característica por separado.
- *  Cada proveedor llena un campo distinto y a veces no manda los demás. */
+/** Nombre, descripción y cada característica por separado.
+ *  El SKU no entra: puede ser un código inventado. */
 function piecesOf(product: ProductI): string[] {
   const specs = normalizeCaracteristicasRows(product.caracteristicas).map(
     (row) => row.value,
   );
-  return [product.name, product.sku, product.description, ...specs]
+  return [product.name, product.description, ...specs]
     .map(normalizeText)
     .filter(Boolean);
 }
@@ -57,21 +55,49 @@ function hasModel(blob: string, model: string): boolean {
   return new RegExp(`(?:^|\\s)${token}(?:\\s|$)`).test(spaced);
 }
 
-export function detectEntrySocket(product: ProductI): EntrySocket | null {
-  const blob = textOf(product);
-  const sockets = extractProcessorSockets(blob);
-  if (sockets.includes("AM5")) return "AM5";
-  if (sockets.includes("AM4")) return "AM4";
-  if (sockets.some((socket) => socket.replace(/\s+/g, "") === "LGA1700")) {
-    return "LGA1700";
-  }
-  if (/(?:^|[^a-z0-9])s[\s-]*1700(?![a-z0-9])/.test(blob)) return "LGA1700";
+function socketFromCpuModel(blob: string): EntrySocket | null {
+  if (AM4_MODELS.some((model) => hasModel(blob, model))) return "AM4";
+  if (AM5_MODELS.some((model) => hasModel(blob, model))) return "AM5";
+  if (LGA1700_MODELS.some((model) => hasModel(blob, model))) return "LGA1700";
   return null;
 }
 
-function allowsCpu(product: ProductI): boolean {
+function chipsetsIn(blob: string): EntrySocket[] {
+  const found = new Set<EntrySocket>();
+  for (const socket of Object.keys(CHIPSETS) as EntrySocket[]) {
+    for (const code of CHIPSETS[socket]) {
+      if (new RegExp(`(?:^|[^a-z0-9])${code}(?![0-9])`, "i").test(blob)) {
+        found.add(socket);
+      }
+    }
+  }
+  return [...found];
+}
+
+function explicitSockets(blob: string): EntrySocket[] {
+  const sockets = extractProcessorSockets(blob);
+  const found = new Set<EntrySocket>();
+  if (sockets.includes("AM5")) found.add("AM5");
+  if (sockets.includes("AM4")) found.add("AM4");
+  if (sockets.some((socket) => socket.replace(/\s+/g, "") === "LGA1700")) {
+    found.add("LGA1700");
+  }
+  if (/(?:^|[^a-z0-9])s[\s-]*1700(?![a-z0-9])/.test(blob)) found.add("LGA1700");
+  return [...found];
+}
+
+export function detectEntrySocket(product: ProductI): EntrySocket | null {
   const blob = textOf(product);
-  return CPU_MODELS.some((model) => hasModel(blob, model));
+  const explicit = explicitSockets(blob);
+  if (explicit.length === 1) return explicit[0];
+  const chipsets = chipsetsIn(blob);
+  if (chipsets.length === 1) return chipsets[0];
+  if (explicit.length > 1 || chipsets.length > 1) return null;
+  return socketFromCpuModel(blob);
+}
+
+function allowsCpu(product: ProductI): boolean {
+  return socketFromCpuModel(textOf(product)) != null;
 }
 
 function hasPhrase(blob: string, phrase: string): boolean {
@@ -159,7 +185,7 @@ function matchGpu(parts: string[], all: string[]): boolean | null {
 
 function allowsGpu(product: ProductI): boolean {
   const all = piecesOf(product);
-  const identity = [product.name, product.sku, product.description]
+  const identity = [product.name, product.description]
     .map(normalizeText)
     .filter(Boolean);
   const fromIdentity = matchGpu(identity, all);
@@ -247,7 +273,10 @@ export function entrySelectionFits(
     if (!other) return null;
     const next = detectEntrySocket(product);
     const current = detectEntrySocket(other);
-    if (next && current && next !== current) {
+    if (!next || !current) {
+      return "No se pudo confirmar el socket. Tiene que coincidir con el de la otra pieza.";
+    }
+    if (next !== current) {
       return `Ese componente es ${next} y el otro es ${current}. Deben ser el mismo socket.`;
     }
   }

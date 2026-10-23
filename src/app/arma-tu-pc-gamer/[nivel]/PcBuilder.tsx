@@ -26,7 +26,7 @@ import {
 } from "@/app/utils/branchStockFilters";
 import { type ProcessorBrand } from "@/app/utils/motherboardFilters";
 import { useBuilderStepCatalog } from "../builderCatalog";
-import { declaredGpuClearance, declaredGpuLength, declaredRadiators, firstBuildIssue, livePieceVerdict, selectionIssue } from "../builderFit";
+import { declaredDrawWatts, declaredGpuClearance, declaredGpuLength, declaredRadiators, declaredSupplyWatts, firstBuildIssue, livePieceVerdict, selectionIssue } from "../builderFit";
 import { BUILDER_STEPS } from "../builderSteps";
 import {
   detectEntrySocket,
@@ -522,6 +522,17 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     step.id === "gabinete" && selected.gpu ? declaredGpuLength(selected.gpu) : null;
   const gpuClearance =
     step.id === "gpu" && selected.gabinete ? declaredGpuClearance(selected.gabinete) : null;
+  const cpuDraw = selected.procesador ? declaredDrawWatts(selected.procesador, "cpu") : null;
+  const gpuDraw = selected.gpu ? declaredDrawWatts(selected.gpu, "gpu") : null;
+  const supplyWatts = selected.fuente ? declaredSupplyWatts(selected.fuente) : null;
+  const minSupply =
+    step.id === "fuente" && cpuDraw != null && gpuDraw != null ? cpuDraw + gpuDraw : null;
+  const maxDraw =
+    step.id === "procesador" && supplyWatts != null && gpuDraw != null
+      ? supplyWatts - gpuDraw
+      : step.id === "gpu" && supplyWatts != null && cpuDraw != null
+        ? supplyWatts - cpuDraw
+        : null;
   const {
     products: pageItems,
     total: catalogCount,
@@ -550,6 +561,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     radiators,
     gpuLength,
     gpuClearance,
+    minSupply,
+    maxDraw,
     excludeId:
       step.id === "extra" && selected.ssd
         ? String(selected.ssd.idProduct)
@@ -682,7 +695,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
   useEffect(() => {
     setPage(1);
-  }, [stepId, appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, memoryLock, radiators, gpuLength, gpuClearance, selected.ssd, selected.extra]);
+  }, [stepId, appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, memoryLock, radiators, gpuLength, gpuClearance, minSupply, maxDraw, selected.ssd, selected.extra]);
 
   const total = Object.values(selected).reduce(
     (sum, product) =>

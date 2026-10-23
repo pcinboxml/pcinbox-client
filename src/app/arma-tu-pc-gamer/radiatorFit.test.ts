@@ -38,6 +38,8 @@ test("el líquido reconoce mm, guiones, acentos, centímetros y el modelo", () =
     declaredRadiators(piece({ name: "ML240 RGB", sku: "AIO240" })),
     [240],
   );
+  assert.deepEqual(declaredRadiators(piece({ name: "Enfriamiento líquido", sku: "360mm" })), []);
+  assert.equal(isLiquidCooler(piece({ name: "Disipador de torre", sku: "AIO360" })), false);
 });
 
 test("en un líquido el 2x120 del ventilador no se vuelve otro radiador", () => {
@@ -108,7 +110,7 @@ test("2x120 en el gabinete es un radiador de 240", () => {
   assert.deepEqual(declaredRadiators(cabinet), [240, 360]);
 });
 
-test("240 contra un gabinete de 120 no entra, y sin medida no se bloquea", () => {
+test("240 contra un gabinete de 120 no entra, y sin medida tampoco", () => {
   const cooler = piece({ name: "Enfriamiento líquido 240 mm" });
   const narrow = piece({
     name: "Gabinete",
@@ -120,7 +122,10 @@ test("240 contra un gabinete de 120 no entra, y sin medida no se bloquea", () =>
     selectionIssue("entrada", "cooling", cooler, selected) ?? "",
     /120/,
   );
-  assert.equal(selectionIssue("entrada", "cooling", cooler, { gabinete: open }), null);
+  assert.match(
+    selectionIssue("entrada", "cooling", cooler, { gabinete: open }) ?? "",
+    /no declara/i,
+  );
   assert.equal(
     selectionIssue("intermedia", "gabinete", narrow, { cooling: cooler }),
     selectionIssue("intermedia", "cooling", cooler, { gabinete: narrow }),

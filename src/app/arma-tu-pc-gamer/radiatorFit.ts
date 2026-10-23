@@ -39,6 +39,7 @@ const SKIP_KEYS = new Set([
   "productid",
   "idreview",
   "idbranche",
+  "sku",
 ]);
 
 type MeasureProduct = {
@@ -288,7 +289,7 @@ function sizesFromIdentity(name: string): RadiatorSize[] {
 }
 
 function identityText(product: MeasureProduct): string {
-  return prepare([product.name, product.sku, product.idProductExt].map((value) => String(value ?? "")).join(" "));
+  return prepare([product.name, product.idProductExt].map((value) => String(value ?? "")).join(" "));
 }
 
 export function isLiquidCooler(product: MeasureProduct): boolean {

@@ -20,7 +20,7 @@ import {
   extractDdrGenerations,
   normalizeCaracteristicasRows,
 } from "@/app/utils/memoryTypeFilters";
-import { declaredRadiators } from "./radiatorFit";
+import { declaredRadiators, isLiquidCooler } from "./radiatorFit";
 
 export { declaredRadiators, isLiquidCooler } from "./radiatorFit";
 
@@ -37,7 +37,7 @@ function textOf(product: ProductI): string {
   const specs = normalizeCaracteristicasRows(product.caracteristicas).map(
     (row) => row.value,
   );
-  return [product.name, product.sku, product.description, ...specs]
+  return [product.name, product.description, ...specs]
     .map(normalize)
     .filter(Boolean)
     .join(" ");
@@ -173,7 +173,10 @@ function socketIssue(
         : detectEntrySocket;
   const next = detect(product);
   const current = detect(other);
-  if (next && current && next !== current) {
+  if (!next || !current) {
+    return "No se pudo confirmar el socket. Tiene que coincidir con el de la otra pieza.";
+  }
+  if (next !== current) {
     return `Ese componente es ${next} y el otro es ${current}. Deben ser el mismo socket.`;
   }
   return null;
@@ -211,9 +214,16 @@ function radiatorIssue(
   const cabinet = stepId === "gabinete" ? product : selected.gabinete;
   if (!cooler || !cabinet) return null;
   if (stepId !== "cooling" && stepId !== "gabinete") return null;
+  if (!isLiquidCooler(cooler)) return null;
   const coolerSizes = declaredRadiators(cooler);
   const caseSizes = declaredRadiators(cabinet);
-  if (!coolerSizes.length || !caseSizes.length) return null;
+  if (!coolerSizes.length && !caseSizes.length) return null;
+  if (!coolerSizes.length) {
+    return "El enfriamiento líquido no declara el tamaño del radiador.";
+  }
+  if (!caseSizes.length) {
+    return "El gabinete no declara qué radiador admite.";
+  }
   if (coolerSizes.some((size) => caseSizes.includes(size))) return null;
   return `El gabinete declara radiador de ${caseSizes.join(" o ")} mm y el enfriamiento es de ${coolerSizes.join(" o ")} mm.`;
 }
@@ -229,8 +239,57 @@ function gpuIssue(
   if (!gpu || !cabinet) return null;
   const length = declaredGpuLength(gpu);
   const clearance = declaredGpuClearance(cabinet);
-  if (length == null || clearance == null || length <= clearance) return null;
+  if (length == null && clearance == null) return null;
+  if (length == null) return "La tarjeta de video no declara su largo.";
+  if (clearance == null) return "El gabinete no declara el espacio para la tarjeta de video.";
+  if (length <= clearance) return null;
   return `La tarjeta mide ${length} mm y el gabinete admite hasta ${clearance} mm.`;
+}
+
+function wattNumbers(blob: string): number[] {
+  return [...blob.matchAll(/\b(\d{2,4})\s*w(?:atts?)?\b/g)].map((match) => Number(match[1]));
+}
+
+function measureText(product: ProductI): string {
+  return textOf(product).replace(/(\d)[.,](\d{3})\b/g, "$1$2");
+}
+
+/** Watts de la fuente, solo si el texto los dice. */
+export function declaredSupplyWatts(product: ProductI): number | null {
+  const watts = wattNumbers(measureText(product)).filter((watt) => watt >= 300 && watt <= 2000);
+  if (!watts.length) return null;
+  return Math.max(...watts);
+}
+
+/** Consumo declarado del procesador o de la tarjeta, sin la fuente recomendada. */
+export function declaredDrawWatts(product: ProductI, kind: "cpu" | "gpu"): number | null {
+  const blob = measureText(product).replace(
+    /\b(?:fuente|psu|recomend\w*|sugerid\w*|required|recommended)\b[^.]{0,30}?\b\d{2,4}\s*w(?:atts?)?\b/g,
+    " ",
+  );
+  const [min, max] = kind === "cpu" ? [35, 300] : [70, 600];
+  const watts = wattNumbers(blob).filter((watt) => watt >= min && watt <= max);
+  if (!watts.length) return null;
+  return Math.max(...watts);
+}
+
+function powerIssue(
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  if (stepId !== "procesador" && stepId !== "gpu" && stepId !== "fuente") return null;
+  const cpu = stepId === "procesador" ? product : selected.procesador;
+  const gpu = stepId === "gpu" ? product : selected.gpu;
+  const psu = stepId === "fuente" ? product : selected.fuente;
+  if (!cpu || !gpu || !psu) return null;
+  const cpuWatts = declaredDrawWatts(cpu, "cpu");
+  const gpuWatts = declaredDrawWatts(gpu, "gpu");
+  const supply = declaredSupplyWatts(psu);
+  if (cpuWatts == null || gpuWatts == null || supply == null) return null;
+  const needed = cpuWatts + gpuWatts;
+  if (supply >= needed) return null;
+  return `La fuente es de ${supply} W y el procesador más la tarjeta de video declaran ${needed} W.`;
 }
 
 /** Primera razón por la que esta pieza no puede quedarse en la build. */
@@ -255,7 +314,8 @@ export function selectionIssue(
     socketIssue(nivel, stepId, product, selected) ??
     ramIssue(nivel, stepId, product, selected) ??
     radiatorIssue(stepId, product, selected) ??
-    gpuIssue(stepId, product, selected)
+    gpuIssue(stepId, product, selected) ??
+    powerIssue(stepId, product, selected)
   );
 }
 

@@ -118,8 +118,8 @@ export function productMatchesStep(
   categories: CatalogCategory[],
 ): boolean {
   const category = categoryNameOf(product, categories);
-  const name = `${product.name ?? ""} ${product.sku ?? ""}`;
-  const detail = `${product.name ?? ""} ${product.sku ?? ""} ${product.description ?? ""}`;
+  const name = `${product.name ?? ""}`;
+  const detail = `${product.name ?? ""} ${product.description ?? ""}`;
 
   // PCinbox a veces no manda categoryId. El nombre dice qué componente es.
   // No se usa la ficha completa: un PC armado trae todas las piezas en las características.

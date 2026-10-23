@@ -39,7 +39,14 @@ import {
 import { productCatalogText } from "@/app/utils/catalogText";
 import { looseIncludes } from "@/app/utils/looseMatch";
 import { brandsInProducts, productMatchesBrand } from "./brandMatch";
-import { declaredGpuClearance, declaredGpuLength, declaredRadiators } from "./builderFit";
+import {
+  declaredDrawWatts,
+  declaredGpuClearance,
+  declaredGpuLength,
+  declaredRadiators,
+  declaredSupplyWatts,
+} from "./builderFit";
+import { isLiquidCooler } from "./radiatorFit";
 
 export const BUILDER_PAGE_SIZE = 12;
 
@@ -64,6 +71,8 @@ export type BuilderCatalogRequest = {
   radiators: number[];
   gpuLength: number | null;
   gpuClearance: number | null;
+  minSupply: number | null;
+  maxDraw: number | null;
   excludeId: string | null;
 };
 
@@ -120,6 +129,8 @@ export function parseBuilderRequest(params: URLSearchParams): BuilderCatalogRequ
     .filter((size) => Number.isFinite(size) && size > 0);
   const gpuLength = Number(params.get("gpuLength"));
   const gpuClearance = Number(params.get("gpuClearance"));
+  const minSupply = Number(params.get("minSupply"));
+  const maxDraw = Number(params.get("maxDraw"));
   const branches = (params.get("branches") ?? "")
     .split(",")
     .map((item) => item.trim())
@@ -142,6 +153,8 @@ export function parseBuilderRequest(params: URLSearchParams): BuilderCatalogRequ
     radiators,
     gpuLength: Number.isFinite(gpuLength) && gpuLength > 0 ? gpuLength : null,
     gpuClearance: Number.isFinite(gpuClearance) && gpuClearance > 0 ? gpuClearance : null,
+    minSupply: Number.isFinite(minSupply) && minSupply > 0 ? minSupply : null,
+    maxDraw: Number.isFinite(maxDraw) && maxDraw > 0 ? maxDraw : null,
     excludeId: params.get("excludeId")?.trim() || null,
   };
 }
@@ -172,35 +185,40 @@ export function queryBuilderCatalog(
         (row) => row.value,
       );
       const ddr = extractDdrGenerations(
-        [product.name, product.sku, product.description, ...specs]
+        [product.name, product.description, ...specs]
           .filter(Boolean)
           .join(" "),
       ).filter((item) => item === "DDR4" || item === "DDR5");
       if (ddr.length && !ddr.includes(request.memoryLock)) return false;
     }
     if (request.socketLock && (step.id === "procesador" || step.id === "madre")) {
-      const next = detectSocket(product);
-      if (next && next !== request.socketLock) return false;
+      if (detectSocket(product) !== request.socketLock) return false;
     }
     if (
       request.radiators.length &&
-      (step.id === "cooling" || step.id === "gabinete")
+      (step.id === "cooling" || step.id === "gabinete") &&
+      (step.id === "gabinete" || isLiquidCooler(product))
     ) {
       const declared = declaredRadiators(product);
-      if (
-        declared.length &&
-        !declared.some((size) => request.radiators.includes(size))
-      ) {
+      if (!declared.length || !declared.some((size) => request.radiators.includes(size))) {
         return false;
       }
     }
     if (request.gpuClearance && step.id === "gpu") {
       const length = declaredGpuLength(product);
-      if (length != null && length > request.gpuClearance) return false;
+      if (length == null || length > request.gpuClearance) return false;
     }
     if (request.gpuLength && step.id === "gabinete") {
       const clearance = declaredGpuClearance(product);
-      if (clearance != null && request.gpuLength > clearance) return false;
+      if (clearance == null || request.gpuLength > clearance) return false;
+    }
+    if (request.minSupply && step.id === "fuente") {
+      const supply = declaredSupplyWatts(product);
+      if (supply != null && supply < request.minSupply) return false;
+    }
+    if (request.maxDraw && (step.id === "procesador" || step.id === "gpu")) {
+      const draw = declaredDrawWatts(product, step.id === "procesador" ? "cpu" : "gpu");
+      if (draw != null && draw > request.maxDraw) return false;
     }
     if (request.excludeId && id === request.excludeId) return false;
     seen.add(id);

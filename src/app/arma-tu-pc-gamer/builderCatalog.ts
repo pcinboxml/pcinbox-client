@@ -50,6 +50,8 @@ export type BuilderCatalogArgs = {
   radiators: number[];
   gpuLength: number | null;
   gpuClearance: number | null;
+  minSupply: number | null;
+  maxDraw: number | null;
   excludeId: string | null;
 };
 
@@ -74,6 +76,8 @@ function requestUrl(args: BuilderCatalogArgs, page: number): string {
   if (args.radiators.length) params.set("radiators", args.radiators.join(","));
   if (args.gpuLength) params.set("gpuLength", String(args.gpuLength));
   if (args.gpuClearance) params.set("gpuClearance", String(args.gpuClearance));
+  if (args.minSupply) params.set("minSupply", String(args.minSupply));
+  if (args.maxDraw) params.set("maxDraw", String(args.maxDraw));
   if (args.excludeId) params.set("excludeId", args.excludeId);
   return `/api/arma-tu-pc-gamer?${params.toString()}`;
 }
@@ -98,6 +102,8 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
     args.radiators.join(","),
     args.gpuLength,
     args.gpuClearance,
+    args.minSupply,
+    args.maxDraw,
     args.excludeId,
   ].join("|");
   const filterKeyRef = useRef(filterKey);

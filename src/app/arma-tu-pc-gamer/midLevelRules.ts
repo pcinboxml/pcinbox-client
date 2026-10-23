@@ -65,7 +65,7 @@ function piecesOf(product: ProductI): string[] {
   const specs = normalizeCaracteristicasRows(product.caracteristicas).map(
     (row) => row.value,
   );
-  return [product.name, product.sku, product.description, ...specs]
+  return [product.name, product.description, ...specs]
     .map(normalizeText)
     .filter(Boolean);
 }
@@ -161,7 +161,7 @@ function matchGpu(parts: string[]): boolean | null {
 }
 
 function allowsGpu(product: ProductI): boolean {
-  const name = [product.name, product.sku].map(normalizeText).filter(Boolean);
+  const name = [product.name].map(normalizeText).filter(Boolean);
   const fromName = matchGpu(name);
   if (fromName != null) return fromName;
   const description = [product.description].map(normalizeText).filter(Boolean);
@@ -190,7 +190,7 @@ function statedCoolerSizes(name: string): number[] {
 
 function allowsCooler(product: ProductI): boolean {
   const name = normalizeText(
-    `${product.name ?? ""} ${product.sku ?? ""} ${product.description ?? ""}`,
+    `${product.name ?? ""} ${product.description ?? ""}`,
   );
   if (/\bbracket\b|actualizacion de socket|kit de montaje/.test(name)) return false;
   if (isLiquidCooler(product)) {
@@ -207,7 +207,7 @@ function allowsCooler(product: ProductI): boolean {
 }
 
 function allowsCase(product: ProductI): boolean {
-  const name = normalizeText(`${product.name ?? ""} ${product.sku ?? ""}`);
+  const name = normalizeText(`${product.name ?? ""}`);
   if (/fuente de poder|gabinete p\/ssd|para ssd|ssd 2\.5/.test(name)) return false;
   if (/\b(mid[\s-]?tower|midi[\s-]?tower|med[\s-]?torre|media torre|full[\s-]?tower|torre completa)\b/.test(name)) {
     return true;
