@@ -98,6 +98,11 @@ function matchesSearch(product: ProductI, needle: string): boolean {
   return looseIncludes(productCatalogText(product), needle);
 }
 
+/** El SKU puede ser un código inventado. La búsqueda sí lo usa; estos filtros no. */
+function withoutSku(product: ProductI): ProductI {
+  return { ...product, sku: "" };
+}
+
 export function parseBuilderRequest(params: URLSearchParams): BuilderCatalogRequest | null {
   const stepId = params.get("step")?.trim() ?? "";
   if (!BUILDER_STEPS.some((step) => step.id === stepId)) return null;
@@ -231,14 +236,22 @@ export function queryBuilderCatalog(
   const filtered = eligible.filter((product) => {
     if (
       selectedBrands.length > 0 &&
-      !selectedBrands.some((brand) => productMatchesBrand(product, brand, snapshot.marcas))
+      !selectedBrands.some((brand) =>
+        productMatchesBrand(withoutSku(product), brand, snapshot.marcas),
+      )
     ) {
       return false;
     }
     if (!productMatchesSelectedBranches(product, request.branches)) return false;
-    if (request.memoryType && !productMatchesMemoryType(product, request.memoryType)) return false;
-    if (request.cpuBrand && !productMatchesProcessorBrand(product, request.cpuBrand)) return false;
-    if (request.socket && !productMatchesProcessorSocket(product, request.socket)) return false;
+    if (request.memoryType && !productMatchesMemoryType(withoutSku(product), request.memoryType)) {
+      return false;
+    }
+    if (request.cpuBrand && !productMatchesProcessorBrand(withoutSku(product), request.cpuBrand)) {
+      return false;
+    }
+    if (request.socket && !productMatchesProcessorSocket(withoutSku(product), request.socket)) {
+      return false;
+    }
     return matchesSearch(product, request.q);
   });
 
@@ -261,9 +274,9 @@ export function queryBuilderCatalog(
     totalPages,
     marcas,
     sockets: step.id === "procesador" || step.id === "madre"
-      ? collectProcessorSocketsFromProducts(eligible)
+      ? collectProcessorSocketsFromProducts(eligible.map(withoutSku))
       : [],
-    memoryTypes: step.id === "ram" ? collectMemoryTypesFromProducts(eligible) : [],
-    cpuBrands: step.id === "madre" ? collectProcessorBrandsFromProducts(eligible) : [],
+    memoryTypes: step.id === "ram" ? collectMemoryTypesFromProducts(eligible.map(withoutSku)) : [],
+    cpuBrands: step.id === "madre" ? collectProcessorBrandsFromProducts(eligible.map(withoutSku)) : [],
   };
 }

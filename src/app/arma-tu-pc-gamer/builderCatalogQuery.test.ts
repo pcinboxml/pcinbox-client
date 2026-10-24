@@ -95,6 +95,19 @@ test("la fuente por debajo de los watts declarados sale del catálogo", () => {
   );
 });
 
+test("la búsqueda encuentra el sku y el socket no lo toma", () => {
+  const withSku = {
+    ...snapshot,
+    products: [
+      ...snapshot.products,
+      { ...product("board-sku", "MSI B650 Tomahawk", "Tarjetas Madre"), sku: "CLAVE-AM5-99" },
+      product("board-named", "MSI B650 socket AM5", "Tarjetas Madre"),
+    ],
+  } as CatalogSnapshot;
+  assert.deepEqual(ids(withSku, { q: "CLAVE-AM5-99" }), ["board-sku"]);
+  assert.deepEqual(ids(withSku, { socket: "AM5" }), ["board-named"]);
+});
+
 test("el procesador que declara más watts que la fuente restante sale", () => {
   assert.deepEqual(
     ids(snapshot, { stepId: "procesador", nivel: "intermedia", maxDraw: 100 }),

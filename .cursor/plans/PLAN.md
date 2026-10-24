@@ -1,20 +1,17 @@
-# Plan: la compatibilidad no lee el SKU
+# Plan: el SKU solo en la búsqueda
 
 ## Objetivo
-El armado de los tres niveles decide la compatibilidad con nombre, descripción y características. El SKU puede ser un código inventado, así que no confirma socket, DDR, radiador, largo ni watts.
+Confirmar que la compatibilidad no lee el SKU y que la barra de búsqueda sí lo sigue encontrando.
 
 ## Archivos
-- entryLevelRules.ts, midLevelRules.ts, proLevelRules.ts
-- builderFit.ts, builderCatalogQuery.ts, builderSteps.ts, radiatorFit.ts
-- componentCompatibility.ts (el aviso de DDR al elegir la pieza)
-- Pruebas de entrada, ajuste y radiador
+- builderCatalogQuery.ts
+- builderCatalogQuery.test.ts
 
 ## Pasos
-1. Quitar el SKU de los textos que comparan la pieza nueva con las ya elegidas.
-2. Quitar el SKU del aviso de DDR que se muestra al elegir.
-3. Dejar el SKU en la tarjeta del producto y en la búsqueda.
-4. Cubrir con pruebas que un SKU con socket, modelo o medida no haga pasar la pieza.
+1. Los filtros de socket, DDR y marca de procesador, y las opciones de esos filtros, ignoran el SKU.
+2. La búsqueda sigue usando el texto completo, SKU incluido.
+3. Una prueba cubre los dos casos.
 
 ## Fuera de alcance
-- El diseño de la página y el carrito.
-- Buscar productos por clave.
+- Quitar el SKU de la ficha del producto.
+- La búsqueda del resto de la tienda.
