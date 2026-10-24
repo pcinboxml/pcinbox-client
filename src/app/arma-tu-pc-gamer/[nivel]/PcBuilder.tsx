@@ -12,6 +12,7 @@ import BuilderFinishModal from "../BuilderFinishModal";
 import BuilderWarehouseModal from "../BuilderWarehouseModal";
 import useBuilderQuote from "../useBuilderQuote";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
+import useDebounced from "@/app/hooks/useDebounced";
 import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { needsBranchSelector } from "@/app/utils/branchSelectorModal";
 import { resolveProductBranchLabel } from "@/app/utils/branchDisplay";
@@ -303,6 +304,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const [stepId, setStepId] = useState(BUILDER_STEPS[0].id);
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
+  const debouncedQuery = useDebounced(query, 200);
   const [page, setPage] = useState(1);
   const [marcaIds, setMarcaIds] = useState<number[]>([]);
   const [sort, setSort] = useState<"" | "1" | "2">("");
@@ -674,8 +676,11 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     memoryType,
     branches,
   });
-  const searchPending = query.trim() !== appliedQuery;
-
+  useEffect(() => {
+    if (narrowFilters) return;
+    const next = debouncedQuery.trim();
+    setAppliedQuery((current) => (current === next ? current : next));
+  }, [debouncedQuery, narrowFilters]);
   const clearSearchIfAlone = (draft?: FilterDraft | null) => {
     if (!appliedQuery) return;
     if (otherFiltersOn || (draft && hasFiltersBesidesSearch(draft))) return;
@@ -1490,6 +1495,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                   const value = event.target.value;
                   setQuery(value);
                   if (value.trim() === "") clearSearchIfAlone();
+                  if (value.trim() === "") setAppliedQuery("");
                 }}
                 placeholder="Buscar modelo, clave, SKU o UPC"
                 aria-label="Buscar en esta categoría"
@@ -1501,26 +1507,13 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                   aria-label="Borrar búsqueda"
                   onClick={() => {
                     setQuery("");
-                    clearSearchIfAlone();
+                    setAppliedQuery("");
                   }}
                 >
                   X
                 </button>
               ) : null}
             </div>
-            {searchPending ? (
-              <button
-                type="button"
-                className={styles.searchApply}
-                onClick={() => {
-                  setAppliedQuery(query.trim());
-                  setPage(1);
-                }}
-                disabled={loading}
-              >
-                Aplicar filtros
-              </button>
-            ) : null}
           </div>
         </div>
         <div className={styles.edgeActions}>

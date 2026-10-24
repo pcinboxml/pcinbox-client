@@ -34,6 +34,45 @@ const EMPTY_PAGE: BuilderPage = {
   cpuBrands: [],
 };
 
+const CLIENT_CACHE_MS = 15_000;
+const FETCH_GAP_MS = 100;
+const clientCache = new Map<string, { at: number; page: BuilderPage }>();
+
+function rememberClientPage(url: string, page: BuilderPage) {
+  clientCache.delete(url);
+  clientCache.set(url, { at: Date.now(), page });
+  while (clientCache.size > 40) {
+    const oldest = clientCache.keys().next().value;
+    if (oldest === undefined) break;
+    clientCache.delete(oldest);
+  }
+}
+
+function readClientPage(url: string): BuilderPage | null {
+  const hit = clientCache.get(url);
+  if (!hit) return null;
+  if (Date.now() - hit.at > CLIENT_CACHE_MS) {
+    clientCache.delete(url);
+    return null;
+  }
+  clientCache.delete(url);
+  clientCache.set(url, hit);
+  return hit.page;
+}
+
+function pageFromBody(body: BuilderPage): BuilderPage {
+  return {
+    products: body.products ?? [],
+    total: Number(body.total) || 0,
+    page: Number(body.page) || 1,
+    totalPages: Number(body.totalPages) || 1,
+    marcas: body.marcas ?? [],
+    sockets: body.sockets ?? [],
+    memoryTypes: body.memoryTypes ?? [],
+    cpuBrands: body.cpuBrands ?? [],
+  };
+}
+
 export type BuilderCatalogArgs = {
   stepId: string;
   nivel: string;
@@ -115,41 +154,66 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
     filterKeyRef.current = filterKey;
     if (filtersChanged && args.page !== 1) return;
 
+    const url = requestUrl(argsRef.current, args.page);
+    const cached = readClientPage(url);
+    if (cached) {
+      setResult(cached);
+      setError(false);
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
-    setLoading(true);
-    setError(false);
-
-    fetch(requestUrl(argsRef.current, args.page), { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("catalog");
-        return response.json() as Promise<BuilderPage & { ok?: boolean }>;
-      })
-      .then((body) => {
-        setResult({
-          products: body.products ?? [],
-          total: Number(body.total) || 0,
-          page: Number(body.page) || 1,
-          totalPages: Number(body.totalPages) || 1,
-          marcas: body.marcas ?? [],
-          sockets: body.sockets ?? [],
-          memoryTypes: body.memoryTypes ?? [],
-          cpuBrands: body.cpuBrands ?? [],
-        });
-        setError(false);
-        setLoading(false);
-      })
-      .catch((fetchError: unknown) => {
-        if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
-        setResult(EMPTY_PAGE);
-        setError(true);
-        setLoading(false);
+    const timers = { start: 0, retry: 0 };
+    const keepCurrentList = () => {
+      let keep = false;
+      setResult((prev) => {
+        keep = prev.products.length > 0 || prev.total > 0;
+        return keep ? prev : EMPTY_PAGE;
       });
+      setError(!keep);
+      setLoading(false);
+    };
+    const load = (retry: boolean) => {
+      setLoading(true);
+      setError(false);
+      fetch(url, { signal: controller.signal })
+        .then(async (response) => {
+          if (response.status === 429) {
+            if (!retry) {
+              timers.retry = window.setTimeout(() => load(true), 700);
+              return null;
+            }
+            throw new Error("busy");
+          }
+          if (!response.ok) throw new Error("catalog");
+          return response.json() as Promise<BuilderPage>;
+        })
+        .then((body) => {
+          if (!body) return;
+          const page = pageFromBody(body);
+          rememberClientPage(url, page);
+          setResult(page);
+          setError(false);
+          setLoading(false);
+        })
+        .catch((fetchError: unknown) => {
+          if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
+          keepCurrentList();
+        });
+    };
 
-    return () => controller.abort();
+    timers.start = window.setTimeout(() => load(false), FETCH_GAP_MS);
+    return () => {
+      window.clearTimeout(timers.start);
+      window.clearTimeout(timers.retry);
+      controller.abort();
+    };
   }, [filterKey, args.page, attempt]);
 
   useEffect(() => {
     return subscribeCatalogLiveSync(({ updates }) => {
+      clientCache.clear();
       setResult((prev) => ({
         ...prev,
         products: prev.products
