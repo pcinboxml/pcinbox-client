@@ -149,7 +149,10 @@ export default function useBuilderQuote() {
   };
 
   const openModal = (
-    data: Omit<ModalData, "isOpen"> & { onClose?: () => void; onConfirm?: () => void },
+    data: Omit<ModalData, "isOpen" | "onClose" | "onConfirm"> & {
+      onClose?: () => void;
+      onConfirm?: () => void | Promise<void>;
+    },
   ) => {
     const { onClose, onConfirm, ...rest } = data;
     setDataModal({
