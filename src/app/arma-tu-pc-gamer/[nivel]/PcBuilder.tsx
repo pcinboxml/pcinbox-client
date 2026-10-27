@@ -278,6 +278,50 @@ function resumeStep(selected: Record<string, ProductI>) {
   );
 }
 
+type OfficialConfirm =
+  | { ok: true; pieces: { stepId: string; product: ProductI }[] }
+  | { ok: false; stepId?: string; message: string }
+  | null;
+
+function piecePayload(selected: Record<string, ProductI>) {
+  return BUILDER_STEPS.flatMap((step) => {
+    const product = selected[step.id];
+    if (!product) return [];
+    return [
+      {
+        stepId: step.id,
+        idProduct: Number(product.idProduct),
+        quantity: Math.max(1, Math.floor(Number(product.quantity) || 1)),
+        storeId: product.storeId ?? null,
+      },
+    ];
+  });
+}
+
+function selectedFromConfirmed(pieces: { stepId: string; product: ProductI }[]) {
+  const selected: Record<string, ProductI> = {};
+  for (const piece of pieces) selected[piece.stepId] = piece.product;
+  return selected;
+}
+
+async function confirmOfficialBuild(
+  nivel: string,
+  selected: Record<string, ProductI>,
+): Promise<OfficialConfirm> {
+  try {
+    const response = await fetch("/api/arma-tu-pc-gamer/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nivel, pieces: piecePayload(selected) }),
+    });
+    const body = (await response.json()) as OfficialConfirm;
+    if (!body || typeof body !== "object" || !("ok" in body)) return null;
+    return body;
+  } catch {
+    return null;
+  }
+}
+
 function readDraft(nivel: string): BuilderDraft {
   const key = draftKey(nivel);
   const raw = localStorage.getItem(key) ?? sessionStorage.getItem(key);
@@ -351,6 +395,34 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     }
     setHydrated(true);
   }, [nivel]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const current = selectedRef.current;
+    const stamp = JSON.stringify(piecePayload(current));
+    if (stamp === "[]") return;
+    let cancel = false;
+    void confirmOfficialBuild(nivel, current).then((confirmed) => {
+      if (cancel || !confirmed) return;
+      if (JSON.stringify(piecePayload(selectedRef.current)) !== stamp) return;
+      if (!confirmed.ok) {
+        if (confirmed.stepId) {
+          setSelected((prev) => {
+            if (!prev[confirmed.stepId!]) return prev;
+            const next = { ...prev };
+            delete next[confirmed.stepId!];
+            return next;
+          });
+        }
+        notify(confirmed.message, "warning");
+        return;
+      }
+      setSelected(selectedFromConfirmed(confirmed.pieces));
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [hydrated, nivel]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -901,7 +973,18 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     setFinishing(true);
     const notes: string[] = [];
     try {
-      for (const product of pieces) {
+      const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
+      if (!confirmed) {
+        notify("No se pudo confirmar el armado. Intenta de nuevo.", "error");
+        return false;
+      }
+      if (!confirmed.ok) {
+        notify(confirmed.message, "warning");
+        return false;
+      }
+      const official = confirmed.pieces.map((piece) => piece.product);
+      setSelected(selectedFromConfirmed(confirmed.pieces));
+      for (const product of official) {
         const requested = Math.max(1, Number(product.quantity) || 1);
         const result = await addToCart(product, {
           quantity: requested,
@@ -945,20 +1028,42 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
   const finishActions = useRef({
     add: addBuildToCart,
-    quote: () => {
+    quote: async () => {
       const pieces = currentPieces();
       if (!pieces) return;
+      const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
+      if (!confirmed) {
+        notify("No se pudo confirmar el armado. Intenta de nuevo.", "error");
+        return;
+      }
+      if (!confirmed.ok) {
+        notify(confirmed.message, "warning");
+        return;
+      }
+      const official = selectedFromConfirmed(confirmed.pieces);
+      setSelected(official);
       dismissModal();
-      startQuote(pieces);
+      startQuote(BUILDER_STEPS.map((step) => official[step.id]).filter((item): item is ProductI => Boolean(item)));
     },
   });
   finishActions.current = {
     add: addBuildToCart,
-    quote: () => {
+    quote: async () => {
       const pieces = currentPieces();
       if (!pieces) return;
+      const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
+      if (!confirmed) {
+        notify("No se pudo confirmar el armado. Intenta de nuevo.", "error");
+        return;
+      }
+      if (!confirmed.ok) {
+        notify(confirmed.message, "warning");
+        return;
+      }
+      const official = selectedFromConfirmed(confirmed.pieces);
+      setSelected(official);
       dismissModal();
-      startQuote(pieces);
+      startQuote(BUILDER_STEPS.map((step) => official[step.id]).filter((item): item is ProductI => Boolean(item)));
     },
   };
 

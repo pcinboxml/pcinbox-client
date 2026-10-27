@@ -1,21 +1,20 @@
-# Plan: el armado aguanta uso rudo
+# Plan: el armado no acepta datos alterados
 
 ## Objetivo
-Que las páginas de los tres niveles y el servidor del armado sigan respondiendo cuando mucha gente filtra, busca o pagina al mismo tiempo.
+Al cotizar o agregar al carrito, el precio, el stock y las reglas salen del catálogo del servidor. Lo que el usuario cambie en su navegador no se usa.
 
 ## Archivos
-- src/app/arma-tu-pc-gamer/builderCatalog.ts
-- src/app/arma-tu-pc-gamer/builderCatalogGuard.ts
-- src/app/arma-tu-pc-gamer/builderCatalogGuard.test.ts
+- src/app/arma-tu-pc-gamer/confirmBuilderSelection.ts
+- src/app/arma-tu-pc-gamer/confirmBuilderSelection.test.ts
+- src/app/api/arma-tu-pc-gamer/confirm/route.ts
 - src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx
-- src/app/api/arma-tu-pc-gamer/route.ts
+- src/app/arma-tu-pc-gamer/BuilderFinishModal.tsx
 
 ## Pasos
-1. En la página, agrupar los cambios rápidos y reutilizar la última respuesta igual durante unos segundos.
-2. Si el servidor está ocupado, dejar la lista que ya se ve y reintentar una vez.
-3. En el servidor, guardar el resultado de cada consulta del catálogo vigente, calcular una sola vez las iguales y limitar cuántos recorridos completos ocurren a la vez.
-4. Probar la cola, la caché y el tope por origen.
+1. Confirmar en el servidor cada pieza por su identificador, con el precio y el stock del catálogo.
+2. Rechazar la pieza si no cumple el nivel, el paso o la compatibilidad.
+3. Usar solo esa respuesta para la cotización y el carrito, y corregir el avance al abrir la página.
 
 ## Fuera de alcance
-- Cambiar el proveedor del catálogo o poner un Redis.
-- El diseño de la página y las reglas de compatibilidad.
+- Cambiar el servicio de carrito que está fuera de este proyecto.
+- El diseño de la página.

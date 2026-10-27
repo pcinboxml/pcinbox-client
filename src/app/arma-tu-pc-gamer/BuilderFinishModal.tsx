@@ -4,7 +4,7 @@ import styles from "./[nivel]/pc-build.module.css";
 
 type Props = {
   onCart: () => Promise<boolean>;
-  onQuote: () => void;
+  onQuote: () => void | Promise<void>;
 };
 
 function BusyLabel({ label }: { label: string }) {
@@ -44,11 +44,15 @@ export default function BuilderFinishModal({ onCart, onQuote }: Props) {
     }
   };
 
-  const runQuote = () => {
+  const runQuote = async () => {
     if (pendingRef.current) return;
     pendingRef.current = true;
     setPending("quote");
-    onQuote();
+    try {
+      await onQuote();
+    } finally {
+      stopPending();
+    }
   };
 
   return (
