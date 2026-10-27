@@ -6,7 +6,10 @@ export type ModalSource =
   | "phone-prompt"
   | "session-expired"
   | "ddr-compat"
-  | "branch-selector";
+  | "branch-selector"
+  | "pc-builder-warehouse"
+  | "pc-builder-finish-block"
+  | "pc-builder-finish";
 
 const MAX_QUEUE = 6;
 
