@@ -267,7 +267,7 @@ function sanitizeSelected(value: unknown): Record<string, ProductI> {
     if (usedIds.has(key)) return;
     usedIds.add(key);
     const quantity = Math.max(1, Math.floor(Number(piece.quantity) || 1));
-    selected[step.id] = { ...piece, idProduct: productId, quantity };
+    selected[step.id] = { ...piece, idProduct: key, quantity };
   });
   return selected;
 }
