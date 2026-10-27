@@ -35,6 +35,21 @@
   width: 100%;
   box-sizing: border-box;
 }
+.arma-tu-pc-banner {
+  width: 100%;
+  margin-bottom: 10px;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.arma-tu-pc-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
 .container-carousel {
   width: 100%;
 }

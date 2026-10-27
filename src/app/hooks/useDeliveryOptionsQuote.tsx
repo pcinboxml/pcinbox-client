@@ -20,6 +20,7 @@ import {
   type DeliveryQuoteBreakdown,
 } from "../utils/deliveryQuoteBreakdown";
 import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import { readBuilderAssembly } from "../arma-tu-pc-gamer/builderAssembly";
 import { validateQuoteContactPhone } from "../utils/quoteWhatsApp";
 
 type QuoteUiPhase = "idle" | "contact" | "generating" | "result";
@@ -575,9 +576,11 @@ export default function useDeliveryOptionsQuote(
             input.products,
             dataCategories,
           );
-          const includeAssembly = assemblyPassword
-            ? resolveAssemblyInclude(assemblyPassword)
-            : false;
+          const includeAssembly = readBuilderAssembly()
+            ? true
+            : assemblyPassword
+              ? resolveAssemblyInclude(assemblyPassword)
+              : false;
           // Una sola vez por generación: no reutilizar en cotizaciones siguientes.
           if (assemblyPassword) clearInlineAssemblyPassword();
 

@@ -116,7 +116,7 @@ function isMotherboardLikeName(blob: string): boolean {
 
 function productBlob(product: ProductI): string {
   return normalizeText(
-    `${product.name ?? ""} ${product.description ?? ""} ${product.sku ?? ""}`,
+    `${product.name ?? ""} ${product.description ?? ""}`,
   );
 }
 
@@ -231,12 +231,6 @@ export function collectProductDdrGenerations(product: ProductI): string[] {
     found.add(ddr);
   }
 
-  if (product.sku) {
-    for (const ddr of extractDdrGenerations(product.sku)) {
-      found.add(ddr);
-    }
-  }
-
   return [...found].sort((a, b) => a.localeCompare(b));
 }
 
@@ -263,7 +257,7 @@ export function collectProductFormFactors(
     found.add(form);
   }
 
-  const text = `${product.name ?? ""} ${product.description ?? ""} ${product.sku ?? ""}`;
+  const text = `${product.name ?? ""} ${product.description ?? ""}`;
   for (const form of extractMemoryFormFactors(text)) {
     found.add(form);
   }

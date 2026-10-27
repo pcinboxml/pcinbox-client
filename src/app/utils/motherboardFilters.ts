@@ -1,4 +1,5 @@
-import { normalizeCaracteristicasRows } from "./memoryTypeFilters";
+import { productCatalogText } from "./catalogText";
+import { foldedIncludes, hardenText, textHasLooseBrand } from "./looseMatch";
 
 export type ProcessorBrand = "INTEL" | "AMD";
 
@@ -6,6 +7,10 @@ type SpecProduct = {
   caracteristicas?: unknown;
   name?: string | null;
   description?: string | null;
+  sku?: string | null;
+  upc?: string | null;
+  idProductExt?: string | null;
+  nameMarca?: string | null;
 };
 
 function normalizePropKey(value: unknown): string {
@@ -19,7 +24,7 @@ function normalizePropKey(value: unknown): string {
 }
 
 function socketKey(value: string): string {
-  return value.replace(/\s+/g, "").toUpperCase();
+  return value.replace(/[^a-z0-9]/gi, "").toUpperCase();
 }
 
 function sortSockets(a: string, b: string): number {
@@ -36,18 +41,29 @@ function sortSockets(a: string, b: string): number {
   return a.localeCompare(b, "es", { sensitivity: "base" });
 }
 
-/** TARJETAS MADRE (Dicotech/PCInbox) y MOTHERBOARDS (TechSmart). */
+/** Tarjeta madre aunque venga como "Tarjetas-Madre", "MOTHER BOARD" o "placa base". */
 export function isMotherboardCategoryName(name: unknown): boolean {
-  const key = normalizePropKey(name);
-  if (!key) return false;
+  const text = hardenText(name);
+  if (!text) return false;
   return (
-    key === "tarjetas madre" ||
-    key === "tarjeta madre" ||
-    key === "motherboards" ||
-    key === "motherboard" ||
-    key.includes("tarjeta madre") ||
-    key.includes("motherboard") ||
-    key.includes("placa base")
+    foldedIncludes(name, "tarjeta madre") ||
+    foldedIncludes(name, "motherboard") ||
+    foldedIncludes(name, "mother board") ||
+    foldedIncludes(name, "placa base") ||
+    foldedIncludes(name, "mainboard") ||
+    text.split(" ").includes("mobo")
+  );
+}
+
+/** Procesadores aunque el nombre sea "CPU", "Processors" o "Procesadores". */
+export function isProcessorCategoryName(name: unknown): boolean {
+  const tokens = hardenText(name).split(" ").filter(Boolean);
+  return tokens.some(
+    (token) =>
+      token === "cpu" ||
+      token === "cpus" ||
+      token.startsWith("procesador") ||
+      token.startsWith("processor"),
   );
 }
 
@@ -87,7 +103,11 @@ export function isProcessorBrandProp(prop: unknown): boolean {
     key === "cpu brand" ||
     key === "processor brand" ||
     key === "processor manufacturer" ||
-    key === "cpu manufacturer"
+    key === "cpu manufacturer" ||
+    key === "marca" ||
+    key === "brand" ||
+    key === "fabricante" ||
+    key === "manufacturer"
   ) {
     return true;
   }
@@ -155,10 +175,11 @@ export function extractProcessorSockets(value: unknown): string[] {
   let raw = String(value ?? "");
   if (!raw.trim()) return [];
 
-  raw = raw
+  raw = `${raw} ${hardenText(raw)}`
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/enchufe/gi, " ");
+    .replace(/enchufe/gi, " ")
+    .replace(/zocalo/gi, " socket ");
 
   const found = new Set<string>();
   let match: RegExpExecArray | null;
@@ -166,22 +187,22 @@ export function extractProcessorSockets(value: unknown): string[] {
   // "AM4", "AM 4" y "SOCKETAM4" (TechSmart a veces no separa).
   // El lookbehind evita leer "AM4" dentro de otra palabra (p. ej. TEAM4).
   const amRe =
-    /(?:(?<=SOCKET\s*)|(?<=^)|(?<=[^A-Z0-9]))AM\s*([345])(?![A-Z0-9])/gi;
+    /(?:(?<=SOCKET[\s.\-_]*)|(?<=^)|(?<=[^A-Z0-9]))AM[\s.\-_]*([345])(?!\d)/gi;
   while ((match = amRe.exec(raw)) !== null) {
     found.add(`AM${match[1]}`);
   }
 
-  if (/(?:^|[^A-Z0-9])TR\s*4(?![A-Z0-9])/i.test(raw)) found.add("TR4");
-  if (/S?\s*TRX\s*4(?![A-Z0-9])/i.test(raw)) found.add("sTRX4");
-  if (/(?:^|[^A-Z0-9])SP\s*3(?![A-Z0-9])/i.test(raw)) found.add("SP3");
-  if (/(?:^|[^A-Z0-9])SP\s*5(?![A-Z0-9])/i.test(raw)) found.add("SP5");
+  if (/(?:^|[^A-Z0-9])TR\s*4(?!\d)/i.test(raw)) found.add("TR4");
+  if (/S?\s*TRX\s*4(?!\d)/i.test(raw)) found.add("sTRX4");
+  if (/(?:^|[^A-Z0-9])SP\s*3(?!\d)/i.test(raw)) found.add("SP3");
+  if (/(?:^|[^A-Z0-9])SP\s*5(?!\d)/i.test(raw)) found.add("SP5");
 
-  const lgaRe = /LGA\s*(\d{3,4})(?![A-Z0-9])/gi;
+  const lgaRe = /LGA[\s.\-_]*(\d{3,4})(?!\d)/gi;
   while ((match = lgaRe.exec(raw)) !== null) {
     found.add(`LGA ${match[1]}`);
   }
 
-  const socketNumRe = /SOCKET\s*(\d{3,4})(?![A-Z0-9])/gi;
+  const socketNumRe = /SOCKET[\s.\-_]*(\d{3,4})(?!\d)/gi;
   while ((match = socketNumRe.exec(raw)) !== null) {
     found.add(`LGA ${match[1]}`);
   }
@@ -192,8 +213,8 @@ export function extractProcessorSockets(value: unknown): string[] {
 export function extractProcessorBrand(value: unknown): ProcessorBrand | null {
   const key = normalizePropKey(value);
   if (!key) return null;
-  const hasIntel = /\bintel\b/.test(key);
-  const hasAmd = /\bamd\b/.test(key) || key.includes("ryzen");
+  const hasIntel = textHasLooseBrand("intel", key);
+  const hasAmd = textHasLooseBrand("amd", key) || key.includes("ryzen");
   if (hasIntel && !hasAmd) return "INTEL";
   if (hasAmd && !hasIntel) return "AMD";
   return null;
@@ -207,47 +228,39 @@ function brandFromSockets(sockets: string[]): ProcessorBrand | null {
   return null;
 }
 
-function productBlob(product: SpecProduct): string {
-  return `${product.name ?? ""} ${product.description ?? ""}`;
+/** Sockets en cualquier ficha, nombre o clave. */
+export function readProcessorSockets(product: SpecProduct): string[] {
+  return extractProcessorSockets(productCatalogText(product));
 }
 
-/** Sockets de la ficha. Si no hay esa prop, se leen del nombre. */
-export function readProcessorSockets(product: SpecProduct): string[] {
-  const rows = normalizeCaracteristicasRows(product.caracteristicas);
-  const socketRows = rows.filter((row) => isProcessorSocketProp(row.prop));
-  if (socketRows.length) {
-    const found = new Set<string>();
-    for (const row of socketRows) {
-      for (const socket of extractProcessorSockets(row.value)) {
-        found.add(socket);
-      }
-    }
-    return [...found].sort(sortSockets);
+/** Intel o AMD en cualquier ficha, aunque el mismo producto mencione las dos. */
+export function readProcessorBrands(product: SpecProduct): ProcessorBrand[] {
+  const text = productCatalogText(product);
+  const found = new Set<ProcessorBrand>();
+  const folded = hardenText(text);
+  if (
+    textHasLooseBrand("intel", text) ||
+    /pentium|celeron|corei[3579]|core ultra/.test(folded)
+  ) {
+    found.add("INTEL");
   }
-
-  return extractProcessorSockets(productBlob(product));
+  if (
+    textHasLooseBrand("amd", text) ||
+    /ryzen|threadripper|epyc|athlon/.test(folded)
+  ) {
+    found.add("AMD");
+  }
+  const fromSocket = brandFromSockets(extractProcessorSockets(text));
+  if (fromSocket) found.add(fromSocket);
+  return [...found];
 }
 
 /**
- * Marca de la ficha. Si no hay esa prop, se infiere del socket
- * (AM* → AMD, LGA* → Intel) o del nombre.
+ * Marca de la ficha. Si declara Intel y AMD a la vez, no elige una sola.
  */
 export function readProcessorBrand(product: SpecProduct): ProcessorBrand | null {
-  const rows = normalizeCaracteristicasRows(product.caracteristicas);
-  const brandRows = rows.filter((row) => isProcessorBrandProp(row.prop));
-  if (brandRows.length) {
-    const brands = new Set<ProcessorBrand>();
-    for (const row of brandRows) {
-      const brand = extractProcessorBrand(row.value);
-      if (brand) brands.add(brand);
-    }
-    if (brands.size === 1) return [...brands][0];
-    return null;
-  }
-
-  const fromSocket = brandFromSockets(readProcessorSockets(product));
-  if (fromSocket) return fromSocket;
-  return extractProcessorBrand(productBlob(product));
+  const brands = readProcessorBrands(product);
+  return brands.length === 1 ? brands[0] : null;
 }
 
 export function productMatchesProcessorBrand(
@@ -256,7 +269,7 @@ export function productMatchesProcessorBrand(
 ): boolean {
   const needle = brand.trim().toUpperCase();
   if (needle !== "INTEL" && needle !== "AMD") return false;
-  return readProcessorBrand(product) === needle;
+  return readProcessorBrands(product).includes(needle);
 }
 
 export function productMatchesProcessorSocket(
@@ -278,8 +291,7 @@ export function collectProcessorBrandsFromProducts(
 ): ProcessorBrand[] {
   const found = new Set<ProcessorBrand>();
   for (const product of products) {
-    const brand = readProcessorBrand(product);
-    if (brand) found.add(brand);
+    for (const brand of readProcessorBrands(product)) found.add(brand);
   }
   return BRAND_ORDER.filter((brand) => found.has(brand));
 }

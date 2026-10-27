@@ -13,6 +13,8 @@ import { highlightMatch } from "@/app/utils/searchHighlight";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
 import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
 import { isActiveCatalogSearchHit } from "@/app/utils/catalogSearchVisibility";
+import { productCatalogText } from "@/app/utils/catalogText";
+import { textHasBrand } from "@/app/arma-tu-pc-gamer/brandMatch";
 import useDebounced from "@/app/hooks/useDebounced";
 
 interface AdvancedSearchOverlayProps {
@@ -94,10 +96,18 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
         if (!brandsMap.has(id)) {
           brandsMap.set(id, { id, name: p.nameMarca, count: 0 });
         }
-        brandsMap.get(id)!.count++;
       }
     });
-    return Array.from(brandsMap.values()).sort((a, b) => b.count - a.count);
+    const known = Array.from(brandsMap.values());
+    searchResults.forEach((p: any) => {
+      const text = productCatalogText(p);
+      known.forEach((brand) => {
+        if (String(p.marcaId) === brand.id || textHasBrand(brand.name, text)) {
+          brand.count++;
+        }
+      });
+    });
+    return known.filter((brand) => brand.count > 0).sort((a, b) => b.count - a.count);
   }, [searchResults]);
 
   const availableCategories = useMemo(() => {
@@ -118,7 +128,13 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
     let results = searchResults;
 
     if (selectedBrands.length > 0) {
-      results = results.filter((p: any) => selectedBrands.includes(String(p.marcaId)));
+      results = results.filter((p: any) =>
+        selectedBrands.some((id) => {
+          if (String(p.marcaId) === id) return true;
+          const brand = availableBrands.find((item) => item.id === id);
+          return brand ? textHasBrand(brand.name, productCatalogText(p)) : false;
+        }),
+      );
     }
 
     if (selectedCategories.length > 0) {
@@ -132,7 +148,7 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
     }
 
     return results;
-  }, [searchResults, selectedBrands, selectedCategories, sortBy]);
+  }, [searchResults, selectedBrands, selectedCategories, sortBy, availableBrands]);
 
   const recentSearches = useMemo(() => {
     const term = normalizeSearchTerm(debouncedInput).trim();

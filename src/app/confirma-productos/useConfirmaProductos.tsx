@@ -31,6 +31,7 @@ import useQuotePersistence, {
 import { getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
 import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import { readBuilderAssembly } from "../arma-tu-pc-gamer/builderAssembly";
 import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 import { validateQuoteContactPhone } from "../utils/quoteWhatsApp";
 
@@ -722,6 +723,11 @@ const useConfirmaProductos = () => {
     flowId: number,
   ) => {
     if (!isActiveQuoteFlow(flowId)) return;
+
+    if (readBuilderAssembly()) {
+      await buildPdf(products, true, flowId, contactOverrides);
+      return;
+    }
 
     const assemblyPassword = needsAssemblyPassword(products, dataCategories);
     if (assemblyPassword) {

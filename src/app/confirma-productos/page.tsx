@@ -42,6 +42,7 @@ import ClientPortal from "../components/UI/ClientPortal/ClientPortal";
 import CheckoutFlowSkeleton from "../components/skeleton/CheckoutFlowSkeleton";
 import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
+import { readBuilderAssembly } from "../arma-tu-pc-gamer/builderAssembly";
 
 const ConfirmaProducts = () => {
   const { buyNowProduct, setDataModal, hasToken, dataCart } = useTheContext();
@@ -53,8 +54,13 @@ const ConfirmaProducts = () => {
     useStickyCheckoutActions();
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
+  const [withAssembly, setWithAssembly] = useState(false);
 
   usePrefetchRoute("/opciones-entrega");
+
+  useEffect(() => {
+    setWithAssembly(readBuilderAssembly());
+  }, []);
 
   const {
     rowsConfirmProducts,
@@ -272,6 +278,12 @@ const ConfirmaProducts = () => {
 
           <DeliveryReconfigAlert />
           <CheckoutAvailabilityAlert />
+          {withAssembly ? (
+            <p className="mx-auto my-3 w-[90%] rounded-lg border border-[#1e8e3e] bg-[#e6f4ea] px-4 py-3 text-sm font-semibold text-[#1e8e3e]">
+              Esta compra incluye el servicio de ensamble. Las piezas se cobran
+              en el checkout y la cotización lo marca como servicio adicional.
+            </p>
+          ) : null}
 
           <div className="container-tabla w-[90%] mx-auto my-3">
             <div className="content-tabla-confirma-productos">

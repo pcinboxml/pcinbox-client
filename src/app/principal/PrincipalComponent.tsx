@@ -49,6 +49,25 @@ const PrincipalComponent = () => {
         </div>
 
         <div className="content-index relative">
+          <div
+            className="arma-tu-pc-banner group relative cursor-pointer"
+            role="link"
+            tabIndex={0}
+            aria-label="Arma tu PC Gamer"
+            onClick={() => onRouterLink("/arma-tu-pc-gamer")}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onRouterLink("/arma-tu-pc-gamer");
+              }
+            }}
+          >
+            <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-lg" />
+            <img
+              src="/arma-tu-pc-gamer.gif"
+              alt="Arma tu PC Gamer"
+            />
+          </div>
           <div className="container-carousel">
             <Carousel banners={banners} />
             <br />

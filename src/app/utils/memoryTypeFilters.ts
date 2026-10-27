@@ -2,6 +2,7 @@ import {
   parseProductCaracteristicas,
   safeJsonParse,
 } from "./safeJsonParse";
+import { hardenText } from "./looseMatch";
 
 /** Label canónico en UI del sidebar. */
 export const MEMORY_TYPE_PROP = "Tipo de memoria interna";
@@ -99,7 +100,7 @@ export function extractDdrGenerations(value: unknown): string[] {
   if (!raw.trim()) return [];
 
   // HTML entities / NBSP frecuentes en feeds
-  raw = raw
+  raw = `${raw} ${hardenText(raw)}`
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&#(\d+);/g, (_, n) => {
@@ -108,6 +109,11 @@ export function extractDdrGenerations(value: unknown): string[] {
     });
 
   const found = new Set<string>();
+  const roman = raw.match(/ddr\s*(iii|ii|iv|v)(?![a-z0-9])/i);
+  if (roman) {
+    const generation = { ii: 2, iii: 3, iv: 4, v: 5 }[roman[1].toLowerCase()];
+    if (generation) found.add(`DDR${generation}`);
+  }
 
   // 1) LPDDR primero (si no, "lpddr4" matchearía como DDR4)
   const lpRe = /lp\s*-?\s*ddr\s*([0-9]{1,2})/gi;
@@ -122,7 +128,7 @@ export function extractDdrGenerations(value: unknown): string[] {
   const withoutLp = raw.replace(/lp\s*-?\s*ddr\s*[0-9]{1,2}/gi, " ");
 
   // 2) DDR clásico
-  const ddrRe = /ddr\s*([0-9]{1,2})/gi;
+  const ddrRe = /(?:^|[^a-z0-9])ddr[\s.\-_]*([0-9]{1,2})/gi;
   while ((match = ddrRe.exec(withoutLp)) !== null) {
     const gen = Number(match[1]);
     if (!Number.isFinite(gen) || gen < 1 || gen > 99) continue;
@@ -358,15 +364,15 @@ function isProductLike(value: unknown): value is MemoryProduct {
   );
 }
 
-/** Memorias RAM aunque el nombre de categoría no sea idéntico entre proveedores. */
+/** Memorias RAM aunque el nombre traiga acentos, guiones, espacios o plural. */
 export function isRamCategoryName(name: unknown): boolean {
-  const key = normalizePropKey(name);
-  if (!key) return false;
-  const ram =
-    key.includes("memoria") ||
-    key.includes("memory") ||
-    /(^|\s)ram(\s|$)/.test(key);
-  return ram && (key.includes("ram") || key.includes("flash") || key.includes("ddr"));
+  const tokens = hardenText(name).split(" ").filter(Boolean);
+  return tokens.some(
+    (token) =>
+      token === "ram" ||
+      token.startsWith("memoria") ||
+      token.startsWith("memory"),
+  );
 }
 
 function rememberMemoryType(byKey: Map<string, string>, label: string) {
@@ -400,11 +406,17 @@ export function readProductMemoryTypes(source: unknown): string[] {
     : { caracteristicas: source };
   const rows = normalizeCaracteristicasRows(product.caracteristicas);
   const fromSpecs = memoryTypesFromRows(rows);
-  if (fromSpecs.length) return fromSpecs;
-
-  return extractDdrGenerations(
-    [product.name, product.description, product.sku].filter(Boolean).join(" "),
+  const fromText = extractDdrGenerations(
+    [
+      product.name,
+      product.description,
+      product.sku,
+      ...rows.flatMap((row) => [row.prop, row.value]),
+    ]
+      .filter(Boolean)
+      .join(" "),
   );
+  return [...new Set([...fromSpecs, ...fromText])].sort(sortMemoryTypes);
 }
 
 export function productMatchesMemoryType(

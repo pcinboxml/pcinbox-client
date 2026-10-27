@@ -1,22 +1,20 @@
-# Foto de perfil: cuelgue al eliminar y misma foto en Mi cuenta
+# Plan: el armado no acepta datos alterados
 
 ## Objetivo
-- Al confirmar “Eliminar”, el modal termina (éxito o error) y no deja el avatar ni la pantalla en spinner.
-- La misma foto se ve en `/perfil`, en el menú “Mi cuenta” de desktop y en el drawer de tablet/móvil.
+Al cotizar o agregar al carrito, el precio, el stock y las reglas salen del catálogo del servidor. Lo que el usuario cambie en su navegador no se usa.
 
 ## Archivos
-- `src/app/perfil/usePerfil.tsx` — borrado sin overlay bloqueante; no revivir la foto con un get viejo
-- `src/app/hooks/useResolvedProfilePhotoUrl.ts` — una sola URL (ImageKit, caché o Google)
-- `src/app/perfil/page.tsx` — usa esa URL
-- `src/app/components/navbar/navbar.tsx` y `navbarMobile/NavbarMobile.tsx` — misma URL en “Mi cuenta” y drawer
-- `src/app/components/navbarMobile/navbarResponsive.css` — avatar del drawer
-- `src/app/components/imageWithFallback/ImgWithFallback.tsx` y `ImageWithFallback.tsx` — el spinner se apaga aunque el menú estuviera oculto
+- src/app/arma-tu-pc-gamer/confirmBuilderSelection.ts
+- src/app/arma-tu-pc-gamer/confirmBuilderSelection.test.ts
+- src/app/api/arma-tu-pc-gamer/confirm/route.ts
+- src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx
+- src/app/arma-tu-pc-gamer/BuilderFinishModal.tsx
 
 ## Pasos
-1. Quitar el overlay de pantalla completa al eliminar; el botón del modal es la carga, y `finally` siempre la apaga.
-2. Invalidar fetches de foto al confirmar el borrado, y no restaurar una URL si el servidor ya no tiene foto y la caché se limpió.
-3. Resolver la foto en un hook y usarlo en perfil, dropdown “Mi cuenta” y drawer.
-4. Apagar el spinner cuando la imagen ya cargó o cuando el contenedor pasa de oculto a visible.
+1. Confirmar en el servidor cada pieza por su identificador, con el precio y el stock del catálogo.
+2. Rechazar la pieza si no cumple el nivel, el paso o la compatibilidad.
+3. Usar solo esa respuesta para la cotización y el carrito, y corregir el avance al abrir la página.
 
 ## Fuera de alcance
-- Cambiar el API de borrado, el recorte al subir, y el menú lateral de enlaces de `/perfil`.
+- Cambiar el servicio de carrito que está fuera de este proyecto.
+- El diseño de la página.

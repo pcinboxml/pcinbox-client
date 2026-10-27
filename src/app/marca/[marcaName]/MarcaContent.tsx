@@ -59,9 +59,13 @@ import {
   countProductsByProcessorBrand,
   countProductsByProcessorSocket,
   isMotherboardCategoryName,
+  isProcessorCategoryName,
   productMatchesProcessorBrand,
   productMatchesProcessorSocket,
 } from "../../utils/motherboardFilters";
+import { productCatalogText } from "../../utils/catalogText";
+import { looseIncludes } from "../../utils/looseMatch";
+import { brandsInProducts, productMatchesBrand } from "../../arma-tu-pc-gamer/brandMatch";
 const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -390,8 +394,16 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   const visibleProducts = useMemo(() => {
     let filtered = [...dataCopy];
 
+    const brandList = (marcas as { idMarca?: number; name?: string }[] | undefined)?.map(
+      (item) => ({ id: Number(item.idMarca), name: String(item.name ?? "") }),
+    ).filter((item) => item.id > 0 && item.name) ?? [];
     if (marca) {
-      filtered = filtered.filter((item: any) => item.marcaId == marca);
+      const selected = brandList.find((item) => item.id === Number(marca));
+      filtered = filtered.filter((item: any) =>
+        selected
+          ? productMatchesBrand(item, selected, brandList)
+          : item.marcaId == marca,
+      );
     }
 
     if (processorBrand || processorTipoMemoria || processorSocketProcesador) {
@@ -416,11 +428,9 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     if (term.length >= 3) {
       filtered = filtered.filter((item: any) => {
         const haystack = normalizeSearchTerm(
-          [item.name, item.description, item.sku, item.upc, item.nameMarca]
-            .filter(Boolean)
-            .join(" "),
+          productCatalogText(item),
         );
-        return haystack.includes(term);
+        return haystack.includes(term) || looseIncludes(productCatalogText(item), term);
       });
     }
 
@@ -434,6 +444,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   }, [
     dataCopy,
     marca,
+    marcas,
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
@@ -741,11 +752,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
 
   const availableMarcas = useMemo(() => {
     if (!marcas?.length) return [];
-    const marcaIds = new Set(
-      dataCopy.map((product: any) => Number(product.marcaId)),
-    );
+    const brandList = (marcas as { idMarca?: number; name?: string }[]).map((item) => ({
+      id: Number(item.idMarca),
+      name: String(item.name ?? ""),
+    }));
+    const visibleIds = new Set(brandsInProducts(dataCopy, brandList).map((item) => item.id));
     return (marcas as any[])
-      .filter((marcaItem) => marcaIds.has(Number(marcaItem.idMarca)))
+      .filter((marcaItem) => visibleIds.has(Number(marcaItem.idMarca)))
       .sort((a, b) =>
         String(a?.name ?? "").localeCompare(String(b?.name ?? ""), "es", {
           sensitivity: "base",
@@ -772,7 +785,11 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       let findCategory = dataCategories.find(
         (categori) => Number(categori.idCategorie) === Number(categoryId),
       );
-      if (findCategory && isMotherboardCategoryName(findCategory.name)) {
+      if (
+        findCategory &&
+        (isMotherboardCategoryName(findCategory.name) ||
+          isProcessorCategoryName(findCategory.name))
+      ) {
         setProcessorBrand(null);
         setProcessorSocketProcesador(null);
       }
@@ -1081,8 +1098,20 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                             <span style={{ margin: "0 8px", flex: 1, userSelect: "none" }}>{m.name}</span>
                             <span style={{ margin: "0 4px", userSelect: "none" }}>
                               {`(${Number(
-                                dataCopy.filter(
-                                  (item: any) => item.marcaId == m.idMarca,
+                                dataCopy.filter((item: any) =>
+                                  productMatchesBrand(
+                                    item,
+                                    {
+                                      id: Number(m.idMarca),
+                                      name: String(m.name ?? ""),
+                                    },
+                                    (marcas as { idMarca?: number; name?: string }[]).map(
+                                      (brand) => ({
+                                        id: Number(brand.idMarca),
+                                        name: String(brand.name ?? ""),
+                                      }),
+                                    ),
+                                  ),
                                 ).length,
                               ).toLocaleString()})`}
                             </span>
@@ -1178,12 +1207,18 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     </div>
                   )}
 
-                {isMotherboardCategoryName(
+                {(isMotherboardCategoryName(
                   dataCategories.find(
                     (categorie) =>
                       Number(categorie?.idCategorie) === Number(categoryId),
                   )?.name,
-                ) &&
+                ) ||
+                  isProcessorCategoryName(
+                    dataCategories.find(
+                      (categorie) =>
+                        Number(categorie?.idCategorie) === Number(categoryId),
+                    )?.name,
+                  )) &&
                   availableProcessorBrands.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <span className={styles.sidebarTitle}>
@@ -1232,12 +1267,18 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
                     </div>
                   )}
 
-                {isMotherboardCategoryName(
+                {(isMotherboardCategoryName(
                   dataCategories.find(
                     (categorie) =>
                       Number(categorie?.idCategorie) === Number(categoryId),
                   )?.name,
-                ) &&
+                ) ||
+                  isProcessorCategoryName(
+                    dataCategories.find(
+                      (categorie) =>
+                        Number(categorie?.idCategorie) === Number(categoryId),
+                    )?.name,
+                  )) &&
                   availableProcessorSockets.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <span className={styles.sidebarTitle}>
