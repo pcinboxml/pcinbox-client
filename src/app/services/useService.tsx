@@ -249,7 +249,10 @@ const useService = () => {
     }
   }, [api, setDataModal, setHasToken]);
 
-  const requestDelete = useCallback(async (endPoint: string) => {
+  const requestDelete = useCallback(async (
+    endPoint: string,
+    options: ApiRequestConfig = {},
+  ) => {
     if (isSessionExpiredHandled()) {
       throw new Error("Sesión expirada");
     }
@@ -259,7 +262,8 @@ const useService = () => {
         headers: {
           Authorization: `Bearer ${getAuthToken() ?? ""}`,
         },
-      });
+        suppressErrorModal: options.suppressErrorModal,
+      } as ApiRequestConfig & { headers: Record<string, string> });
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
@@ -267,7 +271,7 @@ const useService = () => {
         if (!token || isJwtExpired(token)) {
           handleSessionExpired({ setDataModal, setHasToken });
         }
-      } else {
+      } else if (!options.suppressErrorModal) {
         setDataModal({
           isOpen: true,
           message: sanitizeErrorMessage(

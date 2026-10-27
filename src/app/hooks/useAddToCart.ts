@@ -18,6 +18,7 @@ import {
   resolveCartStoreId,
   resolveProductMaxStock,
 } from "../utils/cartLineHelpers";
+import { rememberNewestCartLine } from "../utils/cartAddedOrder";
 import {
   invalidateCartFetchCache,
   markCartMutationFetch,
@@ -166,6 +167,9 @@ export default function useAddToCart() {
 
       try {
         clearBuyNow();
+        if (!findCartLine(dataCart, cartProduct)) {
+          rememberNewestCartLine(cartProduct);
+        }
 
         const resp = await requestPost(
           {

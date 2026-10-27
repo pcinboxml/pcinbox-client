@@ -24,6 +24,7 @@ import {
   type CartLineRef,
 } from "../utils/cartLineHelpers";
 import { withCartMutationTimeout } from "../utils/cartMutationGuard";
+import { orderCartItems, syncCartAddedOrder } from "../utils/cartAddedOrder";
 
 type ApplyCartOptions = {
   /** Permite vaciar localStorage cuando el servidor confirma carrito vacío. */
@@ -101,19 +102,21 @@ export default function useCartSync() {
   const applyCartItems = useCallback(
     (items: ProductI[], options: ApplyCartOptions = {}) => {
       const { allowEmpty = false } = options;
+      const orderedItems = items.length ? orderCartItems(items) : items;
 
-      setDataCart(items);
+      setDataCart(orderedItems);
 
-      if (cartHasItems(items)) {
+      if (cartHasItems(orderedItems)) {
         if (!hasToken) {
-          writeLocalCartStorageFromProducts(items);
+          writeLocalCartStorageFromProducts(orderedItems);
         }
-        handleWriteStorageDataCart(items);
-        setCartFetchCache(items);
+        handleWriteStorageDataCart(orderedItems);
+        setCartFetchCache(orderedItems);
         return;
       }
 
       if (allowEmpty) {
+        syncCartAddedOrder([]);
         clearLocalCartStorage();
         handleWriteStorageDataCart([]);
         setCartFetchCache([]);

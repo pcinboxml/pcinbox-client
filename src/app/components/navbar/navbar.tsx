@@ -23,6 +23,7 @@ import {
 import { FcGoogle } from "react-icons/fc";
 import { Cart, ModalCart } from "../cart/Cart";
 import { useTheContext } from "@/app/services/globalContext";
+import useResolvedProfilePhotoUrl from "@/app/hooks/useResolvedProfilePhotoUrl";
 import useCart from "../cart/useCart";
 import usePerfil from "@/app/perfil/usePerfil";
 import { withPreservedOrder } from "@/app/utils/preserveOrder";
@@ -80,12 +81,12 @@ const Navbar = () => {
     setDataCart,
     setHasToken,
     hasToken,
-    rutaImgPerfil,
     dataFavorites,
     totalFavorites,
     socketPagos,
     dataCategories,
   } = useTheContext();
+  const profilePhotoUrl = useResolvedProfilePhotoUrl();
   usePrefetchRoute(hasToken ? [...ACCOUNT_PREFETCH_PATHS] : []);
   const [totalItems, setTotalItems] = useState<number>(0);
   const accountNavItems = useMemo(
@@ -523,11 +524,8 @@ const Navbar = () => {
                         <div className="container-mi-cuenta">
                           <div className="containerImageUser">
                             <ImgWithFallback
-                              src={
-                                rutaImgPerfil == "" ? "/user.jpeg" : rutaImgPerfil
-                              }
+                              src={profilePhotoUrl}
                               alt="Foto de perfil"
-                              loading="lazy"
                             />
 
                             <span className="user-name">

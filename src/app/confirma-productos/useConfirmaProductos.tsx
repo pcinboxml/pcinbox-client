@@ -13,6 +13,7 @@ import useStorage from "../services/useStorage";
 import useConfirmEmptyCart from "../hooks/useConfirmEmptyCart";
 import useCheckoutDraft from "../hooks/useCheckoutDraft";
 import useCartSync from "../hooks/useCartSync";
+import { sortProductsByAddedOrder } from "../utils/cartAddedOrder";
 import {
   checkoutLineUiKey,
   clearCheckoutLocalStorage,
@@ -619,7 +620,9 @@ const useConfirmaProductos = () => {
         await resolvePdfClientIdentity(contactOverrides);
 
       const quoteNumber = String(new Date().getTime());
-      const productsArray = Array.isArray(products) ? products : [products];
+      const productsArray = sortProductsByAddedOrder(
+        Array.isArray(products) ? products : [products],
+      );
       const totalAmount = productsArray.reduce(
         (total, product) =>
           total + Number(product.price ?? 0) * Number(product.quantity ?? 1),
@@ -633,7 +636,7 @@ const useConfirmaProductos = () => {
       const blob = await pdf(
         <CotizacionPDF
           noCotizacion={`#${quoteNumber}`}
-          products={products}
+          products={productsArray}
           userName={userName}
           userEmail={userEmail}
           userPhone={userPhone}
