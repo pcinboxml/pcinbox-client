@@ -15,6 +15,7 @@ import {
   readListViewSession,
   writeListViewSession,
 } from "../components/pagination/listViewSession";
+import { rememberNewestCartLine } from "../utils/cartAddedOrder";
 
 const reviewSessionKey = (idProduct: number) => `review:${idProduct}`;
 
@@ -339,6 +340,8 @@ const useReview = () => {
           }
 
 
+
+          rememberNewestCartLine(productProp);
 
           return [
 
