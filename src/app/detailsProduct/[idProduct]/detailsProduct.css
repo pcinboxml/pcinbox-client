@@ -51,12 +51,14 @@
 .dp-root {
   background: var(--dp-bg);
   min-height: 100vh;
+  max-width: 100%;
   color: var(--dp-text-primary);
   font-family: var(--dp-font-body);
 }
 
 .dp-wrapper {
-  max-width: 1280px;
+  max-width: min(1280px, 100%);
+  min-width: 0;
   margin: 0 auto;
   padding: 32px 24px 64px;
 }
@@ -75,6 +77,8 @@
   padding-bottom: 24px;
   border-bottom: 1px solid var(--dp-border);
   animation: dp-fade-up 0.5s ease both;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dp-category-badge {
@@ -101,6 +105,9 @@
   color: var(--dp-text-primary);
   margin: 0 0 12px;
   letter-spacing: -0.01em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dp-meta-row {
@@ -135,15 +142,17 @@
 ═══════════════════════════════════════════════════ */
 .dp-main-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
   animation: dp-fade-up 0.6s 0.05s ease both;
 }
 
 @media (max-width: 968px) {
   .dp-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 }
@@ -155,6 +164,8 @@
   position: sticky;
   top: 24px;
   z-index: 50;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dp-img-stage {
@@ -331,6 +342,8 @@ html.dark .dp-nav-btn:hover {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dp-price-block {
@@ -352,6 +365,9 @@ html.dark .dp-nav-btn:hover {
   color: var(--dp-text-secondary);
   line-height: 1.7;
   margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* UPC / meta row */
@@ -359,6 +375,10 @@ html.dark .dp-nav-btn:hover {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Delivery card */
@@ -822,11 +842,15 @@ html.dark .dp-nav-btn:hover {
   gap: 24px;
   margin-top: 48px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
   animation: dp-fade-up 0.7s 0.1s ease both;
 }
 
 .dp-specs-card {
   flex: 2;
+  min-width: 0;
+  max-width: 100%;
   background: var(--dp-surface);
   border: 1px solid var(--dp-border);
   border-radius: var(--dp-radius-lg);
@@ -856,7 +880,7 @@ html.dark .dp-nav-btn:hover {
 
 .dp-spec-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   padding: 12px 10px;
   border-radius: var(--dp-radius-sm);
@@ -878,6 +902,9 @@ html.dark .dp-nav-btn:hover {
   line-height: 1.35;
   letter-spacing: 0.01em;
   color: #6b7280;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dp-spec-val {
@@ -886,6 +913,8 @@ html.dark .dp-nav-btn:hover {
   line-height: 1.4;
   color: var(--dp-text-primary);
   text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
@@ -995,6 +1024,8 @@ html.dark .dp-specs-more-btn:hover {
 
 .dp-video-card {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   background: var(--dp-surface);
   border: 1px solid var(--dp-border);
   border-radius: var(--dp-radius-lg);
@@ -1349,7 +1380,7 @@ html.dark .dp-specs-more-btn:hover {
 ═══════════════════════════════════════════════════ */
 @media (max-width: 1024px) {
   .dp-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 
