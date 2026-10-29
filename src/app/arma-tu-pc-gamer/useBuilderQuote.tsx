@@ -168,8 +168,8 @@ export default function useBuilderQuote() {
         else closeModal();
       },
       onConfirm: () => {
-        if (onConfirm) onConfirm();
-        else closeModal();
+        if (onConfirm) return onConfirm();
+        closeModal();
       },
     });
   };
@@ -243,7 +243,17 @@ export default function useBuilderQuote() {
           capturedPhone: contact.phone,
         };
         const saved = await saveQuote(quote);
-        if (!saved || flowRef.current !== flowId) return;
+        if (flowRef.current !== flowId) return;
+        if (!saved) {
+          openModal({
+            type: "error",
+            title: "Error",
+            message: "Ocurrió un error al intentar generar el archivo, intenta de nuevo",
+            confirmLabel: "Aceptar",
+            cancelLabel: "",
+          });
+          return;
+        }
         download(quote);
         const remaining = saved.quota?.remaining;
         const quotaMessage =
@@ -302,6 +312,7 @@ export default function useBuilderQuote() {
         });
         return;
       }
+      setDataModal((prev) => ({ ...prev, confirmLoading: true }));
       await generate(contact);
     };
 

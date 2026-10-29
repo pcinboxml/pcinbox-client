@@ -1,20 +1,16 @@
-# Plan: el armado no acepta datos alterados
+# Plan: carga al continuar la cotización
 
 ## Objetivo
-Al cotizar o agregar al carrito, el precio, el stock y las reglas salen del catálogo del servidor. Lo que el usuario cambie en su navegador no se usa.
+Al pulsar Continuar en los datos de la cotización, el botón muestra que está generando el PDF y no se puede pulsar otra vez hasta que termine.
 
 ## Archivos
-- src/app/arma-tu-pc-gamer/confirmBuilderSelection.ts
-- src/app/arma-tu-pc-gamer/confirmBuilderSelection.test.ts
-- src/app/api/arma-tu-pc-gamer/confirm/route.ts
-- src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx
-- src/app/arma-tu-pc-gamer/BuilderFinishModal.tsx
+- src/app/arma-tu-pc-gamer/useBuilderQuote.tsx
 
 ## Pasos
-1. Confirmar en el servidor cada pieza por su identificador, con el precio y el stock del catálogo.
-2. Rechazar la pieza si no cumple el nivel, el paso o la compatibilidad.
-3. Usar solo esa respuesta para la cotización y el carrito, y corregir el avance al abrir la página.
+1. Marcar el botón Continuar como cargando en cuanto empieza a generar la cotización.
+2. Mantener esa carga hasta el modal de éxito o de error.
+3. Devolver la promesa del botón para que el modal no corte el efecto al instante.
 
 ## Fuera de alcance
-- Cambiar el servicio de carrito que está fuera de este proyecto.
-- El diseño de la página.
+- El diseño del modal.
+- Agregar al carrito.

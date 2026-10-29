@@ -9,7 +9,8 @@ export type ModalSource =
   | "branch-selector"
   | "pc-builder-warehouse"
   | "pc-builder-finish-block"
-  | "pc-builder-finish";
+  | "pc-builder-finish"
+  | "pc-builder-notice";
 
 const MAX_QUEUE = 6;
 
