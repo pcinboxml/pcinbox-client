@@ -24,16 +24,13 @@ import {
   productMatchesStep,
 } from "./builderSteps";
 import {
-  detectEntrySocket,
   matchesEntryLevel,
 } from "./entryLevelRules";
 import {
-  detectMidSocket,
   matchesMidLevel,
   type MidSocket,
 } from "./midLevelRules";
 import {
-  detectProSocket,
   matchesProLevel,
 } from "./proLevelRules";
 import { productCatalogText } from "@/app/utils/catalogText";
@@ -45,6 +42,8 @@ import {
   declaredGpuLength,
   declaredRadiators,
   declaredSupplyWatts,
+  piecePlatformBrand,
+  pieceSocket,
 } from "./builderFit";
 import { isLiquidCooler } from "./radiatorFit";
 
@@ -67,6 +66,7 @@ export type BuilderCatalogRequest = {
   cpuBrand: ProcessorBrand | null;
   socket: string | null;
   socketLock: MidSocket | null;
+  platformLock: "INTEL" | "AMD" | null;
   memoryLock: "DDR4" | "DDR5" | null;
   radiators: number[];
   gpuLength: number | null;
@@ -125,6 +125,8 @@ export function parseBuilderRequest(params: URLSearchParams): BuilderCatalogRequ
     socketLockParam === "LGA1851"
       ? socketLockParam
       : null;
+  const platformParam = params.get("platformLock");
+  const platformLock = platformParam === "INTEL" || platformParam === "AMD" ? platformParam : null;
   const memoryLockParam = params.get("memoryLock");
   const memoryLock =
     memoryLockParam === "DDR4" || memoryLockParam === "DDR5" ? memoryLockParam : null;
@@ -154,6 +156,7 @@ export function parseBuilderRequest(params: URLSearchParams): BuilderCatalogRequ
     cpuBrand,
     socket: params.get("socket")?.trim() || null,
     socketLock,
+    platformLock,
     memoryLock,
     radiators,
     gpuLength: Number.isFinite(gpuLength) && gpuLength > 0 ? gpuLength : null,
@@ -172,7 +175,6 @@ export function queryBuilderCatalog(
   const isEntry = request.nivel === "entrada";
   const isMid = request.nivel === "intermedia";
   const isPro = request.nivel === "profesional";
-  const detectSocket = isPro ? detectProSocket : isMid ? detectMidSocket : detectEntrySocket;
   const seen = new Set<string>();
   const memoryContext = selectedForMemory(request.memoryLock);
 
@@ -197,7 +199,11 @@ export function queryBuilderCatalog(
       if (ddr.length && !ddr.includes(request.memoryLock)) return false;
     }
     if (request.socketLock && (step.id === "procesador" || step.id === "madre")) {
-      if (detectSocket(product) !== request.socketLock) return false;
+      if (pieceSocket(request.nivel, product) !== request.socketLock) return false;
+    }
+    if (request.platformLock && (step.id === "procesador" || step.id === "madre")) {
+      const brand = piecePlatformBrand(request.nivel, product);
+      if (brand && brand !== request.platformLock) return false;
     }
     if (
       request.radiators.length &&
@@ -257,7 +263,7 @@ export function queryBuilderCatalog(
 
   if (request.sort === "1") {
     filtered.sort((a, b) => Number(b.price) - Number(a.price));
-  } else if (request.sort === "2") {
+  } else {
     filtered.sort((a, b) => Number(a.price) - Number(b.price));
   }
 

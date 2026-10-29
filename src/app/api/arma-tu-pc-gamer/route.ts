@@ -31,6 +31,7 @@ function catalogKey(loadedAt: number, request: BuilderCatalogRequest): string {
     request.cpuBrand ?? "",
     request.socket ?? "",
     request.socketLock ?? "",
+    request.platformLock ?? "",
     request.memoryLock ?? "",
     request.radiators.join(","),
     request.gpuLength ?? "",

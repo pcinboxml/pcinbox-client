@@ -1,19 +1,24 @@
-# Plan: todos los select del armado flotan
+# Plan: incompatibilidad en todo el nivel y precio menor al resetear
 
 ## Objetivo
-En los tres niveles, cualquier select del armado abre sus opciones flotando encima, sin empujar lo que está debajo.
+En cada nivel, un producto de cualquier categoría se revisa contra las piezas ya elegidas. Si no combina, no aparece y tampoco se puede elegir. Resetear filtros deja el orden en menor precio.
 
 ## Archivos
-- src/app/arma-tu-pc-gamer/floatingSelect.tsx
+- src/app/arma-tu-pc-gamer/entryLevelRules.ts
+- src/app/arma-tu-pc-gamer/midLevelRules.ts
+- src/app/arma-tu-pc-gamer/proLevelRules.ts
+- src/app/arma-tu-pc-gamer/builderFit.ts
+- src/app/arma-tu-pc-gamer/builderCatalogQuery.ts
+- src/app/arma-tu-pc-gamer/builderCatalog.ts
+- src/app/api/arma-tu-pc-gamer/route.ts
 - src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx
-- src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css
-- src/app/arma-tu-pc-gamer/useBuilderQuote.tsx
+- src/app/arma-tu-pc-gamer/builderCatalogQuery.test.ts
 
 ## Pasos
-1. Usar el mismo menú flotante para ordenar, marca, socket, memoria, bodega y la lada de la cotización.
-2. Mantener marca y bodega con varias opciones marcables.
-3. Cerrar al elegir una sola opción, al pulsar fuera o con Escape.
+1. Si el chipset dice la plataforma, esa manda aunque el texto mencione otro socket.
+2. La lista de procesador y tarjeta madre esconde la marca contraria (Intel o AMD) según la pieza ya elegida.
+3. Sin orden y el reset ordenan de menor a mayor precio. Se quita la opción Sin orden.
 
 ## Fuera de alcance
-- Las marcas y bodegas de escritorio que ya se ven como fichas, no como select.
-- El diseño del resto de la página.
+- Inventar watts, largo o radiador que el producto no declara.
+- Quitar Mayor precio como opción del usuario.
