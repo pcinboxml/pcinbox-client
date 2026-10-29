@@ -1838,6 +1838,19 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
             </button>
           </nav>
         ) : null}
+        <div className={styles.bottomBar}>
+          <small>Costo de tu PC</small>
+          <strong>{formatCurrency(total)}</strong>
+          <button type="button" onClick={openFinish} disabled={finishing || quoting} aria-busy={finishing || quoting}>
+            {finishing ? (
+              <BusyLabel label="Agregando..." />
+            ) : quoting ? (
+              <BusyLabel label="Generando..." />
+            ) : (
+              "Finalizar"
+            )}
+          </button>
+        </div>
       </div>
 
       {drawerLayout ? createPortal(timelinePanel, document.body) : timelinePanel}

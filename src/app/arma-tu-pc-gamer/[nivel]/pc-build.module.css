@@ -133,6 +133,7 @@
 }
 
 .stageTotal button,
+.bottomBar button,
 .finish {
   margin-top: 10px;
   border: 0;
@@ -259,6 +260,7 @@
 }
 
 .stageTotal button:disabled,
+.bottomBar button:disabled,
 .finish:disabled {
   opacity: 0.65;
   cursor: wait;
@@ -1745,6 +1747,36 @@
   display: none;
 }
 
+.bottomBar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+}
+
+.bottomBar small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.bottomBar strong {
+  font-size: clamp(22px, 5vw, 28px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-brand-text);
+}
+
+.bottomBar button {
+  width: 100%;
+  margin-top: 8px;
+}
+
 @media (max-width: 980px) {
   .catalog {
     padding: 12px;
@@ -1804,13 +1836,35 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 767px) {
+  .root {
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+
+  .catalog {
+    padding: 10px 8px 12px;
+  }
+
   .grid {
-    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .card {
+    padding: 6px;
+  }
+
+  .cardMedia {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    max-height: none;
+    padding: 4px;
   }
 
   .cardName {
     min-height: 0;
+    font-size: 13px;
+    line-height: 1.3;
   }
 }
 
