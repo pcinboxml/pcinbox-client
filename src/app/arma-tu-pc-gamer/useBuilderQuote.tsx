@@ -12,6 +12,8 @@ import { getAuthToken } from "@/app/utils/authStorage";
 import { isJwtExpired } from "@/app/utils/jwt.utils";
 import { normalizeStoreId } from "@/app/utils/checkoutStorage";
 import { validateQuoteContactPhone } from "@/app/utils/quoteWhatsApp";
+import { FloatSelect } from "./floatingSelect";
+import builderStyles from "./[nivel]/pc-build.module.css";
 
 type QuoteContact = { name: string; phone: string };
 
@@ -43,19 +45,14 @@ function QuoteContactFields({ onConfirm }: { onConfirm: () => void }) {
       <label className="flex flex-col gap-1 text-sm text-[var(--app-text)]">
         Teléfono
         <div className="flex items-stretch">
-          <select
-            id="quote-contact-lada"
+          <FloatSelect
+            name="Lada"
             value={lada}
-            onChange={(event) => setLada(event.target.value)}
-            data-ignore-confirm="true"
-            className="w-[90px] shrink-0 rounded-l border border-r-0 border-[var(--app-border-strong)] bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none"
-          >
-            {LADA_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+            options={LADA_OPTIONS.map((option) => ({ value: option, label: option }))}
+            onChange={setLada}
+            buttonClassName={builderStyles.quoteLada}
+          />
+          <input id="quote-contact-lada" type="hidden" value={lada} />
           <input
             id="quote-contact-phone"
             type="tel"

@@ -1,15 +1,19 @@
-# Plan: el modal de cotización no se queda cargando
+# Plan: todos los select del armado flotan
 
 ## Objetivo
-Cuando el PDF ya se generó, el modal de datos se sustituye por el de éxito o el de error. No se queda girando.
+En los tres niveles, cualquier select del armado abre sus opciones flotando encima, sin empujar lo que está debajo.
 
 ## Archivos
+- src/app/arma-tu-pc-gamer/floatingSelect.tsx
+- src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx
+- src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css
 - src/app/arma-tu-pc-gamer/useBuilderQuote.tsx
 
 ## Pasos
-1. Hacer que cada aviso de esta cotización reemplace al modal que ya está abierto.
-2. Así el de éxito o el de error aparecen en cuanto termina la descarga.
+1. Usar el mismo menú flotante para ordenar, marca, socket, memoria, bodega y la lada de la cotización.
+2. Mantener marca y bodega con varias opciones marcables.
+3. Cerrar al elegir una sola opción, al pulsar fuera o con Escape.
 
 ## Fuera de alcance
-- El diseño del modal.
-- Agregar al carrito.
+- Las marcas y bodegas de escritorio que ya se ven como fichas, no como select.
+- El diseño del resto de la página.
