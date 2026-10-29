@@ -25,8 +25,9 @@
 
 .arma-tu-pc-tiers {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+  align-items: start;
 }
 
 .arma-tu-pc-tier {
@@ -60,13 +61,13 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
-@media (min-width: 768px) {
-  .arma-tu-pc-tiers {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
+@media (max-width: 767px) {
+  .arma-tu-pc-page {
+    gap: 10px;
+    padding: 10px;
   }
 
-  .arma-tu-pc-tier img {
-    max-height: 720px;
+  .arma-tu-pc-tiers {
+    gap: 8px;
   }
 }

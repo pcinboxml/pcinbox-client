@@ -36,6 +36,7 @@ import {
 import { detectMidSocket, midRamPlatform } from "../midLevelRules";
 import { detectProSocket, proRamPlatform } from "../proLevelRules";
 import styles from "./pc-build.module.css";
+import { FloatSelect, MultiFilterSelect } from "../floatingSelect";
 
 type Props = {
   nivel: string;
@@ -46,66 +47,6 @@ type Props = {
 
 function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
-}
-
-function toggleValue<T>(selected: T[], value: T): T[] {
-  return selected.includes(value)
-    ? selected.filter((item) => item !== value)
-    : [...selected, value];
-}
-
-function MultiFilterSelect<T extends string | number>({
-  name,
-  emptyLabel,
-  options,
-  selected,
-  onChange,
-}: {
-  name: string;
-  emptyLabel: string;
-  options: Array<{ value: T; label: string }>;
-  selected: T[];
-  onChange: (next: T[]) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const summary =
-    selected.length === 0
-      ? emptyLabel
-      : options
-          .filter((option) => selected.includes(option.value))
-          .map((option) => option.label)
-          .join(", ");
-
-  return (
-    <div className={styles.multiSelect}>
-      <button
-        type="button"
-        className={cx(styles.multiSelectButton, open && styles.multiSelectOpen)}
-        aria-expanded={open}
-        aria-label={name}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <span>{summary}</span>
-      </button>
-      {open ? (
-        <div className={styles.multiSelectMenu} role="group" aria-label={name}>
-          {options.map((option) => {
-            const checked = selected.includes(option.value);
-            return (
-              <label key={String(option.value)}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => onChange(toggleValue(selected, option.value))}
-                />
-                {option.label}
-              </label>
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 function BusyLabel({ label }: { label: string }) {
@@ -1362,20 +1303,14 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                   </label>
                   <label>
                     Ordenar
-                    <select
+                    <FloatSelect
+                      name="Ordenar"
                       value={filterDraft.sort}
-                      onChange={(event) =>
-                        setFilterDraft((current) =>
-                          current
-                            ? { ...current, sort: event.target.value as "" | "1" | "2" }
-                            : current,
-                        )
+                      options={sortOptions}
+                      onChange={(sort) =>
+                        setFilterDraft((current) => (current ? { ...current, sort } : current))
                       }
-                    >
-                      <option value="">Sin orden</option>
-                      <option value="1">Mayor precio</option>
-                      <option value="2">Menor precio</option>
-                    </select>
+                    />
                   </label>
                   {marcas.length > 0 && (
                     <div className={styles.filterField}>
@@ -1394,70 +1329,60 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                   {showCpuBrand && cpuBrands.length > 0 && (
                     <label>
                       Marca del procesador
-                      <select
+                      <FloatSelect
+                        name="Marca del procesador"
                         value={filterDraft.cpuBrand ?? ""}
-                        onChange={(event) =>
+                        options={[
+                          { value: "", label: "Todas" },
+                          ...cpuBrands.map((brand) => ({ value: brand, label: brand })),
+                        ]}
+                        onChange={(cpuBrand) =>
                           setFilterDraft((current) =>
                             current
                               ? {
                                   ...current,
-                                  cpuBrand: (event.target.value || null) as ProcessorBrand | null,
+                                  cpuBrand: (cpuBrand || null) as ProcessorBrand | null,
                                 }
                               : current,
                           )
                         }
-                      >
-                        <option value="">Todas</option>
-                        {cpuBrands.map((brand) => (
-                          <option key={brand} value={brand}>
-                            {brand}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </label>
                   )}
                   {showSocket && sockets.length > 0 && (
                     <label>
                       Socket
-                      <select
+                      <FloatSelect
+                        name="Socket"
                         value={filterDraft.socket ?? ""}
-                        onChange={(event) =>
+                        options={[
+                          { value: "", label: "Todos" },
+                          ...sockets.map((item) => ({ value: item, label: item })),
+                        ]}
+                        onChange={(socket) =>
                           setFilterDraft((current) =>
-                            current
-                              ? { ...current, socket: event.target.value || null }
-                              : current,
+                            current ? { ...current, socket: socket || null } : current,
                           )
                         }
-                      >
-                        <option value="">Todos</option>
-                        {sockets.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </label>
                   )}
                   {showMemory && memoryTypes.length > 0 && (
                     <label>
                       Tipo de memoria
-                      <select
+                      <FloatSelect
+                        name="Tipo de memoria"
                         value={filterDraft.memoryType ?? ""}
-                        onChange={(event) =>
+                        options={[
+                          { value: "", label: "Todos" },
+                          ...memoryTypes.map((item) => ({ value: item, label: item })),
+                        ]}
+                        onChange={(memoryType) =>
                           setFilterDraft((current) =>
-                            current
-                              ? { ...current, memoryType: event.target.value || null }
-                              : current,
+                            current ? { ...current, memoryType: memoryType || null } : current,
                           )
                         }
-                      >
-                        <option value="">Todos</option>
-                        {memoryTypes.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </label>
                   )}
                   <div className={styles.filterField}>
@@ -1698,63 +1623,53 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           )}
           <label className={sort ? styles.on : undefined}>
             Precio
-            <select
+            <FloatSelect
+              name="Precio"
               value={sort}
-              onChange={(event) => setSort(event.target.value as "" | "1" | "2")}
-            >
-              <option value="">Sin orden</option>
-              <option value="1">Mayor precio</option>
-              <option value="2">Menor precio</option>
-            </select>
+              options={sortOptions}
+              onChange={setSort}
+            />
           </label>
           {showCpuBrand && cpuBrands.length > 0 && (
             <label className={cpuBrand ? styles.on : undefined}>
               Marca del procesador
-              <select
+              <FloatSelect
+                name="Marca del procesador"
                 value={cpuBrand ?? ""}
-                onChange={(event) =>
-                  setCpuBrand((event.target.value || null) as ProcessorBrand | null)
-                }
-              >
-                <option value="">Todas</option>
-                {cpuBrands.map((brand) => (
-                  <option key={brand} value={brand}>
-                    {brand}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Todas" },
+                  ...cpuBrands.map((brand) => ({ value: brand, label: brand })),
+                ]}
+                onChange={(brand) => setCpuBrand((brand || null) as ProcessorBrand | null)}
+              />
             </label>
           )}
           {showSocket && sockets.length > 0 && (
             <label className={socket ? styles.on : undefined}>
               Socket
-              <select
+              <FloatSelect
+                name="Socket"
                 value={socket ?? ""}
-                onChange={(event) => setSocket(event.target.value || null)}
-              >
-                <option value="">Todos</option>
-                {sockets.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Todos" },
+                  ...sockets.map((item) => ({ value: item, label: item })),
+                ]}
+                onChange={(next) => setSocket(next || null)}
+              />
             </label>
           )}
           {showMemory && memoryTypes.length > 0 && (
             <label className={memoryType ? styles.on : undefined}>
               Tipo de memoria
-              <select
+              <FloatSelect
+                name="Tipo de memoria"
                 value={memoryType ?? ""}
-                onChange={(event) => setMemoryType(event.target.value || null)}
-              >
-                <option value="">Todos</option>
-                {memoryTypes.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Todos" },
+                  ...memoryTypes.map((item) => ({ value: item, label: item })),
+                ]}
+                onChange={(next) => setMemoryType(next || null)}
+              />
             </label>
           )}
           <button type="button" onClick={resetStepFilters}>

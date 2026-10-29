@@ -497,7 +497,25 @@
   box-shadow: 0 6px 14px rgba(26, 10, 40, 0.06);
 }
 
-.filters label.on select {
+.filters .multiSelect {
+  min-width: 148px;
+}
+
+.filters .multiSelectButton {
+  height: 40px;
+  border: 1px solid var(--app-border-strong, #d4d4d8);
+  border-radius: 999px;
+  background-color: var(--app-input-bg, #fff);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2371717a' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(26, 10, 40, 0.06);
+}
+
+.filters label.on .multiSelectButton {
   border-color: var(--app-brand);
   box-shadow: 0 0 0 3px var(--app-brand-soft);
 }
@@ -1505,16 +1523,18 @@
 }
 
 .multiSelectMenu {
+  position: fixed;
+  z-index: 10120;
   display: flex;
   flex-direction: column;
   gap: 2px;
   max-height: 220px;
   overflow: auto;
-  margin-top: 6px;
   padding: 6px;
   border: 1px solid var(--app-border);
   border-radius: 12px;
   background: var(--app-surface);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
 }
 
 .multiSelectMenu label {
@@ -1533,8 +1553,38 @@
   cursor: pointer;
 }
 
-.multiSelectMenu label:hover {
+.multiSelectMenu label:hover,
+.floatOption:hover,
+.floatOptionOn {
   background: var(--app-brand-soft);
+}
+
+.floatOption {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  color: var(--app-text);
+  cursor: pointer;
+}
+
+.quoteLada {
+  width: 90px;
+  height: 42px;
+  flex: 0 0 90px;
+  border-radius: 8px 0 0 8px;
+  border-right: 0;
+  padding-right: 28px;
+  background-position: right 8px center;
 }
 
 .multiSelectMenu input {
@@ -1683,10 +1733,11 @@
     align-items: center;
     height: 56px;
     margin-bottom: 12px;
-    border: 1px solid var(--app-border);
-    border-radius: 12px;
+    padding: 0 4px;
+    border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
+    border-bottom: 3px solid var(--app-brand);
+    border-radius: 10px;
     background: var(--app-surface);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   }
 }
 
@@ -1721,8 +1772,11 @@
     top: var(--app-header-sticky-height, 0px);
     z-index: 30;
     margin: 0 0 12px;
-    padding: 8px 0;
-    background: var(--app-bg);
+    padding: 10px 12px 12px;
+    background: var(--app-surface);
+    border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
+    border-bottom: 3px solid var(--app-brand);
+    border-radius: 10px;
   }
 
   .edgeActions button {
