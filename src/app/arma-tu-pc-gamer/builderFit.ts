@@ -171,7 +171,8 @@ export function pieceSocket(nivel: string, product: ProductI) {
 
 function namedPlatformBrand(product: ProductI): PlatformBrand | null {
   const specs = normalizeCaracteristicasRows(product.caracteristicas);
-  const blob = [product.name, product.nameMarca, ...specs.filter((row) => isProcessorBrandProp(row.prop)).map((row) => row.value)]
+  const brandName = (product as ProductI & { nameMarca?: string | null }).nameMarca;
+  const blob = [product.name, brandName, ...specs.filter((row) => isProcessorBrandProp(row.prop)).map((row) => row.value)]
     .map(normalize)
     .filter(Boolean)
     .join(" ");
