@@ -163,6 +163,7 @@ export default function useBuilderQuote() {
       cancelLabel: "Cancelar",
       ...rest,
       isOpen: true,
+      replaceCurrent: true,
       onClose: () => {
         if (onClose) onClose();
         else closeModal();

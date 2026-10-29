@@ -1,15 +1,14 @@
-# Plan: carga al continuar la cotización
+# Plan: el modal de cotización no se queda cargando
 
 ## Objetivo
-Al pulsar Continuar en los datos de la cotización, el botón muestra que está generando el PDF y no se puede pulsar otra vez hasta que termine.
+Cuando el PDF ya se generó, el modal de datos se sustituye por el de éxito o el de error. No se queda girando.
 
 ## Archivos
 - src/app/arma-tu-pc-gamer/useBuilderQuote.tsx
 
 ## Pasos
-1. Marcar el botón Continuar como cargando en cuanto empieza a generar la cotización.
-2. Mantener esa carga hasta el modal de éxito o de error.
-3. Devolver la promesa del botón para que el modal no corte el efecto al instante.
+1. Hacer que cada aviso de esta cotización reemplace al modal que ya está abierto.
+2. Así el de éxito o el de error aparecen en cuanto termina la descarga.
 
 ## Fuera de alcance
 - El diseño del modal.
