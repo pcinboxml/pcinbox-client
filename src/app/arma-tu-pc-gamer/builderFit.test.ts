@@ -17,6 +17,40 @@ test("el sku no declara socket, largo ni consumo", () => {
   );
 });
 
+test("una madre Intel no acepta un procesador AMD", () => {
+  const board = piece("MSI PRO B760-P", {
+    description: "comparado con AM5",
+    caracteristicas: [{ prop: "Marca del procesador", value: "Intel" }],
+  });
+  const cases = [
+    ["intermedia", piece("AMD Ryzen 5 7600")],
+    ["profesional", piece("AMD Ryzen 7 9700X")],
+  ] as const;
+  for (const [nivel, cpu] of cases) {
+    assert.match(
+      selectionIssue(nivel, "procesador", cpu, { madre: board }) ?? "",
+      /Intel y el procesador es AMD/,
+      nivel,
+    );
+    assert.match(
+      selectionIssue(nivel, "madre", board, { procesador: cpu }) ?? "",
+      /Intel y el procesador es AMD/,
+      nivel,
+    );
+  }
+});
+
+test("una madre B650 sigue aceptando un Ryzen de la misma plataforma", () => {
+  assert.equal(
+    selectionIssue("intermedia", "procesador", piece("Ryzen 5 7600"), { madre: piece("MSI B650") }),
+    null,
+  );
+  assert.equal(
+    selectionIssue("profesional", "procesador", piece("Ryzen 7 9700X"), { madre: piece("MSI B650") }),
+    null,
+  );
+});
+
 test("el socket sin confirmar no pasa en los tres niveles", () => {
   assert.match(
     selectionIssue("entrada", "madre", piece("Gigabyte A520M K B650M H"), {

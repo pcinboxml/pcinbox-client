@@ -27,14 +27,11 @@ import {
 } from "@/app/utils/branchStockFilters";
 import { type ProcessorBrand } from "@/app/utils/motherboardFilters";
 import { useBuilderStepCatalog } from "../builderCatalog";
-import { declaredDrawWatts, declaredGpuClearance, declaredGpuLength, declaredRadiators, declaredSupplyWatts, firstBuildIssue, livePieceVerdict, selectionIssue } from "../builderFit";
+import { declaredDrawWatts, declaredGpuClearance, declaredGpuLength, declaredRadiators, declaredSupplyWatts, firstBuildIssue, livePieceVerdict, piecePlatformBrand, pieceSocket, selectionIssue } from "../builderFit";
 import { BUILDER_STEPS } from "../builderSteps";
-import {
-  detectEntrySocket,
-  entryRamPlatform,
-} from "../entryLevelRules";
-import { detectMidSocket, midRamPlatform } from "../midLevelRules";
-import { detectProSocket, proRamPlatform } from "../proLevelRules";
+import { entryRamPlatform } from "../entryLevelRules";
+import { midRamPlatform } from "../midLevelRules";
+import { proRamPlatform } from "../proLevelRules";
 import styles from "./pc-build.module.css";
 import { FloatSelect, MultiFilterSelect } from "../floatingSelect";
 
@@ -79,7 +76,7 @@ function hasFiltersBesidesSearch(filters: {
   branches: BranchStockFilterId[];
 }) {
   return (
-    filters.sort !== "" ||
+    filters.sort !== DEFAULT_SORT ||
     filters.marcaIds.length > 0 ||
     Boolean(filters.cpuBrand) ||
     Boolean(filters.socket) ||
@@ -89,6 +86,7 @@ function hasFiltersBesidesSearch(filters: {
 }
 
 const PAGE_SIZE = 12;
+const DEFAULT_SORT = "2" as const;
 const UNDO_MS = 8000;
 
 function scrollBuilderCatalog() {
@@ -292,7 +290,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const debouncedQuery = useDebounced(query, 200);
   const [page, setPage] = useState(1);
   const [marcaIds, setMarcaIds] = useState<number[]>([]);
-  const [sort, setSort] = useState<"" | "1" | "2">("");
+  const [sort, setSort] = useState<"" | "1" | "2">(DEFAULT_SORT);
   const [branches, setBranches] = useState<BranchStockFilterId[]>([]);
   const [memoryType, setMemoryType] = useState<string | null>(null);
   const [cpuBrand, setCpuBrand] = useState<ProcessorBrand | null>(null);
@@ -535,9 +533,14 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     if (step.id !== "procesador" && step.id !== "madre") return null;
     const other = step.id === "procesador" ? selected.madre : selected.procesador;
     if (!other) return null;
-    if (isPro) return detectProSocket(other);
-    return isMid ? detectMidSocket(other) : detectEntrySocket(other);
-  }, [isMid, isPro, step.id, selected.madre, selected.procesador]);
+    return pieceSocket(nivel, other);
+  }, [nivel, step.id, selected.madre, selected.procesador]);
+  const platformLock = useMemo(() => {
+    if (step.id !== "procesador" && step.id !== "madre") return null;
+    const other = step.id === "procesador" ? selected.madre : selected.procesador;
+    if (!other) return null;
+    return piecePlatformBrand(nivel, other);
+  }, [nivel, step.id, selected.madre, selected.procesador]);
   const memoryLock = useMemo(() => {
     if (step.id !== "ram") return null;
     if (isPro) return proRamPlatform(selected);
@@ -587,6 +590,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     cpuBrand,
     socket,
     socketLock,
+    platformLock,
     memoryLock,
     radiators,
     gpuLength,
@@ -649,7 +653,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     setQuery("");
     setAppliedQuery("");
     setMarcaIds([]);
-    setSort("");
+    setSort(DEFAULT_SORT);
     setBranches([]);
     setMemoryType(null);
     setCpuBrand(null);
@@ -684,7 +688,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     if (filterDraft) {
       setQuery(filterDraft.query);
       setAppliedQuery(filterDraft.query.trim());
-      setSort(filterDraft.sort);
+      setSort(filterDraft.sort === "1" ? "1" : DEFAULT_SORT);
       setMarcaIds(filterDraft.marcaIds);
       setCpuBrand(filterDraft.cpuBrand);
       setSocket(filterDraft.socket);
@@ -719,7 +723,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
   const hasActiveFilters =
     appliedQuery.length > 0 ||
-    sort !== "" ||
+    sort !== DEFAULT_SORT ||
     marcaIds.length > 0 ||
     Boolean(cpuBrand) ||
     Boolean(socket) ||
@@ -728,7 +732,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
 
   useEffect(() => {
     setPage(1);
-  }, [stepId, appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, memoryLock, radiators, gpuLength, gpuClearance, minSupply, maxDraw, selected.ssd, selected.extra]);
+  }, [stepId, appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, platformLock, memoryLock, radiators, gpuLength, gpuClearance, minSupply, maxDraw, selected.ssd, selected.extra]);
 
   const total = Object.values(selected).reduce(
     (sum, product) =>
@@ -801,6 +805,16 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       resetStepFilters();
     }
     return dropped.length === 0;
+  };
+
+  const clearOptional = (item: (typeof BUILDER_STEPS)[number]) => {
+    if (item.required) return;
+    setSelected((current) => {
+      if (!current[item.id]) return current;
+      const next = { ...current };
+      delete next[item.id];
+      return next;
+    });
   };
 
   const requestProduct = (product: ProductI) => {
@@ -1206,6 +1220,15 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                       <span className={styles.stepDetail}>{detail}</span>
                     </span>
                   </button>
+                  {picked && !item.required ? (
+                    <button
+                      type="button"
+                      className={styles.unpick}
+                      onClick={() => clearOptional(item)}
+                    >
+                      Deseleccionar {formatProductDisplayName(picked.name)} de {item.label}
+                    </button>
+                  ) : null}
                 </li>
               );
             })}
@@ -1245,9 +1268,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   );
 
   const sortOptions: Array<{ value: "" | "1" | "2"; label: string }> = [
-    { value: "", label: "Sin orden" },
-    { value: "1", label: "Mayor precio" },
     { value: "2", label: "Menor precio" },
+    { value: "1", label: "Mayor precio" },
   ];
 
   const filterPanel =
@@ -1572,7 +1594,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         <div className={styles.filterBar}>
           <button
             type="button"
-            className={sort ? styles.filterBarOn : undefined}
+            className={sort !== DEFAULT_SORT ? styles.filterBarOn : undefined}
             onClick={() => {
               setFiltersOpen(false);
               setFilterDraft(null);
@@ -1621,7 +1643,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               })}
             </div>
           )}
-          <label className={sort ? styles.on : undefined}>
+          <label className={sort !== DEFAULT_SORT ? styles.on : undefined}>
             Precio
             <FloatSelect
               name="Precio"
@@ -1791,6 +1813,15 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                   >
                     {formatCurrency(product.price)}
                   </button>
+                  {active && !step.required ? (
+                    <button
+                      type="button"
+                      className={styles.unpickCard}
+                      onClick={() => clearOptional(step)}
+                    >
+                      Deseleccionar {formatProductDisplayName(product.name)} de {step.label}
+                    </button>
+                  ) : null}
                 </article>
               );
             })

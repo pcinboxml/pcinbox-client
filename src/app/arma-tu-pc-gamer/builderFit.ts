@@ -3,23 +3,28 @@ import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
 import { BUILDER_STEPS } from "./builderSteps";
 import {
   detectEntrySocket,
+  entryChipsetSocket,
   entryRamPlatform,
   matchesEntryLevel,
 } from "./entryLevelRules";
 import {
   detectMidSocket,
   matchesMidLevel,
+  midChipsetSocket,
   midRamPlatform,
 } from "./midLevelRules";
 import {
   detectProSocket,
   matchesProLevel,
+  proChipsetSocket,
   proRamPlatform,
 } from "./proLevelRules";
 import {
   extractDdrGenerations,
   normalizeCaracteristicasRows,
 } from "@/app/utils/memoryTypeFilters";
+import { isProcessorBrandProp } from "@/app/utils/motherboardFilters";
+import { hardenText, textHasLooseBrand } from "@/app/utils/looseMatch";
 import { declaredRadiators, isLiquidCooler } from "./radiatorFit";
 
 export { declaredRadiators, isLiquidCooler } from "./radiatorFit";
@@ -156,6 +161,60 @@ function midMessage(stepId: string): string {
   return "Esa pieza no cumple las reglas de PC intermedia.";
 }
 
+export type PlatformBrand = "INTEL" | "AMD";
+
+export function pieceSocket(nivel: string, product: ProductI) {
+  if (nivel === "profesional") return detectProSocket(product) ?? proChipsetSocket(product);
+  if (nivel === "intermedia") return detectMidSocket(product) ?? midChipsetSocket(product);
+  return detectEntrySocket(product) ?? entryChipsetSocket(product);
+}
+
+function namedPlatformBrand(product: ProductI): PlatformBrand | null {
+  const specs = normalizeCaracteristicasRows(product.caracteristicas);
+  const blob = [product.name, product.nameMarca, ...specs.filter((row) => isProcessorBrandProp(row.prop)).map((row) => row.value)]
+    .map(normalize)
+    .filter(Boolean)
+    .join(" ");
+  const folded = hardenText(blob);
+  const intel =
+    textHasLooseBrand("intel", blob) || /pentium|celeron|core ultra|corei[3579]/.test(folded);
+  const amd =
+    textHasLooseBrand("amd", blob) || /ryzen|threadripper|epyc|athlon/.test(folded);
+  if (intel === amd) return null;
+  return intel ? "INTEL" : "AMD";
+}
+
+function socketPlatformBrand(nivel: string, product: ProductI): PlatformBrand | null {
+  const socket = pieceSocket(nivel, product);
+  if (!socket) return null;
+  return socket.startsWith("LGA") ? "INTEL" : "AMD";
+}
+
+export function piecePlatformBrand(nivel: string, product: ProductI): PlatformBrand | null {
+  return namedPlatformBrand(product) ?? socketPlatformBrand(nivel, product);
+}
+
+function brandLabel(brand: PlatformBrand): string {
+  return brand === "INTEL" ? "Intel" : "AMD";
+}
+
+function brandIssue(
+  nivel: string,
+  stepId: string,
+  product: ProductI,
+  selected: Record<string, ProductI>,
+): string | null {
+  if (stepId !== "procesador" && stepId !== "madre") return null;
+  const other = stepId === "procesador" ? selected.madre : selected.procesador;
+  if (!other) return null;
+  const next = piecePlatformBrand(nivel, product);
+  const current = piecePlatformBrand(nivel, other);
+  if (!next || !current || next === current) return null;
+  const board = stepId === "madre" ? next : current;
+  const cpu = stepId === "procesador" ? next : current;
+  return `La tarjeta madre es para ${brandLabel(board)} y el procesador es ${brandLabel(cpu)}. No se pueden combinar.`;
+}
+
 function socketIssue(
   nivel: string,
   stepId: string,
@@ -165,14 +224,8 @@ function socketIssue(
   if (stepId !== "procesador" && stepId !== "madre") return null;
   const other = stepId === "procesador" ? selected.madre : selected.procesador;
   if (!other) return null;
-  const detect =
-    nivel === "profesional"
-      ? detectProSocket
-      : nivel === "intermedia"
-        ? detectMidSocket
-        : detectEntrySocket;
-  const next = detect(product);
-  const current = detect(other);
+  const next = pieceSocket(nivel, product);
+  const current = pieceSocket(nivel, other);
   if (!next || !current) {
     return "No se pudo confirmar el socket. Tiene que coincidir con el de la otra pieza.";
   }
@@ -311,6 +364,7 @@ export function selectionIssue(
     return proMessage(stepId);
   }
   return (
+    brandIssue(nivel, stepId, product, selected) ??
     socketIssue(nivel, stepId, product, selected) ??
     ramIssue(nivel, stepId, product, selected) ??
     radiatorIssue(stepId, product, selected) ??

@@ -114,13 +114,16 @@ function explicitSockets(blob: string): ProSocket[] {
   return [...found];
 }
 
+export function proChipsetSocket(product: ProductI): ProSocket | null {
+  const found = chipsetsIn(textOf(product));
+  return found.length === 1 ? found[0] : null;
+}
+
 export function detectProSocket(product: ProductI): ProSocket | null {
   const blob = textOf(product);
-  const explicit = explicitSockets(blob);
-  if (explicit.length === 1) return explicit[0];
-  const chipsets = chipsetsIn(blob);
-  if (chipsets.length === 1) return chipsets[0];
-  if (explicit.length > 1 || chipsets.length > 1) return null;
+  const found = new Set<ProSocket>([...explicitSockets(blob), ...chipsetsIn(blob)]);
+  if (found.size === 1) return [...found][0];
+  if (found.size > 1) return null;
   return socketFromCpuModel(blob);
 }
 

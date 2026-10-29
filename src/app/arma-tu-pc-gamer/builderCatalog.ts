@@ -85,6 +85,7 @@ export type BuilderCatalogArgs = {
   cpuBrand: ProcessorBrand | null;
   socket: string | null;
   socketLock: MidSocket | null;
+  platformLock: "INTEL" | "AMD" | null;
   memoryLock: "DDR4" | "DDR5" | null;
   radiators: number[];
   gpuLength: number | null;
@@ -111,6 +112,7 @@ function requestUrl(args: BuilderCatalogArgs, page: number): string {
   if (args.cpuBrand) params.set("cpuBrand", args.cpuBrand);
   if (args.socket) params.set("socket", args.socket);
   if (args.socketLock) params.set("socketLock", args.socketLock);
+  if (args.platformLock) params.set("platformLock", args.platformLock);
   if (args.memoryLock) params.set("memoryLock", args.memoryLock);
   if (args.radiators.length) params.set("radiators", args.radiators.join(","));
   if (args.gpuLength) params.set("gpuLength", String(args.gpuLength));
@@ -137,6 +139,7 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
     args.cpuBrand,
     args.socket,
     args.socketLock,
+    args.platformLock,
     args.memoryLock,
     args.radiators.join(","),
     args.gpuLength,

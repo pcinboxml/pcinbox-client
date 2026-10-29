@@ -27,6 +27,7 @@ function request(partial: Partial<BuilderCatalogRequest>): BuilderCatalogRequest
     cpuBrand: null,
     socket: null,
     socketLock: null,
+    platformLock: null,
     memoryLock: null,
     radiators: [],
     gpuLength: null,
@@ -62,6 +63,25 @@ const snapshot = {
   marcas: [],
   loadedAt: 0,
 } as CatalogSnapshot;
+
+test("un procesador AMD sale del catálogo si la madre es Intel", () => {
+  const withIntel = {
+    ...snapshot,
+    products: [
+      ...snapshot.products,
+      product("cpu-intel", "Intel Core i5-14400", "Procesadores"),
+      product("board-intel", "MSI PRO B760-P comparado con AM5", "Tarjetas Madre"),
+    ],
+  } as CatalogSnapshot;
+  assert.deepEqual(
+    ids(withIntel, { stepId: "procesador", nivel: "intermedia", platformLock: "INTEL", socketLock: "LGA1700" }),
+    ["cpu-intel"],
+  );
+  assert.deepEqual(
+    ids(withIntel, { stepId: "madre", nivel: "intermedia", platformLock: "AMD", socketLock: "AM5" }),
+    ["board-ok"],
+  );
+});
 
 test("el socket ambiguo sale del catálogo cuando la otra pieza ya tiene socket", () => {
   assert.deepEqual(ids(snapshot, { socketLock: "AM5" }), ["board-ok"]);
