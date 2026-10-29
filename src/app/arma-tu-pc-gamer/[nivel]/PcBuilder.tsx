@@ -341,7 +341,7 @@ function readDraft(nivel: string): BuilderDraft {
 }
 
 export default function PcBuilder({ nivel, title, image, className }: Props) {
-  const { dataCategories, setDataModal, setDataNotification } = useTheContext();
+  const { dataCategories, setDataModal } = useTheContext();
   const { formatCurrency } = useService();
   const { addToCart } = useAddToCart();
   const { startQuote, quoting } = useBuilderQuote();
@@ -435,15 +435,30 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   }, [hydrated, nivel, stepId, selected]);
 
   const notify = (message: string, type: NoticeType = "info") => {
-    setDataNotification({
-      open: true,
-      type,
+    const close = () => {
+      setDataModal((prev) =>
+        prev.source === "pc-builder-notice"
+          ? { ...prev, isOpen: false, children: undefined, source: undefined }
+          : prev,
+      );
+    };
+    setDataModal({
+      isOpen: true,
+      type: type === "error" ? "error" : type === "info" ? "info" : "warning",
+      title:
+        type === "error"
+          ? "No se pudo continuar"
+          : type === "info"
+            ? "Cambio en tu armado"
+            : "Revisa el armado",
       message,
-      handleClose: () =>
-        setDataNotification((prev) => ({
-          ...prev,
-          open: false,
-        })),
+      showActions: true,
+      confirmLabel: "Entendido",
+      cancelLabel: "",
+      replaceCurrent: true,
+      source: "pc-builder-notice",
+      onClose: close,
+      onConfirm: close,
     });
   };
 
@@ -566,7 +581,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       const notes = [...priceNotes, ...result.notes];
       if (notes.length) notify(notes.join(" "), priceNotes.length && result.type === "info" ? "info" : result.type);
     });
-  }, [formatCurrency, nivel, setDataNotification]);
+  }, [formatCurrency, nivel, setDataModal]);
 
   const step = BUILDER_STEPS.find((item) => item.id === stepId) ?? BUILDER_STEPS[0];
   const isEntry = nivel === "entrada";
@@ -794,7 +809,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     const issue = selectionIssue(nivel, step.id, product, selected);
     if (issue) {
       notify(issue, "warning");
-      return;
+      return false;
     }
 
     const duplicate = Object.entries(selected).find(
@@ -803,7 +818,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     );
     if (duplicate) {
       notify("Esa pieza ya está en otro paso de la build.", "warning");
-      return;
+      return false;
     }
 
     const others = Object.entries(selected)
@@ -812,7 +827,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     const conflict = findDdrIncompatibility(product, others, dataCategories);
     if (conflict) {
       notify(conflict.message, "warning");
-      return;
+      return false;
     }
 
     const nextSelected = { ...selected, [step.id]: product };
@@ -820,7 +835,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     let problem = firstBuildIssue(nivel, nextSelected);
     if (problem?.stepId === step.id) {
       notify(problem.message, "warning");
-      return;
+      return false;
     }
     while (problem && problem.stepId !== step.id && nextSelected[problem.stepId]) {
       delete nextSelected[problem.stepId];
@@ -844,6 +859,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       setStepId(upcoming.id);
       resetStepFilters();
     }
+    return dropped.length === 0;
   };
 
   const requestProduct = (product: ProductI) => {
@@ -897,8 +913,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           product={product}
           onChoose={({ product: picked, storeId, quantity }) => {
             const safeQty = Math.max(1, Math.floor(Number(quantity) || 1));
-            chooseProduct({ ...picked, storeId, quantity: safeQty });
-            dismiss();
+            const placed = chooseProduct({ ...picked, storeId, quantity: safeQty });
+            if (placed) dismiss();
           }}
         />
       ),
@@ -971,7 +987,6 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     if (!pieces) return false;
     finishingRef.current = true;
     setFinishing(true);
-    const notes: string[] = [];
     try {
       const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
       if (!confirmed) {
@@ -1001,23 +1016,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           );
           return false;
         }
-        const previous = result.data?.previousQuantity ?? 0;
-        const inCart = result.data?.quantity ?? requested;
-        const added = result.data?.quantityAdded ?? Math.max(0, inCart - previous);
-        const name = productLabel(product);
-        if (previous > 0 && added > 0) {
-          notes.push(
-            `${name}: se sumó ${added} a las ${previous} de esa bodega. Ahora hay ${inCart} y el subtotal usa ese total.`,
-          );
-        } else if (added <= 0) {
-          notes.push(`${name}: ya estaba en el máximo de esa bodega (${inCart}).`);
-        } else if (inCart < requested) {
-          notes.push(`${name}: se agregaron ${inCart}. Esa bodega no tiene más stock.`);
-        } else {
-          notes.push(`${name}: ${inCart} en el carrito.`);
-        }
       }
-      notify(notes.join(" "), "success");
       dismissModal(true);
       return true;
     } finally {
