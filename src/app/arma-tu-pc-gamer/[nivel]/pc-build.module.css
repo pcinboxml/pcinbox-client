@@ -312,6 +312,19 @@
   cursor: wait;
 }
 
+@media (max-width: 1023px) {
+  :global(.app-modal-panel--fill):has(.finishOptions) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(92dvh, 100%);
+  }
+
+  :global(.app-modal-panel--fill):has(.finishOptions) :global(.app-modal-card) {
+    height: auto;
+    flex: 0 1 auto;
+  }
+}
+
 @media (max-width: 640px) {
   :global(.app-modal-panel):has(.finishOptions) :global(.app-modal-card) > div:first-child {
     padding: 18px 18px 14px !important;
