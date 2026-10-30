@@ -124,6 +124,7 @@ export function builderViewFromSearch(search: string): { stepId: string; view: B
     .map((item) => Number(item))
     .filter((id) => Number.isFinite(id) && id > 0);
   const q = params.get("q") ?? "";
+  const cpu = params.get("cpu");
   return {
     stepId,
     view: readView({
@@ -134,7 +135,7 @@ export function builderViewFromSearch(search: string): { stepId: string; view: B
       sort: params.get("sort") === "1" ? "1" : "2",
       branches: (params.get("bodegas") ?? "").split(",").filter(Boolean) as BranchStockFilterId[],
       memoryType: params.get("memoria"),
-      cpuBrand: params.get("cpu") === "INTEL" || params.get("cpu") === "AMD" ? params.get("cpu") : null,
+      cpuBrand: cpu === "INTEL" || cpu === "AMD" ? cpu : null,
       socket: params.get("socket"),
     }),
   };
