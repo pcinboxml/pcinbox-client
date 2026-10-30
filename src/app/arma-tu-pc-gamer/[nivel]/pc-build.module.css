@@ -1949,4 +1949,106 @@
   }
 }
 
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  width: 100%;
+  text-align: left;
+}
+
+.noticeLead {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.noticeList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(52vh, 420px);
+  margin: 0;
+  padding: 2px 4px 2px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.noticeItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--app-border);
+  border-left: 3px solid var(--app-brand);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--app-bg) 55%, var(--app-surface));
+}
+
+.noticeItem strong {
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.noticeItem > span:last-child {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.noticeKind {
+  width: fit-content;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--app-brand-soft);
+  color: var(--app-brand-text);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.noticeItem[data-kind="price"] {
+  border-left-color: var(--app-brand);
+}
+
+.noticeItem[data-kind="stock"] {
+  border-left-color: #d97706;
+}
+
+.noticeItem[data-kind="stock"] .noticeKind {
+  background: color-mix(in srgb, #d97706 16%, var(--app-surface));
+  color: #b45309;
+}
+
+.noticeItem[data-kind="removed"] {
+  border-left-color: #e11d48;
+}
+
+.noticeItem[data-kind="removed"] .noticeKind {
+  background: color-mix(in srgb, #e11d48 14%, var(--app-surface));
+  color: #be123c;
+}
+
+.noticeItem[data-kind="compat"] {
+  border-left-color: var(--app-brand);
+}
+
+:global(.app-modal-panel):has(.notice) {
+  max-width: 520px;
+  max-height: min(88dvh, 680px);
+}
+
+:global(.app-modal-panel):has(.notice) :global(.app-modal-scroll) {
+  overflow: hidden;
+}
+
 

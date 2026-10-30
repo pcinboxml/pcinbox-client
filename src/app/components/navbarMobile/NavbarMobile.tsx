@@ -17,6 +17,7 @@ import {
   MdHome,
   MdChevronRight,
   MdLaptop,
+  MdMemory,
   MdBuild,
   MdHistory,
 } from "react-icons/md";
@@ -222,6 +223,11 @@ const NavbarResponsive = () => {
 
   const goToReservasMantenimiento = () => {
     onRouterLink("/reservas/mantenimiento");
+    closeMobileMenu();
+  };
+
+  const goToArmaTuPc = () => {
+    onRouterLink("/arma-tu-pc-gamer");
     closeMobileMenu();
   };
 
@@ -554,6 +560,16 @@ const NavbarResponsive = () => {
                                   </a>
                                 </li>
                               ))}
+                              <li>
+                                <a
+                                  role="button"
+                                  className="menu-cuenta-link"
+                                  onClick={() => onRouterLink("/arma-tu-pc-gamer")}
+                                >
+                                  <MdMemory size={18} color="var(--app-brand)" aria-hidden />
+                                  <span>Arma tu PC</span>
+                                </a>
+                              </li>
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
                               Cerrar Sesión
@@ -759,7 +775,6 @@ const NavbarResponsive = () => {
           </div>
 
           <div className="mobile-actions">
-            <ThemeToggle variant="compact" className="mobile-theme-toggle" />
             <button
               className="mobile-action-btn"
               onClick={() => setSearchOpen(!searchOpen)}
@@ -850,6 +865,19 @@ const NavbarResponsive = () => {
                   >
                     <MdHome size={20} color="var(--app-brand)" />
                     <span>Inicio</span>
+                    <MdChevronRight
+                      size={18}
+                      color="#ccc"
+                      className="ml-auto"
+                    />
+                  </button>
+
+                  <button
+                    className="drawer-nav-item"
+                    onClick={goToArmaTuPc}
+                  >
+                    <MdMemory size={20} color="var(--app-brand)" />
+                    <span>Arma tu PC</span>
                     <MdChevronRight
                       size={18}
                       color="#ccc"

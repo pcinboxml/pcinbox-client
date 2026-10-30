@@ -9,6 +9,7 @@ import useAddToCart from "@/app/hooks/useAddToCart";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import BuilderFinishModal from "../BuilderFinishModal";
+import BuilderNotice from "../BuilderNotice";
 import BuilderWarehouseModal from "../BuilderWarehouseModal";
 import useBuilderQuote from "../useBuilderQuote";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
@@ -27,6 +28,16 @@ import {
 } from "@/app/utils/branchStockFilters";
 import { type ProcessorBrand } from "@/app/utils/motherboardFilters";
 import { useBuilderStepCatalog } from "../builderCatalog";
+import {
+  builderViewFromSearch,
+  clearBuilderStepViews,
+  defaultBuilderStepView,
+  publishBuilderUrl,
+  readBuilderStepView,
+  readBuilderUrl,
+  writeBuilderStepView,
+  type BuilderStepView,
+} from "../builderViewSession";
 import { declaredDrawWatts, declaredGpuClearance, declaredGpuLength, declaredRadiators, declaredSupplyWatts, firstBuildIssue, livePieceVerdict, piecePlatformBrand, pieceSocket, selectionIssue } from "../builderFit";
 import { BUILDER_STEPS } from "../builderSteps";
 import { entryRamPlatform } from "../entryLevelRules";
@@ -311,6 +322,12 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const selectedRef = useRef(selected);
   const stepIdRef = useRef(stepId);
   const finishingRef = useRef(false);
+  const shownStepRef = useRef<string | null>(null);
+  const restoredPageRef = useRef<number | null>(null);
+  const suppressViewWriteRef = useRef(false);
+  const forgetViewsRef = useRef(false);
+  const viewRef = useRef<BuilderStepView>(defaultBuilderStepView());
+  const urlViewRef = useRef<{ stepId: string; view: BuilderStepView } | null>(null);
 
   useEffect(() => {
     selectedRef.current = selected;
@@ -325,7 +342,15 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     try {
       const draft = readDraft(nivel);
       setSelected(draft.selected);
-      setStepId(draft.stepId);
+      const fromUrl =
+        builderViewFromSearch(window.location.search) ??
+        builderViewFromSearch(readBuilderUrl(nivel) ?? "");
+      if (fromUrl) {
+        urlViewRef.current = fromUrl;
+        setStepId(fromUrl.stepId);
+      } else {
+        setStepId(draft.stepId);
+      }
       localStorage.setItem(key, JSON.stringify(draft));
       sessionStorage.removeItem(key);
     } catch {
@@ -373,7 +398,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     }
   }, [hydrated, nivel, stepId, selected]);
 
-  const notify = (message: string, type: NoticeType = "info") => {
+  const notify = (message: string | string[], type: NoticeType = "info") => {
+    const notes = (Array.isArray(message) ? message : [message]).map((item) => item.trim()).filter(Boolean);
     const close = () => {
       setDataModal((prev) =>
         prev.source === "pc-builder-notice"
@@ -390,7 +416,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
           : type === "info"
             ? "Cambio en tu armado"
             : "Revisa el armado",
-      message,
+      message: <BuilderNotice notes={notes} />,
       showActions: true,
       confirmLabel: "Entendido",
       cancelLabel: "",
@@ -452,7 +478,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     if (!result.changed) return;
     setSelected(result.next);
     if (result.droppedStep) setStepId(result.droppedStep);
-    if (result.notes.length) notify(result.notes.join(" "), result.type);
+    if (result.notes.length) notify(result.notes, result.type);
   }, [hydrated, nivel]);
 
   useEffect(() => {
@@ -475,7 +501,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
               : prev,
           );
         }
-        if (result.notes.length) notify(result.notes.join(" "), result.type);
+        if (result.notes.length) notify(result.notes, result.type);
       } catch {
         // La otra pestaña escribió un borrador ilegible.
       }
@@ -518,7 +544,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         );
       }
       const notes = [...priceNotes, ...result.notes];
-      if (notes.length) notify(notes.join(" "), priceNotes.length && result.type === "info" ? "info" : result.type);
+      if (notes.length) notify(notes, priceNotes.length && result.type === "info" ? "info" : result.type);
     });
   }, [formatCurrency, nivel, setDataModal]);
 
@@ -730,9 +756,94 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     Boolean(memoryType) ||
     branches.length > 0;
 
+  const stepView = (): BuilderStepView => ({
+    query,
+    appliedQuery,
+    page,
+    marcaIds,
+    sort,
+    branches,
+    memoryType,
+    cpuBrand,
+    socket,
+  });
+  viewRef.current = stepView();
+
+  const showStepView = (view: BuilderStepView) => {
+    const filtersDiffer =
+      view.query !== query ||
+      view.appliedQuery !== appliedQuery ||
+      view.sort !== sort ||
+      view.memoryType !== memoryType ||
+      view.cpuBrand !== cpuBrand ||
+      view.socket !== socket ||
+      view.marcaIds.join(",") !== marcaIds.join(",") ||
+      view.branches.join(",") !== branches.join(",");
+    if (filtersDiffer) restoredPageRef.current = view.page;
+    setQuery(view.query);
+    setAppliedQuery(view.appliedQuery);
+    setMarcaIds(view.marcaIds);
+    setSort(view.sort);
+    setBranches(view.branches);
+    setMemoryType(view.memoryType);
+    setCpuBrand(view.cpuBrand);
+    setSocket(view.socket);
+    setPage(view.page);
+    setFilterDraft(null);
+    setFiltersOpen(false);
+    setSortOpen(false);
+  };
+
   useEffect(() => {
+    if (!hydrated) return;
+    if (shownStepRef.current === stepId) return;
+    if (!forgetViewsRef.current && shownStepRef.current) {
+      writeBuilderStepView(nivel, shownStepRef.current, viewRef.current);
+    }
+    forgetViewsRef.current = false;
+    shownStepRef.current = stepId;
+    suppressViewWriteRef.current = true;
+    const fromUrl = urlViewRef.current?.stepId === stepId ? urlViewRef.current.view : null;
+    urlViewRef.current = null;
+    showStepView(fromUrl ?? readBuilderStepView(nivel, stepId));
+  }, [hydrated, nivel, stepId]);
+
+  useEffect(() => {
+    if (!hydrated || shownStepRef.current !== stepId) return;
+    if (suppressViewWriteRef.current) {
+      suppressViewWriteRef.current = false;
+      return;
+    }
+    writeBuilderStepView(nivel, stepId, viewRef.current);
+    publishBuilderUrl(nivel, stepId, viewRef.current);
+  }, [hydrated, nivel, stepId, query, appliedQuery, page, marcaIds, sort, branches, memoryType, cpuBrand, socket]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const parsed = builderViewFromSearch(window.location.search);
+      if (!parsed) return;
+      urlViewRef.current = parsed;
+      if (parsed.stepId === stepIdRef.current) {
+        shownStepRef.current = parsed.stepId;
+        suppressViewWriteRef.current = true;
+        showStepView(parsed.view);
+        return;
+      }
+      setStepId(parsed.stepId);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [query, appliedQuery, page, marcaIds, sort, branches, memoryType, cpuBrand, socket]);
+
+  useEffect(() => {
+    if (restoredPageRef.current != null) {
+      const pageToKeep = restoredPageRef.current;
+      restoredPageRef.current = null;
+      setPage(pageToKeep);
+      return;
+    }
     setPage(1);
-  }, [stepId, appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, platformLock, memoryLock, radiators, gpuLength, gpuClearance, minSupply, maxDraw, selected.ssd, selected.extra]);
+  }, [appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, platformLock, memoryLock, radiators, gpuLength, gpuClearance, minSupply, maxDraw, selected.ssd, selected.extra]);
 
   const total = Object.values(selected).reduce(
     (sum, product) =>
@@ -787,7 +898,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       dropped.push(`${problem.message} Elígela de nuevo.`);
       problem = firstBuildIssue(nivel, nextSelected);
     }
-    if (dropped.length) notify(dropped.join(" "), "warning");
+    if (dropped.length) notify(dropped, "warning");
     setUndo(null);
     setSelected(nextSelected);
     const currentIndex = BUILDER_STEPS.findIndex((item) => item.id === step.id);
@@ -799,10 +910,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
     );
     if (droppedStep) {
       setStepId(droppedStep.id);
-      resetStepFilters();
     } else if (upcoming) {
       setStepId(upcoming.id);
-      resetStepFilters();
     }
     return dropped.length === 0;
   };
@@ -1063,6 +1172,8 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
         };
         setSelected({});
         setStepId(BUILDER_STEPS[0].id);
+        forgetViewsRef.current = true;
+        clearBuilderStepViews(nivel);
         resetStepFilters();
         setUndo(snapshot);
         setUndoLeft(UNDO_MS);
@@ -1200,7 +1311,6 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                     )}
                     onClick={() => {
                       setStepId(item.id);
-                      resetStepFilters();
                       setTimelineOpen(false);
                     }}
                   >
