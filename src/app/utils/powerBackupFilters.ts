@@ -242,7 +242,7 @@ export function countProductsByPowerBackupKind(
   products: readonly unknown[],
   kind: PowerBackupKind,
 ): number {
-  return products.reduce(
+  return products.reduce<number>(
     (count, product) => count + (productMatchesPowerBackupKind(product, kind) ? 1 : 0),
     0,
   );
