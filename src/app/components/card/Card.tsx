@@ -1,6 +1,5 @@
 "use client";
 import "./card.css";
-import Rating from "@mui/material/Rating";
 import { MdAutorenew, MdShoppingCart } from "react-icons/md";
 import useService from "@/app/services/useService";
 import ProductI from "@/app/interfaces/products/product.interface";
@@ -31,6 +30,7 @@ import {
   openBranchSelectorModal,
 } from "@/app/utils/branchSelectorModal";
 import { useThemeMode } from "@/app/providers/ThemeProvider";
+import ProductRatingSummary from "@/app/components/productRatingSummary/ProductRatingSummary";
 
 function resolveProductImages(product: ProductI): string[] {
   const raw =
@@ -174,15 +174,12 @@ const Card = ({ product }: { product: ProductI }) => {
         </span>
 
         <div className="rating-row">
-          <Rating
-            name={`card-rating-${product.idProduct}`}
-            max={5}
-            readOnly
-            value={ratingTotal}
-            size="small"
-            sx={{ color: "var(--app-brand)" }}
+          <ProductRatingSummary
+            averageRating={ratingTotal}
+            reviews={product.reviews}
+            productId={product.idProduct}
+            compact
           />
-          <span className="review-count">({product.reviews?.length ?? 0})</span>
         </div>
 
         {product.caracteristicas ? (

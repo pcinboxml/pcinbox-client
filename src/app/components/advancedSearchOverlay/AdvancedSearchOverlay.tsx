@@ -34,7 +34,11 @@ const buildResultsUrl = (params: {
   if (params.name) query.set("name", params.name);
   if (params.categoryId) query.set("categoryId", String(params.categoryId));
   if (params.single) query.set("single", "1");
-  // No incluir `page`: al elegir coincidencia debe abrir siempre en página 1.
+  if (params.single) {
+    return `/result-search-category?${query.toString()}`;
+  }
+  // Listado nuevo: no heredar marca, sucursal ni el resto de filtros.
+  query.set("fresh", "1");
   return withPreservedOrder(`/result-search-category?${query.toString()}`);
 };
 
@@ -113,10 +117,12 @@ const AdvancedSearchOverlay: React.FC<AdvancedSearchOverlayProps> = ({
   const availableCategories = useMemo(() => {
     const catMap = new Map<string, { id: string; name: string; count: number }>();
     searchResults.forEach((p: any) => {
-      if (p.categoryId && p.categoryName) {
+      const categoryLabel =
+        p.categoryName || p.nameCategory || p.categories?.name;
+      if (p.categoryId && categoryLabel) {
         const id = String(p.categoryId);
         if (!catMap.has(id)) {
-          catMap.set(id, { id, name: p.categoryName, count: 0 });
+          catMap.set(id, { id, name: categoryLabel, count: 0 });
         }
         catMap.get(id)!.count++;
       }

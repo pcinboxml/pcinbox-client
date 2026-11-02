@@ -17,7 +17,9 @@ import {
   MdChevronLeft,
   MdChevronRight,
   MdStore,
+  MdChat,
 } from "react-icons/md";
+import { FaWhatsapp } from "react-icons/fa";
 import useFavorites from "../../services/useFavorites";
 import EmptyState from "@/app/components/emptyState/EmptyState";
 import CatalogPageSkeleton from "@/app/components/skeleton/CatalogPageSkeleton";
@@ -27,7 +29,7 @@ import ReactPlayer from "react-player";
 import { useTheContext } from "@/app/services/globalContext";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import ProductI from "@/app/interfaces/products/product.interface";
-import { getShareProductUrl } from "@/app/lib/getSiteUrl";
+import { getProductUrl, getShareProductUrl } from "@/app/lib/getSiteUrl";
 import {
   needsBranchSelector,
   openBranchSelectorModal,
@@ -43,7 +45,11 @@ import {
   getFilteredBranchStocks,
   shouldShowBranchStockTooltip,
 } from "@/app/utils/branchDisplay";
-import { isTechSmartBranchDisabled } from "@/app/utils/checkoutProviders";
+import {
+  DICOTECH_PROVIDER_ID,
+  TECHSMART_PROVIDER_ID,
+  isTechSmartBranchDisabled,
+} from "@/app/utils/checkoutProviders";
 import { formatProductWarrantyLabel } from "@/app/utils/productWarranty";
 
 const DetailsProduct = () => {
@@ -227,6 +233,17 @@ const DetailsProduct = () => {
         dataProduct.warrantyMonths,
       )
     : null;
+
+  const providerId = Number(dataProduct?.providerId);
+  const showCompatibilityAsk =
+    providerId === TECHSMART_PROVIDER_ID ||
+    providerId === DICOTECH_PROVIDER_ID;
+  const compatibilityWhatsAppHref =
+    showCompatibilityAsk && idProduct
+      ? `https://wa.me/524775334127?text=${encodeURIComponent(
+          `Hola, me interesa ${dataProduct?.name?.trim() || "este producto"} (${getProductUrl(idProduct)}). ¿Me ayudan a confirmar si es compatible con mi equipo?`,
+        )}`
+      : "";
 
   // useEffect(() => {
   //   fnGetServerSession(idProduct);
@@ -502,6 +519,30 @@ const DetailsProduct = () => {
                   </div>
                   <strong className="dp-warranty-value">{warrantyLabel}</strong>
                 </div>
+              ) : null}
+
+              {showCompatibilityAsk ? (
+                <section className="dp-compat-card" aria-label="Compatibilidad con tu PC">
+                  <div className="dp-compat-head">
+                    <MdChat size={22} className="dp-compat-icon" aria-hidden />
+                    <div>
+                      <h2 className="dp-compat-title">¿Es compatible con tu PC?</h2>
+                      <p className="dp-compat-text">
+                        Mándanos el modelo de tu equipo y te confirmamos antes de
+                        comprar. El mensaje ya lleva este producto.
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    className="dp-compat-btn"
+                    href={compatibilityWhatsAppHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FaWhatsapp size={18} aria-hidden />
+                    Preguntar por WhatsApp
+                  </a>
+                </section>
               ) : null}
 
               {/* Quantity selector */}

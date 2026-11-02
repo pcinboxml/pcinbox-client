@@ -11,6 +11,8 @@ export default function CategoryResultsContent() {
   const searchParams = useSearchParams();
   const { dataCategories } = useTheContext();
   const categoryId = Number(searchParams.get("categoryId"));
+  const clickedProductId = searchParams.get("idProduct");
+  const singlePick = searchParams.get("single") === "1" && Boolean(clickedProductId);
 
   useEffect(() => {
     setIsHydrated(true);
@@ -26,7 +28,10 @@ export default function CategoryResultsContent() {
       category.name?.trim().toUpperCase() === "SOFTWARE",
   );
 
-  return softwareCategory ? (
+  // El catálogo de licencias no lee idProduct/single: un clic del buscador
+  // en un producto de Software no mostraría ese producto. El menú de la
+  // categoría (sin single) sigue en SoftwareCategoryContent.
+  return softwareCategory && !singlePick ? (
     <SoftwareCategoryContent />
   ) : (
     <SearchCategoryContent />

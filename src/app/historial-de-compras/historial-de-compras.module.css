@@ -44,6 +44,10 @@
   border: 1px solid color-mix(in srgb, var(--app-brand) 8%, transparent);
   padding: 22px 24px 24px;
   margin-bottom: 24px;
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+  container-name: purchase-filters;
 }
 
 .filtersGrid {
@@ -51,6 +55,8 @@
   grid-template-columns: 1fr;
   gap: 16px;
   align-items: end;
+  width: 100%;
+  min-width: 0;
 }
 
 .filterGroupStatus,
@@ -92,9 +98,14 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 10px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dateRange .filterControl {
+  display: block;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -173,7 +184,7 @@
 /* Escritorio amplio: período y buscar un poco más anchos abajo */
 @media (min-width: 1280px) {
   .filtersGrid {
-    grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 20px 28px;
   }
 
@@ -183,16 +194,20 @@
   }
 }
 
-/* Pantalla muy ancha: una fila cómoda solo si cabe de verdad */
-@media (min-width: 1600px) {
+/*
+  Una sola fila solo cuando la tarjeta (no la ventana) tiene sitio.
+  El sidebar de Mi cuenta come ~280px, así que un media query de la
+  ventana deja a Buscar fuera de la tarjeta.
+*/
+@container purchase-filters (min-width: 1080px) {
   .filtersGrid {
     grid-template-columns:
-      minmax(180px, 0.85fr)
-      minmax(180px, 0.85fr)
-      minmax(280px, 1.2fr)
-      minmax(260px, 1.15fr);
+      minmax(0, 0.85fr)
+      minmax(0, 0.95fr)
+      minmax(0, 1.35fr)
+      minmax(0, 1.1fr);
     grid-template-areas: "payment status period search";
-    gap: 20px 24px;
+    gap: 20px 16px;
   }
 }
 
@@ -273,10 +288,15 @@
 
 .searchInputWrap {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .searchInputWrap .filterControl {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding-right: 2.25rem;
 }
 

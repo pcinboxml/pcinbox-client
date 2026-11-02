@@ -65,7 +65,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
       if (inputValue.trim()) {
         addSearchHistory(inputValue.trim());
         import("@/app/utils/preserveOrder").then(({ withPreservedOrder }) => {
-          onRouterLink(withPreservedOrder(`/result-search-category?name=${encodeURIComponent(inputValue.trim())}`));
+          onRouterLink(withPreservedOrder(`/result-search-category?name=${encodeURIComponent(inputValue.trim())}&fresh=1`));
           closeSearch();
         });
       }
@@ -109,7 +109,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
           if (inputValue.trim()) {
             addSearchHistory(inputValue.trim());
             import("@/app/utils/preserveOrder").then(({ withPreservedOrder }) => {
-              onRouterLink(withPreservedOrder(`/result-search-category?name=${encodeURIComponent(inputValue.trim())}`));
+              onRouterLink(withPreservedOrder(`/result-search-category?name=${encodeURIComponent(inputValue.trim())}&fresh=1`));
               closeSearch();
             });
           }

@@ -46,6 +46,7 @@ import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
 import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
+import { isProductPurchaseDisabled } from "../utils/productPurchaseAvailability";
 import {
   formatCategoryResultsLabel,
   isDirectCategoryBrowse,
@@ -78,6 +79,75 @@ import {
   productMatchesSelectedBranches,
   serializeBranchStockFilterIds,
 } from "../utils/branchStockFilters";
+import {
+  POWER_BACKUP_FILTER_OPTIONS,
+  countProductsByPowerBackupKind,
+  isPowerBackupCategoryName,
+  parsePowerBackupKind,
+  productMatchesPowerBackupKind,
+  type PowerBackupKind,
+} from "../utils/powerBackupFilters";
+
+function categoryNameFromProduct(product: any): string {
+  return String(
+    product?.nameCategoria ??
+      product?.nameCategory ??
+      product?.categoryName ??
+      product?.categories?.name ??
+      "",
+  );
+}
+
+function sameCatalogId(product: { idProduct?: string | number } | null | undefined, idProduct: string) {
+  return String(product?.idProduct ?? "") === String(idProduct);
+}
+
+/** La ficha a veces trae `imageUrl` y la tarjeta del listado lee `image_url`. */
+function asResultCard(product: any) {
+  if (!product || product.image_url || !product.imageUrl) return product;
+  return { ...product, image_url: product.imageUrl };
+}
+
+function catalogRowsFrom(resp: any): any[] {
+  const rows = resp?.data?.data?.data;
+  return Array.isArray(rows) ? rows : [];
+}
+
+/**
+ * El listado por texto + categoría no siempre incluye la coincidencia
+ * (sinónimo, SKU o categoría distinta a la del índice del buscador).
+ */
+async function loadClickedCatalogProduct(
+  idProduct: string,
+  requestPostProveedor: (data: any, endPoint: string) => Promise<any>,
+  requestGetProveedor: (endpoint: string) => Promise<any>,
+) {
+  try {
+    const byId = await requestPostProveedor(
+      { idProduct },
+      "/getProductByCategoryIdAndIdProduct",
+    );
+    const found = catalogRowsFrom(byId).find((product) =>
+      sameCatalogId(product, idProduct),
+    );
+    if (found && !isProductPurchaseDisabled(found)) return asResultCard(found);
+  } catch {
+    // Sigue la ficha directa.
+  }
+
+  try {
+    const detail = await requestGetProveedor(`/getProduct/${idProduct}`);
+    const product = detail?.data?.data?.data ?? detail?.data?.data;
+    if (product && !isProductPurchaseDisabled({ ...product, idProduct: product.idProduct ?? idProduct })) {
+      return asResultCard(product);
+    }
+  } catch {
+    // Sin ficha: el listado queda vacío, igual que antes.
+  }
+
+  return null;
+}
+
 const SearchCategoryContent = () => {
   // Al principio del componente
   //useScrollPosition("scroll-/result-search-category");
@@ -125,7 +195,7 @@ const SearchCategoryContent = () => {
       }
     };
   }, []);
-  const { requestPostProveedor } = useProveedores();
+  const { requestPostProveedor, requestGetProveedor } = useProveedores();
   const [dataCopy, setDataCopy] = useState<ProductI[]>([]);
   const [marcas, setMarcas] = useState([]);
   const [marca, setMarca] = useState<any>("");
@@ -139,6 +209,9 @@ const SearchCategoryContent = () => {
   const [processorSocketProcesador, setProcessorSocketProcesador] = useState<
     string | null
   >(null);
+  const [powerBackupKind, setPowerBackupKind] = useState<PowerBackupKind | null>(
+    null,
+  );
 
   const [searchText, setSearchText] = useState<string>("");
   const debouncedSearchText = useDebounced(searchText, 300);
@@ -158,6 +231,7 @@ const SearchCategoryContent = () => {
     processorBrand: "INTEL" | "AMD" | null;
     processorTipoMemoria: string | null;
     processorSocketProcesador: string | null;
+    powerBackupKind: PowerBackupKind | null;
     selectedBranches: BranchStockFilterId[];
     searchText: string;
   };
@@ -175,6 +249,9 @@ const SearchCategoryContent = () => {
   const uiProcessorSocketProcesador = deferFilters
     ? filterDraft.processorSocketProcesador
     : processorSocketProcesador;
+  const uiPowerBackupKind = deferFilters
+    ? filterDraft.powerBackupKind
+    : powerBackupKind;
   const uiSelectedBranches = deferFilters
     ? filterDraft.selectedBranches
     : selectedBranches;
@@ -187,6 +264,7 @@ const SearchCategoryContent = () => {
         processorBrand,
         processorTipoMemoria,
         processorSocketProcesador,
+        powerBackupKind,
         selectedBranches: [...selectedBranches],
         searchText,
       });
@@ -223,6 +301,7 @@ const SearchCategoryContent = () => {
       setProcessorBrand(filterDraft.processorBrand);
       setProcessorTipoMemoria(filterDraft.processorTipoMemoria);
       setProcessorSocketProcesador(filterDraft.processorSocketProcesador);
+      setPowerBackupKind(filterDraft.powerBackupKind);
       setSelectedBranches(filterDraft.selectedBranches);
       setSearchText(filterDraft.searchText);
     }
@@ -262,6 +341,14 @@ const SearchCategoryContent = () => {
       );
     } else {
       setProcessorSocketProcesador(value);
+    }
+  };
+
+  const setUiPowerBackupKind = (value: PowerBackupKind | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, powerBackupKind: value } : d));
+    } else {
+      setPowerBackupKind(value);
     }
   };
 
@@ -307,10 +394,48 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
+    powerBackupKind,
     searchText,
     orderBy,
     selectedBranches,
   });
+
+  // Buscar / Enter trae fresh=1. Los filtros de la visita anterior no deben
+  // esconder las coincidencias de este listado nuevo.
+  const freshSearch = get("fresh") === "1" && single !== "1";
+  if (
+    freshSearch &&
+    (marca ||
+      selectedBranches.length > 0 ||
+      processorBrand ||
+      processorTipoMemoria ||
+      processorSocketProcesador ||
+      powerBackupKind ||
+      searchText.trim() ||
+      page > 1 ||
+      filterDraft)
+  ) {
+    setMarca("");
+    setSelectedBranches([]);
+    setProcessorBrand(null);
+    setProcessorTipoMemoria(null);
+    setProcessorSocketProcesador(null);
+    setPowerBackupKind(null);
+    setSearchText("");
+    setPage(1);
+    setFilterDraft(null);
+    prevFiltersRef.current = {
+      marca: "",
+      processorBrand: null,
+      processorTipoMemoria: null,
+      processorSocketProcesador: null,
+      powerBackupKind: null,
+      searchText: "",
+      orderBy,
+      selectedBranches: [],
+    };
+    prevPageRef.current = 1;
+  }
 
   const toggleBranchFilter = (branchId: BranchStockFilterId) => {
     if (deferFilters) {
@@ -341,6 +466,8 @@ const SearchCategoryContent = () => {
   const isRestoringRef = useRef(true);
   /** Contexto de búsqueda (id/name/category/single) para resetear page al elegir otra coincidencia sin remount. */
   const prevSearchContextRef = useRef<string | null>(null);
+  /** Evita que una búsqueda lenta pise el producto de un clic más nuevo. */
+  const catalogRequestRef = useRef(0);
 
   useEffect(() => {
     if (!(idProduct || name || categoryId)) {
@@ -384,31 +511,62 @@ const SearchCategoryContent = () => {
   // }, [searchParams]);
 
   const handleGetData = async () => {
+    const requestId = ++catalogRequestRef.current;
     try {
       setLoadingData(true);
       const resp = await requestPostProveedor(
         { idProduct: idProduct, name: name ? normalizeSearchTerm(name) : undefined, categoryId },
         "/getProductByCategoryIdAndIdProduct",
       );
-      setLoadingData(false);
+      if (requestId !== catalogRequestRef.current) return;
       if (resp.status == 200) {
         const payload = resp.data;
-        let products = (payload.data.data ?? []).filter(
+        const rows = payload.data.data ?? [];
+        let products = rows.filter(
           (product: any) => Number(product?.stock) > 0,
         );
 
         if (single === "1" && idProduct) {
-          products = products.filter(
-            (product: any) =>
-              String(product.idProduct) === String(idProduct),
+          const inList = products.find((product: any) =>
+            sameCatalogId(product, idProduct),
           );
+          const raw = rows.find((product: any) =>
+            sameCatalogId(product, idProduct),
+          );
+          if (inList) {
+            products = [inList];
+          } else if (raw && !isProductPurchaseDisabled(raw)) {
+            products = [asResultCard(raw)];
+          } else {
+            const clicked = await loadClickedCatalogProduct(
+              idProduct,
+              requestPostProveedor,
+              requestGetProveedor,
+            );
+            if (requestId !== catalogRequestRef.current) return;
+            products = clicked ? [clicked] : [];
+          }
         }
 
         setDataCopy(products);
         setMarcas(payload.data.marcas ?? []);
       }
     } catch (error) {
-      setLoadingData(false);
+      // Si el listado combinado falla, igual intentar la coincidencia clickeada.
+      // En una búsqueda normal se conserva el listado anterior.
+      if (single === "1" && idProduct && requestId === catalogRequestRef.current) {
+        const clicked = await loadClickedCatalogProduct(
+          idProduct,
+          requestPostProveedor,
+          requestGetProveedor,
+        );
+        if (requestId !== catalogRequestRef.current) return;
+        if (clicked) setDataCopy([clicked]);
+      }
+    } finally {
+      if (requestId === catalogRequestRef.current) {
+        setLoadingData(false);
+      }
     }
   };
 
@@ -443,6 +601,25 @@ const SearchCategoryContent = () => {
     [dataCopy],
   );
 
+  const listingCategoryName = useMemo(() => {
+    const fromCatalog = dataCategories.find(
+      (category) => Number(category?.idCategorie) === Number(categoryId),
+    )?.name;
+    if (fromCatalog) return String(fromCatalog);
+    const fromProduct = dataCopy.find((product) => categoryNameFromProduct(product));
+    return fromProduct ? categoryNameFromProduct(fromProduct) : "";
+  }, [dataCategories, categoryId, dataCopy]);
+
+  const showPowerBackupFilter = isPowerBackupCategoryName(listingCategoryName);
+
+  const powerBackupCounts = useMemo(
+    () => ({
+      regulador: countProductsByPowerBackupKind(dataCopy, "regulador"),
+      nobreak: countProductsByPowerBackupKind(dataCopy, "nobreak"),
+    }),
+    [dataCopy],
+  );
+
   const handleOnSelectSocketProcesador = (
     event: ChangeEvent<HTMLInputElement>,
   ) => {
@@ -455,10 +632,13 @@ const SearchCategoryContent = () => {
   const visibleProducts = useMemo(() => {
     let filtered = [...dataCopy];
 
+    // Vista de la coincidencia clickeada: el sidebar está oculto, pero marca,
+    // sucursal y el texto del filtro siguen en el state de esta misma página.
+    // Aplicarlos aquí esconde el producto. El listado normal sí los aplica.
     const brandList = (marcas as { idMarca?: number; name?: string }[] | undefined)?.map(
       (item) => ({ id: Number(item.idMarca), name: String(item.name ?? "") }),
     ).filter((item) => item.id > 0 && item.name) ?? [];
-    if (marca) {
+    if (single !== "1" && marca) {
       const selected = brandList.find((item) => item.id === Number(marca));
       filtered = filtered.filter((item: any) =>
         selected
@@ -467,13 +647,16 @@ const SearchCategoryContent = () => {
       );
     }
 
-    if (selectedBranches.length > 0) {
+    if (single !== "1" && selectedBranches.length > 0) {
       filtered = filtered.filter((item: any) =>
         productMatchesSelectedBranches(item, selectedBranches),
       );
     }
 
-    if (processorBrand || processorTipoMemoria || processorSocketProcesador) {
+    if (
+      single !== "1" &&
+      (processorBrand || processorTipoMemoria || processorSocketProcesador)
+    ) {
       filtered = filtered.filter((item: any) => {
         const matchBrand = processorBrand
           ? productMatchesProcessorBrand(item, processorBrand)
@@ -491,8 +674,15 @@ const SearchCategoryContent = () => {
       });
     }
 
-    const term = normalizeSearchTerm(debouncedSearchText).trim();
-    if (term.length >= 3) {
+    if (single !== "1" && showPowerBackupFilter && powerBackupKind) {
+      filtered = filtered.filter((item: any) =>
+        productMatchesPowerBackupKind(item, powerBackupKind),
+      );
+    }
+
+    const termSource = searchText.trim() === "" ? "" : debouncedSearchText;
+    const term = normalizeSearchTerm(termSource).trim();
+    if (single !== "1" && term.length >= 3) {
       filtered = filtered.filter((item: any) => {
         const haystack = normalizeSearchTerm(
           productCatalogText(item),
@@ -516,8 +706,12 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
+    powerBackupKind,
+    showPowerBackupFilter,
+    searchText,
     debouncedSearchText,
     orderBy,
+    single,
   ]);
 
   const paginatedProducts = useMemo(
@@ -569,6 +763,7 @@ const SearchCategoryContent = () => {
       processorBrand,
       processorTipoMemoria,
       processorSocketProcesador,
+      powerBackupKind,
       searchText: debouncedSearchText,
       orderBy,
       selectedBranches,
@@ -590,6 +785,7 @@ const SearchCategoryContent = () => {
         previous.processorTipoMemoria === currentFilters.processorTipoMemoria &&
         previous.processorSocketProcesador ===
           currentFilters.processorSocketProcesador &&
+        previous.powerBackupKind === currentFilters.powerBackupKind &&
         previous.orderBy === currentFilters.orderBy &&
         JSON.stringify(previous.selectedBranches) ===
           JSON.stringify(currentFilters.selectedBranches) &&
@@ -615,6 +811,7 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
+    powerBackupKind,
     debouncedSearchText,
     orderBy,
     selectedBranches,
@@ -764,13 +961,14 @@ const SearchCategoryContent = () => {
     };
   }, [socketServer.current, socketPagos?.current]);
 
-  // ── Serializar TODOS los filtros activos en la URL ───────────────────────
-  // Esto permite que las flechas del navegador (atrás/adelante) restauren el
-  // estado completo de la página: página, marca, orden, filtros especiales y
-  // texto de búsqueda. `updateURL` usa `router.replace` con `scroll:false`
-  // para no interrumpir la posición de scroll del usuario.
+  // ── Serializar filtros activos en la URL ─────────────────────────────────
+  // En el listado, atrás/adelante restauran página, marca, orden y texto.
+  // En el producto elegido no se escriben esos filtros. `updateURL` usa
+  // `router.replace` con `scroll:false`.
   useEffect(() => {
     if (isRestoringRef.current) return;
+
+    const hideListingFilters = single === "1" || freshSearch;
 
     updateURL("/result-search-category", {
       // Contexto de búsqueda (claves base — siempre presentes)
@@ -778,16 +976,23 @@ const SearchCategoryContent = () => {
       name,
       categoryId,
       single,
-      // Filtros de UX
-      // Coincidencia single: nunca persistir page>1 (el producto vive en página 1).
-      page: single === "1" ? undefined : page > 1 ? page : undefined,
-      marca: marca || undefined,
-      order: filterValue || undefined,
-      processorBrand: processorBrand || undefined,
-      tipoMemoria: processorTipoMemoria || undefined,
-      socketProcesador: processorSocketProcesador || undefined,
-      search: debouncedSearchText || undefined,
-      branches: serializeBranchStockFilterIds(selectedBranches),
+      // Coincidencia elegida o búsqueda nueva: no reescribir los filtros viejos.
+      page: hideListingFilters ? undefined : page > 1 ? page : undefined,
+      marca: hideListingFilters ? undefined : marca || undefined,
+      order: single === "1" ? undefined : filterValue || undefined,
+      processorBrand: hideListingFilters ? undefined : processorBrand || undefined,
+      tipoMemoria: hideListingFilters ? undefined : processorTipoMemoria || undefined,
+      socketProcesador:
+        hideListingFilters ? undefined : processorSocketProcesador || undefined,
+      tipoEquipo:
+        hideListingFilters || !showPowerBackupFilter
+          ? undefined
+          : powerBackupKind || undefined,
+      search: hideListingFilters ? undefined : debouncedSearchText || undefined,
+      branches:
+        hideListingFilters
+          ? undefined
+          : serializeBranchStockFilterIds(selectedBranches),
     });
   }, [
     page,
@@ -796,12 +1001,15 @@ const SearchCategoryContent = () => {
     processorBrand,
     processorTipoMemoria,
     processorSocketProcesador,
+    powerBackupKind,
+    showPowerBackupFilter,
     debouncedSearchText,
     selectedBranches,
     idProduct,
     name,
     categoryId,
     single,
+    freshSearch,
   ]);
 
   // ── Restaurar estado desde URL al montar (o al navegar atrás/adelante) ───
@@ -819,41 +1027,70 @@ const SearchCategoryContent = () => {
     const processorBrandParam = get("processorBrand") as "INTEL" | "AMD" | null;
     const tipoMemoriaParam = get("tipoMemoria")?.trim() || null;
     const socketProcesadorParam = get("socketProcesador") as string | null;
+    const powerBackupParam = parsePowerBackupKind(get("tipoEquipo"));
     const searchParam = get("search") || "";
     const branchesParam = parseBranchStockFilterIds(get("branches"));
+    const openedSingleProduct = get("single") === "1";
 
     // ── 1. Restaurar state ─────────────────────────────────────────────────
-    setPage(pageParam);
-    setMarca(marcaParam ? Number(marcaParam) : "");
-    setFilterValue(orderParam);
-    setOrderBy(orderParam);
-    if (processorBrandParam) setProcessorBrand(processorBrandParam);
-    if (tipoMemoriaParam) setProcessorTipoMemoria(tipoMemoriaParam);
-    if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
-    if (searchParam) setSearchText(searchParam);
-    if (branchesParam.length) setSelectedBranches(branchesParam);
+    // Un enlace de producto elegido puede traer filtros de una visita anterior.
+    // No restaurarlos: en esa vista no se aplican y confundirían al volver al listado.
+    setPage(openedSingleProduct ? 1 : pageParam);
+    if (!openedSingleProduct) {
+      setMarca(marcaParam ? Number(marcaParam) : "");
+      setFilterValue(orderParam);
+      setOrderBy(orderParam);
+      if (processorBrandParam) setProcessorBrand(processorBrandParam);
+      if (tipoMemoriaParam) setProcessorTipoMemoria(tipoMemoriaParam);
+      if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
+      if (powerBackupParam) setPowerBackupKind(powerBackupParam);
+      if (searchParam) setSearchText(searchParam);
+      if (branchesParam.length) setSelectedBranches(branchesParam);
+    }
 
     // ── 2. Sincronizar refs de comparación ─────────────────────────────────
     // Los refs se actualizan sincrónicamente aquí. Cuando React dispare el
     // siguiente ciclo de efectos (tras el setState de arriba), los efectos de
     // filtro y paginación verán que los valores NO cambiaron respecto a los
     // refs → no resetean la página ni hacen scrollIntoView.
-    const restoredFilters = {
-      marca: marcaParam ? Number(marcaParam) : "",
-      processorBrand: processorBrandParam ?? null,
-      processorTipoMemoria: tipoMemoriaParam ?? null,
-      processorSocketProcesador: socketProcesadorParam ?? null,
-      searchText: searchParam,
-      orderBy: orderParam,
-      selectedBranches: branchesParam,
-    };
+    const restoredFilters = openedSingleProduct
+      ? {
+          marca: "",
+          processorBrand: null,
+          processorTipoMemoria: null,
+          processorSocketProcesador: null,
+          powerBackupKind: null,
+          searchText: "",
+          orderBy: "",
+          selectedBranches: [] as BranchStockFilterId[],
+        }
+      : {
+          marca: marcaParam ? Number(marcaParam) : "",
+          processorBrand: processorBrandParam ?? null,
+          processorTipoMemoria: tipoMemoriaParam ?? null,
+          processorSocketProcesador: socketProcesadorParam ?? null,
+          powerBackupKind: powerBackupParam,
+          searchText: searchParam,
+          orderBy: orderParam,
+          selectedBranches: branchesParam,
+        };
     prevFiltersRef.current = restoredFilters;
-    prevPageRef.current = pageParam;
+    prevPageRef.current = openedSingleProduct ? 1 : pageParam;
 
     // ── 3. Finalizar fase de restauración ──────────────────────────────────
     // Marcar como "ya no estamos restaurando" para que los efectos de
     // filtro/paginación actúen normalmente desde ahora en adelante.
     isRestoringRef.current = false;
+
+    if (get("fresh") === "1" && !openedSingleProduct) {
+      updateURL("/result-search-category", {
+        idProduct: get("idProduct"),
+        name: get("name"),
+        categoryId: get("categoryId"),
+        order: orderParam || undefined,
+        page: pageParam > 1 ? pageParam : undefined,
+      });
+    }
 
     // Evitar que el browser interfiera con nuestra restauración manual de scroll.
     if ("scrollRestoration" in history) {
@@ -885,8 +1122,37 @@ const SearchCategoryContent = () => {
       processorBrand ||
       processorTipoMemoria ||
       processorSocketProcesador ||
+      (showPowerBackupFilter && powerBackupKind) ||
       searchText.trim(),
   );
+
+  const showAllSearchMatches = () => {
+    const term = (name || "").trim();
+    setMarca("");
+    setSelectedBranches([]);
+    setProcessorBrand(null);
+    setProcessorTipoMemoria(null);
+    setProcessorSocketProcesador(null);
+    setPowerBackupKind(null);
+    setOrderBy("");
+    setFilterValue("");
+    setSearchText("");
+    setPage(1);
+    prevFiltersRef.current = {
+      marca: "",
+      processorBrand: null,
+      processorTipoMemoria: null,
+      processorSocketProcesador: null,
+      powerBackupKind: null,
+      searchText: "",
+      orderBy: "",
+      selectedBranches: [],
+    };
+    const query = new URLSearchParams();
+    if (term) query.set("name", term);
+    else if (categoryId) query.set("categoryId", String(categoryId));
+    onRouterLink(`/result-search-category?${query.toString()}`);
+  };
 
   const handleResetFilters = () => {
     // Reset siempre aplica de inmediato (también en móvil/tablet).
@@ -912,6 +1178,7 @@ const SearchCategoryContent = () => {
     setOrderBy("");
     setFilterValue("");
     setSearchText("");
+    setPowerBackupKind(null);
     // *** SOLUCIÓN 1: Reiniciar la página a 1 al resetear ***
     setPage(1);
     prevFiltersRef.current = {
@@ -919,6 +1186,7 @@ const SearchCategoryContent = () => {
       processorBrand: null,
       processorTipoMemoria: null,
       processorSocketProcesador: null,
+      powerBackupKind: null,
       searchText: "",
       orderBy: "",
       selectedBranches: [],
@@ -1275,6 +1543,49 @@ const SearchCategoryContent = () => {
                 </ul>
                   </>
                 )}
+                {showPowerBackupFilter &&
+                  powerBackupCounts.regulador + powerBackupCounts.nobreak > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <span className={styles.sidebarTitle}>Tipo de equipo</span>
+                      <ul className={styles.marcaList}>
+                        {POWER_BACKUP_FILTER_OPTIONS.map((option) => {
+                          const count = powerBackupCounts[option.id];
+                          const optionId = `tipo-equipo-${option.id}`;
+
+                          return (
+                            <li key={option.id}>
+                              <label
+                                htmlFor={optionId}
+                                className={`${styles.marcaLabel}${count === 0 ? ` ${styles.marcaLabelDisabled}` : ""}`}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  if (count === 0) return;
+                                  setUiPowerBackupKind(
+                                    uiPowerBackupKind === option.id ? null : option.id,
+                                  );
+                                }}
+                              >
+                                <input
+                                  type="radio"
+                                  id={optionId}
+                                  name="tipo-equipo"
+                                  checked={uiPowerBackupKind === option.id}
+                                  disabled={count === 0}
+                                  value={option.id}
+                                  onChange={() => {}}
+                                  style={{ pointerEvents: "none" }}
+                                />
+                                <span className={styles.marcaName}>{option.label}</span>
+                                <span className={styles.marcaCount}>
+                                  {`(${Number(count).toLocaleString()})`}
+                                </span>
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
                 {isRamCategoryName(
                   dataCategories.find(
                     (categorie) =>
@@ -1495,7 +1806,26 @@ const SearchCategoryContent = () => {
               </p>
             ) : null}
 
-            {dataCopy && dataCopy.length > 0 && (
+            {single === "1" && !showPageLoading && (
+              <div className={styles.singlePickNote}>
+                <p className={styles.singlePickText}>
+                  Este es el producto que elegiste en la búsqueda.
+                </p>
+                {name?.trim() || categoryId ? (
+                  <button
+                    type="button"
+                    className={styles.singlePickAll}
+                    onClick={showAllSearchMatches}
+                  >
+                    {name?.trim()
+                      ? `Ver todos los resultados de “${name.trim()}”`
+                      : "Ver todos los productos de la categoría"}
+                  </button>
+                ) : null}
+              </div>
+            )}
+
+            {dataCopy && dataCopy.length > 0 && single !== "1" && (
               <>
                 <div className={styles.searchBar}>
                   <input
@@ -1559,7 +1889,7 @@ const SearchCategoryContent = () => {
               className="w-full mt-2 flex justify-end"
               style={{ padding: "2px" }}
             >
-              {visibleProducts && visibleProducts?.length > 0 && (
+              {single !== "1" && visibleProducts && visibleProducts?.length > 0 && (
                 <div className={styles.paginationWrapper}>
                   <PaginationComponent
                     onChange={handleChangePage}
@@ -2008,8 +2338,16 @@ const SearchCategoryContent = () => {
                 )
               ) : (
                 <EmptyState
-                  title="Sin contenido disponible"
-                  description="No hay productos que coincidan con tu búsqueda o filtros."
+                  title={
+                    single === "1"
+                      ? "Producto no disponible"
+                      : "Sin contenido disponible"
+                  }
+                  description={
+                    single === "1"
+                      ? "El producto que elegiste ya no tiene existencia o no está activo."
+                      : "No hay productos que coincidan con tu búsqueda o filtros."
+                  }
                   icon="search"
                 />
               )}
@@ -2020,7 +2358,7 @@ const SearchCategoryContent = () => {
         <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
       )}
 
-      {!showPageLoading && visibleProducts.length > 0 && (
+      {!showPageLoading && single !== "1" && visibleProducts.length > 0 && (
         <div className={styles.paginationWrapper}>
           <PaginationComponent
             onChange={handleChangePage}

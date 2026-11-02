@@ -664,6 +664,88 @@ html.dark .dp-nav-btn:hover {
   }
 }
 
+.dp-compat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border-radius: var(--dp-radius-md);
+  border: 1px solid color-mix(in srgb, var(--app-brand) 35%, var(--dp-border));
+  background: color-mix(in srgb, var(--app-brand) 6%, var(--dp-surface));
+}
+
+.dp-compat-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dp-compat-icon {
+  color: var(--dp-red);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dp-compat-title {
+  margin: 0;
+  font-family: var(--dp-font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dp-text-primary);
+}
+
+.dp-compat-text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dp-text-secondary);
+}
+
+.dp-compat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  font-family: var(--dp-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dp-transition);
+}
+
+.dp-compat-btn:hover {
+  background: var(--app-brand-hover);
+}
+
+.dp-compat-btn:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+/* Cyberpunk: el enlace no debe quedar en blanco sobre el amarillo. */
+html.dark .dp-compat-btn,
+html.dark .dp-compat-btn:hover,
+html.dark .dp-compat-btn:focus-visible {
+  color: var(--app-brand-ink) !important;
+}
+
+html.dark .dp-compat-btn svg {
+  color: var(--app-brand-ink) !important;
+}
+
 /* Quantity */
 .dp-qty-section {
   display: flex;
