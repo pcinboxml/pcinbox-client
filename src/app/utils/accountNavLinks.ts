@@ -7,6 +7,7 @@ export const ACCOUNT_NAV_LINKS = [
   { path: "/historial-de-compras", label: "Mis compras" },
   { path: "/reservas/mantenimiento", label: "Reservar mantenimiento" },
   { path: "/reservas/historial", label: "Historial de reservas" },
+  { path: "/arma-tu-pc-gamer", label: "Arma tu PC" },
 ] as const;
 
 export type AccountNavLink = (typeof ACCOUNT_NAV_LINKS)[number];
