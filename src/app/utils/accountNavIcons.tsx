@@ -3,6 +3,7 @@ import {
   MdBuild,
   MdHistory,
   MdLock,
+  MdMemory,
   MdPerson,
   MdShoppingBag,
   MdShoppingCart,
@@ -16,6 +17,7 @@ export const ACCOUNT_NAV_ICONS: Record<string, IconType> = {
   "/historial-de-compras": MdShoppingBag,
   "/reservas/mantenimiento": MdBuild,
   "/reservas/historial": MdHistory,
+  "/arma-tu-pc-gamer": MdMemory,
 };
 
 type AccountNavIconProps = {

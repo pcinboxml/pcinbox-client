@@ -560,16 +560,6 @@ const NavbarResponsive = () => {
                                   </a>
                                 </li>
                               ))}
-                              <li>
-                                <a
-                                  role="button"
-                                  className="menu-cuenta-link"
-                                  onClick={() => onRouterLink("/arma-tu-pc-gamer")}
-                                >
-                                  <MdMemory size={18} color="var(--app-brand)" aria-hidden />
-                                  <span>Arma tu PC</span>
-                                </a>
-                              </li>
                             </ul>
                             <button className="btn-logout" onClick={Logout}>
                               Cerrar Sesión
