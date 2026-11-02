@@ -1,19 +1,16 @@
-# Plan: Buscar no hereda filtros
+# Plan: carga notoria en todos los tamaños
 
 ## Objetivo
-Al pulsar Buscar o Enter en el buscador global, el listado muestra las coincidencias del término aunque la página ya tuviera filtros (marca, sucursal, socket, regulador, texto interno).
+En arma-tu-pc-gamer/[nivel], el aviso “Cargando catálogo...” ocupa el área de productos y se ve claro en celular, tablet y escritorio al recargar, filtrar, paginar o cambiar de pieza.
 
 ## Archivos
-- src/app/components/searchProduct/SearchProductDesktop.tsx
-- src/app/components/searchProduct/SearchProductMobile.tsx
-- src/app/components/advancedSearchOverlay/AdvancedSearchOverlay.tsx
-- src/app/result-search-category/SearchCategoryContent.tsx
+- src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx
+- src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css
 
 ## Pasos
-1. Esas búsquedas de listado llevan `fresh=1`. El clic en una sugerencia de producto no.
-2. Al ver `fresh=1`, la página suelta los filtros que ocultan productos y no los vuelve a escribir en la URL.
-3. El orden guardado se conserva. Los filtros que el usuario aplique después en ese listado sí siguen funcionando.
+1. El panel de carga llena una parte grande de la pantalla, con ícono y texto grandes, en cualquier ancho.
+2. Al empezar a cargar, la página se mueve hasta ese panel, dejando libre el encabezado y la barra fija de filtros.
+3. El texto “Sin contenido disponible” sigue apareciendo solo cuando la consulta ya terminó sin productos.
 
 ## Fuera de alcance
-- La vista de un solo producto elegido en una sugerencia.
-- Cambiar qué productos devuelve el API.
+- Cambiar los filtros, el paginado o el API del armador.

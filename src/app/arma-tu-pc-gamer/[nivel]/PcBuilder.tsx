@@ -101,7 +101,7 @@ const DEFAULT_SORT = "2" as const;
 const UNDO_MS = 8000;
 
 function scrollBuilderCatalog() {
-  const target = document.getElementById("pc-builder-catalog");
+  const target = document.getElementById("pc-builder-grid");
   if (!target) return;
   const header =
     Number.parseFloat(
@@ -109,11 +109,21 @@ function scrollBuilderCatalog() {
         "--app-header-sticky-height",
       ),
     ) || 0;
+  const barHeight = (id: string) => {
+    const bar = document.getElementById(id);
+    if (!bar || getComputedStyle(bar).display === "none") return 0;
+    return bar.getBoundingClientRect().height + 8;
+  };
+  const offset =
+    header +
+    barHeight("pc-builder-edge") +
+    barHeight("pc-builder-filterbar") +
+    12;
   const container = getScrollContainer();
   if (!container) {
     scrollAppToElement(target, {
       behavior: "auto",
-      offsetPx: header + 12,
+      offsetPx: offset,
       force: true,
     });
     return;
@@ -121,7 +131,7 @@ function scrollBuilderCatalog() {
   const nextTop =
     container.scrollTop +
     (target.getBoundingClientRect().top - container.getBoundingClientRect().top) -
-    (header + 12);
+    offset;
   container.scrollTop = Math.max(0, nextTop);
 }
 
@@ -633,8 +643,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   const currentPage = responsePage || page;
   const catalogPageRef = useRef(page);
   const scrollAfterPage = useRef(false);
-  const catalogWasLoading = useRef(loading);
-  const pageGridMin = useRef(0);
+  const catalogWasLoading = useRef(false);
 
   useLayoutEffect(() => {
     const container = getScrollContainer();
@@ -655,21 +664,16 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
   useLayoutEffect(() => {
     const wasLoading = catalogWasLoading.current;
     catalogWasLoading.current = loading;
-    if (!scrollAfterPage.current) return;
     const startedLoading = loading && !wasLoading;
     const finishedLoading = !loading && wasLoading;
-    if (!startedLoading && !finishedLoading) return;
-    scrollBuilderCatalog();
-    if (finishedLoading) {
-      scrollAfterPage.current = false;
-      pageGridMin.current = 0;
+    if (startedLoading || (finishedLoading && scrollAfterPage.current)) {
+      scrollBuilderCatalog();
     }
+    if (finishedLoading) scrollAfterPage.current = false;
   }, [loading, pageItems]);
 
   const goToPage = (next: number) => {
     if (loading || next === currentPage) return;
-    const grid = document.getElementById("pc-builder-grid");
-    pageGridMin.current = grid?.getBoundingClientRect().height ?? 0;
     scrollAfterPage.current = true;
     scrollBuilderCatalog();
     setPage(next);
@@ -1677,7 +1681,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
             </div>
           </div>
         </div>
-        <div className={styles.edgeActions}>
+        <div className={styles.edgeActions} id="pc-builder-edge">
           <button
             type="button"
             className={hasActiveFilters ? styles.edgeOn : undefined}
@@ -1701,7 +1705,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
             </strong>
           </button>
         </div>
-        <div className={styles.filterBar}>
+        <div className={styles.filterBar} id="pc-builder-filterbar">
           <button
             type="button"
             className={sort !== DEFAULT_SORT ? styles.filterBarOn : undefined}
@@ -1835,18 +1839,10 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
                 ? "PC profesional: procesador, chipset, video, gabinete, fuente y enfriamiento según la lista. Precios y stock en tiempo real."
                 : "Precios y stock del catálogo, en tiempo real."}
         </p>
-        <div
-          className={styles.grid}
-          id="pc-builder-grid"
-          style={
-            loading && pageGridMin.current > 0
-              ? { minHeight: pageGridMin.current }
-              : undefined
-          }
-        >
+        <div className={styles.grid} id="pc-builder-grid" aria-busy={loading}>
           {loading ? (
             <div className={styles.loading} role="status">
-              <MdAutorenew className={styles.spin} size={46} aria-hidden />
+              <MdAutorenew className={styles.spin} size={72} aria-hidden />
               <span>Cargando catálogo...</span>
             </div>
           ) : catalogError ? (

@@ -148,15 +148,10 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
     args.maxDraw,
     args.excludeId,
   ].join("|");
-  const filterKeyRef = useRef(filterKey);
   const argsRef = useRef(args);
   argsRef.current = args;
 
   useEffect(() => {
-    const filtersChanged = filterKeyRef.current !== filterKey;
-    filterKeyRef.current = filterKey;
-    if (filtersChanged && args.page !== 1) return;
-
     const url = requestUrl(argsRef.current, args.page);
     const cached = readClientPage(url);
     if (cached) {
@@ -165,6 +160,9 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
       setLoading(false);
       return;
     }
+
+    setLoading(true);
+    setError(false);
 
     const controller = new AbortController();
     const timers = { start: 0, retry: 0 };
