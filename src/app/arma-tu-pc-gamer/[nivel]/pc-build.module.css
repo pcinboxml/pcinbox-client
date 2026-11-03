@@ -16,6 +16,7 @@
 
 .poster {
   width: 148px;
+  aspect-ratio: 1060 / 1484;
   justify-self: center;
   overflow: hidden;
   border-radius: 18px;

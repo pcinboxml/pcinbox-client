@@ -81,7 +81,7 @@ const Carousel = ({ banners }: { banners: string[] }) => {
 
               return (
                 <div className="slide" key={index}>
-                  {shouldLoad ? (
+                  {shouldLoad && src ? (
                     <ImageWithFallback
                       src={appendImageKitTransform(
                         src,

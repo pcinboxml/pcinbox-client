@@ -61,9 +61,10 @@
 
 /* ---- Main bar ---- */
 .mobile-mainbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
+  column-gap: 8px;
   padding: 8px 14px;
   min-height: 60px;
   background: var(--app-surface);
@@ -79,6 +80,7 @@
   justify-content: center;
   border-radius: 8px;
   transition: background 0.15s;
+  justify-self: start;
 }
 
 .mobile-hamburger:hover {
@@ -103,9 +105,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  flex: 1 1 auto;
   min-width: 0;
-  margin-left: 8px;
 }
 
 .nav-icon,

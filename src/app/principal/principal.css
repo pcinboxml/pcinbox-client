@@ -50,6 +50,14 @@
   object-fit: contain;
 }
 
+.arma-tu-pc-banner-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2560 / 320;
+  border-radius: 8px;
+  background: var(--app-surface-muted, rgba(127, 127, 127, 0.12));
+}
+
 .container-carousel {
   width: 100%;
 }

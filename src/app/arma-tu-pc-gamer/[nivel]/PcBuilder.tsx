@@ -15,6 +15,8 @@ import useBuilderQuote from "../useBuilderQuote";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useMaxWidth } from "@/app/hooks/useMaxWidth";
+import { usePcLevelImages } from "@/app/hooks/useBannerVersions";
+import type { PcLevel } from "@/app/lib/bannerVersions";
 import { needsBranchSelector } from "@/app/utils/branchSelectorModal";
 import { resolveProductBranchLabel } from "@/app/utils/branchDisplay";
 import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
@@ -49,7 +51,6 @@ import { FloatSelect, MultiFilterSelect } from "../floatingSelect";
 type Props = {
   nivel: string;
   title: string;
-  image: string;
   className?: string;
 };
 
@@ -300,8 +301,10 @@ function readDraft(nivel: string): BuilderDraft {
   return { stepId, selected };
 }
 
-export default function PcBuilder({ nivel, title, image, className }: Props) {
+export default function PcBuilder({ nivel, title, className }: Props) {
   const { dataCategories, setDataModal } = useTheContext();
+  const levelImages = usePcLevelImages();
+  const levelImage = levelImages?.[nivel as PcLevel] ?? null;
   const { formatCurrency } = useService();
   const { addToCart } = useAddToCart();
   const { startQuote, quoting } = useBuilderQuote();
@@ -1604,7 +1607,7 @@ export default function PcBuilder({ nivel, title, image, className }: Props) {
       ) : null}
       <header className={styles.stage}>
         <div className={styles.poster}>
-          <img src={image} alt="" />
+          {levelImage ? <img src={levelImage} alt="" /> : null}
         </div>
         <div className={styles.stageCopy}>
           <p>Arma tu PC</p>
