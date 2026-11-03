@@ -270,7 +270,6 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
     prevPageRef,
     handleComprarAhora,
     banners_x_categoria,
-    setBannerXCategoria,
   } = useResultSearchCategory();
   const { get } = useSafeSearchParams();
   const pathname = usePathname();
@@ -628,31 +627,13 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
       setDataCopy(updateFn);
     };
 
-    const handleUpdateCategoryBanner = async (dataUpdateCategoryBanner: any) => {
-      if (dataUpdateCategoryBanner) {
-        setBannerXCategoria((prev) => {
-          return prev.map((banner) => {
-            if (banner.category === dataUpdateCategoryBanner.categoryId) {
-              return {
-                ...banner,
-                pathImg: dataUpdateCategoryBanner.url,
-              };
-            }
-            return banner;
-          });
-        });
-      }
-    };
-
     socket.on("updateProductComponent", handlerUpdateProductComponent);
     socket.on("updateProduct", handlerUpdateProduct);
-    socket.on("updateCategoryBanner", handleUpdateCategoryBanner);
     socketPagos?.current?.on("updatedStock", handleUpdatedStock);
 
     return () => {
       socket.off("updateProduct", handlerUpdateProduct);
       socket.off("updateProductComponent", handlerUpdateProductComponent);
-      socket.off("updateCategoryBanner", handleUpdateCategoryBanner);
       socketPagos?.current?.off("updatedStock", handleUpdatedStock);
     };
   }, [socketServer.current, socketPagos?.current]);

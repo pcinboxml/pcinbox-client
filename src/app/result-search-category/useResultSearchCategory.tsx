@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import useService from "../services/useService";
 import ProductI from "../interfaces/products/product.interface";
 import { useTheContext } from "../services/globalContext";
@@ -10,6 +10,8 @@ import {
   openBranchSelectorModal,
 } from "../utils/branchSelectorModal";
 import { getCategoryBannersForUi } from "@/app/lib/categoryBanners";
+import { bannerKey, withBannerVersion } from "@/app/lib/bannerVersions";
+import useBannerVersions from "@/app/hooks/useBannerVersions";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -27,9 +29,18 @@ const useResultSearchCategory = () => {
   const router = useRouter();
   const pathName = usePathname();
 
-  const [banners_x_categoria, setBannerXCategoria] = useState<
-    { category: string; name: string; pathImg: string }[]
-  >(() => getCategoryBannersForUi());
+  const bannerVersions = useBannerVersions();
+  const banners_x_categoria = useMemo(
+    () =>
+      getCategoryBannersForUi().map((banner) => ({
+        ...banner,
+        pathImg: withBannerVersion(
+          banner.pathImg,
+          bannerVersions?.[bannerKey.categoria(banner.category)],
+        ),
+      })),
+    [bannerVersions],
+  );
   const handleChangePage = (
     event: React.ChangeEvent<unknown>,
     value: number,
@@ -83,7 +94,6 @@ const useResultSearchCategory = () => {
     prevPageRef,
     handleComprarAhora,
     banners_x_categoria,
-    setBannerXCategoria,
   };
 };
 

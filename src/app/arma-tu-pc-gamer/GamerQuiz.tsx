@@ -35,12 +35,7 @@ import {
   type QuizAnswers,
   type Tier,
 } from "./gamerQuizRules";
-
-const TIER_IMAGE: Record<Tier, string> = {
-  entrada: "/PC_Gamer_de_Entrada.png",
-  intermedia: "/PC_Gamer_Intermedia.png",
-  profesional: "/PC_Gamer_Profesional.png",
-};
+import { usePcLevelImages } from "@/app/hooks/useBannerVersions";
 
 const OPTION_ICON: Record<string, LucideIcon> = {
   "uso:esports": Gamepad2,
@@ -395,6 +390,7 @@ function QuizResult({
 }) {
   const recommended = recommendTiers(answers);
   const labels = answerLabels(answers);
+  const images = usePcLevelImages();
   return (
     <section className="arma-quiz-result arma-quiz-enter" data-count={recommended.length}>
       <div className="arma-quiz-result-head">
@@ -420,7 +416,7 @@ function QuizResult({
             className={`arma-quiz-tier${item.primary ? " is-primary" : ""}`}
             style={stagger(index)}
           >
-            <LandingImage src={TIER_IMAGE[item.tier]} alt={TIER_LABEL[item.tier]} aspect="1060 / 1484" />
+            <LandingImage src={images?.[item.tier] ?? null} alt={TIER_LABEL[item.tier]} aspect="1060 / 1484" />
             <span className="arma-quiz-tier-body">
               <TierBadge primary={item.primary} />
               <strong>{TIER_LABEL[item.tier]}</strong>
@@ -453,6 +449,7 @@ function QuizResult({
 function AllTiers({ answers, onRestart }: { answers: QuizAnswers; onRestart: () => void }) {
   const recommended = isQuizComplete(answers) ? recommendTiers(answers) : [];
   const railRef = useRef<HTMLDivElement>(null);
+  const images = usePcLevelImages();
 
   useEffect(() => {
     const rail = railRef.current;
@@ -481,7 +478,7 @@ function AllTiers({ answers, onRestart }: { answers: QuizAnswers; onRestart: () 
               aria-label={[TIER_LABEL[tier], badge].filter(Boolean).join(" · ")}
             >
               {hit ? <TierBadge primary={hit.primary} /> : null}
-              <LandingImage src={TIER_IMAGE[tier]} alt={TIER_LABEL[tier]} aspect="1060 / 1484" />
+              <LandingImage src={images?.[tier] ?? null} alt={TIER_LABEL[tier]} aspect="1060 / 1484" />
             </Link>
           );
         })}

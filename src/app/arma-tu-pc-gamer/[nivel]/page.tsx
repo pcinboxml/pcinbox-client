@@ -5,15 +5,12 @@ import styles from "./pc-build.module.css";
 const TIERS = {
   entrada: {
     title: "PC Gamer de entrada",
-    image: "/PC_Gamer_de_Entrada.png",
   },
   intermedia: {
     title: "PC Gamer intermedia",
-    image: "/PC_Gamer_Intermedia.png",
   },
   profesional: {
     title: "PC Gamer profesional",
-    image: "/PC_Gamer_Profesional.png",
   },
 } as const;
 
@@ -43,7 +40,6 @@ export default async function ArmaTuPcNivelPage({ params }: Props) {
       className={styles.root}
       nivel={nivel}
       title={tier.title}
-      image={tier.image}
     />
   );
 }

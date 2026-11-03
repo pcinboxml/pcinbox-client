@@ -3,41 +3,25 @@
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import "./principal.css";
 import Carousel from "../components/carousel/Carousel";
-import { useTheContext } from "../services/globalContext";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import GoogleReviewsCarousel from "../components/GoogleReviewsCarousel/GoogleReviewsCarousel";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
 import useService from "../services/useService";
 import { getPrincipalBannerUrls } from "@/app/lib/imageKit";
+import { armaTuPcBannerUrl, bannerKey, withBannerVersion } from "@/app/lib/bannerVersions";
+import useBannerVersions from "@/app/hooks/useBannerVersions";
 
 const PrincipalComponent = () => {
-  const { socketServer } = useTheContext();
-  const [banners, setBanners] = useState<string[]>(getPrincipalBannerUrls);
+  const versions = useBannerVersions();
   const { onRouterLink } = useService();
-
-  useEffect(() => {
-    if (!socketServer.current) {
-      return;
-    }
-
-    socketServer.current.on(
-      "updateBanners",
-      (data: { id: string; slot: any; url: string }[]) => {
-        setBanners((prev) => {
-          const updated = [...prev];
-
-          data.forEach(({ slot, url }) => {
-            const index = slot - 1;
-            if (updated[index] !== undefined) {
-              updated[index] = url;
-            }
-          });
-
-          return updated;
-        });
-      },
-    );
-  }, [socketServer.current]);
+  const banners = useMemo(
+    () =>
+      getPrincipalBannerUrls().map((url, index) =>
+        versions ? withBannerVersion(url, versions[bannerKey.principal(index + 1)]) : "",
+      ),
+    [versions],
+  );
+  const armaTuPcSrc = versions ? armaTuPcBannerUrl(versions) : null;
 
   return (
     <section className="mb-4 -mt-[50px] lg:mt-0">
@@ -63,10 +47,11 @@ const PrincipalComponent = () => {
             }}
           >
             <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-lg" />
-            <img
-              src="/arma-tu-pc-gamer.gif"
-              alt="Arma tu PC Gamer"
-            />
+            {armaTuPcSrc ? (
+              <img src={armaTuPcSrc} alt="Arma tu PC Gamer" />
+            ) : (
+              <span className="arma-tu-pc-banner-placeholder" aria-hidden />
+            )}
           </div>
           <div className="container-carousel">
             <Carousel banners={banners} />
