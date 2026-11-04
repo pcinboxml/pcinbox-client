@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { BranchStockFilterId } from "@/app/utils/branchStockFilters";
-import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
+import {
+  subscribeCatalogLiveSync,
+  type CatalogLiveUpdate,
+} from "@/app/utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "@/app/utils/catalogLiveSync.utils";
 import { ProcessorBrand } from "@/app/utils/motherboardFilters";
 import { MidSocket } from "./midLevelRules";
@@ -45,6 +48,26 @@ function rememberClientPage(url: string, page: BuilderPage) {
     const oldest = clientCache.keys().next().value;
     if (oldest === undefined) break;
     clientCache.delete(oldest);
+  }
+}
+
+/** Precio y stock nuevos, misma página y los mismos filtros. No se quitan tarjetas. */
+function patchBuilderPage(page: BuilderPage, updates: CatalogLiveUpdate[]): BuilderPage {
+  if (!updates.length || page.products.length === 0) return page;
+  let changed = false;
+  const products = page.products.map((product) => {
+    const next = applyCatalogLiveUpdates(product, updates);
+    if (next !== product) changed = true;
+    return next;
+  });
+  return changed ? { ...page, products } : page;
+}
+
+function patchClientCache(updates: CatalogLiveUpdate[]) {
+  for (const [url, hit] of clientCache) {
+    const page = patchBuilderPage(hit.page, updates);
+    if (page === hit.page) continue;
+    clientCache.set(url, { ...hit, page });
   }
 }
 
@@ -217,17 +240,8 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
 
   useEffect(() => {
     return subscribeCatalogLiveSync(({ updates }) => {
-      clientCache.clear();
-      setResult((prev) => ({
-        ...prev,
-        products: prev.products
-          .map((product) => applyCatalogLiveUpdates(product, updates))
-          .filter(
-            (product) =>
-              Number(product.stock) > 0 &&
-              (product.active == null || Number(product.active) === 1),
-          ),
-      }));
+      patchClientCache(updates);
+      setResult((prev) => patchBuilderPage(prev, updates));
     });
   }, []);
 

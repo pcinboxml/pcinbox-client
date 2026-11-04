@@ -1,18 +1,19 @@
-# Plan: aviso "Se borró el progreso" que se note en cualquier tema
+# Plan: el socket no mueve filtros ni página en el resto del catálogo
 
 ## Objetivo
-El aviso de deshacer queda fijo bajo el header, por encima de filtros y del androide, y se lee de un vistazo en claro, Cyberpunk, Halloween, morado y azul.
+Un cambio de precio o stock en vivo no saca productos de la lista que el usuario ya está viendo, ni lo regresa a la página 1. Los filtros y la página se quedan.
 
 ## Archivos
-- `src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx`
-- `src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css`
+- `src/app/result-search-category/SearchCategoryContent.tsx`
+- `src/app/result-search-category/SoftwareCategoryContent.tsx`
+- `src/app/marca/[marcaName]/MarcaContent.tsx`
+- `src/app/hooks/products.ts`
 
 ## Pasos
-1. Portal a `document.body`, fijo bajo el header, `z-index` 10500.
-2. Fondo sólido `--app-brand`, texto `--app-brand-ink`, botón invertido y barra de tiempo en tinta.
-3. En pantallas angostas el texto y el botón se apilan a ancho completo.
-4. Verificar en el navegador (Halloween y claro, escritorio y teléfono) y dejar el borrador de entrada vacío.
+1. En esas listas, el socket solo actualiza precio y stock de las tarjetas ya cargadas.
+2. En categoría, si la página actual ya no existe, quedarse en la última página que sí tiene productos, no volver a la 1.
 
 ## Fuera de alcance
-- Cambiar el tiempo de deshacer ni la lógica de restaurar.
-- Otros avisos del armador.
+- El armador, que ya quedó corregido.
+- El admin: el punto de venta, cotizaciones y el catálogo interno ya parchan en el lugar y conservan la página.
+- Sugerencias del buscador: ahí sí se oculta lo que ya no se puede comprar.

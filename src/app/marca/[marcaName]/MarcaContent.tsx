@@ -45,7 +45,6 @@ import MaybeBodyPortal from "@/app/components/bodyPortal/MaybeBodyPortal";
 import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { subscribeCatalogLiveSync } from "../../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../../utils/catalogLiveSync.utils";
-import { isActiveCatalogSearchHit } from "../../utils/catalogSearchVisibility";
 import {
   MEMORY_TYPE_PROP,
   collectMemoryTypesFromProducts,
@@ -539,9 +538,7 @@ const MarcaContent = ({ marcaName }: { marcaName: string }) => {
   useEffect(() => {
     return subscribeCatalogLiveSync(({ updates }) => {
       setDataCopy((prev) =>
-        prev
-          .map((item) => applyCatalogLiveUpdates(item, updates))
-          .filter((item) => isActiveCatalogSearchHit(item)),
+        prev.map((item) => applyCatalogLiveUpdates(item, updates)),
       );
     });
   }, []);

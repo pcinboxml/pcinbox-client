@@ -45,7 +45,6 @@ import MaybeBodyPortal from "@/app/components/bodyPortal/MaybeBodyPortal";
 import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
-import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
 import { isProductPurchaseDisabled } from "../utils/productPurchaseAvailability";
 import {
   formatCategoryResultsLabel,
@@ -718,8 +717,8 @@ const SearchCategoryContent = () => {
     [visibleProducts, startIndex, endIndex],
   );
 
-  // Si el page guardado/estado queda fuera de rango (p. ej. coincidencia single
-  // con page=3 de la búsqueda anterior), volver a 1 para que el producto se vea.
+  // Si la página actual ya no existe (el filtro dejó menos resultados),
+  // quedarse en la última que sí tiene productos.
   useEffect(() => {
     if (isRestoringRef.current || loadingData) return;
     if (visibleProducts.length === 0) return;
@@ -729,7 +728,7 @@ const SearchCategoryContent = () => {
       Math.ceil(visibleProducts.length / itemsPerPage),
     );
     if (page > totalPages) {
-      setPage(1);
+      setPage(totalPages);
     }
   }, [visibleProducts.length, page, itemsPerPage, loadingData]);
 
@@ -840,9 +839,7 @@ const SearchCategoryContent = () => {
   useEffect(() => {
     return subscribeCatalogLiveSync(({ updates }) => {
       setDataCopy((prev) =>
-        prev
-          .map((item) => applyCatalogLiveUpdates(item, updates))
-          .filter((item) => isActiveCatalogSearchHit(item)),
+        prev.map((item) => applyCatalogLiveUpdates(item, updates)),
       );
     });
   }, []);

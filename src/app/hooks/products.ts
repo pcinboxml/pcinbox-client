@@ -5,7 +5,6 @@ import ProductI from "../interfaces/products/product.interface";
 import { publicEnv } from "@/app/config/env";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdates } from "../utils/catalogLiveSync.utils";
-import { isActiveCatalogSearchHit } from "../utils/catalogSearchVisibility";
 
 const useProducts = (options?: { isPc?: boolean }) => {
   const [products, setProducts] = useState<ProductI[]>([]);
@@ -41,9 +40,7 @@ const useProducts = (options?: { isPc?: boolean }) => {
   useEffect(() => {
     return subscribeCatalogLiveSync(({ updates }) => {
       setProducts((prev) =>
-        prev
-          .map((item) => applyCatalogLiveUpdates(item, updates))
-          .filter((item) => isActiveCatalogSearchHit(item)),
+        prev.map((item) => applyCatalogLiveUpdates(item, updates)),
       );
     });
   }, []);

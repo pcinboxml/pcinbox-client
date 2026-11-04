@@ -1012,6 +1012,26 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     return () => window.removeEventListener("popstate", onPop);
   }, [query, appliedQuery, page, marcaIds, sort, branches, memoryType, cpuBrand, socket]);
 
+  const catalogPageResetKey = [
+    appliedQuery,
+    marcaIds.join(","),
+    sort,
+    memoryType ?? "",
+    cpuBrand ?? "",
+    socket ?? "",
+    branches.join(","),
+    socketLock ?? "",
+    platformLock ?? "",
+    memoryLock ?? "",
+    radiators.join(","),
+    gpuLength ?? "",
+    gpuClearance ?? "",
+    minSupply ?? "",
+    maxDraw ?? "",
+    selected.ssd?.idProduct ?? "",
+    selected.extra?.idProduct ?? "",
+  ].join("|");
+
   useEffect(() => {
     if (restoredPageRef.current != null) {
       const pageToKeep = restoredPageRef.current;
@@ -1020,7 +1040,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       return;
     }
     setPage(1);
-  }, [appliedQuery, marcaIds, sort, memoryType, cpuBrand, socket, branches, socketLock, platformLock, memoryLock, radiators, gpuLength, gpuClearance, minSupply, maxDraw, selected.ssd, selected.extra]);
+  }, [catalogPageResetKey]);
 
   const total = Object.values(selected).reduce(
     (sum, product) =>
