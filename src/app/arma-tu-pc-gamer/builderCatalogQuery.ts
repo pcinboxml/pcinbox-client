@@ -44,6 +44,7 @@ import {
   declaredSupplyWatts,
   piecePlatformBrand,
   pieceSocket,
+  sellableIssue,
 } from "./builderFit";
 import { isLiquidCooler } from "./radiatorFit";
 
@@ -181,8 +182,7 @@ export function queryBuilderCatalog(
   const eligible = snapshot.products.filter((product) => {
     const id = String(product.idProduct);
     if (seen.has(id)) return false;
-    if (Number(product.stock) <= 0) return false;
-    if (product.active != null && Number(product.active) !== 1) return false;
+    if (sellableIssue({ ...product, quantity: 1 })) return false;
     if (!productMatchesStep(product, step, snapshot.categories)) return false;
     if (isEntry && !matchesEntryLevel(step.id, product, memoryContext)) return false;
     if (isMid && !matchesMidLevel(step.id, product, memoryContext)) return false;
@@ -211,17 +211,17 @@ export function queryBuilderCatalog(
       (step.id === "gabinete" || isLiquidCooler(product))
     ) {
       const declared = declaredRadiators(product);
-      if (!declared.length || !declared.some((size) => request.radiators.includes(size))) {
+      if (declared.length && !declared.some((size) => request.radiators.includes(size))) {
         return false;
       }
     }
     if (request.gpuClearance && step.id === "gpu") {
       const length = declaredGpuLength(product);
-      if (length == null || length > request.gpuClearance) return false;
+      if (length != null && length > request.gpuClearance) return false;
     }
     if (request.gpuLength && step.id === "gabinete") {
       const clearance = declaredGpuClearance(product);
-      if (clearance == null || request.gpuLength > clearance) return false;
+      if (clearance != null && request.gpuLength > clearance) return false;
     }
     if (request.minSupply && step.id === "fuente") {
       const supply = declaredSupplyWatts(product);

@@ -3,13 +3,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { MdArrowDropDown, MdAutorenew, MdCheck, MdFilterList, MdInbox } from "react-icons/md";
+import { MdArrowDropDown, MdAutorenew, MdBlock, MdCheck, MdClose, MdFilterList, MdInbox, MdSwapHoriz } from "react-icons/md";
 import ProductI from "@/app/interfaces/products/product.interface";
 import useAddToCart from "@/app/hooks/useAddToCart";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import BuilderFinishModal from "../BuilderFinishModal";
-import BuilderNotice from "../BuilderNotice";
+import BuilderNotice, { type BuilderChange, type BuilderNote } from "../BuilderNotice";
 import BuilderWarehouseModal from "../BuilderWarehouseModal";
 import useBuilderQuote from "../useBuilderQuote";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
@@ -18,9 +18,11 @@ import { useMaxWidth } from "@/app/hooks/useMaxWidth";
 import { usePcLevelImages } from "@/app/hooks/useBannerVersions";
 import type { PcLevel } from "@/app/lib/bannerVersions";
 import { needsBranchSelector } from "@/app/utils/branchSelectorModal";
-import { resolveProductBranchLabel } from "@/app/utils/branchDisplay";
+import { getBranchDisplayName, resolveProductBranchLabel } from "@/app/utils/branchDisplay";
+import { filterPurchasableBranchStocks } from "@/app/utils/checkoutProviders";
 import { subscribeCatalogLiveSync } from "@/app/utils/catalogLiveSyncBus";
 import { applyCatalogLiveUpdate } from "@/app/utils/catalogLiveSync.utils";
+import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
 import { findDdrIncompatibility } from "@/app/utils/componentCompatibility";
 import { formatProductDisplayName } from "@/app/utils/productDisplayName";
 import { getScrollContainer, scrollAppToElement } from "@/app/utils/scrollUtils";
@@ -40,7 +42,8 @@ import {
   writeBuilderStepView,
   type BuilderStepView,
 } from "../builderViewSession";
-import { declaredDrawWatts, declaredGpuClearance, declaredGpuLength, declaredRadiators, declaredSupplyWatts, firstBuildIssue, livePieceVerdict, piecePlatformBrand, pieceSocket, selectionIssue } from "../builderFit";
+import { declaredDrawWatts, declaredGpuClearance, declaredGpuLength, declaredRadiators, declaredSupplyWatts, firstBuildIssue, livePieceVerdict, piecePlatformBrand, pieceSocket, selectionIssue, sellableIssue } from "../builderFit";
+import { isLiquidCooler } from "../radiatorFit";
 import { BUILDER_STEPS } from "../builderSteps";
 import { entryRamPlatform } from "../entryLevelRules";
 import { midRamPlatform } from "../midLevelRules";
@@ -102,7 +105,7 @@ const DEFAULT_SORT = "2" as const;
 const UNDO_MS = 8000;
 
 function scrollBuilderCatalog() {
-  const target = document.getElementById("pc-builder-grid");
+  const target = document.getElementById("pc-builder-catalog");
   if (!target) return;
   const header =
     Number.parseFloat(
@@ -110,16 +113,7 @@ function scrollBuilderCatalog() {
         "--app-header-sticky-height",
       ),
     ) || 0;
-  const barHeight = (id: string) => {
-    const bar = document.getElementById(id);
-    if (!bar || getComputedStyle(bar).display === "none") return 0;
-    return bar.getBoundingClientRect().height + 8;
-  };
-  const offset =
-    header +
-    barHeight("pc-builder-edge") +
-    barHeight("pc-builder-filterbar") +
-    12;
+  const offset = header + 12;
   const container = getScrollContainer();
   if (!container) {
     scrollAppToElement(target, {
@@ -173,6 +167,114 @@ function chosenBranch(product: ProductI): string {
   const id = Number(product.storeId);
   if (!Number.isFinite(id) || id <= 0) return "";
   return resolveProductBranchLabel(product);
+}
+
+function pieceQuantity(product: ProductI) {
+  return Math.max(1, Math.floor(Number(product.quantity) || 1));
+}
+
+function otherBranches(product: ProductI) {
+  const chosen = Number(product.storeId);
+  if (!Number.isFinite(chosen) || chosen <= 0) return undefined;
+  return filterPurchasableBranchStocks(product.providerId, product.product_stock ?? [])
+    .filter(
+      (row) =>
+        Number(row.stock) > 0 && Number(row.branches?.idBranche ?? row.branchId) !== chosen,
+    )
+    .map((row) => ({ branch: getBranchDisplayName(row), stock: Math.floor(Number(row.stock)) }));
+}
+
+/** Precio y cantidad deciden si hay aviso; el stock solo acompaña para explicar la cantidad. */
+function pieceChange(
+  stepId: string,
+  before: ProductI | undefined,
+  after: ProductI,
+  removed?: string,
+  compat = false,
+): BuilderChange | null {
+  if (!before) return null;
+  const priceBefore = Number(before.price);
+  const priceAfter = Number(after.price);
+  const priceMoved =
+    Number.isFinite(priceBefore) &&
+    Number.isFinite(priceAfter) &&
+    Math.abs(priceBefore - priceAfter) >= 0.01;
+  const qtyBefore = pieceQuantity(before);
+  const qtyAfter = removed ? qtyBefore : pieceQuantity(after);
+  if (!removed && !priceMoved && qtyBefore === qtyAfter) return null;
+  const stockBefore = resolveProductMaxStock(before);
+  const stockAfter = Math.max(0, resolveProductMaxStock(after));
+  const shortOfStock = !compat && (qtyAfter < qtyBefore || (removed != null && stockAfter < qtyBefore));
+  return {
+    step: BUILDER_STEPS.find((item) => item.id === stepId)?.label ?? "Pieza",
+    name: formatProductDisplayName(before.name),
+    branch: chosenBranch(before),
+    image: productImage(before),
+    price: priceMoved ? { before: priceBefore, after: priceAfter } : undefined,
+    stock:
+      !compat && (stockBefore !== stockAfter || qtyBefore !== qtyAfter)
+        ? { before: stockBefore, after: stockAfter }
+        : undefined,
+    quantity: qtyBefore !== qtyAfter ? { before: qtyBefore, after: qtyAfter } : undefined,
+    removed,
+    compat: compat || undefined,
+    others: shortOfStock ? otherBranches(after) : undefined,
+    cost: Number.isFinite(priceBefore) ? { price: priceBefore, quantity: qtyBefore } : undefined,
+  };
+}
+
+function compatChange(stepId: string, product: ProductI, reason: string, tail: string) {
+  return pieceChange(stepId, product, product, `${reason} ${tail}`.trim(), true) as BuilderChange;
+}
+
+function stepLabel(stepId: string) {
+  return BUILDER_STEPS.find((item) => item.id === stepId)?.label ?? "Pieza";
+}
+
+function pieceCard(stepId: string, product: ProductI): BuilderChange {
+  return {
+    step: stepLabel(stepId),
+    name: formatProductDisplayName(product.name),
+    branch: chosenBranch(product),
+    image: productImage(product),
+    compat: true,
+  };
+}
+
+/** Pasos cuyas piezas pueden chocar con la del paso indicado. */
+const FIT_PARTNERS: Record<string, string[]> = {
+  procesador: ["madre", "fuente", "gpu"],
+  madre: ["procesador", "ram"],
+  ram: ["madre", "procesador"],
+  cooling: ["gabinete"],
+  gabinete: ["cooling", "gpu"],
+  gpu: ["gabinete", "fuente", "procesador"],
+  fuente: ["procesador", "gpu"],
+};
+
+type PickPiece = { stepId: string; product: ProductI };
+
+type PickImpact = {
+  /** Motivo por el que la pieza no se puede elegir. */
+  blocked: string | null;
+  /** El bloqueo es por stock o disponibilidad, no por compatibilidad. */
+  stock?: boolean;
+  /** Piezas ya elegidas con las que choca cuando está bloqueada. */
+  clashes: PickPiece[];
+  /** Piezas ya elegidas que habría que quitar. */
+  drops: (PickPiece & { reason: string })[];
+};
+
+function buildChanges(before: Record<string, ProductI>, after: Record<string, ProductI>) {
+  return BUILDER_STEPS.flatMap((step) => {
+    const next = after[step.id];
+    const change = next ? pieceChange(step.id, before[step.id], next) : null;
+    return change ? [change] : [];
+  });
+}
+
+function changesLevel(changes: BuilderChange[]): "info" | "warning" {
+  return changes.some((change) => change.quantity || change.removed) ? "warning" : "info";
 }
 
 function firstImage(value: unknown): string | null {
@@ -335,6 +437,9 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   const selectedRef = useRef(selected);
   const stepIdRef = useRef(stepId);
   const finishingRef = useRef(false);
+  const finishOpenRef = useRef(false);
+  const actionBusyRef = useRef(false);
+  const confirmRef = useRef<{ stamp: string; at: number; promise: Promise<OfficialConfirm> } | null>(null);
   const shownStepRef = useRef<string | null>(null);
   const restoredPageRef = useRef<number | null>(null);
   const suppressViewWriteRef = useRef(false);
@@ -373,15 +478,29 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     setHydrated(true);
   }, [nivel]);
 
+  /** Al abrir: primero se ajusta el borrador con lo guardado y luego el servidor fija precios; un solo aviso con todo. */
   useEffect(() => {
     if (!hydrated) return;
-    const current = selectedRef.current;
-    const stamp = JSON.stringify(piecePayload(current));
-    if (stamp === "[]") return;
+    const original = selectedRef.current;
+    const local = reconcileBuild(original);
+    if (local.changed) {
+      selectedRef.current = local.next;
+      setSelected(local.next);
+      if (local.droppedStep) setStepId(local.droppedStep);
+    }
+    const localNotes = local.notes.filter((note) => typeof note === "string" || note.removed);
+    const stamp = JSON.stringify(piecePayload(local.next));
+    if (stamp === "[]") {
+      if (local.notes.length) notify(local.notes, local.type);
+      return;
+    }
     let cancel = false;
-    void confirmOfficialBuild(nivel, current).then((confirmed) => {
-      if (cancel || !confirmed) return;
-      if (JSON.stringify(piecePayload(selectedRef.current)) !== stamp) return;
+    void confirmOfficialBuild(nivel, local.next).then((confirmed) => {
+      if (cancel) return;
+      if (!confirmed || JSON.stringify(piecePayload(selectedRef.current)) !== stamp) {
+        if (local.notes.length) notify(local.notes, local.type);
+        return;
+      }
       if (!confirmed.ok) {
         if (confirmed.stepId) {
           setSelected((prev) => {
@@ -391,10 +510,17 @@ export default function PcBuilder({ nivel, title, className }: Props) {
             return next;
           });
         }
-        notify(confirmed.message, "warning");
+        notify([...localNotes, confirmed.message], "warning");
         return;
       }
-      setSelected(selectedFromConfirmed(confirmed.pieces));
+      const official = selectedFromConfirmed(confirmed.pieces);
+      const changes = buildChanges(original, official);
+      selectedRef.current = official;
+      setSelected(official);
+      const notes = [...localNotes, ...changes];
+      if (notes.length) {
+        notify(notes, local.type === "info" ? changesLevel(changes) : local.type);
+      }
     });
     return () => {
       cancel = true;
@@ -411,8 +537,15 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     }
   }, [hydrated, nivel, stepId, selected]);
 
-  const notify = (message: string | string[], type: NoticeType = "info") => {
-    const notes = (Array.isArray(message) ? message : [message]).map((item) => item.trim()).filter(Boolean);
+  const notify = (
+    message: BuilderNote | BuilderNote[],
+    type: NoticeType = "info",
+    retry?: () => void,
+  ) => {
+    const notes = (Array.isArray(message) ? message : [message])
+      .map((item) => (typeof item === "string" ? item.trim() : item))
+      .filter(Boolean);
+    finishOpenRef.current = false;
     const close = () => {
       setDataModal((prev) =>
         prev.source === "pc-builder-notice"
@@ -429,70 +562,71 @@ export default function PcBuilder({ nivel, title, className }: Props) {
           : type === "info"
             ? "Cambio en tu armado"
             : "Revisa el armado",
-      message: <BuilderNotice notes={notes} />,
+      message: <BuilderNotice notes={notes} formatCurrency={formatCurrency} />,
       showActions: true,
-      confirmLabel: "Entendido",
-      cancelLabel: "",
+      confirmLabel: retry ? "Reintentar" : "Entendido",
+      cancelLabel: retry ? "Cerrar" : "",
       replaceCurrent: true,
       source: "pc-builder-notice",
       onClose: close,
-      onConfirm: close,
+      onConfirm: retry
+        ? () => {
+            close();
+            retry();
+          }
+        : close,
     });
   };
 
-  const reconcileBuild = (source: Record<string, ProductI>) => {
+  /** `baseline` es la build que vio el usuario; contra ella se arman los avisos de antes → ahora. */
+  const reconcileBuild = (
+    source: Record<string, ProductI>,
+    baseline: Record<string, ProductI> = source,
+  ) => {
     const next = { ...source };
-    const notes: string[] = [];
+    const notes: BuilderNote[] = [];
     let type: NoticeType = "info";
     let changed = false;
     let droppedStep: string | null = null;
 
-    const drop = (id: string, note: string, level: NoticeType) => {
+    const drop = (id: string, note: BuilderNote | null, level: NoticeType) => {
       delete next[id];
       changed = true;
       if (level === "error" || type === "info") type = level;
       droppedStep = droppedStep ?? id;
-      notes.push(note);
+      if (note) notes.push(note);
     };
 
     for (const [id, product] of Object.entries(source)) {
       if (!next[id]) continue;
-      const beforeQty = Math.max(1, Number(product.quantity) || 1);
       const verdict = livePieceVerdict(next[id]);
-      const name = formatProductDisplayName(product.name);
-      const label = BUILDER_STEPS.find((item) => item.id === id)?.label ?? name;
       if (!verdict.product) {
-        drop(id, `${label}: ${name} ${verdict.note}`, verdict.level);
+        const reason = verdict.note ? verdict.note.charAt(0).toUpperCase() + verdict.note.slice(1) : "Se quitó de la build.";
+        drop(id, pieceChange(id, baseline[id] ?? product, product, reason), verdict.level);
         continue;
       }
       next[id] = verdict.product;
-      const afterQty = Math.max(1, Number(verdict.product.quantity) || 1);
-      if (verdict.note || afterQty < beforeQty) {
-        changed = true;
-        if (type === "info") type = "warning";
-        notes.push(
-          `${label}: ${name}, ${verdict.note ?? `la bodega ahora tiene ${afterQty}. La cantidad quedó en ${afterQty}.`}`,
-        );
-      }
+    }
+
+    const kept = buildChanges(baseline, next);
+    if (kept.length) {
+      changed = true;
+      notes.push(...kept);
+      if (type === "info") type = changesLevel(kept);
     }
 
     let issue = firstBuildIssue(nivel, next);
     while (issue && next[issue.stepId]) {
-      drop(issue.stepId, `${issue.message} Se quitó de la build.`, "warning");
+      drop(
+        issue.stepId,
+        compatChange(issue.stepId, next[issue.stepId], issue.reason, "Se quitó de la build."),
+        "warning",
+      );
       issue = firstBuildIssue(nivel, next);
     }
 
     return { next, notes, type, changed, droppedStep };
   };
-
-  useEffect(() => {
-    if (!hydrated) return;
-    const result = reconcileBuild(selectedRef.current);
-    if (!result.changed) return;
-    setSelected(result.next);
-    if (result.droppedStep) setStepId(result.droppedStep);
-    if (result.notes.length) notify(result.notes, result.type);
-  }, [hydrated, nivel]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -540,13 +674,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       });
 
       if (!touched) return;
-      const result = reconcileBuild(patched);
-      const priceNotes = Object.entries(result.next).flatMap(([id, product]) => {
-        const before = current[id];
-        if (!before || Number(before.price) === Number(product.price)) return [];
-        const name = formatProductDisplayName(product.name);
-        return [`Precio de ${name}: ${formatCurrency(product.price)}`];
-      });
+      const result = reconcileBuild(patched, current);
       setSelected(result.next);
       if (result.droppedStep) {
         setStepId(result.droppedStep);
@@ -556,8 +684,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
             : prev,
         );
       }
-      const notes = [...priceNotes, ...result.notes];
-      if (notes.length) notify(notes, priceNotes.length && result.type === "info" ? "info" : result.type);
+      if (result.notes.length) notify(result.notes, result.type);
     });
   }, [formatCurrency, nivel, setDataModal]);
 
@@ -587,7 +714,9 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   }, [isMid, isPro, step.id, selected]);
   const radiators = useMemo(() => {
     if (step.id === "cooling" && selected.gabinete) return declaredRadiators(selected.gabinete);
-    if (step.id === "gabinete" && selected.cooling) return declaredRadiators(selected.cooling);
+    if (step.id === "gabinete" && selected.cooling && isLiquidCooler(selected.cooling)) {
+      return declaredRadiators(selected.cooling);
+    }
     return [];
   }, [step.id, selected.cooling, selected.gabinete]);
   const gpuLength =
@@ -676,10 +805,51 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   }, [loading, pageItems]);
 
   const goToPage = (next: number) => {
-    if (loading || next === currentPage) return;
+    if (loading) return;
+    if (next === page) {
+      if (next !== currentPage) retryCatalog();
+      return;
+    }
     scrollAfterPage.current = true;
     scrollBuilderCatalog();
     setPage(next);
+  };
+
+  const renderPager = (position: "top" | "bottom") => {
+    if (catalogCount <= PAGE_SIZE) return null;
+    const pageButton = (
+      label: string,
+      target: number,
+      disabled: boolean,
+      extra?: { current?: boolean },
+    ) => (
+      <button
+        key={label}
+        type="button"
+        className={extra?.current ? styles.current : undefined}
+        aria-current={extra?.current ? "page" : undefined}
+        aria-busy={loading || undefined}
+        disabled={disabled}
+        onClick={(event) => {
+          event.currentTarget.blur();
+          goToPage(target);
+        }}
+      >
+        {label}
+      </button>
+    );
+    return (
+      <nav
+        className={cx(styles.pager, position === "top" && styles.pagerTop)}
+        aria-label={position === "top" ? "Páginas del catálogo, arriba" : "Páginas del catálogo"}
+      >
+        {pageButton("Anterior", currentPage - 1, loading || currentPage <= 1)}
+        {pageNumbers(currentPage, pageCount).map((number) =>
+          pageButton(String(number), number, loading, { current: number === currentPage }),
+        )}
+        {pageButton("Siguiente", currentPage + 1, loading || currentPage >= pageCount)}
+      </nav>
+    );
   };
 
   const resetStepFilters = () => {
@@ -864,48 +1034,134 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   const hasProgress =
     Object.keys(selected).length > 0 || stepId !== BUILDER_STEPS[0].id;
 
-  const chooseProduct = (incoming: ProductI) => {
-    const product = {
-      ...incoming,
-      quantity: Math.max(1, Math.floor(Number(incoming.quantity) || 1)),
-    };
+  /** Qué pasaría al elegir esta pieza en el paso actual, sin tocar la build. */
+  const clashesFor = (product: ProductI): PickPiece[] => {
+    if (selectionIssue(nivel, step.id, product, {})) return [];
+    const partners = (FIT_PARTNERS[step.id] ?? [])
+      .filter((id) => selected[id])
+      .map((id) => ({ stepId: id, product: selected[id] }));
+    const direct = partners.filter((partner) =>
+      selectionIssue(nivel, step.id, product, { [partner.stepId]: partner.product }),
+    );
+    return direct.length ? direct : partners;
+  };
+
+  const pickImpact = (product: ProductI): PickImpact => {
+    const unsellable = sellableIssue(product);
+    if (unsellable) return { blocked: unsellable, stock: true, clashes: [], drops: [] };
     const issue = selectionIssue(nivel, step.id, product, selected);
-    if (issue) {
-      notify(issue, "warning");
-      return false;
-    }
+    if (issue) return { blocked: issue, clashes: clashesFor(product), drops: [] };
 
     const duplicate = Object.entries(selected).find(
       ([id, item]) =>
         id !== step.id && String(item.idProduct) === String(product.idProduct),
     );
     if (duplicate) {
-      notify("Esa pieza ya está en otro paso de la build.", "warning");
-      return false;
+      return {
+        blocked: "Esa pieza ya está en otro paso de la build.",
+        clashes: [{ stepId: duplicate[0], product: duplicate[1] }],
+        drops: [],
+      };
     }
 
     const others = Object.entries(selected)
       .filter(([id]) => id !== step.id)
       .map(([, item]) => item);
+    const next = { ...selected, [step.id]: product };
+    const drops: PickImpact["drops"] = [];
     const conflict = findDdrIncompatibility(product, others, dataCategories);
     if (conflict) {
-      notify(conflict.message, "warning");
+      const reason = [
+        conflict.reasons.includes("ddr")
+          ? `La tarjeta madre usa ${conflict.motherboardDdr.join("/")} y la memoria es ${conflict.ramDdr.join("/")}.`
+          : "",
+        conflict.reasons.includes("formFactor")
+          ? `La tarjeta madre usa ${conflict.motherboardForm.join("/")} y la memoria es ${conflict.ramForm.join("/")}.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const otherStep = Object.keys(selected).find(
+        (id) => id !== step.id && selected[id] === conflict.conflictProduct,
+      );
+      if (conflict.candidateRole !== "motherboard" || !otherStep) {
+        return {
+          blocked: reason,
+          clashes: otherStep ? [{ stepId: otherStep, product: selected[otherStep] }] : [],
+          drops: [],
+        };
+      }
+      drops.push({ stepId: otherStep, product: selected[otherStep], reason });
+      delete next[otherStep];
+    }
+    let problem = firstBuildIssue(nivel, next);
+    while (problem && next[problem.stepId]) {
+      if (problem.stepId === step.id) {
+        return { blocked: problem.reason, clashes: clashesFor(product), drops: [] };
+      }
+      drops.push({ stepId: problem.stepId, product: next[problem.stepId], reason: problem.reason });
+      delete next[problem.stepId];
+      problem = firstBuildIssue(nivel, next);
+    }
+    return { blocked: null, clashes: [], drops };
+  };
+
+  const pickCard = (product: ProductI, label: string, reason?: string) => ({
+    label,
+    step: step.label,
+    name: formatProductDisplayName(product.name),
+    image: productImage(product),
+    reason,
+  });
+
+  const showBlocked = (product: ProductI, impact: PickImpact) => {
+    const clash = impact.clashes.length > 0;
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: clash ? "Esta pieza no es compatible" : "No se puede elegir esta pieza",
+      message: (
+        <BuilderNotice
+          lead={clash ? "No se puede agregar con lo que ya elegiste." : "Esta pieza no se puede agregar a tu PC."}
+          pick={pickCard(product, "Quieres elegir", impact.blocked ?? undefined)}
+          listLabel="Choca con:"
+          notes={impact.clashes.map((item) => pieceCard(item.stepId, item.product))}
+          formatCurrency={formatCurrency}
+        />
+      ),
+      showActions: true,
+      confirmLabel: "Entendido",
+      cancelLabel: "",
+      replaceCurrent: true,
+      source: "pc-builder-notice",
+      onClose: () => dismissModal(),
+      onConfirm: () => dismissModal(),
+    });
+  };
+
+  const dropNotes = (drops: PickImpact["drops"], tail: string) =>
+    drops.map((drop) => ({
+      ...compatChange(drop.stepId, drop.product, drop.reason, tail),
+      cost: undefined,
+    }));
+
+  /** `acknowledged`: el usuario ya aceptó quitar las piezas que chocan. */
+  const chooseProduct = (incoming: ProductI, acknowledged = false) => {
+    const product = {
+      ...incoming,
+      quantity: Math.max(1, Math.floor(Number(incoming.quantity) || 1)),
+    };
+    const impact = pickImpact(product);
+    if (impact.blocked) {
+      notify(impact.blocked, "warning");
       return false;
     }
 
     const nextSelected = { ...selected, [step.id]: product };
-    const dropped: string[] = [];
-    let problem = firstBuildIssue(nivel, nextSelected);
-    if (problem?.stepId === step.id) {
-      notify(problem.message, "warning");
-      return false;
+    impact.drops.forEach((drop) => delete nextSelected[drop.stepId]);
+    if (impact.drops.length && !acknowledged) {
+      notify(dropNotes(impact.drops, "Elígela de nuevo."), "warning");
     }
-    while (problem && problem.stepId !== step.id && nextSelected[problem.stepId]) {
-      delete nextSelected[problem.stepId];
-      dropped.push(`${problem.message} Elígela de nuevo.`);
-      problem = firstBuildIssue(nivel, nextSelected);
-    }
-    if (dropped.length) notify(dropped, "warning");
     setUndo(null);
     setSelected(nextSelected);
     const currentIndex = BUILDER_STEPS.findIndex((item) => item.id === step.id);
@@ -920,7 +1176,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     } else if (upcoming) {
       setStepId(upcoming.id);
     }
-    return dropped.length === 0;
+    return acknowledged || impact.drops.length === 0;
   };
 
   const clearOptional = (item: (typeof BUILDER_STEPS)[number]) => {
@@ -934,33 +1190,45 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   };
 
   const requestProduct = (product: ProductI) => {
-    const preview = { ...product, quantity: 1 };
-    const issue = selectionIssue(nivel, step.id, preview, selected);
-    if (issue) {
-      notify(issue, "warning");
+    const impact = pickImpact({ ...product, quantity: 1 });
+    if (impact.blocked) {
+      showBlocked(product, impact);
       return;
     }
-
-    const duplicate = Object.entries(selected).find(
-      ([id, item]) =>
-        id !== step.id && String(item.idProduct) === String(product.idProduct),
-    );
-    if (duplicate) {
-      notify("Esa pieza ya está en otro paso de la build.", "warning");
+    if (!impact.drops.length) {
+      openPick(product, false);
       return;
     }
+    const count = impact.drops.length;
+    setDataModal({
+      isOpen: true,
+      type: "warning",
+      title: "Esta pieza cambia tu armado",
+      message: (
+        <BuilderNotice
+          lead="Esta pieza no es compatible con algo que ya elegiste."
+          pick={pickCard(product, "Vas a elegir")}
+          listLabel={count === 1 ? "Se quitará de tu PC:" : `Se quitarán ${count} piezas de tu PC:`}
+          notes={dropNotes(impact.drops, "")}
+          formatCurrency={formatCurrency}
+        />
+      ),
+      showActions: true,
+      confirmLabel: "Elegir y quitar",
+      cancelLabel: "Cancelar",
+      replaceCurrent: true,
+      source: "pc-builder-pick-confirm",
+      onClose: () => dismissModal(),
+      onConfirm: () => {
+        dismissModal();
+        openPick(product, true);
+      },
+    });
+  };
 
-    const others = Object.entries(selected)
-      .filter(([id]) => id !== step.id)
-      .map(([, item]) => item);
-    const conflict = findDdrIncompatibility(preview, others, dataCategories);
-    if (conflict) {
-      notify(conflict.message, "warning");
-      return;
-    }
-
+  const openPick = (product: ProductI, acknowledged: boolean) => {
     if (!needsBranchSelector(product)) {
-      chooseProduct({ ...product, quantity: 1 });
+      chooseProduct({ ...product, quantity: 1 }, acknowledged);
       return;
     }
 
@@ -984,7 +1252,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
           product={product}
           onChoose={({ product: picked, storeId, quantity }) => {
             const safeQty = Math.max(1, Math.floor(Number(quantity) || 1));
-            const placed = chooseProduct({ ...picked, storeId, quantity: safeQty });
+            const placed = chooseProduct({ ...picked, storeId, quantity: safeQty }, acknowledged);
             if (placed) dismiss();
           }}
         />
@@ -996,6 +1264,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
 
   const dismissModal = (force = false) => {
     if (!force && finishingRef.current) return;
+    finishOpenRef.current = false;
     setDataModal((prev) => ({
       ...prev,
       isOpen: false,
@@ -1052,6 +1321,45 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     );
   };
 
+  /** Reutiliza la confirmación lanzada al abrir "Finalizar" si la build no cambió desde entonces. */
+  const confirmBuild = () => {
+    const stamp = JSON.stringify(piecePayload(selectedRef.current));
+    const cached = confirmRef.current;
+    if (cached && cached.stamp === stamp && Date.now() - cached.at < 20_000) return cached.promise;
+    const promise = confirmOfficialBuild(nivel, selectedRef.current);
+    const entry = { stamp, at: Date.now(), promise };
+    confirmRef.current = entry;
+    void promise.then((result) => {
+      if (!result && confirmRef.current === entry) confirmRef.current = null;
+    });
+    return promise;
+  };
+
+  /** Build oficial lista para usar, o `null` si hubo que avisar algo (error o cambios de precio/stock). */
+  const officialBuild = async (retry?: () => void): Promise<Record<string, ProductI> | null> => {
+    const confirmed = await confirmBuild();
+    if (!confirmed) {
+      notify("No se pudo confirmar los precios y el stock de tu PC. Revisa tu conexión e intenta de nuevo.", "error", retry);
+      return null;
+    }
+    if (!confirmed.ok) {
+      notify(confirmed.message, "warning");
+      return null;
+    }
+    const official = selectedFromConfirmed(confirmed.pieces);
+    const changes = buildChanges(selectedRef.current, official);
+    selectedRef.current = official;
+    setSelected(official);
+    if (changes.length) {
+      notify(changes, changesLevel(changes));
+      return null;
+    }
+    return official;
+  };
+
+  const officialList = (official: Record<string, ProductI>) =>
+    BUILDER_STEPS.map((step) => official[step.id]).filter((item): item is ProductI => Boolean(item));
+
   const addBuildToCart = async () => {
     if (finishingRef.current) return false;
     const pieces = currentPieces();
@@ -1059,17 +1367,9 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     finishingRef.current = true;
     setFinishing(true);
     try {
-      const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
-      if (!confirmed) {
-        notify("No se pudo confirmar el armado. Intenta de nuevo.", "error");
-        return false;
-      }
-      if (!confirmed.ok) {
-        notify(confirmed.message, "warning");
-        return false;
-      }
-      const official = confirmed.pieces.map((piece) => piece.product);
-      setSelected(selectedFromConfirmed(confirmed.pieces));
+      const confirmed = await officialBuild(() => void finishActions.current.add());
+      if (!confirmed) return false;
+      const official = officialList(confirmed);
       for (const product of official) {
         const requested = Math.max(1, Number(product.quantity) || 1);
         const result = await addToCart(product, {
@@ -1096,50 +1396,50 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     }
   };
 
-  const finishActions = useRef({
-    add: addBuildToCart,
-    quote: async () => {
-      const pieces = currentPieces();
-      if (!pieces) return;
-      const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
-      if (!confirmed) {
-        notify("No se pudo confirmar el armado. Intenta de nuevo.", "error");
-        return;
-      }
-      if (!confirmed.ok) {
-        notify(confirmed.message, "warning");
-        return;
-      }
-      const official = selectedFromConfirmed(confirmed.pieces);
-      setSelected(official);
+  const quoteBuild = async () => {
+    if (!currentPieces()) return;
+    actionBusyRef.current = true;
+    try {
+      const official = await officialBuild(() => void finishActions.current.quote());
+      if (!official) return;
       dismissModal();
-      startQuote(BUILDER_STEPS.map((step) => official[step.id]).filter((item): item is ProductI => Boolean(item)));
-    },
-  });
-  finishActions.current = {
-    add: addBuildToCart,
-    quote: async () => {
-      const pieces = currentPieces();
-      if (!pieces) return;
-      const confirmed = await confirmOfficialBuild(nivel, selectedRef.current);
-      if (!confirmed) {
-        notify("No se pudo confirmar el armado. Intenta de nuevo.", "error");
+      startQuote(officialList(official));
+    } finally {
+      actionBusyRef.current = false;
+    }
+  };
+
+  const addFromFinish = async () => {
+    actionBusyRef.current = true;
+    try {
+      return await addBuildToCart();
+    } finally {
+      actionBusyRef.current = false;
+    }
+  };
+
+  const finishActions = useRef({ add: addFromFinish, quote: quoteBuild });
+  finishActions.current = { add: addFromFinish, quote: quoteBuild };
+
+  /** Si la confirmación anticipada trae cambios mientras el usuario lee "Finalizar", se avisan de una vez. */
+  const prefetchConfirm = () => {
+    const stamp = JSON.stringify(piecePayload(selectedRef.current));
+    void confirmBuild().then((confirmed) => {
+      if (!finishOpenRef.current || actionBusyRef.current) return;
+      if (JSON.stringify(piecePayload(selectedRef.current)) !== stamp) return;
+      if (!confirmed) return;
+      if (confirmed.ok && !buildChanges(selectedRef.current, selectedFromConfirmed(confirmed.pieces)).length) {
         return;
       }
-      if (!confirmed.ok) {
-        notify(confirmed.message, "warning");
-        return;
-      }
-      const official = selectedFromConfirmed(confirmed.pieces);
-      setSelected(official);
-      dismissModal();
-      startQuote(BUILDER_STEPS.map((step) => official[step.id]).filter((item): item is ProductI => Boolean(item)));
-    },
+      void officialBuild();
+    });
   };
 
   const openFinish = () => {
     if (!currentPieces()) return;
 
+    finishOpenRef.current = true;
+    prefetchConfirm();
     setDataModal({
       isOpen: true,
       title: "¿Qué quieres hacer con esta PC?",
@@ -1150,9 +1450,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       message: (
         <BuilderFinishModal
           onCart={() => finishActions.current.add()}
-          onQuote={() => {
-            finishActions.current.quote();
-          }}
+          onQuote={() => finishActions.current.quote()}
         />
       ),
       onClose: dismissModal,
@@ -1184,6 +1482,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
         resetStepFilters();
         setUndo(snapshot);
         setUndoLeft(UNDO_MS);
+        setTimelineOpen(false);
         dismissModal();
       },
     });
@@ -1199,30 +1498,6 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     tick();
     const timer = window.setInterval(tick, 200);
     return () => window.clearInterval(timer);
-  }, [undo]);
-
-  useEffect(() => {
-    if (!undo) return;
-    const node = document.getElementById("pc-builder-undo");
-    const container = document.getElementById("scroll-container");
-    if (!node) return;
-    if (!container) {
-      node.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    const header =
-      Number.parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--app-header-sticky-height",
-        ),
-      ) || 0;
-    const top =
-      node.getBoundingClientRect().top -
-      container.getBoundingClientRect().top +
-      container.scrollTop -
-      header -
-      12;
-    container.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }, [undo]);
 
   useEffect(() => {
@@ -1341,9 +1616,11 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                     <button
                       type="button"
                       className={styles.unpick}
+                      aria-label={`Quitar ${formatProductDisplayName(picked.name)} de ${item.label}`}
                       onClick={() => clearOptional(item)}
                     >
-                      Deseleccionar {formatProductDisplayName(picked.name)} de {item.label}
+                      <MdClose size={16} aria-hidden />
+                      Quitar
                     </button>
                   ) : null}
                 </li>
@@ -1592,19 +1869,25 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       )
     : null;
 
+  const undoToast =
+    undo && hydrated
+      ? createPortal(
+          <div className={styles.undo} id="pc-builder-undo" role="status">
+            <p>Se borró el progreso de esta PC.</p>
+            <button type="button" onClick={restoreProgress}>
+              Deshacer · {Math.max(1, Math.ceil(undoLeft / 1000))}s
+            </button>
+            <span className={styles.undoMeter} aria-hidden>
+              <span style={{ width: `${Math.max(0, (undoLeft / UNDO_MS) * 100)}%` }} />
+            </span>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <section className={className ?? styles.root}>
-      {undo ? (
-        <div className={styles.undo} id="pc-builder-undo" role="status">
-          <p>Se borró el progreso de esta PC.</p>
-          <button type="button" onClick={restoreProgress}>
-            Deshacer · {Math.max(1, Math.ceil(undoLeft / 1000))}s
-          </button>
-          <span className={styles.undoMeter} aria-hidden>
-            <span style={{ width: `${Math.max(0, (undoLeft / UNDO_MS) * 100)}%` }} />
-          </span>
-        </div>
-      ) : null}
+      {undoToast}
       <header className={styles.stage}>
         <div className={styles.poster}>
           {levelImage ? <img src={levelImage} alt="" /> : null}
@@ -1842,14 +2125,31 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                 ? "PC profesional: procesador, chipset, video, gabinete, fuente y enfriamiento según la lista. Precios y stock en tiempo real."
                 : "Precios y stock del catálogo, en tiempo real."}
         </p>
+        {catalogError && !loading && pageItems.length > 0 ? (
+          <div className={styles.catalogAlert} role="alert">
+            <span>
+              {page !== currentPage
+                ? `No se pudo cargar la página ${page}. Sigues viendo la página ${currentPage}.`
+                : "No se pudo actualizar el catálogo. Sigues viendo la última lista cargada."}
+            </span>
+            <button type="button" onClick={retryCatalog}>
+              Reintentar
+            </button>
+          </div>
+        ) : null}
+        {renderPager("top")}
         <div className={styles.grid} id="pc-builder-grid" aria-busy={loading}>
           {loading ? (
-            <div className={styles.loading} role="status">
-              <MdAutorenew className={styles.spin} size={72} aria-hidden />
-              <span>Cargando catálogo...</span>
-            </div>
-          ) : catalogError ? (
-            <div className={styles.empty}>
+            Array.from({ length: PAGE_SIZE }, (_, index) => (
+              <div key={index} className={cx(styles.card, styles.skeleton)} aria-hidden>
+                <span className={styles.skeletonMedia} />
+                <span className={styles.skeletonLine} />
+                <span className={cx(styles.skeletonLine, styles.skeletonShort)} />
+                <span className={styles.skeletonPrice} />
+              </div>
+            ))
+          ) : catalogError && pageItems.length === 0 ? (
+            <div className={styles.empty} role="alert">
               <p>No se pudo cargar el catálogo.</p>
               <button type="button" className={styles.retry} onClick={retryCatalog}>
                 Reintentar
@@ -1864,6 +2164,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
             pageItems.map((product) => {
               const active =
                 String(selected[step.id]?.idProduct) === String(product.idProduct);
+              const fit = active ? null : pickImpact({ ...product, quantity: 1 });
               const stock = Number(product.stock) || 0;
               const sku = String(product.sku ?? "").trim();
               const clave = String(product.idProductExt ?? "").trim();
@@ -1877,7 +2178,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
               return (
                 <article
                   key={product.idProduct}
-                  className={cx(styles.card, active && styles.selected)}
+                  className={cx(styles.card, active && styles.selected, fit?.blocked && styles.cardBlocked)}
                 >
                   <button
                     type="button"
@@ -1885,6 +2186,23 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                     onClick={() => requestProduct(product)}
                   >
                     {active ? <span className={styles.picked}>Elegido</span> : null}
+                    {fit?.blocked ? (
+                      <span
+                        className={cx(styles.fitTag, fit.stock ? styles.fitStock : styles.fitBad)}
+                        title={fit.blocked}
+                      >
+                        <MdBlock size={14} aria-hidden />
+                        {fit.stock ? "Sin stock" : "No compatible"}
+                      </span>
+                    ) : fit?.drops.length ? (
+                      <span
+                        className={cx(styles.fitTag, styles.fitWarn)}
+                        title={fit.drops.map((drop) => `${stepLabel(drop.stepId)}: ${drop.reason}`).join("\n")}
+                      >
+                        <MdSwapHoriz size={14} aria-hidden />
+                        Quita {joinLabels(fit.drops.map((drop) => stepLabel(drop.stepId)))}
+                      </span>
+                    ) : null}
                     <img
                       src={productImage(product)}
                       alt={formatProductDisplayName(product.name)}
@@ -1926,9 +2244,11 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                     <button
                       type="button"
                       className={styles.unpickCard}
+                      aria-label={`Quitar ${formatProductDisplayName(product.name)} de ${step.label}`}
                       onClick={() => clearOptional(step)}
                     >
-                      Deseleccionar {formatProductDisplayName(product.name)} de {step.label}
+                      <MdClose size={16} aria-hidden />
+                      Quitar selección
                     </button>
                   ) : null}
                 </article>
@@ -1936,48 +2256,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
             })
           )}
         </div>
-        {catalogCount > PAGE_SIZE ? (
-          <nav className={styles.pager} aria-label="Páginas del catálogo">
-            <button
-              type="button"
-              disabled={loading || currentPage <= 1}
-              aria-busy={loading}
-              onClick={(event) => {
-                event.currentTarget.blur();
-                goToPage(currentPage - 1);
-              }}
-            >
-              Anterior
-            </button>
-            {pageNumbers(currentPage, pageCount).map((number) => (
-              <button
-                key={number}
-                type="button"
-                className={number === currentPage ? styles.current : undefined}
-                aria-current={number === currentPage ? "page" : undefined}
-                aria-busy={loading || undefined}
-                disabled={loading}
-                onClick={(event) => {
-                  event.currentTarget.blur();
-                  goToPage(number);
-                }}
-              >
-                {number}
-              </button>
-            ))}
-            <button
-              type="button"
-              disabled={loading || currentPage >= pageCount}
-              aria-busy={loading}
-              onClick={(event) => {
-                event.currentTarget.blur();
-                goToPage(currentPage + 1);
-              }}
-            >
-              Siguiente
-            </button>
-          </nav>
-        ) : null}
+        {renderPager("bottom")}
         <div className={styles.bottomBar}>
           <small>Costo de tu PC</small>
           <strong>{formatCurrency(total)}</strong>

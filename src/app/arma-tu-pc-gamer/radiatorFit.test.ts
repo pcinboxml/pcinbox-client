@@ -110,7 +110,7 @@ test("2x120 en el gabinete es un radiador de 240", () => {
   assert.deepEqual(declaredRadiators(cabinet), [240, 360]);
 });
 
-test("240 contra un gabinete de 120 no entra, y sin medida tampoco", () => {
+test("240 contra un gabinete de 120 no entra; si el gabinete no declara, se permite", () => {
   const cooler = piece({ name: "Enfriamiento líquido 240 mm" });
   const narrow = piece({
     name: "Gabinete",
@@ -122,10 +122,8 @@ test("240 contra un gabinete de 120 no entra, y sin medida tampoco", () => {
     selectionIssue("entrada", "cooling", cooler, selected) ?? "",
     /120/,
   );
-  assert.match(
-    selectionIssue("entrada", "cooling", cooler, { gabinete: open }) ?? "",
-    /no declara/i,
-  );
+  assert.equal(selectionIssue("entrada", "cooling", cooler, { gabinete: open }), null);
+  assert.equal(selectionIssue("entrada", "gabinete", open, { cooling: cooler }), null);
   assert.equal(
     selectionIssue("intermedia", "gabinete", narrow, { cooling: cooler }),
     selectionIssue("intermedia", "cooling", cooler, { gabinete: narrow }),

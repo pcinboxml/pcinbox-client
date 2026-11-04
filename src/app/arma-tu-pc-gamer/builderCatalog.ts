@@ -150,11 +150,13 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
   ].join("|");
   const argsRef = useRef(args);
   argsRef.current = args;
+  const shownKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     const url = requestUrl(argsRef.current, args.page);
     const cached = readClientPage(url);
     if (cached) {
+      shownKeyRef.current = filterKey;
       setResult(cached);
       setError(false);
       setLoading(false);
@@ -166,13 +168,13 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
 
     const controller = new AbortController();
     const timers = { start: 0, retry: 0 };
+    /** Si solo falló otra página de la misma lista, se queda la que ya se veía; de otro paso o filtro, no. */
     const keepCurrentList = () => {
-      let keep = false;
-      setResult((prev) => {
-        keep = prev.products.length > 0 || prev.total > 0;
-        return keep ? prev : EMPTY_PAGE;
-      });
-      setError(!keep);
+      if (shownKeyRef.current !== filterKey) {
+        shownKeyRef.current = null;
+        setResult(EMPTY_PAGE);
+      }
+      setError(true);
       setLoading(false);
     };
     const load = (retry: boolean) => {
@@ -194,6 +196,7 @@ export function useBuilderStepCatalog(args: BuilderCatalogArgs) {
           if (!body) return;
           const page = pageFromBody(body);
           rememberClientPage(url, page);
+          shownKeyRef.current = filterKey;
           setResult(page);
           setError(false);
           setLoading(false);

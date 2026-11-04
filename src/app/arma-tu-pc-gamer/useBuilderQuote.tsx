@@ -197,7 +197,24 @@ export default function useBuilderQuote() {
     }
 
     const flowId = ++flowRef.current;
-    const generate = async (contact: QuoteContact) => {
+    const showRetry = (contact: QuoteContact) => {
+      openModal({
+        type: "error",
+        title: "No se pudo generar la cotización",
+        message: "Revisa tu conexión e intenta de nuevo. Se usarán los mismos datos de contacto.",
+        confirmLabel: "Reintentar",
+        cancelLabel: "Cerrar",
+        onConfirm: async () => {
+          setDataModal((prev) => ({ ...prev, confirmLoading: true }));
+          await generate(contact);
+        },
+        onClose: () => {
+          flowRef.current += 1;
+          closeModal();
+        },
+      });
+    };
+    const generate = async (contact: QuoteContact): Promise<void> => {
       if (flowRef.current !== flowId) return;
       setQuoting(true);
       try {
@@ -243,13 +260,7 @@ export default function useBuilderQuote() {
         const saved = await saveQuote(quote);
         if (flowRef.current !== flowId) return;
         if (!saved) {
-          openModal({
-            type: "error",
-            title: "Error",
-            message: "Ocurrió un error al intentar generar el archivo, intenta de nuevo",
-            confirmLabel: "Aceptar",
-            cancelLabel: "",
-          });
+          showRetry(contact);
           return;
         }
         download(quote);
@@ -279,13 +290,8 @@ export default function useBuilderQuote() {
           });
           return;
         }
-        openModal({
-          type: "error",
-          title: "Error",
-          message: "Ocurrió un error al intentar generar el archivo, intenta de nuevo",
-          confirmLabel: "Aceptar",
-          cancelLabel: "",
-        });
+        if (flowRef.current !== flowId) return;
+        showRetry(contact);
       } finally {
         setQuoting(false);
       }

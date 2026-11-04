@@ -89,7 +89,8 @@ function entryMessage(stepId: string): string {
   return "Esa pieza no cumple las reglas de PC de entrada.";
 }
 
-function sellableIssue(product: ProductI): string | null {
+/** Motivo de stock o estado por el que la pieza no se puede vender; no es de compatibilidad. */
+export function sellableIssue(product: ProductI): string | null {
   if (product.active != null && Number(product.active) !== 1) {
     return "Esta pieza ya no está disponible.";
   }
@@ -271,13 +272,8 @@ function radiatorIssue(
   if (!isLiquidCooler(cooler)) return null;
   const coolerSizes = declaredRadiators(cooler);
   const caseSizes = declaredRadiators(cabinet);
-  if (!coolerSizes.length && !caseSizes.length) return null;
-  if (!coolerSizes.length) {
-    return "El enfriamiento líquido no declara el tamaño del radiador.";
-  }
-  if (!caseSizes.length) {
-    return "El gabinete no declara qué radiador admite.";
-  }
+  // Solo se bloquea con las dos medidas declaradas; un dato faltante no prueba que no quepa.
+  if (!coolerSizes.length || !caseSizes.length) return null;
   if (coolerSizes.some((size) => caseSizes.includes(size))) return null;
   return `El gabinete declara radiador de ${caseSizes.join(" o ")} mm y el enfriamiento es de ${coolerSizes.join(" o ")} mm.`;
 }
@@ -293,9 +289,7 @@ function gpuIssue(
   if (!gpu || !cabinet) return null;
   const length = declaredGpuLength(gpu);
   const clearance = declaredGpuClearance(cabinet);
-  if (length == null && clearance == null) return null;
-  if (length == null) return "La tarjeta de video no declara su largo.";
-  if (clearance == null) return "El gabinete no declara el espacio para la tarjeta de video.";
+  if (length == null || clearance == null) return null;
   if (length <= clearance) return null;
   return `La tarjeta mide ${length} mm y el gabinete admite hasta ${clearance} mm.`;
 }
@@ -377,12 +371,12 @@ export function selectionIssue(
 export function firstBuildIssue(
   nivel: string,
   selected: Record<string, ProductI>,
-): { stepId: string; message: string } | null {
+): { stepId: string; message: string; reason: string } | null {
   for (const step of BUILDER_STEPS) {
     const product = selected[step.id];
     if (!product) continue;
-    const message = selectionIssue(nivel, step.id, product, selected);
-    if (message) return { stepId: step.id, message: `${step.label}: ${message}` };
+    const reason = selectionIssue(nivel, step.id, product, selected);
+    if (reason) return { stepId: step.id, message: `${step.label}: ${reason}`, reason };
   }
   return null;
 }

@@ -94,18 +94,45 @@ test("el líquido sin el radiador del gabinete sale y la torre se queda", () => 
   );
 });
 
-test("el gabinete sin medida de video sale cuando la tarjeta ya declaró su largo", () => {
+test("el gabinete sin medida de radiador se queda con un líquido elegido", () => {
   assert.deepEqual(
-    ids(snapshot, { stepId: "gabinete", nivel: "intermedia", gpuLength: 320 }),
-    [],
+    ids(snapshot, { stepId: "gabinete", nivel: "intermedia", radiators: [240] }),
+    ["case-plain"],
   );
 });
 
-test("la tarjeta que no declara largo no entra si el gabinete ya dio el espacio", () => {
+test("el gabinete sin medida de video se queda cuando la tarjeta ya declaró su largo", () => {
+  const withNarrow = {
+    ...snapshot,
+    products: [...snapshot.products, product("case-narrow", "Gabinete tarjeta de video hasta 300 mm", "Gabinetes")],
+  } as CatalogSnapshot;
   assert.deepEqual(
-    ids(snapshot, { stepId: "gpu", nivel: "intermedia", gpuClearance: 300 }),
-    ["gpu-short"],
+    ids(withNarrow, { stepId: "gabinete", nivel: "intermedia", gpuLength: 320 }).sort(),
+    ["case-360", "case-plain"],
   );
+});
+
+test("la tarjeta que no declara largo se queda; la que no cabe sale", () => {
+  assert.deepEqual(
+    ids(snapshot, { stepId: "gpu", nivel: "intermedia", gpuClearance: 300 }).sort(),
+    ["gpu-plain", "gpu-short"],
+  );
+});
+
+test("la pieza con stock total pero sin stock en bodegas comprables sale del catálogo", () => {
+  const withGhost = {
+    ...snapshot,
+    products: [
+      ...snapshot.products,
+      {
+        ...product("board-ghost", "MSI B650 Tomahawk WiFi", "Tarjetas Madre"),
+        providerId: 3,
+        stock: 50,
+        product_stock: [{ stock: 0, branches: { idBranche: 9, name: "gdl", providerId: 3 } }],
+      },
+    ],
+  } as CatalogSnapshot;
+  assert.deepEqual(ids(withGhost, { stepId: "madre", nivel: "intermedia" }).includes("board-ghost"), false);
 });
 
 test("la fuente por debajo de los watts declarados sale del catálogo", () => {

@@ -69,28 +69,36 @@ test("el socket sin confirmar no pasa en los tres niveles", () => {
   }
 });
 
-test("un líquido sin medida no entra en un gabinete que sí declara radiador", () => {
+test("un dato de medida faltante no vuelve incompatible el líquido ni la tarjeta", () => {
   const cooler = piece("Enfriamiento liquido para CPU");
-  const cabinet = piece("Gabinete mid tower radiador 360 mm");
+  const radCase = piece("Gabinete mid tower radiador 360 mm");
+  const gpu = piece("RTX 5070");
+  const gpuCase = piece("Gabinete mid tower gpu 320 mm");
   for (const nivel of ["entrada", "intermedia", "profesional"]) {
-    assert.match(
-      selectionIssue(nivel, "cooling", cooler, { gabinete: cabinet }) ?? "",
-      /radiador/i,
-      nivel,
-    );
+    assert.equal(selectionIssue(nivel, "cooling", cooler, { gabinete: radCase }), null, nivel);
+  }
+  for (const nivel of ["intermedia", "profesional"]) {
+    assert.equal(selectionIssue(nivel, "gpu", gpu, { gabinete: gpuCase }), null, nivel);
   }
 });
 
-test("la tarjeta sin largo no entra en un gabinete que declara el espacio", () => {
-  const gpu = piece("RTX 5070");
-  const cabinet = piece("Gabinete mid tower gpu 320 mm");
+test("con las dos medidas declaradas, lo que no cabe sí se bloquea", () => {
+  const longGpu = piece("RTX 5070 largo 340 mm");
+  const gpuCase = piece("Gabinete mid tower gpu 320 mm");
   for (const nivel of ["intermedia", "profesional"]) {
-    assert.match(
-      selectionIssue(nivel, "gpu", gpu, { gabinete: cabinet }) ?? "",
-      /largo/i,
-      nivel,
-    );
+    assert.match(selectionIssue(nivel, "gpu", longGpu, { gabinete: gpuCase }) ?? "", /340|320/, nivel);
+    assert.match(selectionIssue(nivel, "gabinete", gpuCase, { gpu: longGpu }) ?? "", /340|320/, nivel);
   }
+});
+
+test("la ficha técnica también cuenta, no solo el nombre", () => {
+  const board = piece("MSI PRO B760M-P", {
+    caracteristicas: [{ prop: "Socket de procesador", value: "LGA 1700" }],
+  });
+  assert.match(
+    selectionIssue("intermedia", "procesador", piece("AMD Ryzen 5 7600"), { madre: board }) ?? "",
+    /Intel|socket/i,
+  );
 });
 
 test("la fuente tiene que cubrir los watts declarados por procesador y video", () => {
