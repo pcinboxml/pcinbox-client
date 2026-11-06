@@ -1,19 +1,18 @@
-# Plan: el socket no mueve filtros ni página en el resto del catálogo
+# Plan: la app instalada se adapta a cualquier pantalla
 
 ## Objetivo
-Un cambio de precio o stock en vivo no saca productos de la lista que el usuario ya está viendo, ni lo regresa a la página 1. Los filtros y la página se quedan.
+Que PCInbox, abierta como acceso directo, use el ancho real del dispositivo y no quede contenido bajo la barra del sistema ni se corte el aviso de instalar.
 
 ## Archivos
-- `src/app/result-search-category/SearchCategoryContent.tsx`
-- `src/app/result-search-category/SoftwareCategoryContent.tsx`
-- `src/app/marca/[marcaName]/MarcaContent.tsx`
-- `src/app/hooks/products.ts`
+- `src/app/layout.tsx` — el viewport usa el ancho del dispositivo y respeta la zona segura
+- `src/app/wrapper.tsx` — el encabezado y los lados respetan muesca y barra de inicio
+- `src/app/components/pwa/PwaInstall.tsx` y `pwaInstall.module.css` — el aviso parte en varias líneas en pantallas angostas
 
 ## Pasos
-1. En esas listas, el socket solo actualiza precio y stock de las tarjetas ya cargadas.
-2. En categoría, si la página actual ya no existe, quedarse en la última página que sí tiene productos, no volver a la 1.
+1. Activar la zona segura del sistema y dejar que el encabezado la ocupe.
+2. Hacer que el aviso de instalar se acomode en teléfono, tableta y escritorio.
+3. Revisar inicio y una categoría en anchos de teléfono, tableta y escritorio.
 
 ## Fuera de alcance
-- El armador, que ya quedó corregido.
-- El admin: el punto de venta, cotizaciones y el catálogo interno ya parchan en el lugar y conservan la página.
-- Sugerencias del buscador: ahí sí se oculta lo que ya no se puede comprar.
+- No se rediseña el catálogo ni el checkout: ya tienen sus propios cortes de pantalla.
+- No se bloquea la rotación ni el zoom.

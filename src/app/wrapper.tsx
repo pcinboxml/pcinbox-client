@@ -27,6 +27,7 @@ import useService from "./services/useService";
 import { getAuthUserId } from "./utils/authStorage";
 import useMissingPhoneReminder from "./hooks/useMissingPhoneReminder";
 import EnvTestBanner from "./components/envTestBanner/EnvTestBanner";
+import PwaInstall from "./components/pwa/PwaInstall";
 import HalloweenDecor from "./components/halloweenDecor/HalloweenDecor";
 
 export default function AppWrapper({
@@ -190,10 +191,13 @@ export default function AppWrapper({
         style={{
           display: "flex",
           flexDirection: "column",
-          height: isFullBleedRoute ? "100dvh" : "100vh",
+          height: "100dvh",
           overflowY: isNoScrollRoute ? "hidden" : "auto",
+          overflowX: "hidden",
           background: "var(--app-bg)",
           color: "var(--app-text)",
+          paddingLeft: "env(safe-area-inset-left, 0px)",
+          paddingRight: "env(safe-area-inset-right, 0px)",
         }}
       >
         {/* Wrapper relativo: Halloween scrollea con el contenido (no fixed) */}
@@ -216,9 +220,11 @@ export default function AppWrapper({
               top: 0,
               zIndex: 9999,
               background: "var(--app-bg)",
+              paddingTop: "env(safe-area-inset-top, 0px)",
             }}
           >
             <EnvTestBanner />
+            <PwaInstall />
             {!isFullBleedRoute && <NavbarResponsive />}
           </div>
           <main
