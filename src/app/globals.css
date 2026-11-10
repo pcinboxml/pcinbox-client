@@ -707,6 +707,14 @@ html.dark,
     --fab-dock-gap: 8px;
     /* Altura aproximada del robot + tooltip en el dock */
     --fab-robot-stack: 78px;
+    /* Robot + letrero + WhatsApp, para no tapar botones de la derecha */
+    --fab-clearance: 104px;
+  }
+
+  .checkout-sticky-actions {
+    padding-right: calc(
+      var(--fab-clearance) + env(safe-area-inset-right, 0px)
+    ) !important;
   }
 
   .main-content {
@@ -725,6 +733,7 @@ html.dark,
     --fab-offset-y: 12px;
     --fab-dock-gap: 6px;
     --fab-robot-stack: 68px;
+    --fab-clearance: 92px;
   }
 }
 

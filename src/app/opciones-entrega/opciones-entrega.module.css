@@ -985,6 +985,12 @@
     background 0.15s ease;
 }
 
+@media (max-width: 1199px) {
+  .addAddressBtn {
+    margin-right: var(--fab-clearance, 104px);
+  }
+}
+
 .addAddressBtn:hover {
   transform: translateY(-1px);
   border-color: #e3a0a8;

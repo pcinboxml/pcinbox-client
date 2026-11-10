@@ -43,6 +43,8 @@ import {
   scrollAppToElement,
 } from "../utils/scrollUtils";
 import {
+  canAddDeliveryAddress,
+  PCINBOX_HOME_DELIVERY_MIN_MXN,
   supportsCourierShipping,
   supportsPcinboxCustomShipping,
 } from "../utils/checkoutDeliveryHelpers";
@@ -869,7 +871,7 @@ const OpcionesEntrega = () => {
                         </div>
 
                         {supportsPcinboxCustomShipping(group?.providerId) &&
-                          groupTotal > 5000 &&
+                          groupTotal > PCINBOX_HOME_DELIVERY_MIN_MXN &&
                           dataUserAddress ? (
                           <>
                             <ImgWithFallback
@@ -883,7 +885,7 @@ const OpcionesEntrega = () => {
                             />
                           </>
                         ) : null}
-                        {groupTotal < 5000 &&
+                        {groupTotal < PCINBOX_HOME_DELIVERY_MIN_MXN &&
                           supportsPcinboxCustomShipping(group?.providerId) ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
@@ -903,7 +905,7 @@ const OpcionesEntrega = () => {
                             específicas.
                           </Alert>
                         ) : null}
-                        {groupTotal >= 5000 &&
+                        {groupTotal >= PCINBOX_HOME_DELIVERY_MIN_MXN &&
                           supportsPcinboxCustomShipping(group.providerId) && (
                             <div className={style.shippingOptionRow}>
                               <input
@@ -1280,7 +1282,8 @@ const OpcionesEntrega = () => {
                     </div>
                   </div>
 
-                  {!digitalOnly ? (
+                  {!digitalOnly &&
+                  canAddDeliveryAddress(group.providerId, groupTotal) ? (
                   <div className="w-full flex justify-end my-4">
                     <button
                       type="button"
