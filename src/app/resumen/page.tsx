@@ -15,7 +15,6 @@ import CheckoutAvailabilityAlert from "../components/checkout/CheckoutAvailabili
 import useDeliveryReconfiguration from "../hooks/useDeliveryReconfiguration";
 import useCheckoutAvailability from "../hooks/useCheckoutAvailability";
 import { useStickyCheckoutActions } from "../hooks/useStickyCheckoutActions";
-import { resolveTechSmartGabineteShippingNotice } from "../utils/techsmartGabineteShipping";
 import { openDeliveryReconfigModal } from "../utils/deliveryReconfigModal";
 import style from "./resumen.module.css";
 import ResumenProductCards from "./ResumenProductCards";
@@ -214,17 +213,6 @@ const Resumen = () => {
     [deliveryEntries],
   );
 
-  const techSmartGabineteNotice = useMemo(
-    () =>
-      productsToShow?.length
-        ? resolveTechSmartGabineteShippingNotice(
-            productsToShow,
-            summary?.dataPurchase,
-          )
-        : null,
-    [productsToShow, summary?.dataPurchase],
-  );
-
   const requirePhoneAndCreateOrder = async () => {
     if (
       validatingPhoneRef.current ||
@@ -413,49 +401,6 @@ const Resumen = () => {
                   onChangeSucursal={handleChangeSucursal}
                   onRemoveProduct={handleRemoveProduct}
                 />
-
-                {techSmartGabineteNotice ? (
-                  <Alert severity="info">
-                    <strong>Importante — Envío de gabinetes:</strong> entre los
-                    productos de tu pedido hay{" "}
-                    <strong>{techSmartGabineteNotice.gabineteCount}</strong>{" "}
-                    gabinete
-                    {techSmartGabineteNotice.gabineteCount === 1 ? "" : "s"}
-                    {techSmartGabineteNotice.usesCarrierShipping ? (
-                      <>
-                        {" "}
-                        con envío por paquetería. Se cobra un{" "}
-                        <strong>envío por cada gabinete</strong>
-                        {Number(costoSeguro) > 0 ? (
-                          <>
-                            {" "}
-                            y el <strong>seguro de envío</strong> también se
-                            calculó{" "}
-                            <strong>por separado para cada gabinete</strong>
-                          </>
-                        ) : (
-                          <>
-                            ; si contratas <strong>seguro de envío</strong>,
-                            también se calcula{" "}
-                            <strong>por separado para cada gabinete</strong>
-                          </>
-                        )}
-                        . El resto de productos del mismo grupo comparten un
-                        solo envío
-                        {Number(costoSeguro) > 0 ? " y un solo seguro" : ""}.
-                      </>
-                    ) : (
-                      <>
-                        . Si eliges <strong>Paquete Express</strong> o{" "}
-                        <strong>Estafeta</strong>, se cobra un{" "}
-                        <strong>envío por cada gabinete</strong> y el seguro de
-                        envío, si lo contratas, también se calcula por separado
-                        para cada gabinete; el resto de productos del grupo
-                        comparten un solo envío y un solo seguro.
-                      </>
-                    )}
-                  </Alert>
-                ) : null}
 
                 <section className={style.panel}>
                   <header className={style.panelHeader}>

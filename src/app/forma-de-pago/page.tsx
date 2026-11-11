@@ -125,7 +125,8 @@ const FormaDePago = () => {
                   </h5>
                 </div>
 
-                <div className="border border-[var(--app-border)] dark:border-zinc-700 dark:bg-zinc-900 rounded w-full md:w-[80%] lg:w-[60%] mt-3">
+                <div className={style.paymentBlock}>
+                <div className="border border-[var(--app-border)] dark:border-zinc-700 dark:bg-zinc-900 rounded w-full">
                   {optionsPago &&
                     optionsPago
                       .filter((f) => {
@@ -183,7 +184,6 @@ const FormaDePago = () => {
                         );
                       })}
                 </div>
-              </div>
 
               {/* {idMethodPay != 0 && (
                 <div style={{ marginTop: "10px" }}>
@@ -264,19 +264,17 @@ const FormaDePago = () => {
                   ) : null} 
                 </div>
               )} */}
-            </div>
-
-            {productsToShow && ( //Antes de dataCart
-              <div className="checkout-sticky-actions w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 mt-4">
+            {productsToShow && (
+              <div className="flex w-full flex-col gap-3">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
-                  className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center"
+                  className="box-border w-full rounded border-2 border-[var(--checkout-brand)] bg-white py-2 px-5 text-center font-semibold text-[var(--checkout-brand)] transition-colors hover:bg-[#fff5f6] dark:bg-zinc-900 dark:hover:bg-[var(--app-brand)]/15"
                   data-cy="checkout-back"
                 >
                   Atrás
                 </button>
                 <button
-                  className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                  className="box-border w-full rounded bg-[var(--app-brand)] py-2 px-5 text-center text-[var(--app-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
                   data-cy="checkout-payment-continue"
                   disabled={!canPay || continuing || savingDraft}
                   aria-busy={continuing || savingDraft}
@@ -420,6 +418,9 @@ const FormaDePago = () => {
                 </button>
               </div>
             )}
+                </div>
+              </div>
+            </div>
           </div>
         </>
       ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (

@@ -985,10 +985,11 @@
     background 0.15s ease;
 }
 
-@media (max-width: 1199px) {
-  .addAddressBtn {
-    margin-right: var(--fab-clearance, 104px);
-  }
+.addAddressRow {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin: 1rem 0;
 }
 
 .addAddressBtn:hover {

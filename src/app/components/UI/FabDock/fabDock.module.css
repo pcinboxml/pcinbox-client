@@ -13,7 +13,10 @@
 @media (max-width: 1199px) {
   .dock {
     right: calc(var(--fab-offset-x) + env(safe-area-inset-right, 0px));
-    bottom: calc(var(--fab-offset-y) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(
+      var(--fab-avoid-bottom, 0px) + var(--fab-offset-y) +
+        env(safe-area-inset-bottom, 0px)
+    );
     display: flex;
     flex-direction: column;
     align-items: flex-end;

@@ -339,10 +339,10 @@ const ConfirmaProducts = () => {
 
             {/* BOTONES */}
             <div
-              className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${style.containerButtonsActions} ${stickyActionsClassName}`}
+              className={`w-[90%] mx-auto flex flex-col lg:flex-row lg:justify-end items-stretch gap-3 ${style.containerButtonsActions} ${stickyActionsClassName}`}
             >
               <button
-                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full lg:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleShowModalVaciarCarrito}
                 disabled={loadingClearCar || changingSucursal}
                 data-cy="checkout-empty-cart"
@@ -355,7 +355,7 @@ const ConfirmaProducts = () => {
               <button
                 disabled={loadingCotizacion || changingSucursal}
                 onClick={() => handleGenerateCotizacion(productsToShow)}
-                className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] sm:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors"
+                className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] lg:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors"
                 data-cy="checkout-generate-quote"
                 aria-busy={loadingCotizacion}
               >
@@ -369,7 +369,7 @@ const ConfirmaProducts = () => {
                   void handleNextStep();
                 }}
                 disabled={!canPay || continuing || savingDraft || changingSucursal}
-                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full lg:w-auto text-center"
                 data-cy="checkout-next-step"
                 aria-busy={continuing || savingDraft}
               >
