@@ -23,6 +23,8 @@ import useHistorialDeCompras, {
   type HistoryFilterState,
 } from "./useHistorialCompras";
 import { Alert } from "@mui/material";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "../utils/searchNormalization";
+import FilterSearchField from "../components/filterSearchClear/FilterSearchClear";
 import useService from "../services/useService";
 import EmptyState from "../components/emptyState/EmptyState";
 import { MdAutorenew, MdLocationOn, MdFilterList } from "react-icons/md";
@@ -910,14 +912,27 @@ function HistoryShop() {
                 <div className={`${style.filterGroup} ${style.filterGroupSearch}`}>
                   <label htmlFor="searchProductMobile" className={style.filterLabel}>Buscar</label>
                   <div className={style.searchInputWrap}>
+                    <FilterSearchField
+                      value={deferFilters ? filterDraft.searchProduct : searchInput}
+                      onClear={() => {
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, searchProduct: "" } : d,
+                          );
+                        } else {
+                          handleSearchInputChange("");
+                        }
+                      }}
+                    >
                     <input
                       id="searchProductMobile"
                       type="search"
                       className={style.filterControl}
                       placeholder="Producto o #orden..."
+                      maxLength={SEARCH_QUERY_MAX_LENGTH}
                       value={deferFilters ? filterDraft.searchProduct : searchInput}
                       onChange={(e) => {
-                        const value = e.target.value;
+                        const value = clampSearchQuery(e.target.value);
                         if (deferFilters) {
                           setFilterDraft((d) =>
                             d ? { ...d, searchProduct: value } : d,
@@ -929,6 +944,7 @@ function HistoryShop() {
                       autoComplete="off"
                       spellCheck={false}
                     />
+                    </FilterSearchField>
                     {!deferFilters && isSearching ? (
                       <MdAutorenew
                         size={18}
@@ -1145,16 +1161,22 @@ function HistoryShop() {
                 Buscar
               </label>
               <div className={style.searchInputWrap}>
+                <FilterSearchField
+                  value={searchInput}
+                  onClear={() => handleSearchInputChange("")}
+                >
                 <input
                   id="searchProduct"
                   type="search"
                   className={style.filterControl}
                   placeholder="Producto, #orden o guía..."
+                  maxLength={SEARCH_QUERY_MAX_LENGTH}
                   value={searchInput}
                   onChange={(e) => handleSearchInputChange(e.target.value)}
                   autoComplete="off"
                   spellCheck={false}
                 />
+                </FilterSearchField>
                 {isSearching ? (
                   <MdAutorenew
                     size={18}

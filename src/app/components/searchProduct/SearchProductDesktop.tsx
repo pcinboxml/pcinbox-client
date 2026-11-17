@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import AdvancedSearchOverlay from "../advancedSearchOverlay/AdvancedSearchOverlay";
 import { usePathname, useSearchParams } from "next/navigation";
 import { getSearchDraft, clearSearchDraft, addSearchHistory } from "@/app/utils/searchStorage";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import useService from "@/app/services/useService";
 
 interface SearchProductProps {
@@ -25,7 +26,7 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
       : "";
     const draft = fromUrl || getSearchDraft();
     if (draft) {
-      setInputValue(draft);
+      setInputValue(clampSearchQuery(draft));
     }
   }, [pathname, searchParams]);
 
@@ -86,8 +87,9 @@ const SearchProductDesktop = ({ setIsFocusedSearch }: SearchProductProps) => {
           type="text"
           className="flex-1 bg-transparent border-none outline-none text-[15px] h-full w-full"
           placeholder="Buscar producto, marca o código..."
+          maxLength={SEARCH_QUERY_MAX_LENGTH}
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => setInputValue(clampSearchQuery(e.target.value))}
           onFocus={openSearch}
           onKeyDown={handleKeyDown}
           style={{ paddingRight: "8px" }}

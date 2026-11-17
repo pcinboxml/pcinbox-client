@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import EmptyState from "../components/emptyState/EmptyState";
 import { Alert, CircularProgress } from "@mui/material";
 import { LayoutGrid, Rows } from "lucide-react";
+import FilterSearchField from "../components/filterSearchClear/FilterSearchClear";
 import { MdArrowDropDown, MdFilterList } from "react-icons/md";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductI from "../interfaces/products/product.interface";
@@ -18,7 +19,7 @@ import {
 } from "../utils/scrollUtils";
 import styles from "./result-search-category.module.css";
 import "../principal/principal.css";
-import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import { clampSearchQuery, normalizeSearchTerm, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
 import { useBodyClass } from "@/app/hooks/useBodyClass";
@@ -411,10 +412,11 @@ export default function SoftwareCategoryContent() {
   };
 
   const setUiSearchText = (value: string) => {
+    const next = clampSearchQuery(value);
     if (deferFilters) {
-      setFilterDraft((d) => (d ? { ...d, searchText: value } : d));
+      setFilterDraft((d) => (d ? { ...d, searchText: next } : d));
     } else {
-      setSearchText(value);
+      setSearchText(next);
     }
   };
 
@@ -427,7 +429,7 @@ export default function SoftwareCategoryContent() {
   };
 
   useEffect(() => {
-    setSearchText(searchParam);
+    setSearchText(clampSearchQuery(searchParam));
   }, [searchParam]);
 
   useEffect(() => {
@@ -626,15 +628,20 @@ export default function SoftwareCategoryContent() {
                 marginBottom: "16px",
               }}
             >
+              <FilterSearchField
+                value={uiSearchText}
+                onClear={() => setUiSearchText("")}
+              >
               <input
                 type="text"
                 placeholder="Buscar en resultados..."
+                maxLength={SEARCH_QUERY_MAX_LENGTH}
                 onChange={(event) => setUiSearchText(event.currentTarget.value)}
                 value={uiSearchText}
                 style={{
                   width: "100%",
                   height: "42px",
-                  padding: "0 16px 0 38px",
+                  padding: "0 40px 0 38px",
                   borderRadius: "21px",
                   border: "1px solid var(--app-border)",
                   backgroundColor: "var(--app-input-bg)",
@@ -645,6 +652,7 @@ export default function SoftwareCategoryContent() {
                   boxSizing: "border-box",
                 }}
               />
+              </FilterSearchField>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
@@ -791,14 +799,20 @@ export default function SoftwareCategoryContent() {
           {!hideFilters ? (
             <>
               <div className={styles.searchBar}>
+                <FilterSearchField
+                  value={searchText}
+                  onClear={() => setUiSearchText("")}
+                >
                 <input
                   type="text"
                   placeholder="Buscar..."
                   className={styles.searchInput}
-                  onChange={(event) => setSearchText(event.currentTarget.value)}
+                  maxLength={SEARCH_QUERY_MAX_LENGTH}
+                  onChange={(event) => setUiSearchText(event.currentTarget.value)}
                   value={searchText}
                   data-testid="software-search"
                 />
+                </FilterSearchField>
                 <div className={styles.searchActions}>
                   <div className={styles.viewModeToggle}>
                     <button

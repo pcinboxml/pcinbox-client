@@ -1,11 +1,12 @@
-# Plan: favicon de antes y botones centrados
+# Plan: X para borrar el texto de los filtros
 
 ## Objetivo
-La pestaña del navegador vuelve a usar el favicon anterior, sin el cuadro blanco. En móvil y tablet, Atrás y Continuar quedan centrados y del mismo ancho que el bloque de pago.
+Los buscadores de filtros muestran una X cuando hay texto y, al pulsarla, vacían el campo de un clic.
 
 ## Archivos
-- `src/app/layout.tsx` — el icono de la pestaña apunta a `src/app/favicon.ico`
-- `src/app/forma-de-pago/page.tsx` — los botones siguen el ancho del bloque de métodos de pago
+- src/app/components/filterSearchClear/FilterSearchClear.tsx — botón reutilizable
+- Filtros de categoría, software, marca, favoritos, historial de compras, historial de reservas y marca en mantenimiento
 
 ## Fuera de alcance
-- No se cambian los iconos de la app instalada (pantalla de inicio).
+- El buscador global, arma tu PC y opiniones ya tienen esa X.
+- No se cambian formularios de nombre, domicilio ni opiniones.

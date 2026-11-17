@@ -9,6 +9,7 @@ import {
   MdClose,
 } from "react-icons/md";
 import { LayoutGrid, Rows, Trash2, X } from "lucide-react";
+import FilterSearchField from "../components/filterSearchClear/FilterSearchClear";
 import { ShareActionButton } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
 import EmptyState from "../components/emptyState/EmptyState";
@@ -34,6 +35,7 @@ import { isProductPurchaseDisabled } from "../utils/productPurchaseAvailability"
 import ProductImageCarousel from "../components/productImageCarousel/ProductImageCarousel";
 import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
 import { openActionErrorModal } from "../utils/actionErrorModal";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import styles from "../result-search-category/result-search-category.module.css";
 import favStyles from "./favorites.module.css";
 import BodyPortal from "../components/bodyPortal/BodyPortal";
@@ -220,7 +222,7 @@ const Favorites = () => {
 
       const params = new URLSearchParams(window.location.search);
       const searchParam = params.get("search");
-      if (searchParam) setSearchText(searchParam);
+      if (searchParam) setSearchText(clampSearchQuery(searchParam));
 
       const pageParam = params.get("page");
       if (pageParam) setPage(parseInt(pageParam, 10));
@@ -871,15 +873,30 @@ const Favorites = () => {
 
                   <div style={{ padding: "16px" }}>
                     <span className={styles.sidebarTitle}>Buscar en favoritos</span>
+                    <FilterSearchField
+                      value={deferFilters ? filterDraft.searchText : searchText}
+                      onClear={() => {
+                        if (deferFilters) {
+                          setFilterDraft((d) =>
+                            d ? { ...d, searchText: "" } : d,
+                          );
+                        } else {
+                          setSearchText("");
+                          setPage(1);
+                        }
+                      }}
+                      className="mt-2"
+                    >
                     <input
                       type="text"
                       placeholder="Buscar producto..."
                       className={styles.searchInput}
+                      maxLength={SEARCH_QUERY_MAX_LENGTH}
                       value={
                         deferFilters ? filterDraft.searchText : searchText
                       }
                       onChange={(event) => {
-                        const value = event.currentTarget.value;
+                        const value = clampSearchQuery(event.currentTarget.value);
                         if (deferFilters) {
                           setFilterDraft((d) =>
                             d ? { ...d, searchText: value } : d,
@@ -889,8 +906,9 @@ const Favorites = () => {
                           setPage(1);
                         }
                       }}
-                      style={{ width: "100%", marginTop: 8 }}
+                      style={{ width: "100%" }}
                     />
+                    </FilterSearchField>
 
                     <button
                       type="button"
@@ -943,16 +961,25 @@ const Favorites = () => {
             {/* --- FIN DE BARRA MÓVIL Y OVERLAYS --- */}
 
             <div className={`${styles.searchBar} hidden md:flex`}>
+              <FilterSearchField
+                value={searchText}
+                onClear={() => {
+                  setSearchText("");
+                  setPage(1);
+                }}
+              >
               <input
                 type="text"
                 placeholder="Buscar..."
                 className={styles.searchInput}
+                maxLength={SEARCH_QUERY_MAX_LENGTH}
                 value={searchText}
                 onChange={(event) => {
-                  setSearchText(event.currentTarget.value);
+                  setSearchText(clampSearchQuery(event.currentTarget.value));
                   setPage(1);
                 }}
               />
+              </FilterSearchField>
 
               <div className={styles.searchActions}>
                 <button

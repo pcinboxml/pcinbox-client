@@ -1,11 +1,15 @@
 import React from "react";
+import { clampSearchQuery } from "@/app/utils/searchNormalization";
+
+const MAX_HIGHLIGHT_TOKENS = 8;
 
 export function getSearchTokens(query: string): string[] {
-  return query
+  return clampSearchQuery(query)
     .toLowerCase()
     .trim()
     .split(/\s+/)
-    .filter((token) => token.length >= 2);
+    .filter((token) => token.length >= 2)
+    .slice(0, MAX_HIGHLIGHT_TOKENS);
 }
 
 export function highlightMatch(

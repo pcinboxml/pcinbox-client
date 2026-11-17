@@ -308,6 +308,14 @@
   color: var(--app-text-muted);
 }
 
+.searchInputWrap:has([data-search-clear]) .searchSpinner {
+  right: 40px;
+}
+
+.searchInputWrap:has([data-search-clear]) .filterControl {
+  padding-right: 4.5rem;
+}
+
 .searchingHint {
   margin: 0 0 8px;
   font-size: 0.8125rem;
