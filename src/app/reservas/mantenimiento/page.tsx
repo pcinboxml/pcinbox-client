@@ -6,6 +6,8 @@ import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
 import useIsLoggedIn from "@/app/hooks/useIsLoggedIn";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
+import FilterSearchField from "@/app/components/filterSearchClear/FilterSearchClear";
 import {
   MdBuild,
   MdLaptop,
@@ -776,19 +778,25 @@ function MaintenanceBookingPageContent() {
                           }}
                         >
                           {/* Input de búsqueda interno */}
+                          <FilterSearchField
+                            value={brandSearch}
+                            onClear={() => setBrandSearch("")}
+                            className="mb-1"
+                          >
                           <input
                             type="text"
                             placeholder="Buscar marca..."
+                            maxLength={SEARCH_QUERY_MAX_LENGTH}
                             value={brandSearch}
-                            onChange={(e) => setBrandSearch(e.target.value)}
+                            onChange={(e) => setBrandSearch(clampSearchQuery(e.target.value))}
                             onClick={(e) => e.stopPropagation()}
                             className={styles.input}
                             style={{
                               paddingTop: "6px",
                               paddingBottom: "6px",
-                              marginBottom: "4px",
                             }}
                           />
+                          </FilterSearchField>
 
                           {/* Opciones filtradas */}
                           {POPULAR_BRANDS.filter(b => b.toLowerCase().includes(brandSearch.toLowerCase())).map((b) => (

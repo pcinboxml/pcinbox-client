@@ -17,6 +17,7 @@ import useEnterpriseSearch from "@/app/hooks/useEnterpriseSearch";
 import useService from "@/app/services/useService";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { highlightMatch } from "@/app/utils/searchHighlight";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import {
   addSearchHistory,
   clearSearchDraft,
@@ -141,7 +142,7 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
       : "";
     const draft = fromUrl || getSearchDraft();
     if (draft) {
-      setInputValue(draft);
+      setInputValue(clampSearchQuery(draft));
     }
   }, [pathname, searchParams]);
 
@@ -275,8 +276,9 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
           }
 
           if (reason === "input") {
-            setInputValue(value);
-            setSearchDraft(value);
+            const next = clampSearchQuery(value);
+            setInputValue(next);
+            setSearchDraft(next);
           }
         }}
         loading={isLoading && inputValue.trim().length >= 3}
@@ -441,6 +443,10 @@ const SearchProductMobile = ({ setIsFocusedSearch }: SearchProductProps) => {
             className="mobile-search-field"
             placeholder="Buscar producto..."
             variant="outlined"
+            inputProps={{
+              ...params.inputProps,
+              maxLength: SEARCH_QUERY_MAX_LENGTH,
+            }}
             size="small"
             onFocus={() => enableSearchOverlay()}
             sx={{

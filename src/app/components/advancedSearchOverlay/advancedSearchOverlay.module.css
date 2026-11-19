@@ -257,10 +257,12 @@
 }
 
 .resultsHeader {
-  padding: 1rem 1.5rem;
+  /* Deja hueco a la X absoluta de cerrar el overlay (top/right). */
+  padding: 1rem 3.25rem 1rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   border-bottom: 1px solid #eaeaea;
 }
 
@@ -270,7 +272,9 @@
 }
 
 .sortSelect {
-  padding: 0.4rem 0.8rem;
+  flex-shrink: 0;
+  max-width: min(100%, 220px);
+  padding: 0.4rem 2rem 0.4rem 0.8rem;
   border: 1px solid #ddd;
   border-radius: 6px;
   background-color: var(--app-surface);

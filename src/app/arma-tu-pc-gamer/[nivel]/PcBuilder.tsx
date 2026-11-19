@@ -25,6 +25,7 @@ import { applyCatalogLiveUpdate } from "@/app/utils/catalogLiveSync.utils";
 import { resolveProductMaxStock } from "@/app/utils/cartLineHelpers";
 import { findDdrIncompatibility } from "@/app/utils/componentCompatibility";
 import { formatProductDisplayName } from "@/app/utils/productDisplayName";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import { getScrollContainer, scrollAppToElement } from "@/app/utils/scrollUtils";
 import {
   BRANCH_STOCK_FILTER_OPTIONS,
@@ -889,8 +890,8 @@ export default function PcBuilder({ nivel, title, className }: Props) {
 
   const applyFilters = () => {
     if (filterDraft) {
-      setQuery(filterDraft.query);
-      setAppliedQuery(filterDraft.query.trim());
+      setQuery(clampSearchQuery(filterDraft.query));
+      setAppliedQuery(clampSearchQuery(filterDraft.query).trim());
       setSort(filterDraft.sort === "1" ? "1" : DEFAULT_SORT);
       setMarcaIds(filterDraft.marcaIds);
       setCpuBrand(filterDraft.cpuBrand);
@@ -957,8 +958,8 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       view.marcaIds.join(",") !== marcaIds.join(",") ||
       view.branches.join(",") !== branches.join(",");
     if (filtersDiffer) restoredPageRef.current = view.page;
-    setQuery(view.query);
-    setAppliedQuery(view.appliedQuery);
+    setQuery(clampSearchQuery(view.query));
+    setAppliedQuery(clampSearchQuery(view.appliedQuery));
     setMarcaIds(view.marcaIds);
     setSort(view.sort);
     setBranches(view.branches);
@@ -1710,8 +1711,9 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                     <span className={styles.search}>
                       <input
                         value={filterDraft.query}
+                        maxLength={SEARCH_QUERY_MAX_LENGTH}
                         onChange={(event) => {
-                          const value = event.target.value;
+                          const value = clampSearchQuery(event.target.value);
                           setFilterDraft((current) =>
                             current ? { ...current, query: value } : current,
                           );
@@ -1962,8 +1964,9 @@ export default function PcBuilder({ nivel, title, className }: Props) {
             <div className={styles.search}>
               <input
                 value={query}
+                maxLength={SEARCH_QUERY_MAX_LENGTH}
                 onChange={(event) => {
-                  const value = event.target.value;
+                  const value = clampSearchQuery(event.target.value);
                   setQuery(value);
                   if (value.trim() === "") clearSearchIfAlone();
                   if (value.trim() === "") setAppliedQuery("");

@@ -53,6 +53,8 @@ export default function AppWrapper({
     hasToken,
     setBuyNowProduct,
     socketPagos,
+    socketServer,
+    socketCron,
     setDataCart,
   } = useTheContext();
 
@@ -119,6 +121,48 @@ export default function AppWrapper({
 
     getTotalFavorites();
   }, [hasToken]);
+
+  useEffect(() => {
+    const checkoutOpen = [
+      "/confirma-productos",
+      "/opciones-entrega",
+      "/forma-de-pago",
+      "/resumen",
+    ].some((prefix) => pathName?.startsWith(prefix));
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const resumeCatalogSockets = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      const catalog = socketServer.current;
+      const cron = socketCron.current;
+      if (catalog && !catalog.connected) catalog.connect();
+      if (cron && !cron.connected) cron.connect();
+    };
+
+    const pauseCatalogSockets = () => {
+      if (checkoutOpen || document.visibilityState === "visible") {
+        resumeCatalogSockets();
+        return;
+      }
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (document.visibilityState !== "hidden" || checkoutOpen) return;
+        socketServer.current?.disconnect();
+        socketCron.current?.disconnect();
+      }, 20_000);
+    };
+
+    document.addEventListener("visibilitychange", pauseCatalogSockets);
+    pauseCatalogSockets();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pauseCatalogSockets);
+    };
+  }, [pathName, socketServer, socketCron]);
+
   useProtectedRoute();
 
   useScrollRestoration(scrollRef);

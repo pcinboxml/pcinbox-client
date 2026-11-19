@@ -43,6 +43,8 @@ import {
   scrollAppToElement,
 } from "../utils/scrollUtils";
 import {
+  canAddDeliveryAddress,
+  PCINBOX_HOME_DELIVERY_MIN_MXN,
   supportsCourierShipping,
   supportsPcinboxCustomShipping,
 } from "../utils/checkoutDeliveryHelpers";
@@ -869,7 +871,7 @@ const OpcionesEntrega = () => {
                         </div>
 
                         {supportsPcinboxCustomShipping(group?.providerId) &&
-                          groupTotal > 5000 &&
+                          groupTotal > PCINBOX_HOME_DELIVERY_MIN_MXN &&
                           dataUserAddress ? (
                           <>
                             <ImgWithFallback
@@ -883,7 +885,7 @@ const OpcionesEntrega = () => {
                             />
                           </>
                         ) : null}
-                        {groupTotal < 5000 &&
+                        {groupTotal < PCINBOX_HOME_DELIVERY_MIN_MXN &&
                           supportsPcinboxCustomShipping(group?.providerId) ? (
                           <Alert severity="info" className="mt-3">
                             Para que la empresa{" "}
@@ -903,7 +905,7 @@ const OpcionesEntrega = () => {
                             específicas.
                           </Alert>
                         ) : null}
-                        {groupTotal >= 5000 &&
+                        {groupTotal >= PCINBOX_HOME_DELIVERY_MIN_MXN &&
                           supportsPcinboxCustomShipping(group.providerId) && (
                             <div className={style.shippingOptionRow}>
                               <input
@@ -1280,8 +1282,9 @@ const OpcionesEntrega = () => {
                     </div>
                   </div>
 
-                  {!digitalOnly ? (
-                  <div className="w-full flex justify-end my-4">
+                  {!digitalOnly &&
+                  canAddDeliveryAddress(group.providerId, groupTotal) ? (
+                  <div className={style.addAddressRow}>
                     <button
                       type="button"
                       onClick={() => {
@@ -1429,7 +1432,7 @@ const OpcionesEntrega = () => {
             />
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
-            <div className={`w-full flex flex-col sm:flex-row justify-end items-center gap-3 sm:gap-5 ${stickyActionsClassName}`}>
+            <div className={`w-[90%] mx-auto flex flex-col lg:flex-row lg:justify-end items-stretch gap-3 ${stickyActionsClassName}`}>
               {canGenerateQuote && showAssemblyPasswordField ? (
                 <AssemblyPasswordInput
                   inputId={assemblyPasswordInputId}
@@ -1439,7 +1442,7 @@ const OpcionesEntrega = () => {
               ) : null}
               <button
                 onClick={() => onRouterLink("/confirma-productos")}
-                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full sm:w-auto text-center"
+                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full lg:w-auto text-center"
                 data-cy="checkout-back"
               >
                 Atrás
@@ -1449,7 +1452,7 @@ const OpcionesEntrega = () => {
                   type="button"
                   disabled={loadingCotizacion || continuing || savingDraft}
                   onClick={tryStartDeliveryQuote}
-                  className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] sm:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] lg:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   data-cy="checkout-delivery-generate-quote"
                   aria-busy={loadingCotizacion}
                 >
@@ -1459,7 +1462,7 @@ const OpcionesEntrega = () => {
                 </button>
               ) : null}
               <button
-                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center"
+                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full lg:w-auto text-center"
                 data-cy="checkout-delivery-continue"
                 disabled={!canPay || continuing || savingDraft}
                 aria-busy={continuing || savingDraft}

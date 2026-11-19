@@ -985,6 +985,13 @@
     background 0.15s ease;
 }
 
+.addAddressRow {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin: 1rem 0;
+}
+
 .addAddressBtn:hover {
   transform: translateY(-1px);
   border-color: #e3a0a8;

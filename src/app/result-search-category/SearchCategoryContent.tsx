@@ -28,6 +28,7 @@ import {
 } from "../utils/branchSelectorModal";
 import { useSafeSearchParams } from "../hooks/useSafeSearchParams";
 import { LayoutGrid, Rows, X } from "lucide-react";
+import FilterSearchField from "../components/filterSearchClear/FilterSearchClear";
 import ProductRatingSummary from "../components/productRatingSummary/ProductRatingSummary";
 import {
   FavoriteActionButton,
@@ -35,7 +36,7 @@ import {
   ShareActionButton,
 } from "../components/productActionButtons/ProductActionButtons";
 import { getShareProductUrl } from "../lib/getSiteUrl";
-import { normalizeSearchTerm } from "@/app/utils/searchNormalization";
+import { clampSearchQuery, normalizeSearchTerm, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import { parseProductCaracteristicas } from "@/app/utils/safeJsonParse";
 import useDebounced from "@/app/hooks/useDebounced";
 import { useStickySidebarMaxHeight } from "@/app/hooks/useStickySidebarMaxHeight";
@@ -352,10 +353,11 @@ const SearchCategoryContent = () => {
   };
 
   const setUiSearchText = (value: string) => {
+    const next = clampSearchQuery(value);
     if (deferFilters) {
-      setFilterDraft((d) => (d ? { ...d, searchText: value } : d));
+      setFilterDraft((d) => (d ? { ...d, searchText: next } : d));
     } else {
-      setSearchText(value);
+      setSearchText(next);
     }
   };
 
@@ -1019,7 +1021,7 @@ const SearchCategoryContent = () => {
       if (tipoMemoriaParam) setProcessorTipoMemoria(tipoMemoriaParam);
       if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
       if (powerBackupParam) setPowerBackupKind(powerBackupParam);
-      if (searchParam) setSearchText(searchParam);
+      if (searchParam) setSearchText(clampSearchQuery(searchParam));
       if (branchesParam.length) setSelectedBranches(branchesParam);
     }
 
@@ -1045,7 +1047,7 @@ const SearchCategoryContent = () => {
           processorTipoMemoria: tipoMemoriaParam ?? null,
           processorSocketProcesador: socketProcesadorParam ?? null,
           powerBackupKind: powerBackupParam,
-          searchText: searchParam,
+          searchText: clampSearchQuery(searchParam),
           orderBy: orderParam,
           selectedBranches: branchesParam,
         };
@@ -1341,15 +1343,20 @@ const SearchCategoryContent = () => {
                   </div>
 
                   <div style={{ position: 'relative', width: '100%', marginBottom: '12px' }}>
+                    <FilterSearchField
+                      value={uiSearchText}
+                      onClear={() => setUiSearchText("")}
+                    >
                     <input
                       type="text"
                       placeholder="Buscar en resultados..."
+                      maxLength={SEARCH_QUERY_MAX_LENGTH}
                       onChange={(event) => setUiSearchText(event.currentTarget.value)}
                       value={uiSearchText}
                       style={{
                         width: '100%',
                         height: '42px',
-                        padding: '0 16px 0 38px',
+                        padding: '0 40px 0 38px',
                         borderRadius: '21px',
                         border: '1px solid var(--app-border)',
                         backgroundColor: 'var(--app-input-bg)',
@@ -1370,6 +1377,7 @@ const SearchCategoryContent = () => {
                         e.currentTarget.style.boxShadow = 'none';
                       }}
                     />
+                    </FilterSearchField>
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -1803,15 +1811,21 @@ const SearchCategoryContent = () => {
             {dataCopy && dataCopy.length > 0 && single !== "1" && (
               <>
                 <div className={styles.searchBar}>
+                  <FilterSearchField
+                    value={searchText}
+                    onClear={() => setUiSearchText("")}
+                  >
                   <input
                     type="text"
                     placeholder="Buscar..."
                     className={styles.searchInput}
+                    maxLength={SEARCH_QUERY_MAX_LENGTH}
                     onChange={(event) =>
-                      setSearchText(event.currentTarget.value)
+                      setUiSearchText(event.currentTarget.value)
                     }
                     value={searchText}
                   />
+                  </FilterSearchField>
                   <div className={styles.searchActions}>
                     <div className={styles.viewModeToggle}>
                       <button

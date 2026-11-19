@@ -1,5 +1,17 @@
-export const normalizeSearchTerm = (term: string | undefined | null): string => {
+/** Un pegado de una descripción o una página entera congela el filtro y el resaltado. */
+export const SEARCH_QUERY_MAX_LENGTH = 180;
+
+export function clampSearchQuery(term: string | undefined | null): string {
   if (!term) return "";
+  const text = String(term);
+  if (text.length <= SEARCH_QUERY_MAX_LENGTH) return text;
+  return text.slice(0, SEARCH_QUERY_MAX_LENGTH);
+}
+
+export const normalizeSearchTerm = (term: string | undefined | null): string => {
+  const limited = clampSearchQuery(term);
+  if (!limited) return "";
+  term = limited;
 
   // 1. Convertir a minúsculas y quitar acentos
   let normalized = term

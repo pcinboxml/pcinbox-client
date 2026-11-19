@@ -8,6 +8,7 @@ import useProveedores from "@/app/services/proveedores/useProveedores";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
 import { useScrollOnPaginationChange } from "@/app/components/pagination/useScrollOnPaginationChange";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import "./ProductReviews.css";
 
 interface ReviewI {
@@ -63,7 +64,7 @@ export default function ProductReviews({
   const [searchInput, setSearchInput] = useState(search);
 
   useEffect(() => {
-    setSearchInput(search);
+    setSearchInput(clampSearchQuery(search));
   }, [search]);
 
   const updateUrl = useCallback((updates: Record<string, string>) => {
@@ -251,8 +252,9 @@ export default function ProductReviews({
           <input 
             type="text" 
             placeholder="Buscar opiniones..." 
+            maxLength={SEARCH_QUERY_MAX_LENGTH}
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => setSearchInput(clampSearchQuery(e.target.value))}
             className="pr-search-input"
             aria-label="Buscar opiniones"
           />

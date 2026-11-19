@@ -1,3 +1,30 @@
+.paymentBlock {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.paymentBlock button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .paymentBlock {
+    width: 80%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .paymentBlock {
+    width: 60%;
+  }
+}
+
 .paymentMethodRadio {
   margin: 0 8px;
   width: 18px;

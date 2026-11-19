@@ -19,6 +19,25 @@ export function supportsPcinboxCustomShipping(
   return Number(providerId) === PCINBOX_PROVIDER_ID;
 }
 
+/** Envío a domicilio de PCinBOX. El aviso de opciones de entrega usa este monto. */
+export const PCINBOX_HOME_DELIVERY_MIN_MXN = 5000;
+
+/**
+ * “Agregar domicilio” solo si ese bloque puede enviarse a casa.
+ * DicoTech siempre. PCinBOX desde el mínimo. PC-CDMX y PC-GDL (TechSmart) no.
+ */
+export function canAddDeliveryAddress(
+  providerId: number | string | null | undefined,
+  groupTotal: number,
+): boolean {
+  const id = Number(providerId);
+  if (id === DICOTECH_PROVIDER_ID) return true;
+  if (id === PCINBOX_PROVIDER_ID) {
+    return groupTotal >= PCINBOX_HOME_DELIVERY_MIN_MXN;
+  }
+  return false;
+}
+
 export function sumGroupSubtotalForInsurance(
   products: ReadonlyArray<{
     stock?: number | string | null;

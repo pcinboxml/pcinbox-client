@@ -8,6 +8,7 @@ import {
   buildPathWithSearchParams,
 } from "../utils/urlQuery";
 import { requestAppScrollTop } from "../utils/scrollUtils";
+import { clampSearchQuery } from "../utils/searchNormalization";
 import { HistoryComprasI } from "../interfaces/compras/historyCompras.interface";
 import CancelledCompra from "../components/cancelledCompra/CancelledCompra";
 import StoreLocationModalContent from "../components/modal/StoreLocationModalContent";
@@ -261,7 +262,7 @@ const useHistorialDeCompras = () => {
         params.get("paymentStatus") || DEFAULT_HISTORY_FILTERS.paymentStatus,
       startDate: params.get("startDate") || "",
       endDate: params.get("endDate") || "",
-      searchProduct: (params.get("search") || "").trim(),
+      searchProduct: clampSearchQuery(params.get("search") || "").trim(),
     };
 
     setDataFilter(restored);
@@ -287,7 +288,8 @@ const useHistorialDeCompras = () => {
   };
 
   const handleSearchInputChange = (value: string) => {
-    setSearchInput(value);
+    const next = clampSearchQuery(value);
+    setSearchInput(next);
 
     if (searchDebounceRef.current) {
       clearTimeout(searchDebounceRef.current);
@@ -296,7 +298,7 @@ const useHistorialDeCompras = () => {
     searchDebounceRef.current = setTimeout(() => {
       const nextFilters = {
         ...filtersRef.current,
-        searchProduct: value.trim(),
+        searchProduct: next.trim(),
       };
       filtersRef.current = nextFilters;
       setDataFilter(nextFilters);

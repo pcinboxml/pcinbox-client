@@ -16,6 +16,8 @@ import {
 import {
   buildPathWithSearchParams,
 } from "@/app/utils/urlQuery";
+import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
+import FilterSearchField from "@/app/components/filterSearchClear/FilterSearchClear";
 import {
   MdBuild,
   MdLaptop,
@@ -203,7 +205,7 @@ export default function BookingHistoryPage() {
     const statusParam = params.get("status") || "all";
     const startParam = params.get("startDate") || "";
     const endParam = params.get("endDate") || "";
-    setSearch(searchParam);
+    setSearch(clampSearchQuery(searchParam));
     setDebouncedSearch(searchParam);
     setStatus(statusParam);
     setStartDate(startParam);
@@ -453,13 +455,24 @@ export default function BookingHistoryPage() {
           </label>
           <div className={style.searchWrap}>
             <MdSearch size={18} className={style.searchIcon} />
+            <FilterSearchField
+              value={uiSearch}
+              onClear={() => {
+                if (useDraft) {
+                  setFilterDraft((d) => (d ? { ...d, search: "" } : d));
+                } else {
+                  setSearch("");
+                }
+              }}
+            >
             <input
               id={`reservas-search${suffix}`}
               type="search"
               placeholder="Folio, marca, modelo, servicio..."
+              maxLength={SEARCH_QUERY_MAX_LENGTH}
               value={uiSearch}
               onChange={(e) => {
-                const value = e.target.value;
+                const value = clampSearchQuery(e.target.value);
                 if (useDraft) {
                   setFilterDraft((d) => (d ? { ...d, search: value } : d));
                 } else {
@@ -469,6 +482,7 @@ export default function BookingHistoryPage() {
               className={`${style.filterControl} ${style.searchInput}`}
               autoComplete="off"
             />
+            </FilterSearchField>
           </div>
         </div>
 
