@@ -14,6 +14,7 @@ import {
   invalidFieldClass,
   showFieldErrors,
 } from "../../utils/formFieldValidation";
+import { getRegisterDeviceId } from "../../utils/registerDeviceId";
 
 const PENDING_EMAIL_KEY = "registerPendingEmail";
 
@@ -173,7 +174,7 @@ export default function VerifyRegisterEmailContent() {
     setLoadingResend(true);
     try {
       const resp = await requestPost(
-        { email },
+        { email, deviceId: getRegisterDeviceId() },
         "/user/register/resend-code",
         { suppressErrorModal: true },
       );
@@ -191,18 +192,24 @@ export default function VerifyRegisterEmailContent() {
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
     } catch (error: any) {
-      const retry = Number(error?.response?.data?.data?.retryAfterSeconds);
+      const payload = error?.response?.data;
+      const retry = Number(payload?.data?.retryAfterSeconds);
       if (retry > 0) setCooldown(retry);
-      if (typeof error?.response?.data?.data?.resendsRemaining === "number") {
-        setResendsRemaining(error.response.data.data.resendsRemaining);
+      if (typeof payload?.data?.resendsRemaining === "number") {
+        setResendsRemaining(payload.data.resendsRemaining);
       }
+      const locked =
+        error?.response?.status === 429 ||
+        payload?.data?.locked === true ||
+        payload?.data?.reason === "code_send_abuse";
       setDataModal({
         isOpen: true,
         type: "error",
-        title: "No se pudo reenviar",
+        title: locked
+          ? "Reenvío temporalmente bloqueado"
+          : "No se pudo reenviar",
         message:
-          error?.response?.data?.message ||
-          "No fue posible reenviar el código ahora.",
+          payload?.message || "No fue posible reenviar el código ahora.",
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       });
