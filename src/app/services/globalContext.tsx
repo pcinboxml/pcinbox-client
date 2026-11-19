@@ -18,6 +18,7 @@ import { CardI } from "../interfaces/card/card.interface";
 import type { Socket } from "socket.io-client";
 import io from "socket.io-client";
 import {
+  getSocketClientOptions,
   getSocketCronUrl,
   getSocketPagosUrl,
   getSocketProveedorUrl,
@@ -417,19 +418,10 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   }, []);
 
   useEffect(() => {
-    const isDev = process.env.NODE_ENV === "development";
-    const socketOptions = {
-      reconnection: true,
-      reconnectionAttempts: isDev ? 3 : Infinity,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 8000,
-      timeout: 15000,
-    };
-
     const proveedorUrl = getSocketProveedorUrl();
     if (proveedorUrl) {
       socketServer.current?.disconnect();
-      socketServer.current = io(proveedorUrl, socketOptions);
+      socketServer.current = io(proveedorUrl, getSocketClientOptions());
     }
 
     return () => {
@@ -439,20 +431,11 @@ export const GlobalProvider = ({ children }: { children: any }) => {
   }, []);
 
   useEffect(() => {
-    const isDev = process.env.NODE_ENV === "development";
     const cronUrl = getSocketCronUrl();
     if (!cronUrl) return;
 
-    const socketOptions = {
-      reconnection: true,
-      reconnectionAttempts: isDev ? 3 : Infinity,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 8000,
-      timeout: 15000,
-    };
-
     socketCron.current?.disconnect();
-    socketCron.current = io(cronUrl, socketOptions);
+    socketCron.current = io(cronUrl, getSocketClientOptions());
 
     return () => {
       socketCron.current?.disconnect();
@@ -472,13 +455,10 @@ export const GlobalProvider = ({ children }: { children: any }) => {
       return;
     }
 
-    const socketOptions = {
+    const socketOptions = getSocketClientOptions({
       reconnection: !isDev,
       reconnectionAttempts: isDev ? 0 : Infinity,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 8000,
-      timeout: 15000,
-    };
+    });
 
     socketPagos.current?.disconnect();
     const socket = io(pagosUrl, socketOptions);

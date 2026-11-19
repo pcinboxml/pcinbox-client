@@ -1,10 +1,14 @@
-# Plan: X del overlay no tapa el select
+# Plan: Fix Socket.IO 400 en pcinbox_admin
 
 ## Objetivo
-En escritorio, la X para cerrar la búsqueda avanzada no queda encima del select de orden (Mayor/Menor precio).
+Eliminar `transport=polling` 400 en Network de admin (mismo problema que client con PM2 cluster).
 
 ## Archivos
-- src/app/components/advancedSearchOverlay/advancedSearchOverlay.module.css — espacio a la derecha en el encabezado de resultados
+- Buscar `io(` / socket.io-client en `pcinbox_admin`
+- Aplicar `transports: ["websocket"], upgrade: false`
+
+## Hecho
+- `pcinbox_admin`: `getSocketClientOptions()` + uso en `global.hook.tsx`
 
 ## Fuera de alcance
-- No se cambia el filtro ni la búsqueda.
+- Cambios en server (ya con Redis Adapter en proveedores)

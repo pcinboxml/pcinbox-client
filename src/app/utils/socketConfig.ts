@@ -1,3 +1,4 @@
+import type { ManagerOptions, SocketOptions } from "socket.io-client";
 import { publicEnv } from "@/app/config/env";
 
 /** URL del socket de proveedores (stock, reservas, etc.). */
@@ -13,4 +14,29 @@ export function getSocketCronUrl(): string | null {
 /** URL del socket de pasarela de pagos (órdenes, stock post-pago). */
 export function getSocketPagosUrl(): string | null {
   return publicEnv.socketPagos || null;
+}
+
+type SocketClientOptions = Partial<ManagerOptions & SocketOptions>;
+
+/**
+ * Con PM2 cluster (≥2 workers), el polling de Engine.IO hace 400
+ * ("Session ID unknown") si el sid cae en otro worker.
+ * WebSocket evita sticky sessions; el Redis Adapter sigue haciendo falta
+ * para que io.emit llegue entre instancias.
+ */
+export function getSocketClientOptions(
+  overrides: SocketClientOptions = {},
+): SocketClientOptions {
+  const isDev = process.env.NODE_ENV === "development";
+
+  return {
+    transports: ["websocket"],
+    upgrade: false,
+    reconnection: true,
+    reconnectionAttempts: isDev ? 3 : Infinity,
+    reconnectionDelay: 2000,
+    reconnectionDelayMax: 8000,
+    timeout: 15000,
+    ...overrides,
+  };
 }
