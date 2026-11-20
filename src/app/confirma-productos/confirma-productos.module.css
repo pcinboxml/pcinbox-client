@@ -1,14 +1,268 @@
+/* Acciones: patrón resumen — full-bleed en móvil/tablet. */
+.checkoutActionsWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.actionsSpacer {
+  width: 100%;
+  pointer-events: none;
+  visibility: hidden;
+  min-height: 7.5rem;
+}
+
+.containerButtonsActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(90%, 1100px);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.actionsSecondaryRow {
+  display: contents;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+  box-sizing: border-box;
+}
+
+.actionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actionBtnDanger {
+  border: 1.5px solid var(--checkout-brand, var(--app-brand));
+  background: var(--app-surface, #fff);
+  color: var(--checkout-brand, var(--app-brand));
+}
+
+.actionBtnDanger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--app-brand) 8%, transparent);
+}
+
+.actionBtnMuted {
+  border: 1.5px solid color-mix(in srgb, var(--app-brand) 55%, var(--app-border-strong));
+  background: color-mix(in srgb, var(--app-brand) 12%, var(--app-surface));
+  color: var(--app-brand-text, var(--app-brand));
+  font-weight: 800;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 10%, transparent);
+}
+
+.actionBtnMuted:hover:not(:disabled) {
+  border-color: var(--app-brand);
+  background: color-mix(in srgb, var(--app-brand) 18%, var(--app-surface));
+  color: var(--app-brand);
+  filter: brightness(1.02);
+}
+
+.actionBtnPrimary {
+  border: 0;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+}
+
+.actionBtnPrimary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
 @media (max-width: 1023px) {
-  .containerButtonsActions {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 10px !important;
+  .actionsSpacer {
+    display: block;
+    min-height: 6.75rem;
   }
 
-  .containerButtonsActions button {
+  .containerButtonsActions {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
     width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    z-index: 30;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 12px 12px 0 0;
+    border-top: 1px solid var(--app-border, #ececec);
+    box-sizing: border-box !important;
+    background: var(--app-surface, #fff) !important;
+    box-shadow: none !important;
+  }
+
+  .containerButtonsActionsFloating {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-top: 1px solid var(--app-border) !important;
+    background: var(--app-surface, #fff) !important;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12) !important;
+    z-index: 30 !important;
+  }
+
+  /* Vaciar + Cotización en fila; Siguiente paso full abajo */
+  .actionsSecondaryRow {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .actionBtn {
+    width: 100% !important;
+    min-height: 40px;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.78rem;
+    border-radius: 9px;
+  }
+
+  .actionBtnPrimary {
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .containerButtonsActions > .actionBtnPrimary {
+    width: 100% !important;
+  }
+}
+
+/* Tablet: compacto 2+1 (no 3 apilados) para tapar menos pantalla */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .actionsSpacer {
+    min-height: 7.25rem;
+  }
+
+  .containerButtonsActions {
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .actionsSecondaryRow,
+  .containerButtonsActions > .actionBtnPrimary {
+    width: 100% !important;
+    max-width: 420px;
+  }
+
+  .actionsSecondaryRow {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    flex-direction: unset !important;
+    gap: 6px !important;
+  }
+
+  .actionBtn {
+    min-height: 38px;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.55rem;
+  }
+
+  .actionBtnPrimary {
+    min-height: 40px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .actionBtn {
+    font-size: 0.72rem;
+    padding: 0.4rem 0.4rem;
+  }
+
+  .actionBtnPrimary {
+    font-size: 0.85rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .actionsSpacer {
+    display: block;
+    min-height: 4.5rem;
+  }
+
+  .containerButtonsActions {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    width: min(90%, 1100px) !important;
+    max-width: min(90%, 1100px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    z-index: 30;
+  }
+
+  .containerButtonsActionsFloating {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 12px !important;
+    width: min(90%, 1100px) !important;
+    max-width: min(90%, 1100px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 1px solid var(--app-border) !important;
+    border-radius: 12px !important;
+    background: var(--app-surface, #fff) !important;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12) !important;
+    z-index: 30 !important;
+  }
+
+  .actionsSecondaryRow {
+    display: contents;
+  }
+
+  .actionBtn {
+    width: auto !important;
+    min-width: 9.5rem;
+    flex: 0 0 auto;
+  }
+
+  .containerButtonsActions > .actionBtnPrimary {
+    width: auto !important;
   }
 }
 

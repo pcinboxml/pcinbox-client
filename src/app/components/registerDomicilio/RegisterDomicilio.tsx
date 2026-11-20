@@ -21,6 +21,7 @@ import {
   invalidFieldClass,
 } from "@/app/utils/formFieldValidation";
 import { notifyAddressesChanged } from "@/app/utils/addressesSync";
+import styles from "./registerDomicilio.module.css";
 
 type Props = {
   envioKey?: string;
@@ -529,7 +530,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
 
   return (
     <form
-      className="app-modal-split"
+      className={`register-domicilio-modal app-modal-split ${styles.form}`}
       aria-busy={formBusy}
       onSubmit={(event) => {
         event.preventDefault();
@@ -537,38 +538,32 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
       }}
       noValidate
     >
-      <div className="app-modal-scroll px-5 py-4">
+      <div className={`app-modal-scroll ${styles.body}`}>
         <fieldset
           disabled={loadingRegisterAddress}
           className="min-w-0 border-0 p-0 m-0"
         >
-          <div className="mb-3">
-            <label
-              htmlFor="street"
-              className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-            >
-              Calle
-            </label>
-            <input
-              id="street"
-              type="text"
-              className={`form-control w-full ${invalidClass(Boolean(fieldErrors.street))}`}
-              name="street"
-              value={dataAddress?.street}
-              onChange={handleOnChange}
-              placeholder="Nombre de la calle"
-              aria-invalid={Boolean(fieldErrors.street) || undefined}
-              aria-describedby={fieldErrors.street ? "street-error" : undefined}
-            />
-            <FieldError id="street-error" message={fieldErrors.street} />
-          </div>
+          <div className={styles.grid}>
+            <div className={`${styles.field} ${styles.span2}`}>
+              <label htmlFor="street" className={styles.label}>
+                Calle
+              </label>
+              <input
+                id="street"
+                type="text"
+                className={`form-control w-full ${invalidClass(Boolean(fieldErrors.street))}`}
+                name="street"
+                value={dataAddress?.street}
+                onChange={handleOnChange}
+                placeholder="Nombre de la calle"
+                aria-invalid={Boolean(fieldErrors.street) || undefined}
+                aria-describedby={fieldErrors.street ? "street-error" : undefined}
+              />
+              <FieldError id="street-error" message={fieldErrors.street} />
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <div>
-              <label
-                htmlFor="noExt"
-                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-              >
+            <div className={styles.field}>
+              <label htmlFor="noExt" className={styles.label}>
                 Número exterior
               </label>
               <input
@@ -584,13 +579,10 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               />
               <FieldError id="noExt-error" message={fieldErrors.noExt} />
             </div>
-            <div>
-              <label
-                htmlFor="noInt"
-                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-              >
-                Interior{" "}
-                <span className="font-normal text-gray-400 dark:text-zinc-400">(opcional)</span>
+
+            <div className={styles.field}>
+              <label htmlFor="noInt" className={styles.label}>
+                Interior <span className={styles.hint}>(opcional)</span>
               </label>
               <input
                 id="noInt"
@@ -602,106 +594,92 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                 placeholder="Ej. 4B"
               />
             </div>
-          </div>
 
-          <div className="mb-3">
-            <label
-              htmlFor="codePostal"
-              className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-            >
-              Código postal
-            </label>
-            <div className="relative">
-              <input
-                id="codePostal"
-                type="text"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                name="codePostal"
-                maxLength={5}
-                className={`form-control w-full pr-10 ${invalidClass(
-                  Boolean(fieldErrors.codePostal || postalCodeError),
-                )}`}
-                onChange={handleOnChange}
-                value={postalCodeInput}
-                placeholder="5 dígitos"
-                aria-invalid={
-                  Boolean(fieldErrors.codePostal || postalCodeError) ||
-                  undefined
-                }
-                aria-describedby={
-                  fieldErrors.codePostal || postalCodeError
-                    ? "codePostal-error"
-                    : loadingPostalCode
-                      ? "codePostal-loading"
-                      : undefined
-                }
-                disabled={loadingRegisterAddress}
-              />
+            <div className={styles.field}>
+              <label htmlFor="codePostal" className={styles.label}>
+                Código postal
+              </label>
+              <div className="relative">
+                <input
+                  id="codePostal"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  name="codePostal"
+                  maxLength={5}
+                  className={`form-control w-full pr-10 ${invalidClass(
+                    Boolean(fieldErrors.codePostal || postalCodeError),
+                  )}`}
+                  onChange={handleOnChange}
+                  value={postalCodeInput}
+                  placeholder="5 dígitos"
+                  aria-invalid={
+                    Boolean(fieldErrors.codePostal || postalCodeError) || undefined
+                  }
+                  aria-describedby={
+                    fieldErrors.codePostal || postalCodeError
+                      ? "codePostal-error"
+                      : loadingPostalCode
+                        ? "codePostal-loading"
+                        : undefined
+                  }
+                  disabled={loadingRegisterAddress}
+                />
+                {loadingPostalCode ? (
+                  <span
+                    id="codePostal-loading"
+                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--app-brand)]"
+                    aria-live="polite"
+                  >
+                    <MdAutorenew
+                      size={18}
+                      className="the-spinner"
+                      aria-label="Consultando código postal"
+                    />
+                  </span>
+                ) : null}
+              </div>
               {loadingPostalCode ? (
-                <span
-                  id="codePostal-loading"
-                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--app-brand)]"
-                  aria-live="polite"
-                >
-                  <MdAutorenew
-                    size={18}
-                    className="the-spinner"
-                    aria-label="Consultando código postal"
-                  />
-                </span>
+                <p className="mt-1 mb-0 text-xs text-gray-500 dark:text-zinc-400">
+                  Consultando colonias…
+                </p>
+              ) : null}
+              {fieldErrors.codePostal || postalCodeError ? (
+                <FieldError
+                  id="codePostal-error"
+                  message={fieldErrors.codePostal || postalCodeError}
+                />
               ) : null}
             </div>
-            {loadingPostalCode ? (
-              <p className="mt-1.5 mb-0 text-xs text-gray-500 dark:text-zinc-400">
-                Consultando colonias y ubicación…
-              </p>
-            ) : null}
-            {fieldErrors.codePostal || postalCodeError ? (
-              <FieldError
-                id="codePostal-error"
-                message={fieldErrors.codePostal || postalCodeError}
-              />
-            ) : null}
-          </div>
 
-          <div className="mb-3">
-            <label
-              htmlFor="cologne"
-              className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-            >
-              Colonia
-            </label>
-            <select
-              id="cologne"
-              name="cologne"
-              className={`form-select w-full ${invalidClass(Boolean(fieldErrors.cologne))}`}
-              disabled={postalCodes.length === 0 || loadingPostalCode}
-              onChange={handleOnSelect}
-              value={dataAddress.cologne ?? ""}
-              aria-invalid={Boolean(fieldErrors.cologne) || undefined}
-              aria-describedby={fieldErrors.cologne ? "cologne-error" : undefined}
-            >
-              <option value="">
-                {loadingPostalCode
-                  ? "Cargando colonias…"
-                  : "Selecciona una colonia"}
-              </option>
-              {postalCodes.map((pCodes) => (
-                <option key={pCodes.placeName} value={pCodes.placeName}>
-                  {pCodes.placeName}
-                </option>
-              ))}
-            </select>
-            <FieldError id="cologne-error" message={fieldErrors.cologne} />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <div>
-              <label
-                htmlFor="state"
-                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
+            <div className={styles.field}>
+              <label htmlFor="cologne" className={styles.label}>
+                Colonia
+              </label>
+              <select
+                id="cologne"
+                name="cologne"
+                className={`form-select w-full ${invalidClass(Boolean(fieldErrors.cologne))}`}
+                disabled={postalCodes.length === 0 || loadingPostalCode}
+                onChange={handleOnSelect}
+                value={dataAddress.cologne ?? ""}
+                aria-invalid={Boolean(fieldErrors.cologne) || undefined}
+                aria-describedby={fieldErrors.cologne ? "cologne-error" : undefined}
               >
+                <option value="">
+                  {loadingPostalCode ? "Cargando…" : "Selecciona colonia"}
+                </option>
+                {postalCodes.map((pCodes) => (
+                  <option key={pCodes.placeName} value={pCodes.placeName}>
+                    {pCodes.placeName}
+                  </option>
+                ))}
+              </select>
+              <FieldError id="cologne-error" message={fieldErrors.cologne} />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="state" className={styles.label}>
                 Estado
               </label>
               <select
@@ -720,17 +698,15 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   </option>
                 ) : (
                   <option value="">
-                    {loadingPostalCode ? "Cargando…" : "Selecciona un estado"}
+                    {loadingPostalCode ? "Cargando…" : "Selecciona estado"}
                   </option>
                 )}
               </select>
               <FieldError id="state-error" message={fieldErrors.state} />
             </div>
-            <div>
-              <label
-                htmlFor="city"
-                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-              >
+
+            <div className={styles.field}>
+              <label htmlFor="city" className={styles.label}>
                 Ciudad
               </label>
               <select
@@ -753,29 +729,23 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   </option>
                 ) : (
                   <option value="">
-                    {loadingPostalCode ? "Cargando…" : "Selecciona una ciudad"}
+                    {loadingPostalCode ? "Cargando…" : "Selecciona ciudad"}
                   </option>
                 )}
               </select>
               <FieldError id="city-error" message={fieldErrors.city} />
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
-            <div>
-              <label
-                htmlFor="phone1"
-                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-              >
+            <div className={`${styles.field} ${styles.phoneField}`}>
+              <label htmlFor="phone1" className={styles.label}>
                 Teléfono 1
               </label>
-              <div className="input-group flex items-stretch">
+              <div className={styles.phoneRow}>
                 <select
                   name="lada"
                   value={p1.lada}
                   onChange={(e) => handlePhonePartChange(e, "phone1")}
-                  className="border bg-gray-50 dark:bg-zinc-900 outline-none p-1 text-sm rounded-l-md"
-                  style={{ width: "70px" }}
+                  className={styles.lada}
                 >
                   <option value="+52">+52</option>
                   <option value="+1">+1</option>
@@ -790,7 +760,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   id="phone1"
                   type="tel"
                   maxLength={10}
-                  className={`form-control w-full rounded-l-none ${invalidClass(Boolean(fieldErrors.phone1))}`}
+                  className={`form-control w-full ${styles.phoneInput} ${invalidClass(Boolean(fieldErrors.phone1))}`}
                   name="num"
                   onChange={(e) => handlePhonePartChange(e, "phone1")}
                   value={p1.num}
@@ -801,21 +771,17 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
               </div>
               <FieldError id="phone1-error" message={fieldErrors.phone1} />
             </div>
-            <div>
-              <label
-                htmlFor="phone2"
-                className="block text-sm font-semibold text-gray-600 dark:text-zinc-300 mb-1"
-              >
-                Teléfono 2{" "}
-                <span className="font-normal text-gray-400 dark:text-zinc-400">(opcional)</span>
+
+            <div className={`${styles.field} ${styles.phoneField}`}>
+              <label htmlFor="phone2" className={styles.label}>
+                Teléfono 2 <span className={styles.hint}>(opc.)</span>
               </label>
-              <div className="input-group flex items-stretch">
+              <div className={styles.phoneRow}>
                 <select
                   name="lada"
                   value={p2.lada}
                   onChange={(e) => handlePhonePartChange(e, "phone2")}
-                  className="border bg-gray-50 dark:bg-zinc-900 outline-none p-1 text-sm rounded-l-md"
-                  style={{ width: "70px" }}
+                  className={styles.lada}
                 >
                   <option value="+52">+52</option>
                   <option value="+1">+1</option>
@@ -830,7 +796,7 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
                   id="phone2"
                   type="tel"
                   maxLength={10}
-                  className={`form-control w-full rounded-l-none ${invalidClass(Boolean(fieldErrors.phone2))}`}
+                  className={`form-control w-full ${styles.phoneInput} ${invalidClass(Boolean(fieldErrors.phone2))}`}
                   name="num"
                   onChange={(e) => handlePhonePartChange(e, "phone2")}
                   value={p2.num}
@@ -845,31 +811,31 @@ const RegisterDomicilio = ({ envioKey, setAddressByStore }: Props) => {
         </fieldset>
       </div>
 
-        <div className="app-modal-actions grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] font-medium cursor-pointer hover:bg-[var(--app-surface-muted)] disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={loadingRegisterAddress}
-            onClick={() => {
-              if (loadingRegisterAddress) return;
-              setDataModal((prev) => ({ ...prev, isOpen: false }));
-            }}
+      <div className={`app-modal-actions ${styles.actions}`}>
+        <button
+          type="button"
+          className={styles.btnCancel}
+          disabled={loadingRegisterAddress}
+          onClick={() => {
+            if (loadingRegisterAddress) return;
+            setDataModal((prev) => ({ ...prev, isOpen: false }));
+          }}
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={loadingRegisterAddress || loadingPostalCode}
+          className={styles.btnSave}
+        >
+          <LoadingButtonContent
+            loading={loadingRegisterAddress}
+            spinnerSize={20}
           >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={loadingRegisterAddress || loadingPostalCode}
-            className="min-h-[42px] px-4 py-2 rounded-lg border-0 bg-[var(--app-brand)] text-[var(--app-brand-ink,#fff)] font-bold cursor-pointer hover:bg-[var(--app-brand-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            <LoadingButtonContent
-              loading={loadingRegisterAddress}
-              spinnerSize={20}
-            >
-              Guardar
-            </LoadingButtonContent>
-          </button>
-        </div>
+            Guardar
+          </LoadingButtonContent>
+        </button>
+      </div>
     </form>
   );
 };

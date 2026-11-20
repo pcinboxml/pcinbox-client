@@ -5,6 +5,12 @@
   pointer-events: none;
 }
 
+/* Cropper de foto (portal) abierto: ocultar FABs para no tapar Guardar/Cancelar */
+:global(html[data-profile-cropper-open="true"]) .dock {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .dock :global(.fab-dock-item) {
   pointer-events: auto;
 }

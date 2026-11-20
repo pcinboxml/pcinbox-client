@@ -1415,20 +1415,18 @@ html.dark .sidebarMobileCloseBtn {
     border-bottom: 1px solid var(--app-border);
   }
 
-  :global(html.dark) .sidebarMobileHeader,
-  :global(html.orange) .sidebarMobileHeader {
+  :global(html.dark) .sidebarMobileHeader {
     background: #121214;
     border-bottom-color: rgba(255, 255, 255, 0.1);
   }
 
-  /* Opaco: que no se vea el listado “a través” / detrás */
-  :global(html.dark) .sidebar,
-  :global(html.orange) .sidebar {
+/* Opaco: que no se vea el listado “a través” / detrás */
+  :global(html.dark) .sidebar {
     background: #121214;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55);
   }
 
-  /*
+/*
    * En el drawer (flex column + overflow), max-height + overflow:auto en .marcaList
    * puede colapsar la lista a altura 0 (p. ej. Marcas en Memorias RAM).
    * El scroll lo hace el aside completo.
@@ -1482,14 +1480,13 @@ html.dark .sidebarMobileCloseBtn {
     box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.08);
   }
 
-  :global(html.dark) .sidebarMobileFooter,
-  :global(html.orange) .sidebarMobileFooter {
+  :global(html.dark) .sidebarMobileFooter {
     background: #121214;
     border-top-color: rgba(255, 255, 255, 0.1);
     box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.35);
   }
 
-  .sidebarOverlay {
+.sidebarOverlay {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
@@ -1676,8 +1673,7 @@ html.dark .sidebarMobileCloseBtn {
   pointer-events: auto;
 }
 
-:global(html.dark) .mobileSortMenu,
-:global(html.orange) .mobileSortMenu {
+:global(html.dark) .mobileSortMenu {
   background: #1c1c22;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.55);
@@ -1775,8 +1771,7 @@ html.dark .sidebarMobileCloseBtn {
   transition: all 0.2s ease;
 }
 
-:global(html.dark) .mobileSortMenuOption,
-:global(html.orange) .mobileSortMenuOption {
+:global(html.dark) .mobileSortMenuOption {
   background: #2a2a32;
   border-color: rgba(255, 255, 255, 0.12);
   color: #f4f4f5;
@@ -1789,8 +1784,7 @@ html.dark .sidebarMobileCloseBtn {
   font-weight: 600;
 }
 
-:global(html.dark) .mobileSortMenuOptionActive,
-:global(html.orange) .mobileSortMenuOptionActive {
+:global(html.dark) .mobileSortMenuOptionActive {
   background: color-mix(in srgb, var(--app-brand) 22%, #1c1c22);
   color: #fff7ed;
   border-color: var(--app-brand);

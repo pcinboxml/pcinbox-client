@@ -174,6 +174,12 @@ function pieceQuantity(product: ProductI) {
   return Math.max(1, Math.floor(Number(product.quantity) || 1));
 }
 
+/** Texto corto de cantidad para badges/detalle cuando qty > 1. */
+function qtyLabel(product: ProductI) {
+  const qty = pieceQuantity(product);
+  return qty > 1 ? `×${qty}` : "";
+}
+
 function otherBranches(product: ProductI) {
   const chosen = Number(product.storeId);
   if (!Number.isFinite(chosen) || chosen <= 0) return undefined;
@@ -242,6 +248,49 @@ function pieceCard(stepId: string, product: ProductI): BuilderChange {
   };
 }
 
+function pieceDescription(product: ProductI): string {
+  const raw = String(product.description ?? "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  return raw.length > 180 ? `${raw.slice(0, 177).trimEnd()}…` : raw;
+}
+
+/** Aviso rico cuando confirm dice que la pieza ya no está en el catálogo. */
+function missingCatalogChange(stepId: string, product: ProductI): BuilderChange {
+  return {
+    step: stepLabel(stepId),
+    name: formatProductDisplayName(product.name || product.description),
+    branch: chosenBranch(product),
+    image: productImage(product),
+    description: pieceDescription(product),
+    removed: "Esa pieza no está en el catálogo.",
+  };
+}
+
+function emptyCategoryNote(stepId: string): BuilderChange {
+  return {
+    step: stepLabel(stepId),
+    name: "Sin productos en el catálogo",
+    branch: "",
+    removed: "No hay productos en esta categoría para este nivel.",
+  };
+}
+
+function noteFromConfirmFail(
+  confirmed: { stepId?: string; message: string },
+  selected: Record<string, ProductI>,
+): BuilderNote {
+  const stepId = confirmed.stepId;
+  const product = stepId ? selected[stepId] : undefined;
+  const folded = confirmed.message.toLowerCase();
+  if (product && /no est[aá] en el cat[aá]logo/.test(folded)) {
+    return missingCatalogChange(stepId!, product);
+  }
+  if (/sin productos|no hay productos/.test(folded) && stepId) {
+    return emptyCategoryNote(stepId);
+  }
+  return confirmed.message;
+}
+
 /** Pasos cuyas piezas pueden chocar con la del paso indicado. */
 const FIT_PARTNERS: Record<string, string[]> = {
   procesador: ["madre", "fuente", "gpu"],
@@ -304,6 +353,8 @@ function productImage(product: ProductI): string {
 type BuilderDraft = {
   stepId: string;
   selected: Record<string, ProductI>;
+  /** Pasos marcados con Omitir; permiten finalizar sin pieza. */
+  omitted: string[];
 };
 
 type ClearedBuild = BuilderDraft & { expiresAt: number };
@@ -336,9 +387,25 @@ function sanitizeSelected(value: unknown): Record<string, ProductI> {
   return selected;
 }
 
-function resumeStep(selected: Record<string, ProductI>) {
+function sanitizeOmitted(value: unknown, selected: Record<string, ProductI>): string[] {
+  if (!Array.isArray(value)) return [];
+  const allowed = new Set(BUILDER_STEPS.map((step) => step.id));
+  const seen = new Set<string>();
+  const omitted: string[] = [];
+  for (const item of value) {
+    const id = String(item ?? "").trim();
+    if (!allowed.has(id) || selected[id] || seen.has(id)) continue;
+    seen.add(id);
+    omitted.push(id);
+  }
+  return omitted;
+}
+
+function resumeStep(selected: Record<string, ProductI>, omitted: string[] = []) {
+  const skipped = new Set(omitted);
   return (
-    BUILDER_STEPS.find((step) => !selected[step.id])?.id ?? BUILDER_STEPS[0].id
+    BUILDER_STEPS.find((step) => !selected[step.id] && !skipped.has(step.id))?.id ??
+    BUILDER_STEPS[0].id
   );
 }
 
@@ -389,19 +456,21 @@ async function confirmOfficialBuild(
 function readDraft(nivel: string): BuilderDraft {
   const key = draftKey(nivel);
   const raw = localStorage.getItem(key) ?? sessionStorage.getItem(key);
-  if (!raw) return { stepId: BUILDER_STEPS[0].id, selected: {} };
+  if (!raw) return { stepId: BUILDER_STEPS[0].id, selected: {}, omitted: [] };
   const parsed = JSON.parse(raw) as {
     stepId?: unknown;
     selected?: unknown;
+    omitted?: unknown;
   };
   const selected = sanitizeSelected(
     parsed && typeof parsed.selected === "object" ? parsed.selected : parsed,
   );
+  const omitted = sanitizeOmitted(parsed?.omitted, selected);
   const stepId =
     typeof parsed?.stepId === "string" && isStepId(parsed.stepId)
       ? parsed.stepId
-      : resumeStep(selected);
-  return { stepId, selected };
+      : resumeStep(selected, omitted);
+  return { stepId, selected, omitted };
 }
 
 export default function PcBuilder({ nivel, title, className }: Props) {
@@ -423,6 +492,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   const [cpuBrand, setCpuBrand] = useState<ProcessorBrand | null>(null);
   const [socket, setSocket] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, ProductI>>({});
+  const [omitted, setOmitted] = useState<string[]>([]);
   const [finishing, setFinishing] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [undo, setUndo] = useState<ClearedBuild | null>(null);
@@ -436,6 +506,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   useBodyClass("filter-drawer-open", filtersOpen);
   useBodyClass("sort-sheet-open", sortOpen);
   const selectedRef = useRef(selected);
+  const omittedRef = useRef(omitted);
   const stepIdRef = useRef(stepId);
   const finishingRef = useRef(false);
   const finishOpenRef = useRef(false);
@@ -453,6 +524,10 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   }, [selected]);
 
   useEffect(() => {
+    omittedRef.current = omitted;
+  }, [omitted]);
+
+  useEffect(() => {
     stepIdRef.current = stepId;
   }, [stepId]);
 
@@ -461,6 +536,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     try {
       const draft = readDraft(nivel);
       setSelected(draft.selected);
+      setOmitted(draft.omitted);
       const fromUrl =
         builderViewFromSearch(window.location.search) ??
         builderViewFromSearch(readBuilderUrl(nivel) ?? "");
@@ -503,6 +579,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
         return;
       }
       if (!confirmed.ok) {
+        const failNote = noteFromConfirmFail(confirmed, selectedRef.current);
         if (confirmed.stepId) {
           setSelected((prev) => {
             if (!prev[confirmed.stepId!]) return prev;
@@ -511,7 +588,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
             return next;
           });
         }
-        notify([...localNotes, confirmed.message], "warning");
+        notify([...localNotes, failNote], "warning");
         return;
       }
       const official = selectedFromConfirmed(confirmed.pieces);
@@ -530,13 +607,13 @@ export default function PcBuilder({ nivel, title, className }: Props) {
 
   useEffect(() => {
     if (!hydrated) return;
-    const draft: BuilderDraft = { stepId, selected };
+    const draft: BuilderDraft = { stepId, selected, omitted };
     try {
       localStorage.setItem(draftKey(nivel), JSON.stringify(draft));
     } catch {
       // El navegador puede rechazar el guardado. La build sigue en esta pestaña.
     }
-  }, [hydrated, nivel, stepId, selected]);
+  }, [hydrated, nivel, stepId, selected, omitted]);
 
   const notify = (
     message: BuilderNote | BuilderNote[],
@@ -1051,9 +1128,15 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     0,
   );
   const requiredSteps = BUILDER_STEPS.filter((item) => item.required);
-  const readySteps = requiredSteps.filter((item) => selected[item.id]).length;
+  const omittedSet = useMemo(() => new Set(omitted), [omitted]);
+  const readySteps = requiredSteps.filter(
+    (item) => selected[item.id] || omittedSet.has(item.id),
+  ).length;
+  const buildReady = readySteps === requiredSteps.length;
   const hasProgress =
-    Object.keys(selected).length > 0 || stepId !== BUILDER_STEPS[0].id;
+    Object.keys(selected).length > 0 ||
+    omitted.length > 0 ||
+    stepId !== BUILDER_STEPS[0].id;
 
   /** Qué pasaría al elegir esta pieza en el paso actual, sin tocar la build. */
   const clashesFor = (product: ProductI): PickPiece[] => {
@@ -1178,6 +1261,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       return false;
     }
 
+    const wasOmitted = omittedRef.current.includes(step.id);
     const nextSelected = { ...selected, [step.id]: product };
     impact.drops.forEach((drop) => delete nextSelected[drop.stepId]);
     if (impact.drops.length && !acknowledged) {
@@ -1185,17 +1269,35 @@ export default function PcBuilder({ nivel, title, className }: Props) {
     }
     setUndo(null);
     setSelected(nextSelected);
+    selectedRef.current = nextSelected;
+    const dropIds = new Set(impact.drops.map((drop) => drop.stepId));
+    const nextOmitted = omittedRef.current.filter(
+      (id) => id !== step.id && !dropIds.has(id),
+    );
+    omittedRef.current = nextOmitted;
+    setOmitted(nextOmitted);
     const currentIndex = BUILDER_STEPS.findIndex((item) => item.id === step.id);
     const droppedStep = BUILDER_STEPS.find(
       (item) => selected[item.id] && !nextSelected[item.id],
     );
+    const skipped = new Set(nextOmitted);
     const upcoming = BUILDER_STEPS.slice(currentIndex + 1).find(
-      (item) => !nextSelected[item.id],
+      (item) => !nextSelected[item.id] && !skipped.has(item.id),
     );
     if (droppedStep) {
       setStepId(droppedStep.id);
     } else if (upcoming) {
       setStepId(upcoming.id);
+    } else if (wasOmitted) {
+      // Volvió a una omitida y eligió: avanzar como Omitir (wrap / siguiente por orden).
+      const nextStep =
+        BUILDER_STEPS.find(
+          (item) =>
+            item.id !== step.id &&
+            !nextSelected[item.id] &&
+            !skipped.has(item.id),
+        ) ?? BUILDER_STEPS[Math.min(currentIndex + 1, BUILDER_STEPS.length - 1)];
+      if (nextStep.id !== step.id) setStepId(nextStep.id);
     }
     return acknowledged || impact.drops.length === 0;
   };
@@ -1208,6 +1310,32 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       delete next[item.id];
       return next;
     });
+  };
+
+  /** Omite el paso: quita selección, lo marca omitido (cuenta para Finalizar) y avanza. */
+  const skipStep = (item: (typeof BUILDER_STEPS)[number]) => {
+    setUndo(null);
+    const nextSelected = { ...selectedRef.current };
+    delete nextSelected[item.id];
+    setSelected(nextSelected);
+    selectedRef.current = nextSelected;
+    const nextOmitted = omittedRef.current.includes(item.id)
+      ? omittedRef.current
+      : [...omittedRef.current, item.id];
+    setOmitted(nextOmitted);
+    omittedRef.current = nextOmitted;
+    const skipped = new Set(nextOmitted);
+    const index = BUILDER_STEPS.findIndex((step) => step.id === item.id);
+    const nextStep =
+      BUILDER_STEPS.slice(index + 1).find(
+        (step) => !nextSelected[step.id] && !skipped.has(step.id),
+      ) ??
+      BUILDER_STEPS.find(
+        (step) => step.id !== item.id && !nextSelected[step.id] && !skipped.has(step.id),
+      ) ??
+      BUILDER_STEPS[Math.min(index + 1, BUILDER_STEPS.length - 1)];
+    setStepId(nextStep.id);
+    setTimelineOpen(false);
   };
 
   const requestProduct = (product: ProductI) => {
@@ -1319,12 +1447,26 @@ export default function PcBuilder({ nivel, title, className }: Props) {
 
   const currentPieces = () => {
     const current = selectedRef.current;
-    const missing = BUILDER_STEPS.filter((item) => item.required && !current[item.id]);
+    const skipped = new Set(omittedRef.current);
+    const missing = BUILDER_STEPS.filter(
+      (item) => item.required && !current[item.id] && !skipped.has(item.id),
+    );
     if (missing.length) {
       showFinishBlock({
         stepId: missing[0].id,
-        message: `Faltan piezas obligatorias: ${joinLabels(missing.map((item) => item.label))}. Elige cada una para poder finalizar.`,
+        message: `Faltan piezas obligatorias: ${joinLabels(missing.map((item) => item.label))}. Elige cada una u omítela para poder finalizar.`,
         confirmLabel: `Elegir ${missing[0].label}`,
+      });
+      return null;
+    }
+    const pieces = BUILDER_STEPS.map((item) => current[item.id]).filter(
+      (item): item is ProductI => Boolean(item),
+    );
+    if (!pieces.length) {
+      showFinishBlock({
+        stepId: BUILDER_STEPS[0].id,
+        message: "Agrega al menos una pieza a tu PC para poder finalizar.",
+        confirmLabel: `Elegir ${BUILDER_STEPS[0].label}`,
       });
       return null;
     }
@@ -1337,9 +1479,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       });
       return null;
     }
-    return BUILDER_STEPS.map((item) => current[item.id]).filter(
-      (item): item is ProductI => Boolean(item),
-    );
+    return pieces;
   };
 
   /** Reutiliza la confirmación lanzada al abrir "Finalizar" si la build no cambió desde entonces. */
@@ -1364,7 +1504,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       return null;
     }
     if (!confirmed.ok) {
-      notify(confirmed.message, "warning");
+      notify(noteFromConfirmFail(confirmed, selectedRef.current), "warning");
       return null;
     }
     const official = selectedFromConfirmed(confirmed.pieces);
@@ -1494,9 +1634,11 @@ export default function PcBuilder({ nivel, title, className }: Props) {
         const snapshot: ClearedBuild = {
           stepId,
           selected: { ...selected },
+          omitted: [...omitted],
           expiresAt: Date.now() + UNDO_MS,
         };
         setSelected({});
+        setOmitted([]);
         setStepId(BUILDER_STEPS[0].id);
         forgetViewsRef.current = true;
         clearBuilderStepViews(nivel);
@@ -1558,6 +1700,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
   const restoreProgress = () => {
     if (!undo || undo.expiresAt <= Date.now()) return;
     setSelected(undo.selected);
+    setOmitted(undo.omitted ?? []);
     setStepId(undo.stepId);
     setUndo(null);
   };
@@ -1597,12 +1740,18 @@ export default function PcBuilder({ nivel, title, className }: Props) {
           <ol className={styles.steps}>
             {BUILDER_STEPS.map((item, index) => {
               const picked = selected[item.id];
+              const skipped = omittedSet.has(item.id);
               const isLast = index === BUILDER_STEPS.length - 1;
+              const pickedQty = picked ? qtyLabel(picked) : "";
               const detail = picked
-                ? [productLabel(picked), chosenBranch(picked)].filter(Boolean).join(" · ")
-                : item.required
-                  ? "Elige uno"
-                  : "Puedes omitirlo";
+                ? [pickedQty, productLabel(picked), chosenBranch(picked)]
+                    .filter(Boolean)
+                    .join(" · ")
+                : skipped
+                  ? "Omitido"
+                  : item.required
+                    ? "Elige uno"
+                    : "Puedes omitirlo";
               return (
                 <li key={item.id}>
                   <button
@@ -1611,6 +1760,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                       styles.step,
                       item.id === step.id && styles.active,
                       picked && styles.done,
+                      skipped && !picked && styles.skipped,
                     )}
                     onClick={() => {
                       setStepId(item.id);
@@ -1619,7 +1769,13 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                   >
                     <span className={styles.rail}>
                       <span className={styles.marker}>
-                        {picked ? <MdCheck size={16} aria-hidden /> : index + 1}
+                        {picked ? (
+                          <MdCheck size={16} aria-hidden />
+                        ) : skipped ? (
+                          <MdClose size={16} aria-hidden />
+                        ) : (
+                          index + 1
+                        )}
                       </span>
                       {isLast ? null : <span className={styles.line} />}
                     </span>
@@ -1627,11 +1783,31 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                       <span className={styles.stepTop}>
                         <strong>{item.label}</strong>
                         <em>
-                          {picked ? "Listo" : item.required ? "Obligatorio" : "Opcional"}
+                          {picked
+                            ? pickedQty
+                              ? `Listo · ${pickedQty}`
+                              : "Listo"
+                            : skipped
+                              ? "Omitido"
+                              : item.required
+                                ? "Obligatorio"
+                                : "Opcional"}
                         </em>
                       </span>
                       <span className={styles.stepDetail}>{detail}</span>
                     </span>
+                  </button>
+                  <button
+                    type="button"
+                    className={cx(styles.omitStep, skipped && styles.omitStepDone)}
+                    aria-label={
+                      skipped
+                        ? `${item.label} ya omitido, ir al siguiente`
+                        : `Omitir ${item.label}`
+                    }
+                    onClick={() => skipStep(item)}
+                  >
+                    {skipped ? "Siguiente" : "Omitir"}
                   </button>
                   {picked && !item.required ? (
                     <button
@@ -1656,7 +1832,7 @@ export default function PcBuilder({ nivel, title, className }: Props) {
           </div>
           <button
             type="button"
-            className={styles.finish}
+            className={cx(styles.finish, buildReady && styles.finishReady)}
             onClick={openFinish}
             disabled={finishing || quoting}
             aria-busy={finishing || quoting}
@@ -1665,6 +1841,8 @@ export default function PcBuilder({ nivel, title, className }: Props) {
               <BusyLabel label="Agregando..." />
             ) : quoting ? (
               <BusyLabel label="Generando..." />
+            ) : buildReady ? (
+              "Finalizar · Carrito o cotización"
             ) : (
               "Finalizar"
             )}
@@ -1932,11 +2110,19 @@ export default function PcBuilder({ nivel, title, className }: Props) {
         <div className={styles.stageTotal}>
           <small>Costo de tu PC</small>
           <strong>{formatCurrency(total)}</strong>
-          <button type="button" onClick={openFinish} disabled={finishing || quoting} aria-busy={finishing || quoting}>
+          <button
+            type="button"
+            className={buildReady ? styles.finishReady : undefined}
+            onClick={openFinish}
+            disabled={finishing || quoting}
+            aria-busy={finishing || quoting}
+          >
             {finishing ? (
               <BusyLabel label="Agregando..." />
             ) : quoting ? (
               <BusyLabel label="Generando..." />
+            ) : buildReady ? (
+              "Finalizar · Carrito o cotización"
             ) : (
               "Finalizar"
             )}
@@ -1947,18 +2133,20 @@ export default function PcBuilder({ nivel, title, className }: Props) {
       <div className={styles.body}>
       <div className={styles.catalog}>
         <div className={styles.toolbar} id="pc-builder-catalog">
-          <div>
-            <h2>{step.label}</h2>
-            {loading ? (
-              <p className={styles.status} role="status">
-                <MdAutorenew className={styles.spin} size={16} aria-hidden />
-                Cargando catálogo...
-              </p>
-            ) : (
-              <p>
-                {catalogCount} producto{catalogCount === 1 ? "" : "s"}
-              </p>
-            )}
+          <div className={styles.toolbarHead}>
+            <div>
+              <h2>{step.label}</h2>
+              {loading ? (
+                <p className={styles.status} role="status">
+                  <MdAutorenew className={styles.spin} size={16} aria-hidden />
+                  Cargando catálogo...
+                </p>
+              ) : (
+                <p>
+                  {catalogCount} producto{catalogCount === 1 ? "" : "s"}
+                </p>
+              )}
+            </div>
           </div>
           <div className={styles.searchRow}>
             <div className={styles.search}>
@@ -1991,54 +2179,82 @@ export default function PcBuilder({ nivel, title, className }: Props) {
           </div>
         </div>
         <div className={styles.edgeActions} id="pc-builder-edge">
+          <div className={styles.edgeRow}>
+            <button
+              type="button"
+              className={hasActiveFilters ? styles.edgeOn : undefined}
+              aria-expanded={filtersOpen}
+              aria-label={hasActiveFilters ? "Filtros, filtros activos" : "Filtros"}
+              onClick={openFilters}
+            >
+              <MdFilterList size={16} aria-hidden />
+              <span>Filtros</span>
+              {hasActiveFilters ? <span className={styles.filterDot} aria-hidden /> : null}
+            </button>
+            <button
+              type="button"
+              aria-expanded={timelineOpen}
+              aria-controls="pc-builder-timeline"
+              onClick={() => setTimelineOpen(true)}
+            >
+              <span>Tu PC</span>
+              <strong>
+                {readySteps}/{requiredSteps.length}
+              </strong>
+            </button>
+          </div>
           <button
             type="button"
-            className={hasActiveFilters ? styles.edgeOn : undefined}
-            aria-expanded={filtersOpen}
-            aria-label={hasActiveFilters ? "Filtros, filtros activos" : "Filtros"}
-            onClick={openFilters}
+            className={styles.omitSticky}
+            onClick={() => skipStep(step)}
+            aria-label={
+              omittedSet.has(step.id)
+                ? `${step.label} ya omitido, ir al siguiente`
+                : `Omitir ${step.label}`
+            }
           >
-            <MdFilterList size={20} aria-hidden />
-            <span>Filtros</span>
-            {hasActiveFilters ? <span className={styles.filterDot} aria-hidden /> : null}
-          </button>
-          <button
-            type="button"
-            aria-expanded={timelineOpen}
-            aria-controls="pc-builder-timeline"
-            onClick={() => setTimelineOpen(true)}
-          >
-            <span>Tu PC</span>
-            <strong>
-              {readySteps}/{requiredSteps.length}
-            </strong>
+            {omittedSet.has(step.id) ? `Omitido · Siguiente (${step.label})` : `Omitir ${step.label}`}
           </button>
         </div>
         <div className={styles.filterBar} id="pc-builder-filterbar">
+          <div className={styles.filterBarRow}>
+            <button
+              type="button"
+              className={sort !== DEFAULT_SORT ? styles.filterBarOn : undefined}
+              onClick={() => {
+                setFiltersOpen(false);
+                setFilterDraft(null);
+                setTimelineOpen(false);
+                setSortOpen(true);
+              }}
+            >
+              <MdArrowDropDown size={18} aria-hidden />
+              <span>Ordenar</span>
+            </button>
+            <span className={styles.filterBarDivider} aria-hidden />
+            <button
+              type="button"
+              className={hasActiveFilters ? styles.filterBarOn : undefined}
+              aria-expanded={filtersOpen}
+              aria-label={hasActiveFilters ? "Filtrar, filtros activos" : "Filtrar"}
+              onClick={openFilters}
+            >
+              <MdFilterList size={16} aria-hidden />
+              <span>Filtrar</span>
+              {hasActiveFilters ? <span className={styles.filterDot} aria-hidden /> : null}
+            </button>
+          </div>
           <button
             type="button"
-            className={sort !== DEFAULT_SORT ? styles.filterBarOn : undefined}
-            onClick={() => {
-              setFiltersOpen(false);
-              setFilterDraft(null);
-              setTimelineOpen(false);
-              setSortOpen(true);
-            }}
+            className={styles.omitSticky}
+            onClick={() => skipStep(step)}
+            aria-label={
+              omittedSet.has(step.id)
+                ? `${step.label} ya omitido, ir al siguiente`
+                : `Omitir ${step.label}`
+            }
           >
-            <MdArrowDropDown size={24} aria-hidden />
-            <span>Ordenar</span>
-          </button>
-          <span className={styles.filterBarDivider} aria-hidden />
-          <button
-            type="button"
-            className={hasActiveFilters ? styles.filterBarOn : undefined}
-            aria-expanded={filtersOpen}
-            aria-label={hasActiveFilters ? "Filtrar, filtros activos" : "Filtrar"}
-            onClick={openFilters}
-          >
-            <MdFilterList size={22} aria-hidden />
-            <span>Filtrar</span>
-            {hasActiveFilters ? <span className={styles.filterDot} aria-hidden /> : null}
+            {omittedSet.has(step.id) ? `Omitido · Siguiente (${step.label})` : `Omitir ${step.label}`}
           </button>
         </div>
         <div className={styles.filters}>
@@ -2181,12 +2397,27 @@ export default function PcBuilder({ nivel, title, className }: Props) {
           ) : catalogCount === 0 ? (
             <p className={styles.emptyNotice} role="status">
               <MdInbox size={52} aria-hidden />
-              <span>Sin contenido disponible.</span>
+              <span>
+                {hasActiveFilters || appliedQuery.trim()
+                  ? "Ningún producto coincide con los filtros en esta categoría."
+                  : `No hay productos de ${step.label} en el catálogo para este nivel.`}
+              </span>
+              {!hasActiveFilters && !appliedQuery.trim() ? (
+                <button
+                  type="button"
+                  className={styles.omitEmpty}
+                  onClick={() => skipStep(step)}
+                >
+                  Omitir {step.label}
+                </button>
+              ) : null}
             </p>
           ) : (
             pageItems.map((product) => {
               const active =
                 String(selected[step.id]?.idProduct) === String(product.idProduct);
+              const selectedPiece = active ? selected[step.id] : undefined;
+              const selectedQtyLabel = selectedPiece ? qtyLabel(selectedPiece) : "";
               const fit = active ? null : pickImpact({ ...product, quantity: 1 });
               const stock = Number(product.stock) || 0;
               const sku = String(product.sku ?? "").trim();
@@ -2208,7 +2439,13 @@ export default function PcBuilder({ nivel, title, className }: Props) {
                     className={styles.cardMedia}
                     onClick={() => requestProduct(product)}
                   >
-                    {active ? <span className={styles.picked}>Elegido</span> : null}
+                    {active ? (
+                      <span className={styles.picked}>
+                        {selectedQtyLabel
+                          ? `Elegido · ${selectedQtyLabel}`
+                          : "Elegido"}
+                      </span>
+                    ) : null}
                     {fit?.blocked ? (
                       <span
                         className={cx(styles.fitTag, fit.stock ? styles.fitStock : styles.fitBad)}
@@ -2283,11 +2520,19 @@ export default function PcBuilder({ nivel, title, className }: Props) {
         <div className={styles.bottomBar}>
           <small>Costo de tu PC</small>
           <strong>{formatCurrency(total)}</strong>
-          <button type="button" onClick={openFinish} disabled={finishing || quoting} aria-busy={finishing || quoting}>
+          <button
+            type="button"
+            className={buildReady ? styles.finishReady : undefined}
+            onClick={openFinish}
+            disabled={finishing || quoting}
+            aria-busy={finishing || quoting}
+          >
             {finishing ? (
               <BusyLabel label="Agregando..." />
             ) : quoting ? (
               <BusyLabel label="Generando..." />
+            ) : buildReady ? (
+              "Finalizar · Carrito o cotización"
             ) : (
               "Finalizar"
             )}

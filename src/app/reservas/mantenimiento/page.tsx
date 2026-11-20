@@ -38,27 +38,27 @@ const SERVICES = [
   {
     id: "preventivo",
     name: "Mantenimiento preventivo",
+    shortName: "Preventivo",
     icon: MdBuild,
-
-    description: "Limpieza interna profunda, soplado de polvo, lubricación de ventiladores y cambio de pasta térmica de alto rendimiento.",
-
+    description:
+      "Limpieza interna profunda, soplado de polvo, lubricación de ventiladores y cambio de pasta térmica de alto rendimiento.",
   },
   {
     id: "diagnostico",
     name: "Diagnóstico",
+    shortName: "Diagnóstico",
     icon: MdSearch,
-
-    description: "Detección y diagnóstico detallado de fallas de hardware y software con cotización formal de refacciones.",
-
+    description:
+      "Detección y diagnóstico detallado de fallas de hardware y software con cotización formal de refacciones.",
   },
   {
     id: "actualizacion",
     name: "Actualización",
+    shortName: "Actualización",
     icon: MdAutorenew,
-
-    description: "Instalación de unidades SSD, expansión de memoria RAM, clonación de disco y optimización de componentes.",
-
-  }
+    description:
+      "Instalación de unidades SSD, expansión de memoria RAM, clonación de disco y optimización de componentes.",
+  },
 ];
 
 // Horarios específicos separados por hora (1 hora de duración cada uno)
@@ -333,7 +333,20 @@ function MaintenanceBookingPageContent() {
       showActions: true,
       confirmLabel: "Aceptar",
       onConfirm: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
-      onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false }))
+      onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
+    });
+  };
+
+  const showServiceDetails = (srv: (typeof SERVICES)[number]) => {
+    setDataModal({
+      isOpen: true,
+      title: srv.name,
+      type: "info",
+      message: srv.description,
+      showActions: true,
+      confirmLabel: "Entendido",
+      onConfirm: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
+      onClose: () => setDataModal((prev: any) => ({ ...prev, isOpen: false })),
     });
   };
 
@@ -582,17 +595,15 @@ function MaintenanceBookingPageContent() {
               <div
                 id="booking-service"
                 tabIndex={-1}
-                className={`grid grid-cols-1 sm:grid-cols-3 rounded-xl ${fieldErrors.service ? "app-field-invalid p-1" : ""}`}
-                style={{
-                  gap: "12px"
-                }}
+                className={`${styles.serviceGrid} ${fieldErrors.service ? "app-field-invalid p-1" : ""}`}
               >
                 {SERVICES.map((srv) => {
                   const Icon = srv.icon;
                   const isSelected = selectedService === srv.id;
                   return (
-                    <div
+                    <button
                       key={srv.id}
+                      type="button"
                       onClick={() => {
                         setSelectedService(srv.id);
                         setFieldErrors((prev) => {
@@ -602,33 +613,42 @@ function MaintenanceBookingPageContent() {
                           return next;
                         });
                       }}
-                      className={`${styles.choice} ${isSelected ? styles.choiceSelected : ""}`}
-                      style={{
-                        padding: "16px",
-                        gap: "8px",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                      }}
+                      className={`${styles.choice} ${styles.serviceChoice} ${isSelected ? styles.choiceSelected : ""}`}
+                      aria-pressed={isSelected}
                     >
-                      <div className="flex items-center" style={{ gap: "8px" }}>
+                      <div className={styles.serviceChoiceTop}>
                         <div
-                          className={`${styles.choiceIcon} ${isSelected ? styles.choiceIconSelected : ""}`}
-                          style={{
-                            padding: "6px"
-                          }}
+                          className={`${styles.choiceIcon} ${styles.serviceChoiceIcon} ${isSelected ? styles.choiceIconSelected : ""}`}
                         >
-                          <Icon size={16} />
+                          <Icon size={18} />
                         </div>
-                        <span className={styles.choiceName}>{srv.name}</span>
+                        <span className={styles.choiceName}>
+                          <span className={styles.choiceNameFull}>{srv.name}</span>
+                          <span className={styles.choiceNameShort}>{srv.shortName}</span>
+                        </span>
                       </div>
 
-                      <div>
-                        <p className={styles.cardHint} style={{ marginTop: "4px", marginBottom: "8px", fontSize: "10px", lineHeight: 1.35 }}>
-                          {srv.description}
-                        </p>
-                      </div>
-                    </div>
+                      <p className={styles.serviceDesc}>{srv.description}</p>
+                      <span
+                        role="link"
+                        tabIndex={0}
+                        className={styles.serviceMore}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          showServiceDetails(srv);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            showServiceDetails(srv);
+                          }
+                        }}
+                      >
+                        Ver más...
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -967,14 +987,7 @@ function MaintenanceBookingPageContent() {
                 <div
                   id="booking-date"
                   tabIndex={-1}
-                  className={`flex overflow-x-auto rounded-xl ${fieldErrors.date ? "app-field-invalid p-1" : ""}`}
-                  style={{
-                    display: "flex",
-                    overflowX: "auto",
-                    gap: "8px",
-                    paddingBottom: "8px",
-                    width: "100%"
-                  }}
+                  className={`${styles.dateRow} rounded-xl ${fieldErrors.date ? "app-field-invalid p-1" : ""}`}
                 >
                   {availableDates.length === 0 ? (
                     <div
@@ -989,6 +1002,8 @@ function MaintenanceBookingPageContent() {
                     return (
                       <div
                         key={idx}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => {
                           setSelectedDate(date);
                           setSelectedTime("");
@@ -999,10 +1014,14 @@ function MaintenanceBookingPageContent() {
                             return next;
                           });
                         }}
-                        className={`${styles.dateChip} ${isSame ? styles.dateChipSelected : ""}`}
-                        style={{
-                          padding: "8px"
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setSelectedDate(date);
+                            setSelectedTime("");
+                          }
                         }}
+                        className={`${styles.dateChip} ${isSame ? styles.dateChipSelected : ""}`}
                       >
                         <span className={styles.dateChipMeta}>
                           {formatDayName(date)}
@@ -1350,7 +1369,7 @@ function MaintenanceBookingPageContent() {
 
               {/* Checkbox de términos */}
               <div>
-                <label className="flex items-start cursor-pointer" style={{ gap: "8px" }}>
+                <label className={styles.termsAgree} htmlFor="booking-terms">
                   <input
                     id="booking-terms"
                     type="checkbox"
@@ -1364,15 +1383,15 @@ function MaintenanceBookingPageContent() {
                         return next;
                       });
                     }}
-                    className="rounded text-[var(--app-brand)] focus:ring-[var(--app-brand)] border-zinc-300 dark:border-zinc-700"
+                    className={styles.termsAgreeCheck}
                     aria-invalid={Boolean(fieldErrors.terms) || undefined}
                     aria-describedby={
                       fieldErrors.terms ? "booking-terms-error" : undefined
                     }
-                    style={{ marginTop: "3px" }}
                   />
-                  <span className="text-[10px] text-zinc-400 leading-tight">
-                    Acepto los términos de recepción de equipos y autorizo el diagnóstico técnico previo del dispositivo.
+                  <span className={styles.termsAgreeText}>
+                    Acepto los términos de recepción de equipos y autorizo el
+                    diagnóstico técnico previo del dispositivo.
                   </span>
                 </label>
                 <FieldError id="booking-terms-error" message={fieldErrors.terms} />

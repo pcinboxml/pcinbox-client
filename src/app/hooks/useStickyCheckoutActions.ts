@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getScrollContainer } from "../utils/scrollUtils";
 
 const STICKY_BASE =
-  "checkout-sticky-actions sticky bottom-0 bg-white dark:bg-zinc-900 p-4 z-30 mt-4 rounded-t-xl transition-[box-shadow,border-color] duration-200";
+  "checkout-sticky-actions sticky bottom-0 z-30 mt-4 p-4 rounded-t-xl transition-[box-shadow,border-color,background-color] duration-200";
 const STICKY_FLOATING =
-  "shadow-[0_-4px_10px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_10px_rgba(0,0,0,0.35)] border-t border-gray-200 dark:border-zinc-700";
-const STICKY_NATURAL = "shadow-none border-t border-transparent";
+  "bg-white dark:bg-zinc-900 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_10px_rgba(0,0,0,0.35)] border-t border-gray-200 dark:border-zinc-700";
+/* Desktop (≥1024) anula el fondo vía CSS module; móvil/tablet lo mantienen blanco. */
+const STICKY_NATURAL =
+  "bg-white dark:bg-zinc-900 shadow-none border-t border-transparent";
 
 /** Margen para entrar/salir de “flotando” y evitar thrashing en el umbral. */
 const ENTER_FLOATING_PX = 28;

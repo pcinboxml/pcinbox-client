@@ -155,10 +155,6 @@ html[data-theme="dark"] .arma-quiz {
   --q-accent-2: #00e5ff;
 }
 
-html[data-theme="orange"] .arma-quiz {
-  --q-accent-2: #ffb020;
-}
-
 html[data-theme="purple"] .arma-quiz {
   --q-accent-2: #c026d3;
 }

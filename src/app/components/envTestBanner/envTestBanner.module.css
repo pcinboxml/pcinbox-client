@@ -83,34 +83,6 @@
 }
 
 /* Tema naranja: acento Halloween */
-:global(html.dark.orange) .banner {
-  background:
-    radial-gradient(120% 180% at 10% 50%, rgba(255, 102, 0, 0.2), transparent 55%),
-    linear-gradient(90deg, #1a100c 0%, #120c0a 45%, #1a100c 100%);
-  border-bottom-color: rgba(255, 102, 0, 0.45);
-}
-
-:global(html.dark.orange) .banner::before {
-  background: linear-gradient(180deg, #ff8533 0%, #ff6600 50%, #e65c00 100%);
-  box-shadow: 0 0 16px rgba(255, 102, 0, 0.55);
-}
-
-:global(html.dark.orange) .pulse {
-  background: #ff6600;
-  box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.55);
-  animation-name: envPulseOrange;
-}
-
-:global(html.dark.orange) .labelStrong {
-  color: #ff6600;
-}
-
-:global(html.dark.orange) .badge {
-  border-color: rgba(255, 102, 0, 0.7);
-  background: rgba(255, 102, 0, 0.14);
-  color: #ff8533;
-}
-
 /* Tema inverso (rojo del claro sobre oscuro) */
 :global(html.dark.inverse) .banner {
   background:

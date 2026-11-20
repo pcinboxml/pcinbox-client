@@ -23,7 +23,7 @@ import {
 type ThemeContextValue = {
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
-  /** Cicla claro → inverso → Cyberpunk → naranja → morada → azul → claro */
+  /** Cicla claro → inverso → Cyberpunk → morada → azul → claro */
   toggleTheme: () => void;
   isDarkSurface: boolean;
 };
@@ -34,7 +34,6 @@ const THEME_CYCLE: ThemeName[] = [
   "light",
   "inverse",
   "dark",
-  "orange",
   "purple",
   "blue",
 ];

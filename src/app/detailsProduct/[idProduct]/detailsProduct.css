@@ -647,8 +647,9 @@ html.dark .dp-nav-btn:hover {
     text-align: left;
     padding: 8px 10px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid color-mix(in srgb, var(--app-brand) 18%, transparent);
+    background: color-mix(in srgb, var(--app-brand) 16%, var(--app-surface-muted, var(--app-surface)));
+    border: 1px solid color-mix(in srgb, var(--app-brand) 28%, var(--app-border-strong, transparent));
+    color: var(--app-text, var(--dp-text-primary));
     font-size: clamp(16px, 4.5vw, 18px);
   }
 }

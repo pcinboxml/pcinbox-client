@@ -1,0 +1,166 @@
+/* Selecciona domicilio: lista con scroll + acciones grandes. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  max-height: min(78dvh, 640px);
+  overflow: hidden;
+}
+
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.9rem 1.1rem !important;
+  gap: 0.7rem;
+  box-sizing: border-box;
+}
+
+.card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 2px solid var(--app-border, #e5e7eb);
+  background: var(--app-surface, #fff);
+  padding: 0.95rem 1.05rem;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--app-border-strong, #d1d5db);
+  background: var(--app-surface-muted, #f9fafb);
+}
+
+.cardSelected {
+  border-color: var(--app-brand) !important;
+  background: color-mix(in srgb, var(--app-brand) 10%, var(--app-surface)) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-brand) 22%, transparent);
+}
+
+:global(html.dark) .card {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--app-surface);
+}
+
+:global(html.dark) .card:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--app-surface-muted);
+}
+
+:global(html.dark) .cardSelected {
+  background: color-mix(in srgb, var(--app-brand) 18%, transparent) !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--app-brand) 20%, transparent);
+}
+
+.actions {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex-shrink: 0;
+  padding: 1rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  border-top: 1px solid var(--app-border, #e5e7eb);
+  background: var(--app-surface, #fff);
+}
+
+:global(html.dark) .actions {
+  background: var(--app-surface, #27272a) !important;
+  border-top-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.btnCancel,
+.btnAccept,
+.btnAdd {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 54px !important;
+  padding: 0.9rem 1.25rem !important;
+  border-radius: 12px !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  line-height: 1.2;
+  cursor: pointer;
+  box-sizing: border-box !important;
+}
+
+.btnCancel {
+  border: 1.5px solid var(--app-border-strong, #d1d5db) !important;
+  background: var(--app-surface, #fff) !important;
+  color: var(--app-text, #374151) !important;
+}
+
+.btnCancel:hover:not(:disabled) {
+  background: var(--app-surface-muted, #f4f4f5) !important;
+}
+
+.btnAccept,
+.btnAdd {
+  border: 0 !important;
+  background: var(--app-brand) !important;
+  color: var(--app-brand-ink, #fff) !important;
+}
+
+.btnAccept:hover:not(:disabled),
+.btnAdd:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.btnAccept:disabled,
+.btnCancel:disabled,
+.btnAdd:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.emptyBody {
+  padding: 1rem 1.15rem !important;
+}
+
+.loading {
+  padding: 2rem 1.15rem !important;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--app-text-muted);
+}
+
+@media (min-width: 640px) {
+  .root {
+    max-height: min(72dvh, 560px);
+  }
+
+  .list {
+    padding: 1rem 1.25rem !important;
+    gap: 0.8rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .btnCancel,
+  .btnAccept,
+  .btnAdd {
+    min-height: 50px !important;
+    font-size: 1rem !important;
+  }
+}

@@ -19,17 +19,38 @@ type QuoteContact = { name: string; phone: string };
 
 const LADA_OPTIONS = ["+52", "+1", "+34", "+54", "+57", "+56", "+51", "+58"];
 
-function QuoteContactFields({ onConfirm }: { onConfirm: () => void }) {
+function QuoteContactFields({
+  onConfirm,
+  onCancel,
+  confirmLabel = "Continuar",
+  cancelLabel = "Cancelar",
+}: {
+  onConfirm: () => void | Promise<void>;
+  onCancel: () => void;
+  confirmLabel?: string;
+  cancelLabel?: string;
+}) {
   const [name, setName] = useState("");
   const [lada, setLada] = useState("+52");
   const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const runConfirm = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onConfirm();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <div className="mt-3 flex w-full flex-col gap-3 text-left">
-      <p className="m-0 text-sm text-[var(--app-text-muted)]">
+    <div className={`quote-contact-fields ${builderStyles.quoteContact}`}>
+      <p className={builderStyles.quoteContactHint}>
         Opcional. Si dejas vacío, se usarán los datos de tu cuenta en el PDF.
       </p>
-      <label className="flex flex-col gap-1 text-sm text-[var(--app-text)]">
+      <label className={builderStyles.quoteContactField}>
         Nombre
         <input
           id="quote-contact-name"
@@ -38,13 +59,14 @@ function QuoteContactFields({ onConfirm }: { onConfirm: () => void }) {
           onChange={(event) => setName(event.target.value)}
           data-ignore-confirm="true"
           placeholder="Nombre para la cotización"
-          className="w-full rounded border border-[var(--app-border-strong)] bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-[var(--app-brand)]"
+          className={builderStyles.quoteContactInput}
           autoFocus
+          disabled={busy}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-[var(--app-text)]">
+      <label className={builderStyles.quoteContactField}>
         Teléfono
-        <div className="flex items-stretch">
+        <div className={builderStyles.quoteContactPhone}>
           <FloatSelect
             name="Lada"
             value={lada}
@@ -61,7 +83,8 @@ function QuoteContactFields({ onConfirm }: { onConfirm: () => void }) {
             value={phone}
             data-ignore-confirm="true"
             placeholder="Teléfono (10 dígitos)"
-            className="w-full rounded-r border border-[var(--app-border-strong)] bg-[var(--app-input-bg)] p-2 text-[var(--app-text)] outline-none focus:border-[var(--app-brand)]"
+            className={builderStyles.quoteContactPhoneInput}
+            disabled={busy}
             onChange={(event) => {
               const val = event.target.value;
               if (/^\d*$/.test(val) && val.length <= 10) setPhone(val);
@@ -69,12 +92,31 @@ function QuoteContactFields({ onConfirm }: { onConfirm: () => void }) {
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();
-                onConfirm();
+                void runConfirm();
               }
             }}
           />
         </div>
       </label>
+      <div className={builderStyles.quoteActions}>
+        <button
+          type="button"
+          className={builderStyles.quoteConfirm}
+          disabled={busy}
+          aria-busy={busy}
+          onClick={() => void runConfirm()}
+        >
+          {busy ? "Generando..." : confirmLabel}
+        </button>
+        <button
+          type="button"
+          className={builderStyles.quoteCancel}
+          disabled={busy}
+          onClick={onCancel}
+        >
+          {cancelLabel}
+        </button>
+      </div>
     </div>
   );
 }
@@ -301,37 +343,49 @@ export default function useBuilderQuote() {
       const contact = readContact();
       const phoneCheck = validateQuoteContactPhone(contact.phone);
       if (!phoneCheck.ok) {
+        const dismiss = () => {
+          flowRef.current += 1;
+          closeModal();
+        };
         openModal({
           type: "warning",
           title: "Teléfono incorrecto",
           message: phoneCheck.error,
-          confirmLabel: "Corregir",
-          cancelLabel: "Cancelar",
-          children: <QuoteContactFields onConfirm={confirmContact} />,
+          showActions: false,
+          source: "pc-builder-quote",
+          children: (
+            <QuoteContactFields
+              confirmLabel="Corregir"
+              onConfirm={confirmContact}
+              onCancel={dismiss}
+            />
+          ),
           onConfirm: confirmContact,
-          onClose: () => {
-            flowRef.current += 1;
-            closeModal();
-          },
+          onClose: dismiss,
         });
         return;
       }
-      setDataModal((prev) => ({ ...prev, confirmLoading: true }));
       await generate(contact);
     };
 
+    const dismiss = () => {
+      flowRef.current += 1;
+      closeModal();
+    };
     openModal({
       type: "info",
       title: "Datos de la cotización",
       message: "Indica nombre y/o teléfono para esta cotización (opcional).",
-      confirmLabel: "Continuar",
-      cancelLabel: "Cancelar",
-      children: <QuoteContactFields onConfirm={confirmContact} />,
+      showActions: false,
+      source: "pc-builder-quote",
+      children: (
+        <QuoteContactFields
+          onConfirm={confirmContact}
+          onCancel={dismiss}
+        />
+      ),
       onConfirm: confirmContact,
-      onClose: () => {
-        flowRef.current += 1;
-        closeModal();
-      },
+      onClose: dismiss,
     });
   };
 

@@ -62,25 +62,8 @@ html.dark .search-clear-btn:active {
 
 /* Container búsqueda global: borde neutro (sin doble anillo brand) */
 html.dark .global-search-field,
-html.orange .global-search-field {
-  border-color: rgba(255, 255, 255, 0.22) !important;
-  background: var(--app-input-bg) !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
 html.dark .global-search-field:hover,
-html.orange .global-search-field:hover {
-  border-color: rgba(255, 255, 255, 0.35) !important;
-}
-
 html.dark .global-search-field:focus-within,
-html.orange .global-search-field:focus-within {
-  border-color: rgba(255, 255, 255, 0.38) !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
 .global-search-field:focus-within,
 .global-search-field input:focus {
   outline: none !important;

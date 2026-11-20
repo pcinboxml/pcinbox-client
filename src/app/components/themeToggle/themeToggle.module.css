@@ -169,18 +169,6 @@
   --tt-option: #f5f5f7;
   --tt-option-hover: #1a1628;
 }
-
-.menuPortal.tone_orange {
-  --tt-menu-bg: #1c120c;
-  --tt-menu-border: rgba(255, 102, 0, 0.45);
-  --tt-option: #fff7ed;
-  --tt-option-hover: #2a1810;
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 102, 0, 0.2),
-    0 0 24px rgba(255, 102, 0, 0.15);
-}
-
 .menuPortal.tone_purple {
   --tt-menu-bg: #140a1a;
   --tt-menu-border: rgba(153, 0, 204, 0.45);
@@ -265,11 +253,6 @@
 .opt_dark .optionIcon {
   color: #fcee0a;
 }
-
-.opt_orange .optionIcon {
-  color: #ff6600;
-}
-
 .opt_purple .optionIcon {
   color: #9900cc;
 }
@@ -294,13 +277,6 @@
   color: #fcee0a;
   box-shadow: inset 0 0 0 1px rgba(252, 238, 10, 0.4);
 }
-
-.optionActive.opt_orange {
-  background: linear-gradient(135deg, #ff8533, #ff6600 55%, #c2410c);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(255, 102, 0, 0.28);
-}
-
 .optionActive.opt_purple {
   background: linear-gradient(135deg, #b84dff, #9900cc 55%, #7a00a3);
   color: #fff;
@@ -362,13 +338,6 @@
   border-color: var(--app-brand);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 22%, transparent);
 }
-
-.tone_orange .rowTrigger {
-  background: #2a1810;
-  border-color: #ff6600;
-  color: #fff7ed;
-}
-
 .tone_purple .rowTrigger {
   background: #261430;
   border-color: #9900cc;
@@ -431,7 +400,6 @@
 .rowPanel .rowOption.optionActive.opt_light,
 .rowPanel .rowOption.optionActive.opt_inverse,
 .rowPanel .rowOption.optionActive.opt_dark,
-.rowPanel .rowOption.optionActive.opt_orange,
 .rowPanel .rowOption.optionActive.opt_purple,
 .rowPanel .rowOption.optionActive.opt_blue {
   border-color: transparent;
@@ -503,34 +471,6 @@
     0 4px 14px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(252, 238, 10, 0.1);
 }
-
-.tone_orange .field {
-  --tt-bg-from: #3a1a08;
-  --tt-bg-to: #1f1008;
-  --tt-border: #ff6600;
-  --tt-ink: #fff7ed;
-  --tt-glyph: #ff8533;
-  --tt-ring: rgba(255, 102, 0, 0.35);
-  --tt-menu-bg: #1c120c;
-  --tt-menu-border: rgba(255, 102, 0, 0.4);
-  --tt-option: #fff7ed;
-  --tt-option-hover: #2a1810;
-}
-
-.tone_orange .trigger {
-  box-shadow:
-    0 0 0 1px rgba(255, 102, 0, 0.18),
-    0 4px 16px rgba(255, 102, 0, 0.18),
-    inset 0 1px 0 rgba(255, 180, 100, 0.18);
-}
-
-.tone_orange .menu {
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 102, 0, 0.15),
-    0 0 24px rgba(255, 102, 0, 0.12);
-}
-
 .tone_purple .field {
   --tt-bg-from: #2e1440;
   --tt-bg-to: #140a1a;

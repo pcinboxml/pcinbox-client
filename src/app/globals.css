@@ -393,7 +393,7 @@ html.dark .carousel .control-next.control-arrow:hover:before,
   --sidebar-ring: oklch(0.556 0 0);
 
   /*
-   * Tema Cyberpunk (html.dark sin .inverse / .orange / .purple / .blue) — paleta CP2077:
+   * Tema Cyberpunk (html.dark sin .inverse / .purple / .blue) — paleta CP2077:
    * amarillo #FCEE0A, fondos negro/violeta, acentos cyan/magenta suaves.
    * Texto siempre de alto contraste; glows moderados (sin velo/borroso).
    */
@@ -448,58 +448,6 @@ html.dark .carousel .control-next.control-arrow:hover:before,
   --checkout-text-muted: #e8e6f0;
   --checkout-skeleton-bg: #2a2438;
   --checkout-skeleton-fg: #3a3348;
-}
-
-/* Tema naranja Halloween — RGB(255,102,0) + tinta blanca (superficies neutras, no violeta CP) */
-html.dark.orange,
-.dark.orange {
-  --app-bg: #060608;
-  --app-surface: #101014;
-  --app-surface-muted: #17171d;
-  --app-surface-elevated: #1e1e26;
-  --app-text: #fafafa;
-  --app-text-muted: #ececf1;
-  --app-text-subtle: #d4d4dc;
-  --app-border: rgba(255, 255, 255, 0.09);
-  --app-border-strong: rgba(255, 255, 255, 0.16);
-  --app-hairline: rgba(255, 255, 255, 0.06);
-  --app-input-bg: #14141a;
-  --app-brand-soft: rgba(255, 102, 0, 0.18);
-  --app-brand-glow: rgba(255, 102, 0, 0.45);
-  --app-brand-outline: #ff8533;
-  --app-brand-edge:
-    inset 0 0 0 1px rgba(255, 180, 120, 0.45),
-    0 0 0 1px rgba(255, 102, 0, 0.35),
-    0 0 18px rgba(255, 102, 0, 0.35);
-  --app-brand: #ff6600;
-  --app-brand-hover: #e65c00;
-  --app-brand-on-dark: #ff6600;
-  --app-brand-text: #ff8533;
-  /* Blanco sobre #ff6600 ~2.9:1 (bajo); tinta oscura ~7:1 como Cyberpunk */
-  --app-brand-ink: #0a0a0f;
-  --app-warning-bg: #ff6600;
-  --app-warning-text: #0a0a0f;
-  --app-danger-bg: #ff6600;
-  --app-danger-text: #0a0a0f;
-  --app-info-bg: rgba(30, 64, 175, 0.35);
-  --app-info-text: #93c5fd;
-  --checkout-brand: #ff6600;
-  --checkout-brand-hover: #e65c00;
-  --checkout-surface: #101014;
-  --checkout-surface-muted: #17171d;
-  --checkout-border: rgba(255, 255, 255, 0.12);
-  --checkout-text: #ececf1;
-  --checkout-text-muted: #d4d4dc;
-  --checkout-skeleton-bg: #2a2a33;
-  --checkout-skeleton-fg: #3a3a44;
-}
-
-html.dark.orange body {
-  background-image:
-    radial-gradient(900px 420px at 12% -8%, rgba(255, 102, 0, 0.14), transparent 55%),
-    radial-gradient(780px 380px at 92% 4%, rgba(255, 102, 0, 0.08), transparent 50%),
-    radial-gradient(640px 320px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%),
-    linear-gradient(180deg, #0c0806 0%, var(--app-bg) 42%, #080604 100%) !important;
 }
 
 /* Tema morada — RGB(153, 0, 204) = #9900CC + tinta blanca */
@@ -959,6 +907,146 @@ html.dark .checkout-auth-error__card {
     height: auto;
     flex: 0 1 auto;
   }
+
+  /* Registrar/Editar domicilio: alto según contenido. */
+  .app-modal-panel--fill:has(.register-domicilio-modal) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(94dvh, 100%);
+    width: min(560px, calc(100vw - 1.5rem));
+    margin-inline: auto;
+  }
+
+  .app-modal-panel--fill:has(.register-domicilio-modal) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.register-domicilio-modal) .app-modal-card > .flex-1 {
+    flex: 0 1 auto !important;
+    height: auto !important;
+  }
+
+  .app-modal-panel--fill:has(.register-domicilio-modal) .register-domicilio-modal {
+    height: auto;
+  }
+
+  .app-modal-panel:has(.register-domicilio-modal) .app-modal-actions {
+    align-items: stretch !important;
+  }
+
+  .app-modal-panel:has(.register-domicilio-modal) .app-modal-actions > button {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 54px !important;
+    align-self: stretch !important;
+  }
+
+  /* Nueva/Editar dirección (perfil): mismo fill que registrar domicilio. */
+  .app-modal-panel--fill:has(.profile-address-modal) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(94dvh, 100%);
+    width: min(560px, calc(100vw - 1.5rem));
+    margin-inline: auto;
+  }
+
+  .app-modal-panel--fill:has(.profile-address-modal) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.profile-address-modal) .app-modal-card > .flex-1 {
+    flex: 0 1 auto !important;
+    height: auto !important;
+  }
+
+  .app-modal-panel--fill:has(.profile-address-modal) .profile-address-modal {
+    height: auto;
+  }
+
+  .app-modal-panel:has(.profile-address-modal) .app-modal-actions {
+    align-items: stretch !important;
+  }
+
+  .app-modal-panel:has(.profile-address-modal) .app-modal-actions > button {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 54px !important;
+    align-self: stretch !important;
+  }
+
+  /* Seleccionar domicilio: alto contenido + scroll interno; sin hueco vacío. */
+  .app-modal-panel--fill:has(.select-domicilio-modal) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(94dvh, 100%);
+    width: min(520px, calc(100vw - 1.5rem));
+    margin-inline: auto;
+  }
+
+  .app-modal-panel--fill:has(.select-domicilio-modal) .app-modal-card {
+    height: auto;
+    max-height: min(90dvh, 100%);
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .app-modal-panel--fill:has(.select-domicilio-modal) .app-modal-card > .flex-1 {
+    flex: 0 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+
+  .app-modal-panel--fill:has(.select-domicilio-modal) .select-domicilio-modal {
+    height: auto;
+    max-height: min(78dvh, 640px);
+  }
+
+  .app-modal-panel:has(.select-domicilio-modal) .app-modal-actions {
+    align-items: stretch !important;
+  }
+
+  .app-modal-panel:has(.select-domicilio-modal) .app-modal-actions > button {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 54px !important;
+    align-self: stretch !important;
+  }
+
+  /* Ubicación de sucursal: alto según contenido, sin hueco vacío. */
+  .app-modal-panel--fill:has(.store-location-modal) {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: min(92dvh, 100%);
+    width: min(420px, calc(100vw - 2rem));
+    margin-inline: auto;
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal) .app-modal-card > .flex-1 {
+    flex: 0 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal) .store-location-modal {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal)
+    .store-location-modal
+    > .app-modal-scroll {
+    flex: 0 1 auto;
+  }
 }
 
 /* Desktop: cancelar compra también crece con el contenido. */
@@ -971,6 +1059,21 @@ html.dark .checkout-auth-error__card {
   .app-modal-panel--fill:has(.cancel-compra-modal) .app-modal-card {
     height: auto;
     flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal) {
+    flex: 0 1 auto;
+    height: auto;
+    width: min(420px, 100%);
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal) .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel--fill:has(.store-location-modal) .store-location-modal {
+    height: auto;
   }
 }
 
@@ -1104,6 +1207,134 @@ html.dark .app-modal-close--ghost:hover {
   overflow: hidden;
 }
 
+.store-location-modal {
+  height: auto;
+  min-height: 0;
+}
+
+.store-location-modal__body {
+  flex: 0 1 auto;
+  padding: 1rem 1.25rem 0.85rem !important;
+  box-sizing: border-box;
+}
+
+.store-location-modal__block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.store-location-modal__block + .store-location-modal__block {
+  margin-top: 1rem;
+}
+
+.store-location-modal__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--app-text-muted, #64748b);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.store-location-modal__address {
+  margin: 0;
+  color: var(--app-text, #334155);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.store-location-modal__hours {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.store-location-modal__hour-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: var(--app-surface-muted, #f8fafc);
+  color: var(--app-text, #334155);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.store-location-modal__hour--open {
+  color: #059669;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.store-location-modal__hour--closed {
+  color: #dc2626;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.store-location-modal__actions.app-modal-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.9rem 1.25rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--app-border, #e5e7eb);
+}
+
+.store-location-modal__maps {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: min(240px, 100%);
+  min-height: 44px;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.store-location-modal__maps:hover {
+  filter: brightness(1.05);
+}
+
+@media (max-width: 1023px) {
+  .store-location-modal__body {
+    padding: 1rem 1.15rem 0.75rem !important;
+  }
+
+  .store-location-modal__actions.app-modal-actions {
+    padding: 0.95rem 1.15rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .store-location-modal__maps {
+    width: min(220px, 78%);
+  }
+}
+
+html.dark .store-location-modal__hour-row {
+  background: rgba(39, 39, 42, 0.8);
+}
+
+html.dark .store-location-modal__hour--open {
+  color: #34d399;
+}
+
+html.dark .store-location-modal__hour--closed {
+  color: #f87171;
+}
+
 /*
  * Estilos exclusivos del panel SessionExpiredLoginPanel.
  * Prefijo .session-login-panel — no toca .app-modal-actions / .app-modal-split genéricos.
@@ -1229,7 +1460,7 @@ html.dark .app-modal-actions {
   }
 
   .app-modal-actions .app-modal-btn,
-  .app-modal-panel .app-modal-actions .app-modal-btn,
+  .app-modal-panel:not([data-modal-source="pc-builder-quote"]) .app-modal-actions .app-modal-btn,
   .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
     flex: 0 0 auto !important;
     align-self: center !important;
@@ -1246,10 +1477,96 @@ html.dark .app-modal-actions {
 
 @media (max-width: 1199px) and (max-width: 380px) {
   .app-modal-actions .app-modal-btn,
-  .app-modal-panel .app-modal-actions .app-modal-btn,
+  .app-modal-panel:not([data-modal-source="pc-builder-quote"]) .app-modal-actions .app-modal-btn,
   .app-modal-panel:has(.ddr-compat-modal) .app-modal-actions .app-modal-btn {
     min-width: 0 !important;
     width: 94% !important;
+  }
+}
+
+/* Cotización (arma-tu-pc): panel cómodo + acciones full-width. */
+.app-modal-overlay[data-modal-source="pc-builder-quote"] {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important;
+}
+
+.app-modal-panel[data-modal-source="pc-builder-quote"] {
+  width: min(420px, calc(100vw - 2rem)) !important;
+  max-width: min(420px, calc(100vw - 2rem)) !important;
+  margin-inline: auto !important;
+  flex: 0 1 auto !important;
+}
+
+.app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-card {
+  height: auto !important;
+  flex: 0 1 auto !important;
+}
+
+.app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-scroll,
+.app-modal-panel[data-modal-source="pc-builder-quote"] .flex-1.min-h-0.min-w-0 {
+  padding: 1rem 1.25rem 0.85rem !important;
+}
+
+.app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-message {
+  text-align: left !important;
+  margin: 0 0 0.4rem !important;
+}
+
+.app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-actions {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+  padding: 1rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+}
+
+.app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-actions .app-modal-btn,
+.app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-btn {
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0.9rem 1.25rem !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 1199px) {
+  .app-modal-panel[data-modal-source="pc-builder-quote"] {
+    width: min(400px, calc(100vw - 1.75rem)) !important;
+    max-width: min(400px, calc(100vw - 1.75rem)) !important;
+  }
+
+  .app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-actions .app-modal-btn,
+  .app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-btn {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 52px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-modal-panel[data-modal-source="pc-builder-quote"] {
+    width: calc(100vw - 1.5rem) !important;
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+
+  .app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-actions .app-modal-btn,
+  .app-modal-panel[data-modal-source="pc-builder-quote"] .app-modal-btn {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 50px !important;
+    font-size: 1rem !important;
   }
 }
 
@@ -1512,7 +1829,7 @@ html.dark .app-field-error,
 .dark .app-field-error {
   background: linear-gradient(180deg, var(--app-brand-outline) 0%, var(--app-brand) 55%, var(--app-brand-hover) 100%);
   border: 1px solid var(--app-brand-outline);
-  /* Cyberpunk: tinta oscura; azul/naranja/morada/inverso: blanca via --app-brand-ink */
+  /* Cyberpunk: tinta oscura; azul/morada/inverso: blanca via --app-brand-ink */
   color: var(--app-brand-ink, #fff);
   font-weight: 800;
   animation:
@@ -1848,7 +2165,7 @@ html.dark input[type="time"]::-webkit-calendar-picker-indicator,
   filter: invert(1) !important;
 }
 
-/* Cyberpunk atmosphere (naranja lo sobrescribe con html.dark.orange body) */
+/* Cyberpunk atmosphere */
 html.dark body {
   background-color: var(--app-bg) !important;
   color: var(--app-text) !important;
@@ -2866,68 +3183,6 @@ html.dark .dark\:text-zinc-900,
 html.dark .dark\:text-gray-900,
 html.dark .dark\:text-black {
   color: #18181b !important;
-}
-
-/* ============================================================
-   ORANGE THEME — acento #ff6600 + tinta oscura (legible sobre naranja)
-   ============================================================ */
-html.dark.orange ::selection {
-  background: rgba(255, 102, 0, 0.45);
-  color: #0a0a0f;
-}
-
-html.dark.orange :focus-visible {
-  outline-color: rgba(255, 102, 0, 0.9);
-}
-
-html.dark.orange .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(255, 102, 0, 0.9) !important;
-  box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.22);
-}
-
-html.dark.orange .app-modal-btn--confirm,
-html.dark.orange .drawer-promo-btn--primary,
-html.dark.orange .drawer-submit-btn,
-html.dark.orange .drawer-register-btn,
-html.dark.orange .MuiPaginationItem-root.Mui-selected,
-html.dark.orange .add-btn,
-html.dark.orange .btn-login-primary,
-html.dark.orange [class*="addToCartBtn"],
-html.dark.orange [class*="AddToCartBtn"],
-html.dark.orange .site-footer-legal,
-html.dark.orange .badge-car,
-html.dark.orange .app-modal-close {
-  background: linear-gradient(180deg, #ff8533 0%, #ff6600 55%, #e65c00 100%) !important;
-  background-color: #ff6600 !important;
-  border-color: #ff8533 !important;
-  color: #0a0a0f !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 200, 150, 0.35),
-    0 4px 16px rgba(255, 102, 0, 0.35) !important;
-}
-
-html.dark.orange .app-modal-btn--confirm *,
-html.dark.orange .drawer-promo-btn--primary *,
-html.dark.orange .drawer-register-btn,
-html.dark.orange .drawer-submit-btn,
-html.dark.orange .MuiPaginationItem-root.Mui-selected,
-html.dark.orange .add-btn,
-html.dark.orange [class*="addToCartBtn"],
-html.dark.orange [class*="AddToCartBtn"],
-html.dark.orange .badge-car *,
-html.dark.orange .app-modal-close {
-  color: #0a0a0f !important;
-}
-
-html.dark.orange .navbar-action-btn.bg-\[var\(--app-brand\)\],
-html.dark.orange .bg-\[var\(--app-brand\)\] {
-  color: #0a0a0f !important;
-}
-
-html.dark.orange .navbar-register-link,
-html.dark.orange .nav-icon-muted,
-html.dark.orange a.navbar-register-link {
-  color: #ff6600 !important;
 }
 
 /* ============================================================

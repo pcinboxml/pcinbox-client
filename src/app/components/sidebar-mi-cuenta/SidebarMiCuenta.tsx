@@ -4,15 +4,16 @@ import useService from "@/app/services/useService";
 import styles from "./sidebar-mi-cuenta.module.css";
 import useSidebarMiCuenta from "./useSidebarMiCuenta";
 import { useEffect, useState } from "react";
+import { MdLogout } from "react-icons/md";
 import {
   ACCOUNT_LOGOUT_LABEL,
   ACCOUNT_PREFETCH_PATHS,
   ACCOUNT_SECTION_TITLE,
   getAccountNavLinks,
 } from "@/app/utils/accountNavLinks";
+import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import { isAuthGoogle } from "@/app/utils/authStorage";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
-import HalloweenAccent from "@/app/components/halloweenDecor/HalloweenAccent";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();
@@ -56,7 +57,8 @@ const SidebarMiCuenta = () => {
               role="button"
               className={`${styles.tagA} ${isRouteActive(item.path)[0]}`}
             >
-              {item.label}
+              <AccountNavIcon path={item.path} size={18} color="currentColor" />
+              <span>{item.label}</span>
             </a>
           </li>
         ))}
@@ -67,6 +69,7 @@ const SidebarMiCuenta = () => {
             onClick={Logout}
             className={styles.logoutBtn}
           >
+            <MdLogout size={18} aria-hidden />
             {ACCOUNT_LOGOUT_LABEL}
           </a>
         </li>

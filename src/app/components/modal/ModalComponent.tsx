@@ -29,6 +29,7 @@ const ModalComponent = ({
   confirmLoading = false,
   compact = false,
   preventClose = false,
+  source,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -140,11 +141,15 @@ const ModalComponent = ({
   const useOuterFrameClose = isContentModal && !title;
   const useToolbarHeader =
     Boolean(title) && (isFormModal || hasNestedContent) && !useOuterFrameClose;
+  const isQuoteContact = source === "pc-builder-quote";
   /** JSX en message o children, con sus propios botones: el shell no scrollea el footer. */
-  const isNestedBody = hasNestedContent && !showActions;
+  const isNestedBody = hasNestedContent && !showActions && !isQuoteContact;
 
-  const panelWidth =
-    isNestedBody || isFormModal ? "max-w-[560px]" : "max-w-[440px]";
+  const panelWidth = isQuoteContact
+    ? "max-w-[420px]"
+    : isNestedBody || isFormModal
+      ? "max-w-[560px]"
+      : "max-w-[440px]";
 
   const nestedSlotClassName = isNestedBody
     ? "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
@@ -154,11 +159,20 @@ const ModalComponent = ({
     ? "app-modal-close app-modal-close--ghost"
     : "app-modal-close";
 
+  const shellPadding = useOuterFrameClose
+    ? "36px 14px 10px"
+    : isQuoteContact
+      ? "14px 16px 16px"
+      : children
+        ? "10px 10px 8px"
+        : "12px 14px";
+
   const modalNode = (
     <div
       className="app-modal-overlay"
       role="presentation"
       aria-busy={isBusy || undefined}
+      data-modal-source={source || undefined}
     >
       <div
         className={`absolute inset-0 bg-black/55 animate-fade-in-overlay ${
@@ -183,16 +197,13 @@ const ModalComponent = ({
           isNestedBody ? "app-modal-panel--fill" : ""
         }`}
         style={{
-          padding: useOuterFrameClose
-            ? "36px 14px 10px"
-            : children
-              ? "10px 10px 8px"
-              : "12px 14px",
+          padding: shellPadding,
           opacity: 1,
         }}
         role="dialog"
         aria-modal="true"
         data-cy="app-modal"
+        data-modal-source={source || undefined}
       >
         {useOuterFrameClose && canDismiss ? (
           <button

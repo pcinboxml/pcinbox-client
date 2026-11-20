@@ -40,7 +40,7 @@ import useImportQuoteToCart from "../hooks/useImportQuoteToCart";
 const Ordenes = () => {
   const { isAuthenticated } = useAuthGuard({ required: false });
   const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
-  const { bottomSentinelRef, stickyActionsClassName } =
+  const { bottomSentinelRef, stickyActionsClassName, isAtNaturalPosition } =
     useStickyCheckoutActions();
 
   const { dataCart, setDataCart, buyNowProduct, hasToken } = useTheContext();
@@ -301,7 +301,11 @@ const Ordenes = () => {
 
         {totalRows > 0 && (
           <>
-            <div className={`${styles.summary} ${stickyActionsClassName}`}>
+            <div
+              className={`${styles.summary} ${stickyActionsClassName} ${
+                !isAtNaturalPosition ? styles.summaryFloating : ""
+              }`}
+            >
               <div className={styles.subtotalRow}>
                 <span>Subtotal:</span>
                 <span>{formatCurrency(Number(summary.subtotal))}</span>

@@ -10,7 +10,7 @@ import {
   MdPalette,
   MdWaterDrop,
 } from "react-icons/md";
-import { GiCrystalBall, GiPumpkin } from "react-icons/gi";
+import { GiCrystalBall } from "react-icons/gi";
 import { useThemeMode } from "@/app/providers/ThemeProvider";
 import {
   THEME_OPTIONS,
@@ -34,7 +34,6 @@ type MenuPos = {
 function ThemeGlyph({ theme, size = 15 }: { theme: ThemeName; size?: number }) {
   if (theme === "light") return <MdLightMode size={size} aria-hidden />;
   if (theme === "inverse") return <MdContrast size={size} aria-hidden />;
-  if (theme === "orange") return <GiPumpkin size={size} aria-hidden />;
   if (theme === "purple") return <GiCrystalBall size={size} aria-hidden />;
   if (theme === "blue") return <MdWaterDrop size={size} aria-hidden />;
   return <MdBolt size={size} aria-hidden />;

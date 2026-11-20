@@ -598,10 +598,18 @@ ${timeLabel} ${timeStr}
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "var(--app-bg)" }}
+      >
         <div className="flex flex-col items-center gap-4">
           <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
-          <span className="text-sm text-zinc-500 font-semibold">Cargando comprobante de reserva...</span>
+          <span
+            className="text-sm font-semibold"
+            style={{ color: "var(--app-text-muted)" }}
+          >
+            Cargando comprobante de reserva...
+          </span>
         </div>
       </div>
     );
@@ -609,7 +617,10 @@ ${timeLabel} ${timeStr}
 
   if (errorMsg && !reservation) {
     return (
-      <section className="w-full flex flex-col lg:flex-row min-h-screen bg-[#fafafa] dark:bg-zinc-950">
+      <section
+        className="w-full flex flex-col lg:flex-row min-h-screen"
+        style={{ background: "var(--app-bg)" }}
+      >
         {isLoggedIn ? (
           <div className="hidden lg:block w-[280px] shrink-0" style={{ border: "1px solid var(--app-border-strong)", paddingRight: "16px" }}>
             <SidebarMiCuenta />
@@ -618,8 +629,18 @@ ${timeLabel} ${timeStr}
         <div className="w-full lg:flex-grow flex flex-col items-center justify-center p-10">
           <div className="max-w-md w-full border rounded-3xl p-8 shadow-xl text-center" style={{ background: "var(--app-surface)", borderColor: "var(--app-border-strong)", color: "var(--app-text)" }}>
             <MdInfoOutline size={48} className="text-[var(--app-brand)] mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">Comprobante no encontrado</h3>
-            <p className="text-xs text-zinc-500 mb-6">{errorMsg}</p>
+            <h3
+              className="text-lg font-bold mb-2"
+              style={{ color: "var(--app-text)" }}
+            >
+              Comprobante no encontrado
+            </h3>
+            <p
+              className="text-xs mb-6"
+              style={{ color: "var(--app-text-muted)" }}
+            >
+              {errorMsg}
+            </p>
             <button
               onClick={() => onRouterLink("/reservas/mantenimiento")}
               className="w-full bg-[var(--app-brand)] hover:bg-[var(--app-brand-hover)] text-[var(--app-brand-ink,#fff)] text-xs font-bold py-3 rounded-xl transition-all cursor-pointer"
@@ -640,24 +661,35 @@ ${timeLabel} ${timeStr}
   // Configuración de visualización basada en estatus
   let ticketTitle = "¡Reserva Confirmada!";
   let ticketSubtitle = "Cita registrada correctamente en nuestro sistema";
-  let statusBadgeBg =
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-950/30 dark:text-yellow-400";
+  let statusBadgeStyle: React.CSSProperties = {
+    background: "var(--app-warning-bg, #fef3c7)",
+    color: "var(--app-warning-text, #92400e)",
+  };
   let statusBadgeLabel = "Pendiente";
 
   if (reservation.status === "cancelled") {
     ticketTitle = "Reserva Cancelada";
     ticketSubtitle = "Esta cita ha sido cancelada";
-    statusBadgeBg = "bg-red-100 text-red-800 dark:bg-red-950/30 dark:text-red-400";
+    statusBadgeStyle = {
+      background: "var(--app-destructive-bg, #fef2f2)",
+      color: "var(--app-destructive-text, #b91c1c)",
+    };
     statusBadgeLabel = "Cancelada";
   } else if (reservation.status === "completed") {
     ticketTitle = "Servicio Completado";
     ticketSubtitle = "El mantenimiento ha concluido con éxito";
-    statusBadgeBg = "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400";
+    statusBadgeStyle = {
+      background: "var(--app-success-bg, #d1fae5)",
+      color: "var(--app-success-text, #047857)",
+    };
     statusBadgeLabel = "Completada";
   } else if (reservation.status === "in_process") {
     ticketTitle = "Equipo en Proceso";
     ticketSubtitle = "Nuestros técnicos están trabajando en tu equipo";
-    statusBadgeBg = "bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-400";
+    statusBadgeStyle = {
+      background: "var(--app-info-bg, #eff6ff)",
+      color: "var(--app-info-text, #1e40af)",
+    };
     statusBadgeLabel = "En Proceso";
   }
 
@@ -735,12 +767,12 @@ ${timeLabel} ${timeStr}
   const ticketDividerStyle: React.CSSProperties = isDesktop
     ? {
       width: "0",
-      borderLeft: "2px dashed #e4e4e7",
+      borderLeft: "2px dashed var(--app-border-strong, #d1d5db)",
       alignSelf: "stretch",
       flexShrink: 0,
     }
     : {
-      borderTop: "2px dashed #e4e4e7",
+      borderTop: "2px dashed var(--app-border-strong, #d1d5db)",
       marginTop: "8px",
       marginRight: "24px",
       marginBottom: "8px",
@@ -838,7 +870,7 @@ ${timeLabel} ${timeStr}
           <div
             style={{
               background: "var(--app-success-bg)",
-              borderLeft: "4px solid #10b981",
+              borderLeft: "4px solid var(--app-success-text, #059669)",
               borderRadius: "8px",
               color: "var(--app-success-text)",
               display: "flex",
@@ -849,7 +881,11 @@ ${timeLabel} ${timeStr}
               fontSize: "12px",
             }}
           >
-            <MdCheckCircle className="flex-shrink-0 text-emerald-500" size={18} />
+            <MdCheckCircle
+              className="flex-shrink-0"
+              size={18}
+              style={{ color: "var(--app-success-text, #059669)" }}
+            />
             <span className="font-medium">{successMsg}</span>
           </div>
         )}
@@ -941,8 +977,18 @@ ${timeLabel} ${timeStr}
               /* Rescheduling Form inline */
               <form onSubmit={handleRescheduleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white mb-1">Reprogramar Cita</h3>
-                  <p className="text-[11px] text-zinc-400">Selecciona una nueva fecha y horario.</p>
+                  <h3
+                    className="text-sm font-bold mb-1"
+                    style={{ color: "var(--app-text)" }}
+                  >
+                    Reprogramar Cita
+                  </h3>
+                  <p
+                    className="text-[11px]"
+                    style={{ color: "var(--app-text-muted)" }}
+                  >
+                    Selecciona una nueva fecha y horario.
+                  </p>
                 </div>
 
                 {/* Calendario */}
@@ -1067,7 +1113,12 @@ ${timeLabel} ${timeStr}
                     type="button"
                     disabled={isSubmitting || isCancelling}
                     onClick={() => setIsRescheduling(false)}
-                    className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-bold py-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex-1 rounded-xl border text-xs font-bold py-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    style={{
+                      borderColor: "var(--app-border-strong)",
+                      background: "var(--app-surface-muted)",
+                      color: "var(--app-text)",
+                    }}
                   >
                     Cancelar
                   </button>
@@ -1083,7 +1134,10 @@ ${timeLabel} ${timeStr}
                   </div>
                   <div>
                     <span style={fieldLabelStyle}>Estado</span>
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${statusBadgeBg}`}>
+                    <span
+                      className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold"
+                      style={statusBadgeStyle}
+                    >
                       {statusBadgeLabel}
                     </span>
                   </div>
@@ -1114,23 +1168,35 @@ ${timeLabel} ${timeStr}
                   (reservation.cancelReason) && (
                     <div
                       style={{
-                        background: "var(--app-danger-bg)",
-                        borderLeft: "4px solid var(--app-danger-text)",
+                        background: "var(--app-destructive-bg, #fef2f2)",
+                        border: "1px solid var(--app-destructive-border, #fca5a5)",
+                        borderLeft: "4px solid var(--app-destructive-text, #b91c1c)",
                         borderRadius: "8px",
                         padding: "12px 16px",
                         marginBottom: "16px",
                         display: "flex",
                         alignItems: "flex-start",
                         gap: "12px",
-                        color: "var(--app-danger-text)",
+                        color: "var(--app-destructive-text, #b91c1c)",
+                        gridColumn: "1 / -1",
                       }}
                     >
-                      <MdInfoOutline className="text-red-500 mt-1 flex-shrink-0" size={24} />
+                      <MdInfoOutline
+                        className="mt-1 flex-shrink-0"
+                        size={24}
+                        style={{ color: "var(--app-destructive-text, #b91c1c)" }}
+                      />
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm mb-1" style={{ color: "var(--app-danger-text)" }}>
+                        <p
+                          className="font-bold text-sm mb-1"
+                          style={{ color: "var(--app-destructive-text, #b91c1c)" }}
+                        >
                           Motivo de Cancelación:
                         </p>
-                        <p className="whitespace-pre-line leading-relaxed" style={{ color: "var(--app-danger-text)" }}>
+                        <p
+                          className="whitespace-pre-line leading-relaxed"
+                          style={{ color: "var(--app-destructive-text, #b91c1c)" }}
+                        >
                           {reservation.cancelReason}
                         </p>
                       </div>
@@ -1219,8 +1285,9 @@ ${timeLabel} ${timeStr}
                         style={{
                           flex: 1,
                           borderRadius: "10px",
-                          border: "1px solid var(--app-border-strong)",
-                          background: "var(--app-surface)",
+                          border:
+                            "1.5px solid color-mix(in srgb, var(--app-brand) 45%, var(--app-border-strong))",
+                          background: "var(--app-surface-muted, var(--app-bg))",
                           color: "var(--app-text)",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
@@ -1235,9 +1302,14 @@ ${timeLabel} ${timeStr}
                           justifyContent: "center",
                           gap: "5px",
                           whiteSpace: "nowrap",
+                          boxShadow:
+                            "0 0 0 1px color-mix(in srgb, var(--app-brand) 12%, transparent)",
                         }}
                       >
-                        <MdRefresh size={isDesktop ? 15 : 18} />
+                        <MdRefresh
+                          size={isDesktop ? 15 : 18}
+                          style={{ color: "var(--app-brand)" }}
+                        />
                         <span>Reprogramar</span>
                       </button>
 
@@ -1248,9 +1320,9 @@ ${timeLabel} ${timeStr}
                         style={{
                           flex: 1,
                           borderRadius: "10px",
-                          border: "1px solid #fecaca",
-                          background: "var(--app-surface)",
-                          color: "var(--app-danger-text)",
+                          border: "1px solid var(--app-destructive-border, #fca5a5)",
+                          background: "var(--app-destructive-bg, #fef2f2)",
+                          color: "var(--app-destructive-text, #b91c1c)",
                           fontWeight: 700,
                           padding: isDesktop ? "10px 12px" : "14px 16px",
                           fontSize: isDesktop ? "11px" : "14px",
@@ -1284,10 +1356,18 @@ ${timeLabel} ${timeStr}
 export default function ReservationDetailPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-zinc-950">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "var(--app-bg)" }}
+      >
         <div className="flex flex-col items-center gap-4">
           <MdAutorenew size={40} className="animate-spin text-[var(--app-brand)]" style={{ animation: "spin 1s linear infinite" }} />
-          <span className="text-sm text-zinc-500 font-semibold">Cargando comprobante de reserva...</span>
+          <span
+            className="text-sm font-semibold"
+            style={{ color: "var(--app-text-muted)" }}
+          >
+            Cargando comprobante de reserva...
+          </span>
         </div>
       </div>
     }>

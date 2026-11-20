@@ -10,6 +10,8 @@ export type BuilderChange = {
   name: string;
   branch: string;
   image?: string;
+  /** Descripción corta del producto (p. ej. fuera de catálogo). */
+  description?: string;
   price?: Delta;
   stock?: Delta;
   quantity?: Delta;
@@ -48,7 +50,9 @@ function parseNotice(raw: string): NoticeItem {
 
   const kind: NoticeKind = /stock|bodega|cantidad|existencia/.test(folded)
     ? "stock"
-    : /se quit[oó]|ya no est[aá]|no est[aá] disponible/.test(folded)
+    : /se quit[oó]|ya no est[aá]|no est[aá] disponible|no est[aá] en el cat[aá]logo|sin productos|no hay productos/.test(
+          folded,
+        )
       ? "removed"
       : /no se pueden|incompat|socket|intel|amd|radiador|watts|\bmm\b/.test(folded)
         ? "compat"
@@ -110,6 +114,9 @@ function ChangeCard({
         </span>
         <strong>{change.name}</strong>
         {change.branch ? <span className={styles.noticeBranch}>{change.branch}</span> : null}
+        {change.description ? (
+          <span className={styles.noticeDetail}>{change.description}</span>
+        ) : null}
         {change.price ? (
           <DeltaRow
             label="Precio"

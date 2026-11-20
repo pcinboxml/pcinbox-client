@@ -50,11 +50,13 @@ const ConfirmaProducts = () => {
   const { formatCurrency, onRouterLink, productsToShow, startRouteLoader, cancelRouteLoader } = useService();
   const { checkoutMode } = useStorage();
   const { saveDraft, savingDraft } = useCheckoutDraft();
-  const { bottomSentinelRef, stickyActionsClassName } =
+  const { bottomSentinelRef, stickyActionsClassName, isAtNaturalPosition } =
     useStickyCheckoutActions();
   const continuingRef = useRef(false);
+  const actionsBarRef = useRef<HTMLDivElement | null>(null);
   const [continuing, setContinuing] = useState(false);
   const [withAssembly, setWithAssembly] = useState(false);
+  const [actionsBarHeight, setActionsBarHeight] = useState(0);
 
   usePrefetchRoute("/opciones-entrega");
 
@@ -84,6 +86,28 @@ const ConfirmaProducts = () => {
     showAssemblyPasswordField,
     assemblyPasswordError,
   } = useConfirmaProductos();
+
+  useEffect(() => {
+    const el = actionsBarRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const syncHeight = () => {
+      setActionsBarHeight(el.getBoundingClientRect().height);
+    };
+    syncHeight();
+    const observer = new ResizeObserver(() => syncHeight());
+    observer.observe(el);
+    window.addEventListener("resize", syncHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", syncHeight);
+    };
+  }, [
+    showAssemblyPasswordField,
+    continuing,
+    savingDraft,
+    loadingCotizacion,
+    loadingClearCar,
+  ]);
 
   useBeforeUnloadGuard(
     continuing ||
@@ -337,39 +361,56 @@ const ConfirmaProducts = () => {
               </div>
             </div>
 
-            {/* BOTONES */}
+          </div>
+
+          <div className={style.checkoutActionsWrap}>
             <div
-              className={`w-[90%] mx-auto flex flex-col lg:flex-row lg:justify-end items-stretch gap-3 ${style.containerButtonsActions} ${stickyActionsClassName}`}
+              className={style.actionsSpacer}
+              style={
+                actionsBarHeight > 0 ? { height: actionsBarHeight } : undefined
+              }
+              aria-hidden
+            />
+            <div
+              ref={actionsBarRef}
+              className={`flex flex-col items-stretch gap-3 lg:flex-row lg:justify-end ${style.containerButtonsActions} ${stickyActionsClassName} ${
+                !isAtNaturalPosition ? style.containerButtonsActionsFloating : ""
+              }`}
             >
-              <button
-                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-3 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full lg:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={handleShowModalVaciarCarrito}
-                disabled={loadingClearCar || changingSucursal}
-                data-cy="checkout-empty-cart"
-              >
-                <LoadingButtonContent loading={loadingClearCar}>
-                  {isBuyNowFlow ? "Cancelar compra" : "Vaciar carrito"}
-                </LoadingButtonContent>
-              </button>
+              <div className={style.actionsSecondaryRow}>
+                <button
+                  type="button"
+                  className={`${style.actionBtn} ${style.actionBtnDanger}`}
+                  onClick={handleShowModalVaciarCarrito}
+                  disabled={loadingClearCar || changingSucursal}
+                  data-cy="checkout-empty-cart"
+                >
+                  <LoadingButtonContent loading={loadingClearCar}>
+                    {isBuyNowFlow ? "Cancelar compra" : "Vaciar carrito"}
+                  </LoadingButtonContent>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loadingCotizacion || changingSucursal}
+                  onClick={() => handleGenerateCotizacion(productsToShow)}
+                  className={`${style.actionBtn} ${style.actionBtnMuted}`}
+                  data-cy="checkout-generate-quote"
+                  aria-busy={loadingCotizacion}
+                >
+                  <LoadingButtonContent loading={loadingCotizacion}>
+                    Generar cotización
+                  </LoadingButtonContent>
+                </button>
+              </div>
 
               <button
-                disabled={loadingCotizacion || changingSucursal}
-                onClick={() => handleGenerateCotizacion(productsToShow)}
-                className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] lg:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors"
-                data-cy="checkout-generate-quote"
-                aria-busy={loadingCotizacion}
-              >
-                <LoadingButtonContent loading={loadingCotizacion}>
-                  Generar cotización
-                </LoadingButtonContent>
-              </button>
-
-              <button
+                type="button"
                 onClick={() => {
                   void handleNextStep();
                 }}
                 disabled={!canPay || continuing || savingDraft || changingSucursal}
-                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full lg:w-auto text-center"
+                className={`${style.actionBtn} ${style.actionBtnPrimary}`}
                 data-cy="checkout-next-step"
                 aria-busy={continuing || savingDraft}
               >
@@ -378,11 +419,11 @@ const ConfirmaProducts = () => {
                 </LoadingButtonContent>
               </button>
             </div>
-            <div
-              ref={bottomSentinelRef}
-              style={{ height: "1px", width: "100%" }}
-            />
           </div>
+          <div
+            ref={bottomSentinelRef}
+            style={{ height: "1px", width: "100%" }}
+          />
         </>
       ) : !checkoutContentReady || dataCart?.length || buyNowProduct ? (
         <CheckoutFlowSkeleton activeStep={0} />

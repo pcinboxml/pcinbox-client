@@ -11,41 +11,34 @@ export function MuiThemeProvider({ children }: { children: ReactNode }) {
 
   const muiTheme = useMemo(() => {
     const primary =
-      theme === "orange"
+      theme === "purple"
         ? {
-            main: "#ff6600",
-            dark: "#e65c00",
-            light: "#ff8533",
-            contrastText: "#0a0a0f",
+            main: "#9900CC",
+            dark: "#7A00A3",
+            light: "#B84DFF",
+            contrastText: "#ffffff",
           }
-        : theme === "purple"
+        : theme === "blue"
           ? {
-              main: "#9900CC",
-              dark: "#7A00A3",
-              light: "#B84DFF",
+              main: "#1765BE",
+              dark: "#14549E",
+              light: "#3D8AE0",
               contrastText: "#ffffff",
             }
-          : theme === "blue"
+          : theme === "dark"
             ? {
-                main: "#1765BE",
-                dark: "#14549E",
-                light: "#3D8AE0",
-                contrastText: "#ffffff",
+                main: "#FCEE0A",
+                dark: "#D4C809",
+                light: "#FFF45A",
+                contrastText: "#0A0A0F",
               }
-            : theme === "dark"
-              ? {
-                  main: "#FCEE0A",
-                  dark: "#D4C809",
-                  light: "#FFF45A",
-                  contrastText: "#0A0A0F",
-                }
-              : {
-                  /* Claro + Inverso: marca roja */
-                  main: "#BB3D4B",
-                  dark: "#a32d39",
-                  light: "#d25562",
-                  contrastText: "#ffffff",
-                };
+            : {
+                /* Claro + Inverso: marca roja */
+                main: "#BB3D4B",
+                dark: "#a32d39",
+                light: "#d25562",
+                contrastText: "#ffffff",
+              };
 
     return createTheme({
       palette: {

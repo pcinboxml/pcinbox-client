@@ -91,8 +91,10 @@ const OpcionesEntrega = () => {
   const focusScrollDoneRef = useRef(false);
   /** Solo true si llegamos con keys del modal/alerta (no visita normal). */
   const focusFromReconfigRef = useRef(false);
-  const { bottomSentinelRef, stickyActionsClassName } =
+  const { bottomSentinelRef, stickyActionsClassName, isAtNaturalPosition } =
     useStickyCheckoutActions();
+  const actionsBarRef = useRef<HTMLDivElement | null>(null);
+  const [actionsBarHeight, setActionsBarHeight] = useState(0);
 
   useEffect(() => {
     setAccountEmailMasked(maskEmail(localStorage.getItem("email")));
@@ -144,6 +146,31 @@ const OpcionesEntrega = () => {
   } = useDeliveryOptionsQuote(productsToShow);
   const continuingRef = useRef(false);
   const [continuing, setContinuing] = useState(false);
+
+  useEffect(() => {
+    const el = actionsBarRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const STICKY_CLEARANCE_PX = 24;
+    const syncHeight = () => {
+      const h = el.getBoundingClientRect().height;
+      setActionsBarHeight(h > 0 ? h + STICKY_CLEARANCE_PX : 0);
+    };
+    syncHeight();
+    const observer = new ResizeObserver(() => syncHeight());
+    observer.observe(el);
+    window.addEventListener("resize", syncHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", syncHeight);
+    };
+  }, [
+    canGenerateQuote,
+    showAssemblyPasswordField,
+    continuing,
+    savingDraft,
+    loadingCotizacion,
+    isAtNaturalPosition,
+  ]);
 
   usePrefetchRoute("/forma-de-pago");
   useBeforeUnloadGuard(continuing || savingDraft);
@@ -1432,7 +1459,20 @@ const OpcionesEntrega = () => {
             />
           )}
           {productsToShow && productsToShow?.length > 0 ? ( //Antes dataCart
-            <div className={`w-[90%] mx-auto flex flex-col lg:flex-row lg:justify-end items-stretch gap-3 ${stickyActionsClassName}`}>
+            <div className={style.checkoutActionsWrap}>
+              <div
+                className={style.actionsSpacer}
+                style={
+                  actionsBarHeight > 0 ? { height: actionsBarHeight } : undefined
+                }
+                aria-hidden
+              />
+              <div
+                ref={actionsBarRef}
+                className={`flex flex-col items-stretch gap-3 lg:flex-row lg:justify-end ${style.checkoutActions} ${stickyActionsClassName} ${
+                  !isAtNaturalPosition ? style.checkoutActionsFloating : ""
+                }`}
+              >
               {canGenerateQuote && showAssemblyPasswordField ? (
                 <AssemblyPasswordInput
                   inputId={assemblyPasswordInputId}
@@ -1440,29 +1480,33 @@ const OpcionesEntrega = () => {
                   onConfirm={tryStartDeliveryQuote}
                 />
               ) : null}
-              <button
-                onClick={() => onRouterLink("/confirma-productos")}
-                className="border-2 border-[var(--checkout-brand)] bg-white dark:bg-zinc-900 text-[var(--checkout-brand)] font-semibold py-2 px-5 rounded hover:bg-[#fff5f6] dark:hover:bg-[var(--app-brand)]/15 transition-colors w-full lg:w-auto text-center"
-                data-cy="checkout-back"
-              >
-                Atrás
-              </button>
-              {canGenerateQuote ? (
+              <div className={style.actionsSecondaryRow}>
                 <button
                   type="button"
-                  disabled={loadingCotizacion || continuing || savingDraft}
-                  onClick={tryStartDeliveryQuote}
-                  className="relative w-full rounded bg-[var(--app-surface-muted)] px-4 py-2 text-center text-[var(--app-text)] border border-[var(--app-border-strong)] lg:w-auto hover:border-[var(--app-brand)] hover:text-[var(--app-brand-text)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  data-cy="checkout-delivery-generate-quote"
-                  aria-busy={loadingCotizacion}
+                  onClick={() => onRouterLink("/confirma-productos")}
+                  className={`${style.actionBtn} ${style.actionBtnDanger}`}
+                  data-cy="checkout-back"
                 >
-                  <LoadingButtonContent loading={loadingCotizacion}>
-                    Generar cotización
-                  </LoadingButtonContent>
+                  Atrás
                 </button>
-              ) : null}
+                {canGenerateQuote ? (
+                  <button
+                    type="button"
+                    disabled={loadingCotizacion || continuing || savingDraft}
+                    onClick={tryStartDeliveryQuote}
+                    className={`${style.actionBtn} ${style.actionBtnMuted}`}
+                    data-cy="checkout-delivery-generate-quote"
+                    aria-busy={loadingCotizacion}
+                  >
+                    <LoadingButtonContent loading={loadingCotizacion}>
+                      Generar cotización
+                    </LoadingButtonContent>
+                  </button>
+                ) : null}
+              </div>
               <button
-                className="bg-[var(--app-brand)] py-2 px-5 text-[var(--app-brand-ink)] rounded disabled:opacity-50 disabled:cursor-not-allowed w-full lg:w-auto text-center"
+                type="button"
+                className={`${style.actionBtn} ${style.actionBtnPrimary}`}
                 data-cy="checkout-delivery-continue"
                 disabled={!canPay || continuing || savingDraft}
                 aria-busy={continuing || savingDraft}
@@ -1538,6 +1582,7 @@ const OpcionesEntrega = () => {
                   Continuar
                 </LoadingButtonContent>
               </button>
+              </div>
             </div>
           ) : (
             ""

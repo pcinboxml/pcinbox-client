@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Cropper from "react-easy-crop";
 import getCroppedImg from "../../utils/cropImage";
 import styles from "./profileCropperModal.module.css";
@@ -21,12 +22,27 @@ const ProfileCropperModal: React.FC<ProfileCropperModalProps> = ({
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.setAttribute("data-profile-cropper-open", "true");
+    return () => {
+      document.body.style.overflow = prev;
+      document.documentElement.removeAttribute("data-profile-cropper-open");
+    };
+  }, []);
 
   const onCropComplete = useCallback(
-    (croppedArea: any, croppedAreaPixels: any) => {
+    (_croppedArea: any, croppedAreaPixels: any) => {
       setCroppedAreaPixels(croppedAreaPixels);
     },
-    []
+    [],
   );
 
   const handleConfirm = async () => {
@@ -43,12 +59,31 @@ const ProfileCropperModal: React.FC<ProfileCropperModalProps> = ({
     }
   };
 
-  return (
-    <div className={styles.overlay}>
-      <div className={styles.modal}>
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      className={styles.overlay}
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isProcessing) onClose();
+      }}
+    >
+      <div
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-cropper-title"
+      >
         <div className={styles.header}>
-          <h3>Ajusta tu foto de perfil</h3>
-          <button onClick={onClose} className={styles.closeBtn}>
+          <h3 id="profile-cropper-title">Ajusta tu foto de perfil</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className={styles.closeBtn}
+            aria-label="Cerrar"
+            disabled={isProcessing}
+          >
             <MdClose size={24} />
           </button>
         </div>
@@ -69,7 +104,7 @@ const ProfileCropperModal: React.FC<ProfileCropperModalProps> = ({
 
         <div className={styles.controls}>
           <div className={styles.sliderContainer}>
-            <MdZoomOut size={24} color="#666" />
+            <MdZoomOut size={24} color="#666" aria-hidden />
             <input
               type="range"
               value={zoom}
@@ -80,11 +115,12 @@ const ProfileCropperModal: React.FC<ProfileCropperModalProps> = ({
               onChange={(e) => setZoom(Number(e.target.value))}
               className={styles.slider}
             />
-            <MdZoomIn size={24} color="#666" />
+            <MdZoomIn size={24} color="#666" aria-hidden />
           </div>
 
           <div className={styles.actions}>
             <button
+              type="button"
               onClick={onClose}
               className={styles.cancelBtn}
               disabled={isProcessing}
@@ -92,6 +128,7 @@ const ProfileCropperModal: React.FC<ProfileCropperModalProps> = ({
               Cancelar
             </button>
             <button
+              type="button"
               onClick={handleConfirm}
               className={styles.confirmBtn}
               disabled={isProcessing}
@@ -101,7 +138,8 @@ const ProfileCropperModal: React.FC<ProfileCropperModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

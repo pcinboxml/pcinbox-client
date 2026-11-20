@@ -385,13 +385,13 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
   const p2 = getLadaAndNum(dataAddress.phone2);
 
   return (
-    <div className="app-modal-split">
+    <div className="profile-address-modal app-modal-split">
       <form
         id="profile-address-form"
         className={`${styles.modalForm} app-modal-scroll`}
         onSubmit={onSubmit}
       >
-        <div className={styles.modalField}>
+        <div className={`${styles.modalField} ${styles.modalFieldSpan2}`}>
           <label className={styles.modalLabel} htmlFor="modal-street">
             Calle
           </label>
@@ -401,6 +401,7 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
             className={`${styles.modalControl} ${fieldErrors.street ? styles.invalid : ""}`}
             value={dataAddress.street}
             onChange={handleOnChange}
+            placeholder="Nombre de la calle"
           />
           <FieldError id="modal-street-error" message={fieldErrors.street} />
         </div>
@@ -408,7 +409,7 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
         <div className={styles.modalFieldRow}>
           <div className={styles.modalField}>
             <label className={styles.modalLabel} htmlFor="modal-noExt">
-              No. exterior
+              Número exterior
             </label>
             <input
               id="modal-noExt"
@@ -416,12 +417,14 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
               className={`${styles.modalControl} ${fieldErrors.noExt ? styles.invalid : ""}`}
               value={dataAddress.noExt}
               onChange={handleOnChange}
+              placeholder="Ej. 310"
             />
             <FieldError id="modal-noExt-error" message={fieldErrors.noExt} />
           </div>
           <div className={styles.modalField}>
             <label className={styles.modalLabel} htmlFor="modal-noInt">
-              No. interior
+              Interior{" "}
+              <span className={styles.modalLabelHint}>(opcional)</span>
             </label>
             <input
               id="modal-noInt"
@@ -429,61 +432,63 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
               className={styles.modalControl}
               value={dataAddress.noInt}
               onChange={handleOnChange}
-              placeholder="Opcional"
+              placeholder="Ej. 4B"
             />
           </div>
         </div>
 
-        <div className={styles.modalField}>
-          <label className={styles.modalLabel} htmlFor="modal-shipping-cp">
-            Código postal
-          </label>
-          <input
-            id="modal-shipping-cp"
-            name="codePostal"
-            inputMode="numeric"
-            maxLength={5}
-            className={`${styles.modalControl} ${fieldErrors.codePostal ? styles.invalid : ""}`}
-            value={dataAddress.codePostal === 0 ? "" : dataAddress.codePostal}
-            onChange={handleOnChange}
-            disabled={loadingPostal}
-          />
-          {loadingPostal ? (
-            <span className={styles.modalHint}>Consultando código postal…</span>
-          ) : null}
-          <FieldError
-            id="modal-shipping-cp-error"
-            message={fieldErrors.codePostal}
-          />
-        </div>
-
-        <div className={styles.modalField}>
-          <label className={styles.modalLabel} htmlFor="modal-shipping-cologne">
-            Colonia
-          </label>
-          <select
-            id="modal-shipping-cologne"
-            name="cologne"
-            className={`${styles.modalControl} ${fieldErrors.cologne ? styles.invalid : ""}`}
-            disabled={postalCodes.length === 0}
-            value={dataAddress.cologne ?? ""}
-            onChange={handleOnSelect}
-          >
-            <option value="">Selecciona una colonia</option>
-            {dataAddress.cologne &&
-            !postalCodes.some((p) => p.placeName === dataAddress.cologne) ? (
-              <option value={dataAddress.cologne}>{dataAddress.cologne}</option>
+        <div className={styles.modalFieldRow}>
+          <div className={styles.modalField}>
+            <label className={styles.modalLabel} htmlFor="modal-shipping-cp">
+              Código postal
+            </label>
+            <input
+              id="modal-shipping-cp"
+              name="codePostal"
+              inputMode="numeric"
+              maxLength={5}
+              className={`${styles.modalControl} ${fieldErrors.codePostal ? styles.invalid : ""}`}
+              value={dataAddress.codePostal === 0 ? "" : dataAddress.codePostal}
+              onChange={handleOnChange}
+              disabled={loadingPostal}
+              placeholder="5 dígitos"
+            />
+            {loadingPostal ? (
+              <span className={styles.modalHint}>Consultando…</span>
             ) : null}
-            {postalCodes.map((p) => (
-              <option key={p.placeName} value={p.placeName}>
-                {p.placeName}
-              </option>
-            ))}
-          </select>
-          <FieldError
-            id="modal-shipping-cologne-error"
-            message={fieldErrors.cologne}
-          />
+            <FieldError
+              id="modal-shipping-cp-error"
+              message={fieldErrors.codePostal}
+            />
+          </div>
+          <div className={styles.modalField}>
+            <label className={styles.modalLabel} htmlFor="modal-shipping-cologne">
+              Colonia
+            </label>
+            <select
+              id="modal-shipping-cologne"
+              name="cologne"
+              className={`${styles.modalControl} ${fieldErrors.cologne ? styles.invalid : ""}`}
+              disabled={postalCodes.length === 0}
+              value={dataAddress.cologne ?? ""}
+              onChange={handleOnSelect}
+            >
+              <option value="">Selecciona colonia</option>
+              {dataAddress.cologne &&
+              !postalCodes.some((p) => p.placeName === dataAddress.cologne) ? (
+                <option value={dataAddress.cologne}>{dataAddress.cologne}</option>
+              ) : null}
+              {postalCodes.map((p) => (
+                <option key={p.placeName} value={p.placeName}>
+                  {p.placeName}
+                </option>
+              ))}
+            </select>
+            <FieldError
+              id="modal-shipping-cologne-error"
+              message={fieldErrors.cologne}
+            />
+          </div>
         </div>
 
         <div className={styles.modalFieldRow}>
@@ -499,9 +504,13 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
               value={dataAddress.state ?? ""}
               onChange={handleOnSelect}
             >
-              <option value="">
-                {postalCodes[0]?.adminName1 || "Selecciona un estado"}
-              </option>
+              {postalCodes.length > 0 ? (
+                <option value={postalCodes[0].adminName1}>
+                  {postalCodes[0].adminName1}
+                </option>
+              ) : (
+                <option value="">Selecciona estado</option>
+              )}
             </select>
             <FieldError
               id="modal-shipping-state-error"
@@ -529,7 +538,7 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
                   {postalCodes[0]?.adminName3 || postalCodes[0]?.adminName2}
                 </option>
               ) : (
-                <option value="">Selecciona una ciudad</option>
+                <option value="">Selecciona ciudad</option>
               )}
             </select>
             <FieldError
@@ -539,86 +548,85 @@ export default function ProfileAddressForm({ initial, onSuccess }: Props) {
           </div>
         </div>
 
-        <div className={styles.modalFieldRow}>
-          <div className={styles.modalField}>
-            <label className={styles.modalLabel} htmlFor="modal-phone1">
-              Teléfono 1
-            </label>
-            <div className={styles.modalPhoneGroup}>
-              <select
-                name="lada"
-                aria-label="Lada teléfono 1"
-                className={styles.modalLadaSelect}
-                value={p1.lada}
-                onChange={(e) => handlePhonePartChange(e, "phone1")}
-                disabled={loading}
-              >
-                {LADA_OPTIONS.map((lada) => (
-                  <option key={lada} value={lada}>
-                    {lada}
-                  </option>
-                ))}
-              </select>
-              <input
-                id="modal-phone1"
-                name="num"
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                className={`${styles.modalPhoneInput} ${fieldErrors.phone1 ? styles.invalid : ""}`}
-                value={p1.num}
-                onChange={(e) => handlePhonePartChange(e, "phone1")}
-                placeholder="10 dígitos"
-                aria-invalid={Boolean(fieldErrors.phone1) || undefined}
-                aria-describedby={
-                  fieldErrors.phone1 ? "modal-phone1-error" : undefined
-                }
-              />
-            </div>
-            <FieldError id="modal-phone1-error" message={fieldErrors.phone1} />
+        <div className={`${styles.modalField} ${styles.modalPhoneField}`}>
+          <label className={styles.modalLabel} htmlFor="modal-phone1">
+            Teléfono 1
+          </label>
+          <div className={styles.modalPhoneGroup}>
+            <select
+              name="lada"
+              aria-label="Lada teléfono 1"
+              className={styles.modalLadaSelect}
+              value={p1.lada}
+              onChange={(e) => handlePhonePartChange(e, "phone1")}
+              disabled={loading}
+            >
+              {LADA_OPTIONS.map((lada) => (
+                <option key={lada} value={lada}>
+                  {lada}
+                </option>
+              ))}
+            </select>
+            <input
+              id="modal-phone1"
+              name="num"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              className={`${styles.modalPhoneInput} ${fieldErrors.phone1 ? styles.invalid : ""}`}
+              value={p1.num}
+              onChange={(e) => handlePhonePartChange(e, "phone1")}
+              placeholder="10 dígitos"
+              aria-invalid={Boolean(fieldErrors.phone1) || undefined}
+              aria-describedby={
+                fieldErrors.phone1 ? "modal-phone1-error" : undefined
+              }
+            />
           </div>
-          <div className={styles.modalField}>
-            <label className={styles.modalLabel} htmlFor="modal-phone2">
-              Teléfono 2{" "}
-              <span className={styles.modalLabelHint}>(opcional)</span>
-            </label>
-            <div className={styles.modalPhoneGroup}>
-              <select
-                name="lada"
-                aria-label="Lada teléfono 2"
-                className={styles.modalLadaSelect}
-                value={p2.lada}
-                onChange={(e) => handlePhonePartChange(e, "phone2")}
-                disabled={loading}
-              >
-                {LADA_OPTIONS.map((lada) => (
-                  <option key={lada} value={lada}>
-                    {lada}
-                  </option>
-                ))}
-              </select>
-              <input
-                id="modal-phone2"
-                name="num"
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                className={`${styles.modalPhoneInput} ${fieldErrors.phone2 ? styles.invalid : ""}`}
-                value={p2.num}
-                onChange={(e) => handlePhonePartChange(e, "phone2")}
-                placeholder="Opcional"
-                aria-invalid={Boolean(fieldErrors.phone2) || undefined}
-                aria-describedby={
-                  fieldErrors.phone2 ? "modal-phone2-error" : undefined
-                }
-              />
-            </div>
-            <FieldError id="modal-phone2-error" message={fieldErrors.phone2} />
+          <FieldError id="modal-phone1-error" message={fieldErrors.phone1} />
+        </div>
+
+        <div className={`${styles.modalField} ${styles.modalPhoneField}`}>
+          <label className={styles.modalLabel} htmlFor="modal-phone2">
+            Teléfono 2{" "}
+            <span className={styles.modalLabelHint}>(opcional)</span>
+          </label>
+          <div className={styles.modalPhoneGroup}>
+            <select
+              name="lada"
+              aria-label="Lada teléfono 2"
+              className={styles.modalLadaSelect}
+              value={p2.lada}
+              onChange={(e) => handlePhonePartChange(e, "phone2")}
+              disabled={loading}
+            >
+              {LADA_OPTIONS.map((lada) => (
+                <option key={lada} value={lada}>
+                  {lada}
+                </option>
+              ))}
+            </select>
+            <input
+              id="modal-phone2"
+              name="num"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              className={`${styles.modalPhoneInput} ${fieldErrors.phone2 ? styles.invalid : ""}`}
+              value={p2.num}
+              onChange={(e) => handlePhonePartChange(e, "phone2")}
+              placeholder="Opcional"
+              aria-invalid={Boolean(fieldErrors.phone2) || undefined}
+              aria-describedby={
+                fieldErrors.phone2 ? "modal-phone2-error" : undefined
+              }
+            />
           </div>
+          <FieldError id="modal-phone2-error" message={fieldErrors.phone2} />
         </div>
       </form>
 
-      <div className="app-modal-actions grid grid-cols-2 gap-3">
+      <div className={`app-modal-actions ${styles.modalActions}`}>
         <button
           type="button"
           className={styles.modalBtnSecondary}

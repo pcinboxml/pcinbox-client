@@ -587,44 +587,46 @@ const Resumen = () => {
                         ) : null}
                       </div>
 
-                      <button
-                        type="button"
-                        className={style.confirmBtn}
-                        data-cy="checkout-confirm-purchase"
-                        disabled={
-                          loadingCreateOrder ||
-                          validatingPhone ||
-                          changingSucursal ||
-                          loadingRemoveProduct ||
-                          loadingSummary ||
-                          Boolean(summaryError) ||
-                          !summary ||
-                          !canPay
-                        }
-                        onClick={handleConfirmClick}
-                      >
-                        {loadingCreateOrder || validatingPhone ? (
-                          <span className="flex items-center justify-center gap-2">
-                            <MdAutorenew size={20} className="the-spinner" />
-                            {validatingPhone ? "Validando..." : "Redirigiendo..."}
-                          </span>
-                        ) : (
-                          "Confirmar orden"
-                        )}
-                      </button>
+                      <div className={style.actionsButtonsRow}>
+                        <button
+                          type="button"
+                          className={style.confirmBtn}
+                          data-cy="checkout-confirm-purchase"
+                          disabled={
+                            loadingCreateOrder ||
+                            validatingPhone ||
+                            changingSucursal ||
+                            loadingRemoveProduct ||
+                            loadingSummary ||
+                            Boolean(summaryError) ||
+                            !summary ||
+                            !canPay
+                          }
+                          onClick={handleConfirmClick}
+                        >
+                          {loadingCreateOrder || validatingPhone ? (
+                            <span className="flex items-center justify-center gap-2">
+                              <MdAutorenew size={18} className="the-spinner" />
+                              {validatingPhone ? "Validando..." : "Redirigiendo..."}
+                            </span>
+                          ) : (
+                            "Confirmar orden"
+                          )}
+                        </button>
 
-                      <button
-                        type="button"
-                        className={style.backBtn}
-                        data-cy="checkout-back"
-                        disabled={loadingCreateOrder || changingSucursal}
-                        onClick={() => {
-                          if (loadingCreateOrder || changingSucursal) return;
-                          onRouterLink("/forma-de-pago");
-                        }}
-                      >
-                        Regresar
-                      </button>
+                        <button
+                          type="button"
+                          className={style.backBtn}
+                          data-cy="checkout-back"
+                          disabled={loadingCreateOrder || changingSucursal}
+                          onClick={() => {
+                            if (loadingCreateOrder || changingSucursal) return;
+                            onRouterLink("/forma-de-pago");
+                          }}
+                        >
+                          Regresar
+                        </button>
+                      </div>
                     </div>
                   </div>
 

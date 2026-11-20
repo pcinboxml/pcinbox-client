@@ -11,7 +11,8 @@ export type ModalSource =
   | "pc-builder-finish-block"
   | "pc-builder-finish"
   | "pc-builder-notice"
-  | "pc-builder-pick-confirm";
+  | "pc-builder-pick-confirm"
+  | "pc-builder-quote";
 
 const MAX_QUEUE = 6;
 

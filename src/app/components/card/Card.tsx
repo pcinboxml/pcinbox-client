@@ -11,7 +11,6 @@ import {
   FEATURE_ICON_COLOR_DARK,
   FEATURE_ICON_COLOR_INVERSE,
   FEATURE_ICON_COLOR_LIGHT,
-  FEATURE_ICON_COLOR_ORANGE,
   FEATURE_ICON_COLOR_PURPLE,
   getTopFeatures,
 } from "./featureIcons";
@@ -55,17 +54,15 @@ const Card = ({ product }: { product: ProductI }) => {
     Boolean((product as any)?.isFavorite),
   );
   const featureIconColor =
-    theme === "orange"
-      ? FEATURE_ICON_COLOR_ORANGE
-      : theme === "purple"
-        ? FEATURE_ICON_COLOR_PURPLE
-        : theme === "blue"
-          ? FEATURE_ICON_COLOR_BLUE
-          : theme === "dark"
-            ? FEATURE_ICON_COLOR_DARK
-            : theme === "inverse"
-              ? FEATURE_ICON_COLOR_INVERSE
-              : FEATURE_ICON_COLOR_LIGHT;
+    theme === "purple"
+      ? FEATURE_ICON_COLOR_PURPLE
+      : theme === "blue"
+        ? FEATURE_ICON_COLOR_BLUE
+        : theme === "dark"
+          ? FEATURE_ICON_COLOR_DARK
+          : theme === "inverse"
+            ? FEATURE_ICON_COLOR_INVERSE
+            : FEATURE_ICON_COLOR_LIGHT;
 
   useEffect(() => {
     setIsFavorite(Boolean((product as any)?.isFavorite));
