@@ -131,8 +131,18 @@ const Resumen = () => {
     const el = actionsBarRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
 
+    // Holgura solo desktop: evita que la barra tape "Total a pagar".
+    const DESKTOP_CLEARANCE_PX = 28;
     const syncHeight = () => {
-      setActionsBarHeight(el.getBoundingClientRect().height);
+      const h = el.getBoundingClientRect().height;
+      if (h <= 0) {
+        setActionsBarHeight(0);
+        return;
+      }
+      const isDesktop =
+        typeof window !== "undefined" &&
+        window.matchMedia("(min-width: 1024px)").matches;
+      setActionsBarHeight(isDesktop ? h + DESKTOP_CLEARANCE_PX : h);
     };
     syncHeight();
 
@@ -143,7 +153,14 @@ const Resumen = () => {
       observer.disconnect();
       window.removeEventListener("resize", syncHeight);
     };
-  }, [showTermsAlert, selectedFactura, acceptedTerms]);
+  }, [
+    showTermsAlert,
+    selectedFactura,
+    acceptedTerms,
+    isAtNaturalPosition,
+    loadingCreateOrder,
+    validatingPhone,
+  ]);
 
   useBeforeUnloadGuard(
     loadingCreateOrder ||

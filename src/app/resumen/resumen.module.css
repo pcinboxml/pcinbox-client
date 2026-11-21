@@ -313,17 +313,17 @@
   }
 
   .summaryBody {
-    padding-bottom: 8px;
+    padding-bottom: 12px;
   }
 
   .checkoutActionsWrap {
     margin-top: 0;
-    padding-top: 0;
+    padding-top: 4px;
   }
 
   .actionsSpacer {
     display: block;
-    min-height: 9.5rem;
+    min-height: 14rem;
   }
 
   .sidebarActions {

@@ -1,17 +1,11 @@
-# Quitar Omitir junto al buscador (desktop)
+# Fix overlap Total a pagar (resumen) — solo desktop
 
 ## Objetivo
-En desktop de Arma tu PC gamer, quitar el botón **Omitir** que aparece al lado del buscador del catálogo (toolbar).
+El amontonamiento de **Total a pagar** con **Generar Factura** se corrige **solo en desktop** (≥1024px). Móvil/tablet quedan como antes.
 
 ## Archivos
-- `src/app/arma-tu-pc-gamer/[nivel]/PcBuilder.tsx`
-- `src/app/arma-tu-pc-gamer/[nivel]/pc-build.module.css` (limpiar `.omitDesktop` si queda huérfano)
-
-## Pasos
-1. Eliminar el botón con `styles.omitDesktop` en el `toolbarHead` del catálogo.
-2. Quitar estilos `.omitDesktop` asociados si ya no se usan.
-3. Dejar intactos Omitir del timeline / mobile.
+- `src/app/resumen/page.tsx` — clearance solo si `matchMedia(min-width: 1024px)`
+- `src/app/resumen/resumen.module.css` — min-height alto solo en `@media (min-width: 1024px)`; revertir móvil/tablet
 
 ## Fuera de alcance
-- Lógica de `skipStep` / categorías omitidas.
-- Cambios en mobile o chips del timeline.
+- Cambios de layout en móvil/tablet.
