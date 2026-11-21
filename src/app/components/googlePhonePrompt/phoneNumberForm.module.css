@@ -135,12 +135,19 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1rem;
+  /* No usar flex-basis grande: en columna (.app-modal-actions) se vuelve altura */
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 18rem;
+  height: auto;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
   border-radius: 10px;
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1.25;
   cursor: pointer;
+  box-sizing: border-box;
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -148,17 +155,47 @@
 }
 
 .btnSecondary {
-  flex: 1 1 8rem;
   border: 1px solid #d1d5db;
   background: var(--app-surface);
   color: var(--app-text-muted);
 }
 
 .btnPrimary {
-  flex: 1 1 10rem;
   border: none;
   background: var(--app-brand);
   color: var(--app-brand-ink, #fff);
+}
+
+/* Modal: columna compacta en tablet/móvil (globals pone column-reverse) */
+.actions:global(.app-modal-actions) {
+  align-items: center;
+  justify-content: center;
+}
+
+.actions:global(.app-modal-actions) .btnSecondary,
+.actions:global(.app-modal-actions) .btnPrimary {
+  width: min(100%, 17rem);
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 1200px) {
+  .actions:global(.app-modal-actions) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .actions:global(.app-modal-actions) .btnSecondary,
+  .actions:global(.app-modal-actions) .btnPrimary {
+    width: auto;
+    min-width: 9.5rem;
+    max-width: 14rem;
+    flex: 0 1 auto;
+  }
 }
 
 :global(html.dark) .btnPrimary :global(.the-spinner),
@@ -288,8 +325,13 @@
   justify-content: stretch;
 }
 
+.embedded .btnPrimary,
+.embedded .btnSecondary {
+  max-width: none;
+}
+
 .embedded .btnPrimary {
-  flex: 1 1 100%;
+  width: 100%;
 }
 
 @media (min-width: 480px) {
@@ -303,11 +345,13 @@
   }
 
   .embedded .btnPrimary {
-    flex: 0 1 auto;
+    width: auto;
     min-width: 11rem;
+    flex: 0 1 auto;
   }
 
   .embedded .btnSecondary {
+    width: auto;
     flex: 0 1 auto;
   }
 }

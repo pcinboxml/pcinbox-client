@@ -908,6 +908,45 @@ html.dark .checkout-auth-error__card {
     flex: 0 1 auto;
   }
 
+  /* WhatsApp phone prompt: alto según contenido; botones compactos */
+  .app-modal-panel--fill[data-modal-source="phone-prompt"],
+  .app-modal-panel[data-modal-source="phone-prompt"] {
+    flex: 0 1 auto !important;
+    height: auto !important;
+    max-height: min(92dvh, 100%) !important;
+    width: min(420px, calc(100vw - 1.5rem));
+    margin-inline: auto;
+  }
+
+  .app-modal-panel[data-modal-source="phone-prompt"] .app-modal-card {
+    height: auto;
+    flex: 0 1 auto;
+  }
+
+  .app-modal-panel[data-modal-source="phone-prompt"] .app-modal-card > .flex-1 {
+    flex: 0 1 auto !important;
+    height: auto !important;
+  }
+
+  .app-modal-panel[data-modal-source="phone-prompt"] .app-modal-actions {
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.75rem 1rem 1rem !important;
+  }
+
+  .app-modal-panel[data-modal-source="phone-prompt"] .app-modal-actions > button {
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    width: min(100%, 17rem) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    height: auto !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.9rem !important;
+    border-radius: 10px !important;
+  }
+
   /* Registrar/Editar domicilio: alto según contenido. */
   .app-modal-panel--fill:has(.register-domicilio-modal) {
     flex: 0 1 auto;

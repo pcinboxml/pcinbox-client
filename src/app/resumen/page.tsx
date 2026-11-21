@@ -491,18 +491,20 @@ const Resumen = () => {
                             methodName={summary?.paymentMethod?.name}
                           />
                         </div>
-                        <hr className={style.summaryDivider} />
-                        <div className={style.summaryTotal}>
-                          <span className={style.summaryTotalLabel}>
-                            Total a pagar:
-                          </span>
-                          <div className={style.summaryTotalValue}>
-                            <span className={style.summaryTotalAmount}>
-                              {formatCurrency(totalAmount)}
+                        <div className={style.summaryTotalBlock}>
+                          <hr className={style.summaryDivider} />
+                          <div className={style.summaryTotal}>
+                            <span className={style.summaryTotalLabel}>
+                              Total a pagar:
                             </span>
-                            <span className={style.summaryIva}>
-                              IVA incluido
-                            </span>
+                            <div className={style.summaryTotalValue}>
+                              <span className={style.summaryTotalAmount}>
+                                {formatCurrency(totalAmount)}
+                              </span>
+                              <span className={style.summaryIva}>
+                                IVA incluido
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </>
@@ -529,28 +531,44 @@ const Resumen = () => {
                           : ""
                       }`}
                     >
-                      <FormControlLabel
-                        className={style.facturaLabel}
-                        disabled={loadingCreateOrder || changingSucursal}
-                        control={
-                          <Checkbox
-                            checked={selectedFactura}
-                            disabled={loadingCreateOrder || changingSucursal}
-                            data-cy="checkout-invoice-checkbox"
-                          />
-                        }
-                        label="Generar Factura"
-                        onChange={handleSelectedFactura}
-                      />
+                      <div className={style.stickyTotal} data-cy="checkout-sticky-total">
+                        <span className={style.stickyTotalLabel}>
+                          Total a pagar
+                          <span className={style.stickyTotalIva}> · IVA incl.</span>
+                        </span>
+                        <strong className={style.stickyTotalAmount}>
+                          {formatCurrency(totalAmount)}
+                        </strong>
+                      </div>
 
-                      <div
-                        ref={termsSectionRef}
-                        className={style.termsSection}
-                        data-cy="checkout-terms-section"
-                      >
-                        <div className={style.termsRow}>
+                      <div className={style.stickyChecks}>
+                        <FormControlLabel
+                          className={style.checkLabel}
+                          disabled={loadingCreateOrder || changingSucursal}
+                          control={
+                            <Checkbox
+                              checked={selectedFactura}
+                              disabled={loadingCreateOrder || changingSucursal}
+                              data-cy="checkout-invoice-checkbox"
+                              size="small"
+                              sx={{
+                                padding: "3px",
+                                color: "var(--app-brand)",
+                                "&.Mui-checked": { color: "var(--app-brand)" },
+                              }}
+                            />
+                          }
+                          label="Generar Factura"
+                          onChange={handleSelectedFactura}
+                        />
+
+                        <div
+                          ref={termsSectionRef}
+                          className={style.termsSection}
+                          data-cy="checkout-terms-section"
+                        >
                           <FormControlLabel
-                            className={style.termsLabel}
+                            className={style.checkLabel}
                             disabled={loadingCreateOrder || changingSucursal}
                             control={
                               <Checkbox
@@ -564,44 +582,52 @@ const Resumen = () => {
                                   if (checked) setShowTermsAlert(false);
                                 }}
                                 data-cy="checkout-terms-checkbox"
+                                size="small"
                                 className={
-                                  showTermsAlert ? style.termsCheckboxAlert : style.termsCheckbox
+                                  showTermsAlert
+                                    ? style.termsCheckboxAlert
+                                    : style.termsCheckbox
                                 }
                                 sx={{
+                                  padding: "3px",
                                   color: "var(--app-brand)",
-                                  "&.Mui-checked": { color: "var(--app-brand)" },
+                                  "&.Mui-checked": {
+                                    color: "var(--app-brand)",
+                                  },
                                 }}
                               />
                             }
                             label={
                               <span className={style.termsLabelText}>
-                                Acepto términos y condiciones de compra
+                                Acepto términos y condiciones{" "}
+                                <a
+                                  href="/terminos_y_condiciones"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={style.termsLink}
+                                  data-cy="checkout-terms-link"
+                                  onClick={(event) => event.stopPropagation()}
+                                >
+                                  Ver
+                                </a>
                               </span>
                             }
                           />
-                          <a
-                            href="/terminos_y_condiciones"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={style.termsLink}
-                            data-cy="checkout-terms-link"
-                          >
-                            Ver
-                          </a>
-                        </div>
 
-                        {showTermsAlert ? (
-                          <Alert
-                            severity="warning"
-                            variant="filled"
-                            className={style.termsAlert}
-                            data-cy="checkout-terms-alert"
-                            role="alert"
-                          >
-                            <strong>Atención:</strong> Debes aceptar los términos
-                            y condiciones de compra para confirmar tu orden.
-                          </Alert>
-                        ) : null}
+                          {showTermsAlert ? (
+                            <Alert
+                              severity="warning"
+                              variant="filled"
+                              className={style.termsAlert}
+                              data-cy="checkout-terms-alert"
+                              role="alert"
+                            >
+                              <strong>Atención:</strong> Debes aceptar los
+                              términos y condiciones de compra para confirmar tu
+                              orden.
+                            </Alert>
+                          ) : null}
+                        </div>
                       </div>
 
                       <div className={style.actionsButtonsRow}>

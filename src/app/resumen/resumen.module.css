@@ -4,18 +4,50 @@
     width: 100%;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: stretch;
+    align-items: center;
     gap: 8px !important;
   }
 
-  .rowButtonsActions > * {
+  .rowButtonsActions > .stickyTotal,
+  .rowButtonsActions > .stickyChecks {
     width: 100%;
   }
+}
 
-  .rowButtonsActions > label {
-    display: flex;
-    justify-content: flex-start;
-  }
+/* Sticky total: solo móvil/tablet */
+.stickyTotal {
+  display: none;
+}
+
+.stickyChecks {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.checkLabel {
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+.checkLabel :global(.MuiCheckbox-root) {
+  padding: 3px;
+  margin-top: 1px;
+  color: var(--app-brand);
+}
+
+.checkLabel :global(.MuiFormControlLabel-label) {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--app-text);
+  padding-top: 2px;
 }
 
 .sucursalOverlay {
@@ -142,7 +174,7 @@
   width: 100%;
 }
 
-/* Móvil / tablet: fixed al scrollear; al anclar no se desmonta el spacer */
+/* Móvil / tablet: fixed al scrollear; total dentro del sticky */
 @media (max-width: 1023px) {
   .pageShell {
     padding-bottom: 8px;
@@ -152,9 +184,14 @@
     margin-top: 0;
   }
 
+  /* Total del panel Resumen: se mueve al sticky */
+  .summaryTotalBlock {
+    display: none;
+  }
+
   .actionsSpacer {
     display: block;
-    min-height: 8.25rem;
+    min-height: 13.5rem;
   }
 
   .sidebarActions {
@@ -165,59 +202,109 @@
     right: 0 !important;
     bottom: 0 !important;
     margin-top: 0 !important;
-    /* Por debajo de FabDock (70+) para no tapar WhatsApp/robot */
     z-index: 30;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-    gap: 6px !important;
-    border-radius: 12px 12px 0 0;
+    align-items: center !important;
+    /* Padding simétrico para centrar; Fab flota sobre el margen derecho vacío */
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 10px !important;
+    border-radius: 14px 14px 0 0;
     background: var(--app-surface) !important;
     border-top: 1px solid #ececec;
     box-shadow: none !important;
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
 
-  /* Móvil angosto: Confirmar + Regresar en fila */
+  .stickyTotal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 2px 0 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--app-border) 80%, transparent);
+  }
+
+  .stickyTotalLabel {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--app-text);
+    line-height: 1.25;
+    min-width: 0;
+  }
+
+  .stickyTotalIva {
+    font-weight: 500;
+    font-size: 0.72rem;
+    color: var(--app-text-subtle);
+  }
+
+  .stickyTotalAmount {
+    flex: 0 0 auto;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--app-brand);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+
+  .stickyChecks {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    gap: 4px;
+  }
+
+  .checkLabel :global(.MuiFormControlLabel-label) {
+    font-size: 0.84rem;
+  }
+
+  .termsSection {
+    gap: 6px;
+  }
+
+  .termsLabelText {
+    font-size: 0.84rem;
+  }
+
+  .termsLink {
+    font-size: 0.84rem;
+  }
+
+  .termsAlert {
+    font-size: 0.8rem !important;
+    padding: 8px 10px !important;
+  }
+
+  /* Botones equilibrados y centrados en el sticky */
   .actionsButtonsRow {
     display: grid !important;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 8px;
-    width: 100%;
-    max-width: 100%;
-    margin-inline: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(300px, 78vw) !important;
+    max-width: 300px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    align-self: center !important;
+    justify-self: center;
   }
 
   .confirmBtn,
   .backBtn {
     width: 100% !important;
-    min-height: 42px;
-    padding: 0.45rem 0.5rem;
-    font-size: 0.8rem;
+    min-height: 44px;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.88rem;
     border-radius: 9px;
   }
 
   .confirmBtn {
-    min-height: 44px;
-    font-size: 0.85rem;
+    min-height: 46px;
+    font-size: 0.9rem;
     font-weight: 800;
-  }
-
-  .facturaLabel,
-  .termsSection {
-    margin-bottom: 0 !important;
-  }
-
-  .termsSection {
-    gap: 4px;
-  }
-
-  .termsRow {
-    justify-content: flex-start;
-    gap: 4px 8px;
-  }
-
-  .termsLabel {
-    flex: 0 1 auto !important;
-    max-width: none;
   }
 
   .sidebarActionsFloating {
@@ -235,52 +322,54 @@
   }
 }
 
-/* Tablet: acciones más compactas (menos alto en pantalla) */
+/* Tablet: sticky centrado, sin hueco extra para Fab si hay más ancho */
 @media (min-width: 641px) and (max-width: 1023px) {
   .actionsSpacer {
-    min-height: 9.5rem;
+    min-height: 14rem;
   }
 
   .sidebarActions {
     align-items: center !important;
-    gap: 6px !important;
-    padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 12px !important;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  .facturaLabel,
-  .termsSection,
-  .actionsButtonsRow {
+  .stickyTotal,
+  .stickyChecks {
     width: 100%;
     max-width: 420px;
     margin-inline: auto;
   }
 
+  .stickyTotalAmount {
+    font-size: 1.18rem;
+  }
+
+  .checkLabel :global(.MuiFormControlLabel-label),
+  .termsLabelText,
+  .termsLink {
+    font-size: 0.88rem;
+  }
+
   .actionsButtonsRow {
-    display: grid !important;
-    grid-template-columns: 1.35fr 1fr !important;
-    flex-direction: unset !important;
-    gap: 6px !important;
+    width: min(340px, 70vw) !important;
+    max-width: 340px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
   }
 
   .confirmBtn,
   .backBtn {
-    width: 100% !important;
-    min-height: 38px;
-    font-size: 0.8rem;
-    padding: 0.4rem 0.55rem;
+    min-height: 46px;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
   }
 
   .confirmBtn {
-    min-height: 40px;
-    font-size: 0.85rem;
-  }
-
-  .termsRow {
-    justify-content: flex-start;
-  }
-
-  .termsLabel {
-    flex: 0 1 auto !important;
+    min-height: 48px;
+    font-size: 0.92rem;
   }
 }
 
@@ -323,7 +412,7 @@
 
   .actionsSpacer {
     display: block;
-    min-height: 14rem;
+    min-height: 15.5rem;
   }
 
   .sidebarActions {
@@ -333,12 +422,13 @@
     bottom: 0 !important;
     z-index: 30 !important;
     margin-top: 0 !important;
-    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    align-items: center;
+    padding: 16px 18px 18px !important;
     border: none !important;
     border-top: 1px solid #ececec !important;
     border-radius: 0 0 12px 12px !important;
     box-shadow: none !important;
-    gap: 8px;
+    gap: 12px;
     background: transparent !important;
   }
 
@@ -356,26 +446,50 @@
     background: var(--app-surface) !important;
     box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12) !important;
     z-index: 30 !important;
-    padding-left: 16px !important;
-    padding-right: 16px !important;
+    padding: 16px 18px !important;
+  }
+
+  .stickyChecks {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .checkLabel :global(.MuiFormControlLabel-label),
+  .termsLabelText {
+    font-size: 0.9rem;
   }
 
   .actionsButtonsRow {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    max-width: 280px;
+    margin-inline: auto;
+  }
+
+  .confirmBtn,
+  .backBtn {
+    min-height: 46px;
+    font-size: 0.92rem;
   }
 }
 
 @media (max-width: 380px) {
+  .actionsButtonsRow {
+    width: min(280px, 82vw) !important;
+    max-width: 280px !important;
+  }
+
   .confirmBtn,
   .backBtn {
-    font-size: 0.72rem;
-    padding: 0.4rem 0.35rem;
+    font-size: 0.78rem;
+    padding: 0.35rem 0.4rem;
   }
 
   .confirmBtn {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
   }
 }
 
@@ -704,48 +818,13 @@
   cursor: not-allowed;
 }
 
-.facturaLabel {
-  margin: 0 !important;
-  width: 100%;
-  justify-content: flex-start !important;
-}
-
 .termsSection {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   scroll-margin-top: 88px;
   scroll-margin-bottom: 24px;
-}
-
-.termsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px 8px;
-  width: 100%;
-  max-width: 100%;
-}
-
-.termsLabel {
-  align-items: center !important;
-  flex: 0 1 auto;
-  width: auto !important;
-  max-width: calc(100% - 3rem);
-  min-width: 0;
-  margin: 0 !important;
-}
-
-.termsLabel :global(.MuiFormControlLabel-label) {
-  min-width: 0;
-}
-
-.termsLabel :global(.MuiCheckbox-root) {
-  padding: 4px 9px;
-  align-self: center;
-  color: var(--app-brand);
 }
 
 .termsCheckbox,
@@ -758,34 +837,31 @@
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--app-brand) 55%, transparent));
 }
 
-:global(html.dark) .termsLabel :global(.MuiCheckbox-root),
+:global(html.dark) .checkLabel :global(.MuiCheckbox-root),
 :global(html.dark) .termsCheckbox,
 :global(html.dark) .termsCheckboxAlert {
   color: var(--app-brand) !important;
 }
 
-:global(html.dark) .termsLabel :global(.MuiCheckbox-root) :global(.MuiSvgIcon-root) {
+:global(html.dark) .checkLabel :global(.MuiCheckbox-root) :global(.MuiSvgIcon-root) {
   color: inherit;
   fill: currentColor;
 }
 
 .termsLabelText {
   display: inline;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.35;
   color: var(--app-text);
 }
 
 .termsLink {
-  flex: 0 0 auto;
-  margin-left: 0;
   color: var(--app-brand);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: inherit;
   text-decoration: underline;
   white-space: nowrap;
-  padding: 2px 0;
-  line-height: 1.35;
+  margin-left: 0.15em;
 }
 
 .termsLink:hover {
@@ -880,6 +956,7 @@
 :global(html.dark) .addressCardHead,
 :global(html.dark) .addressMethod,
 :global(html.dark) .summaryTotalAmount,
+:global(html.dark) .stickyTotalAmount,
 :global(html.dark) .sucursalOverlayCard :global(.the-spinner) {
   color: var(--app-brand);
 }

@@ -1,11 +1,11 @@
-# Fix overlap Total a pagar (resumen) — solo desktop
+# Sticky resumen: botones centrados + más alto
 
 ## Objetivo
-El amontonamiento de **Total a pagar** con **Generar Factura** se corrige **solo en desktop** (≥1024px). Móvil/tablet quedan como antes.
+- Centrar los botones de acción del sticky.
+- Subir un poco la altura/padding del container (menos apretado).
 
 ## Archivos
-- `src/app/resumen/page.tsx` — clearance solo si `matchMedia(min-width: 1024px)`
-- `src/app/resumen/resumen.module.css` — min-height alto solo en `@media (min-width: 1024px)`; revertir móvil/tablet
+- `src/app/resumen/resumen.module.css`
 
 ## Fuera de alcance
-- Cambios de layout en móvil/tablet.
+- Markup / lógica de confirmación.
