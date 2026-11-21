@@ -36,10 +36,15 @@ import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 import ImportQuoteBar from "../components/cart/ImportQuoteBar";
 import "../components/cart/importQuoteBar.css";
 import useImportQuoteToCart from "../hooks/useImportQuoteToCart";
+import {
+  isCartCompactViewport,
+  requestOpenCart,
+} from "../utils/cartUiEvents";
 
 const Ordenes = () => {
   const { isAuthenticated } = useAuthGuard({ required: false });
   const [runCheckoutSync, setRunCheckoutSync] = useState<boolean>(false);
+  const [compactRedirect, setCompactRedirect] = useState(false);
   const { bottomSentinelRef, stickyActionsClassName, isAtNaturalPosition } =
     useStickyCheckoutActions();
 
@@ -97,6 +102,15 @@ const Ordenes = () => {
   useScrollOnPaginationChange(page);
 
   useEffect(() => {
+    if (!isCartCompactViewport()) return;
+    setCompactRedirect(true);
+    requestOpenCart();
+    onRouterLink("/principal");
+    // Solo al montar: en ≤1200 /ordenes abre el drawer y sale de la página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only redirect
+  }, []);
+
+  useEffect(() => {
     if (!runCheckoutSync) return;
     syncCheckoutFromProducts(buyNowProduct, dataCart ?? [], productsToShow);
     setRunCheckoutSync(false);
@@ -125,6 +139,8 @@ const Ordenes = () => {
     localStorage.setItem("product", JSON.stringify(product));
     onRouterLink(`/detailsProduct/${product.idProduct}`);
   };
+
+  if (compactRedirect) return null;
 
   return (
     <section className={styles.section}>

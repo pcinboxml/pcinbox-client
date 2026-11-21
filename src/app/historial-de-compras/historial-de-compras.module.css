@@ -270,14 +270,21 @@
     flex-shrink: 0;
     padding: 12px 0 4px;
     margin-top: auto;
-    background: inherit;
-    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.25);
+    background: var(--app-surface);
+    border-top: 1px solid var(--app-border);
+    box-shadow: none;
   }
 
   .applyFiltersBtn {
     margin-top: 0;
     padding: 14px 16px;
+    box-shadow: none;
   }
+}
+
+:global(html.dark) .mobileFiltersFooter {
+  background: var(--app-surface);
+  border-top-color: rgba(255, 255, 255, 0.12);
 }
 
 .resultsMeta {
@@ -745,15 +752,25 @@
 
 .item {
   display: flex;
+  flex-direction: column;
   padding: 20px;
   border-bottom: 1px solid var(--app-border);
-  gap: 20px;
-  align-items: flex-start;
+  gap: 14px;
+  align-items: stretch;
   min-width: 0;
 }
 
 .item:last-child {
   border-bottom: none;
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
 }
 
 .itemImageWrap {
@@ -767,6 +784,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  z-index: 0;
 }
 
 .itemImageWrap :global(.image-fallback-wrapper),
@@ -784,6 +803,7 @@
 .itemDetails {
   flex: 1;
   min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -791,9 +811,12 @@
 
 .itemHeader {
   display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 .itemTitle {
@@ -1028,7 +1051,11 @@
 }
 
 .clampOpen {
-  display: block;
+  display: block !important;
+  -webkit-box-orient: unset !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  overflow: visible !important;
 }
 
 .clampToggle {
@@ -1132,62 +1159,305 @@
   }
 
   .orderCard {
-    margin-bottom: 15px;
+    margin-bottom: 14px;
+    border-radius: 14px;
   }
 
   .orderHeader {
-    padding: 15px;
+    padding: 14px 14px 12px;
+  }
+
+  /* Header apilado: evita total/cancelar “flotando” a la derecha */
+  .orderHeaderTop {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .orderInfo {
+    gap: 8px;
+    min-width: 0;
+    width: 100%;
   }
 
   .orderNumber {
     font-size: 1rem;
-    flex-wrap: wrap;
+  }
+
+  .orderBadge {
+    padding: 4px 9px;
+    font-size: 0.7rem;
   }
 
   .orderDate {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
   }
 
-  .item {
-    padding: 16px;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .itemImageWrap {
-    flex-basis: 96px;
-    width: 96px;
-    height: 96px;
-  }
-
-  .itemDetails {
+  .paymentMeta {
     width: 100%;
-    gap: 12px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 10px;
+    align-items: center;
   }
 
-  .itemHeader,
-  .itemFooter {
-    width: 100%;
+  .paymentIcon {
+    width: 26px;
+    height: 26px;
   }
 
-  .trackingBtn {
-    align-self: stretch;
+  .paymentLabel {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8rem;
   }
 
   .contentHeaderCard {
     width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--app-border, #eceef2);
+  }
+
+  .orderTotalBlock {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .orderTotalValue {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .orderTotalLabel {
+    margin: 0;
+    font-size: 0.72rem;
+  }
+
+  .orderTotal {
+    font-size: 1.2rem;
+  }
+
+  .orderCostBreakdown {
+    justify-content: flex-end;
+    font-size: 0.72rem;
+  }
+
+  .cancelBtn {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  .orderItems {
+    padding: 6px;
+  }
+
+  /* Producto: fila imagen+título; envío/rastreo debajo a ancho completo */
+  .item {
+    display: flex;
+    flex-direction: column;
+    margin: 6px;
+    padding: 12px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .itemMain {
+    display: flex;
+    flex-direction: row;
     align-items: flex-start;
+    gap: 12px;
     min-width: 0;
   }
 
-  .cancelBtn,
+  .itemImageWrap {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  .itemHeader {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .itemDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .itemName {
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+
+  .itemStatusWrap {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .itemStatusDate {
+    text-align: left;
+    font-size: 0.74rem;
+    max-width: none;
+  }
+
+  .itemFooter {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .itemQuantityChip,
+  .costChip {
+    padding: 4px 9px;
+    font-size: 0.74rem;
+  }
+
+  .itemPrice {
+    font-size: 1rem;
+    margin-left: auto;
+  }
+
+  .deliveryTile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .deliveryTile:not(.deliveryTileAddress) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+
+  .deliveryTileIcon {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  .deliveryTileBody {
+    min-width: 0;
+    padding-right: 2px;
+  }
+
+  .deliveryTileBody strong {
+    font-size: 0.88rem;
+  }
+
+  .deliveryTileBody p,
+  .deliveryAddressPrimary,
+  .deliveryAddressLine,
+  .deliveryAddressCountry {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .deliveryAddressEyebrow {
+    font-size: 0.68rem;
+  }
+
+  .deliveryTileHeader {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .deliveryTileHeader .deliveryTileIcon {
+    flex: 0 0 72px;
+    min-width: 72px;
+    width: 72px;
+    height: 36px;
+    overflow: hidden;
+  }
+
+  .deliveryTileHeader strong {
+    position: static;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    font-size: 0.9rem;
+  }
+
+  .locationLink {
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+
+  .trackingCard {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .trackingCardTop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .trackingCardIcon {
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    height: 36px;
+    padding: 4px 8px;
+    overflow: hidden;
+  }
+
+  .trackingCardMeta {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .trackingCarrier,
+  .trackingHint {
+    white-space: normal;
+  }
+
+  .trackingBtn {
+    align-self: stretch;
+    min-height: 42px;
+    font-size: 0.88rem;
+  }
+
   .detailBtn {
     width: 100%;
   }
 
-  .orderCostBreakdown {
-    justify-content: flex-start;
+  .orderActions {
+    padding: 12px 14px;
   }
 }
 
@@ -1225,39 +1495,18 @@
   }
 
   .item {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 16px;
-    gap: 14px;
-  }
-
-  .itemImageWrap {
-    align-self: center;
-    flex: 0 0 132px;
-    width: 132px;
-    height: 132px;
-  }
-
-  .itemDetails {
+    padding: 12px;
     gap: 12px;
   }
 
-  .itemHeader {
-    flex-direction: column;
-    align-items: stretch;
+  .itemImageWrap {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
   }
 
   .status {
     align-self: flex-start;
-  }
-
-  .itemFooter {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .itemPrice {
-    font-size: 1.05rem;
   }
 
   .infoCard,
@@ -1276,7 +1525,7 @@
   }
 
   .orderActions {
-    padding: 16px;
+    padding: 12px;
   }
 
   .detailBtn {
@@ -1291,11 +1540,11 @@
   }
 
   .orderHeader {
-    padding: 14px;
+    padding: 12px;
   }
 
   .orderNumber {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
   }
 
   .orderDate {
@@ -1303,19 +1552,19 @@
   }
 
   .item {
-    padding: 16px 14px;
+    padding: 12px;
     gap: 12px;
   }
 
   .itemImageWrap {
-    flex: 0 0 120px;
-    width: 120px;
-    height: 120px;
+    flex: 0 0 60px;
+    width: 60px;
+    height: 60px;
   }
 
   .itemName {
-    font-size: 0.875rem;
-    line-height: 1.45;
+    font-size: 0.86rem;
+    line-height: 1.35;
   }
 
   .itemVariant {
@@ -1387,10 +1636,14 @@
   border-radius: 16px;
   border-bottom: 1px solid #eceef2;
   background: var(--app-surface);
-  gap: 18px;
+  gap: 14px;
+}
+.itemMain {
+  gap: 16px;
 }
 .itemImageWrap {
   flex-basis: 104px;
+  flex: 0 0 104px;
   width: 104px;
   height: 104px;
   padding: 10px;
@@ -1460,7 +1713,7 @@
   display: block;
   width: auto;
   height: 22px;
-  max-width: 88px;
+  max-width: 100%;
   object-fit: contain;
 }
 .deliveryTile {
@@ -1469,7 +1722,7 @@
   gap: 12px;
   align-items: flex-start;
   min-width: 0;
-  padding: 14px;
+  padding: 14px 16px;
   border: 1px solid rgba(24, 24, 27, 0.08);
   border-radius: 14px;
   background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-bg) 100%);
@@ -1479,16 +1732,22 @@
 .deliveryTileIcon {
   display: grid;
   place-items: center;
-  min-width: 52px;
-  height: 44px;
-  padding: 6px 8px;
+  min-width: 48px;
+  width: 48px;
+  height: 48px;
+  padding: 8px;
   border: 1px solid #ececec;
   border-radius: 12px;
   background: var(--app-surface);
   color: var(--brand, var(--app-brand));
   box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0;
 }
-.deliveryTileBody { min-width: 0; }
+.deliveryTileBody {
+  min-width: 0;
+  padding-top: 2px;
+}
 .deliveryTileBody strong {
   display: block;
   margin: 0 0 4px;
@@ -1560,47 +1819,43 @@
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
 }
 @media (max-width: 639px) {
-  .item {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .itemImageWrap {
-    width: min(100%, 160px);
-    height: auto;
-    aspect-ratio: 1;
-    margin: 0 auto;
-    flex-basis: auto;
-  }
   .itemStatusWrap {
     align-items: flex-start;
     max-width: 100%;
   }
   .itemStatusDate { text-align: left; }
-  .orderTotalBlock { text-align: left; width: 100%; }
-  .contentHeaderCard { align-items: flex-start; min-width: 0; width: 100%; }
-  .orderCostBreakdown { justify-content: flex-start; }
   .carrierLogo {
     height: 20px;
-    max-width: 96px;
+    max-width: 110px;
   }
 }
 
 @media (max-width: 900px) {
   .deliveryTileHeader {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     gap: 10px;
   }
   .deliveryTileHeader .deliveryTileIcon {
-    min-width: 88px;
-    width: auto;
-    height: 40px;
+    flex: 0 0 72px;
+    min-width: 72px;
+    width: 72px;
+    height: 36px;
+    overflow: hidden;
   }
   .deliveryTileHeader strong {
-    width: 100%;
-    font-size: 0.98rem;
+    width: auto;
+    min-width: 0;
+    font-size: 0.9rem;
     line-height: 1.35;
   }
+}
+
+.orderTotalValue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
 }
 
 /* -- Contraste / anti ?texto plano? -------------------------- */
@@ -1688,22 +1943,34 @@
 }
 .deliveryTileHeader {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
   min-width: 0;
   width: 100%;
 }
 .deliveryTileHeader .deliveryTileIcon {
-  flex: 0 0 auto;
-  min-width: 76px;
+  flex: 0 0 88px;
+  min-width: 88px;
+  width: 88px;
   height: 40px;
   padding: 6px 10px;
+  overflow: hidden;
+  position: relative;
+  z-index: 0;
+}
+.deliveryTileHeader .deliveryTileIcon :global(img),
+.deliveryTileHeader .deliveryTileIcon :global(svg) {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 .deliveryTileHeader strong {
   display: block;
   margin: 0;
   min-width: 0;
   flex: 1 1 auto;
+  position: static;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1973,9 +2240,15 @@
 
 :global(html.dark) .deliveryTileIcon,
 :global(html.dark) .trackingCardIcon {
-  background: var(--app-surface);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
   color: var(--app-brand);
+}
+
+:global(html.dark) .carrierLogo {
+  background: transparent;
+  padding: 0;
+  max-width: 100%;
 }
 
 :global(html.dark) .deliveryAddressBlock {

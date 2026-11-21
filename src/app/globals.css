@@ -96,6 +96,13 @@ body.sort-sheet-open [data-fab-dock] {
   --app-info-bg: #eff6ff;
   --app-info-text: #1e40af;
 
+  /* Montos / cantidades: alto contraste (usuarios “no se ve / no lo identifiqué”) */
+  --app-money: var(--app-brand-text);
+  --app-money-muted: color-mix(in srgb, var(--app-brand-text) 78%, var(--app-text));
+  --app-qty-bg: color-mix(in srgb, var(--app-brand) 12%, var(--app-surface));
+  --app-qty-border: color-mix(in srgb, var(--app-brand) 35%, var(--app-border));
+  --app-qty-text: var(--app-brand-text);
+
   /* Checkout design tokens */
   --checkout-brand: #b92b3d;
   --checkout-brand-hover: #9a2433;
@@ -626,6 +633,13 @@ html.dark,
   --app-destructive-solid: #991b1b;
   --app-destructive-solid-hover: #7f1d1d;
   --app-destructive-on-solid: #ffffff;
+
+  /* Montos / qty: más punch en dark (hereda --app-brand-text del tema) */
+  --app-money: var(--app-brand-text);
+  --app-money-muted: color-mix(in srgb, var(--app-brand-text) 88%, #ffffff);
+  --app-qty-bg: color-mix(in srgb, var(--app-brand) 24%, transparent);
+  --app-qty-border: color-mix(in srgb, var(--app-brand) 48%, transparent);
+  --app-qty-text: var(--app-brand-text);
 }
 
 /* .main-content {
@@ -3408,6 +3422,192 @@ html.dark.inverse .navbar-register-link,
 html.dark.inverse .nav-icon-muted,
 html.dark.inverse a.navbar-register-link {
   color: #d25562 !important;
+}
+
+/*
+ * Montos, totales y cantidades — alto contraste en light + todos los dark.
+ * Cubre clases globales y substrings de CSS modules (itemPrice_xxx, etc.).
+ * Evita botones/labels: :not([class*="Label"]):not([class*="Btn"]).
+ */
+.app-money,
+.app-amount,
+.app-price,
+.cart-item-total,
+.cart-item-unit-price,
+.cart-subtotal-value,
+[class*="itemPrice"]:not([class*="Label"]),
+[class*="linePrice"]:not([class*="Label"]),
+[class*="unitPrice"]:not([class*="Label"]),
+[class*="totalValue"]:not([class*="Label"]),
+[class*="TotalAmount"]:not([class*="Label"]),
+[class*="totalAmount"]:not([class*="Label"]),
+[class*="amountValue"]:not([class*="Label"]),
+[class*="orderTotal"]:not([class*="Label"]):not([class*="Block"]):not([class*="Value"]),
+[class*="summaryTotalAmount"],
+[class*="stickyTotalAmount"],
+[class*="topBarTotal"],
+[class*="shippingOptionPrice"],
+[class*="insuranceAlertPrice"],
+[class*="costRowTotal"],
+[class*="subtotalValue"],
+[class*="SubtotalValue"] {
+  color: var(--app-money) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Totales compuestos (strong dentro de sideTotal / stageTotal) */
+[class*="sideTotal"] strong,
+[class*="stageTotal"] strong,
+[class*="noticeTotal"] strong {
+  color: var(--app-money) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cantidades: chip legible */
+.app-qty,
+.app-quantity,
+.cart-qty-value,
+[class*="qtyChip"],
+[class*="QtyChip"],
+[class*="quantityChip"],
+[class*="QuantityChip"],
+[class*="itemQuantityChip"],
+[class*="productScrollQty"],
+[class*="deliveryProductQty"],
+[class*="qtyLabel"] {
+  color: var(--app-qty-text) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+[class*="qtyChip"],
+[class*="QtyChip"],
+[class*="quantityChip"],
+[class*="QuantityChip"],
+[class*="itemQuantityChip"] {
+  background: var(--app-qty-bg) !important;
+  border: 1px solid var(--app-qty-border) !important;
+}
+
+html.dark .app-money,
+html.dark .app-amount,
+html.dark .app-price,
+html.dark .cart-item-total,
+html.dark .cart-item-unit-price,
+html.dark .cart-subtotal-value,
+html.dark [class*="itemPrice"]:not([class*="Label"]),
+html.dark [class*="linePrice"]:not([class*="Label"]),
+html.dark [class*="unitPrice"]:not([class*="Label"]),
+html.dark [class*="totalValue"]:not([class*="Label"]),
+html.dark [class*="TotalAmount"]:not([class*="Label"]),
+html.dark [class*="totalAmount"]:not([class*="Label"]),
+html.dark [class*="amountValue"]:not([class*="Label"]),
+html.dark [class*="orderTotal"]:not([class*="Label"]):not([class*="Block"]):not([class*="Value"]),
+html.dark [class*="summaryTotalAmount"],
+html.dark [class*="stickyTotalAmount"],
+html.dark [class*="topBarTotal"],
+html.dark [class*="shippingOptionPrice"],
+html.dark [class*="insuranceAlertPrice"],
+html.dark [class*="costRowTotal"],
+html.dark [class*="subtotalValue"],
+html.dark [class*="SubtotalValue"],
+html.dark [class*="sideTotal"] strong,
+html.dark [class*="stageTotal"] strong,
+html.dark [class*="noticeTotal"] strong {
+  color: var(--app-money) !important;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--app-brand) 28%, transparent);
+}
+
+html.dark .app-qty,
+html.dark .app-quantity,
+html.dark .cart-qty-value,
+html.dark [class*="qtyChip"],
+html.dark [class*="QtyChip"],
+html.dark [class*="quantityChip"],
+html.dark [class*="QuantityChip"],
+html.dark [class*="itemQuantityChip"],
+html.dark [class*="productScrollQty"],
+html.dark [class*="deliveryProductQty"],
+html.dark [class*="qtyLabel"] {
+  color: var(--app-qty-text) !important;
+}
+
+html.dark [class*="qtyChip"],
+html.dark [class*="QtyChip"],
+html.dark [class*="quantityChip"],
+html.dark [class*="QuantityChip"],
+html.dark [class*="itemQuantityChip"] {
+  background: var(--app-qty-bg) !important;
+  border-color: var(--app-qty-border) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-brand) 35%, transparent),
+    0 0 12px color-mix(in srgb, var(--app-brand) 18%, transparent);
+}
+
+/* Labels de total/precio: muted pero no “fantasma” */
+[class*="totalLabel"],
+[class*="TotalLabel"],
+[class*="orderTotalLabel"],
+[class*="priceLabel"],
+[class*="amountLabel"],
+.cart-subtotal-label {
+  color: var(--app-text-muted) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+}
+
+html.dark [class*="totalLabel"],
+html.dark [class*="TotalLabel"],
+html.dark [class*="orderTotalLabel"],
+html.dark [class*="priceLabel"],
+html.dark [class*="amountLabel"],
+html.dark .cart-subtotal-label {
+  color: var(--app-text-muted) !important;
+  opacity: 1;
+}
+
+/*
+ * Logos de paquetería (Estafeta / Paquete Express / envío León):
+ * en temas oscuros (cyberpunk, purple, blue, inverse) van sobre placa clara
+ * para no perder contraste a nivel app.
+ */
+html.dark img[src="/estafeta.png"],
+html.dark img[src="/paqueteexpress.png"],
+html.dark img[src="/envio-personalizado-car.png"],
+html.dark img[src$="/estafeta.png"],
+html.dark img[src$="/paqueteexpress.png"],
+html.dark img[src$="/envio-personalizado-car.png"] {
+  background-color: #ffffff !important;
+  border-radius: 6px;
+  padding: 4px 7px !important;
+  box-sizing: content-box;
+  object-fit: contain;
+}
+
+html.dark .image-fallback-wrapper:has(> img[src="/estafeta.png"]),
+html.dark .image-fallback-wrapper:has(> img[src="/paqueteexpress.png"]),
+html.dark .image-fallback-wrapper:has(> img[src="/envio-personalizado-car.png"]),
+html.dark .image-fallback-wrapper:has(> img[src$="/estafeta.png"]),
+html.dark .image-fallback-wrapper:has(> img[src$="/paqueteexpress.png"]),
+html.dark .image-fallback-wrapper:has(> img[src$="/envio-personalizado-car.png"]) {
+  background-color: #ffffff !important;
+  border-radius: 8px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-sizing: border-box;
+}
+
+html.dark .image-fallback-wrapper:has(> img[src="/estafeta.png"]) > img,
+html.dark .image-fallback-wrapper:has(> img[src="/paqueteexpress.png"]) > img,
+html.dark .image-fallback-wrapper:has(> img[src="/envio-personalizado-car.png"]) > img,
+html.dark .image-fallback-wrapper:has(> img[src$="/estafeta.png"]) > img,
+html.dark .image-fallback-wrapper:has(> img[src$="/paqueteexpress.png"]) > img,
+html.dark .image-fallback-wrapper:has(> img[src$="/envio-personalizado-car.png"]) > img {
+  background: transparent !important;
+  padding: 0 !important;
 }
 
 

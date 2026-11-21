@@ -511,16 +511,6 @@ function HistoryShop() {
             </div>
 
             <div className={style.contentHeaderCard}>
-              {!cancelled && canCancelOrder(historyCompra) ? (
-                <button
-                  type="button"
-                  onClick={() => showModal(historyCompra)}
-                  className={style.cancelBtn}
-                >
-                  Cancelar compra
-                </button>
-              ) : null}
-
               <div className={style.orderTotalBlock}>
                 <span className={style.orderTotalLabel}>
                   {normalizePaymentStatus(historyCompra.orderStatus) ===
@@ -530,25 +520,37 @@ function HistoryShop() {
                     ? "Total a pagar"
                     : "Total"}
                 </span>
-                <p className={style.orderTotal}>
-                  {formatCurrency(costBreakdown.grandTotal)}
-                </p>
-                {(costBreakdown.shippingTotal > 0 ||
-                  costBreakdown.insuranceTotal > 0) && (
-                  <div className={style.orderCostBreakdown}>
-                    {costBreakdown.shippingTotal > 0 ? (
-                      <span>
-                        Envío {formatCurrency(costBreakdown.shippingTotal)}
-                      </span>
-                    ) : null}
-                    {costBreakdown.insuranceTotal > 0 ? (
-                      <span>
-                        Seguro {formatCurrency(costBreakdown.insuranceTotal)}
-                      </span>
-                    ) : null}
-                  </div>
-                )}
+                <div className={style.orderTotalValue}>
+                  <p className={style.orderTotal}>
+                    {formatCurrency(costBreakdown.grandTotal)}
+                  </p>
+                  {(costBreakdown.shippingTotal > 0 ||
+                    costBreakdown.insuranceTotal > 0) && (
+                    <div className={style.orderCostBreakdown}>
+                      {costBreakdown.shippingTotal > 0 ? (
+                        <span>
+                          Envío {formatCurrency(costBreakdown.shippingTotal)}
+                        </span>
+                      ) : null}
+                      {costBreakdown.insuranceTotal > 0 ? (
+                        <span>
+                          Seguro {formatCurrency(costBreakdown.insuranceTotal)}
+                        </span>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {!cancelled && canCancelOrder(historyCompra) ? (
+                <button
+                  type="button"
+                  onClick={() => showModal(historyCompra)}
+                  className={style.cancelBtn}
+                >
+                  Cancelar compra
+                </button>
+              ) : null}
             </div>
           </div>
 
@@ -615,21 +617,20 @@ function HistoryShop() {
                 className={style.item}
                 key={`${historyCompra.idOrder}-${indexD}`}
               >
-                <div className={style.itemImageWrap}>
-                  <ImgWithFallback
-                    src={imageSrc}
-                    alt={productName}
-                    className={style.itemImage}
-                    loading="lazy"
-                  />
-                </div>
-
-                <div className={style.itemDetails}>
+                <div className={style.itemMain}>
+                  <div className={style.itemImageWrap}>
+                    <ImgWithFallback
+                      src={imageSrc}
+                      alt={productName}
+                      className={style.itemImage}
+                      loading="lazy"
+                    />
+                  </div>
                   <div className={style.itemHeader}>
                     <div className={style.itemTitle}>
                       <ClampText
                         className={style.itemName}
-                        lines={3}
+                        lines={2}
                         title={productName}
                         onNavigate={() =>
                           onRouterLink(`/detailsProduct/${d.idProduct}`)
@@ -650,7 +651,9 @@ function HistoryShop() {
                       ) : null}
                     </div>
                   </div>
+                </div>
 
+                <div className={style.itemDetails}>
                   {d.statusShip === "disponible" ? (
                     <div className={`${style.deliveryTile} ${style.deliveryTileReady}`}>
                       <span className={style.deliveryTileIcon} aria-hidden>

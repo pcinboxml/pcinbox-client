@@ -14,6 +14,10 @@ import {
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import { isAuthGoogle } from "@/app/utils/authStorage";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
+import {
+  isCartCompactViewport,
+  requestOpenCart,
+} from "@/app/utils/cartUiEvents";
 
 const SidebarMiCuenta = () => {
   const { isRouteActive } = useSidebarMiCuenta();
@@ -28,6 +32,14 @@ const SidebarMiCuenta = () => {
     setIdUser(id);
     setNavLinks(getAccountNavLinks({ isGoogle: isAuthGoogle() }));
   }, []);
+
+  const goToNavPath = (path: string) => {
+    if (path === "/ordenes" && isCartCompactViewport()) {
+      requestOpenCart();
+      return;
+    }
+    onRouterLink(path);
+  };
 
   return (
     <aside className={`w-[100%] ${styles.aside}`}>
@@ -50,7 +62,7 @@ const SidebarMiCuenta = () => {
         {navLinks.map((item) => (
           <li
             key={item.path}
-            onClick={() => onRouterLink(item.path)}
+            onClick={() => goToNavPath(item.path)}
             className={`${styles.li} ${isRouteActive(item.path)[1]}`}
           >
             <a

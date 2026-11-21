@@ -1902,10 +1902,14 @@
 }
 
 :global(html.dark) .deliveryJumpIcon {
-  background: var(--app-surface-muted);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
   box-shadow: none;
   color: var(--app-brand);
+}
+
+:global(html.dark) .carrierLogo {
+  max-width: 100%;
 }
 
 :global(html.dark) .deliveryJumpType {

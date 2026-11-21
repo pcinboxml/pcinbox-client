@@ -209,6 +209,15 @@ html.dark .site-footer-icon-wrap {
   object-fit: contain;
 }
 
+/* Placa clara en temas oscuros para que Estafeta / Paquete Express se lean */
+html.dark .site-footer-ship-logo {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 4px 6px;
+  box-sizing: content-box;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
 .site-footer-ship-note {
   display: flex;
   align-items: flex-start;

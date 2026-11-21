@@ -7,11 +7,18 @@ import useCartSync from "@/app/hooks/useCartSync";
 import useCheckoutDraft from "@/app/hooks/useCheckoutDraft";
 import useConfirmEmptyCart from "@/app/hooks/useConfirmEmptyCart";
 import { clearCheckoutProgressStorage } from "@/app/utils/checkoutStorage";
-import { useRef, useState } from "react";
+import { CART_OPEN_EVENT } from "@/app/utils/cartUiEvents";
+import { useEffect, useRef, useState } from "react";
 
 export type CartOpenMode = "hover" | "click" | null;
 
-const useCart = () => {
+type UseCartOptions = {
+  /** Solo el host del ModalCart debe escuchar `requestOpenCart()`. */
+  listenOpenRequests?: boolean;
+};
+
+const useCart = (options: UseCartOptions = {}) => {
+  const { listenOpenRequests = false } = options;
   const { setDataCart, setDataModal, hasToken } = useTheContext();
   const { requestPost } = useService();
   const { handleWriteStorageDataCart, handleRemoveStorageDataCart } =
@@ -29,6 +36,8 @@ const useCart = () => {
   );
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const removingKeysRef = useRef<Set<string>>(new Set());
+  const hasTokenRef = useRef(hasToken);
+  hasTokenRef.current = hasToken;
 
   const cartLineKey = (product: ProductI) =>
     `${String(product.idProduct)}:${String(product.storeId ?? "")}`;
@@ -40,10 +49,19 @@ const useCart = () => {
     }
     setCartOpenMode(mode);
     setShowDivCart(true);
-    if (hasToken) {
+    if (hasTokenRef.current) {
       void refreshCartFromServer({ force: false });
     }
   };
+
+  useEffect(() => {
+    if (!listenOpenRequests) return;
+    const onRequestOpen = () => openCart("click");
+    window.addEventListener(CART_OPEN_EVENT, onRequestOpen);
+    return () => window.removeEventListener(CART_OPEN_EVENT, onRequestOpen);
+    // openCart usa refs; solo re-suscribir si cambia el flag.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listenOpenRequests]);
 
   const onMouseEnterCart = () => {
     openCart("hover");
@@ -228,6 +246,7 @@ const useCart = () => {
     cartLineKey,
     showDivCart,
     cartOpenMode,
+    openCart,
     onMouseEnterCart,
     onMouseLeaveCart,
     closeCartNow,

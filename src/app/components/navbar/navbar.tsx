@@ -526,6 +526,7 @@ const Navbar = () => {
                             <ImgWithFallback
                               src={profilePhotoUrl}
                               alt="Foto de perfil"
+                              fallbackSrc="/user.jpeg"
                             />
 
                             <span className="user-name">

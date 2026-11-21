@@ -109,6 +109,7 @@ const MiCuenta = () => {
                 alt={fullName || "Foto de perfil"}
                 className={styles.photoImage}
                 loading="lazy"
+                fallbackSrc="/user.jpeg"
               />
               <div className={styles.photoOverlay}>
                 <label className={styles.photoBtn}>

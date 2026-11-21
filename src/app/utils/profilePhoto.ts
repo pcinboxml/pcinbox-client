@@ -44,10 +44,17 @@ export function clearCachedProfilePhotoUrl(userId?: string | null): void {
   localStorage.removeItem(`${PROFILE_PHOTO_CACHE_PREFIX}${userId}`);
 }
 
-/** Resuelve la URL de avatar: ImageKit (estado o caché) > Google > placeholder. */
+/** Avatar por defecto (gris) cuando no hay foto propia en el sistema. */
+export const DEFAULT_PROFILE_PHOTO_URL = "/user.jpeg";
+
+/**
+ * Resuelve la URL de avatar: foto propia (ImageKit estado/caché) o placeholder gris.
+ * Nunca usa la foto de Google; si el usuario no subió foto, siempre `/user.jpeg`.
+ */
 export function resolveProfilePhotoUrl(
   imageKitUrl: string,
   options?: {
+    /** @deprecated Ya no se usa; se mantiene por compatibilidad de llamadas. */
     googleImageUrl?: string | null;
     sessionEmail?: string | null;
     userId?: string | null;
@@ -59,21 +66,7 @@ export function resolveProfilePhotoUrl(
 
   if (customPhoto) return customPhoto;
 
-  const googleImage = options?.googleImageUrl?.trim();
-  if (!googleImage) return "/user.jpeg";
-
-  if (typeof window === "undefined") return googleImage;
-
-  const sessionEmail = options?.sessionEmail?.trim();
-  const storedEmail = localStorage.getItem("email")?.trim();
-
-  if (sessionEmail && storedEmail && storedEmail !== sessionEmail) {
-    return "/user.jpeg";
-  }
-
-  if (!userId) return "/user.jpeg";
-
-  return googleImage;
+  return DEFAULT_PROFILE_PHOTO_URL;
 }
 
 export function isAuthGoogleSession(): boolean {

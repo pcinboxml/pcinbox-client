@@ -711,11 +711,12 @@ html.dark .formLogin .btn-login-google {
 .container-mi-cuenta {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  padding: 20px 24px;
-  gap: 20px;
+  align-items: flex-start;
+  padding: 14px 16px 16px;
+  gap: 14px;
   box-sizing: border-box;
-  min-width: 380px;
+  min-width: 340px;
+  width: 360px;
   background: var(--app-surface);
   color: var(--app-text);
 }
@@ -724,27 +725,22 @@ html.dark .formLogin .btn-login-google {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-shrink: 0;
-  width: 140px;
+  width: 112px;
+  padding-top: 2px;
 }
 
 .container-mi-cuenta .containerImageUser .image-fallback-wrapper {
   display: block;
-  width: 110px;
-  height: 110px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  border: 4px solid var(--app-surface);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  border: 2px solid var(--app-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   background: var(--app-surface-muted);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.container-mi-cuenta .containerImageUser .image-fallback-wrapper:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .container-mi-cuenta .containerImageUser img {
@@ -761,10 +757,10 @@ html.dark .formLogin .btn-login-google {
 
 .container-mi-cuenta .containerImageUser .user-name {
   color: #c4a574;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
   text-align: center;
-  margin-top: 10px;
+  margin-top: 8px;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -782,8 +778,9 @@ html.dark .formLogin .btn-login-google {
 .container-mi-cuenta .menu-cuenta-col {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   flex: 1;
+  min-width: 0;
 }
 
 .container-mi-cuenta .menu-cuenta-links {
@@ -792,7 +789,7 @@ html.dark .formLogin .btn-login-google {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 1px;
 }
 
 .container-mi-cuenta .menu-cuenta-links li {
@@ -803,35 +800,38 @@ html.dark .formLogin .btn-login-google {
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link {
   color: var(--app-text) !important;
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 14px;
+  /* Peso fijo: cambiar a 600 en hover ensanchaba el texto y movía el layout */
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 8px;
+  line-height: 1.35;
 }
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link span {
-  color: var(--app-text) !important;
+  color: inherit !important;
   font-weight: inherit;
   text-decoration: none;
   text-underline-offset: 3px;
+  /* Reserva espacio del underline para que no empuje al aparecer */
+  box-shadow: inset 0 -3px 0 0 transparent;
 }
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:hover,
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:focus-visible {
-  color: var(--app-brand);
-  font-weight: 600;
+  color: var(--app-brand) !important;
+  outline: none;
 }
 
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:hover span,
 .container-mi-cuenta .menu-cuenta-links li a.menu-cuenta-link:focus-visible span {
-  color: var(--app-brand);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: #a67845;
-  text-decoration-thickness: 3px;
+  color: var(--app-brand) !important;
+  /* Misma barra café de antes, sin text-decoration (no mueve líneas) */
+  box-shadow: inset 0 -3px 0 0 #a67845;
 }
 
 /* Dropdown Reservas: mismo hover que Mi cuenta */
@@ -901,12 +901,12 @@ html.dark .formLogin .btn-login-google {
   background: var(--app-brand-soft);
   color: var(--app-brand);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14px;
   width: 100%;
-  margin-top: 16px;
-  padding: 10px 16px;
+  margin-top: 10px;
+  padding: 9px 14px;
   height: auto;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1.5px solid color-mix(in srgb, var(--app-brand) 45%, transparent);
 }
 

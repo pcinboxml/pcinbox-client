@@ -50,6 +50,7 @@ import ThemeToggle from "../themeToggle/ThemeToggle";
 import BrandLogo from "../brandLogo/BrandLogo";
 import HalloweenAccent from "../halloweenDecor/HalloweenAccent";
 import HalloweenNavTrim from "../halloweenDecor/HalloweenNavTrim";
+import { isCartCompactViewport } from "@/app/utils/cartUiEvents";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -111,7 +112,8 @@ const NavbarResponsive = () => {
     cartOpenMode,
     cancelCloseCart,
     toggleCart,
-  } = useCart();
+    openCart,
+  } = useCart({ listenOpenRequests: true });
   // const { totalPrice } = useService();
   const { data: session, status } = useSession();
   const { getPhotoUser } = usePerfil();
@@ -209,6 +211,16 @@ const NavbarResponsive = () => {
     setMobileView("main");
   };
 
+  const goToAccountPath = (path: string) => {
+    if (path === "/ordenes" && isCartCompactViewport()) {
+      closeMobileMenu();
+      openCart("click");
+      return;
+    }
+    onRouterLink(path);
+    closeMobileMenu();
+  };
+
   const goToLaptopsCategory = () => {
     const findIdCategory = dataCategories.find(
       (category) => category.name === "LAPTOPS",
@@ -259,6 +271,14 @@ const NavbarResponsive = () => {
         />
       ) : null}
 
+      <ModalCart
+        showDivCart={showDivCart}
+        onMouseLeaveCart={onMouseLeaveCart}
+        closeCartNow={closeCartNow}
+        cartOpenMode={cartOpenMode}
+        cancelCloseCart={cancelCloseCart}
+      />
+
       {/* ======================== DESKTOP NAVBAR (original behavior) ======================== */}
       <header className="main-header desktop-only" ref={navRef}>
         <HalloweenNavTrim variant="desktop" />
@@ -286,13 +306,6 @@ const NavbarResponsive = () => {
               >
                 <Cart />
               </div>
-              <ModalCart
-                showDivCart={showDivCart}
-                onMouseLeaveCart={onMouseLeaveCart}
-                closeCartNow={closeCartNow}
-                cartOpenMode={cartOpenMode}
-                cancelCloseCart={cancelCloseCart}
-              />
               {totalItems > 0 && (
                 <span
                   className="absolute badge badge-car"
@@ -541,6 +554,7 @@ const NavbarResponsive = () => {
                             <ImgWithFallback
                               alt="Foto de perfil"
                               src={profilePhotoUrl}
+                              fallbackSrc="/user.jpeg"
                             />
                             <span className="user-name">
                               {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`}
@@ -773,7 +787,9 @@ const NavbarResponsive = () => {
             </button>
             <button
               className="mobile-action-btn relative"
-              onClick={() => onRouterLink("/ordenes")}
+              type="button"
+              aria-label="Abrir carrito"
+              onClick={() => openCart("click")}
             >
               <MdShoppingCart size={24} className="nav-icon" />
               {totalItems > 0 && (
@@ -829,6 +845,7 @@ const NavbarResponsive = () => {
                       src={profilePhotoUrl}
                       alt="perfil"
                       className="drawer-user-avatar"
+                      fallbackSrc="/user.jpeg"
                     />
                     <div>
                       <p className="drawer-user-name">
@@ -1206,10 +1223,7 @@ const NavbarResponsive = () => {
                     <button
                       key={item.path}
                       className="drawer-nav-item"
-                      onClick={() => {
-                        onRouterLink(item.path);
-                        closeMobileMenu();
-                      }}
+                      onClick={() => goToAccountPath(item.path)}
                     >
                       <AccountNavIcon path={item.path} size={20} />
                       <span>{item.name}</span>

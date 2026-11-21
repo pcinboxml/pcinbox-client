@@ -36,6 +36,7 @@ import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 import ImportQuoteBar from "./ImportQuoteBar";
 import "./importQuoteBar.css";
 import useImportQuoteToCart from "@/app/hooks/useImportQuoteToCart";
+import { CART_COMPACT_MAX_WIDTH } from "@/app/utils/cartUiEvents";
 
 export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
@@ -58,7 +59,11 @@ export const ModalCart = ({
 }) => {
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
   const [bridgeStyle, setBridgeStyle] = useState<React.CSSProperties>({});
-  const [isMobile, setIsMobile] = useState(false);
+  const [isSidebar, setIsSidebar] = useState(() =>
+    typeof window !== "undefined"
+      ? window.innerWidth <= CART_COMPACT_MAX_WIDTH
+      : false,
+  );
   const [isAnchoredDesktop, setIsAnchoredDesktop] = useState(false);
   const [runCheckoutSync, setRunCheckoutSync] = useState(false);
   const { dataCart, setDataCart, buyNowProduct, hasToken, setDataNotification, setDataModal } =
@@ -147,10 +152,10 @@ export const ModalCart = ({
     if (!showDivCart || typeof window === "undefined") return;
 
     const updateLayout = () => {
-      const mobile = window.innerWidth <= 640;
-      setIsMobile(mobile);
+      const sidebar = window.innerWidth <= CART_COMPACT_MAX_WIDTH;
+      setIsSidebar(sidebar);
 
-      if (mobile || !anchorRef?.current) {
+      if (sidebar || !anchorRef?.current) {
         setIsAnchoredDesktop(false);
         setPanelStyle({});
         setBridgeStyle({});
@@ -213,11 +218,21 @@ export const ModalCart = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showDivCart, onMouseLeaveCart, closeCartNow]);
 
+  useEffect(() => {
+    if (!showDivCart || !isSidebar || typeof document === "undefined") return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [showDivCart, isSidebar]);
+
   const keepCartOpen = () => {
     cancelCloseCart?.();
   };
 
   const scheduleCartClose = () => {
+    if (isSidebar) return;
     onMouseLeaveCart();
   };
 
@@ -340,12 +355,12 @@ export const ModalCart = ({
 
   if (!showDivCart) return null;
 
-  const backdropClickable = isMobile || cartOpenMode === "click";
+  const backdropClickable = isSidebar || cartOpenMode === "click";
 
   const modal = (
     <>
       <div
-        className={`cart-modal-backdrop ${backdropClickable ? "cart-modal-backdrop--clickable" : ""}`}
+        className={`cart-modal-backdrop ${backdropClickable ? "cart-modal-backdrop--clickable" : ""} ${isSidebar ? "cart-modal-backdrop--sidebar" : ""}`}
         role="presentation"
         onClick={backdropClickable ? closeCartNow : undefined}
       />
@@ -359,10 +374,10 @@ export const ModalCart = ({
         />
       )}
       <div
-        className={`cart-modal-panel ${isMobile ? "cart-modal-panel--mobile" : ""} ${isAnchoredDesktop ? "cart-modal-panel--anchored" : ""}`}
+        className={`cart-modal-panel ${isSidebar ? "cart-modal-panel--sidebar" : ""} ${isAnchoredDesktop ? "cart-modal-panel--anchored" : ""}`}
         style={isAnchoredDesktop ? panelStyle : undefined}
-        role="dialog"
-        aria-modal="true"
+        role={isSidebar ? "complementary" : "dialog"}
+        aria-modal={isSidebar ? undefined : true}
         aria-label="Mi carrito"
         onClick={(e) => e.stopPropagation()}
         onMouseEnter={keepCartOpen}
