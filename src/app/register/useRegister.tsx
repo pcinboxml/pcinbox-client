@@ -11,6 +11,7 @@ import {
   isBlankValue,
   showFieldErrors,
 } from "../utils/formFieldValidation";
+import { getRegisterDeviceId } from "../utils/registerDeviceId";
 
 const useRegister = () => {
   const [formData, setFormData] = useState<RegisterI>({
@@ -125,6 +126,7 @@ const useRegister = () => {
           email: formData.email.trim().toLowerCase(),
           phone: `${formData.lada} ${formData.phone}`,
           password: formData.password,
+          deviceId: getRegisterDeviceId(),
         },
         "/user/register",
         { suppressErrorModal: true },
@@ -157,12 +159,34 @@ const useRegister = () => {
     } catch (error: any) {
       submittingRef.current = false;
       setLoadingRegister(false);
+      const payload = error?.response?.data;
+      const serverMessage =
+        payload?.message ||
+        "No se pudo iniciar el registro. Intenta de nuevo.";
+      const status = error?.response?.status;
+      const locked =
+        status === 429 ||
+        payload?.data?.locked === true ||
+        payload?.data?.reason === "fake_email_abuse" ||
+        payload?.data?.reason === "code_send_abuse";
+      const isEmailBlocked =
+        locked ||
+        (typeof serverMessage === "string" &&
+          (serverMessage.includes("correos temporales") ||
+            serverMessage.includes("no parece existir") ||
+            serverMessage.includes("no puede recibir") ||
+            serverMessage.includes("correos no válidos") ||
+            serverMessage.includes("códigos de verificación") ||
+            serverMessage.includes("intento")));
+
+      if (isEmailBlocked) {
+        showFieldErrors({ email: serverMessage }, setFieldErrors, ["email"]);
+      }
+
       setDataModal({
         isOpen: true,
-        message:
-          error?.response?.data?.message ||
-          "No se pudo iniciar el registro. Intenta de nuevo.",
-        title: "Error",
+        message: serverMessage,
+        title: locked ? "Registro temporalmente bloqueado" : "Error",
         type: "error",
         onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
         onConfirm: () => {
