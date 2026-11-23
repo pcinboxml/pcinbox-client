@@ -1,7 +1,4 @@
-# Retirar página / opción Carrito (`/ordenes`)
+# Tema sidebar — menú flotante
 
 ## Hecho
-- Quitado “Carrito” de `accountNavLinks` / iconos.
-- `/ordenes` → redirect a `/principal` + `requestOpenCart`.
-- Limpiados handlers sidebar/navbar, bootstrap y Cypress.
-- Eliminados `ordenes.module.css` y `useOrdenes.tsx`.
+- Opciones de tema en portal `fixed` (tipo select), sin empujar el drawer.

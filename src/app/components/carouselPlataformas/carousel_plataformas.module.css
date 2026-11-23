@@ -2,14 +2,15 @@
   overflow: hidden;
   width: 100%;
   position: relative;
-  height: 56px;
+  height: 64px;
+  margin-top: 6px;
 }
 
 .track {
   display: flex;
   width: max-content;
   align-items: center;
-  gap: 28px;
+  gap: 30px;
   height: 100%;
   animation: scroll 18s linear infinite;
 }
@@ -26,8 +27,8 @@
   border-radius: 8px;
   object-fit: contain !important;
   display: block;
-  width: 48px !important;
-  height: 48px !important;
+  width: 56px !important;
+  height: 56px !important;
 }
 
 /* Dark: silueta blanca (sin chips) */

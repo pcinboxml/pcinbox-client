@@ -58,6 +58,28 @@
   background: var(--app-surface-muted, rgba(127, 127, 127, 0.12));
 }
 
+/* Móvil: banner completo (sin crop), un poco más de aire */
+@media (max-width: 767px) {
+  .arma-tu-pc-banner {
+    margin-bottom: 12px;
+  }
+
+  .arma-tu-pc-banner img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
+  .arma-tu-pc-banner-placeholder {
+    aspect-ratio: 2560 / 320;
+  }
+
+  .container-carousel {
+    margin-top: 6px;
+  }
+}
+
 .container-carousel {
   width: 100%;
 }

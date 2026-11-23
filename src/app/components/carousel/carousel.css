@@ -18,7 +18,33 @@
 @media (max-width: 992px) {
   .imageContainer {
     height: auto;
-    aspect-ratio: 1200 / 400; /* Ajusta la altura proporcionalmente para que no queden huecos negros enormes arriba y abajo */
+    /* Proporción del banner: se ve completo con contain */
+    aspect-ratio: 1200 / 420;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .imageContainer {
+    aspect-ratio: 1200 / 440;
+    border-radius: 10px;
+  }
+
+  .dotsOverlay {
+    bottom: 10px;
+    gap: 8px;
+    padding: 7px 11px;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+  }
+
+  .arrowBtn {
+    width: 28px;
+    height: 28px;
+    font-size: 26px;
   }
 }
 
@@ -119,6 +145,8 @@
 
 @media (max-width: 992px) {
   .slide .image {
+    /* contain: banner completo, sin recortes laterales */
     object-fit: contain !important;
+    object-position: center;
   }
 }

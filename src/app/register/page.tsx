@@ -31,7 +31,7 @@ const Register = () => {
   useBeforeUnloadGuard(loadingRegister || loadingRegisterGoogle);
 
   return (
-    <section className={`border ${styles.section}`}>
+    <section className={styles.section}>
       <div className={styles.containerImg}>
         <ImgWithFallback
           className={styles.img}
@@ -42,108 +42,113 @@ const Register = () => {
       </div>
 
       <div className={styles.containerForm}>
-        <div className={styles.theHead}>
-          <span>PCinbox tu mejor opción para empezar a armar tu PC Gamer.</span>
-          <br />
-          <p>
-            contamos con los mejores dispositivos para tu equipo, personaliza a
-            tu gusto <span>¡Crea tu cuenta!</span> Te enviaremos un código a tu
-            correo para verificarlo.
+        <header className={styles.theHead}>
+          <p className={styles.headMarketing}>
+            PCinbox tu mejor opción para empezar a armar tu PC Gamer. Contamos
+            con los mejores dispositivos para tu equipo.
           </p>
-        </div>
-        <form className="w-[80%]" onSubmit={handleSubmit}>
-          <div className="input-group mb-3">
-            <input
-              id="name"
-              type="text"
-              placeholder="Nombre(s):"
-              name="name"
-              value={formData.name}
-              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.name))}`}
-              onChange={handleInputChange}
-              aria-invalid={Boolean(fieldErrors.name) || undefined}
-              aria-describedby={fieldErrors.name ? "name-error" : undefined}
-            />
-            <FieldError id="name-error" message={fieldErrors.name} />
-          </div>
+          <h1 className={styles.headTitle}>¡Crea tu cuenta!</h1>
+          <p className={styles.headHint}>
+            Te enviaremos un código a tu correo para verificarlo.
+          </p>
+        </header>
 
-          <div className="input-group mb-3">
-            <input
-              id="lastname"
-              type="text"
-              name="lastname"
-              value={formData.lastname}
-              placeholder="Apellidos:"
-              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.lastname))}`}
-              onChange={handleInputChange}
-              aria-invalid={Boolean(fieldErrors.lastname) || undefined}
-              aria-describedby={
-                fieldErrors.lastname ? "lastname-error" : undefined
-              }
-            />
-            <FieldError id="lastname-error" message={fieldErrors.lastname} />
-          </div>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.nameRow}>
+            <div className={styles.field}>
+              <input
+                id="name"
+                type="text"
+                placeholder="Nombre(s)"
+                name="name"
+                value={formData.name}
+                className={`${styles.input} ${invalidFieldClass(Boolean(fieldErrors.name))}`}
+                onChange={handleInputChange}
+                aria-invalid={Boolean(fieldErrors.name) || undefined}
+                aria-describedby={fieldErrors.name ? "name-error" : undefined}
+              />
+              <FieldError id="name-error" message={fieldErrors.name} />
+            </div>
 
-          <div className="input-group mb-3 flex items-stretch">
-            <select
-              name="lada"
-              value={formData.lada}
-              onChange={handleInputChange}
-              className={`border bg-gray-50 dark:bg-zinc-900 outline-none ${styles.ladaSelect}`}
-              style={{ width: "90px" }}
-            >
-              <option value="+52">+52</option>
-              <option value="+1">+1</option>
-              <option value="+34">+34</option>
-              <option value="+54">+54</option>
-              <option value="+57">+57</option>
-              <option value="+56">+56</option>
-              <option value="+51">+51</option>
-              <option value="+58">+58</option>
-            </select>
-            <input
-              id="phone"
-              type="tel"
-              name="phone"
-              maxLength={10}
-              value={formData.phone}
-              placeholder="Teléfono (10 dígitos):"
-              className={`w-full border p-1 flex-1 outline-none ${styles.phoneInput} ${invalidFieldClass(Boolean(fieldErrors.phone))}`}
-              aria-invalid={Boolean(fieldErrors.phone) || undefined}
-              aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
-              onChange={(e) => {
-                const val = e.target.value;
-                // Permitir solo números y máximo 10 caracteres
-                if (/^\d*$/.test(val) && val.length <= 10) {
-                  handleInputChange(e);
+            <div className={styles.field}>
+              <input
+                id="lastname"
+                type="text"
+                name="lastname"
+                value={formData.lastname}
+                placeholder="Apellidos"
+                className={`${styles.input} ${invalidFieldClass(Boolean(fieldErrors.lastname))}`}
+                onChange={handleInputChange}
+                aria-invalid={Boolean(fieldErrors.lastname) || undefined}
+                aria-describedby={
+                  fieldErrors.lastname ? "lastname-error" : undefined
                 }
-              }}
-            />
+              />
+              <FieldError id="lastname-error" message={fieldErrors.lastname} />
+            </div>
           </div>
-          <FieldError id="phone-error" message={fieldErrors.phone} />
 
-          <div className="input-group mb-3">
+          <div className={styles.field}>
+            <div className={styles.phoneRow}>
+              <select
+                name="lada"
+                value={formData.lada}
+                onChange={handleInputChange}
+                className={styles.ladaSelect}
+                aria-label="Lada"
+              >
+                <option value="+52">+52</option>
+                <option value="+1">+1</option>
+                <option value="+34">+34</option>
+                <option value="+54">+54</option>
+                <option value="+57">+57</option>
+                <option value="+56">+56</option>
+                <option value="+51">+51</option>
+                <option value="+58">+58</option>
+              </select>
+              <input
+                id="phone"
+                type="tel"
+                name="phone"
+                maxLength={10}
+                value={formData.phone}
+                placeholder="Teléfono"
+                className={`${styles.input} ${styles.phoneInput} ${invalidFieldClass(Boolean(fieldErrors.phone))}`}
+                aria-invalid={Boolean(fieldErrors.phone) || undefined}
+                aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (/^\d*$/.test(val) && val.length <= 10) {
+                    handleInputChange(e);
+                  }
+                }}
+              />
+            </div>
+            <FieldError id="phone-error" message={fieldErrors.phone} />
+          </div>
+
+          <div className={styles.field}>
             <input
               id="email"
               type="email"
               value={formData.email}
-              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.email))}`}
+              className={`${styles.input} ${invalidFieldClass(Boolean(fieldErrors.email))}`}
               name="email"
               onChange={handleInputChange}
-              placeholder="Ingresa tu email:"
+              placeholder="Email"
               aria-invalid={Boolean(fieldErrors.email) || undefined}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
             />
             <FieldError id="email-error" message={fieldErrors.email} />
           </div>
 
-          <div className="input-group mb-3 relative">
+          <div className={`${styles.field} ${styles.fieldPassword}`}>
             <input
               id="password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
-              className={`w-[100%] border ${invalidFieldClass(Boolean(fieldErrors.password))}`}
-              placeholder="Crea tu contraseña:"
+              className={`${styles.input} ${invalidFieldClass(Boolean(fieldErrors.password))}`}
+              placeholder="Contraseña"
               name="password"
               onChange={handleInputChange}
               aria-invalid={Boolean(fieldErrors.password) || undefined}
@@ -151,24 +156,24 @@ const Register = () => {
                 fieldErrors.password ? "password-error" : undefined
               }
             />
-
             <button
               type="button"
               className={styles.eye}
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             >
-              {!showPassword ? <Eye size={21} /> : <EyeClosed size={21} />}
+              {!showPassword ? <Eye size={20} /> : <EyeClosed size={20} />}
             </button>
             <FieldError id="password-error" message={fieldErrors.password} />
           </div>
 
-          <div className="input-group mb-3">
+          <div className={`${styles.field} ${styles.fieldPassword}`}>
             <input
               id="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
               value={formData.confirmPassword}
-              className={`w-[100%] border p-1 ${invalidFieldClass(Boolean(fieldErrors.confirmPassword))}`}
-              placeholder="Confirma tu contraseña:"
+              className={`${styles.input} ${invalidFieldClass(Boolean(fieldErrors.confirmPassword))}`}
+              placeholder="Confirmar contraseña"
               name="confirmPassword"
               onChange={handleInputChange}
               aria-invalid={Boolean(fieldErrors.confirmPassword) || undefined}
@@ -178,16 +183,20 @@ const Register = () => {
                   : undefined
               }
             />
-
             <button
               type="button"
               className={styles.eye}
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              aria-label={
+                showConfirmPassword
+                  ? "Ocultar confirmación"
+                  : "Mostrar confirmación"
+              }
             >
               {!showConfirmPassword ? (
-                <Eye size={21} />
+                <Eye size={20} />
               ) : (
-                <EyeClosed size={21} />
+                <EyeClosed size={20} />
               )}
             </button>
             <FieldError
@@ -203,25 +212,30 @@ const Register = () => {
             </div>
           ) : null}
 
-          <div
-            className={`${styles.btnRegisterActions} flex flex-col items-center justify-center mt-3`}
-          >
-            <button type="submit" disabled={loadingRegister} data-cy="register-submit">
+          <div className={styles.btnRegisterActions}>
+            <button
+              type="submit"
+              disabled={loadingRegister}
+              data-cy="register-submit"
+            >
               <LoadingButtonContent loading={loadingRegister} spinnerSize={20}>
                 Continuar
               </LoadingButtonContent>
             </button>
             <button
               type="button"
-              className="border"
+              className={styles.btnGoogle}
               onClick={handleRegisterGoogle}
               disabled={loadingRegisterGoogle}
               data-cy="register-google"
             >
-              <LoadingButtonContent loading={loadingRegisterGoogle} spinnerSize={20}>
-                <span className="inline-flex items-center justify-center gap-2">
+              <LoadingButtonContent
+                loading={loadingRegisterGoogle}
+                spinnerSize={20}
+              >
+                <span className={styles.btnGoogleInner}>
                   <FcGoogle size={22} />
-                  Iniciar Sesión con Google
+                  Continuar con Google
                 </span>
               </LoadingButtonContent>
             </button>

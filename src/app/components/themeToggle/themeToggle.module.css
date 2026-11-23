@@ -145,6 +145,12 @@
   margin: 0;
 }
 
+/* Dropdown del drawer: un poco más ancho y legible */
+.menuRow {
+  max-width: min(22rem, calc(100vw - 24px));
+  padding: 0.4rem;
+}
+
 .menuPortal.tone_light {
   --tt-menu-bg: #ffffff;
   --tt-menu-border: #e2e8f0;
@@ -292,42 +298,51 @@
 .rowPanel {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.35rem;
   width: 100%;
-  padding: 0.95rem 1.05rem;
-  border: 1px solid color-mix(in srgb, var(--app-brand) 28%, var(--app-border));
-  border-radius: 14px;
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--app-brand) 10%, var(--app-surface)) 0%,
-      var(--app-surface-muted) 55%,
-      var(--app-surface) 100%
-    );
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.05),
-    0 8px 20px rgba(15, 23, 42, 0.06);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .rowTrigger {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0.65rem 0.75rem;
-  border: 1.5px solid color-mix(in srgb, var(--app-brand) 45%, var(--app-border));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--app-surface) 92%, transparent);
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--app-brand) 22%, var(--app-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-surface-muted) 70%, var(--app-surface));
   color: var(--app-text);
   cursor: pointer;
   text-align: left;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   transition:
     border-color 0.14s ease,
     box-shadow 0.14s ease,
     background 0.14s ease;
+}
+
+.rowTriggerValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--app-text-muted);
+  font-weight: 600;
+}
+
+.rowTriggerValue .optionText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 7.5rem;
 }
 
 .rowTrigger:hover {
@@ -336,7 +351,7 @@
 
 .rowTriggerOpen {
   border-color: var(--app-brand);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-brand) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-brand) 18%, transparent);
 }
 .tone_purple .rowTrigger {
   background: #261430;
@@ -365,9 +380,12 @@
 .rowOptions {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.25rem;
   width: 100%;
-  margin-top: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
   animation: ttPop 0.14s ease-out;
 }
 
@@ -375,26 +393,23 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--app-border) 80%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+  gap: 0.45rem;
+  padding: 0.45rem 0.55rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: var(--app-text);
   cursor: pointer;
   text-align: left;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 600;
   transition:
     background 0.14s ease,
-    border-color 0.14s ease,
-    box-shadow 0.14s ease,
-    transform 0.12s ease;
+    color 0.14s ease;
 }
 
 .rowOption:hover {
-  border-color: color-mix(in srgb, var(--app-brand) 45%, var(--app-border));
-  transform: translateY(-1px);
+  background: var(--app-surface-muted);
 }
 
 .rowPanel .rowOption.optionActive.opt_light,
@@ -408,8 +423,9 @@
 .rowHeading {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.95rem;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  font-size: 0.84rem;
   font-weight: 800;
   color: var(--app-text);
 }

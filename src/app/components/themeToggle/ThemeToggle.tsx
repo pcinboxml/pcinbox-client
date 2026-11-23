@@ -89,15 +89,13 @@ export default function ThemeToggle({
   };
 
   useLayoutEffect(() => {
-    if (!open || isRow) return;
+    if (!open) return;
     updateMenuPos();
-  }, [open, isRow, theme]);
+  }, [open, theme]);
 
   useEffect(() => {
     if (!open) return;
-    const onReposition = () => {
-      if (!isRow) updateMenuPos();
-    };
+    const onReposition = () => updateMenuPos();
     const onPointer = (e: MouseEvent) => {
       const t = e.target as Node;
       if (rootRef.current?.contains(t) || menuRef.current?.contains(t)) return;
@@ -106,86 +104,17 @@ export default function ThemeToggle({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    if (!isRow) {
-      window.addEventListener("resize", onReposition);
-      window.addEventListener("scroll", onReposition, true);
-    }
+    window.addEventListener("resize", onReposition);
+    window.addEventListener("scroll", onReposition, true);
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
     return () => {
-      if (!isRow) {
-        window.removeEventListener("resize", onReposition);
-        window.removeEventListener("scroll", onReposition, true);
-      }
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
       document.removeEventListener("mousedown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, isRow]);
-
-  if (isRow) {
-    return (
-      <div
-        ref={rootRef}
-        className={`${styles.rowPanel} ${styles[`tone_${theme}`]} ${className}`.trim()}
-      >
-        <span className={styles.rowHeading}>
-          <MdPalette size={18} aria-hidden />
-          Tema
-        </span>
-        <button
-          type="button"
-          className={`${styles.rowTrigger} ${open ? styles.rowTriggerOpen : ""}`}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={open ? listId : undefined}
-          aria-label="Elegir tema"
-          title={`Tema: ${current.label}`}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className={styles.optionIcon}>
-            <ThemeGlyph theme={theme} size={18} />
-          </span>
-          <span className={styles.optionText}>{current.label}</span>
-          <MdExpandMore
-            size={20}
-            className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}
-            aria-hidden
-          />
-        </button>
-        {open ? (
-          <div
-            id={listId}
-            className={styles.rowOptions}
-            role="listbox"
-            aria-label="Temas disponibles"
-          >
-            {THEME_OPTIONS.map((opt) => {
-              const active = theme === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  className={`${styles.rowOption} ${styles[`opt_${opt.id}`]} ${active ? styles.optionActive : ""}`}
-                  onClick={() => {
-                    setTheme(opt.id);
-                    setOpen(false);
-                  }}
-                >
-                  <span className={styles.optionIcon}>
-                    <ThemeGlyph theme={opt.id} size={17} />
-                  </span>
-                  <span className={styles.optionText}>{opt.label}</span>
-                  {active ? <span className={styles.check} aria-hidden>✓</span> : null}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
-    );
-  }
+  }, [open]);
 
   const menu =
     open && mounted && menuPos
@@ -193,7 +122,7 @@ export default function ThemeToggle({
           <ul
             ref={menuRef}
             id={listId}
-            className={`${styles.menu} ${styles.menuPortal} ${styles[`tone_${theme}`]}`}
+            className={`${styles.menu} ${styles.menuPortal} ${isRow ? styles.menuRow : ""} ${styles[`tone_${theme}`]}`}
             role="listbox"
             aria-label="Temas disponibles"
             style={{
@@ -232,6 +161,44 @@ export default function ThemeToggle({
           document.body,
         )
       : null;
+
+  if (isRow) {
+    return (
+      <div
+        ref={rootRef}
+        className={`${styles.rowPanel} ${styles[`tone_${theme}`]} ${className}`.trim()}
+      >
+        <button
+          ref={triggerRef}
+          type="button"
+          className={`${styles.rowTrigger} ${open ? styles.rowTriggerOpen : ""}`}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-label="Elegir tema"
+          title={`Tema: ${current.label}`}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span className={styles.rowHeading}>
+            <MdPalette size={16} aria-hidden />
+            Tema
+          </span>
+          <span className={styles.rowTriggerValue}>
+            <span className={styles.optionIcon}>
+              <ThemeGlyph theme={theme} size={15} />
+            </span>
+            <span className={styles.optionText}>{current.shortLabel}</span>
+            <MdExpandMore
+              size={18}
+              className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}
+              aria-hidden
+            />
+          </span>
+        </button>
+        {menu}
+      </div>
+    );
+  }
 
   return (
     <div

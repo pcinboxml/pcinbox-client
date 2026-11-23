@@ -1,5 +1,5 @@
 .section {
-  width: 90%;
+  width: min(1100px, 92%);
   margin: 20px auto 80px;
   display: flex;
   align-items: flex-start;
@@ -8,8 +8,8 @@
 
 /* Columna imagen: altura fija al viewport; no crece ni se estira con el formulario */
 .containerImg {
-  flex: 0 0 50%;
-  width: 50%;
+  flex: 0 0 48%;
+  width: 48%;
   position: sticky;
   top: 0.75rem;
   align-self: flex-start;
@@ -18,6 +18,7 @@
   max-height: 820px;
   overflow: hidden;
   background: #0f0f12;
+  border-radius: 16px 0 0 16px;
 }
 
 .section .img {
@@ -29,103 +30,187 @@
 }
 
 .containerForm {
-  flex: 1 1 50%;
-  width: 50%;
+  flex: 1 1 52%;
+  width: 52%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   min-width: 0;
-  padding-bottom: 1.5rem;
+  padding: 1.5rem 1.75rem 2rem;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-left: 0;
+  border-radius: 0 16px 16px 0;
+  box-sizing: border-box;
 }
 
-.containerForm .theHead {
-  width: 90%;
-  margin-top: 20px;
+.theHead {
+  width: 100%;
+  margin: 0 0 1.25rem;
+  text-align: center;
 }
 
-.containerForm .theHead>span {
+.headMarketing {
+  margin: 0 0 0.75rem;
   color: var(--app-text-muted);
   font-weight: 600;
-  font-size: 17px;
-  display: block;
-  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.45;
 }
 
-.containerForm .theHead>p {
-  color: var(--app-text-muted);
-  font-size: 14px;
-  margin-top: -18px;
-  text-align: center;
-}
-
-.containerForm .theHead>p span {
+.headTitle {
+  margin: 0 0 0.35rem;
   color: var(--app-brand);
-  font-weight: 600;
-  font-size: 16px;
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-.containerForm form input {
-  border-radius: 5px;
-  padding-left: 10px !important;
-
-  height: 40px;
+.headHint {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
-.containerForm form input[type="password"] {
-  padding-right: 40px !important;
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
-.containerForm form input[type="text"]:not(.phoneInput) {
-  padding-right: 40px !important;
+.nameRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border-strong, var(--app-border));
+  border-radius: 10px;
+  background: var(--app-input-bg, var(--app-surface));
+  color: var(--app-text);
+  font: inherit;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 3px var(--app-brand-soft);
+}
+
+.fieldPassword .input {
+  padding-right: 44px;
+}
+
+.phoneRow {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
 }
 
 .phoneInput {
   border-top-left-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
   border-left: 0 !important;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .ladaSelect {
-  border-top-left-radius: 10px !important;
-  border-bottom-left-radius: 10px !important;
-  border-right: 0 !important;
-  height: 40px;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--app-border-strong, var(--app-border));
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--app-surface-muted, #f4f4f5);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
 }
 
 .eye {
   position: absolute;
-  right: 10px;
-  transform: translateY(50%);
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+}
+
+.containerStrength {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .containerStrength span {
   color: var(--app-brand);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 0.875rem;
 }
 
-.btnRegisterActions button:nth-of-type(1) {
-  padding: 10px;
-  color: var(--app-brand-ink, #fff);
-  font-weight: 600;
-  background: var(--app-brand);
-  border-radius: 10px;
-  width: 100%;
-  margin-bottom: 15px;
-}
-
-.btnRegisterActions button:nth-of-type(2) {
-  padding: 10px;
-  color: var(--app-text);
-  font-weight: 100;
-  background: var(--app-surface);
-  border-radius: 10px;
-  width: 100%;
-  margin-bottom: 15px;
+.btnRegisterActions {
   display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.btnRegisterActions button:first-of-type {
+  padding: 12px 16px;
+  color: var(--app-brand-ink, #fff);
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: var(--app-brand);
+  border: 0;
+  border-radius: 12px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.btnGoogle {
+  padding: 11px 16px;
+  color: var(--app-text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.btnGoogleInner {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
   gap: 10px;
-  align-items: center;
 }
 
 .btnBackHome {
@@ -144,46 +229,6 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.15s ease;
-}
-
-.btnBackHome:hover {
-  border-color: var(--app-brand);
-  color: var(--app-brand);
-  background: var(--app-brand-soft);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--app-brand) 12%, transparent);
-  transform: translateY(-1px);
-}
-
-.btnBackHome:active {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-.btnBackHome:focus-visible {
-  outline: 2px solid var(--app-brand);
-  outline-offset: 2px;
-}
-
-.btnBackHomeIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--app-surface-muted);
-  color: inherit;
-  transition: background 0.2s ease;
-}
-
-.btnBackHome:hover .btnBackHomeIcon {
-  background: color-mix(in srgb, var(--app-brand) 12%, transparent);
 }
 
 @media (max-width: 1090px) {
@@ -194,35 +239,92 @@
 }
 
 @media (max-width: 992px) {
+  .section {
+    width: min(520px, 100%);
+    margin: 12px auto 96px;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+
   .containerImg {
     display: none !important;
   }
 
   .containerForm {
     flex: 1 1 100%;
-    width: 100% !important;
+    width: 100%;
+    padding: 1.15rem 1rem 1.35rem;
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   }
-}
 
-/* @media (max-width: 999px) {
-  .section > div:nth-of-type(1) {
+  .theHead {
+    margin-bottom: 1rem;
+  }
+
+  .headMarketing {
     display: none;
   }
 
-  .section > div:nth-of-type(2) {
-    width: 80%;
-    margin: auto;
+  .headTitle {
+    font-size: 1.45rem;
+  }
+
+  .headHint {
+    font-size: 0.84rem;
+  }
+
+  .form {
+    gap: 0.75rem;
+  }
+
+  .nameRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .input,
+  .ladaSelect {
+    height: 46px;
+  }
+
+  .eye {
+    height: 46px;
+    width: 46px;
+  }
+
+  .ladaSelect {
+    flex-basis: 72px;
+    width: 72px;
   }
 }
 
-@media (min-width: 1328px) {
-  .section {
-    width: 1200px;
+@media (max-width: 380px) {
+  .nameRow {
+    grid-template-columns: 1fr;
   }
-} */
 
-:global(html.dark) .containerForm .theHead>p span,
-:global(html.dark) .containerStrength span,
-:global(html.dark) .btnBackHome:hover {
+  .containerForm {
+    padding: 1rem 0.85rem 1.2rem;
+  }
+}
+
+:global(html.dark) .containerForm {
+  background: var(--app-surface);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global(html.dark) .headTitle,
+:global(html.dark) .containerStrength span {
   color: var(--app-brand);
+}
+
+:global(html.dark) .ladaSelect {
+  background: var(--app-surface-muted, #16161c);
+}
+
+:global(html.dark) .btnGoogle {
+  background: var(--app-surface-elevated, var(--app-surface));
+  border-color: rgba(255, 255, 255, 0.12);
 }
