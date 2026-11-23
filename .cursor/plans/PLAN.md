@@ -1,4 +1,7 @@
-# Tema sidebar — menú flotante
+# Opciones entrega — quantity visible
 
-## Hecho
-- Opciones de tema en portal `fixed` (tipo select), sin empujar el drawer.
+## Causa
+Chip con fondo `brand` + texto forzado a `brand-text` → mismo color, número invisible.
+
+## Fix
+Usar tokens `--app-qty-*` (fondo suave + texto brand).
