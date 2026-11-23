@@ -1296,18 +1296,71 @@ html[data-theme="blue"] .arma-quiz {
 
 }
 
-/* Opciones en una columna */
+/* Móvil: 2 columnas; cada opción en layout vertical (más aire) */
 @media (max-width: 639px) {
   .arma-quiz-options {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .arma-quiz-option {
     --icon: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 132px;
+    padding: 14px 12px 12px;
+  }
+
+  .arma-quiz-option-icon {
+    width: var(--icon);
+    height: var(--icon);
+    flex: 0 0 auto;
+  }
+
+  .arma-quiz-option-text {
+    width: 100%;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .arma-quiz-option-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .arma-quiz-option-text strong {
+    font-size: 0.92rem;
+    line-height: 1.3;
+    padding-right: 22px;
+  }
+
+  .arma-quiz-option-text span {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  /* Si hay número impar, la última opción ocupa todo el ancho */
+  .arma-quiz-option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
     gap: 12px;
-    min-height: 72px;
-    padding: 12px 14px;
+    padding: 14px 16px;
+  }
+
+  .arma-quiz-option:last-child:nth-child(odd) .arma-quiz-option-text strong {
+    padding-right: 0;
   }
 
   .arma-quiz-footer {
@@ -1508,7 +1561,7 @@ html[data-theme="blue"] .arma-quiz {
   }
 }
 
-/* Celular chico */
+/* Celular chico: 2 cols verticales, tipografía un poco menor */
 @media (max-width: 379px) {
   .arma-tu-pc-page {
     padding: 8px;
@@ -1518,24 +1571,38 @@ html[data-theme="blue"] .arma-quiz {
     padding: 18px 10px 10px;
   }
 
+  .arma-quiz-options {
+    gap: 8px;
+  }
+
   .arma-quiz-option {
-    --icon: 38px;
-    grid-template-columns: var(--icon) minmax(0, 1fr) 20px;
-    gap: 10px;
-    padding: 10px 12px;
+    --icon: 40px;
+    min-height: 124px;
+    gap: 8px;
+    padding: 12px 10px 10px;
   }
 
   .arma-quiz-option-check {
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .arma-quiz-option-icon svg {
     width: 20px;
     height: 20px;
   }
 
   .arma-quiz-option-text strong {
-    font-size: 0.92rem;
+    font-size: 0.86rem;
+    padding-right: 18px;
   }
 
   .arma-quiz-option-text span {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 }
 

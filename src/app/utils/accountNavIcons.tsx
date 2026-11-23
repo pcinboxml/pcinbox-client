@@ -6,14 +6,12 @@ import {
   MdMemory,
   MdPerson,
   MdShoppingBag,
-  MdShoppingCart,
 } from "react-icons/md";
 
 /** Íconos del menú Mi cuenta (desktop + drawer móvil). */
 export const ACCOUNT_NAV_ICONS: Record<string, IconType> = {
   "/perfil": MdPerson,
   "/cambiar-contrasena": MdLock,
-  "/ordenes": MdShoppingCart,
   "/historial-de-compras": MdShoppingBag,
   "/reservas/mantenimiento": MdBuild,
   "/reservas/historial": MdHistory,

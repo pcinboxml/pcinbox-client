@@ -1,6 +1,7 @@
-# Foto perfil menú cuenta
+# Retirar página / opción Carrito (`/ordenes`)
 
 ## Hecho
-1. Avatar menú cuenta: 96px.
-2. Sin foto propia → siempre `/user.jpeg` (gris); nunca foto de Google.
-3. Fallback de `ImgWithFallback` en menú/perfil/drawer → `/user.jpeg`.
+- Quitado “Carrito” de `accountNavLinks` / iconos.
+- `/ordenes` → redirect a `/principal` + `requestOpenCart`.
+- Limpiados handlers sidebar/navbar, bootstrap y Cypress.
+- Eliminados `ordenes.module.css` y `useOrdenes.tsx`.

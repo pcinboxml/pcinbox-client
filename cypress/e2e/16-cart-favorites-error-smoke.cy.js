@@ -1,6 +1,6 @@
 /**
  * @tags cart, favorites, smoke
- * Fallo de carga ≠ lista vacía (carrito página + favoritos).
+ * Fallo de carga ≠ lista vacía (favoritos; carrito ya no tiene página /ordenes).
  */
 describe("Smoke — carrito/favoritos listError", () => {
   beforeEach(() => {
@@ -16,19 +16,10 @@ describe("Smoke — carrito/favoritos listError", () => {
     cy.setAuthSession({ token: `e30.${payload}.signature` });
   });
 
-  it("/ordenes muestra error + Reintentar si getCart falla (no vacío fingido)", () => {
-    cy.intercept("GET", "**/cart/getCart*", {
-      statusCode: 500,
-      body: { message: "fallo forzado cart" },
-    }).as("getCartFail");
-
+  it("/ordenes ya no es página de carrito: redirige a principal", () => {
     cy.visit("/ordenes");
-    cy.wait("@getCartFail");
-    cy.get('[data-cy="cart-page-list-error"]', { timeout: 15000 }).should(
-      "be.visible",
-    );
-    cy.get('[data-cy="cart-page-list-retry"]').should("be.visible");
-    cy.contains(/carrito está vacío/i).should("not.exist");
+    cy.url({ timeout: 15000 }).should("include", "/principal");
+    cy.get("body").should("be.visible");
   });
 
   it("/favorites muestra error + Reintentar si getFavorites falla", () => {

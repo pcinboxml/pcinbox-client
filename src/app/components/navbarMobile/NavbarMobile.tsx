@@ -50,7 +50,6 @@ import ThemeToggle from "../themeToggle/ThemeToggle";
 import BrandLogo from "../brandLogo/BrandLogo";
 import HalloweenAccent from "../halloweenDecor/HalloweenAccent";
 import HalloweenNavTrim from "../halloweenDecor/HalloweenNavTrim";
-import { isCartCompactViewport } from "@/app/utils/cartUiEvents";
 
 const NavbarResponsive = () => {
   const cyReady = useCyReady();
@@ -212,11 +211,6 @@ const NavbarResponsive = () => {
   };
 
   const goToAccountPath = (path: string) => {
-    if (path === "/ordenes" && isCartCompactViewport()) {
-      closeMobileMenu();
-      openCart("click");
-      return;
-    }
     onRouterLink(path);
     closeMobileMenu();
   };
@@ -556,9 +550,23 @@ const NavbarResponsive = () => {
                               src={profilePhotoUrl}
                               fallbackSrc="/user.jpeg"
                             />
-                            <span className="user-name">
-                              {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`}
-                            </span>
+                            <div className="user-meta">
+                              <span className="user-meta-label">Cuenta</span>
+                              <span
+                                className="user-name"
+                                title={localStorage.getItem("name") || "Usuario"}
+                              >
+                                {localStorage.getItem("name") || "Usuario"}
+                              </span>
+                              {localStorage.getItem("lastname") ? (
+                                <span
+                                  className="user-lastname"
+                                  title={localStorage.getItem("lastname") || ""}
+                                >
+                                  {localStorage.getItem("lastname")}
+                                </span>
+                              ) : null}
+                            </div>
                           </div>
                           <div className="menu-cuenta-col">
                             <ul className="menu-cuenta-links">
@@ -956,25 +964,6 @@ const NavbarResponsive = () => {
                       </button>
                     </>
                   )}
-
-                  {/* <button
-                    className="drawer-nav-item"
-                    onClick={() => {
-                      onRouterLink("/ordenes");
-                      closeMobileMenu();
-                    }}
-                  >
-                    <MdShoppingCart size={20} color="var(--app-brand)" />
-                    <span>Carrito</span>
-                    {totalItems > 0 && (
-                      <span className="drawer-badge">{totalItems}</span>
-                    )}
-                    <MdChevronRight
-                      size={18}
-                      color="#ccc"
-                      className="ml-auto"
-                    />
-                  </button> */}
 
                   <button
                     className="drawer-nav-item"

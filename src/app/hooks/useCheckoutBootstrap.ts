@@ -13,7 +13,6 @@ const CHECKOUT_PATH_PREFIXES = [
   "/opciones-entrega",
   "/forma-de-pago",
   "/resumen",
-  "/ordenes",
 ];
 
 function isCheckoutPath(pathname: string | null): boolean {

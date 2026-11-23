@@ -528,16 +528,23 @@ const Navbar = () => {
                               alt="Foto de perfil"
                               fallbackSrc="/user.jpeg"
                             />
-
-                            <span className="user-name">
-                              {`${localStorage.getItem("name")
-                                ? localStorage.getItem("name")
-                                : ""
-                                } ${localStorage.getItem("lastname")
-                                  ? localStorage.getItem("lastname")
-                                  : ""
-                                }`}
-                            </span>
+                            <div className="user-meta">
+                              <span className="user-meta-label">Cuenta</span>
+                              <span
+                                className="user-name"
+                                title={localStorage.getItem("name") || "Usuario"}
+                              >
+                                {localStorage.getItem("name") || "Usuario"}
+                              </span>
+                              {localStorage.getItem("lastname") ? (
+                                <span
+                                  className="user-lastname"
+                                  title={localStorage.getItem("lastname") || ""}
+                                >
+                                  {localStorage.getItem("lastname")}
+                                </span>
+                              ) : null}
+                            </div>
                           </div>
 
                           <div className="menu-cuenta-col">

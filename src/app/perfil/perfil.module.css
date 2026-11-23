@@ -46,40 +46,52 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 1.1rem;
   margin-bottom: 1.25rem;
-  padding: 1.25rem;
-  border: 1px solid var(--app-brand-soft);
-  border-radius: 16px;
+  padding: 1.35rem 1.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
   background: var(--app-surface);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.06),
+    0 14px 28px rgba(0, 0, 0, 0.08);
 }
 
 .photoWrap {
   position: relative;
   flex-shrink: 0;
-  width: 7.5rem;
-  height: 7.5rem;
-  overflow: hidden;
-  border: 2px solid #f3f4f6;
+  width: 7.25rem;
+  height: 7.25rem;
+  overflow: visible;
+  border: 0;
   border-radius: 9999px;
-  background: var(--app-bg);
+  padding: 3px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #e8c98a 0%, #c4a574 45%, var(--app-brand) 100%);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--app-brand-soft) 75%, transparent),
+    0 10px 22px rgba(0, 0, 0, 0.14);
 }
 
 .photoWrap :global(.image-fallback-wrapper) {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--app-surface-muted);
 }
 
 .photoOverlay {
   position: absolute;
-  inset: 0;
+  inset: 3px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
   background: rgba(255, 255, 255, 0.7);
   opacity: 0;
   transition: opacity 0.2s ease, background 0.2s ease;
@@ -140,6 +152,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  border-radius: 50%;
 }
 
 .profileInfo {
@@ -148,18 +161,38 @@
 }
 
 .profileName {
-  margin: 0 0 0.25rem;
+  margin: 0;
   color: var(--app-text);
-  font-size: 1.125rem;
-  font-weight: 700;
-  word-break: break-word;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileLastname {
+  margin: 0.15rem 0 0;
+  color: #a67845;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .profileEmail {
-  margin: 0;
+  margin: 0.45rem 0 0;
   color: var(--app-text-muted);
   font-size: 0.875rem;
-  word-break: break-word;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .profileHint {
@@ -1125,11 +1158,14 @@
   .profileCard {
     flex-direction: row;
     align-items: center;
-    padding: 1.5rem;
+    gap: 1.25rem;
+    padding: 1.35rem 1.5rem;
   }
 
   .profileInfo {
     text-align: left;
+    flex: 1;
+    min-width: 0;
   }
 
   .field {
@@ -1241,7 +1277,20 @@
 }
 
 :global(html.dark) .photoWrap {
-  border-color: var(--app-border);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--app-brand) 22%, transparent),
+    0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+:global(html.dark) .profileLastname {
+  color: #e0c08a;
+}
+
+:global(html.dark) .profileCard {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.28),
+    0 18px 36px rgba(0, 0, 0, 0.35);
 }
 
 :global(html.dark) .sectionTitle {

@@ -1,6 +1,6 @@
 /**
  * @tags cart, favorites
- * Carrito, favoritos y modales de sesión.
+ * Carrito (modal/sidebar), favoritos y modales de sesión.
  */
 describe("Carrito y favoritos", () => {
   beforeEach(() => {
@@ -8,16 +8,17 @@ describe("Carrito y favoritos", () => {
     cy.stubCartApis();
   });
 
-  describe("Carrito /ordenes", () => {
-    it("invitado puede ver página de carrito vacío o redirigir", () => {
+  describe("Carrito (sin página /ordenes)", () => {
+    it("visita a /ordenes redirige a principal", () => {
       cy.visit("/ordenes");
-      cy.get("body").should("be.visible");
+      cy.url({ timeout: 15000 }).should("include", "/principal");
     });
 
-    it("usuario autenticado accede a /ordenes", () => {
+    it("usuario autenticado: /ordenes abre flujo de carrito y sale de la página", () => {
       cy.setAuthSession();
       cy.visit("/ordenes");
-      cy.url().should("include", "/ordenes");
+      cy.url({ timeout: 15000 }).should("include", "/principal");
+      cy.get("body").should("be.visible");
     });
   });
 

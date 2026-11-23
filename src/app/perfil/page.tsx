@@ -134,9 +134,17 @@ const MiCuenta = () => {
             </div>
 
             <div className={styles.profileInfo}>
-              <h2 className={styles.profileName}>
-                {fullName || "Usuario PCinBOX"}
+              <h2
+                className={styles.profileName}
+                title={dataPerfil.name || fullName || "Usuario PCinBOX"}
+              >
+                {dataPerfil.name || "Usuario PCinBOX"}
               </h2>
+              {dataPerfil.lastname ? (
+                <p className={styles.profileLastname} title={dataPerfil.lastname}>
+                  {dataPerfil.lastname}
+                </p>
+              ) : null}
               <p className={styles.profileEmail}>{dataPerfil.email}</p>
             </div>
           </div>
