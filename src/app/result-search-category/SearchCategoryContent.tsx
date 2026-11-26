@@ -90,7 +90,7 @@ import {
 import {
   collectStorageCapacitiesFromProducts,
   countProductsByStorageCapacity,
-  isStorageCategoryName,
+  isCapacityFilterCategoryName,
   parseStorageCapacityGb,
   productMatchesStorageCapacity,
 } from "../utils/storageCapacityFilters";
@@ -641,7 +641,9 @@ const SearchCategoryContent = () => {
   }, [dataCategories, categoryId, dataCopy]);
 
   const showPowerBackupFilter = isPowerBackupCategoryName(listingCategoryName);
-  const showStorageCapacityFilter = isStorageCategoryName(listingCategoryName);
+  const showStorageCapacityFilter = isCapacityFilterCategoryName(
+    listingCategoryName,
+  );
 
   const availableStorageCapacities = useMemo(
     () =>
@@ -1231,7 +1233,7 @@ const SearchCategoryContent = () => {
         setProcessorTipoMemoria(null);
       }
 
-      if (findCategory && isStorageCategoryName(findCategory.name)) {
+      if (findCategory && isCapacityFilterCategoryName(findCategory.name)) {
         setStorageCapacityGb(null);
       }
     }

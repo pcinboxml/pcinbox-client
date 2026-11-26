@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   collectStorageCapacitiesFromProducts,
   extractStorageCapacities,
+  isCapacityFilterCategoryName,
   isStorageCapacityProp,
   isStorageCategoryName,
   parseStorageCapacityGb,
@@ -15,6 +16,13 @@ test("detecta la categoría Almacenamiento con acentos y plural", () => {
   assert.equal(isStorageCategoryName("ALMACENAMIENTOS"), true);
   assert.equal(isStorageCategoryName("Disco / Almacenamiento"), true);
   assert.equal(isStorageCategoryName("Memoria RAM"), false);
+});
+
+test("el filtro de capacidad aplica a Almacenamiento y Memoria RAM", () => {
+  assert.equal(isCapacityFilterCategoryName("Almacenamiento"), true);
+  assert.equal(isCapacityFilterCategoryName("Memoria RAM"), true);
+  assert.equal(isCapacityFilterCategoryName("MEMORIAS"), true);
+  assert.equal(isCapacityFilterCategoryName("Procesadores"), false);
 });
 
 test("extrae GB y TB del nombre y omite velocidades Gb/s", () => {
@@ -69,10 +77,42 @@ test("lee capacidad de la ficha y cae a name/descripcion si no hay specs", () =>
   );
 });
 
+test("lee capacidad típica de módulos RAM desde nombre o ficha", () => {
+  assert.deepEqual(
+    readProductStorageCapacities({
+      name: "Memoria RAM DDR5 16GB 5600MHz",
+      caracteristicas: null,
+    }),
+    [{ gb: 16, label: "16 GB" }],
+  );
+
+  assert.deepEqual(
+    extractStorageCapacities("Kit RAM 2x8GB DDR4 3200"),
+    [{ gb: 8, label: "8 GB" }],
+  );
+
+  assert.deepEqual(
+    readProductStorageCapacities({
+      name: "Memoria Kingston Fury",
+      caracteristicas: [{ prop: "Capacidad de memoria", value: "32 GB" }],
+    }),
+    [{ gb: 32, label: "32 GB" }],
+  );
+
+  assert.deepEqual(
+    readProductStorageCapacities({
+      name: "Memoria DDR4 4GB",
+    }),
+    [{ gb: 4, label: "4 GB" }],
+  );
+});
+
 test("props de capacidad y no de velocidad", () => {
   assert.equal(isStorageCapacityProp("Capacidad"), true);
   assert.equal(isStorageCapacityProp("Storage capacity"), true);
+  assert.equal(isStorageCapacityProp("Capacidad de memoria"), true);
   assert.equal(isStorageCapacityProp("Velocidad de lectura"), false);
+  assert.equal(isStorageCapacityProp("Frecuencia de memoria"), false);
 });
 
 test("match, collect y parse de URL", () => {

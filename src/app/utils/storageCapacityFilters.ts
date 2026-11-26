@@ -40,7 +40,7 @@ function normalizePropKey(value: unknown): string {
 }
 
 /**
- * Props de ficha que suelen traer el tamaño del disco.
+ * Props de ficha que suelen traer el tamaño (disco o módulo RAM).
  * Si el proveedor no usa estas claves, igual se lee del texto libre.
  */
 export function isStorageCapacityProp(prop: unknown): boolean {
@@ -65,7 +65,18 @@ export function isStorageCapacityProp(prop: unknown): boolean {
     key === "capacidad ssd" ||
     key === "capacidad hdd" ||
     key === "ssd capacity" ||
-    key === "hdd capacity"
+    key === "hdd capacity" ||
+    key === "capacidad de memoria" ||
+    key === "capacidad memoria" ||
+    key === "capacidad ram" ||
+    key === "memory size" ||
+    key === "memory capacity" ||
+    key === "ram capacity" ||
+    key === "ram size" ||
+    key === "module size" ||
+    key === "densidad de memoria" ||
+    key === "tamano de memoria" ||
+    key === "tamaño de memoria"
   ) {
     return true;
   }
@@ -74,7 +85,12 @@ export function isStorageCapacityProp(prop: unknown): boolean {
     key.includes("capacidad") ||
     key.includes("capacity") ||
     key.includes("almacenamiento") ||
-    key.includes("storage");
+    key.includes("storage") ||
+    ((key.includes("memoria") || key.includes("memory") || key.includes("ram")) &&
+      (key.includes("tamano") ||
+        key.includes("tamaño") ||
+        key.includes("size") ||
+        key.includes("densidad")));
   const looksLikeSpeed =
     key.includes("velocidad") ||
     key.includes("speed") ||
@@ -82,7 +98,10 @@ export function isStorageCapacityProp(prop: unknown): boolean {
     key.includes("lectura") ||
     key.includes("escritura") ||
     key.includes("read") ||
-    key.includes("write");
+    key.includes("write") ||
+    key.includes("frecuencia") ||
+    key.includes("frequency") ||
+    key.includes("mhz");
 
   return hasCapacidad && !looksLikeSpeed;
 }
@@ -108,8 +127,8 @@ function capacityFromAmount(amount: number, unit: "gb" | "tb"): StorageCapacity 
       ? Math.round(amount * TB_IN_GB)
       : Math.round(amount);
   if (gb < 1 || gb > 1_000_000) return null;
-  // Capacidades de disco típicas; descarta ruido raro (p.ej. "3 GB/s" mal parseado).
-  if (unit === "gb" && gb < 8) return null;
+  // RAM desde 4 GB; discos suelen ser mayores. Gb/s ya se filtra por sufijo.
+  if (unit === "gb" && gb < 4) return null;
   return { gb, label: labelForGb(gb) };
 }
 
@@ -189,6 +208,21 @@ export function isStorageCategoryName(name: unknown): boolean {
       token === "almacenamientos" ||
       token === "storage" ||
       token === "storages",
+  );
+}
+
+/**
+ * Categorías donde aplica el filtro Capacidad (GB): Almacenamiento y Memoria RAM.
+ * RAM se detecta aquí para no acoplar este util a memoryTypeFilters.
+ */
+export function isCapacityFilterCategoryName(name: unknown): boolean {
+  if (isStorageCategoryName(name)) return true;
+  const tokens = hardenText(name).split(" ").filter(Boolean);
+  return tokens.some(
+    (token) =>
+      token === "ram" ||
+      token.startsWith("memoria") ||
+      token.startsWith("memory"),
   );
 }
 
