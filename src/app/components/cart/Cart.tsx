@@ -42,6 +42,27 @@ export const Cart = () => {
   return <ImgWithFallback src="/carrito.png" loading="lazy" className="cart-icon-img" alt="" />;
 };
 
+function CartLoadingState({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="cart-loading" role="status" aria-label="Cargando carrito">
+      <div className="cart-loading-spinner" aria-hidden />
+      <p className="cart-loading-label">Cargando carrito</p>
+      <div className="cart-loading-skeleton" aria-hidden>
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="cart-loading-row">
+            <div className="cart-loading-thumb" />
+            <div className="cart-loading-lines">
+              <div className="cart-loading-line cart-loading-line--title" />
+              <div className="cart-loading-line cart-loading-line--meta" />
+              <div className="cart-loading-line cart-loading-line--price" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const ModalCart = ({
   onMouseLeaveCart,
   closeCartNow,
@@ -448,9 +469,7 @@ export const ModalCart = ({
 
         <div className="cart-modal-body contentCart">
           {!ready && loadingCartPage ? (
-            <div className="cart-empty-state">
-              <p className="cart-empty-title">Cargando…</p>
-            </div>
+            <CartLoadingState />
           ) : listError ? (
             <div
               className="cart-empty-state"
@@ -479,7 +498,7 @@ export const ModalCart = ({
           ) : (
             <div className="cart-items-list">
               {loadingCartPage && items.length === 0 ? (
-                <p className="cart-empty-title">Cargando…</p>
+                <CartLoadingState rows={2} />
               ) : null}
               {items.map((product: ProductI) => {
                 const qty = getItemQuantity(product);
