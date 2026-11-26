@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
+import CatalogPageSkeleton from "../components/skeleton/CatalogPageSkeleton";
 import SearchCategoryContent from "./SearchCategoryContent";
 import SoftwareCategoryContent from "./SoftwareCategoryContent";
 
@@ -19,7 +20,7 @@ export default function CategoryResultsContent() {
   }, []);
 
   if (!isHydrated || (categoryId > 0 && dataCategories.length === 0)) {
-    return <div className="py-16 text-center">Cargando categoría...</div>;
+    return <CatalogPageSkeleton variant="category" />;
   }
 
   const softwareCategory = dataCategories.find(

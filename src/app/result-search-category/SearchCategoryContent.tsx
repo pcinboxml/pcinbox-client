@@ -2,8 +2,8 @@
 
 import styles from "./result-search-category.module.css";
 import ImageWithFallback from "@/app/components/imageWithFallback/ImageWithFallback";
-import { Alert } from "@mui/material";
 import EmptyState from "../components/emptyState/EmptyState";
+import CatalogPageSkeleton from "../components/skeleton/CatalogPageSkeleton";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import useProveedores from "../services/proveedores/useProveedores";
 import useService from "../services/useService";
@@ -87,6 +87,13 @@ import {
   productMatchesPowerBackupKind,
   type PowerBackupKind,
 } from "../utils/powerBackupFilters";
+import {
+  collectStorageCapacitiesFromProducts,
+  countProductsByStorageCapacity,
+  isStorageCategoryName,
+  parseStorageCapacityGb,
+  productMatchesStorageCapacity,
+} from "../utils/storageCapacityFilters";
 
 function categoryNameFromProduct(product: any): string {
   return String(
@@ -212,6 +219,9 @@ const SearchCategoryContent = () => {
   const [powerBackupKind, setPowerBackupKind] = useState<PowerBackupKind | null>(
     null,
   );
+  const [storageCapacityGb, setStorageCapacityGb] = useState<number | null>(
+    null,
+  );
 
   const [searchText, setSearchText] = useState<string>("");
   const debouncedSearchText = useDebounced(searchText, 300);
@@ -232,6 +242,7 @@ const SearchCategoryContent = () => {
     processorTipoMemoria: string | null;
     processorSocketProcesador: string | null;
     powerBackupKind: PowerBackupKind | null;
+    storageCapacityGb: number | null;
     selectedBranches: BranchStockFilterId[];
     searchText: string;
   };
@@ -252,6 +263,9 @@ const SearchCategoryContent = () => {
   const uiPowerBackupKind = deferFilters
     ? filterDraft.powerBackupKind
     : powerBackupKind;
+  const uiStorageCapacityGb = deferFilters
+    ? filterDraft.storageCapacityGb
+    : storageCapacityGb;
   const uiSelectedBranches = deferFilters
     ? filterDraft.selectedBranches
     : selectedBranches;
@@ -265,6 +279,7 @@ const SearchCategoryContent = () => {
         processorTipoMemoria,
         processorSocketProcesador,
         powerBackupKind,
+        storageCapacityGb,
         selectedBranches: [...selectedBranches],
         searchText,
       });
@@ -302,6 +317,7 @@ const SearchCategoryContent = () => {
       setProcessorTipoMemoria(filterDraft.processorTipoMemoria);
       setProcessorSocketProcesador(filterDraft.processorSocketProcesador);
       setPowerBackupKind(filterDraft.powerBackupKind);
+      setStorageCapacityGb(filterDraft.storageCapacityGb);
       setSelectedBranches(filterDraft.selectedBranches);
       setSearchText(filterDraft.searchText);
     }
@@ -352,6 +368,14 @@ const SearchCategoryContent = () => {
     }
   };
 
+  const setUiStorageCapacityGb = (value: number | null) => {
+    if (deferFilters) {
+      setFilterDraft((d) => (d ? { ...d, storageCapacityGb: value } : d));
+    } else {
+      setStorageCapacityGb(value);
+    }
+  };
+
   const setUiSearchText = (value: string) => {
     const next = clampSearchQuery(value);
     if (deferFilters) {
@@ -395,6 +419,7 @@ const SearchCategoryContent = () => {
     processorTipoMemoria,
     processorSocketProcesador,
     powerBackupKind,
+    storageCapacityGb,
     searchText,
     orderBy,
     selectedBranches,
@@ -411,6 +436,7 @@ const SearchCategoryContent = () => {
       processorTipoMemoria ||
       processorSocketProcesador ||
       powerBackupKind ||
+      storageCapacityGb ||
       searchText.trim() ||
       page > 1 ||
       filterDraft)
@@ -421,6 +447,7 @@ const SearchCategoryContent = () => {
     setProcessorTipoMemoria(null);
     setProcessorSocketProcesador(null);
     setPowerBackupKind(null);
+    setStorageCapacityGb(null);
     setSearchText("");
     setPage(1);
     setFilterDraft(null);
@@ -430,6 +457,7 @@ const SearchCategoryContent = () => {
       processorTipoMemoria: null,
       processorSocketProcesador: null,
       powerBackupKind: null,
+      storageCapacityGb: null,
       searchText: "",
       orderBy,
       selectedBranches: [],
@@ -464,6 +492,8 @@ const SearchCategoryContent = () => {
    * posterior es considerado acción del usuario y sí dispara esos efectos.
    */
   const isRestoringRef = useRef(true);
+  /** Evita serializar la URL antes de que el restore desde searchParams haga commit. */
+  const [urlSyncReady, setUrlSyncReady] = useState(false);
   /** Contexto de búsqueda (id/name/category/single) para resetear page al elegir otra coincidencia sin remount. */
   const prevSearchContextRef = useRef<string | null>(null);
   /** Evita que una búsqueda lenta pise el producto de un clic más nuevo. */
@@ -611,6 +641,15 @@ const SearchCategoryContent = () => {
   }, [dataCategories, categoryId, dataCopy]);
 
   const showPowerBackupFilter = isPowerBackupCategoryName(listingCategoryName);
+  const showStorageCapacityFilter = isStorageCategoryName(listingCategoryName);
+
+  const availableStorageCapacities = useMemo(
+    () =>
+      showStorageCapacityFilter
+        ? collectStorageCapacitiesFromProducts(dataCopy)
+        : [],
+    [dataCopy, showStorageCapacityFilter],
+  );
 
   const powerBackupCounts = useMemo(
     () => ({
@@ -680,6 +719,16 @@ const SearchCategoryContent = () => {
       );
     }
 
+    if (
+      single !== "1" &&
+      showStorageCapacityFilter &&
+      storageCapacityGb != null
+    ) {
+      filtered = filtered.filter((item: any) =>
+        productMatchesStorageCapacity(item, storageCapacityGb),
+      );
+    }
+
     const termSource = searchText.trim() === "" ? "" : debouncedSearchText;
     const term = normalizeSearchTerm(termSource).trim();
     if (single !== "1" && term.length >= 3) {
@@ -708,6 +757,8 @@ const SearchCategoryContent = () => {
     processorSocketProcesador,
     powerBackupKind,
     showPowerBackupFilter,
+    storageCapacityGb,
+    showStorageCapacityFilter,
     searchText,
     debouncedSearchText,
     orderBy,
@@ -764,6 +815,7 @@ const SearchCategoryContent = () => {
       processorTipoMemoria,
       processorSocketProcesador,
       powerBackupKind,
+      storageCapacityGb,
       searchText: debouncedSearchText,
       orderBy,
       selectedBranches,
@@ -786,6 +838,7 @@ const SearchCategoryContent = () => {
         previous.processorSocketProcesador ===
           currentFilters.processorSocketProcesador &&
         previous.powerBackupKind === currentFilters.powerBackupKind &&
+        previous.storageCapacityGb === currentFilters.storageCapacityGb &&
         previous.orderBy === currentFilters.orderBy &&
         JSON.stringify(previous.selectedBranches) ===
           JSON.stringify(currentFilters.selectedBranches) &&
@@ -812,6 +865,7 @@ const SearchCategoryContent = () => {
     processorTipoMemoria,
     processorSocketProcesador,
     powerBackupKind,
+    storageCapacityGb,
     debouncedSearchText,
     orderBy,
     selectedBranches,
@@ -943,9 +997,12 @@ const SearchCategoryContent = () => {
   // En el producto elegido no se escriben esos filtros. `updateURL` usa
   // `router.replace` con `scroll:false`.
   useEffect(() => {
-    if (isRestoringRef.current) return;
+    if (isRestoringRef.current || !urlSyncReady) return;
 
     const hideListingFilters = single === "1" || freshSearch;
+    // Mientras el nombre de categoría aún no carga, no quitar params
+    // category-specific (si no, el reload borra capacidadGb / tipoEquipo).
+    const categoryFiltersReady = Boolean(listingCategoryName);
 
     updateURL("/result-search-category", {
       // Contexto de búsqueda (claves base — siempre presentes)
@@ -962,9 +1019,13 @@ const SearchCategoryContent = () => {
       socketProcesador:
         hideListingFilters ? undefined : processorSocketProcesador || undefined,
       tipoEquipo:
-        hideListingFilters || !showPowerBackupFilter
+        hideListingFilters || (categoryFiltersReady && !showPowerBackupFilter)
           ? undefined
           : powerBackupKind || undefined,
+      capacidadGb:
+        hideListingFilters || (categoryFiltersReady && !showStorageCapacityFilter)
+          ? undefined
+          : storageCapacityGb ?? undefined,
       search: hideListingFilters ? undefined : debouncedSearchText || undefined,
       branches:
         hideListingFilters
@@ -980,6 +1041,9 @@ const SearchCategoryContent = () => {
     processorSocketProcesador,
     powerBackupKind,
     showPowerBackupFilter,
+    storageCapacityGb,
+    showStorageCapacityFilter,
+    listingCategoryName,
     debouncedSearchText,
     selectedBranches,
     idProduct,
@@ -987,6 +1051,7 @@ const SearchCategoryContent = () => {
     categoryId,
     single,
     freshSearch,
+    urlSyncReady,
   ]);
 
   // ── Restaurar estado desde URL al montar (o al navegar atrás/adelante) ───
@@ -1005,6 +1070,7 @@ const SearchCategoryContent = () => {
     const tipoMemoriaParam = get("tipoMemoria")?.trim() || null;
     const socketProcesadorParam = get("socketProcesador") as string | null;
     const powerBackupParam = parsePowerBackupKind(get("tipoEquipo"));
+    const storageCapacityParam = parseStorageCapacityGb(get("capacidadGb"));
     const searchParam = get("search") || "";
     const branchesParam = parseBranchStockFilterIds(get("branches"));
     const openedSingleProduct = get("single") === "1";
@@ -1021,6 +1087,7 @@ const SearchCategoryContent = () => {
       if (tipoMemoriaParam) setProcessorTipoMemoria(tipoMemoriaParam);
       if (socketProcesadorParam) setProcessorSocketProcesador(socketProcesadorParam);
       if (powerBackupParam) setPowerBackupKind(powerBackupParam);
+      if (storageCapacityParam != null) setStorageCapacityGb(storageCapacityParam);
       if (searchParam) setSearchText(clampSearchQuery(searchParam));
       if (branchesParam.length) setSelectedBranches(branchesParam);
     }
@@ -1037,6 +1104,7 @@ const SearchCategoryContent = () => {
           processorTipoMemoria: null,
           processorSocketProcesador: null,
           powerBackupKind: null,
+          storageCapacityGb: null,
           searchText: "",
           orderBy: "",
           selectedBranches: [] as BranchStockFilterId[],
@@ -1047,6 +1115,7 @@ const SearchCategoryContent = () => {
           processorTipoMemoria: tipoMemoriaParam ?? null,
           processorSocketProcesador: socketProcesadorParam ?? null,
           powerBackupKind: powerBackupParam,
+          storageCapacityGb: storageCapacityParam,
           searchText: clampSearchQuery(searchParam),
           orderBy: orderParam,
           selectedBranches: branchesParam,
@@ -1058,6 +1127,7 @@ const SearchCategoryContent = () => {
     // Marcar como "ya no estamos restaurando" para que los efectos de
     // filtro/paginación actúen normalmente desde ahora en adelante.
     isRestoringRef.current = false;
+    setUrlSyncReady(true);
 
     if (get("fresh") === "1" && !openedSingleProduct) {
       updateURL("/result-search-category", {
@@ -1073,6 +1143,14 @@ const SearchCategoryContent = () => {
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
     }
+
+    // Strict Mode re-ejecuta efectos en el mismo commit con state aún vacío.
+    // Si serialize corre antes del re-render, borra los filtros de la URL y el
+    // 2.º restore ya no los encuentra. El cleanup bloquea hasta el siguiente restore.
+    return () => {
+      isRestoringRef.current = true;
+      setUrlSyncReady(false);
+    };
   }, []);
 
   const availableMarcas = useMemo(() => {
@@ -1100,6 +1178,7 @@ const SearchCategoryContent = () => {
       processorTipoMemoria ||
       processorSocketProcesador ||
       (showPowerBackupFilter && powerBackupKind) ||
+      (showStorageCapacityFilter && storageCapacityGb != null) ||
       searchText.trim(),
   );
 
@@ -1111,6 +1190,7 @@ const SearchCategoryContent = () => {
     setProcessorTipoMemoria(null);
     setProcessorSocketProcesador(null);
     setPowerBackupKind(null);
+    setStorageCapacityGb(null);
     setOrderBy("");
     setFilterValue("");
     setSearchText("");
@@ -1121,6 +1201,7 @@ const SearchCategoryContent = () => {
       processorTipoMemoria: null,
       processorSocketProcesador: null,
       powerBackupKind: null,
+      storageCapacityGb: null,
       searchText: "",
       orderBy: "",
       selectedBranches: [],
@@ -1149,6 +1230,10 @@ const SearchCategoryContent = () => {
       if (findCategory && isRamCategoryName(findCategory.name)) {
         setProcessorTipoMemoria(null);
       }
+
+      if (findCategory && isStorageCategoryName(findCategory.name)) {
+        setStorageCapacityGb(null);
+      }
     }
     setMarca("");
     setSelectedBranches([]);
@@ -1156,6 +1241,7 @@ const SearchCategoryContent = () => {
     setFilterValue("");
     setSearchText("");
     setPowerBackupKind(null);
+    setStorageCapacityGb(null);
     // *** SOLUCIÓN 1: Reiniciar la página a 1 al resetear ***
     setPage(1);
     prevFiltersRef.current = {
@@ -1164,6 +1250,7 @@ const SearchCategoryContent = () => {
       processorTipoMemoria: null,
       processorSocketProcesador: null,
       powerBackupKind: null,
+      storageCapacityGb: null,
       searchText: "",
       orderBy: "",
       selectedBranches: [],
@@ -1179,7 +1266,7 @@ const SearchCategoryContent = () => {
   if (!isMounted) {
     return (
       <section className={styles.section}>
-        <Alert severity="info">Cargando...</Alert>
+        <CatalogPageSkeleton variant="category" />
       </section>
     );
   }
@@ -1559,6 +1646,56 @@ const SearchCategoryContent = () => {
                                   style={{ pointerEvents: "none" }}
                                 />
                                 <span className={styles.marcaName}>{option.label}</span>
+                                <span className={styles.marcaCount}>
+                                  {`(${Number(count).toLocaleString()})`}
+                                </span>
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                {showStorageCapacityFilter &&
+                  availableStorageCapacities.length > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <span className={styles.sidebarTitle}>Capacidad</span>
+                      <ul className={styles.marcaList}>
+                        {availableStorageCapacities.map((capacity) => {
+                          const count = countProductsByStorageCapacity(
+                            dataCopy,
+                            capacity.gb,
+                          );
+                          const optionId = `capacidad-gb-${capacity.gb}`;
+
+                          return (
+                            <li key={capacity.gb}>
+                              <label
+                                htmlFor={optionId}
+                                className={`${styles.marcaLabel}${count === 0 ? ` ${styles.marcaLabelDisabled}` : ""}`}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  if (count === 0) return;
+                                  setUiStorageCapacityGb(
+                                    uiStorageCapacityGb === capacity.gb
+                                      ? null
+                                      : capacity.gb,
+                                  );
+                                }}
+                              >
+                                <input
+                                  type="radio"
+                                  id={optionId}
+                                  name="capacidad-gb"
+                                  checked={uiStorageCapacityGb === capacity.gb}
+                                  disabled={count === 0}
+                                  value={capacity.gb}
+                                  onChange={() => {}}
+                                  style={{ pointerEvents: "none" }}
+                                />
+                                <span className={styles.marcaName}>
+                                  {capacity.label}
+                                </span>
                                 <span className={styles.marcaCount}>
                                   {`(${Number(count).toLocaleString()})`}
                                 </span>
@@ -2344,7 +2481,7 @@ const SearchCategoryContent = () => {
           </div>
         </div>
       ) : (
-        <Alert severity="info">Cargando...</Alert> // Mensaje más claro mientras carga
+        <CatalogPageSkeleton variant="category" />
       )}
 
       {!showPageLoading && single !== "1" && visibleProducts.length > 0 && (
