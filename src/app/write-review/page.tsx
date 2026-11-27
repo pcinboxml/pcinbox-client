@@ -8,6 +8,7 @@ import { MdAutorenew } from "react-icons/md";
 import styles from "./write-review.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import useAuthGuard from "../hooks/useAuthGuard";
+import { getAuthProfile } from "../utils/authStorage";
 import AccountLoading from "../components/authGuard/AccountLoading";
 import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import {
@@ -40,8 +41,9 @@ const WriteReview = () => {
   useEffect(() => {
     if (isAuthenticated !== true) return;
 
-    const name = localStorage.getItem("name") ?? "";
-    const lastname = localStorage.getItem("lastname") ?? "";
+    const profile = getAuthProfile();
+    const name = profile.name ?? "";
+    const lastname = profile.lastname ?? "";
 
     if (name || lastname) {
       setFullName(`${name} ${lastname}`.trim());

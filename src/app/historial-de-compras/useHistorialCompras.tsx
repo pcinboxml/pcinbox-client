@@ -199,7 +199,6 @@ const useHistorialDeCompras = () => {
       try {
         const resp = await requestPost(
           {
-            userId: localStorage.getItem("idUser"),
             status: filters.status,
             paymentStatus: filters.paymentStatus,
             startDate: filters.startDate,

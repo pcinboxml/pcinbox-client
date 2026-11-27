@@ -6,7 +6,7 @@ import { MdAutorenew } from "react-icons/md";
 import { ArrowLeft } from "lucide-react";
 import { useTheContext } from "../../services/globalContext";
 import useService from "../../services/useService";
-import { setAuthSession } from "../../utils/authStorage";
+import { persistBffSession, setAuthSession } from "../../utils/authStorage";
 import styles from "../register.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import {
@@ -117,8 +117,8 @@ export default function VerifyRegisterEmailContent() {
         const idUser = data.idUser;
 
         if (token && idUser) {
+          await persistBffSession(token);
           setAuthSession({
-            token,
             idUser,
             email: data.email || email,
             name: data.name || "",

@@ -12,7 +12,7 @@ import {
 } from "../interfaces/perfil/perfil.interface";
 import PostalCodeLookupI from "../interfaces/geonames/postalCodeLookupJSON/postalCodeLookupJSON.interface";
 import RemoveAccountComponent from "../components/removeAccountComponent/RemoveAccountComponent";
-import { getAuthUserId } from "../utils/authStorage";
+import { getAuthProfile, getAuthUserId } from "../utils/authStorage";
 import {
   getCachedProfilePhotoUrl,
   setCachedProfilePhotoUrl,
@@ -783,9 +783,10 @@ const usePerfil = () => {
   };
 
   const loadProfileFromStorage = () => {
-    const email = localStorage.getItem("email") || "";
-    const name = localStorage.getItem("name") || "";
-    const lastname = localStorage.getItem("lastname") || "";
+    const profile = getAuthProfile();
+    const email = profile.email || "";
+    const name = profile.name || "";
+    const lastname = profile.lastname || "";
 
     setDataPerfil({ email, name, lastname });
     return Boolean(email || name || lastname);

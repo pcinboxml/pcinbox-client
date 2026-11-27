@@ -60,8 +60,13 @@ const SESSION_CHECKOUT_STEP = "checkout_step_session";
 
 function hasPersistedAuthToken(): boolean {
   if (typeof window === "undefined") return false;
-  const token = localStorage.getItem("token");
-  return Boolean(token && token !== "null" && token !== "undefined");
+  try {
+    // Hint no-PII en sessionStorage (set por authStorage); evita import circular.
+    if (sessionStorage.getItem("pcinbox_auth_active") === "1") return true;
+  } catch {
+    // ignore
+  }
+  return false;
 }
 
 function safeParse<T>(raw: string | null): T | null {

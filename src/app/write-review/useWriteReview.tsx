@@ -3,6 +3,7 @@
 import { useState } from "react";
 import useService from "../services/useService";
 import { useTheContext } from "../services/globalContext";
+import { getAuthProfile } from "../utils/authStorage";
 import {
   isBlankValue,
   showFieldErrors,
@@ -57,7 +58,7 @@ const useWriteReview = () => {
           {
             review: dataAddReview.message.trim(),
             productId: dataAddReview.idProduct,
-            reviewerName: `${localStorage.getItem("name") ?? ""} ${localStorage.getItem("lastname") ?? ""}`.trim() || "Usuario anónimo",
+            reviewerName: `${getAuthProfile().name ?? ""} ${getAuthProfile().lastname ?? ""}`.trim() || "Usuario anónimo",
             rating: dataAddReview.rating,
             title: dataAddReview.title,
           },

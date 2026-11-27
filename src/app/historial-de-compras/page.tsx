@@ -64,6 +64,7 @@ import { getHistoryOrderCostBreakdown, getSaleLineTotal } from "../utils/orderCo
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 import DateFilterInput from "@/app/components/dateFilterInput/DateFilterInput";
 import useAuthGuard from "../hooks/useAuthGuard";
+import { getAuthProfile } from "../utils/authStorage";
 import AccountAuthRequired from "../components/authGuard/AccountAuthRequired";
 import { useRouter } from "next/navigation";
 import {
@@ -410,7 +411,7 @@ function HistoryShop() {
   }, [isAuthenticated, hasToken]);
 
   useEffect(() => {
-    setAccountEmail(localStorage.getItem("email") || "");
+    setAccountEmail(getAuthProfile().email || "");
   }, []);
 
   const handleShipmentStatusChange = useCallback(

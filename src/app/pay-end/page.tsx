@@ -9,6 +9,7 @@ import { MdAutorenew, MdCopyAll, MdSchedule } from "react-icons/md";
 import useService from "../services/useService";
 import useStorage from "../services/useStorage";
 import useCheckoutSession from "../hooks/useCheckoutSession";
+import { peekRemotePickupNoticePending } from "../utils/checkoutSessionStorage";
 import styles from "./pay-end.module.css";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
 
@@ -41,6 +42,7 @@ const PayEnd = () => {
   const [methodPay, setMethodPay] = useState("");
   const [expired, setExpired] = useState("");
   const [paramsChecked, setParamsChecked] = useState(false);
+  const [showRemotePickupNotice, setShowRemotePickupNotice] = useState(false);
 
   const {
     dataOrderCash,
@@ -65,6 +67,9 @@ const PayEnd = () => {
     const idOrderParam = urlParams.get("idOrder");
     const methodPayParam = urlParams.get("method_pay");
     const expiredParam = urlParams.get("expired");
+
+    // Leer antes de limpiar checkout: el flag vive en sessionStorage.
+    setShowRemotePickupNotice(peekRemotePickupNoticePending());
 
     if (idOrderParam) {
       setIdOrder(idOrderParam);
@@ -122,21 +127,43 @@ const PayEnd = () => {
             ¡Todo Listo!
           </span>
 
-          <aside
-            className={styles.deliveryLegend}
-            aria-label="Tiempos de entrega"
-          >
-            <span className={styles.deliveryLegendIcon} aria-hidden>
-              <MdSchedule size={22} />
-            </span>
-            <p className={styles.deliveryLegendText}>
-              En bodegas de{" "}
-              <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong> y{" "}
-              <strong>PCinBOX-CDMX</strong> el tiempo de entrega es de{" "}
-              <strong>2 a 3 días hábiles</strong> a partir de que se ha
-              confirmado la compra.
-            </p>
-          </aside>
+          {showRemotePickupNotice ? (
+            <aside
+              className={styles.remotePickupNotice}
+              role="status"
+              aria-live="polite"
+              aria-label="Tiempo de llegada a sucursal"
+              data-cy="remote-pickup-lead-time-notice"
+            >
+              <span className={styles.remotePickupNoticeIcon} aria-hidden>
+                <MdSchedule size={22} />
+              </span>
+              <p className={styles.remotePickupNoticeText}>
+                Elegiste <strong>Recoger en sucursal</strong> con productos de
+                bodegas foráneas (
+                <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong>{" "}
+                y/o <strong>PCinBOX-CDMX</strong>). Tardarán{" "}
+                <strong>2 a 3 días hábiles</strong> en llegar a la sucursal
+                PCinBOX para su recolección.
+              </p>
+            </aside>
+          ) : (
+            <aside
+              className={styles.deliveryLegend}
+              aria-label="Tiempos de entrega"
+            >
+              <span className={styles.deliveryLegendIcon} aria-hidden>
+                <MdSchedule size={22} />
+              </span>
+              <p className={styles.deliveryLegendText}>
+                En bodegas de{" "}
+                <strong>PCinBOX-SFD</strong>, <strong>PCinBOX-GDL</strong> y{" "}
+                <strong>PCinBOX-CDMX</strong> el tiempo de entrega es de{" "}
+                <strong>2 a 3 días hábiles</strong> a partir de que se ha
+                confirmado la compra.
+              </p>
+            </aside>
+          )}
 
           <div className={styles.panel}>
             <div className={styles.panelHeader}>

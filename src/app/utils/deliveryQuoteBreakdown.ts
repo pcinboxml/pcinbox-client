@@ -1,5 +1,6 @@
 import { AddressI } from "../interfaces/address/address.interface";
 import ProductI from "../interfaces/products/product.interface";
+import { getAuthProfile, getAuthToken } from "./authStorage";
 import { resolveProductBranchLabel } from "./branchDisplay";
 import { deliveryGroupKeyFromProduct } from "./checkoutValidation";
 import {
@@ -30,7 +31,7 @@ export function getSessionEmailFromToken(): string {
   try {
     const token =
       typeof localStorage !== "undefined"
-        ? localStorage.getItem("token")
+        ? getAuthToken()
         : null;
     if (token) {
       const payloadBase64 = token.split(".")[1];
@@ -42,18 +43,50 @@ export function getSessionEmailFromToken(): string {
     /* ignore */
   }
   if (typeof localStorage !== "undefined") {
-    return localStorage.getItem("email") || "";
+    return getAuthProfile().email || "";
   }
   return "";
 }
 
-/** Cotización de entrega solo para la cuenta assembly autorizada por env. */
+let assemblyAuthorizedCache: { email: string; authorized: boolean } | null =
+  null;
+
+/** Cotización assembly: consulta server (sin password en bundle). */
+export async function refreshAssemblyAuthorizedStatus(): Promise<boolean> {
+  const currentEmail = getSessionEmailFromToken().trim().toLowerCase();
+  if (!currentEmail) {
+    assemblyAuthorizedCache = null;
+    return false;
+  }
+  if (
+    assemblyAuthorizedCache &&
+    assemblyAuthorizedCache.email === currentEmail
+  ) {
+    return assemblyAuthorizedCache.authorized;
+  }
+  try {
+    const resp = await fetch(
+      `/api/assembly/status?email=${encodeURIComponent(currentEmail)}`,
+      { method: "GET", credentials: "same-origin" },
+    );
+    if (!resp.ok) return false;
+    const json = await resp.json();
+    const authorized = Boolean(json?.authorized);
+    assemblyAuthorizedCache = { email: currentEmail, authorized };
+    return authorized;
+  } catch {
+    return false;
+  }
+}
+
+/** Sync: usa cache de `refreshAssemblyAuthorizedStatus`. */
 export function canGenerateAssemblyAuthorizedQuote(): boolean {
-  const authorizedEmail = process.env.NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL;
-  const assemblyPassword = process.env.NEXT_PUBLIC_ASSEMBLY_PASSWORD;
-  if (!authorizedEmail || !assemblyPassword) return false;
-  const currentEmail = getSessionEmailFromToken();
-  return Boolean(currentEmail && currentEmail === authorizedEmail);
+  const currentEmail = getSessionEmailFromToken().trim().toLowerCase();
+  if (!currentEmail || !assemblyAuthorizedCache) return false;
+  return (
+    assemblyAuthorizedCache.email === currentEmail &&
+    assemblyAuthorizedCache.authorized
+  );
 }
 
 export function formatShippingMethodLabelForQuote(method?: string | null): string {

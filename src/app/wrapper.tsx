@@ -29,6 +29,7 @@ import useMissingPhoneReminder from "./hooks/useMissingPhoneReminder";
 import EnvTestBanner from "./components/envTestBanner/EnvTestBanner";
 import PwaInstall from "./components/pwa/PwaInstall";
 import HalloweenDecor from "./components/halloweenDecor/HalloweenDecor";
+import SessionIdleGuard from "./components/sessionIdleGuard/SessionIdleGuard";
 
 export default function AppWrapper({
   children,
@@ -337,6 +338,7 @@ export default function AppWrapper({
       />
 
       {showFab && <FabDock />}
+      <SessionIdleGuard />
       <GlobalLoader />
     </SessionProvider>
   );

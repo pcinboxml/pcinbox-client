@@ -94,7 +94,6 @@ const Failed = ({
                   const resp = await requestPostPagos(
                     {
                       orderId: dataPayOpenPay?.order_id,
-                      idUser: localStorage.getItem("idUser"),
                       idAddress: progressPay.optionSend?.address,
                     },
                     "/openpay/retryPaymentOpenPay",

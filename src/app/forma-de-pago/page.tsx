@@ -26,6 +26,7 @@ import { usePrefetchRoute } from "../hooks/usePrefetchRoute";
 import useCheckoutContentReady from "../hooks/useCheckoutContentReady";
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { openActionErrorModal } from "../utils/actionErrorModal";
+import { getAuthUserId } from "../utils/authStorage";
 
 const FormaDePago = () => {
   useCheckoutGuard(CheckoutStep.FORMA_DE_PAGO);
@@ -258,7 +259,7 @@ const FormaDePago = () => {
                    {idMethodPay == 1 ? (
                     <StripeProviderClient>
                       <CardForm
-                        userId={Number(localStorage.getItem("idUser"))}
+                        userId={Number(getAuthUserId() || 0)}
                       />
                     </StripeProviderClient>
                   ) : null} 

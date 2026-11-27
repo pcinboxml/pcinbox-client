@@ -56,6 +56,20 @@ export function getBranchDisplayName(sucursal: {
   return name ?? sucursal?.name ?? "";
 }
 
+/** Bodegas cuyo stock llega a León en 2–3 días hábiles (pickup en sucursal). */
+export const REMOTE_PICKUP_BRANCH_LABELS = [
+  "PCinBOX-SFD",
+  "PCinBOX-GDL",
+  "PCinBOX-CDMX",
+] as const;
+
+export function isRemotePickupBranchLabel(
+  label: string | null | undefined,
+): boolean {
+  if (!label) return false;
+  return (REMOTE_PICKUP_BRANCH_LABELS as readonly string[]).includes(label);
+}
+
 /** Nombre de sucursal para headers de checkout (confirma / opciones-entrega). */
 export function resolveProductBranchLabel(
   product:

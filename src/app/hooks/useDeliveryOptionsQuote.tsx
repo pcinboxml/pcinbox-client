@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { pdf } from "@react-pdf/renderer";
 import CotizacionPDF from "../components/UI/Cotizacion/Cotizacion";
 import ProductI from "../interfaces/products/product.interface";
@@ -10,16 +10,20 @@ import useQuotePersistence, {
   type PersistedQuoteFile,
 } from "./useQuotePersistence";
 import useStorage from "../services/useStorage";
-import { getAuthToken } from "../utils/authStorage";
+import { getAuthProfile, getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
 import { normalizeStoreId } from "../utils/checkoutStorage";
 import { sortProductsByAddedOrder } from "../utils/cartAddedOrder";
 import {
   buildDeliveryQuoteBreakdown,
   canGenerateAssemblyAuthorizedQuote,
+  refreshAssemblyAuthorizedStatus,
   type DeliveryQuoteBreakdown,
 } from "../utils/deliveryQuoteBreakdown";
-import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import {
+  needsAssemblyPassword,
+  verifyAssemblyPassword,
+} from "../utils/assemblyQuote";
 import { readBuilderAssembly } from "../arma-tu-pc-gamer/builderAssembly";
 import { validateQuoteContactPhone } from "../utils/quoteWhatsApp";
 
@@ -123,13 +127,13 @@ const readQuoteContactOverrides = (): QuoteContactOverrides => {
 const resolvePdfClientIdentity = async (overrides: QuoteContactOverrides) => {
   const accountName =
     typeof localStorage !== "undefined"
-      ? `${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()
+      ? `${getAuthProfile().name || ""} ${getAuthProfile().lastname || ""}`.trim()
       : "";
 
   let accountEmail = "";
   try {
     const token =
-      typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+      getAuthToken();
     if (token) {
       const payloadBase64 = token.split(".")[1];
       const decodedPayload = atob(payloadBase64);
@@ -140,7 +144,7 @@ const resolvePdfClientIdentity = async (overrides: QuoteContactOverrides) => {
     /* ignore */
   }
   if (!accountEmail && typeof localStorage !== "undefined") {
-    accountEmail = localStorage.getItem("email") || "";
+    accountEmail = getAuthProfile().email || "";
   }
 
   const hasName = Boolean(overrides.name);
@@ -209,22 +213,41 @@ export default function useDeliveryOptionsQuote(
   const [assemblyPasswordError, setAssemblyPasswordError] = useState<
     string | null
   >(null);
+  const [assemblyAccountAuthorized, setAssemblyAccountAuthorized] =
+    useState(false);
 
   const quoteFlowIdRef = useRef(0);
   const quotePhaseRef = useRef<QuoteUiPhase>("idle");
   const generatingQuoteRef = useRef(false);
 
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (!hasToken) {
+        if (!cancelled) setAssemblyAccountAuthorized(false);
+        return;
+      }
+      const ok = await refreshAssemblyAuthorizedStatus();
+      if (!cancelled) setAssemblyAccountAuthorized(ok);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasToken]);
+
   const canGenerateQuote = useMemo(
-    () => canGenerateAssemblyAuthorizedQuote(),
-    // Re-evalúa con token/sesión en cliente
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasToken],
+    () => assemblyAccountAuthorized || canGenerateAssemblyAuthorizedQuote(),
+    [assemblyAccountAuthorized, hasToken],
   );
 
   const showAssemblyPasswordField = useMemo(
-    () => Boolean(needsAssemblyPassword(products, dataCategories)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [products, hasToken, canGenerateQuote, dataCategories],
+    () =>
+      needsAssemblyPassword(
+        products,
+        dataCategories,
+        assemblyAccountAuthorized,
+      ),
+    [products, assemblyAccountAuthorized, dataCategories],
   );
 
   const isQuoteBusy = () =>
@@ -500,19 +523,20 @@ export default function useDeliveryOptionsQuote(
     if (input) input.value = "";
   };
 
-  const resolveAssemblyInclude = (assemblyPassword: string) => {
+  const resolveAssemblyInclude = async () => {
     const pwd = readInlineAssemblyPassword();
-    if (pwd === assemblyPassword) {
+    if (!pwd) {
+      setAssemblyPasswordError(null);
+      return false;
+    }
+    const valid = await verifyAssemblyPassword(pwd);
+    if (valid) {
       setAssemblyPasswordError(null);
       return true;
     }
-    if (pwd) {
-      setAssemblyPasswordError(
-        "Contraseña incorrecta. La cotización se generará sin ensamble.",
-      );
-    } else {
-      setAssemblyPasswordError(null);
-    }
+    setAssemblyPasswordError(
+      "Contraseña incorrecta. La cotización se generará sin ensamble.",
+    );
     return false;
   };
 
@@ -572,17 +596,18 @@ export default function useDeliveryOptionsQuote(
           await waitForNextPaint();
           if (!isActiveQuoteFlow(flowId)) return;
 
-          const assemblyPassword = needsAssemblyPassword(
+          const needsPwd = needsAssemblyPassword(
             input.products,
             dataCategories,
+            assemblyAccountAuthorized,
           );
           const includeAssembly = readBuilderAssembly()
             ? true
-            : assemblyPassword
-              ? resolveAssemblyInclude(assemblyPassword)
+            : needsPwd
+              ? await resolveAssemblyInclude()
               : false;
           // Una sola vez por generación: no reutilizar en cotizaciones siguientes.
-          if (assemblyPassword) clearInlineAssemblyPassword();
+          if (needsPwd) clearInlineAssemblyPassword();
 
           await buildPdf(
             input,

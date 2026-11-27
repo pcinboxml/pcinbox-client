@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { publicEnv } from "@/app/config/env";
 import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
+import { authBearerHeaders } from "@/app/utils/authStorage";
 
 const useProveedores = () => {
   const { setDataModal } = useTheContext();
@@ -13,7 +14,9 @@ const useProveedores = () => {
 
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: publicEnv.apiUrlProveedor,
+      baseURL: publicEnv.browserApiUrlProveedor,
+      withCredentials: true,
+      headers: { "X-PCINBOX-Client": "1" },
     });
 
     // ✅ MANEJO DE ERRORES
@@ -89,7 +92,7 @@ const useProveedores = () => {
     try {
       const res = await api.get("/getAllProduct", {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...authBearerHeaders(),
         },
       });
 
@@ -127,7 +130,7 @@ const useProveedores = () => {
     try {
       const res = await api.get(endpoint, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...authBearerHeaders(),
         },
       });
 
@@ -165,7 +168,7 @@ const useProveedores = () => {
     try {
       const res = await api.post(endPoint, data, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...authBearerHeaders(),
         },
       });
       return res;

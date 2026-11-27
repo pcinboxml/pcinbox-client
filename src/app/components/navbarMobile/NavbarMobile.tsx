@@ -38,10 +38,20 @@ import usePerfil from "@/app/perfil/usePerfil";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import useResolvedProfilePhotoUrl from "@/app/hooks/useResolvedProfilePhotoUrl";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
-import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
+import {
+  clearAuthSession,
+  getAuthProfile,
+  getAuthUserId,
+  isAuthGoogle,
+  isGoogleAuthPending,
+} from "@/app/utils/authStorage";
+import {
+  completeGoogleHandoff,
+  hydrateAuthFromCookie,
+} from "@/app/utils/hydrateAuthFromCookie";
 import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountNavLinks";
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
@@ -142,57 +152,46 @@ const NavbarResponsive = () => {
   }, []);
 
   useEffect(() => {
-    const authGoogle = localStorage.getItem("authGoogle");
-    if (session && status === "authenticated" && authGoogle === "true") {
-      const token = (session as any)?.token;
-      const idUser = (session as any)?.idUser;
-      const isValidToken = (session as any)?.isValidToken;
-      const totalFavoritesSession = (session as any)?.totalFavorites;
-      console.log(totalFavoritesSession);
+    let cancelled = false;
 
-      if (token && token !== "undefined" && token !== "null" && token != null) {
-        localStorage.setItem("token", token);
-        localStorage.setItem("email", session.user?.email!);
-        localStorage.setItem("name", session.user?.name!);
-        localStorage.setItem("idUser", idUser);
-        localStorage.setItem("lastname", "");
-        if (isValidToken?.idUser) {
-          const now = Math.floor(Date.now() / 1000);
-          if (isValidToken?.exp < now) {
+    const run = async () => {
+      if (status === "loading") return;
+
+      const needsGoogleHandoff =
+        status === "authenticated" &&
+        Boolean(session) &&
+        (isGoogleAuthPending() ||
+          (Boolean((session as any)?.idUser) && !getAuthUserId()));
+
+      if (needsGoogleHandoff) {
+        const ok = await completeGoogleHandoff();
+        if (ok) {
+          try {
+            await signOut({ redirect: false });
+          } catch {
+            // ignore
+          }
+          if (!cancelled) setHasToken(true);
+          return;
+        }
+        if (isGoogleAuthPending()) {
+          if (!cancelled) {
             clearAuthSession();
             setHasToken(false);
-          } else {
-            setHasToken(true);
           }
+          return;
         }
       }
-    } else if (authGoogle === "true" && status === "unauthenticated") {
-      // Google sin sesión NextAuth: limpiar solo token inválido.
-      // Si no hay token, no tocar authGoogle (puede ser login en curso).
-      const storedToken = localStorage.getItem("token");
-      if (storedToken && isTokenExpired(storedToken)) {
-        clearAuthSession();
-        setHasToken(false);
-      } else if (storedToken) {
-        setHasToken(true);
-      } else {
-        setHasToken(false);
-      }
-    } else if (authGoogle !== "true") {
-      // Login email (authGoogle=false) o sesión legacy sin flag.
-      const storedToken = localStorage.getItem("token");
-      if (storedToken) {
-        if (isTokenExpired(storedToken)) {
-          clearAuthSession();
-          setHasToken(false);
-        } else {
-          setHasToken(true);
-        }
-      } else {
-        setHasToken(false);
-      }
-    }
-  }, [session, status]);
+
+      const ok = await hydrateAuthFromCookie();
+      if (!cancelled) setHasToken(ok);
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [session, status, setHasToken]);
 
   useEffect(() => {
     if (hasToken) getPhotoUser();
@@ -554,16 +553,16 @@ const NavbarResponsive = () => {
                               <span className="user-meta-label">Cuenta</span>
                               <span
                                 className="user-name"
-                                title={localStorage.getItem("name") || "Usuario"}
+                                title={getAuthProfile().name || "Usuario"}
                               >
-                                {localStorage.getItem("name") || "Usuario"}
+                                {getAuthProfile().name || "Usuario"}
                               </span>
-                              {localStorage.getItem("lastname") ? (
+                              {getAuthProfile().lastname ? (
                                 <span
                                   className="user-lastname"
-                                  title={localStorage.getItem("lastname") || ""}
+                                  title={getAuthProfile().lastname || ""}
                                 >
-                                  {localStorage.getItem("lastname")}
+                                  {getAuthProfile().lastname}
                                 </span>
                               ) : null}
                             </div>
@@ -857,10 +856,10 @@ const NavbarResponsive = () => {
                     />
                     <div>
                       <p className="drawer-user-name">
-                        {`${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()}
+                        {`${getAuthProfile().name || ""} ${getAuthProfile().lastname || ""}`.trim()}
                       </p>
                       <p className="drawer-user-email">
-                        {localStorage.getItem("email") || ""}
+                        {getAuthProfile().email || ""}
                       </p>
                     </div>
                   </div>

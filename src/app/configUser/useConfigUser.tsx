@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
 import useService from "../services/useService";
 import { clearCheckoutLocalStorage } from "../utils/checkoutStorage";
+import { getAuthProfile, getAuthUserId } from "../utils/authStorage";
 
 const useConfigUser = () => {
   const { setDataModal } = useTheContext();
@@ -18,12 +19,12 @@ const useConfigUser = () => {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-
+    const profile = getAuthProfile();
     setUserInfo({
-      name: localStorage.getItem("name") || "",
-      lastname: localStorage.getItem("lastname") || "",
-      email: localStorage.getItem("email") || "",
-      idUser: localStorage.getItem("idUser") || "",
+      name: profile.name || "",
+      lastname: profile.lastname || "",
+      email: profile.email || "",
+      idUser: getAuthUserId() || "",
     });
   }, []);
 
@@ -49,25 +50,23 @@ const useConfigUser = () => {
       onClose: () => setDataModal((prev) => ({ ...prev, isOpen: false })),
       onConfirm: () => {
         try {
-          const keysToKeep = [
+          // Solo conservamos theme; identidad no vive en localStorage.
+          const theme = localStorage.getItem("pcinbox-theme");
+          clearCheckoutLocalStorage();
+          localStorage.removeItem("viewMode");
+          localStorage.removeItem("favoritesViewMode");
+          localStorage.removeItem("search_history");
+          localStorage.removeItem("product");
+          [
             "token",
             "idUser",
             "email",
             "name",
             "lastname",
             "authGoogle",
-          ];
-          const preserved: Record<string, string | null> = {};
-          keysToKeep.forEach((key) => {
-            preserved[key] = localStorage.getItem(key);
-          });
-          clearCheckoutLocalStorage();
-          localStorage.removeItem("viewMode");
-          localStorage.removeItem("search_history");
-          localStorage.removeItem("product");
-          keysToKeep.forEach((key) => {
-            if (preserved[key]) localStorage.setItem(key, preserved[key]!);
-          });
+            "phone",
+          ].forEach((key) => localStorage.removeItem(key));
+          if (theme) localStorage.setItem("pcinbox-theme", theme);
           setDataModal({
             isOpen: true,
             type: "success",

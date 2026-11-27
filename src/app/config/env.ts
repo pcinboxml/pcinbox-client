@@ -41,17 +41,37 @@ function getEnvWithProdFallback(
   return prodFallback ?? "";
 }
 
+/** URLs reales de backends (server / NextAuth / BFF). */
+const backendApiUrl = getEnv(process.env.NEXT_PUBLIC_API_URL, DEV_DEFAULTS.API_URL);
+const backendApiUrlProveedor = getEnvWithProdFallback(
+  process.env.NEXT_PUBLIC_API_URL_PROVEEDOR,
+  DEV_DEFAULTS.API_URL_PROVEEDOR,
+  PROD_FALLBACKS.API_URL_PROVEEDOR,
+);
+const backendApiUrlPagos = getEnv(
+  process.env.NEXT_PUBLIC_API_URL_PAGOS,
+  DEV_DEFAULTS.API_URL_PAGOS,
+);
+
+/**
+ * Browser: siempre BFF same-origin → JWT solo en cookie httpOnly (también en local).
+ * Server components / Route Handlers: usan backend* reales.
+ */
+export const bffBrowserPaths = {
+  server: "/api/bff/server",
+  pagos: "/api/bff/pagos",
+  proveedores: "/api/bff/proveedores",
+} as const;
+
 export const publicEnv = {
-  apiUrl: getEnv(process.env.NEXT_PUBLIC_API_URL, DEV_DEFAULTS.API_URL),
-  apiUrlProveedor: getEnvWithProdFallback(
-    process.env.NEXT_PUBLIC_API_URL_PROVEEDOR,
-    DEV_DEFAULTS.API_URL_PROVEEDOR,
-    PROD_FALLBACKS.API_URL_PROVEEDOR,
-  ),
-  apiUrlPagos: getEnv(
-    process.env.NEXT_PUBLIC_API_URL_PAGOS,
-    DEV_DEFAULTS.API_URL_PAGOS,
-  ),
+  /** Backend real (no usar desde axios del browser; preferir bffBrowserPaths). */
+  apiUrl: backendApiUrl,
+  apiUrlProveedor: backendApiUrlProveedor,
+  apiUrlPagos: backendApiUrlPagos,
+  /** BaseURL axios/browser. */
+  browserApiUrl: bffBrowserPaths.server,
+  browserApiUrlPagos: bffBrowserPaths.pagos,
+  browserApiUrlProveedor: bffBrowserPaths.proveedores,
   socketProveedor: getEnv(
     process.env.NEXT_PUBLIC_SOCKET_PROVEEDOR,
     DEV_DEFAULTS.SOCKET_PROVEEDOR,
@@ -65,14 +85,12 @@ export const publicEnv = {
     DEV_DEFAULTS.SOCKET_CRON,
   ),
   nodeEnvLabel,
-  keyJwt: process.env.NEXT_PUBLIC_KEY_JWT?.trim() || "",
+  // Solo client ID es público. Secretos OAuth/JWT van server-only (ver serverEnv).
   googleClientId:
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || process.env.GOOGLE_CLIENT_ID?.trim() || "",
-  googleClientSecret:
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET?.trim() ||
-    process.env.GOOGLE_CLIENT_SECRET?.trim() || "",
-  nextAuthSecret:
-    process.env.NEXTAUTH_SECRET?.trim() || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET?.trim() || "",
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ||
+    process.env.GOOGLE_CLIENT_ID?.trim() ||
+    "",
+  nextAuthSecret: process.env.NEXTAUTH_SECRET?.trim() || "",
   nextAuthUrl: IS_LOCAL
     ? DEV_DEFAULTS.NEXTAUTH_URL
     : process.env.NEXTAUTH_URL?.trim() ||
@@ -80,6 +98,7 @@ export const publicEnv = {
     "",
 };
 
+/** @deprecated Usar isGoogleAuthEnabled (client) o getGoogleOAuthConfig (server). */
 export function isGoogleOAuthConfigured(): boolean {
-  return Boolean(publicEnv.googleClientId && publicEnv.googleClientSecret);
+  return Boolean(publicEnv.googleClientId);
 }

@@ -4,7 +4,7 @@ import { useTheContext } from "../globalContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useRef } from "react";
 import { publicEnv } from "@/app/config/env";
-import { getAuthToken } from "@/app/utils/authStorage";
+import { authBearerHeaders } from "@/app/utils/authStorage";
 import { sanitizeErrorMessage } from "../../utils/errorSanitizer";
 import {
   canAdjustCheckoutProductsOnPath,
@@ -33,7 +33,9 @@ const usePasarelaDePagos = () => {
 
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: publicEnv.apiUrlPagos,
+      baseURL: publicEnv.browserApiUrlPagos,
+      withCredentials: true,
+      headers: { "X-PCINBOX-Client": "1" },
     });
 
     instance.interceptors.response.use(
@@ -91,9 +93,7 @@ const usePasarelaDePagos = () => {
   const requestGetPagos = async (endpoint: string, blob: boolean = false) => {
     try {
       const resp = await api.get(endpoint, {
-        headers: {
-          Authorization: `Bearer ${getAuthToken() ?? ""}`,
-        },
+        headers: authBearerHeaders(),
         responseType: blob ? "blob" : undefined,
       });
       return resp;
@@ -128,9 +128,7 @@ const usePasarelaDePagos = () => {
   const requestPostPagos = async (data: any, endpoint: string) => {
     try {
       const resp = await api.post(endpoint, data, {
-        headers: {
-          Authorization: `Bearer ${getAuthToken() ?? ""}`,
-        },
+        headers: authBearerHeaders(),
       });
       return resp;
     } catch (error: any) {

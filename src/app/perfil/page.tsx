@@ -39,14 +39,7 @@ const MiCuenta = () => {
   const [authGoogle, setAuthGoogle] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (isAuthGoogle()) {
-      setAuthGoogle(true);
-    } else if (
-      typeof window !== "undefined" &&
-      localStorage.getItem("authGoogle") === "false"
-    ) {
-      setAuthGoogle(false);
-    }
+    setAuthGoogle(isAuthGoogle());
   }, []);
 
   useEffect(() => {

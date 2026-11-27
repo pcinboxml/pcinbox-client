@@ -12,6 +12,7 @@ import {
   showFieldErrors,
 } from "../utils/formFieldValidation";
 import { getRegisterDeviceId } from "../utils/registerDeviceId";
+import { markGoogleAuthPending } from "../utils/authStorage";
 
 const useRegister = () => {
   const [formData, setFormData] = useState<RegisterI>({
@@ -200,7 +201,7 @@ const useRegister = () => {
     setLoadingRegisterGoogle(true);
     document.cookie = "mode=login; path=/";
     // Antes de redirect: si va después de signIn no alcanza a guardarse.
-    localStorage.setItem("authGoogle", "true");
+    markGoogleAuthPending();
 
     await signIn("google", {
       redirect: true,

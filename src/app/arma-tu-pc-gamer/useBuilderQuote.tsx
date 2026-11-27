@@ -8,7 +8,7 @@ import useQuotePersistence, {
 } from "@/app/hooks/useQuotePersistence";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext, type ModalData } from "@/app/services/globalContext";
-import { getAuthToken } from "@/app/utils/authStorage";
+import { getAuthProfile, getAuthToken } from "@/app/utils/authStorage";
 import { isJwtExpired } from "@/app/utils/jwt.utils";
 import { normalizeStoreId } from "@/app/utils/checkoutStorage";
 import { validateQuoteContactPhone } from "@/app/utils/quoteWhatsApp";
@@ -135,11 +135,11 @@ function readContact(): QuoteContact {
 }
 
 async function resolveIdentity(overrides: QuoteContact) {
-  const accountName =
-    `${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim();
-  let accountEmail = localStorage.getItem("email") || "";
+  const profile = getAuthProfile();
+  const accountName = `${profile.name || ""} ${profile.lastname || ""}`.trim();
+  let accountEmail = profile.email || "";
   try {
-    const token = localStorage.getItem("token");
+    const token = getAuthToken();
     if (token) {
       const payload = JSON.parse(atob(token.split(".")[1]));
       accountEmail = payload.email || accountEmail;

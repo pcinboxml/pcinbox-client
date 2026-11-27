@@ -1,3 +1,5 @@
+import { sanitizeAppRelativePath } from "./safeRedirect";
+
 const DEFAULT_POST_LOGIN_PATH = "/principal";
 
 const AUTH_ONLY_PATHS = new Set(["/register", "/forgotpassword"]);
@@ -21,7 +23,7 @@ export function getPostLoginRedirectPath(
     return fallback;
   }
 
-  return path || fallback;
+  return sanitizeAppRelativePath(path || fallback, fallback);
 }
 
 /** URL absoluta para callback de NextAuth (Google). */

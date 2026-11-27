@@ -20,6 +20,22 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 const nextConfig: NextConfig = {
   async headers() {
+    const csp = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "form-action 'self'",
+      // Next + libs: scripts/estilos inline necesarios; sin unsafe-eval.
+      "script-src 'self' 'unsafe-inline' https://js.stripe.com https://sdk.mercadopago.com https://openpay.s3.amazonaws.com https://www.googletagmanager.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "img-src 'self' data: blob: https://ik.imagekit.io https://lh3.googleusercontent.com https://img.icons8.com https://*.googleusercontent.com https://commons.wikimedia.org https://upload.wikimedia.org",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "connect-src 'self' https: wss: http://localhost:* ws://localhost:*",
+      "frame-src 'self' https://js.stripe.com https://www.mercadopago.com.mx https://sandbox.mercadopago.com.mx https://openpay.mx https://sandbox-api.openpay.mx",
+      "worker-src 'self' blob:",
+    ].join("; ");
+
     return [
       {
         source: "/sw.js",
@@ -29,6 +45,19 @@ const nextConfig: NextConfig = {
             value: "no-cache, no-store, must-revalidate",
           },
           { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: csp },
         ],
       },
     ];
@@ -74,24 +103,18 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_FIREBASE_APP_ID: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
     NEXT_PUBLIC_MEAUREMENT_ID: process.env.NEXT_PUBLIC_MEAUREMENT_ID,
     NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-    NEXT_PUBLIC_GOOGLE_CLIENT_SECRET:
-      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
-    NEXTAUTH_SECRET:
-      process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
-    // Preferir NEXTAUTH_URL del .env; no pisar con NEXT_PUBLIC_* vacío
+    // GOOGLE_CLIENT_SECRET / KEY_JWT / NEXTAUTH_SECRET: solo process.env en server (no bundle).
+    NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
     NEXTAUTH_URL:
       process.env.NEXTAUTH_URL ||
       process.env.NEXT_PUBLIC_NEXTAUTH_URL ||
       "http://localhost:3000",
-    NEXT_PUBLIC_KEY_JWT: process.env.NEXT_PUBLIC_KEY_JWT,
     NEXT_PUBLIC_NODE_ENV: process.env.NEXT_PUBLIC_NODE_ENV,
     NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY:
       process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY,
     NEXT_PUBLIC_SOCKET_PAGOS: process.env.NEXT_PUBLIC_SOCKET_PAGOS,
     NEXT_PUBLIC_STRIPE_PUBLIC_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY,
     NEXT_PUBLIC_SOCKET_CRON: process.env.NEXT_PUBLIC_SOCKET_CRON,
-    NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL: process.env.NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL,
-NEXT_PUBLIC_ASSEMBLY_PASSWORD: process.env.NEXT_PUBLIC_ASSEMBLY_PASSWORD
   },
 };
 

@@ -7,6 +7,7 @@ import EmptyState from "@/app/components/emptyState/EmptyState";
 import useProveedores from "@/app/services/proveedores/useProveedores";
 import { useTheContext } from "@/app/services/globalContext";
 import useService from "@/app/services/useService";
+import { getAuthToken, getAuthUserId } from "@/app/utils/authStorage";
 import { useScrollOnPaginationChange } from "@/app/components/pagination/useScrollOnPaginationChange";
 import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import "./ProductReviews.css";
@@ -164,7 +165,7 @@ export default function ProductReviews({
   const handleWriteReview = () => {
     if (!productId) return;
     
-    const token = localStorage.getItem("token");
+    const token = getAuthToken() || getAuthUserId();
     if (!token) {
       setDataModal({
         isOpen: true,

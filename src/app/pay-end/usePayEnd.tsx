@@ -19,7 +19,6 @@ const usePayEnd = () => {
         {
           idTransaction,
           idOrder,
-          idUser: localStorage.getItem("idUser"),
         },
         "/openpay/getDataOrderOpenPay",
       );

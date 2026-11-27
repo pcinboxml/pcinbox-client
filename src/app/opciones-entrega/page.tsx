@@ -30,7 +30,11 @@ import { blockCheckoutIfUnavailable } from "../utils/checkoutAvailability.utils"
 import { openSessionExpiredModal } from "../utils/sessionExpiredModal";
 import { openActionErrorModal } from "../utils/actionErrorModal";
 import { setCheckoutStep } from "../utils/checkoutStorage";
-import { rememberDeliveryMethods, readCheckoutUiSession } from "../utils/checkoutSessionStorage";
+import {
+  rememberDeliveryMethods,
+  readCheckoutUiSession,
+  setRemotePickupNoticePending,
+} from "../utils/checkoutSessionStorage";
 import { enqueueDeliveryDraftWrite } from "../hooks/useDeliveryReconfiguration";
 import {
   clearDeliveryReconfigFocusKeys,
@@ -63,7 +67,11 @@ import {
   maskEmail,
 } from "../utils/digitalLicense";
 import { deliveryGroupKeyFromProduct, resolveGroupedProductKey } from "../utils/checkoutValidation";
-import { resolveProductBranchLabel } from "../utils/branchDisplay";
+import {
+  isRemotePickupBranchLabel,
+  resolveProductBranchLabel,
+} from "../utils/branchDisplay";
+import { getAuthProfile } from "../utils/authStorage";
 import style from "./opciones-entrega.module.css";
 import ScrollableGroupProducts from "./ScrollableGroupProducts";
 import ImgWithFallback from "@/app/components/imageWithFallback/ImgWithFallback";
@@ -97,7 +105,7 @@ const OpcionesEntrega = () => {
   const [actionsBarHeight, setActionsBarHeight] = useState(0);
 
   useEffect(() => {
-    setAccountEmailMasked(maskEmail(localStorage.getItem("email")));
+    setAccountEmailMasked(maskEmail(getAuthProfile().email || null));
   }, []);
 
   const {
@@ -696,6 +704,26 @@ const OpcionesEntrega = () => {
     });
   }, [optionEnvio, optionEnvioKey]);
 
+  // Persistir aviso de lead-time para mostrarlo también en /pay-end.
+  useEffect(() => {
+    if (!groupedProducts?.length || !optionEnvio) {
+      setRemotePickupNoticePending(false);
+      return;
+    }
+
+    const hasRemotePickup = groupedProducts.some((group: any) => {
+      const groupKey = resolveGroupedProductKey(group);
+      if (optionEnvio[groupKey] !== "sucursal") return false;
+      const label = resolveProductBranchLabel(
+        group.products?.[0],
+        group.storeId,
+      );
+      return isRemotePickupBranchLabel(label);
+    });
+
+    setRemotePickupNoticePending(hasRemotePickup);
+  }, [groupedProducts, optionEnvio, optionEnvioKey]);
+
   return (
     <section>
       {showContent === true ? (
@@ -896,6 +924,29 @@ const OpcionesEntrega = () => {
                             </button>
                           </div>
                         </div>
+
+                        {optionEnvio[groupKey] === "sucursal" &&
+                        isRemotePickupBranchLabel(branchLabel) ? (
+                          <aside
+                            className={style.remotePickupNotice}
+                            role="status"
+                            aria-live="polite"
+                            data-cy="remote-pickup-lead-time-notice"
+                          >
+                            <span
+                              className={style.remotePickupNoticeIcon}
+                              aria-hidden
+                            >
+                              <MdSchedule size={22} />
+                            </span>
+                            <p className={style.remotePickupNoticeText}>
+                              Tus productos de{" "}
+                              <strong>{branchLabel}</strong> tardarán{" "}
+                              <strong>2 a 3 días hábiles</strong> en llegar a
+                              la sucursal PCinBOX para su recolección.
+                            </p>
+                          </aside>
+                        ) : null}
 
                         {supportsPcinboxCustomShipping(group?.providerId) &&
                           groupTotal > PCINBOX_HOME_DELIVERY_MIN_MXN &&

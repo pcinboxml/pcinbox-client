@@ -6,6 +6,7 @@ import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import SidebarMiCuenta from "@/app/components/sidebar-mi-cuenta/SidebarMiCuenta";
 import useIsLoggedIn from "@/app/hooks/useIsLoggedIn";
+import { getAuthProfile } from "@/app/utils/authStorage";
 import { clampSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@/app/utils/searchNormalization";
 import FilterSearchField from "@/app/components/filterSearchClear/FilterSearchClear";
 import {
@@ -265,17 +266,14 @@ function MaintenanceBookingPageContent() {
   useEffect(() => {
     if (!isLoggedIn || typeof window === "undefined") return;
 
-    const storedName = [
-      localStorage.getItem("name"),
-      localStorage.getItem("lastname"),
-    ]
+    const profile = getAuthProfile();
+    const storedName = [profile.name, profile.lastname]
       .filter(Boolean)
       .join(" ")
       .trim();
 
     if (storedName) setContactName(storedName);
-    const email = localStorage.getItem("email");
-    if (email) setContactEmail(email);
+    if (profile.email) setContactEmail(profile.email);
   }, [isLoggedIn]);
 
   // Si viene con el parámetro reschedule, redirigir a la subruta dinámica

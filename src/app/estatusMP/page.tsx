@@ -43,7 +43,6 @@ const EstatusMPContent = () => {
 
         const resp = await requestPostPagos(
           {
-            idUser: localStorage.getItem("idUser"),
             paymentId,
             preferenceId,
           },

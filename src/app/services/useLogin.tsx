@@ -5,13 +5,18 @@ import { useRef, useState } from "react";
 import useService from "@/app/services/useService";
 import { useTheContext } from "@/app/services/globalContext";
 import { signIn } from "next-auth/react";
-import { setAuthSession } from "@/app/utils/authStorage";
+import {
+  markGoogleAuthPending,
+  persistBffSession,
+  setAuthSession,
+} from "@/app/utils/authStorage";
 import { closeAuthModal } from "@/app/utils/sessionExpiredModal";
 import { setCachedProfilePhotoUrl } from "@/app/utils/profilePhoto";
 import {
   getGoogleSignInCallbackUrl,
   getPostLoginRedirectPath,
 } from "@/app/utils/postLoginRedirect";
+import { sanitizeAppRelativePath } from "@/app/utils/safeRedirect";
 import {
   EMAIL_REGEX,
   isBlankValue,
@@ -95,9 +100,12 @@ const useLogin = (options: UseLoginOptions = {}) => {
       if (res && res.status == 200) {
         const data = await res.data;
         const idUser = data?.data?.idUser || data?.idUser;
+        const rawToken = String(data?.data?.token || data?.token || "").trim();
+        if (rawToken) {
+          await persistBffSession(rawToken);
+        }
 
         setAuthSession({
-          token: data?.data?.token || data?.token || "",
           idUser,
           email: formData?.email || "",
           name: data?.data?.name || "",
@@ -123,7 +131,9 @@ const useLogin = (options: UseLoginOptions = {}) => {
           // La foto se cargará en el siguiente render vía useProfilePhotoSync
         }
 
-        window.location.href = returnUrl || getPostLoginRedirectPath();
+        window.location.href = sanitizeAppRelativePath(
+          returnUrl || getPostLoginRedirectPath(),
+        );
       } else {
         setShowAlert(true);
         setMessageError(
@@ -158,9 +168,7 @@ const useLogin = (options: UseLoginOptions = {}) => {
     googleRef.current = true;
     setLoadingLogingGoogle(true);
     document.cookie = "mode=login; path=/";
-    if (typeof window !== "undefined") {
-      localStorage.setItem("authGoogle", "true");
-    }
+    markGoogleAuthPending();
 
     const callbackUrl = callbackUrlParam ?? getGoogleSignInCallbackUrl();
 

@@ -31,9 +31,19 @@ import { formatBadgeCount } from "@/app/utils/badgeCount";
 import SubMenuProductos from "../subMenuProductos/SubMenuProductos";
 import SearchProduct from "../searchProduct/SearchProduct";
 import useStorage from "@/app/services/useStorage";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { cyAttr, useCyReady } from "@/app/hooks/useDataCy";
-import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
+import {
+  clearAuthSession,
+  getAuthProfile,
+  getAuthUserId,
+  isAuthGoogle,
+  isGoogleAuthPending,
+} from "@/app/utils/authStorage";
+import {
+  completeGoogleHandoff,
+  hydrateAuthFromCookie,
+} from "@/app/utils/hydrateAuthFromCookie";
 import { getAccountNavLinks, ACCOUNT_PREFETCH_PATHS } from "@/app/utils/accountNavLinks";
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
 import LoadingButtonContent from "../loadingButtonContent/LoadingButtonContent";
@@ -128,58 +138,48 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    const authGoogle = localStorage.getItem("authGoogle");
+    let cancelled = false;
 
-    if (session && status == "authenticated" && authGoogle == "true") {
-      const token = (session as any)?.token;
-      const idUser = (session as any)?.idUser;
-      const isValidToken = (session as any)?.isValidToken;
-      if (token && token !== "undefined" && token !== "null" && token != null) {
-        localStorage.setItem("token", token);
-        localStorage.setItem("email", session.user?.email!);
-        localStorage.setItem("name", session.user?.name!);
-        localStorage.setItem("idUser", idUser);
-        localStorage.setItem("lastname", "");
+    const run = async () => {
+      if (status === "loading") return;
 
-        if (isValidToken?.idUser) {
-          const now = Math.floor(Date.now() / 1000);
+      // Google: handoff same-origin (JWT solo en servidor NextAuth) → cookie API.
+      const needsGoogleHandoff =
+        status === "authenticated" &&
+        Boolean(session) &&
+        (isGoogleAuthPending() ||
+          (Boolean((session as any)?.idUser) && !getAuthUserId()));
 
-          // validar
-          if (isValidToken?.exp < now) {
+      if (needsGoogleHandoff) {
+        const ok = await completeGoogleHandoff();
+        if (ok) {
+          try {
+            await signOut({ redirect: false });
+          } catch {
+            // ignore
+          }
+          if (!cancelled) setHasToken(true);
+          return;
+        }
+        if (isGoogleAuthPending()) {
+          if (!cancelled) {
             clearAuthSession();
             setHasToken(false);
-          } else {
-            setHasToken(true);
           }
+          return;
         }
       }
-    } else if (authGoogle === "true" && status === "unauthenticated") {
-      // Google sin sesión NextAuth: limpiar solo token inválido.
-      // Si no hay token, no tocar authGoogle (puede ser login en curso).
-      const storedToken = localStorage.getItem("token");
-      if (storedToken && isTokenExpired(storedToken)) {
-        clearAuthSession();
-        setHasToken(false);
-      } else if (storedToken) {
-        setHasToken(true);
-      } else {
-        setHasToken(false);
-      }
-    } else if (authGoogle != "true") {
-      // Login email (authGoogle=false) o sesión legacy sin flag.
-      const storedToken = localStorage.getItem("token");
-      if (storedToken) {
-        if (isTokenExpired(storedToken)) {
-          clearAuthSession();
-          setHasToken(false);
-        } else {
-          setHasToken(true);
-        }
-      } else {
-        setHasToken(false);
-      }
-    }
-  }, [session, status]);
+
+      // Email / F5: cookie → accessToken en memoria.
+      const ok = await hydrateAuthFromCookie();
+      if (!cancelled) setHasToken(ok);
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [session, status, setHasToken]);
 
   useEffect(() => {
     if (hasToken) {
@@ -532,16 +532,16 @@ const Navbar = () => {
                               <span className="user-meta-label">Cuenta</span>
                               <span
                                 className="user-name"
-                                title={localStorage.getItem("name") || "Usuario"}
+                                title={getAuthProfile().name || "Usuario"}
                               >
-                                {localStorage.getItem("name") || "Usuario"}
+                                {getAuthProfile().name || "Usuario"}
                               </span>
-                              {localStorage.getItem("lastname") ? (
+                              {getAuthProfile().lastname ? (
                                 <span
                                   className="user-lastname"
-                                  title={localStorage.getItem("lastname") || ""}
+                                  title={getAuthProfile().lastname || ""}
                                 >
-                                  {localStorage.getItem("lastname")}
+                                  {getAuthProfile().lastname}
                                 </span>
                               ) : null}
                             </div>

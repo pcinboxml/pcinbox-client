@@ -70,7 +70,6 @@ export function resolveProductCategoryName(
 /**
  * True solo si hay al menos un producto de cada categoría requerida
  * (Procesador, Tarjeta Madre, Memoria RAM, Almacenamiento, Gabinete, Fuente).
- * Usa categoría de catálogo; no keywords en nombre/specs (evita falsos positivos).
  */
 export function isCompletePcBuildForAssembly(
   products: ProductLike[] | ProductLike | null | undefined,
@@ -91,23 +90,32 @@ export function isCompletePcBuildForAssembly(
   );
 }
 
-/**
- * Si la sesión es la cuenta assembly autorizada y el carrito es PC completa
- * por categorías de catálogo, devuelve la contraseña de env; si no, null.
- */
+/** ¿Mostrar campo de ensamble? (cuenta autorizada + PC completa). */
 export function needsAssemblyPassword(
   products: ProductI[] | ProductI | null | undefined,
   categories: AssemblyCategoryRef[] = [],
-): string | null {
-  if (!products) return null;
+  assemblyAccountAuthorized = false,
+): boolean {
+  if (!products || !assemblyAccountAuthorized) return false;
+  return isCompletePcBuildForAssembly(products, categories);
+}
 
-  const currentEmail = getSessionEmailFromToken();
-  const authorizedEmail = process.env.NEXT_PUBLIC_ASSEMBLY_AUTHORIZED_EMAIL;
-  const assemblyPassword = process.env.NEXT_PUBLIC_ASSEMBLY_PASSWORD;
-  if (!currentEmail || currentEmail !== authorizedEmail || !assemblyPassword) {
-    return null;
+/** Verifica contraseña de ensamble en servidor (nunca viaja al bundle). */
+export async function verifyAssemblyPassword(
+  userPassword: string,
+): Promise<boolean> {
+  const email = getSessionEmailFromToken().trim().toLowerCase();
+  if (!email || !userPassword) return false;
+  try {
+    const resp = await fetch("/api/assembly/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: userPassword }),
+    });
+    if (!resp.ok) return false;
+    const json = await resp.json();
+    return Boolean(json?.valid);
+  } catch {
+    return false;
   }
-
-  if (!isCompletePcBuildForAssembly(products, categories)) return null;
-  return assemblyPassword;
 }

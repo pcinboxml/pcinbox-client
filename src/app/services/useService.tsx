@@ -24,7 +24,13 @@ import { resolveCheckoutProducts, resolveCheckoutMode, setCheckoutMode as persis
 import { checkoutLineStockSignature, isCheckoutLineUnavailable } from "../utils/catalogLiveSync.utils";
 import { resolveProductMaxStock } from "../utils/cartLineHelpers";
 import { readCheckoutUiSession } from "../utils/checkoutSessionStorage";
-import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
+import {
+  authBearerHeaders,
+  clearAuthSession,
+  getAuthToken,
+  getAuthUserId,
+  usesSharedAuthCookie,
+} from "../utils/authStorage";
 import { clearCachedProfilePhotoUrl } from "../utils/profilePhoto";
 import { publicEnv } from "../config/env";
 import {
@@ -83,26 +89,15 @@ const useService = () => {
 
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: publicEnv.apiUrl,
+      baseURL: publicEnv.browserApiUrl,
       // Evita spinners eternos si el API/red se cuelga (p. ej. quitar del carrito).
       timeout: 25_000,
+      // Cookie httpOnly `pcinbox_auth` (dual con Bearer durante migración).
+      withCredentials: true,
+      headers: {
+        "X-PCINBOX-Client": "1",
+      },
     });
-
-    // // ✅ AGREGA TOKEN AUTOMATICAMENTE
-    // instance.interceptors.request.use(
-    //   (config) => {
-    //     if (typeof window !== "undefined") {
-    //       const token = localStorage.getItem("token");
-
-    //       if (token) {
-    //         config.headers.Authorization = `Bearer ${token}`;
-    //       }
-    //     }
-
-    //     return config;
-    //   },
-    //   (error) => Promise.reject(error),
-    // );
 
     // ✅ MANEJO DE ERRORES
     instance.interceptors.response.use(
@@ -176,7 +171,7 @@ const useService = () => {
       try {
         const res = await api.post(endPoint, data, {
           headers: {
-            Authorization: `Bearer ${getAuthToken() ?? ""}`,
+            ...authBearerHeaders(),
             ...options.headers,
           },
           suppressErrorModal: options.suppressErrorModal,
@@ -185,7 +180,9 @@ const useService = () => {
       } catch (error: any) {
         if (error?.response?.status === 401) {
           const token = getAuthToken();
-          if (!isPublic && (!token || isJwtExpired(token))) {
+          const sessionDead =
+            usesSharedAuthCookie() || !token || isJwtExpired(token);
+          if (!isPublic && sessionDead) {
             handleSessionExpired({ setDataModal, setHasToken });
           }
         }
@@ -205,9 +202,7 @@ const useService = () => {
 
     try {
       const res = await api.get(endPoint, {
-        headers: {
-          Authorization: `Bearer ${getAuthToken() ?? ""}`,
-        },
+        headers: authBearerHeaders(),
         suppressErrorModal: !showErrorModal,
       } as ApiRequestConfig & { headers: Record<string, string> });
 
@@ -215,7 +210,7 @@ const useService = () => {
     } catch (error: any) {
       if (error?.response?.status === 401) {
         const token = getAuthToken();
-        if (!token || isJwtExpired(token)) {
+        if (usesSharedAuthCookie() || !token || isJwtExpired(token)) {
           handleSessionExpired({ setDataModal, setHasToken });
         }
       } else if (showErrorModal) {
@@ -259,16 +254,14 @@ const useService = () => {
 
     try {
       const res = await api.delete(endPoint, {
-        headers: {
-          Authorization: `Bearer ${getAuthToken() ?? ""}`,
-        },
+        headers: authBearerHeaders(),
         suppressErrorModal: options.suppressErrorModal,
       } as ApiRequestConfig & { headers: Record<string, string> });
       return res;
     } catch (error: any) {
       if (error?.response?.status === 401) {
         const token = getAuthToken();
-        if (!token || isJwtExpired(token)) {
+        if (usesSharedAuthCookie() || !token || isJwtExpired(token)) {
           handleSessionExpired({ setDataModal, setHasToken });
         }
       } else if (!options.suppressErrorModal) {

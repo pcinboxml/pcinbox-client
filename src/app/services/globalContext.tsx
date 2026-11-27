@@ -31,7 +31,7 @@ import useService from "./useService";
 import useProveedores from "./proveedores/useProveedores";
 import { syncCompatibilitySources } from "../utils/compatibilitySources";
 import { usePathname } from "next/navigation";
-import { getAuthToken } from "../utils/authStorage";
+import { getAuthToken, getAuthUserId } from "../utils/authStorage";
 import { jwtDecode } from "jwt-decode";
 import {
   CartSummary,
@@ -476,15 +476,20 @@ export const GlobalProvider = ({ children }: { children: any }) => {
 
     const joinUserRoom = () => {
       const token = getAuthToken();
-      if (!token) return;
-
-      try {
-        const payload = jwtDecode<{ idUser?: number | string }>(token);
-        if (payload?.idUser != null) {
-          socket.emit("idUser", `user-${payload.idUser}`);
+      if (token) {
+        try {
+          const payload = jwtDecode<{ idUser?: number | string }>(token);
+          if (payload?.idUser != null) {
+            socket.emit("idUser", `user-${payload.idUser}`);
+            return;
+          }
+        } catch {
+          // token inválido → fallback idUser cache
         }
-      } catch {
-        // token inválido
+      }
+      const idUser = getAuthUserId();
+      if (idUser) {
+        socket.emit("idUser", `user-${idUser}`);
       }
     };
 

@@ -12,7 +12,7 @@ import {
   getAccountNavLinks,
 } from "@/app/utils/accountNavLinks";
 import { AccountNavIcon } from "@/app/utils/accountNavIcons";
-import { isAuthGoogle } from "@/app/utils/authStorage";
+import { getAuthUserId, isAuthGoogle } from "@/app/utils/authStorage";
 import { usePrefetchRoute } from "@/app/hooks/usePrefetchRoute";
 
 const SidebarMiCuenta = () => {
@@ -24,8 +24,7 @@ const SidebarMiCuenta = () => {
   const [navLinks, setNavLinks] = useState(() => getAccountNavLinks());
 
   useEffect(() => {
-    const id = localStorage.getItem("idUser");
-    setIdUser(id);
+    setIdUser(getAuthUserId());
     setNavLinks(getAccountNavLinks({ isGoogle: isAuthGoogle() }));
   }, []);
 

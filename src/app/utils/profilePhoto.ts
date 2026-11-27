@@ -1,4 +1,4 @@
-import { getAuthUserId } from "./authStorage";
+import { getAuthUserId, isAuthGoogle } from "./authStorage";
 
 const PROFILE_PHOTO_CACHE_PREFIX = "profilePhotoUrl_";
 
@@ -71,5 +71,5 @@ export function resolveProfilePhotoUrl(
 
 export function isAuthGoogleSession(): boolean {
   if (typeof window === "undefined") return false;
-  return localStorage.getItem("authGoogle") === "true";
+  return isAuthGoogle();
 }

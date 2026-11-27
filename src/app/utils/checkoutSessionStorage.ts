@@ -4,6 +4,8 @@
  */
 export const CHECKOUT_SESSION_KEYS = {
   ui: "checkout_ui_session",
+  /** Aviso 2–3 días hábiles a sucursal (SFD/GDL/CDMX + Recoger). */
+  remotePickupNotice: "checkout_remote_pickup_notice",
 } as const;
 
 export type CheckoutUiSession = {
@@ -127,8 +129,26 @@ export function forgetDeliveryMethods(keys: string[]) {
   if (changed) writeDeliveryMethodStash(stash);
 }
 
+/** Marca si el checkout actual tiene pickup en sucursal desde bodega remota. */
+export function setRemotePickupNoticePending(show: boolean) {
+  if (typeof window === "undefined") return;
+  if (show) {
+    sessionStorage.setItem(CHECKOUT_SESSION_KEYS.remotePickupNotice, "1");
+  } else {
+    sessionStorage.removeItem(CHECKOUT_SESSION_KEYS.remotePickupNotice);
+  }
+}
+
+export function peekRemotePickupNoticePending(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    sessionStorage.getItem(CHECKOUT_SESSION_KEYS.remotePickupNotice) === "1"
+  );
+}
+
 export function clearCheckoutUiSession() {
   if (typeof window === "undefined") return;
   sessionStorage.removeItem(CHECKOUT_SESSION_KEYS.ui);
   sessionStorage.removeItem(DELIVERY_METHOD_STASH_KEY);
+  sessionStorage.removeItem(CHECKOUT_SESSION_KEYS.remotePickupNotice);
 }

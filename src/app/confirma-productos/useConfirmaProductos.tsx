@@ -28,9 +28,13 @@ import { resolveProductBranchDisplayStock } from "../utils/cartLineHelpers";
 import useQuotePersistence, {
   PersistedQuoteFile,
 } from "../hooks/useQuotePersistence";
-import { getAuthToken } from "../utils/authStorage";
+import { getAuthProfile, getAuthToken } from "../utils/authStorage";
 import { isJwtExpired } from "../utils/jwt.utils";
-import { needsAssemblyPassword } from "../utils/assemblyQuote";
+import {
+  needsAssemblyPassword,
+  verifyAssemblyPassword,
+} from "../utils/assemblyQuote";
+import { refreshAssemblyAuthorizedStatus } from "../utils/deliveryQuoteBreakdown";
 import { readBuilderAssembly } from "../arma-tu-pc-gamer/builderAssembly";
 import AssemblyPasswordInput from "../components/checkout/AssemblyPasswordInput";
 import { validateQuoteContactPhone } from "../utils/quoteWhatsApp";
@@ -134,13 +138,13 @@ const readQuoteContactOverrides = (): QuoteContactOverrides => {
 const resolvePdfClientIdentity = async (overrides: QuoteContactOverrides) => {
   const accountName =
     typeof localStorage !== "undefined"
-      ? `${localStorage.getItem("name") || ""} ${localStorage.getItem("lastname") || ""}`.trim()
+      ? `${getAuthProfile().name || ""} ${getAuthProfile().lastname || ""}`.trim()
       : "";
 
   let accountEmail = "";
   try {
     const token =
-      typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+      getAuthToken();
     if (token) {
       const payloadBase64 = token.split(".")[1];
       const decodedPayload = atob(payloadBase64);
@@ -151,7 +155,7 @@ const resolvePdfClientIdentity = async (overrides: QuoteContactOverrides) => {
     // ignore
   }
   if (!accountEmail && typeof localStorage !== "undefined") {
-    accountEmail = localStorage.getItem("email") || "";
+    accountEmail = getAuthProfile().email || "";
   }
 
   const hasName = Boolean(overrides.name);
@@ -225,7 +229,24 @@ const useConfirmaProductos = () => {
   const [assemblyPasswordError, setAssemblyPasswordError] = useState<
     string | null
   >(null);
+  const [assemblyAccountAuthorized, setAssemblyAccountAuthorized] =
+    useState(false);
   const [rowsConfirmProducts, setRowsConfirmProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (!hasToken) {
+        if (!cancelled) setAssemblyAccountAuthorized(false);
+        return;
+      }
+      const ok = await refreshAssemblyAuthorizedStatus();
+      if (!cancelled) setAssemblyAccountAuthorized(ok);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasToken]);
 
   const generatingQuoteRef = useRef(false);
   const removingProductRef = useRef(false);
@@ -701,19 +722,20 @@ const useConfirmaProductos = () => {
     if (input) input.value = "";
   };
 
-  const resolveAssemblyInclude = (assemblyPassword: string) => {
+  const resolveAssemblyInclude = async () => {
     const pwd = readInlineAssemblyPassword();
-    if (pwd === assemblyPassword) {
+    if (!pwd) {
+      setAssemblyPasswordError(null);
+      return false;
+    }
+    const valid = await verifyAssemblyPassword(pwd);
+    if (valid) {
       setAssemblyPasswordError(null);
       return true;
     }
-    if (pwd) {
-      setAssemblyPasswordError(
-        "Contraseña incorrecta. La cotización se generará sin ensamble.",
-      );
-    } else {
-      setAssemblyPasswordError(null);
-    }
+    setAssemblyPasswordError(
+      "Contraseña incorrecta. La cotización se generará sin ensamble.",
+    );
     return false;
   };
 
@@ -729,9 +751,13 @@ const useConfirmaProductos = () => {
       return;
     }
 
-    const assemblyPassword = needsAssemblyPassword(products, dataCategories);
-    if (assemblyPassword) {
-      const includeAssembly = resolveAssemblyInclude(assemblyPassword);
+    const needsPwd = needsAssemblyPassword(
+      products,
+      dataCategories,
+      assemblyAccountAuthorized,
+    );
+    if (needsPwd) {
+      const includeAssembly = await resolveAssemblyInclude();
       // Una sola vez por generación: no reutilizar en cotizaciones siguientes.
       clearInlineAssemblyPassword();
       await buildPdf(products, includeAssembly, flowId, contactOverrides);
@@ -844,8 +870,10 @@ const useConfirmaProductos = () => {
     buyNowProduct,
     dataCart,
   );
-  const showAssemblyPasswordField = Boolean(
-    needsAssemblyPassword(checkoutProducts, dataCategories),
+  const showAssemblyPasswordField = needsAssemblyPassword(
+    checkoutProducts,
+    dataCategories,
+    assemblyAccountAuthorized,
   );
 
   return {

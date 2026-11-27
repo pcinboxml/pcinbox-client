@@ -10,6 +10,7 @@ import {
   invalidFieldClass,
   isBlankValue,
 } from "@/app/utils/formFieldValidation";
+import { clearAuthSession, isAuthGoogle } from "@/app/utils/authStorage";
 
 const RemoveAccountComponent = () => {
   const [pass, setPass] = useState<string>("");
@@ -23,17 +24,7 @@ const RemoveAccountComponent = () => {
   const { setDataModal } = useTheContext();
 
   useEffect(() => {
-    if (
-      localStorage.getItem("authGoogle") &&
-      localStorage.getItem("authGoogle") == "true"
-    ) {
-      setAuthGoogle(true);
-    } else if (
-      localStorage.getItem("authGoogle") &&
-      localStorage.getItem("authGoogle") == "false"
-    ) {
-      setAuthGoogle(false);
-    }
+    setAuthGoogle(isAuthGoogle());
   }, []);
 
   const handleOnRemoveAccount = async () => {
@@ -64,22 +55,12 @@ const RemoveAccountComponent = () => {
           type: "success",
           showActions: true,
           onClose: () => {
-            localStorage.removeItem("email");
-            localStorage.removeItem("token");
-            localStorage.removeItem("name");
-            localStorage.removeItem("lastname");
-            localStorage.removeItem("authGoogle");
-            localStorage.removeItem("idUser");
+            clearAuthSession();
             window.location.href = "/principal";
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           },
           onConfirm: () => {
-            localStorage.removeItem("email");
-            localStorage.removeItem("token");
-            localStorage.removeItem("name");
-            localStorage.removeItem("lastname");
-            localStorage.removeItem("authGoogle");
-            localStorage.removeItem("idUser");
+            clearAuthSession();
             window.location.href = "/principal";
             setDataModal((prev) => ({ ...prev, isOpen: false }));
           },
