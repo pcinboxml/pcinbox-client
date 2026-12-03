@@ -2,13 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { MdKeyboardArrowDown } from "react-icons/md";
+import { buildSpecGroups, type SpecItem } from "./specGrouping";
 
-type SpecItem = {
-  prop?: string;
-  value?: string;
-};
 
-const INITIAL_VISIBLE = 10;
+const INITIAL_VISIBLE = 16;
 
 type ProductSpecsListProps = {
   caracteristicas: unknown;
@@ -46,27 +43,36 @@ export default function ProductSpecsList({
     setExpanded(false);
   }, [productKey, caracteristicas]);
 
+  const shown = expanded ? specs : specs.slice(0, INITIAL_VISIBLE);
+  const groups = useMemo(() => buildSpecGroups(shown), [shown]);
+
   if (specs.length === 0) {
     return (
       <p className="dp-specs-empty">Sin especificaciones disponibles.</p>
     );
   }
 
-  const shown = expanded ? specs : specs.slice(0, INITIAL_VISIBLE);
   const remaining = Math.max(0, specs.length - INITIAL_VISIBLE);
   const canShowMore = !expanded && remaining > 0;
 
   return (
     <>
-      <div className="dp-specs-table">
-        {shown.map((item, i) => (
-          <div
-            key={`${item.prop ?? "spec"}-${i}`}
-            className={`dp-spec-row ${i % 2 === 0 ? "dp-spec-row--even" : ""}`}
-          >
-            <span className="dp-spec-key">{item.prop}</span>
-            <span className="dp-spec-val">{item.value}</span>
-          </div>
+      <div className="dp-specs-grid">
+        {groups.map((group) => (
+          <section key={group.title} className="dp-spec-group">
+            <h5 className="dp-spec-group-title">{group.title}</h5>
+            <div className="dp-spec-group-body">
+              {group.items.map((item, i) => (
+                <div
+                  key={`${item.prop ?? "spec"}-${i}`}
+                  className="dp-spec-row"
+                >
+                  <span className="dp-spec-key">{item.prop}</span>
+                  <span className="dp-spec-val">{item.value}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         ))}
       </div>
 

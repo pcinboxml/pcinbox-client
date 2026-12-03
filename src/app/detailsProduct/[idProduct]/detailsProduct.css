@@ -956,25 +956,46 @@ html.dark .dp-compat-btn svg {
   font-style: italic;
 }
 
-.dp-specs-table {
-  display: flex;
-  flex-direction: column;
+.dp-specs-grid {
+  column-width: 280px;
+  column-gap: 16px;
+}
+
+.dp-spec-group {
+  break-inside: avoid;
+  margin: 0 0 16px;
+  background: var(--dp-surface);
+  border: 1px solid var(--dp-border);
+  border-radius: var(--dp-radius-sm);
+  overflow: hidden;
+}
+
+.dp-spec-group-title {
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--dp-gray-pale);
+  border-bottom: 1px solid var(--dp-border);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dp-text-primary);
 }
 
 .dp-spec-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
-  padding: 12px 10px;
-  border-radius: var(--dp-radius-sm);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--dp-border);
   transition: background var(--dp-transition);
 }
 
-.dp-spec-row:hover {
-  background: var(--dp-gray-mid);
+.dp-spec-row:last-child {
+  border-bottom: none;
 }
 
-.dp-spec-row--even {
+.dp-spec-row:hover {
   background: var(--dp-gray-pale);
 }
 
@@ -995,7 +1016,7 @@ html.dark .dp-compat-btn svg {
   font-weight: 600;
   line-height: 1.4;
   color: var(--dp-text-primary);
-  text-align: right;
+  text-align: left;
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -1078,10 +1099,18 @@ html.dark .dp-specs-more-btn:hover {
 }
 
 @media (max-width: 640px) {
+  .dp-specs-grid {
+    column-width: auto;
+    column-count: 1;
+  }
+
   .dp-spec-row {
-    grid-template-columns: 1fr;
-    gap: 2px;
-    padding: 12px 8px;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .dp-spec-group-title {
+    padding: 12px 14px;
   }
 
   .dp-spec-key {
@@ -1089,7 +1118,6 @@ html.dark .dp-specs-more-btn:hover {
   }
 
   .dp-spec-val {
-    text-align: left;
     font-size: 13.5px;
   }
 
@@ -1805,5 +1833,26 @@ html.dark .dp-specs-more-btn:hover {
   .dp-review-body {
     padding-left: 0;
     margin-top: 8px;
+  }
+}
+
+.dp-know-more-card {
+  flex: none;
+  width: 100%;
+  margin-top: 48px;
+}
+
+.dp-know-more-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--dp-text-primary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .dp-know-more-text {
+    font-size: 14px;
   }
 }

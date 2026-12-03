@@ -617,6 +617,13 @@ const DetailsProduct = () => {
             </div>
           </div>
 
+          {dataProduct?.conoceMas?.trim() ? (
+            <div className="dp-specs-card dp-know-more-card">
+              <h4 className="dp-specs-title">Conoce más</h4>
+              <p className="dp-know-more-text">{dataProduct.conoceMas}</p>
+            </div>
+          ) : null}
+
           {/* ── SPECS + VIDEO ROW ── */}
           <div className="dp-bottom-row">
             <div className="dp-specs-card">

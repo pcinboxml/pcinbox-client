@@ -5,43 +5,43 @@
   "reviews": [
     {
       "id": "1",
-      "author_name": "Luiz Ernesto Sanchez Briones",
+      "author_name": "Landon Alexander Juarez Zamora",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Excelente trabajo y asesoría",
-      "date": "2026-09-13"
+      "text": "Mi reseña es muy buen servicio yo no sabía nada sobre pc y el señor que me atendió me dio muchas explicaciones y me ayudó a elegir lo que yo necesitaba y me ayudó a comprar algo barato pero funcional la verdad muy buen servicio, hace no mucho tuve un pequeño problema y me ayudaron sin ninguno costo adicional por una video llamada",
+      "date": "2026-11-26"
     },
     {
       "id": "2",
-      "author_name": "BIGspawn",
+      "author_name": "Oscar Quiroz",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "El servicio fue execelente y rápido recomiendo totalmente el sitio",
-      "date": "2026-08-19"
+      "text": "Son muy amables y contestan lo más rápido que pueden, también cualquier duda que tengas te ayudan.",
+      "date": "2026-11-12"
     },
     {
       "id": "3",
-      "author_name": "Alejandro Alcántara",
+      "author_name": "Norma Estrada",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Recomiendo ampliamente este lugar, me orientaron de acuerdo a mis necesidades puntuales a la fecha de entrega, muy buena atención.",
-      "date": "2026-08-18"
+      "text": "Me armaron una pc gamer y estoy encantada. Atienden tus necesidades y tienen buenos precios. Excelente servicio",
+      "date": "2026-11-03"
     },
     {
       "id": "4",
-      "author_name": "Mauricio Padilla",
+      "author_name": "Alx9298",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "BUENA ATENCION Y PRECIOS RAZONABLES",
-      "date": "2026-08-17"
+      "text": "Me asesoraron para poder elegir la mejor configuración de una PC nueva y la tuvieron en tiempo y forma, ademas de ayudarme a instalar mi almacenamiento anterior",
+      "date": "2026-11-02"
     },
     {
       "id": "5",
-      "author_name": "Gerardo De lira",
+      "author_name": "Mike A. Aguilera.",
       "profile_photo_url": "",
       "rating": 5,
-      "text": "Excelente lugar, tienen una gran variedad de componentes y te brindan asesoría si quieres armar tu PC, el técnico domina completamente del tema. Muy contento con mi PC, funciona de maravilla y el ensamblado fue impecabl. :D",
-      "date": "2026-08-16"
+      "text": "Excelente servicio , muy atentos en darme la información y detallada. Gracias por ayudarme con el mantenimiento de mi laptop.",
+      "date": "2026-10-03"
     }
   ]
 }
