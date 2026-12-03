@@ -1,6 +1,7 @@
 import ProductI from "@/app/interfaces/products/product.interface";
 import {
   DICOTECH_PROVIDER_ID,
+  PCINBOX_PROVIDER_ID,
   TECHSMART_PROVIDER_ID,
   normalizeBranchName,
 } from "./checkoutProviders";
@@ -65,9 +66,21 @@ export function serializeBranchStockFilterIds(
 }
 
 export function productHasStockInBranch(
-  product: Pick<ProductI, "product_stock">,
+  product: Pick<ProductI, "product_stock"> &
+    Partial<Pick<ProductI, "providerId" | "stock" | "active">>,
   option: BranchStockFilterOption,
 ): boolean {
+  // Productos propios PCinBOX (providerId 1) activos y con stock viven en
+  // la bodega León, aunque no tengan filas en product_stock.
+  if (
+    option.id === "leon2" &&
+    Number(product.providerId) === PCINBOX_PROVIDER_ID &&
+    Number(product.stock) > 0 &&
+    Number(product.active) === 1
+  ) {
+    return true;
+  }
+
   if (!product.product_stock?.length) return false;
 
   const target = normalizeBranchName(option.matchName);
@@ -85,7 +98,8 @@ export function productHasStockInBranch(
  * Así no entra un producto que tiene existencia en una y 0 en otra.
  */
 export function productMatchesSelectedBranches(
-  product: Pick<ProductI, "product_stock">,
+  product: Pick<ProductI, "product_stock"> &
+    Partial<Pick<ProductI, "providerId" | "stock" | "active">>,
   selectedIds: BranchStockFilterId[],
 ): boolean {
   if (!selectedIds.length) return true;
@@ -97,7 +111,8 @@ export function productMatchesSelectedBranches(
 }
 
 export function countProductsWithBranchStock(
-  products: Pick<ProductI, "product_stock">[],
+  products: (Pick<ProductI, "product_stock"> &
+    Partial<Pick<ProductI, "providerId" | "stock" | "active">>)[],
   option: BranchStockFilterOption,
 ): number {
   return products.filter((product) =>
