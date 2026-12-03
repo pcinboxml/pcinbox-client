@@ -1,15 +1,55 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MdKeyboardArrowDown } from "react-icons/md";
+import type { IconType } from "react-icons";
+import {
+  MdBolt,
+  MdDesktopWindows,
+  MdDeveloperBoard,
+  MdGraphicEq,
+  MdInfoOutline,
+  MdKeyboardArrowDown,
+  MdListAlt,
+  MdMemory,
+  MdPalette,
+  MdSettings,
+  MdSpeed,
+  MdStorage,
+  MdStraighten,
+  MdTune,
+  MdUsb,
+  MdVerifiedUser,
+  MdVideocam,
+  MdWifi,
+} from "react-icons/md";
 import { buildSpecGroups, type SpecItem } from "./specGrouping";
 
+const GROUP_ICONS: Record<string, IconType> = {
+  "Peso y dimensiones": MdStraighten,
+  "Puertos e interfaces": MdUsb,
+  "Control de energía": MdBolt,
+  Conectividad: MdWifi,
+  Procesador: MdDeveloperBoard,
+  Memoria: MdMemory,
+  Almacenamiento: MdStorage,
+  Pantalla: MdDesktopWindows,
+  Gráficos: MdVideocam,
+  Audio: MdGraphicEq,
+  "Sistema y software": MdSettings,
+  Diseño: MdPalette,
+  Desempeño: MdSpeed,
+  Garantía: MdVerifiedUser,
+  "Información general": MdInfoOutline,
+  Especificaciones: MdListAlt,
+};
 
 const INITIAL_VISIBLE = 16;
 
 type ProductSpecsListProps = {
   caracteristicas: unknown;
   productKey?: string | number;
+  /** PC gamer / estación de trabajo: lista plana, sin tarjetas agrupadas. */
+  isPc?: boolean;
 };
 
 function parseSpecs(raw: unknown): SpecItem[] {
@@ -32,6 +72,7 @@ function parseSpecs(raw: unknown): SpecItem[] {
 export default function ProductSpecsList({
   caracteristicas,
   productKey,
+  isPc = false,
 }: ProductSpecsListProps) {
   const specs = useMemo(
     () => parseSpecs(caracteristicas),
@@ -57,24 +98,46 @@ export default function ProductSpecsList({
 
   return (
     <>
-      <div className="dp-specs-grid">
-        {groups.map((group) => (
-          <section key={group.title} className="dp-spec-group">
-            <h5 className="dp-spec-group-title">{group.title}</h5>
-            <div className="dp-spec-group-body">
-              {group.items.map((item, i) => (
-                <div
-                  key={`${item.prop ?? "spec"}-${i}`}
-                  className="dp-spec-row"
-                >
-                  <span className="dp-spec-key">{item.prop}</span>
-                  <span className="dp-spec-val">{item.value}</span>
-                </div>
-              ))}
+      {isPc ? (
+        <div className="dp-specs-flat">
+          {shown.map((item, i) => (
+            <div key={`${item.prop ?? "spec"}-${i}`} className="dp-spec-row">
+              <span className="dp-spec-key">{item.prop}</span>
+              <span className="dp-spec-val">{item.value}</span>
             </div>
-          </section>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="dp-specs-grid">
+          {groups.map((group) => {
+            const Icon = GROUP_ICONS[group.title] ?? MdTune;
+            return (
+              <section key={group.title} className="dp-spec-group">
+                <header className="dp-spec-group-head">
+                  <span className="dp-spec-group-icon" aria-hidden>
+                    <Icon size={18} />
+                  </span>
+                  <h5 className="dp-spec-group-title">{group.title}</h5>
+                  <span className="dp-spec-group-count">
+                    {group.items.length}
+                  </span>
+                </header>
+                <div className="dp-spec-group-body">
+                  {group.items.map((item, i) => (
+                    <div
+                      key={`${item.prop ?? "spec"}-${i}`}
+                      className="dp-spec-row"
+                    >
+                      <span className="dp-spec-key">{item.prop}</span>
+                      <span className="dp-spec-val">{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
 
       {canShowMore ? (
         <div className="dp-specs-more-wrap">

@@ -962,41 +962,126 @@ html.dark .dp-compat-btn svg {
 }
 
 .dp-spec-group {
+  position: relative;
   break-inside: avoid;
   margin: 0 0 16px;
-  background: var(--dp-surface);
+  background: var(--dp-bg);
   border: 1px solid var(--dp-border);
-  border-radius: var(--dp-radius-sm);
+  border-radius: var(--dp-radius-md);
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition:
+    transform var(--dp-transition),
+    box-shadow var(--dp-transition),
+    border-color var(--dp-transition);
+}
+
+.dp-spec-group::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--dp-red),
+    color-mix(in srgb, var(--dp-red) 15%, transparent)
+  );
+}
+
+.dp-spec-group:hover {
+  transform: translateY(-2px);
+  border-color: var(--dp-red-border);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.1),
+    0 2px 8px color-mix(in srgb, var(--dp-red) 10%, transparent);
+}
+
+.dp-spec-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 12px;
+}
+
+.dp-spec-group-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--dp-red-pale);
+  color: var(--dp-red);
 }
 
 .dp-spec-group-title {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  padding: 14px 18px;
-  background: var(--dp-gray-pale);
-  border-bottom: 1px solid var(--dp-border);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--dp-text-primary);
+}
+
+.dp-spec-group-count {
+  flex-shrink: 0;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--dp-gray-pale);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--dp-text-secondary);
+}
+
+.dp-spec-group-body {
+  padding: 0 8px 10px;
 }
 
 .dp-spec-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--dp-border);
+  padding: 10px;
+  border-radius: var(--dp-radius-sm);
   transition: background var(--dp-transition);
 }
 
-.dp-spec-row:last-child {
-  border-bottom: none;
+.dp-spec-row + .dp-spec-row {
+  border-top: 1px dashed var(--dp-border);
 }
 
 .dp-spec-row:hover {
   background: var(--dp-gray-pale);
+}
+
+/* PC gamer / estación de trabajo: lista plana (sin tarjetas) */
+.dp-specs-flat {
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-specs-flat .dp-spec-row {
+  padding: 12px 10px;
+}
+
+.dp-specs-flat .dp-spec-row + .dp-spec-row {
+  border-top: none;
+}
+
+.dp-specs-flat .dp-spec-row:nth-child(even) {
+  background: var(--dp-gray-pale);
+}
+
+.dp-specs-flat .dp-spec-row:hover {
+  background: var(--dp-gray-mid);
+}
+
+.dp-specs-flat .dp-spec-val {
+  text-align: right;
 }
 
 /* Clave = etiqueta secundaria; valor = dato principal (contraste en todos los temas) */
@@ -1020,6 +1105,14 @@ html.dark .dp-compat-btn svg {
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+html.dark .dp-spec-group {
+  box-shadow: none;
+}
+
+html.dark .dp-spec-group:hover {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 html.dark .dp-spec-key {
@@ -1109,8 +1202,12 @@ html.dark .dp-specs-more-btn:hover {
     padding: 10px 14px;
   }
 
-  .dp-spec-group-title {
-    padding: 12px 14px;
+  .dp-spec-group-head {
+    padding: 16px 14px 10px;
+  }
+
+  .dp-specs-flat .dp-spec-val {
+    text-align: left;
   }
 
   .dp-spec-key {

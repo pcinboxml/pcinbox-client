@@ -636,6 +636,10 @@ const DetailsProduct = () => {
                 <ProductSpecsList
                   caracteristicas={dataProduct.caracteristicas}
                   productKey={dataProduct.idProduct}
+                  isPc={
+                    Number(dataProduct.isPC) === 1 ||
+                    Number(dataProduct.isPc) === 1
+                  }
                 />
               )}
             </div>
