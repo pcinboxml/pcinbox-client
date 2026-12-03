@@ -18,6 +18,7 @@ import {
   MdChevronRight,
   MdStore,
   MdChat,
+  MdAutoAwesome,
 } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import useFavorites from "../../services/useFavorites";
@@ -617,12 +618,26 @@ const DetailsProduct = () => {
             </div>
           </div>
 
-          {dataProduct?.conoceMas?.trim() ? (
-            <div className="dp-specs-card dp-know-more-card">
-              <h4 className="dp-specs-title">Conoce más</h4>
-              <p className="dp-know-more-text">{dataProduct.conoceMas}</p>
-            </div>
-          ) : null}
+          {dataProduct?.conoceMas?.trim()
+            ? (() => {
+                const text = dataProduct.conoceMas.trim();
+                const m = text.match(/^[\s\S]+?[.!?](?=\s|$)/);
+                const lead = m ? m[0] : text;
+                const rest = m ? text.slice(lead.length).trim() : "";
+                return (
+                  <aside className="dp-know-more-card">
+                    <span className="dp-know-more-icon" aria-hidden>
+                      <MdAutoAwesome size={20} />
+                    </span>
+                    <div className="dp-know-more-content">
+                      <span className="dp-know-more-eyebrow">Conoce más</span>
+                      <p className="dp-know-more-lead">{lead}</p>
+                      {rest ? <p className="dp-know-more-text">{rest}</p> : null}
+                    </div>
+                  </aside>
+                );
+              })()
+            : null}
 
           {/* ── SPECS + VIDEO ROW ── */}
           <div className="dp-bottom-row">

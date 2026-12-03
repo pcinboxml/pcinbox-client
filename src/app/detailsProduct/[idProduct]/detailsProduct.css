@@ -1934,22 +1934,187 @@ html.dark .dp-specs-more-btn:hover {
 }
 
 .dp-know-more-card {
-  flex: none;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
   width: 100%;
   margin-top: 48px;
+  padding: 26px 28px;
+  overflow: hidden;
+  border: 1px solid var(--dp-red-border);
+  border-radius: var(--dp-radius-lg);
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in srgb, var(--dp-red) 12%, transparent) 0%,
+      transparent 60%
+    ),
+    var(--dp-surface);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.dp-know-more-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(
+    180deg,
+    var(--dp-red),
+    color-mix(in srgb, var(--dp-red) 20%, transparent)
+  );
+}
+
+.dp-know-more-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--dp-red);
+  color: #fff;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--dp-red) 35%, transparent);
+}
+
+.dp-know-more-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.dp-know-more-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--dp-red-pale);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dp-red);
+}
+
+.dp-know-more-lead {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--dp-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .dp-know-more-text {
   margin: 0;
   font-size: 15px;
-  line-height: 1.7;
-  color: var(--dp-text-primary);
+  line-height: 1.75;
+  color: var(--dp-text-secondary);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
+html.dark .dp-know-more-card {
+  box-shadow: none;
+}
+
+html.dark .dp-know-more-text {
+  color: rgba(245, 245, 247, 0.75);
+}
+
 @media (max-width: 640px) {
+  .dp-know-more-card {
+    gap: 12px;
+    padding: 20px 16px 20px 20px;
+  }
+
+  .dp-know-more-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dp-know-more-lead {
+    font-size: 15.5px;
+  }
+
   .dp-know-more-text {
     font-size: 14px;
   }
+}
+
+/* ── Contraste de cards (specs + Conoce más) en todos los temas ──
+   Capa 1 (card exterior): elevada + borde fuerte + sombra, para separarse del fondo.
+   Capa 2 (tarjetas internas): superficie "muted", un escalón distinto a la exterior. */
+.dp-bottom-row .dp-specs-card,
+.dp-know-more-card {
+  background-color: var(--app-surface-elevated, var(--app-surface));
+  border: 1px solid var(--app-border-strong);
+  box-shadow: var(--app-shadow);
+}
+
+.dp-know-more-card {
+  background-image: radial-gradient(
+    120% 140% at 0% 0%,
+    color-mix(in srgb, var(--app-brand) 14%, transparent) 0%,
+    transparent 60%
+  );
+  border-color: color-mix(in srgb, var(--app-brand) 40%, var(--app-border-strong));
+}
+
+.dp-spec-group {
+  background: var(--app-surface-muted);
+  border-color: var(--app-border-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.dp-spec-group-count {
+  background: var(--app-surface-elevated, var(--app-surface));
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.dp-spec-row + .dp-spec-row {
+  border-top-color: var(--app-border-strong);
+}
+
+.dp-spec-row:hover {
+  background: color-mix(in srgb, var(--app-brand) 8%, transparent);
+}
+
+.dp-spec-group-icon {
+  background: color-mix(in srgb, var(--app-brand) 16%, transparent);
+  color: var(--app-brand-text, var(--app-brand));
+}
+
+.dp-know-more-icon {
+  background: var(--app-brand);
+  color: var(--app-brand-ink, #fff);
+}
+
+.dp-know-more-eyebrow {
+  background: color-mix(in srgb, var(--app-brand) 16%, transparent);
+  color: var(--app-brand-text, var(--app-brand));
+}
+
+html.dark .dp-spec-key {
+  color: rgba(245, 245, 247, 0.72);
+}
+
+html.dark .dp-know-more-text {
+  color: rgba(245, 245, 247, 0.82);
+}
+
+html.dark .dp-bottom-row .dp-specs-card,
+html.dark .dp-know-more-card {
+  box-shadow: var(--app-shadow);
+}
+
+html.dark .dp-spec-group {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Lista plana (PC): filas alternas visibles sobre la card exterior */
+.dp-specs-flat .dp-spec-row:nth-child(even) {
+  background: var(--app-surface-muted);
 }
