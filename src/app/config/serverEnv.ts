@@ -8,8 +8,8 @@ function read(name: string): string {
 }
 
 export const serverEnv = {
-  /** Firma JWT del API. Preferir KEY_JWT; no usar NEXT_PUBLIC_*. */
-  keyJwt: read("KEY_JWT"),
+  /** Secreto compartido con pcinbox-server para /user/loginGoogle (solo servidor). */
+  googleLoginSecret: read("GOOGLE_LOGIN_SECRET"),
   googleClientId:
     read("GOOGLE_CLIENT_ID") || read("NEXT_PUBLIC_GOOGLE_CLIENT_ID"),
   googleClientSecret: read("GOOGLE_CLIENT_SECRET"),

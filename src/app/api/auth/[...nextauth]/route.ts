@@ -52,10 +52,15 @@ const authOptions: NextAuthOptions = {
       }
 
       try {
+        if (!serverEnv.googleLoginSecret) {
+          throw new Error("Falta GOOGLE_LOGIN_SECRET en el servidor del cliente.");
+        }
         const resp = await fetch(`${publicEnv.apiUrl}/user/loginGoogle`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            // Solo este servidor (que ya verificó con Google) puede pedir la sesión.
+            "x-google-login-secret": serverEnv.googleLoginSecret,
           },
           body: JSON.stringify({ email, name }),
         });
