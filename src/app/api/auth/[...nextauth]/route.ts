@@ -31,7 +31,7 @@ if (googleOAuth.enabled) {
   );
 }
 
-export const authOptions: NextAuthOptions = {
+const authOptions: NextAuthOptions = {
   providers,
 
   callbacks: {

@@ -191,10 +191,10 @@ export default function PhoneNumberForm({
       setCountryCode(splitMaskedPhone(masked).countryCode);
 
       try {
-        const { cacheAccountPhone } = await import(
+        const { rememberAccountPhone } = await import(
           "@/app/utils/quoteAccountPhone"
         );
-        cacheAccountPhone(savedPhone);
+        rememberAccountPhone(savedPhone);
       } catch {
         // ignore
       }
