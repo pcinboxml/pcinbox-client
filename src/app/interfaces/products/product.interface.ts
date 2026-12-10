@@ -16,6 +16,8 @@ export default interface ProductI {
   rating: number;
   sku: string;
   caracteristicas?: any;
+  /** Texto opcional "Conoce más" (Dicotech). */
+  conoceMas?: string | null;
   upc?: any;
   width?: any;
   height?: any;
