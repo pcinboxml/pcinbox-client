@@ -67,7 +67,11 @@ export async function completeGoogleHandoff(): Promise<boolean> {
       body: "{}",
     });
     const json = await resp.json().catch(() => ({}));
-    if (!resp.ok || !json?.ok) return false;
+    if (!resp.ok || !json?.ok) {
+      // Diagnóstico: sin esto el fallo del traspaso es invisible (la página queda en «Ingresar»).
+      console.warn("[google-handoff] falló", resp.status, json?.message);
+      return false;
+    }
 
     const data = json?.data || {};
     if (!data.idUser) {
@@ -93,7 +97,8 @@ export async function completeGoogleHandoff(): Promise<boolean> {
     });
     clearGoogleAuthPending();
     return true;
-  } catch {
+  } catch (error) {
+    console.warn("[google-handoff] error de red", error);
     return false;
   }
 }

@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob: https://ik.imagekit.io https://lh3.googleusercontent.com https://img.icons8.com https://*.googleusercontent.com https://commons.wikimedia.org https://upload.wikimedia.org",
       "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https: wss: http://localhost:* ws://localhost:*",
-      "frame-src 'self' https://js.stripe.com https://www.mercadopago.com.mx https://sandbox.mercadopago.com.mx https://openpay.mx https://sandbox-api.openpay.mx",
+      "frame-src 'self' https://www.google.com https://js.stripe.com https://www.mercadopago.com.mx https://sandbox.mercadopago.com.mx https://openpay.mx https://sandbox-api.openpay.mx",
       "worker-src 'self' blob:",
     ].join("; ");
 
