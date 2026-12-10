@@ -1,7 +1,6 @@
 import { publicEnv } from "@/app/config/env";
 import {
   getAuthPhone,
-  getAuthToken,
   setAuthPhone,
 } from "@/app/utils/authStorage";
 
@@ -16,13 +15,12 @@ export async function fetchAccountPhoneForQuote(): Promise<string> {
     const cached = getAuthPhone();
     if (cached) return cached;
 
-    const token = getAuthToken();
     const base = String(publicEnv.apiUrl || "").replace(/\/$/, "");
     if (!base) return "";
 
     const res = await fetch(`${base}/user/getPhone`, {
       credentials: "include",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: { "X-PCINBOX-Client": "1" },
       cache: "no-store",
     });
     if (!res.ok) return "";

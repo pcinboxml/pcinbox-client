@@ -83,14 +83,9 @@ export function usesSharedAuthCookie(): boolean {
   }
 }
 
-/** Headers Authorization solo si hay JWT en memoria (fallback local). */
+/** Cabecera anti-CSRF para mutaciones con cookie. El JWT nunca viaja desde JavaScript (sin Bearer). */
 export function authBearerHeaders(): Record<string, string> {
-  const token = getAuthToken();
-  if (!token) return { "X-PCINBOX-Client": "1" };
-  return {
-    Authorization: `Bearer ${token}`,
-    "X-PCINBOX-Client": "1",
-  };
+  return { "X-PCINBOX-Client": "1" };
 }
 
 function purgeLegacyAuthLocalStorage() {
