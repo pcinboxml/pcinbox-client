@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useTheContext } from "../services/globalContext";
 import usePerfil from "../perfil/usePerfil";
-import { getAuthToken, getAuthUserId, isAuthGoogle } from "../utils/authStorage";
+import { getAuthUserId, isAuthGoogle } from "../utils/authStorage";
 import { getCachedProfilePhotoUrl } from "../utils/profilePhoto";
 
 export default function useProfilePhotoSync() {
@@ -15,9 +15,8 @@ export default function useProfilePhotoSync() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const token = getAuthToken();
     const userId = getAuthUserId();
-    if (!token || !userId) return;
+    if (!userId) return;
 
     const cached = getCachedProfilePhotoUrl(userId);
     if (cached) {
@@ -31,14 +30,13 @@ export default function useProfilePhotoSync() {
       return;
     }
 
-    const token = getAuthToken();
     const userId = getAuthUserId();
-    if (!token || !userId) return;
+    if (!userId) return;
 
     const authReady =
       hasToken === true ||
       status === "authenticated" ||
-      (!isAuthGoogle() && Boolean(token));
+      (!isAuthGoogle() && Boolean(userId));
 
     if (!authReady) return;
 

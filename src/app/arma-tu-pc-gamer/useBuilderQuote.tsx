@@ -8,8 +8,7 @@ import useQuotePersistence, {
 } from "@/app/hooks/useQuotePersistence";
 import ProductI from "@/app/interfaces/products/product.interface";
 import { useTheContext, type ModalData } from "@/app/services/globalContext";
-import { getAuthProfile, getAuthToken } from "@/app/utils/authStorage";
-import { isJwtExpired } from "@/app/utils/jwt.utils";
+import { getAuthProfile, getAuthToken, hasAuthToken } from "@/app/utils/authStorage";
 import { normalizeStoreId } from "@/app/utils/checkoutStorage";
 import { validateQuoteContactPhone } from "@/app/utils/quoteWhatsApp";
 import { FloatSelect } from "./floatingSelect";
@@ -226,8 +225,7 @@ export default function useBuilderQuote() {
   };
 
   const startQuote = (products: ProductI[]) => {
-    const token = getAuthToken();
-    if (!token || isJwtExpired(token)) {
+    if (!hasAuthToken()) {
       openModal({
         type: "info",
         title: "Sesión requerida",

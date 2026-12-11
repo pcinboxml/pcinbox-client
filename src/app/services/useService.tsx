@@ -28,6 +28,7 @@ import {
   authBearerHeaders,
   clearAuthSession,
   getAuthToken,
+  hasAuthToken,
   getAuthUserId,
   usesSharedAuthCookie,
 } from "../utils/authStorage";
@@ -636,7 +637,7 @@ const useService = () => {
   ) => {
     // Nunca pegarle al API sin sesión: el 401 marca "sesión expirada" y
     // bloquea los siguientes clicks del corazón.
-    if (!hasToken || !getAuthToken()) {
+    if (!hasToken || !hasAuthToken()) {
       resetSessionExpiredGuard();
       setDataModal({
         title: "Información",

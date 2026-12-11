@@ -10,8 +10,7 @@ import useQuotePersistence, {
   type PersistedQuoteFile,
 } from "./useQuotePersistence";
 import useStorage from "../services/useStorage";
-import { getAuthProfile, getAuthToken } from "../utils/authStorage";
-import { isJwtExpired } from "../utils/jwt.utils";
+import { getAuthProfile, getAuthToken, hasAuthToken } from "../utils/authStorage";
 import { normalizeStoreId } from "../utils/checkoutStorage";
 import { sortProductsByAddedOrder } from "../utils/cartAddedOrder";
 import {
@@ -546,8 +545,7 @@ export default function useDeliveryOptionsQuote(
         return;
       }
 
-      const authToken = getAuthToken();
-      if (!authToken || isJwtExpired(authToken)) {
+      if (!hasAuthToken()) {
         openQuoteModal("result", {
           type: "info",
           title: "Sesión requerida",

@@ -22,7 +22,7 @@ import useCheckoutDraft from "./useCheckoutDraft";
 import useDeliveryReconfiguration from "./useDeliveryReconfiguration";
 import { subscribeCatalogLiveSync } from "../utils/catalogLiveSyncBus";
 
-import { getAuthToken } from "../utils/authStorage";
+import { hasAuthToken } from "../utils/authStorage";
 
 import { isSessionExpiredHandled } from "../utils/authSessionGuard";
 
@@ -94,7 +94,7 @@ export default function useCheckoutLiveSync() {
     return subscribeCatalogLiveSync((event) => {
       if (!isCheckoutRequotePath(pathname)) return;
 
-      if (isSessionExpiredHandled() || !getAuthToken()) return;
+      if (isSessionExpiredHandled() || !hasAuthToken()) return;
 
       const mode = resolveCheckoutMode(
         checkoutMode,

@@ -72,6 +72,8 @@ export const useCheckoutGuard = (requiredStep: CheckoutStep) => {
   }, [pathname]);
 
   useEffect(() => {
+    // Sesión aún sin confirmar (recarga): no decidir pasos/redirecciones como invitado.
+    if (hasToken === null) return;
     const currentPath = normalizePath(pathname);
     const runKey = `${requiredStep}|${currentPath}|${productsKey}|${checkoutMode}|${hasToken ? 1 : 0}`;
 

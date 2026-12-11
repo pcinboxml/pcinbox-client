@@ -9,7 +9,7 @@ import {
   mergeCheckoutDraftCache,
   setCheckoutDraftCache,
 } from "../utils/checkoutDraftCache";
-import { getAuthToken } from "../utils/authStorage";
+import { hasAuthToken } from "../utils/authStorage";
 import { isSessionExpiredHandled } from "../utils/authSessionGuard";
 
 export type DeliveryGroupSelection = {
@@ -98,7 +98,7 @@ export default function useCheckoutDraft() {
 
   const getDraft = useCallback(
     async (options?: { force?: boolean }) => {
-      if (isSessionExpiredHandled() || !getAuthToken()) {
+      if (isSessionExpiredHandled() || !hasAuthToken()) {
         return null;
       }
 
@@ -166,7 +166,7 @@ export default function useCheckoutDraft() {
 
   const fetchSummary = useCallback(
     async (products?: ProductI[]) => {
-      if (isSessionExpiredHandled() || !getAuthToken()) {
+      if (isSessionExpiredHandled() || !hasAuthToken()) {
         return null;
       }
 

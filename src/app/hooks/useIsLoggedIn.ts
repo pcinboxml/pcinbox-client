@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheContext } from "../services/globalContext";
-import { getAuthToken } from "../utils/authStorage";
-import { isTokenExpired } from "../utils/authToken";
+import { hasAuthToken } from "../utils/authStorage";
 
 /**
  * Sesión activa reactiva. En SSR/hidratación no lee localStorage para evitar mismatch.
@@ -21,8 +20,7 @@ export function useIsLoggedIn(): boolean {
 
   if (!mounted) return false;
 
-  const token = getAuthToken();
-  return Boolean(token && !isTokenExpired(token));
+  return hasAuthToken();
 }
 
 export default useIsLoggedIn;

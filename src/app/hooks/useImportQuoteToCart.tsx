@@ -7,8 +7,7 @@ import useCartSync from "./useCartSync";
 import { bumpCartMutationEpoch } from "../utils/cartSyncBus";
 import { invalidateCartFetchCache } from "../utils/cartFetchCache";
 import { openCartAuthRequiredModal } from "../utils/branchSelectorModal";
-import { getAuthToken } from "../utils/authStorage";
-import { isJwtExpired } from "../utils/jwt.utils";
+import { hasAuthToken } from "../utils/authStorage";
 
 export type ImportQuoteResultData = {
   quoteNumber: string;
@@ -226,8 +225,7 @@ export default function useImportQuoteToCart(
   }, [pendingMergeQuote, runImport]);
 
   const importQuote = useCallback(async () => {
-    const authToken = getAuthToken();
-    if (!hasToken || !authToken || isJwtExpired(authToken)) {
+    if (!hasToken || !hasAuthToken()) {
       openCartAuthRequiredModal(setDataModal, { replaceCurrent: true });
       return;
     }

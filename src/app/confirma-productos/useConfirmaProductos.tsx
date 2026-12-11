@@ -28,8 +28,7 @@ import { resolveProductBranchDisplayStock } from "../utils/cartLineHelpers";
 import useQuotePersistence, {
   PersistedQuoteFile,
 } from "../hooks/useQuotePersistence";
-import { getAuthProfile, getAuthToken } from "../utils/authStorage";
-import { isJwtExpired } from "../utils/jwt.utils";
+import { getAuthProfile, getAuthToken, hasAuthToken } from "../utils/authStorage";
 import {
   needsAssemblyPassword,
   verifyAssemblyPassword,
@@ -829,8 +828,7 @@ const useConfirmaProductos = () => {
       return;
     }
 
-    const authToken = getAuthToken();
-    if (!authToken || isJwtExpired(authToken)) {
+    if (!hasAuthToken()) {
       openQuoteModal("result", {
         type: "info",
         title: "Sesión requerida",

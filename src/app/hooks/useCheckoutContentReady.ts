@@ -14,12 +14,14 @@ import {
 export default function useCheckoutContentReady() {
   const { hasToken, dataCart, buyNowProduct } = useTheContext();
   const [ready, setReady] = useState(() => {
+    if (hasToken === null) return false;
     if (!hasToken) return true;
     if (buyNowProduct || (dataCart?.length ?? 0) > 0) return true;
     return hasCartFetchSettled();
   });
 
   useEffect(() => {
+    if (hasToken === null) return;
     if (!hasToken) {
       setReady(true);
       return;
