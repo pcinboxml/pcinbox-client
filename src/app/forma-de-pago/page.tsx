@@ -266,16 +266,16 @@ const FormaDePago = () => {
                 </div>
               )} */}
             {productsToShow && (
-              <div className="flex w-full flex-col gap-3">
+              <div className="flex w-full flex-col gap-3 lg:flex-row lg:justify-end">
                 <button
                   onClick={() => onRouterLink("/opciones-entrega")}
-                  className="box-border w-full rounded border-2 border-[var(--checkout-brand)] bg-white py-2 px-5 text-center font-semibold text-[var(--checkout-brand)] transition-colors hover:bg-[#fff5f6] dark:bg-zinc-900 dark:hover:bg-[var(--app-brand)]/15"
+                  className="box-border w-full lg:w-auto lg:min-w-[9.5rem] rounded border-2 border-[var(--checkout-brand)] bg-white py-2 px-5 text-center font-semibold text-[var(--checkout-brand)] transition-colors hover:bg-[#fff5f6] dark:bg-zinc-900 dark:hover:bg-[var(--app-brand)]/15"
                   data-cy="checkout-back"
                 >
                   Atrás
                 </button>
                 <button
-                  className="box-border w-full rounded bg-[var(--app-brand)] py-2 px-5 text-center text-[var(--app-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="box-border w-full lg:w-auto lg:min-w-[9.5rem] rounded bg-[var(--app-brand)] py-2 px-5 text-center text-[var(--app-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
                   data-cy="checkout-payment-continue"
                   disabled={!canPay || continuing || savingDraft}
                   aria-busy={continuing || savingDraft}
