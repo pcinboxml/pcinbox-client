@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTheContext } from "../services/globalContext";
-import { clearAuthSession, getAuthToken } from "../utils/authStorage";
+import { clearAuthSession, getAuthToken, getAuthUserId } from "../utils/authStorage";
 import { isTokenExpired } from "../utils/authToken";
 
 // Rutas que son SOLO para invitados (no logueados).
@@ -22,12 +22,16 @@ const protectedRoutes: string[] = []; // <-- Deja esto vacío por ahora. /princi
 
 function hasValidSession(): boolean {
   const token = getAuthToken();
-  if (!token) return false;
-  if (isTokenExpired(token)) {
-    clearAuthSession();
-    return false;
+  if (token) {
+    if (isTokenExpired(token)) {
+      clearAuthSession();
+      return false;
+    }
+    return true;
   }
-  return true;
+  // Sesión por cookie httpOnly: el JWT no vive en JS; el perfil en memoria
+  // (idUser) lo fija hydrateAuthFromCookie / handoff de Google.
+  return Boolean(getAuthUserId());
 }
 
 export default function useProtectedRoute() {
@@ -41,7 +45,8 @@ export default function useProtectedRoute() {
     const isLoggedIn = hasValidSession();
 
     // Token huérfano/expirado: alinear el flag de contexto.
-    if (!isLoggedIn && hasToken) {
+    // Mientras hasToken === null (hidratación en curso) no se toca.
+    if (!isLoggedIn && hasToken === true) {
       setHasToken(false);
     }
 

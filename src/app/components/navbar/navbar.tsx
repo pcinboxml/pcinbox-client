@@ -158,7 +158,7 @@ const Navbar = () => {
           } catch {
             // ignore
           }
-          if (!cancelled) setHasToken(true);
+          setHasToken(true);
           return;
         }
         if (isGoogleAuthPending()) {
@@ -172,7 +172,7 @@ const Navbar = () => {
 
       // Email / F5: cookie → accessToken en memoria.
       const ok = await hydrateAuthFromCookie();
-      if (!cancelled) setHasToken(ok);
+      if (ok || !cancelled) setHasToken(ok);
     };
 
     void run();

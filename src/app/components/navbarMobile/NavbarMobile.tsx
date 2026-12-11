@@ -171,7 +171,7 @@ const NavbarResponsive = () => {
           } catch {
             // ignore
           }
-          if (!cancelled) setHasToken(true);
+          setHasToken(true);
           return;
         }
         if (isGoogleAuthPending()) {
@@ -184,7 +184,7 @@ const NavbarResponsive = () => {
       }
 
       const ok = await hydrateAuthFromCookie();
-      if (!cancelled) setHasToken(ok);
+      if (ok || !cancelled) setHasToken(ok);
     };
 
     void run();
