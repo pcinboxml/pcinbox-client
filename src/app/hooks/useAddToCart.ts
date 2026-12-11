@@ -116,6 +116,11 @@ export default function useAddToCart() {
       const cartProduct: ProductI = { ...product, storeId: storeId ?? undefined };
       const lineKey = getCartLineKey(cartProduct);
 
+      // Sesión aún sin confirmar (recarga): no mostrar el modal de login a un usuario ya logueado.
+      if (hasToken === null) {
+        return { ok: false, reason: "error" };
+      }
+
       if (!hasToken) {
         showAuthModal();
         return { ok: false, reason: "auth" };

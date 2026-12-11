@@ -140,6 +140,9 @@ const NavbarResponsive = () => {
     setAuthMenuReady(true);
   }, []);
   const showReservasNav = authMenuReady && hasToken === true;
+  // Hasta que el servidor confirme la sesión (hasToken === null) no se muestran
+  // opciones de invitado ni de cuenta: evita el parpadeo en recarga/navegación.
+  const authResolving = !authMenuReady || hasToken === null;
   const showRegisterNav = authMenuReady && hasToken === false;
 
   useEffect(() => {
@@ -373,7 +376,15 @@ const NavbarResponsive = () => {
                   }}
                 >
                   <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
-                    {hasToken === true ? "Mi cuenta" : "Ingresar"}
+                    {authResolving ? (
+                      <span style={{ visibility: "hidden" }} aria-hidden="true">
+                        Mi cuenta
+                      </span>
+                    ) : hasToken === true ? (
+                      "Mi cuenta"
+                    ) : (
+                      "Ingresar"
+                    )}
                     <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
                   <div
@@ -394,7 +405,11 @@ const NavbarResponsive = () => {
                       <MdClose size={24} />
                     </button>
                     <div className="list-options-cuenta cursor-default pt-4">
-                      {hasToken !== true ? (
+                      {authResolving ? (
+                        <div className="w-[200px] p-4 text-center text-sm opacity-70">
+                          Verificando sesión...
+                        </div>
+                      ) : hasToken !== true ? (
                         <form
                           className="formLogin"
                           {...cyAttr(cyReady, "login-form")}
@@ -674,7 +689,9 @@ const NavbarResponsive = () => {
                             width: "100%",
                           }}
                         >
-                          {hasToken
+                          {authResolving
+                            ? "Verificando sesión..."
+                            : hasToken
                             ? "No tienes productos favoritos"
                             : "Inicia sesión para ver tus favoritos"}
                           <MdFavorite
@@ -966,12 +983,15 @@ const NavbarResponsive = () => {
 
                   <button
                     className="drawer-nav-item"
+                    disabled={authResolving}
                     onClick={() =>
                       setMobileView(hasToken ? "account" : "login")
                     }
                   >
                     <MdPerson size={20} color="var(--app-brand)" />
-                    <span>{hasToken ? "Mi cuenta" : "Ingresar"}</span>
+                    <span style={authResolving ? { visibility: "hidden" } : undefined}>
+                      {hasToken ? "Mi cuenta" : "Ingresar"}
+                    </span>
                     <MdChevronRight
                       size={18}
                       color="#ccc"
@@ -995,7 +1015,7 @@ const NavbarResponsive = () => {
                   </div>
                 </nav>
 
-                {!hasToken && (
+                {!authResolving && !hasToken && (
                   <div className="drawer-register-cta">
                     <p className="drawer-register-cta__title">
                       <HalloweenAccent seed="drawer-register-title" size="md" />

@@ -126,6 +126,9 @@ const Navbar = () => {
     setAuthMenuReady(true);
   }, []);
   const showReservasNav = authMenuReady && hasToken === true;
+  // Hasta que el servidor confirme la sesión (hasToken === null) no se muestran
+  // opciones de invitado ni de cuenta: evita el parpadeo en recarga/navegación.
+  const authResolving = !authMenuReady || hasToken === null;
   const showRegisterNav = authMenuReady && hasToken === false;
 
   useEffect(() => {
@@ -344,7 +347,15 @@ const Navbar = () => {
                   }}
                 >
                   <a href="#" {...cyAttr(cyReady, "nav-account-toggle")}>
-                    {hasToken === true ? "Mi cuenta" : "Ingresar"}
+                    {authResolving ? (
+                      <span style={{ visibility: "hidden" }} aria-hidden="true">
+                        Mi cuenta
+                      </span>
+                    ) : hasToken === true ? (
+                      "Mi cuenta"
+                    ) : (
+                      "Ingresar"
+                    )}
                     <MdArrowDropDown size={22} className="nav-icon-muted" />
                   </a>
 
@@ -364,7 +375,11 @@ const Navbar = () => {
                       <MdClose size={24} />
                     </button>
                     <div className="list-options-cuenta cursor-default pt-4">
-                      {hasToken !== true ? (
+                      {authResolving ? (
+                        <div className="w-[200px] p-4 text-center text-sm opacity-70">
+                          Verificando sesión...
+                        </div>
+                      ) : hasToken !== true ? (
                         <>
                           <form
                             className="formLogin"
@@ -664,7 +679,9 @@ const Navbar = () => {
                             width: "100%",
                           }}
                         >
-                          {hasToken
+                          {authResolving
+                            ? "Verificando sesión..."
+                            : hasToken
                             ? "No tienes productos favoritos"
                             : "Inicia sesión para ver tus favoritos"}
                           <MdFavorite
