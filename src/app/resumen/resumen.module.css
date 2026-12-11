@@ -432,21 +432,15 @@
     background: transparent !important;
   }
 
+  /* Desktop: las acciones permanecen dentro del panel lateral (sin barra
+     flotante fixed); el modo flotante es solo de móvil/tablet. */
   .sidebarActionsFloating {
-    position: fixed !important;
+    position: absolute !important;
     left: 0 !important;
     right: 0 !important;
-    bottom: 12px !important;
-    width: min(90%, 420px) !important;
-    max-width: min(90%, 420px) !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--app-border) !important;
-    background: var(--app-surface) !important;
-    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12) !important;
-    z-index: 30 !important;
-    padding: 16px 18px !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none !important;
   }
 
   .stickyChecks {
