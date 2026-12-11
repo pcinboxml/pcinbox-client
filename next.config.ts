@@ -27,9 +27,9 @@ const nextConfig: NextConfig = {
       "frame-ancestors 'self'",
       "form-action 'self'",
       // Next + libs: scripts/estilos inline necesarios; sin unsafe-eval.
-      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://js.stripe.com https://sdk.mercadopago.com https://openpay.s3.amazonaws.com https://www.googletagmanager.com",
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: blob: https://ik.imagekit.io https://lh3.googleusercontent.com https://img.icons8.com https://*.googleusercontent.com https://commons.wikimedia.org https://upload.wikimedia.org",
+      "img-src 'self' data: blob: https:",
       "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https: wss: http://localhost:* ws://localhost:*",
       "frame-src 'self' https://www.google.com https://js.stripe.com https://www.mercadopago.com.mx https://sandbox.mercadopago.com.mx https://openpay.mx https://sandbox-api.openpay.mx",
