@@ -274,10 +274,17 @@ export async function fetchSessionProfile(): Promise<SessionProfile | null> {
       credentials: "include",
       headers: { "X-PCINBOX-Client": "1" },
     });
-    if (!resp.ok) return null;
+    if (!resp.ok) {
+      // Diagnóstico: si falla, el navbar vuelve a «Ingresar» sin ningún aviso.
+      console.warn("[session] /user/session falló", resp.status);
+      return null;
+    }
     const json = await resp.json();
     const data = json?.data;
-    if (!data?.idUser) return null;
+    if (!data?.idUser) {
+      console.warn("[session] /user/session sin idUser", json);
+      return null;
+    }
     return {
       idUser: data.idUser,
       email: data.email || "",
@@ -285,7 +292,8 @@ export async function fetchSessionProfile(): Promise<SessionProfile | null> {
       lastname: data.lastname || "",
       authGoogle: Boolean(data.authGoogle),
     };
-  } catch {
+  } catch (error) {
+    console.warn("[session] error de red en /user/session", error);
     return null;
   }
 }
